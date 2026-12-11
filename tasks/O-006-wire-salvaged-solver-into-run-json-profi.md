@@ -1,0 +1,26 @@
+---
+id: O-006
+title: Wire salvaged solver into run.json + profile CSV contract (+ half-window profiles)
+status: open
+owner: 
+phase: 1e
+module: solvers/channel395/src/case
+depends: []
+created: 2026-12-11 by orch
+updated: 2026-12-11
+---
+
+## Goal
+Make the salvaged solver speak the repo's evaluation interfaces, so `bench/run_scaling.py`, `compare.py` and `bench/score.py` work on it.
+
+## Context / pointers
+- `solvers/channel395/src/case/main.cpp` writes `timing.txt` and `profiles.dat`. Needed: `run.json` via the infrastructure layer (`ch395::core::Env`/`Timers`/report) with results `steps`, `time_per_step_s` (warm-up excluded), `dt`, `cells`, and timers named per `docs/performance-methodology.md` §7.
+- Write the profile CSV contract (`docs/validation-protocol.md` §3) **plus the two half-window profiles** (ADR-0007), with `# u_tau:` from the driving force and `# averaging: t0=..., t1=...`.
+- Optional: unify the two `core` namespaces (`core` vs `ch395::core`).
+
+## Definition of done
+- [ ] `run_scaling.py --parser runjson` works on `build/channel395`
+- [ ] `compare.py --sim ... --halves ...` works on its output; existing tests still pass
+
+## Notes log
+- 2026-12-11 14:02 UTC orch: created
