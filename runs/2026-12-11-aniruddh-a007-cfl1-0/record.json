@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "slug": "a007-cfl1-0",
+  "question": "A-007: does a CFL-adaptive dt with target 1.0 reproduce the fixed dt 0.3 statistics (a006-dt0-3) within 2 sigma?",
+  "created_utc": "2026-12-11T18:46:43Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "b588cb3-dirty",
+    "branch": "aniruddh/A-007-adaptive-dt",
+    "dirty": true
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "mpirun --bind-to none -n 2 results/build-a006/channel395 -grid results/build-a006/case/grid.dat -init restart:results/a001/new/restart.bin --set time.cfl=1.0 -steps 8417 -stats 1683 -every 7 -save 8417 -log 250 -out results/a007/cfl1.0",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "12",
+    "mpi_ranks": "2"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.025299170484641836,
+          "urms+": 0.08202578309600499,
+          "vrms+": 0.15253672374035804,
+          "wrms+": 0.20248356237710863,
+          "uv+": 0.025834122956782935,
+          "urms+_peak": 3.1015237351642444,
+          "urms+_peak_y+": 10.155410806144038,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.007798359773,
+          "Re_tau": 389.91798865,
+          "Re_tau_rel_err": 0.012865851518987382,
+          "note": "",
+          "file": "results/a007/cfl1.0/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 b588cb3426-dirty (40x50x30, 2 ranks, dt 0.3, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.007798359773   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.007798178264   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=4493.905944, t1=6483.178213, samples=962, steps=6734",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 15.513060840114036,
+          "sigma": {
+            "U+": 0.0028066392677173055,
+            "urms+": 0.005678675207691246,
+            "vrms+": 0.005188973341232362,
+            "wrms+": 0.006219942253683106,
+            "uv+": 0.004881082465713872
+          }
+        }
+      }
+    },
+    "dt_mean": 0.295019391,
+    "dt_min": 0.193886329,
+    "dt_max": 0.369985279
+  }
+}
