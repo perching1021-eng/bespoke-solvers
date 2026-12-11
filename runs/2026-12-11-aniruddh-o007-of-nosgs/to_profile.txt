@@ -1,0 +1,3 @@
+wrote results/o007/o007-v-nosgs-prof/profile_h1.csv: t 500-1000, 2500 steps, u_tau 0.007061 (wall, viscous: 0.007061, rel. gap +9.0e-06), Re_tau 353.03
+wrote results/o007/o007-v-nosgs-prof/profile_h2.csv: t 1000-1500, 2500 steps, u_tau 0.007081 (wall, viscous: 0.007081, rel. gap +8.8e-06), Re_tau 354.06
+wrote results/o007/o007-v-nosgs-prof/profile.csv: t 500-1500, 5000 steps, u_tau 0.007071 (wall, viscous: 0.007071, rel. gap +8.9e-06), Re_tau 353.55

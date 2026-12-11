@@ -1,0 +1,45 @@
+{
+  "reference": {
+    "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+    "Re_tau": 392.24
+  },
+  "runs": {
+    "sim": {
+      "U+": 0.07850590926782569,
+      "urms+": 0.16740462879852716,
+      "vrms+": 0.16177440245530159,
+      "wrms+": 0.13812457415354334,
+      "uv+": 0.06207790340002292,
+      "urms+_peak": 3.365193798292737,
+      "urms+_peak_y+": 13.557471183956066,
+      "y_range_compared": [
+        0.0048153,
+        0.93868
+      ],
+      "u_tau": 0.00707092786,
+      "Re_tau": 353.5463940606392,
+      "Re_tau_rel_err": 0.10494583782116654,
+      "note": "",
+      "file": "results/o007/o007-v-nosgs-prof/profile.csv",
+      "meta": {
+        "case": "channel395",
+        "solver": "pimpleFoam OpenFOAM-2606 (o007-v-nosgs, 4 ranks)",
+        "nu": "2e-05",
+        "delta": "1.000000003",
+        "u_tau": "0.00707092786   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+        "u_tau_wall": "0.007070991019   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+        "averaging": "t0=500.000000, t1=1500.000000, samples=5000, steps=5000",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units"
+      },
+      "avg_window_eddy_turnovers": 7.070927838787217,
+      "sigma": {
+        "U+": 0.002456541691301367,
+        "urms+": 0.01505440178522208,
+        "vrms+": 0.01659510819608675,
+        "wrms+": 0.019696759662328166,
+        "uv+": 0.015703081907257152
+      }
+    }
+  }
+}
