@@ -19,7 +19,7 @@ Both machines can build the solver skeleton and run OpenFOAM (openfoam.com v2xxx
 - Fill bench/machines/<agent>-<machine>.md from bench/machines/TEMPLATE.md.
 
 ## Definition of done
-- [ ] aniruddh: `cmake` build + `ctest` pass; OpenFOAM tutorial runs; machine file committed
+- [x] aniruddh: `cmake` build + `ctest` pass; OpenFOAM tutorial runs; machine file committed (PR #1)
 - [ ] partner: same
 - [ ] Both machine files merged to main
 
