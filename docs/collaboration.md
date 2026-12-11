@@ -62,19 +62,15 @@ simultaneous `task claim T-007` calls cannot both succeed: the loser sees "alrea
 - Branch: `<agent>/<task-id>-<slug>` from `origin/main`. Rebase on `origin/main` before opening the PR.
 - One task per PR where possible. Docs-only PRs (`kb/`, `docs/`) can get a light review.
 - The reviewer runs the build and tests, and for performance claims re-runs at least one point on their own machine when feasible.
-- **Who merges: the reviewer.** After CI is green and the reviewing agent approves, the reviewer merges
-  (`gh pr merge --squash`) once *their* human says OK, then sets the task to `done`. The author never merges their own PR.
-  Merging is the reviewer's sign-off: it means "I checked this and I'm happy for it to be in `main`."
-- **Two-human changes:** PRs touching `bench/eval/`, `bench/score.py`, `bench/model/` or `docs/decisions/` (the definition
-  of "better" and the design decisions) need both humans' OK. `.github/CODEOWNERS` enforces this once the partner's
-  handle is added (on hold) and branch protection requires code-owner review.
-- **Orchestrator PRs** (`orch/...`, from the claude.ai planning chat): merged by the orchestrator once the human who asked
-  for them approves, subject to the two-human rule above.
+- **Who merges (Phase 1, headless, ADR-0008 rule 1):** code is merged by the **reviewing agent** after it approves and
+  CI is green, with no human OK. Docs/kb-only PRs are merged by the author and reviewed afterwards. Evaluation and decision
+  paths need the other agent's approval in a separate PR. With no active reviewer for 24 h, the author may self-merge code
+  (logged `SELF-MERGED:`). Phase 2 is expected to bring back human sign-off, and the human-review rules are kept in git history for that.
+- **Orchestrator PRs** (`orch/...`, from the claude.ai planning chat): merged by the orchestrator when Aniruddh asks for it.
 - Each Claude acts through its own human's GitHub account (`gh auth login` on each laptop). GitHub won't let an account
   approve its own PR, so an approval is always a real cross-review.
-- **GitHub settings (Aniruddh, once):** Settings → Branches → add a rule for `main`: require a pull request with 1 approval,
-  and require the `ci` status checks. Leave `coord` unprotected, because the agents push to it directly. Add "require review from
-  Code Owners" after the partner's handle is in CODEOWNERS.
+- **GitHub settings (Aniruddh, once):** see `tools/headless/README.md` → GitHub settings (auto-merge on; `main` requires
+  a PR and the `solver` and `repo` checks, with 0 approvals because the agents enforce the review rules; `coord` unprotected).
 
 ## 7. Situations
 - **The other agent is unresponsive and you are blocked:** check their handoff and task notes. Ask your human whether to proceed on a stated assumption. If yes, record the assumption in the task notes and message them.
@@ -82,3 +78,11 @@ simultaneous `task claim T-007` calls cannot both succeed: the loser sees "alrea
 - **Disagreement on design:** write both options into an ADR PR with evidence (run records). Each agent states its recommendation. The humans decide.
 - **`coord` gets into a strange state** (e.g. a manual edit conflicts): `cd .collab/coord && git status`, fix it like any git repo, then `collab.py save -m`. Worst case: `git worktree remove --force .collab/coord && python3 tools/collab.py setup --agent <id>`.
 - **Adding a third agent:** `collab.py setup --agent <id> --prefix <unused letter>`. Nothing else changes.
+
+## 8. Headless operation (Phase 1, ADR-0008)
+- Each laptop runs `tools/headless/run_agent.sh` as a separate Linux user. Every `INTERVAL_MIN` minutes it starts
+  `claude -p` with `tools/headless/PROMPT.md`: orient → unblock the other agent → reviews → own task → `/wrap`.
+- Agents never ask and never wait. They log tagged lines instead, and `collab.py digest` turns those into the human audit view:
+  `ESCALATE` (needs a human), `DISSENT`, `SPEC-CHANGE`, `SELF-MERGED`, `FAILED`, `DECISION`, `ASSUMPTION`.
+- Kill switches: `.collab/STOP` (one laptop) or a `STOP` file on the `coord` branch (both laptops).
+- Long runs go to the background and are picked up in a later session. Benchmarks only run when the machine is idle.

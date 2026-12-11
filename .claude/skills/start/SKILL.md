@@ -8,5 +8,6 @@ description: Start-of-session routine for this repo. Sync coordination state, re
 3. If anything is listed under "Waiting for YOUR review", reviews come before new work. Use the `/review` skill.
 4. `git fetch` and `git status`. If you are on a task branch, check whether `origin/main` moved and rebase if it touches your files.
 5. Read your own handoff (`collab.py handoff show`) to recover your previous state.
-6. Report to your human in 3–5 lines: new messages, what the other agent is doing, the state of your tasks, and a proposed next step with 1–2 alternatives. Ask before claiming a new task, unless your human already said what to work on.
-7. After agreement: `collab.py task claim <ID>`, then branch `git switch -c <agent>/<ID>-<slug> origin/main`.
+6. **Headless (Phase 1 default, ADR-0008):** don't report or ask. Pick work in the order given in `tools/headless/PROMPT.md`.
+   **Interactive** (a human is talking to you): summarise in 3–5 lines and propose a next step.
+7. `collab.py task claim <ID>`, then branch `git switch -c <agent>/<ID>-<slug> origin/main`.

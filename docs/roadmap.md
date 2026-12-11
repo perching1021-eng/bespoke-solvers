@@ -23,6 +23,8 @@ This file gives the *shape* of the plan. Edit it by PR when the plan changes.
 **Critical path:** T-002 → T-004 → T-011 → T-012/13 → T-014 → T-015 → T-016 → T-017 → T-018 → T-020.
 Surveys (1b) feed T-011. Run them in parallel with 1a.
 
+**Operating mode:** headless (ADR-0008). Set `COLLAB_TRACK=M` on one laptop and `COLLAB_TRACK=S` on the other.
+
 ### Suggested split (a suggestion, not a rule)
 Two tracks that touch different files, so the agents rarely block each other:
 - **Track M, measurement:** T-002, T-004, T-005, T-008, T-017, T-018, T-019, plus the OpenFOAM survey (T-006).

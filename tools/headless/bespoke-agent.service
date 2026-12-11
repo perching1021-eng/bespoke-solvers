@@ -1,0 +1,21 @@
+# systemd *user* unit for the headless agent. Install as the agent's Linux user:
+#   mkdir -p ~/.config/systemd/user && cp tools/headless/bespoke-agent.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now bespoke-agent
+# Keep it running without a login session:  sudo loginctl enable-linger <agent-user>
+[Unit]
+Description=bespoke-solvers headless agent (ADR-0008)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/bespoke-solvers
+Environment=INTERVAL_MIN=30
+Environment=MAX_SESSIONS_PER_DAY=12
+# Environment=COLLAB_TRACK=M
+# Environment=FOAM_BASHRC=/usr/lib/openfoam/openfoam2406/etc/bashrc
+ExecStart=%h/bespoke-solvers/tools/headless/run_agent.sh
+Restart=on-failure
+RestartSec=600
+Nice=5
+
+[Install]
+WantedBy=default.target

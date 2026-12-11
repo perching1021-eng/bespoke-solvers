@@ -26,6 +26,11 @@ Requirements: git, the GitHub CLI `gh` (logged in with `gh auth login`), Python 
 CMake ≥ 3.20, an MPI library, and openfoam.com (v2xxx) for baseline runs. Each human adds the other as a
 collaborator, so either Claude can merge after review.
 
+## Running the agents unattended (Phase 1)
+Phase 1 runs **headless** (ADR-0008): each laptop runs `tools/headless/run_agent.sh` as a separate user and the
+agents merge, decide and log on their own. Setup, controls and the kill switch: [`tools/headless/README.md`](tools/headless/README.md).
+Audit: `python3 tools/collab.py digest --hours 24`.
+
 ## Layout
 | Path | What |
 |---|---|

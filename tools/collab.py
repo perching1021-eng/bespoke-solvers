@@ -721,6 +721,91 @@ def cmd_run_list(a):
             print("  " + r.name)
 
 
+DIGEST_TAGS = ["ESCALATE", "DISSENT", "SPEC-CHANGE", "SELF-MERGED", "FAILED", "DECISION", "ASSUMPTION"]
+
+
+def cmd_digest(a):
+    """Audit view for humans / the orchestrator: what the (headless) agents did in the last N hours."""
+    online = refresh()
+    since_dt = utcnow() - _dt.timedelta(hours=a.hours)
+    since_git = since_dt.strftime("%Y-%m-%d %H:%M:%S +0000")   # absolute: git can't parse "48.0 hours ago"
+    print(f"== collab digest: last {a.hours} h (since {human(since_dt)}){'' if online else ' -- OFFLINE, local state'} ==")
+    for stop in (COORD / "STOP", ROOT / ".collab" / "STOP"):
+        if stop.exists():
+            print(f"!! STOP file present: {stop} (headless runners will not start sessions)")
+
+    tagged = {t: [] for t in DIGEST_TAGS}
+    for f in sorted((COORD / "logs").glob("*/*.md")):
+        for line in read_text(f).splitlines():
+            m = re.match(r"^- (\d\d):(\d\d) (.*)$", line)
+            if not m:
+                continue
+            try:
+                t = _dt.datetime.strptime(f"{f.stem} {m.group(1)}:{m.group(2)}", "%Y-%m-%d %H:%M").replace(
+                    tzinfo=_dt.timezone.utc)
+            except ValueError:
+                continue
+            if t < since_dt:
+                continue
+            for tag in DIGEST_TAGS:
+                if m.group(3).startswith(tag + ":"):
+                    tagged[tag].append((t, f.parent.name, m.group(3)[len(tag) + 1:].strip()))
+    print("\nFor a human (ESCALATE) and to audit (DISSENT, SPEC-CHANGE, SELF-MERGED, FAILED):")
+    any_flag = False
+    for tag in DIGEST_TAGS[:5]:
+        for t, ag, txt in tagged[tag]:
+            any_flag = True
+            print(f"  {tag:<12} {t:%m-%d %H:%M} {ag}: {txt}")
+    if not any_flag:
+        print("  (none)")
+    print("\nDecisions and assumptions:")
+    rows = sorted(tagged["DECISION"] + tagged["ASSUMPTION"])
+    for t, ag, txt in rows[-a.max:]:
+        print(f"  {t:%m-%d %H:%M} {ag}: {txt}")
+    if not rows:
+        print("  (none)")
+
+    p = cgit("log", f"--since={since_git}", "--date=format:%m-%d %H:%M", "--pretty=%ad\t%s", check=False)
+    events = [l.split("\t", 1) for l in p.stdout.splitlines() if "\t" in l]
+    per_agent, tasks, runs = {}, [], []
+    for when, subj in events:
+        m = re.match(r"coord\(([^)]+)\): (.*)", subj)
+        if not m:
+            continue
+        ag, what = m.groups()
+        per_agent[ag] = per_agent.get(ag, 0) + 1
+        if re.match(r"(claim|release|new task|T-|[A-Z]-\d+|[A-Z]+-\d+ ->)", what) or " -> " in what:
+            tasks.append(f"{when} {ag}: {what}")
+        elif what.startswith("run record"):
+            runs.append(f"{when} {ag}: {what}")
+    print("\nTask board changes:")
+    for x in reversed(tasks[: a.max]):
+        print("  " + x)
+    if not tasks:
+        print("  (none)")
+    if runs:
+        print("\nRun records:")
+        for x in reversed(runs):
+            print("  " + x)
+
+    if online:
+        git("fetch", "--quiet", REMOTE, "main", check=False, timeout=NET_TIMEOUT)
+    mp = git("log", f"{REMOTE}/main", f"--since={since_git}", "--first-parent",
+             "--date=format:%m-%d %H:%M", "--pretty=%ad  %s", check=False)
+    merged = [l for l in mp.stdout.splitlines() if l.strip()]
+    print("\nLanded on main:")
+    for l in merged[: a.max]:
+        print("  " + l)
+    if not merged:
+        print("  (nothing)")
+
+    print("\nLast coord activity per agent (no activity for 24 h = no reviewer, ADR-0008 rule 1):")
+    for ag in sorted(agents()):
+        q = cgit("log", "-1", "--date=format:%Y-%m-%d %H:%M", "--pretty=%ad", f"--grep=^coord({ag})", check=False)
+        last = q.stdout.strip() or "never"
+        print(f"  {ag:<10} {last} UTC   ({per_agent.get(ag, 0)} coord events in window)")
+
+
 def cmd_save(a):
     aid = me()
     ensure_worktree()
@@ -783,6 +868,10 @@ def build_parser():
     s.add_argument("-m", required=True)
     s.set_defaults(fn=cmd_save)
     S.add_parser("doctor", help="check setup").set_defaults(fn=cmd_doctor)
+    s = S.add_parser("digest", help="audit view: tagged log lines, board changes, merges, agent activity")
+    s.add_argument("--hours", type=float, default=24)
+    s.add_argument("--max", type=int, default=40, help="max lines per section")
+    s.set_defaults(fn=cmd_digest)
 
     t = S.add_parser("task", help="task board").add_subparsers(dest="sub", required=True)
     s = t.add_parser("list")

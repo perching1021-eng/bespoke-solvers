@@ -12,3 +12,4 @@ The PR discussion is the debate. Merging with Status **Accepted** makes it bindi
 | [0005](ADR-0005-speedup-metric.md) | Speedup metric and scaling protocol | **Proposed** |
 | [0006](ADR-0006-v0-numerics.md) | Numerics of bespoke solver v0 | **Open** (T-011) |
 | [0007](ADR-0007-evaluation-integrity.md) | Evaluation integrity: margins, hold-outs, replication, measured comm, projection | Accepted (partner to confirm) |
+| [0008](ADR-0008-headless-phase1.md) | Phase 1 runs headless: agents merge and decide, humans audit via digest | Accepted (partner to confirm) |

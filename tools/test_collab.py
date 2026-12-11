@@ -133,6 +133,16 @@ def main():
         collab(B, "sync")
         assert "offline note" in collab(B, "log-show", "--agent", "alice").stdout
         assert "all good" in collab(A, "doctor").stdout
+        # digest: tagged lines surface, activity per agent listed
+        collab(A, "log", "ESCALATE: need cluster access")
+        collab(B, "log", "DECISION: use pencils")
+        d = collab(A, "digest", "--hours", "1").stdout
+        assert "ESCALATE" in d and "need cluster access" in d, d
+        assert "use pencils" in d and "alice" in d and "bob" in d, d
+        assert "claim T-001" in d, d                       # board changes are listed
+        assert "init" in d.split("Landed on main:")[1], d   # the seed commit on main is inside the window
+        assert "(0 coord events" not in d, d
+
         # a failed commit (no git identity) must leave the coord worktree clean, not half-applied
         env_noid = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env_noid.update(HOME=str(tmp), GIT_CONFIG_NOSYSTEM="1")

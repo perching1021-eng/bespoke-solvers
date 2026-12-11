@@ -13,4 +13,4 @@ description: End-of-session routine. Push work, update task statuses, log notabl
    - **Things the other agent should know**: interface changes, gotchas, results.
    - **Branches with unmerged work**.
 5. Run `collab.py doctor`. It must say "all good" (no unpushed coord commits, no manual edits left).
-6. Tell your human in 2–3 lines what was done and what's next.
+6. Interactive sessions only: tell your human in 2–3 lines what was done and what's next. Headless: the handoff and log lines are the report.

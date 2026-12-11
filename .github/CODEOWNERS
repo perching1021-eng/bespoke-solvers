@@ -1,4 +1,5 @@
-# Changes to the definition of "better" need BOTH humans (ADR-0007).
+# INACTIVE during headless Phase 1 (ADR-0008): the agents enforce the review rules and branch protection uses 0 approvals.
+# Re-enable for Phase 2. Changes to the definition of "better" then need BOTH humans (ADR-0007).
 # Takes effect when branch protection on main has "Require review from Code Owners" enabled.
 # TODO: add the partner's GitHub handle to each line, e.g.  /bench/eval/  @perching1021-eng @partner-handle
 /bench/eval/          @perching1021-eng

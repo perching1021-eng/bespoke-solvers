@@ -14,6 +14,13 @@ channel flow at $\mathrm{Re}_\tau = 395$; baseline = openfoam.com `pimpleFoam` t
 Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansour DNS
 (ADR-0003). Read `docs/charter.md` and `docs/roadmap.md` once per new phase.
 
+## Operating mode: Phase 1 is HEADLESS (ADR-0008)
+Sessions usually run unattended (`tools/headless/run_agent.sh`, instructions in `tools/headless/PROMPT.md`).
+**No human approves anything in Phase 1.** Decide with evidence, log tagged lines (`DECISION:`, `ASSUMPTION:`,
+`DISSENT:`, `ESCALATE:`, `SPEC-CHANGE:`, `SELF-MERGED:`, `FAILED:`), and never wait for an answer. Humans audit
+afterwards with `collab.py digest`. If a human *is* talking to you in an interactive session, you may of course
+answer them and take their instructions.
+
 ## Golden rules
 1. **Coordinate only through `tools/collab.py`.** Tasks, messages, handoffs, session logs and run
    records live on the orphan branch `coord`, checked out at `.collab/coord/`. Never merge `coord`
@@ -21,22 +28,24 @@ Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansou
    `collab.py save -m "..."` straight after.
 2. **Claim before you work.** One owner per task. If your work needs to touch a module that the
    other agent's *active* task owns, message them first.
-3. **Code goes through PRs, and the reviewer merges.** Branch `<agent>/<task-id>-<slug>` off `main`. Open a PR
-   (`gh pr create`), set the task to `review`, and message the other agent. The other agent reviews it (`/review`).
-   When CI is green and they approve, **the reviewer merges** (`gh pr merge --squash`) after *their* human says OK,
-   then sets the task to `done`. Authors never merge their own PRs. PRs touching `bench/eval/`, `bench/score.py`,
-   `bench/model/` or `docs/decisions/` need **both** humans' OK before the merge.
+3. **Everything goes through PRs, and merge rights follow ADR-0008 rule 1 (no human OK in Phase 1).** Branch
+   `<agent>/<task-id>-<slug>` off `main`, open a PR (`gh pr create`), set the task to `review`, and message the other agent.
+   - code: the **other agent reviews and merges** (`gh pr merge --squash --auto --delete-branch`), then sets `done`
+   - docs/kb only (not `docs/decisions/`): the author merges once CI is green, and the other agent reviews afterwards
+   - `bench/eval/`, `bench/score.py`, `bench/model/`, `docs/decisions/`: the other agent's approval is required, in a separate PR
+   - no reviewer active for 24 h (see `collab.py digest`): the author may merge code after CI + a written self-review, logging `SELF-MERGED:`
 4. **Docs ship with code.** Every directory under `solvers/*/src/` has a `README.md` (template
    `docs/templates/module-readme.md`). If you change an interface, update its README in the same PR.
    Design decisions go into an ADR in `docs/decisions/`.
 5. **No number without a run record.** Any performance or accuracy claim (in a PR, a doc or a message)
    must point to a run record (`bench/run_scaling.py --record` or `collab.py run add`). A *speedup* is quoted only from a
    `bench/score.py` scorecard that says **CLAIMABLE** (ADR-0007). Never edit `bench/eval/spec.json` to make something
-   pass: spec changes need both humans.
+   pass. Filling a `null` from evidence is fine. Changing a threshold needs the other agent, a separate PR and a `SPEC-CHANGE:` log line.
 6. **Log what future-you and the other agent need**, not every step: decisions, surprises, dead
    ends, measured numbers. Use `collab.py log "..."`.
-7. **Your human decides scope and ADR-level questions.** Ask them; offer an "I don't know" option;
-   state any assumption you make explicitly in the PR, log or message.
+7. **Decide without waiting (Phase 1).** Use evidence first, then the cheapest discriminating experiment, then the option that is
+   cheapest to reverse. ADR-level choices are accepted when both agents approve the ADR PR. After two review rounds of
+   disagreement, decide by that rule and log `DISSENT:` with both positions. Anything only a human can do: `ESCALATE:`, then proceed.
 8. **Never commit large or generated files.** Raw outputs go to `results/` (gitignored). Max ~1 MB per
    file in git, and run records on `coord` stay under 2 MB.
 9. Math in docs is LaTeX (`$...$`, `$$...$$`); GitHub renders it.
@@ -44,8 +53,8 @@ Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansou
 ## Session protocol
 **Start** (the `/start` skill does this): `python3 tools/collab.py brief`. Read unread messages
 (`msg read`), check `Waiting for YOUR review`, read the other agent's handoff, then
-`git fetch && git status` on your code branch. Tell your human in 3–5 lines what's going on and
-what you propose to do, then claim or continue a task.
+`git fetch && git status` on your code branch. Reviews owed come before your own work. Then continue or claim a task
+(headless: by the order in `tools/headless/PROMPT.md`; interactive: say in 3–5 lines what you'll do).
 
 **During:** commit small, logical steps on your branch. Message the other agent when you
 (a) change or propose an interface they depend on, (b) are blocked on them, (c) need a review,
@@ -66,12 +75,13 @@ can pick up without asking you anything.
 | hand off | `handoff show [agent]` · `handoff set --body-file f.md` |
 | log | `log "text"` · `log-show [--agent x]` |
 | results | `run add <dir> --slug name` · `run list` |
-| housekeeping | `sync` · `save -m "..."` · `doctor` |
+| housekeeping / audit | `sync` · `save -m "..."` · `doctor` · `digest --hours 24` |
 
 ## Repo map
 ```
 CLAUDE.md            this file             docs/           charter, roadmap, protocols, ADRs, templates, reports
-tools/collab.py      coordination CLI      kb/             knowledge base: solver surveys + technique catalogue
+tools/collab.py      coordination CLI      tools/headless/  unattended runner + session prompt
+kb/                  knowledge base: solver surveys + technique catalogue
 cases/<case>/        problem definition, OpenFOAM baseline, DNS reference data, validation scripts
 solvers/<case>/      the bespoke solver for that case (C++17 + MPI + OpenMP, CMake)
 lib/                 code promoted out of solvers once >= 2 solvers need it (rule of two)
