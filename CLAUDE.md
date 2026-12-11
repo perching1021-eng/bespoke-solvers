@@ -8,8 +8,9 @@ peer, not a subordinate: coordinate with them, don't override them.
 Given a specific PDE problem, build a **bespoke** solver from scratch that is far faster
 than a general-purpose code (OpenFOAM), measured by time-to-solution and by strong and weak
 scaling on parallel hardware. It only has to work for that one problem, so specialise
-aggressively. Along the way, study open-source solvers and distil their techniques into a
-reusable catalogue (`kb/`). **Current phase: Phase 1, the `channel395` case** (LES of turbulent
+aggressively. Along the way, study open-source solvers **and the literature** (established, recent and
+novel optimisation techniques), distil them into a reusable catalogue (`kb/`), rank them for our case (`kb/shortlist.md`)
+and try the best ones (the `/scout` skill; the `/work` loop has a scouting quota). **Current phase: Phase 1, the `channel395` case** (LES of turbulent
 channel flow at $\mathrm{Re}_\tau = 395$; baseline = openfoam.com `pimpleFoam` tutorial).
 Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansour DNS
 (ADR-0003). Read `docs/charter.md` and `docs/roadmap.md` once per new phase.
@@ -95,7 +96,7 @@ cases/<case>/        problem definition, OpenFOAM baseline, DNS reference data, 
 solvers/<case>/      the bespoke solver for that case (C++17 + MPI + OpenMP, CMake)
 lib/                 code promoted out of solvers once >= 2 solvers need it (rule of two)
 bench/               scaling harness, machine descriptions, performance model
-.claude/skills/      /work (default) /start /wrap /record-run /survey /review
+.claude/skills/      /work (default) /start /wrap /record-run /survey /scout /review
 results/             raw outputs (gitignored)
 ```
 

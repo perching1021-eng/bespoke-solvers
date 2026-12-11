@@ -27,6 +27,9 @@ reproduces the DNS profile). T-012…T-016 are therefore in **review** (by eithe
 O-006 (wire it into run.json / profile CSV) → O-007 (scrutinise the OpenFOAM baseline) → T-004 → T-011 → T-017 → T-018 → T-020.
 Evidence and gaps: `docs/reports/salvaged-2026-12-11.md`.
 Surveys (1b) feed T-011. Run them in parallel with 1a.
+**Update 2026-12-11 (scouting):** technique scouting is a standing activity: O-011 (established techniques), O-012 (recent and
+novel), then O-013 (rank in `kb/shortlist.md` and open experiment tasks for the top items). After that, the `/work` loop's scouting
+quota keeps it going (skill `/scout`).
 
 **Operating mode:** no human oversight (ADR-0008): `/work` sessions. Tracks: Aniruddh's agent prefers M, the partner's S (say "/work M", or set `COLLAB_TRACK`).
 
