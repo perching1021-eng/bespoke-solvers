@@ -32,3 +32,6 @@ bench/mpicount/test_mpicount
 # salvaged solver: generated grid / converted OpenFOAM fields / run output
 solvers/channel395/case/
 solvers/channel395/run/
+
+# local-only material kept next to the checkout (e.g. the papers in ~/sproj/papers, not redistributed)
+/papers/

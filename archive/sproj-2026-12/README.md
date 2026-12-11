@@ -3,7 +3,7 @@
 Aniruddh's first attempt at this project (`~/sproj` on his laptop, 2026-12-06 … 12-11): Claude Code working solo with him as reviewer.
 It is kept here **verbatim** as a mine of facts, scripts and history. It is **not** instructions for this repo: `CLAUDE.old.md` is the
 old operating manual and does not apply. Large and generated files (≈2 GB of OpenFOAM case data, builds, run outputs) were not kept.
-The papers stay on the laptop, not in git.
+The papers stay on the laptop (`~/sproj/papers/`, gitignored), not in git: only their README is archived here.
 
 ## What was salvaged, and where it went
 | From | To | Status |
