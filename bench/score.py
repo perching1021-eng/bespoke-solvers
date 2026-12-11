@@ -10,7 +10,9 @@ The manifest lists the evidence (template: bench/eval/manifest.example.json):
   perf       run_scaling.py records per code, per size, on one or more machines (with --mpicount)
   latency    base + injected-latency records per code (measured latency exposure)
   comm       optional: run_scaling --mpicount records per code for the projection; without it the perf records are used
-             (perf timing is better taken without the LD_PRELOAD shim, so the two can be separate runs)
+             (perf timing is better taken without the LD_PRELOAD shim, so the two can be separate runs). Labelled by size
+             ({size: path | {long, short}}) and with spec codes.<code>.geometry, the geometry model is used
+             (bench/model/geometry.py: subdomain geometry, the same physical problem for both codes); a list uses project.py
   dt         optional time-step override per code
 
 Gates (all must pass for CLAIMABLE): accuracy with statistical margin, required hold-outs, no
@@ -31,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bench" / "model"))
 import project as model  # noqa: E402
+import geometry  # noqa: E402
 
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 
@@ -232,8 +235,38 @@ def comm_and_projection(card, spec, man, base):
     proj_out = {}
     T = {}
     for code in ("openfoam", "ours"):
+        x_lat = 1.0
+        if code in lat:
+            le = model.latency_exposure(load(lat[code]["base"], base), load(lat[code]["injected"], base))
+            x_lat = le["exposure"] if le["exposure"] is not None else 1.0
+        geom = spec.get("codes", {}).get(code, {}).get("geometry")
+        dt_man = man.get("dt", {}).get(code)
+        if isinstance(comm.get(code), dict) and geom:
+            # geometry-aware model (bench/model/geometry.py): comm records labelled by size, optionally long/short pairs
+            try:
+                cal = geometry.calibrate(geom, comm[code], spec["performance"]["sizes"], lambda p: load(p, base))
+            except (ValueError, KeyError) as e:
+                card.p(f"  {code}: {e}")
+                continue
+            c = max(cal["cs"], key=lambda c: c["n0"])
+            card.p(f"  {code} @ np={c['np']} ({c['n0']:.3g} cells/rank, {c['size']}): per step {c['m0']:.1f} msgs / {c['b0']:.3g} B p2p, "
+                   f"{c['k0']:.1f} collectives, {c['c0']:.1f} all-to-alls / {c['d0']:.3g} B; MPI time {c['t_mpi']:.3g}s of {c['t_step']:.3g}s")
+            card.p(f"    latency exposure (measured, injected delay): {x_lat:.2f}" if code in lat else
+                   "    latency exposure: not measured (assuming 1.0 = fully exposed)")
+            for ch in cal["check"]:
+                card.p(f"    model check {ch['size']}: p2p bytes {100 * (ch['bytes_model'] / ch['bytes_measured'] - 1):+.1f} %, "
+                       f"messages {ch['msgs_model']:.0f} vs {ch['msgs_measured']:.0f} measured")
+            pr = geometry.project(cal, spec, code, x_lat)
+            card.p(f"    problem: {pr['boxes']['strong']:.3g} stock boxes (strong), {pr['boxes']['weak_per_rank']:.3g} per rank (weak); "
+                   f"box mesh {geom['box_cells']}, decomposition {geom['decomp']}")
+            card.p(geometry.fmt_table(pr))
+            proj_out[code] = pr
+            T[code] = (pr, dt_man or c.get("dt"))
+            continue
         recs = []
         src = comm.get(code) or [r for rs in perf.get(code, {}).values() for r in (rs if isinstance(rs, list) else [rs])]
+        if isinstance(src, dict):
+            src = [e["long"] if isinstance(e, dict) else e for e in src.values()]
         for r in (src if isinstance(src, list) else [src]):
             recs.append(load(r, base))
         calibs = []
@@ -248,16 +281,12 @@ def comm_and_projection(card, spec, man, base):
         c = max(calibs, key=lambda c: c["n0"])
         card.p(f"  {code} @ np={c['np']} ({c['n0']:.3g} cells/rank): per step {c['m0']:.1f} msgs / {c['b0']:.3g} B p2p, "
                f"{c['k0']:.1f} collectives, {c['c0']:.1f} all-to-alls; MPI time {c['t_mpi']:.3g}s of {c['t_step']:.3g}s")
-        x_lat = 1.0
-        if code in lat:
-            le = model.latency_exposure(load(lat[code]["base"], base), load(lat[code]["injected"], base))
-            x_lat = le["exposure"] if le["exposure"] is not None else 1.0
-            card.p(f"    latency exposure (measured, injected delay): {x_lat:.2f}")
-        else:
-            card.p("    latency exposure: not measured (assuming 1.0 = fully exposed)")
+        card.p(f"    latency exposure (measured, injected delay): {x_lat:.2f}" if code in lat else
+               "    latency exposure: not measured (assuming 1.0 = fully exposed)")
+        card.p("    power-law model (no codes.<code>.geometry or unlabelled comm records): strong scaling at equal cells")
         pr = model.project(calibs, spec, code, x_lat)
         proj_out[code] = pr
-        T[code] = (pr, man.get("dt", {}).get(code) or c.get("dt"))   # manifest first, as in gate_perf: comm records are short starts
+        T[code] = (pr, dt_man or c.get("dt"))   # manifest first, as in gate_perf: comm records are short starts
         card.p(model.fmt_table(pr))
     if "ours" in T and "openfoam" in T and T["ours"][1] and T["openfoam"][1]:
         card.p("  PROJECTED speedup (cost per unit simulated time):")
@@ -349,11 +378,33 @@ def self_test():
         d = score(spec, man, td).data
         assert d["claimable"] and set(d["projection"]) == {"ours", "openfoam"}, d
         man.pop("comm")
+        # geometry model: comm records labelled by size; cells must match the spec's box mesh; strong = same physical problem
+        go = geometry._synthetic("go", 4, (160, 50, 240), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
+        gf = geometry._synthetic("gf", 4, (160, 50, 120), 1.25, 3.2e7, 2400, 414)
+        go["points"][0]["median_run"]["dt"] = 0.31                        # a short laminar start: not the scorecard dt
+        (td / "go.json").write_text(json.dumps(go))
+        (td / "gf.json").write_text(json.dumps(gf))
+        man["comm"] = {"ours": {"x16": str(td / "go.json")}, "openfoam": {"x16": str(td / "gf.json")}}
+        man["dt"] = {"ours": 0.27, "openfoam": 0.2}
+        c2 = score(spec, man, td)
+        pr = c2.data["projection"]
+        assert "boxes" in pr["ours"] and abs(pr["ours"]["strong"][0]["n_per_rank"] / pr["openfoam"]["strong"][0]["n_per_rank"] - 2) < 1e-9
+        line = next(x for x in c2.lines if x.strip().startswith("weak: p="))
+        s_w = (pr["openfoam"]["weak"][0]["T"] / 0.2) / (pr["ours"]["weak"][0]["T"] / 0.27)
+        assert f"{s_w:.2f}x" in line, (line, s_w)                         # manifest dt wins over the record's
+        gbad = geometry._synthetic("gb", 4, (160, 50, 120), 0.24, 1, 1, 1)
+        (td / "gb.json").write_text(json.dumps(gbad))
+        man["comm"]["ours"] = {"x16": str(td / "gb.json")}                 # OpenFOAM's mesh passed off as ours
+        c3 = score(spec, man, td)
+        assert "ours" not in c3.data["projection"] and any("box_cells" in x for x in c3.lines), c3.lines
+        man.pop("comm")
+        man.pop("dt")
         # single machine -> replication incomplete
         man["perf"] = {"ours": {"x16": [str(td / "o_lapA.json")]}, "openfoam": {"x16": [str(td / "f_lapA.json")]}}
         d = score(spec, man, td).data
         assert d["perf"] == INC and not d["claimable"], d
         print("\n".join(c.lines))
+    geometry.self_test()     # CI runs score.py --self-test only (adding a workflow step needs the workflow token scope)
     print("\nscore.py self-test: passed")
 
 
