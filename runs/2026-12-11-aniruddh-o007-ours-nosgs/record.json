@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "slug": "o007-ours-nosgs",
+  "question": "Our solver without SGS on the stock mesh: Re_tau and profile errors vs WALE (O-007 counterpart of the pimpleFoam no-SGS variant)",
+  "created_utc": "2026-12-11T17:20:09Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "834f161fb8",
+    "branch": "aniruddh/O-006-runjson-profiles",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "mpirun -n 2 build/channel395 -grid build/case/grid.dat -init restart:results/a001/new/restart.bin -les 0 -steps 10000 -stats 2500 -every 10 -log 1000 -save 10000 -out <run>; compare.py --halves",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.04631497254885619,
+          "urms+": 0.05199394703209042,
+          "vrms+": 0.130914363647789,
+          "wrms+": 0.19116190562741875,
+          "uv+": 0.023335437473155144,
+          "urms+_peak": 3.0547852633273984,
+          "urms+_peak_y+": 10.374297408454758,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.007966443222,
+          "Re_tau": 398.32216109999996,
+          "Re_tau_rel_err": 0.008410534430379646,
+          "note": "",
+          "file": "results/o007/ours-nosgs/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 834f161fb8 (40x50x30, 2 ranks, dt 0.2, no SGS)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.007966443222   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.007966338125   (nu dU/dy from the first cell centre; biased low)",
+            "averaging": "t0=4500.000000, t1=6000.000000, samples=750, steps=7500",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 11.949664833,
+          "sigma": {
+            "U+": 0.0016930334654327362,
+            "urms+": 0.010757486535171988,
+            "vrms+": 0.0031522741978642797,
+            "wrms+": 0.005306283194408939,
+            "uv+": 0.0029556942957957018
+          }
+        }
+      }
+    },
+    "re_tau": 398.32,
+    "u_tau_force": 0.00796644322,
+    "avg_window_eddy_turnovers": 11.9
+  }
+}
