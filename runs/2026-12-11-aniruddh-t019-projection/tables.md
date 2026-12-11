@@ -13,14 +13,17 @@ Latency exposure (measured, O-004, stock np 4, 20 us injected): OpenFOAM 1.00, o
 | ours | x4 | 4.8e+05 | 52.79 | 4.63 | 401 | 50 | 2121 | 4800 / 4000 | 4.0 | 12.0 | 5760 |
 | ours | x16 | 1.92e+06 | 241.02 | 21.08 | 458 | 50 | 5922 | 19200 / 8000 | 4.0 | 12.0 | 23040 |
 
-openfoam: bytes per face cell per step y 1798, z 1798; messages per neighbour per step 701; collectives fit k0 = 279 + 6.90 log2 N
+openfoam: bytes per face cell per step 1798; messages per neighbour per step 701; collectives fit k0 = 279 + 6.90 log2 N
   - stock: halo bytes measured 4604 kB, geometric model 4676 kB (+1.6 %)
   - x4: halo bytes measured 11506 kB, geometric model 11510 kB (+0.0 %)
   - x16: halo bytes measured 31728 kB, geometric model 31652 kB (-0.2 %)
 
-ours: bytes per face cell per step y 175, z 321; messages per neighbour per step 17; collectives fit k0 = 4 + 0.00 log2 N; all-to-all bytes factor f = 1.000
-  - stock: halo bytes measured 853 kB, geometric model 851 kB (-0.2 %)
-  - x4: halo bytes measured 2121 kB, geometric model 2122 kB (+0.1 %)
+ours: halo bytes and messages from the code (ours_halo); messages per neighbour per step 10; collectives fit k0 = 4 + 0.00 log2 N; all-to-all bytes factor f = 1.000
+  - stock: messages measured 50.0, model 50.0 (incl. 20 to itself); bytes to itself 264 kB of 853 kB
+  - stock: halo bytes measured 853 kB, geometric model 853 kB (-0.0 %)
+  - x4: messages measured 50.0, model 50.0 (incl. 20 to itself); bytes to itself 528 kB of 2121 kB
+  - x4: halo bytes measured 2121 kB, geometric model 2121 kB (+0.0 %)
+  - x16: messages measured 50.0, model 50.0 (incl. 20 to itself); bytes to itself 1056 kB of 5922 kB
   - x16: halo bytes measured 5922 kB, geometric model 5922 kB (-0.0 %)
 
 ## Projection (spec network). Efficiency relative to 1e3 ranks. Cost = core-s per eddy turnover per stock box.
@@ -33,42 +36,42 @@ ours: bytes per face cell per step y 175, z 321; messages per neighbour per step
 | B central | openfoam | weak | 1e+03 | 2.4e+05 | 34 x 1 x 29 | 0.06 | 1.33e+03 | 1.21e+03 | 18.1 | 95.9 | 1.00 | compute | 210 |
 | B central | openfoam | weak | 1e+04 | 2.4e+05 | 112 x 1 x 89 | 0.06 | 1.33e+03 | 1.21e+03 | 23 | 95.7 | 1.00 | compute | 211 |
 | B central | openfoam | weak | 1e+05 | 2.4e+05 | 340 x 1 x 294 | 0.06 | 1.34e+03 | 1.21e+03 | 26.8 | 95.9 | 0.99 | compute | 211 |
-| B central | ours | strong | 1e+03 | 2e+06 | 1 x 2 x 500 | 0.17 | 1.85e+03 | 916 | 6.47 | 924 | 1.00 | bandwidth | 51.5 |
-| B central | ours | strong | 1e+04 | 2e+05 | 1 x 12 x 833 | 0.66 | 274 | 80.3 | 10.8 | 183 | 0.67 | bandwidth | 76.3 |
-| B central | ours | strong | 1e+05 | 2e+04 | 1 x 50 x 2000 | 2.48 | 78.4 | 6.2 | 25.9 | 46.3 | 0.24 | bandwidth | 219 |
-| B central | ours | weak | 1e+03 | 4.8e+05 | 1 x 4 x 250 | 0.25 | 494 | 220 | 3.39 | 271 | 1.00 | bandwidth | 57.4 |
-| B central | ours | weak | 1e+04 | 4.8e+05 | 1 x 9 x 1111 | 0.51 | 614 | 220 | 14.3 | 380 | 0.81 | bandwidth | 71.3 |
-| B central | ours | weak | 1e+05 | 4.8e+05 | 1 x 20 x 5000 | 1.02 | 856 | 220 | 63 | 573 | 0.58 | bandwidth | 99.4 |
+| B central | ours | strong | 1e+03 | 2e+06 | 1 x 1 x 1000 | 0.26 | 1.65e+03 | 916 | 12.6 | 724 | 1.00 | compute | 46.1 |
+| B central | ours | strong | 1e+04 | 2e+05 | 1 x 9 x 1111 | 0.61 | 252 | 80.3 | 14.2 | 158 | 0.65 | bandwidth | 70.4 |
+| B central | ours | strong | 1e+05 | 2e+04 | 1 x 50 x 2000 | 2.48 | 79.2 | 6.2 | 25.9 | 47.1 | 0.21 | bandwidth | 221 |
+| B central | ours | weak | 1e+03 | 4.8e+05 | 1 x 3 x 333 | 0.26 | 458 | 220 | 4.37 | 233 | 1.00 | bandwidth | 53.1 |
+| B central | ours | weak | 1e+04 | 4.8e+05 | 1 x 7 x 1429 | 0.48 | 567 | 220 | 18.1 | 329 | 0.81 | bandwidth | 65.9 |
+| B central | ours | weak | 1e+05 | 4.8e+05 | 1 x 14 x 7143 | 0.90 | 802 | 220 | 89.6 | 493 | 0.57 | bandwidth | 93.1 |
 | C + Bruck/auto a2a | openfoam | strong | 1e+03 | 1e+06 | 38 x 1 x 26 | 0.03 | 5.27e+03 | 5.06e+03 | 18.1 | 195 | 1.00 | compute | 200 |
 | C + Bruck/auto a2a | openfoam | strong | 1e+04 | 1e+05 | 110 x 1 x 91 | 0.09 | 483 | 398 | 22.7 | 61.8 | 1.09 | compute | 183 |
 | C + Bruck/auto a2a | openfoam | strong | 1e+05 | 1e+04 | 259 x 2 x 193 | 0.24 | 70.9 | 27.6 | 26.8 | 16.6 | 0.74 | compute | 269 |
 | C + Bruck/auto a2a | openfoam | weak | 1e+03 | 2.4e+05 | 34 x 1 x 29 | 0.06 | 1.33e+03 | 1.21e+03 | 18.1 | 95.9 | 1.00 | compute | 210 |
 | C + Bruck/auto a2a | openfoam | weak | 1e+04 | 2.4e+05 | 112 x 1 x 89 | 0.06 | 1.33e+03 | 1.21e+03 | 23 | 95.7 | 1.00 | compute | 211 |
 | C + Bruck/auto a2a | openfoam | weak | 1e+05 | 2.4e+05 | 340 x 1 x 294 | 0.06 | 1.34e+03 | 1.21e+03 | 26.8 | 95.9 | 0.99 | compute | 211 |
-| C + Bruck/auto a2a | ours | strong | 1e+03 | 2e+06 | 1 x 2 x 500 | 0.17 | 1.85e+03 | 916 | 6.47 | 924 | 1.00 | bandwidth | 51.5 |
-| C + Bruck/auto a2a | ours | strong | 1e+04 | 2e+05 | 1 x 12 x 833 | 0.66 | 274 | 80.3 | 10.8 | 183 | 0.67 | bandwidth | 76.3 |
-| C + Bruck/auto a2a | ours | strong | 1e+05 | 2e+04 | 1 x 35 x 2857 | 2.10 | 68.3 | 6.2 | 0.923 | 61.2 | 0.27 | bandwidth | 190 |
-| C + Bruck/auto a2a | ours | weak | 1e+03 | 4.8e+05 | 1 x 4 x 250 | 0.25 | 494 | 220 | 3.39 | 271 | 1.00 | bandwidth | 57.4 |
-| C + Bruck/auto a2a | ours | weak | 1e+04 | 4.8e+05 | 1 x 9 x 1111 | 0.51 | 614 | 220 | 14.3 | 380 | 0.81 | bandwidth | 71.3 |
-| C + Bruck/auto a2a | ours | weak | 1e+05 | 4.8e+05 | 1 x 20 x 5000 | 1.02 | 856 | 220 | 63 | 573 | 0.58 | bandwidth | 99.4 |
+| C + Bruck/auto a2a | ours | strong | 1e+03 | 2e+06 | 1 x 1 x 1000 | 0.26 | 1.65e+03 | 916 | 12.6 | 724 | 1.00 | compute | 46.1 |
+| C + Bruck/auto a2a | ours | strong | 1e+04 | 2e+05 | 1 x 9 x 1111 | 0.61 | 252 | 80.3 | 14.2 | 158 | 0.65 | bandwidth | 70.4 |
+| C + Bruck/auto a2a | ours | strong | 1e+05 | 2e+04 | 1 x 30 x 3333 | 2.02 | 65.8 | 6.2 | 0.806 | 58.8 | 0.25 | bandwidth | 183 |
+| C + Bruck/auto a2a | ours | weak | 1e+03 | 4.8e+05 | 1 x 3 x 333 | 0.26 | 458 | 220 | 4.37 | 233 | 1.00 | bandwidth | 53.1 |
+| C + Bruck/auto a2a | ours | weak | 1e+04 | 4.8e+05 | 1 x 7 x 1429 | 0.48 | 567 | 220 | 18.1 | 329 | 0.81 | bandwidth | 65.9 |
+| C + Bruck/auto a2a | ours | weak | 1e+05 | 4.8e+05 | 1 x 14 x 7143 | 0.90 | 802 | 220 | 89.6 | 493 | 0.57 | bandwidth | 93.1 |
 | D + OF growth | openfoam | strong | 1e+03 | 1e+06 | 38 x 1 x 26 | 0.03 | 5.28e+03 | 5.06e+03 | 25.8 | 195 | 1.00 | compute | 200 |
 | D + OF growth | openfoam | strong | 1e+04 | 1e+05 | 110 x 1 x 91 | 0.09 | 492 | 398 | 31.6 | 61.8 | 1.07 | compute | 187 |
 | D + OF growth | openfoam | strong | 1e+05 | 1e+04 | 259 x 2 x 193 | 0.24 | 83 | 27.6 | 38.8 | 16.6 | 0.64 | latency | 315 |
 | D + OF growth | openfoam | weak | 1e+03 | 2.4e+05 | 34 x 1 x 29 | 0.06 | 1.33e+03 | 1.21e+03 | 25.4 | 95.9 | 1.00 | compute | 211 |
 | D + OF growth | openfoam | weak | 1e+04 | 2.4e+05 | 112 x 1 x 89 | 0.06 | 1.34e+03 | 1.21e+03 | 32 | 95.7 | 1.00 | compute | 212 |
 | D + OF growth | openfoam | weak | 1e+05 | 2.4e+05 | 340 x 1 x 294 | 0.06 | 1.35e+03 | 1.21e+03 | 37.6 | 95.9 | 0.99 | compute | 213 |
-| D + OF growth | ours | strong | 1e+03 | 2e+06 | 1 x 2 x 500 | 0.17 | 1.85e+03 | 916 | 6.47 | 924 | 1.00 | bandwidth | 51.5 |
-| D + OF growth | ours | strong | 1e+04 | 2e+05 | 1 x 12 x 833 | 0.66 | 274 | 80.3 | 10.8 | 183 | 0.67 | bandwidth | 76.3 |
-| D + OF growth | ours | strong | 1e+05 | 2e+04 | 1 x 35 x 2857 | 2.10 | 68.3 | 6.2 | 0.923 | 61.2 | 0.27 | bandwidth | 190 |
-| D + OF growth | ours | weak | 1e+03 | 4.8e+05 | 1 x 4 x 250 | 0.25 | 494 | 220 | 3.39 | 271 | 1.00 | bandwidth | 57.4 |
-| D + OF growth | ours | weak | 1e+04 | 4.8e+05 | 1 x 9 x 1111 | 0.51 | 614 | 220 | 14.3 | 380 | 0.81 | bandwidth | 71.3 |
-| D + OF growth | ours | weak | 1e+05 | 4.8e+05 | 1 x 20 x 5000 | 1.02 | 856 | 220 | 63 | 573 | 0.58 | bandwidth | 99.4 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+03 | 2e+06 | 16 x 1 x 62 | 0.02 | 1.7e+03 | 916 | 12.9 | 769 | 1.00 | compute | 47.3 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+04 | 2e+05 | 31 x 5 x 65 | 0.19 | 237 | 80.3 | 25.7 | 131 | 0.72 | bandwidth | 65.9 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+05 | 2e+04 | 38 x 20 x 132 | 0.81 | 48.6 | 6.2 | 1.28 | 41.1 | 0.35 | bandwidth | 135 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+03 | 4.8e+05 | 23 x 1 x 43 | 0.04 | 430 | 220 | 13 | 197 | 1.00 | compute | 50 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+04 | 4.8e+05 | 46 x 2 x 109 | 0.07 | 533 | 220 | 63.3 | 250 | 0.81 | bandwidth | 61.9 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+05 | 4.8e+05 | 58 x 10 x 172 | 0.37 | 725 | 220 | 126 | 379 | 0.59 | bandwidth | 84.2 |
+| D + OF growth | ours | strong | 1e+03 | 2e+06 | 1 x 1 x 1000 | 0.26 | 1.65e+03 | 916 | 12.6 | 724 | 1.00 | compute | 46.1 |
+| D + OF growth | ours | strong | 1e+04 | 2e+05 | 1 x 9 x 1111 | 0.61 | 252 | 80.3 | 14.2 | 158 | 0.65 | bandwidth | 70.4 |
+| D + OF growth | ours | strong | 1e+05 | 2e+04 | 1 x 30 x 3333 | 2.02 | 65.8 | 6.2 | 0.806 | 58.8 | 0.25 | bandwidth | 183 |
+| D + OF growth | ours | weak | 1e+03 | 4.8e+05 | 1 x 3 x 333 | 0.26 | 458 | 220 | 4.37 | 233 | 1.00 | bandwidth | 53.1 |
+| D + OF growth | ours | weak | 1e+04 | 4.8e+05 | 1 x 7 x 1429 | 0.48 | 567 | 220 | 18.1 | 329 | 0.81 | bandwidth | 65.9 |
+| D + OF growth | ours | weak | 1e+05 | 4.8e+05 | 1 x 14 x 7143 | 0.90 | 802 | 220 | 89.6 | 493 | 0.57 | bandwidth | 93.1 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+03 | 2e+06 | 1 x 1 x 1000 | 0.26 | 1.65e+03 | 916 | 12.6 | 724 | 1.00 | compute | 46.1 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+04 | 2e+05 | 31 x 4 x 81 | 0.15 | 233 | 80.3 | 31.9 | 121 | 0.71 | bandwidth | 65 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+05 | 2e+04 | 31 x 20 x 161 | 0.81 | 48.3 | 6.2 | 1.11 | 41 | 0.34 | bandwidth | 135 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+03 | 4.8e+05 | 19 x 1 x 53 | 0.04 | 419 | 220 | 12.9 | 186 | 1.00 | compute | 48.7 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+04 | 4.8e+05 | 46 x 2 x 109 | 0.07 | 525 | 220 | 63.3 | 242 | 0.80 | bandwidth | 61 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+05 | 4.8e+05 | 58 x 10 x 172 | 0.37 | 723 | 220 | 126 | 377 | 0.58 | bandwidth | 84 |
 
 ## Network balance (no network assumption): bytes sent per rank per step vs compute time
 
@@ -82,18 +85,18 @@ Required bandwidth per rank = bytes per step / compute time per step: the inject
 | B central | openfoam | weak | 1e+03 | 104 + 0 | 5055 | 21 |
 | B central | openfoam | weak | 1e+04 | 104 + 0 | 5055 | 21 |
 | B central | openfoam | weak | 1e+05 | 104 + 0 | 5055 | 21 |
-| B central | ours | strong | 1e+03 | 48 + 72 | 458 | 263 |
-| B central | ours | strong | 1e+04 | 146 + 92 | 401 | 593 |
-| B central | ours | strong | 1e+05 | 508 + 95 | 310 | 1947 |
-| B central | ours | weak | 1e+03 | 63 + 84 | 458 | 321 |
-| B central | ours | weak | 1e+04 | 115 + 91 | 458 | 449 |
-| B central | ours | weak | 1e+05 | 217 + 94 | 458 | 679 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+03 | 7 + 93 | 458 | 219 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+04 | 37 + 133 | 401 | 424 |
-| E what-if: ours on 3D blocks | ours | strong | 1e+05 | 148 + 387 | 310 | 1729 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+03 | 13 + 94 | 458 | 234 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+04 | 16 + 119 | 458 | 296 |
-| E what-if: ours on 3D blocks | ours | weak | 1e+05 | 67 + 138 | 458 | 449 |
+| B central | ours | strong | 1e+03 | 46 + 48 | 458 | 206 |
+| B central | ours | strong | 1e+04 | 115 + 91 | 401 | 513 |
+| B central | ours | strong | 1e+05 | 519 + 95 | 310 | 1981 |
+| B central | ours | weak | 1e+03 | 47 + 80 | 458 | 276 |
+| B central | ours | weak | 1e+04 | 89 + 89 | 458 | 390 |
+| B central | ours | weak | 1e+05 | 175 + 93 | 458 | 583 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+03 | 46 + 48 | 458 | 206 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+04 | 27 + 130 | 401 | 393 |
+| E what-if: ours on 3D blocks | ours | strong | 1e+05 | 147 + 387 | 310 | 1723 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+03 | 8 + 93 | 458 | 221 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+04 | 12 + 119 | 458 | 287 |
+| E what-if: ours on 3D blocks | ours | weak | 1e+05 | 66 + 138 | 458 | 446 |
 
 ## Sensitivity at 1e5 ranks: efficiency (relative to 1e3) over the network range
 
@@ -103,15 +106,15 @@ alpha_p2p 1/2/5 us, alpha_coll 3/10/30 us per log2 stage, node bandwidth 12.5/25
 |---|---|---|---|---|---|---|---|---|
 | B central | openfoam | strong | 0.20 | 0.87 | 0.74 | 59.1 | 287 | compute |
 | B central | openfoam | weak | 0.94 | 0.99 | 0.99 | 1.29e+03 | 1.69e+03 | compute |
-| B central | ours | strong | 0.15 | 0.33 | 0.24 | 42.4 | 196 | bandwidth |
-| B central | ours | weak | 0.50 | 0.66 | 0.58 | 538 | 1.91e+03 | bandwidth |
+| B central | ours | strong | 0.14 | 0.30 | 0.21 | 42.8 | 198 | bandwidth |
+| B central | ours | weak | 0.49 | 0.66 | 0.57 | 511 | 1.76e+03 | bandwidth |
 | C + Bruck/auto a2a | openfoam | strong | 0.20 | 0.87 | 0.74 | 59.1 | 287 | compute |
 | C + Bruck/auto a2a | openfoam | weak | 0.94 | 0.99 | 0.99 | 1.29e+03 | 1.69e+03 | compute |
-| C + Bruck/auto a2a | ours | strong | 0.20 | 0.37 | 0.27 | 37.3 | 173 | bandwidth |
-| C + Bruck/auto a2a | ours | weak | 0.50 | 0.66 | 0.58 | 538 | 1.91e+03 | bandwidth |
+| C + Bruck/auto a2a | ours | strong | 0.17 | 0.36 | 0.25 | 36.1 | 167 | bandwidth |
+| C + Bruck/auto a2a | ours | weak | 0.49 | 0.66 | 0.57 | 511 | 1.76e+03 | bandwidth |
 | D + OF growth | openfoam | strong | 0.16 | 0.76 | 0.64 | 67.7 | 355 | latency |
 | D + OF growth | openfoam | weak | 0.92 | 0.99 | 0.99 | 1.29e+03 | 1.76e+03 | compute |
-| D + OF growth | ours | strong | 0.20 | 0.37 | 0.27 | 37.3 | 173 | bandwidth |
-| D + OF growth | ours | weak | 0.50 | 0.66 | 0.58 | 538 | 1.91e+03 | bandwidth |
-| E what-if: ours on 3D blocks | ours | strong | 0.25 | 0.48 | 0.35 | 27.5 | 121 | bandwidth |
-| E what-if: ours on 3D blocks | ours | weak | 0.50 | 0.69 | 0.59 | 473 | 1.55e+03 | bandwidth |
+| D + OF growth | ours | strong | 0.17 | 0.36 | 0.25 | 36.1 | 167 | bandwidth |
+| D + OF growth | ours | weak | 0.49 | 0.66 | 0.57 | 511 | 1.76e+03 | bandwidth |
+| E what-if: ours on 3D blocks | ours | strong | 0.24 | 0.47 | 0.34 | 27.3 | 120 | bandwidth |
+| E what-if: ours on 3D blocks | ours | weak | 0.49 | 0.68 | 0.58 | 472 | 1.54e+03 | bandwidth |

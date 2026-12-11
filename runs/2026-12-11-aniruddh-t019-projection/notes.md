@@ -12,8 +12,12 @@ the assumed network?
   node) and varied in the sensitivity table.
 
 **Method:** `analyse.py` (copied here; it reads the O-004 records from `results/wt-t018/results/o004/`). Everything is PROJECTED.
-- Halo bytes = face cells by direction x bytes per face cell per step. Fitted on the 3 sizes: OpenFOAM 1798 B (one constant), ours
-  y 175 B and z 321 B. The fit reproduces every measured halo volume within 1.6 %.
+- Halo bytes:
+  - **ours, from the code**, not fitted: 22 field-planes per step. Each RK stage does `fillGhosts` (u, v, w with edges) and `project`
+    (u, v, w, then $\phi$), plus one exchange of $\nu_\text{eff}$ per step; with one rank across periodic $x$ the $x$ faces go to
+    the rank itself (counted by mpicount, never on a network). This reproduces the measured bytes (853/2121/5922 kB) and messages
+    (50) exactly at all three sizes.
+  - **OpenFOAM, fitted:** 1798 B per processor-face cell per step (one constant), within 1.6 % at all three sizes.
 - Our all-to-alls: 12 per step, half on each sub-communicator, $8n(P-1)/P$ bytes each (calibrated factor 1.000).
 - Process grids: ours x-pencils $1 \times p_y \times p_z$ with $p_y \le N_y = 50$ (as built), $p_y$ autotuned; OpenFOAM compact 3D
   blocks.
@@ -25,20 +29,21 @@ the assumed network?
 | code | weak $10^5$ | strong $10^5$ | bound at scale | bytes per cell per step (weak, $10^3 \to 10^5$) | required MB/s per rank |
 |---|---|---|---|---|---|
 | pimpleFoam | 0.99 | 0.74 (0.64 if its reductions grow with $\log N$) | compute | 104 | 21 |
-| ours, as built | 0.58 | 0.24 | network bandwidth | 147 → 311 | 321 → 679 |
+| ours, as built | 0.57 | 0.21 (0.25 with Bruck all-to-all) | network bandwidth | 127 → 268 | 276 → 583 |
 
 - **Ours is bound by network bandwidth from $10^3$ ranks on.**
-  - The spec network gives 260 MB/s per rank, but our solver needs 320–680 MB/s per rank before communication costs as much as compute.
+  - The spec network gives 260 MB/s per rank, but our solver needs 280–580 MB/s per rank before communication costs as much as compute.
   - The transposes move ~94 B per cell per step.
-  - The halo of the x-pencils grows from 63 to 217 B per cell. The pencils span the whole $N_x$, which grows with the domain, while
+  - The halo of the x-pencils grows from 47 to 175 B per cell. The pencils span the whole $N_x$, which grows with the domain, while
     $N_y = 50$ caps $p_y$, so at $10^5$ ranks the cross-section is a few cells.
 - **pimpleFoam stays compute-bound.** Its 5 µs per cell per step hides its 104 B per cell. At strong $10^5$ ranks its ~410
   reductions per step make latency comparable to compute.
-- **What-if, ours on 3D blocks** (2 extra transposes per Poisson solve): the halo drops to 13–67 B per cell. Weak efficiency at $10^5$
-  stays 0.59 because the transposes still dominate. Strong efficiency at $10^5$ goes from 0.24 to 0.35.
-- **Sensitivity** (36 network combinations) at $10^5$ ranks, weak efficiency: ours 0.50–0.66, OpenFOAM 0.92–0.99.
+- **What-if, ours on 3D blocks** (2 extra transposes per Poisson solve): the halo drops to 8–66 B per cell. Weak efficiency at $10^5$
+  stays 0.58 because the transposes still dominate. Strong efficiency at $10^5$ goes from 0.21 to 0.34.
+- **Sensitivity** (36 network combinations) at $10^5$ ranks, weak efficiency: ours 0.49–0.66, OpenFOAM 0.92–0.99.
 - **The spec projection understates our traffic.** `bench/model/project.py`, i.e. score.py §4, gives ours a weak efficiency of 0.98
-  at $10^5$, because its $n^{1/2}$ halo law and its laptop off-rank fraction of 1/2 understate our bytes about 5x.
+  at $10^5$, because its $n^{1/2}$ halo law and its laptop off-rank fraction of 1/2 understate our bytes about 4x. It also counts our
+  $x$ self-messages as network traffic and projects strong scaling at equal cells, not for the same physical problem.
 
 **Caveats:**
 - c_cell comes from 4 ranks on the laptop (its memory-bandwidth share, its cache sizes).

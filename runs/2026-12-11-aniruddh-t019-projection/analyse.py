@@ -54,6 +54,35 @@ def faces(N, P):
     return {"x": fx * sy * sz, "y": fy * sx * sz, "z": fz * sx * sy}, fx + fy + fz
 
 
+# Our solver's halo traffic per step, from its code (channel.cpp, comm.cpp): 3 RK stages x (fillGhosts: exchangeAll of
+# u, v, w; project: exchange of u, v, w and of phi) + 1 exchangeAll of nu_eff = 10 field-planes with edges (exchangeAll goes
+# direction by direction, later directions carry the earlier ghosts) and 12 face-only field-planes. A rank that is its own
+# neighbour (one rank across periodic x) still sends through MPI: mpicount counts it, the network never sees it.
+OURS_ALL, OURS_FACE, OURS_EXCH = 10, 12, 10
+
+
+def ours_halo(N, P):
+    """(bytes to other ranks, bytes to self, messages to other ranks) per step and rank, average over y positions."""
+    (Nx, Ny, Nz), (px, py, pz) = N, P
+    sx, sy, sz = Nx / px, Ny / py, Nz / pz
+    ny = 2.0 * (py - 1) / py                 # y neighbours (walls at the ends)
+    nzn = 2.0                                # z neighbours (periodic); pz = 1 means itself
+    nxn = 2.0
+    all_ = {"x": nxn * sy * sz, "y": ny * (sx + 2) * sz, "z": nzn * (sx + 2) * (sy + 2)}
+    face = {"x": nxn * sy * sz, "y": ny * sx * sz, "z": nzn * sx * sy}
+    self_dirs = {"x": px == 1, "y": False, "z": pz == 1}
+    net = slf = 0.0
+    msgs = 0.0
+    for d_ in "xyz":
+        b = 8.0 * (OURS_ALL * all_[d_] + OURS_FACE * face[d_])
+        if self_dirs[d_]:
+            slf += b
+        else:
+            net += b
+            msgs += OURS_EXCH * {"x": nxn, "y": ny, "z": nzn}[d_]
+    return net, slf, msgs
+
+
 def lsq2(rows):
     """Least squares b = a1 x1 + a2 x2 (no intercept)."""
     s11 = sum(r[0] * r[0] for r in rows); s12 = sum(r[0] * r[1] for r in rows); s22 = sum(r[1] * r[1] for r in rows)
@@ -81,7 +110,7 @@ def calibrate(code):
         cs.append(c)
     # halo bytes per face cell per step, by direction (x faces: none on the laptop; assume like z, the other periodic one)
     if code == "ours":
-        ay, az = lsq2([(c["faces"]["y"], c["faces"]["z"], c["b0"]) for c in cs])
+        ay = az = None                        # exact model, see ours_halo(); checked below
     else:
         a = sum(c["b0"] for c in cs) / sum(c["faces"]["y"] + c["faces"]["z"] for c in cs)
         ay = az = a
@@ -93,7 +122,7 @@ def calibrate(code):
     a2a = None
     if code == "ours":  # 12 all-to-alls, P = 2 on both sub-communicators at np 4: off-rank fraction 1/2
         a2a = sum(c["d0"] / (8 * c["n0"] * c["c0"] * 0.5) for c in cs) / len(cs)
-    return {"cs": cs, "ay": ay, "az": az, "ax": az, "msg_per_nbr": msg_per_nbr, "k0_fit": (ym - kb * xm, kb),
+    return {"cs": cs, "ay": ay, "az": az, "ax": az, "msg_per_nbr": msg_per_nbr if code == "openfoam" else OURS_EXCH, "k0_fit": (ym - kb * xm, kb),
             "c0": round(sum(c["c0"] for c in cs) / 3), "a2a_f": a2a}
 
 
@@ -120,12 +149,16 @@ def step(cal, code, p, k, net, v, x_lat, grid):
     beta = net["ranks_per_node"] / net["node_bandwidth_Bps"]
     F, nb = faces((Nx, Ny, Nz), grid)
     nb *= v.get("nbr_factor", {}).get(code, 1.0)
-    halo_b = cal["ax"] * F["x"] + cal["ay"] * F["y"] + cal["az"] * F["z"]
+    if code == "ours":
+        halo_b, _, msgs = ours_halo((Nx, Ny, Nz), grid)
+    else:
+        halo_b = cal["ax"] * F["x"] + cal["ay"] * F["y"] + cal["az"] * F["z"]
+        msgs = cal["msg_per_nbr"] * nb
     k0 = c["k0"]
     if code == "openfoam" and v.get("k0_growth"):
         a, b = cal["k0_fit"]
         k0 = max(k0, a + b * math.log2(N))
-    lat = cal["msg_per_nbr"] * nb * net["alpha_p2p_s"] + k0 * net["alpha_coll_s"] * math.ceil(math.log2(p))
+    lat = msgs * net["alpha_p2p_s"] + k0 * net["alpha_coll_s"] * math.ceil(math.log2(p))
     bw = halo_b * beta
     nbytes = halo_b
     if code == "ours":
@@ -200,11 +233,17 @@ def main():
                      f"{1e9 * c['c_cell']:.0f} | {c['m0']:.0f} | {c['b0'] / 1e3:.0f} | {c['faces']['y']:.0f} / {c['faces']['z']:.0f} | "
                      f"{c['k0']:.1f} | {c['c0']:.1f} | {c['d0'] / 1e3:.0f} |")
     for code, cal in CAL_.items():
-        L.append(f"\n{code}: bytes per face cell per step y {cal['ay']:.0f}, z {cal['az']:.0f}; messages per neighbour per step "
-                 f"{cal['msg_per_nbr']:.0f}; collectives fit k0 = {cal['k0_fit'][0]:.0f} + {cal['k0_fit'][1]:.2f} log2 N"
+        L.append(f"\n{code}: " + (f"bytes per face cell per step {cal['ay']:.0f}" if cal['ay'] else "halo bytes and messages from the code (ours_halo)")
+                 + f"; messages per neighbour per step {cal['msg_per_nbr']:.0f}; collectives fit k0 = {cal['k0_fit'][0]:.0f} + {cal['k0_fit'][1]:.2f} log2 N"
                  + (f"; all-to-all bytes factor f = {cal['a2a_f']:.3f}" if cal["a2a_f"] else ""))
         for c in cal["cs"]:
-            pred = cal["ay"] * c["faces"]["y"] + cal["az"] * c["faces"]["z"]
+            if cal["ay"]:
+                pred = cal["ay"] * c["faces"]["y"] + cal["az"] * c["faces"]["z"]
+            else:
+                nb_, sb_, mm_ = ours_halo(c["N"], (1, 2, 2))
+                pred = nb_ + sb_
+                L.append(f"  - {c['size']}: messages measured {c['m0']:.1f}, model {mm_ + OURS_EXCH * 2:.1f} (incl. 20 to itself); "
+                         f"bytes to itself {sb_ / 1e3:.0f} kB of {pred / 1e3:.0f} kB")
             L.append(f"  - {c['size']}: halo bytes measured {c['b0'] / 1e3:.0f} kB, geometric model {pred / 1e3:.0f} kB "
                      f"({100 * (pred / c['b0'] - 1):+.1f} %)")
     L.append("\n## Projection (spec network). Efficiency relative to 1e3 ranks. Cost = core-s per eddy turnover per stock box.\n")
