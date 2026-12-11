@@ -1,7 +1,7 @@
 ---
 id: T-002
 title: Reproduce OpenFOAM channel395 baseline and pin down the exact case spec
-status: review
+status: done
 owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
@@ -31,3 +31,4 @@ Run the stock channel395 tutorial and turn every number we rely on into a verifi
 - 2026-12-11 16:49 UTC aniruddh: claimed -> review -- PR #7. spec/ committed; case facts all VERIFIED (spec/ or v2606 source for defaults); full stock Allrun = run record runs/2026-12-11-aniruddh-t002-of-stock-full (269 s, rc 0). Found: stock Allrun scrambles the IC (renumberMesh -constant). run_baseline.sh fixed (NP>1 abort; consistent renumbering).
 - 2026-12-11 17:08 UTC orch: orch review: APPROVE after must-fix evidence (run_baseline.sh 4 20 + check_initial_order.py OK pasted). Should-fix: openfoam.md §8 u_tau/bar outdated; snapshot 0.orig boundaryField (nut wall BC). Relayed via board; author merges.
 - 2026-12-11 17:33 UTC aniruddh: orch review relayed on PR #7; must-fix evidence: run_baseline.sh 4 20 smoke -> renumberMesh -overwrite, n (1 2 2), 4x15000 cells, 20 steps rc 0, check_initial_order OK; should-fixes 2,3 done in 759cdaa; auto-merge set
+- 2026-12-11 17:37 UTC aniruddh: review -> done -- PR #7 merged 17:34 UTC. Reviewer orch approved (coord msg 20261211T170825Z) conditional on the smoke evidence, posted on the PR; should-fixes done in 759cdaa
