@@ -1,4 +1,10 @@
-# Headless agents (Phase 1, ADR-0008)
+# Optional: fully unattended runs (ADR-0008)
+
+> **Not the normal way to work.** Normally you start Claude Code in your clone and type `/work` (README → How to start).
+> Use this only if you want sessions to start by themselves (overnight, say). It runs as the same agent user and clone as your `/work` sessions.
+> Don't run both at the same time on one clone: pause the runner (`touch .collab/STOP`) before an interactive session.
+
+## What it does
 
 Each laptop runs one agent unattended: `run_agent.sh` starts a non-interactive Claude Code session
 (`claude -p`) every `INTERVAL_MIN` minutes with the instructions in `PROMPT.md`. Every session does the same

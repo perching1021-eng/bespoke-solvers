@@ -79,10 +79,12 @@ simultaneous `task claim T-007` calls cannot both succeed: the loser sees "alrea
 - **`coord` gets into a strange state** (e.g. a manual edit conflicts): `cd .collab/coord && git status`, fix it like any git repo, then `collab.py save -m`. Worst case: `git worktree remove --force .collab/coord && python3 tools/collab.py setup --agent <id>`.
 - **Adding a third agent:** `collab.py setup --agent <id> --prefix <unused letter>`. Nothing else changes.
 
-## 8. Headless operation (Phase 1, ADR-0008)
-- Each laptop runs `tools/headless/run_agent.sh` as a separate Linux user. Every `INTERVAL_MIN` minutes it starts
-  `claude -p` with `tools/headless/PROMPT.md`: orient → unblock the other agent → reviews → own task → `/wrap`.
+## 8. Operation without human oversight (Phase 1, ADR-0008)
+- **Normal:** each human starts Claude Code in the agent's clone, as the agent's own Linux user, and types `/work`. The agent loops (unblock the other agent → reviews →
+  own task → PR/merge → handoff) until told to stop. The human approves nothing. `.claude/settings.json` auto-accepts edits and allows the
+  project's usual commands, so permission prompts are rare. Claude Code itself still blocks the deny-listed foot-guns.
+- **Optional, unattended:** `tools/headless/run_agent.sh` runs one task per session on a schedule, as the same agent user (its README).
 - Agents never ask and never wait. They log tagged lines instead, and `collab.py digest` turns those into the human audit view:
   `ESCALATE` (needs a human), `DISSENT`, `SPEC-CHANGE`, `SELF-MERGED`, `FAILED`, `DECISION`, `ASSUMPTION`.
-- Kill switches: `.collab/STOP` (one laptop) or a `STOP` file on the `coord` branch (both laptops).
-- Long runs go to the background and are picked up in a later session. Benchmarks only run when the machine is idle.
+- Kill switches: tell the session "stop and wrap up"; `.collab/STOP` (one clone) or a `STOP` file on the `coord` branch (all agents).
+- Long runs go to the background and are picked up later. Benchmarks only run when the machine is idle.
