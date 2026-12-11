@@ -131,6 +131,9 @@ int run(int argc, char** argv) {
     } else if (o.init.rfind("restart:", 0) == 0) {
         const std::string file = o.init.substr(8);
         core::readFields(file, {&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
+        // readFields fills interiors only. The first substep reads p's face ghosts (pressure
+        // gradient across the periodic x wrap and rank boundaries), so fill them now (A-001).
+        core::exchange({&c.p}, d);
         double t = 0;
         long n = 0;
         if (rank == 0) {

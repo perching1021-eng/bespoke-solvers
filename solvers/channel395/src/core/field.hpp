@@ -3,9 +3,9 @@
 // Interior cells are i = 0..n0-1, j = 0..n1-1, k = 0..n2-1. Ghost cells sit at
 // index -1 and n on each side. Storage is one contiguous array, x fastest:
 //     v[(i+1) + s1*(j+1) + s2*(k+1)],  s1 = n0+2,  s2 = (n0+2)*(n1+2).
-// Ghosts are filled by core::exchange() (halo.hpp) from the neighbouring ranks.
-// Only the 6 face-neighbour ghost layers are filled; edge and corner ghosts are
-// never needed, because every stencil in this solver reaches face neighbours only.
+// Ghosts are filled from the neighbouring ranks by core::exchange() (comm.hpp), which
+// fills the 6 face layers, or core::exchangeAll(), which also fills edges and corners
+// (the staggered stress and WALE stencils read e.g. u(i, j+1, k) beside nu at an edge).
 //
 // A vector field is three scalar fields (one per component), so each component
 // is a plain contiguous array: OpenFOAM also solves U component by component.

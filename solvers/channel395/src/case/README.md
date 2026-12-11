@@ -23,8 +23,11 @@ Per step (3 RK stages): ~10 halo exchanges, 12 all-to-alls (pressure solves), **
 On the laptop the convection/stress kernel (`rhs`) takes 40–50% of the step and the pressure solve 25–45%. Measurements: `docs/reports/salvaged-2026-12-11.md`.
 
 ## Tests
-`tests/test_m3.cpp` (projection, laminar steady state and convergence order, inviscid conservation, layout independence) and
+`tests/test_m3.cpp` (projection, laminar steady state and convergence order, inviscid conservation on a uniform **and** a graded grid
+with the case's grading 10.7, layout independence) and
 `tests/test_m4.cpp` (WALE vs the textbook formula on a linear field; $\nu_t = 0$ in plane shear; LES layout independence).
+`tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks. That needs `p`'s ghosts
+exchanged after reading a restart file, and deterministic FFTW plans (`FFTW_ESTIMATE`). Both were added in A-001.
 Layout tests can't catch a formula that is wrong identically on every layout: only reference values can (M4 found a real bug that way).
 
 ## Open questions

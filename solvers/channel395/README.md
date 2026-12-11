@@ -13,7 +13,7 @@ been through this repo's review or ADR-0007 gates yet: tasks T-012…T-016 are i
 ## Build, test, run
 ```bash
 cmake -S solvers/channel395 -B build && cmake --build build -j      # needs MPI, FFTW3 (libfftw3), python3
-ctest --test-dir build --output-on-failure                          # infra tests + 38 solver runs on 1-8 ranks (~1-2 min)
+ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart (~1 min)
 # OpenFOAM's initial field (needs the tutorial; v2606 name periodicPlaneChannel):
 python3 solvers/channel395/tools/foam_to_raw.py <tutorial>/0.orig/U.gz -o results/case/U_foam.bin
 mpirun -n 4 build/channel395 -grid build/case/grid.dat -init foam:results/case/U_foam.bin -steps 20000 -stats 5000 -out results/runs/r1
@@ -56,6 +56,11 @@ tools/                 make_grid.py (blockMesh's grading), foam_to_raw.py, profi
 **Known integration gaps** (task O-006): the solver does not yet use the infrastructure layer. It writes `timing.txt`, not
 `run.json` (so `bench/run_scaling.py --parser runjson` and `bench/score.py` can't read it yet), and it writes `profiles.dat`, not the
 profile CSV contract (`docs/validation-protocol.md` §3) with half-window profiles. There are two `core` namespaces until someone unifies them.
+
+**Fixed after the salvage (A-001, from the T-015/T-016 review):** (1) convection now uses the symmetry-preserving interpolation
+([design](../../docs/design/channel395-v0.md) §3). The old distance weights conserved energy only on uniform grids, and M3's ratio-8 test ran
+only on a uniform grid; it now also runs on the case's grading. (2) Restarts are bitwise reproducible: `p`'s ghosts are exchanged after reading,
+and FFTW plans with `FFTW_ESTIMATE`. The Status table and milestone rows below come from the old scheme.
 
 ## Milestones (previous attempt, all 2026-12-11; development time logged per milestone)
 | # | what | validated by | time |

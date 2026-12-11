@@ -75,18 +75,21 @@ PoissonFFT::PoissonFFT(const Decomp& d, double dx, double dz,
     for (int m = 0; m < Nx; ++m) { double s = std::sin(M_PI * m / Nx); lamX_[m] = -4.0 * s * s / (dx * dx); }
     for (int m = 0; m < Nz; ++m) { double s = std::sin(M_PI * m / Nz); lamZ_[m] = -4.0 * s * s / (dz * dz); }
 
-    // FFTW plans (FFTW_MEASURE overwrites the buffers while planning: fine here).
+    // FFTW plans. FFTW_ESTIMATE, not FFTW_MEASURE: MEASURE picks the algorithm by timing it, so two
+    // processes can get different plans and different round-off, which breaks bitwise restarts
+    // (A-001). If timing shows MEASURE is clearly faster, use it with saved wisdom instead (A-002).
+    const unsigned flags = FFTW_ESTIMATE;
     const fftw_r2r_kind fwd = FFTW_R2HC, bwd = FFTW_HC2R;
     const int nxLines = bx_.n[1] * bx_.n[2];          // x lines in X: contiguous
     planXf_ = fftw_plan_many_r2r(1, &N_[0], nxLines, bufX_.data(), nullptr, 1, Nx,
-                                 bufX_.data(), nullptr, 1, Nx, &fwd, FFTW_MEASURE);
+                                 bufX_.data(), nullptr, 1, Nx, &fwd, flags);
     planXb_ = fftw_plan_many_r2r(1, &N_[0], nxLines, bufX_.data(), nullptr, 1, Nx,
-                                 bufX_.data(), nullptr, 1, Nx, &bwd, FFTW_MEASURE);
+                                 bufX_.data(), nullptr, 1, Nx, &bwd, flags);
     const int nzLines = bz_.n[0] * bz_.n[1];          // z lines in Z: stride nx*ny
     planZf_ = fftw_plan_many_r2r(1, &N_[2], nzLines, bufZ_.data(), nullptr, nzLines, 1,
-                                 bufZ_.data(), nullptr, nzLines, 1, &fwd, FFTW_MEASURE);
+                                 bufZ_.data(), nullptr, nzLines, 1, &fwd, flags);
     planZb_ = fftw_plan_many_r2r(1, &N_[2], nzLines, bufZ_.data(), nullptr, nzLines, 1,
-                                 bufZ_.data(), nullptr, nzLines, 1, &bwd, FFTW_MEASURE);
+                                 bufZ_.data(), nullptr, nzLines, 1, &bwd, flags);
     if (!planXf_ || !planXb_ || !planZf_ || !planZb_) fail(d, "FFTW planning failed");
 }
 
