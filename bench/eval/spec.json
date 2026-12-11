@@ -50,7 +50,7 @@
   "codes": {
     "openfoam": {"halo_exponent": 0.667, "alltoall_partners": "none",
                  "_note": "scotch decomposition ~ compact 3D subdomains"},
-    "ours": {"halo_exponent": 0.667, "alltoall_partners": "none",
-             "_note": "PLACEHOLDER until ADR-0006: pencils would be halo_exponent 0.5 and alltoall_partners sqrt"}
+    "ours": {"halo_exponent": 0.5, "alltoall_partners": "sqrt",
+             "_note": "x-pencils 1 x py x pz (ADR-0006 as built): halo ~ Nx * N_yz/sqrt(p) = n^(1/2); the 4 transposes per Poisson solve are Alltoallv on MPI_Cart_sub row/column communicators of size py, pz ~ sqrt(p) (src/core/poisson_fft.cpp)"}
   }
 }

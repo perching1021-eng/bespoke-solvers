@@ -9,6 +9,8 @@ The manifest lists the evidence (template: bench/eval/manifest.example.json):
   configs    run.json of the main and hold-out runs (checks that nothing was retuned)
   perf       run_scaling.py records per code, per size, on one or more machines (with --mpicount)
   latency    base + injected-latency records per code (measured latency exposure)
+  comm       optional: run_scaling --mpicount records per code for the projection; without it the perf records are used
+             (perf timing is better taken without the LD_PRELOAD shim, so the two can be separate runs)
   dt         optional time-step override per code
 
 Gates (all must pass for CLAIMABLE): accuracy with statistical margin, required hold-outs, no
@@ -226,14 +228,14 @@ def gate_perf(card, spec, man, base):
 
 def comm_and_projection(card, spec, man, base):
     card.h("4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network)")
-    perf, lat = man.get("perf", {}), man.get("latency", {})
+    perf, lat, comm = man.get("perf", {}), man.get("latency", {}), man.get("comm", {})
     proj_out = {}
     T = {}
     for code in ("openfoam", "ours"):
         recs = []
-        for size, rs in perf.get(code, {}).items():
-            for r in (rs if isinstance(rs, list) else [rs]):
-                recs.append(load(r, base))
+        src = comm.get(code) or [r for rs in perf.get(code, {}).values() for r in (rs if isinstance(rs, list) else [rs])]
+        for r in (src if isinstance(src, list) else [src]):
+            recs.append(load(r, base))
         calibs = []
         for r in recs:
             try:
@@ -342,6 +344,11 @@ def self_test():
         errs("acc.json", 0.055, 0.004)
         assert score(spec, man, td).data["accuracy"] == FAIL
         errs("acc.json", 0.04, 0.002)
+        # 'comm' records (mpicount profiles taken separately from the timing runs) feed the projection, not the perf gates
+        man["comm"] = {"ours": [str(td / "o_lapA.json")], "openfoam": [str(td / "f_lapA.json")]}
+        d = score(spec, man, td).data
+        assert d["claimable"] and set(d["projection"]) == {"ours", "openfoam"}, d
+        man.pop("comm")
         # single machine -> replication incomplete
         man["perf"] = {"ours": {"x16": [str(td / "o_lapA.json")]}, "openfoam": {"x16": [str(td / "f_lapA.json")]}}
         d = score(spec, man, td).data
