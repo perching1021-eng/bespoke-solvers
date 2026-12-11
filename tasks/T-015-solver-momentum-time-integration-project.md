@@ -1,8 +1,8 @@
 ---
 id: T-015
 title: Solver: momentum, time integration, projection
-status: open
-owner: 
+status: review
+owner: orch
 phase: 1d
 module: solvers/channel395/src/timestep
 depends: [T-014]
@@ -23,3 +23,4 @@ Advance velocity with the chosen scheme and project to divergence-free.
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: open -> review -- Implementation salvaged from the previous attempt into solvers/channel395 (see its README, Module map). 38 test runs pass on GCC13/OpenMPI4.1 and GCC16/OpenMPI5. Reviewer: check against docs/design/channel395-v0.md and this task's DoD, then set done or open fix-up tasks.
