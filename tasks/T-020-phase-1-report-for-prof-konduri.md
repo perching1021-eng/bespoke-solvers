@@ -21,3 +21,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 17:22 UTC orch: orch: deadline Wed 2026-12-16 (Aniruddh meets Prof. Konduri within a week). Contents and plan: O-014.
