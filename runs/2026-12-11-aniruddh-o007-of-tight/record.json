@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "slug": "o007-of-tight",
+  "question": "O-007: pimpleFoam with tight pressure-velocity coupling (nCorrectors 3, p relTol 0 tol 1e-7, pFinal tol 1e-7, UFinal tol 1e-8) (consistent IC): does Re_tau move towards the DNS?",
+  "created_utc": "2026-12-11T18:19:02Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "7ee1976",
+    "branch": "aniruddh/O-007-of-baseline",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "FOAM_SET='system/fvSolution:PIMPLE/nCorrectors=3;system/fvSolution:solvers/p/relTol=0;system/fvSolution:solvers/p/tolerance=1e-7;system/fvSolution:solvers/pFinal/tolerance=1e-7;system/fvSolution:solvers/\"(U|k|nuTilda)Final\"/tolerance=1e-8' T_HALF=500 MPIRUN_FLAGS='--bind-to none' run_accuracy.sh 4 o007-v-tight; to_profile.py --start 500 --times 1000 1500; compare.py --halves",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.09700367527979428,
+          "urms+": 0.17811879259257862,
+          "vrms+": 0.18631205382222396,
+          "wrms+": 0.13499538335996641,
+          "uv+": 0.06760143372188122,
+          "urms+_peak": 3.4414947494974184,
+          "urms+_peak_y+": 13.33391060934956,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.006954329368,
+          "Re_tau": 347.7164694431494,
+          "Re_tau_rel_err": 0.11970514065025474,
+          "note": "",
+          "file": "results/o007/o007-v-tight-prof/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "pimpleFoam OpenFOAM-2606 (o007-v-tight, 4 ranks)",
+            "nu": "2e-05",
+            "delta": "1.000000003",
+            "u_tau": "0.006954329368   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+            "u_tau_wall": "0.006953751498   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+            "averaging": "t0=500.000000, t1=1500.000000, samples=5000, steps=5000",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units",
+            "nut_wall_over_nu": "0.0002524   (first cell rows, instantaneous at the write time(s); wall BC zeroGradient)"
+          },
+          "avg_window_eddy_turnovers": 6.954329347137012,
+          "sigma": {
+            "U+": 0.0021374529634507586,
+            "urms+": 0.02100640626912324,
+            "vrms+": 0.026521342151060064,
+            "wrms+": 0.045003933348802025,
+            "uv+": 0.04120730665036746
+          }
+        }
+      }
+    },
+    "re_tau": 347.7,
+    "re_tau_ref_same_window": 347.4
+  }
+}

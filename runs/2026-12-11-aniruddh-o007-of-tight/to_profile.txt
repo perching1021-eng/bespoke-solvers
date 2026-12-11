@@ -1,0 +1,3 @@
+wrote results/o007/o007-v-tight-prof/profile_h1.csv: t 500-1000, 2500 steps, u_tau 0.006905 (wall, viscous: 0.006904, rel. gap -8.2e-05), Re_tau 345.23, nut_1/nu 0.00021
+wrote results/o007/o007-v-tight-prof/profile_h2.csv: t 1000-1500, 2500 steps, u_tau 0.007004 (wall, viscous: 0.007003, rel. gap -8.4e-05), Re_tau 350.19, nut_1/nu 0.0003
+wrote results/o007/o007-v-tight-prof/profile.csv: t 500-1500, 5000 steps, u_tau 0.006954 (wall, viscous: 0.006954, rel. gap -8.3e-05), Re_tau 347.72, nut_1/nu 0.00025
