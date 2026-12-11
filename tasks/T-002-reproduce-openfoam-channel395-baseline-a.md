@@ -1,8 +1,8 @@
 ---
 id: T-002
 title: Reproduce OpenFOAM channel395 baseline and pin down the exact case spec
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
 depends: [T-001]
@@ -25,3 +25,4 @@ Run the stock channel395 tutorial and turn every number we rely on into a verifi
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: case facts READ from the v2606 source/tutorial are in cases/channel395/README.md (tutorial = periodicPlaneChannel in v2606). Still to do: run extract_spec.sh to commit the spec/ snapshot; run_baseline.sh now defaults to simple pencils (scotch is a stub without ThirdParty).
+- 2026-12-11 16:40 UTC aniruddh: claimed
