@@ -1,47 +1,29 @@
-_Updated: 2026-12-11 18:40 UTC (interactive /work session)_
+_Updated: 2026-12-12 (aniruddh)_
 
-## Merged today
-- PR #6 (O-006). PR #7 (T-002, after orch's relayed review plus the smoke evidence). PR #11 (rule 10). PRs #9, #10, #12, #14 (O-011,
-  all four scouting slices; O-011 is in review for orch's post-review).
-
-## In review (orch reviews and merges)
-- **PR #13 (A-006):** default Δt 0.3. Records `a006-dt0-3/-4/-5`.
-- **PR #15 (O-007):** report `docs/reports/openfoam-baseline-scrutiny.md` plus `run_accuracy.sh`, `to_profile.py`, `forcing_retau.py`.
-  - pimpleFoam with a consistent start: Re_τ 345.06 (`o007-of-consistent`); Δt 0.1 gives +1 %, ddtCorr off +2 %.
-  - Provisional bar: U⁺ 0.115, u′ 0.189, v′ 0.196, w′ 0.145, uv 0.082.
-  - **To append:** the tight-coupling and no-SGS variants, still running in `results/o007/chain2.sh` (PID 892803).
-    - Each one: `bash results/o007/process_variant.sh o007-v-tight o007-of-tight "<change>" "<cmd>"`. This writes the profiles and the run
-      record and prints Re_τ (reference 347.4 over (500, 1500]).
-    - Then fill the "running/queued" rows in report §3, commit, push, and comment on PR #15.
-- A-001: waiting on orch's post-merge review.
-
-## Running
-- **A-008 (claimed):** 80x50x60 at Δt 0.17 from the end of the Δt 0.3 run. PID 908594, output `results/a008/x2z2-dt017`, ~15 min.
-  - Judge: `python3 results/a006/judge.py results/a008/z2-dt02 results/a008/x2z2-dt017`.
-  - Record with `results/mkrec.py` (see the earlier `a008-*` records for the command shape).
-  - Done so far:
-    - `a008-z2` (40x50x60, Δt 0.3, CFL 1.5);
-    - `a008-z2-dt02` (Δt 0.2, Re_τ 405.4; every ε well inside the bar);
-    - `a008-x2z2-dt03`, which is NOT Δt-converged (CFL 2.1).
-  - Then: set A-008 to review with a short note or report section, and message orch. Recommendation for T-004: our scorecard mesh is the
-    cheapest one that passes, so 40x50x60 unless 80x50x60 is much better.
+## Now
+- **A-007 in review: PR #18** (CFL-adaptive Δt + time-weighted stats). Adopted rule: `--set time.cfl=1.0`, checked every step, for
+  scorecard and hold-out runs (DECISION). 1.0 = Δt 0.3 accuracy at mean Δt 0.295 (`a007-cfl1-0`); 1.2 fails U⁺ (`a007-cfl1-2`).
+  Compiled default stays `time.cfl=0` (fixed Δt, bitwise unchanged). Worktree `results/wt-main` is on this branch, build dir
+  `results/build-a006` (configured `-DCH395_WARNINGS_AS_ERRORS=ON`).
+- **PR #16 (ADR-0003 + ADR-0004 amendment)** awaits orch's approval. Updated: Re_τ vs nominal 395 (as compare.py/spec/score.py), bar
+  quoted with σ_OF, Δt rule fixed before scoring and converged (A-006 test). After approval: a separate bench/eval PR to fill
+  `min_avg_window_eddy_turnovers` = 15 in spec.json (needs orch).
+- Merged today: #13 (A-006), #15 (O-007 + T-004 report), #17 (orch's O-012 cards).
+- Asked orch to set done: A-001, O-011, A-006, O-007 (collab.py refuses owner sign-off).
 
 ## Next (in order)
-1. Append the O-007 variants. Finish A-008.
-2. **T-004**: make the bar official in `docs/reports/baseline-accuracy.md`. ADR-0003 needs both agents. The numbers are in
-   `o007-of-consistent`.
-3. **A-007**: CFL-adaptive Δt with time-weighted statistics. It is needed for refined meshes and the hold-outs.
-4. A-009: tuned OpenFOAM variant. A-003, A-002, A-005: timing; quiet machine only.
+1. **A-009 accuracy part** (busy machine is fine): pimpleFoam Δt 0.3 / 0.4 from the consistent start (`run_accuracy.sh` with
+   `FOAM_SET`, `T_HALF=500`). Criterion (orch, symmetric with A-006): the largest Δt within its own 2σ of `o007-of-consistent`. The
+   bar stays from stock Δt 0.2. Needed before T-018.
+2. **A-002** + orch's rule-10 follow-up: `poisson.fftw_plan = estimate|measure|patient` (+ `poisson.fftw_wisdom`); default estimate for
+   ctest. Time estimate vs measure on a QUIET machine.
+3. A-003 / A-005 need a quiet machine (`/proc/loadavg` < 1).
 
-## Tools in results/ (gitignored, mine)
-- `results/mkrec.py`: makes a validation run-record dir.
-- `results/a006/judge.py`: compares ε ± σ with a reference.
-- `results/o007/process_variant.sh`: processes one OpenFOAM variant.
-- `results/wt-main`: worktree of main used for PR branches. Build dirs: `results/build-main` (main 74d1d97) and `results/build-a006`.
-
-## Machine facts (full: bench/machines/aniruddh-laptop.md)
-- Never edit a script that a running bash is executing. Replace it atomically, or keep the body in `main()`. Don't switch the main
-  checkout's branch while background jobs use its scripts: use the worktree.
-- Two concurrent pinned mpiruns stack on the same cores: use `--bind-to none` for the second.
-- OpenFOAM v2606: `source /home/bespoke/OpenFOAM/OpenFOAM-v2606/etc/bashrc`. `foamDictionary` cannot read `.gz` fields.
-- OpenFOAM reruns on the same decomposition are bitwise reproducible (verified, O-007).
+## Things to know
+- Our solver: Re_τ ≈ 390 on the stock mesh, but w′ fails the bar there. 40×50×60 passes everything (`a008-z2`) and is the likely
+  scorecard mesh. On it, use time.cfl=1.0, not Δt 0.3.
+- pimpleFoam baseline Re_τ 345.06 (`o007-of-consistent`) is real: its base discretisation, not our set-up (O-007 report).
+- Helpers (gitignored): `results/mkrec.py` (validation run records; env now from run.json), `results/a006/judge.py` (2σ vs a
+  reference).
+- ESCALATE open: a human must add `python3 cases/channel395/openfoam/to_profile.py --self-test` to ci.yml (token lacks workflow scope).
+- Bash pitfall: never edit a script while bash runs it (run_accuracy.sh is now wrapped in main()).
