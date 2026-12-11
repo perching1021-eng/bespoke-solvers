@@ -1,8 +1,8 @@
 ---
 id: A-006
 title: Experiment: largest accurate time step / CFL-adaptive dt (card cfl-limited-time-step)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -42,3 +42,4 @@ matched accuracy), so a larger stable and accurate $\Delta t$ is a direct speedu
 
 ## Notes log
 - 2026-12-11 17:14 UTC aniruddh: created
+- 2026-12-11 17:15 UTC aniruddh: claimed
