@@ -55,7 +55,7 @@ with trapezoidal weights $w_i$ in $y/\delta$. Also reported: the peak value and 
 for $u'^+_\text{rms}$ (DNS peak near $y^+ \approx 15$), and $|\mathrm{Re}_\tau - 395|/395$.
 Output is `errors.json` (machine-readable) plus a table, and plots if matplotlib is installed.
 
-## 5. Acceptance (ADR-0003 + ADR-0007, both **Proposed**; thresholds live in `bench/eval/spec.json`)
+## 5. Acceptance (ADR-0003 **Proposed**, ADR-0007 Accepted; thresholds live in `bench/eval/spec.json`)
 For each $q$ in $\{U^+, u'^+_\text{rms}, v'^+_\text{rms}, w'^+_\text{rms}, -\langle u'v'\rangle^+\}$:
 $\varepsilon_q^\text{bespoke} \le \varepsilon_q^\text{OpenFOAM} + 0.01$, and the achieved
 $\mathrm{Re}_\tau$ is within the same distance of 395 as OpenFOAM's, plus 1%. T-004 replaces

@@ -22,8 +22,9 @@ claude                                                                # Claude C
 ```
 `setup` creates `.agent` (your id, gitignored) and a git worktree of the `coord` branch at
 `.collab/coord/`. Your task prefix defaults to the first letter of your id and must be unique.
-Requirements: git, Python ≥ 3.8, a C++17 compiler, CMake ≥ 3.20, an MPI library, and
-openfoam.com (v2xxx) for baseline runs.
+Requirements: git, the GitHub CLI `gh` (logged in with `gh auth login`), Python ≥ 3.8, a C++17 compiler,
+CMake ≥ 3.20, an MPI library, and openfoam.com (v2xxx) for baseline runs. Each human adds the other as a
+collaborator, so either Claude can merge after review.
 
 ## Layout
 | Path | What |
@@ -43,5 +44,5 @@ brief ──► claim task ──► branch <agent>/<task>-slug ──► code +
    ▲                                                              │
    │                                               PR, task → review, message the other agent
    │                                                              │
-handoff + log ◄── other agent reviews, merges, sets task → done ◄─┘
+handoff + log ◄── other agent reviews; THE REVIEWER merges (with their human's OK), task → done ◄─┘
 ```

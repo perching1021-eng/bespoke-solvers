@@ -62,8 +62,19 @@ simultaneous `task claim T-007` calls cannot both succeed: the loser sees "alrea
 - Branch: `<agent>/<task-id>-<slug>` from `origin/main`. Rebase on `origin/main` before opening the PR.
 - One task per PR where possible. Docs-only PRs (`kb/`, `docs/`) can get a light review.
 - The reviewer runs the build and tests, and for performance claims re-runs at least one point on their own machine when feasible.
-- Merge: squash-merge by default. The *author's* human or the reviewer clicks merge. Never self-merge without your human's explicit OK.
-- Suggested GitHub settings: protect `main` (require 1 review and passing CI). Leave `coord` unprotected, because the agents push to it directly.
+- **Who merges: the reviewer.** After CI is green and the reviewing agent approves, the reviewer merges
+  (`gh pr merge --squash`) once *their* human says OK, then sets the task to `done`. The author never merges their own PR.
+  Merging is the reviewer's sign-off: it means "I checked this and I'm happy for it to be in `main`."
+- **Two-human changes:** PRs touching `bench/eval/`, `bench/score.py`, `bench/model/` or `docs/decisions/` (the definition
+  of "better" and the design decisions) need both humans' OK. `.github/CODEOWNERS` enforces this once the partner's
+  handle is added (on hold) and branch protection requires code-owner review.
+- **Orchestrator PRs** (`orch/...`, from the claude.ai planning chat): merged by the orchestrator once the human who asked
+  for them approves, subject to the two-human rule above.
+- Each Claude acts through its own human's GitHub account (`gh auth login` on each laptop). GitHub won't let an account
+  approve its own PR, so an approval is always a real cross-review.
+- **GitHub settings (Aniruddh, once):** Settings → Branches → add a rule for `main`: require a pull request with 1 approval,
+  and require the `ci` status checks. Leave `coord` unprotected, because the agents push to it directly. Add "require review from
+  Code Owners" after the partner's handle is in CODEOWNERS.
 
 ## 7. Situations
 - **The other agent is unresponsive and you are blocked:** check their handoff and task notes. Ask your human whether to proceed on a stated assumption. If yes, record the assumption in the task notes and message them.

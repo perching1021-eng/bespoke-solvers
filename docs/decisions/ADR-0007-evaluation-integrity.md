@@ -1,6 +1,6 @@
 # ADR-0007: Evaluation integrity (making the score hard to game, and honest about scale)
 
-- **Status:** Proposed (orchestrator, at Aniruddh's request). Becomes Accepted when both humans approve the PR.
+- **Status:** Accepted (Aniruddh, 2026-12-11). The partner confirms or contests it in their first session, as for ADR-0001.
 - **Date:** 2026-12-11
 - **Deciders:** both humans (spec changes need both)
 - **Related:** ADR-0003 (accuracy bar), ADR-0005 (speedup metric); tasks O-001…O-005, T-004, T-019

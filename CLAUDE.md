@@ -21,9 +21,11 @@ Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansou
    `collab.py save -m "..."` straight after.
 2. **Claim before you work.** One owner per task. If your work needs to touch a module that the
    other agent's *active* task owns, message them first.
-3. **Code goes through PRs.** Branch `<agent>/<task-id>-<slug>` off `main`. Open a PR, set the task to
-   `review`, and message the other agent. **The other agent reviews and sets `done` after merge.**
-   Never merge your own PR without your human's explicit OK.
+3. **Code goes through PRs, and the reviewer merges.** Branch `<agent>/<task-id>-<slug>` off `main`. Open a PR
+   (`gh pr create`), set the task to `review`, and message the other agent. The other agent reviews it (`/review`).
+   When CI is green and they approve, **the reviewer merges** (`gh pr merge --squash`) after *their* human says OK,
+   then sets the task to `done`. Authors never merge their own PRs. PRs touching `bench/eval/`, `bench/score.py`,
+   `bench/model/` or `docs/decisions/` need **both** humans' OK before the merge.
 4. **Docs ship with code.** Every directory under `solvers/*/src/` has a `README.md` (template
    `docs/templates/module-readme.md`). If you change an interface, update its README in the same PR.
    Design decisions go into an ADR in `docs/decisions/`.
