@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ libopenmpi-dev openmpi-bin
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ libopenmpi-dev openmpi-bin libfftw3-dev python3
       - name: Configure
         run: cmake -S solvers/channel395 -B build -DCH395_NATIVE=OFF -DCH395_WARNINGS_AS_ERRORS=ON -DCH395_MPIEXEC_PREFLAGS=--oversubscribe
       - name: Build

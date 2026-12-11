@@ -14,4 +14,10 @@ Benchmark through the harness (it parses `ExecutionTime` per step and drops warm
 python3 bench/run_scaling.py --parser openfoam --np 1,2,4 --repeats 5 --machine <machine> \
   --cmd "cases/channel395/openfoam/run_baseline.sh {np} 200 bench" --slug of-stock-strong --record
 ```
-Environment knobs: `CH395_TUTORIAL` (tutorial path), `MPIRUN` (default `mpirun`), `MPIRUN_FLAGS` (default `--bind-to core --map-by core`), `DECOMP_METHOD` (default `scotch`).
+Environment knobs: `CH395_TUTORIAL` (tutorial path; default finds `periodicPlaneChannel` (v2606 name) or `channel395`), `MPIRUN` (default `mpirun`),
+`MPIRUN_FLAGS` (default `--bind-to core --map-by core`; on the hybrid laptop pin to P-cores with `--map-by pe-list=0,1,2,3:ordered`),
+`DECOMP_METHOD` (default `simple` = pencils $1\times p_y\times p_z$, the same subdomains as our solver; `scotch` needs OpenFOAM's ThirdParty build).
+
+**Lessons from the previous attempt (archive/sproj-2026-12/journal.md):** OpenFOAM v2606 built from source in ~85 min, and only
+optional modules (OpenQBMM, VTK post-processing) failed to link. `mapFields` refuses targets whose `0/` fields are non-uniform lists
+(reset them to uniform first, see `archive/sproj-2026-12/bench/setup_case.sh`). Timing parsers must drop any step that writes fields.

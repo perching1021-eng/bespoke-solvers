@@ -42,7 +42,9 @@ def read_table(path: Path):
                 header = last_comment
             rows.append([float(p) for p in line.replace(",", " ").split()])
         else:
-            last_comment = line.lstrip("%#").strip()
+            txt = line.lstrip("%#").strip()
+            if txt:                      # MKM headers end with a bare '#': keep the last non-empty one
+                last_comment = txt
     names = header.split() if header else None
     return names, rows
 

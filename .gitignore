@@ -28,3 +28,7 @@ processor*/
 # built tools
 bench/mpicount/libmpicount.so
 bench/mpicount/test_mpicount
+
+# salvaged solver: generated grid / converted OpenFOAM fields / run output
+solvers/channel395/case/
+solvers/channel395/run/

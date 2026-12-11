@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Run the milestone tests headless on several rank counts and process grids.
+# Output per run: build/out/<label>.log; this prints one line per run.
+#   bash tests/run_tests.sh [filter]     e.g. "m3" runs only labels containing m3
+# Env (set by ctest): BIN (test binaries), GRID (channel395 grid file), OUT_DIR, MPIRUN, MPIRUN_FLAGS
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+cd "$here" || exit 1
+out=${OUT_DIR:-build/out}
+mkdir -p "$out"
+filter=${1:-}
+
+# Small test grids (M3).
+python3 tools/make_grid.py --nx 4 --ny 16 --nz 4 --ratio 2 -o $out/grid_lam16.dat >/dev/null
+python3 tools/make_grid.py --nx 4 --ny 32 --nz 4 --ratio 2 -o $out/grid_lam32.dat >/dev/null
+python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 1 -o $out/grid_uni16.dat >/dev/null
+G=${GRID:-case/grid.dat}
+
+# label         ranks  command and arguments (OUT = the output folder)
+runs=(
+  "m1-1         1 test_m1 $G OUT 0,0,0"
+  "m1-2         2 test_m1 $G OUT 0,0,0"
+  "m1-3         3 test_m1 $G OUT 0,0,0"
+  "m1-4         4 test_m1 $G OUT 0,0,0"
+  "m1-4y        4 test_m1 $G OUT 1,4,1"
+  "m1-6         6 test_m1 $G OUT 0,0,0"
+  "m1-8         8 test_m1 $G OUT 0,0,0"
+  "m1-8x        8 test_m1 $G OUT 8,1,1"
+  "m2-1         1 test_m2 $G 1,1,1"
+  "m2-2y        2 test_m2 $G 1,2,1"
+  "m2-2z        2 test_m2 $G 1,1,2"
+  "m2-4         4 test_m2 $G 1,2,2"
+  "m2-3y        3 test_m2 $G 1,3,1"
+  "m2-6         6 test_m2 $G 1,3,2"
+  "m2-6b        6 test_m2 $G 1,2,3"
+  "m2-8         8 test_m2 $G 1,4,2"
+  "m2-8b        8 test_m2 $G 1,2,4"
+  "m3-proj-1    1 test_m3 proj $G 1,1,1"
+  "m3-proj-4    4 test_m3 proj $G 1,2,2"
+  "m3-proj-8    8 test_m3 proj $G 1,4,2"
+  "m3-lam-1     1 test_m3 laminar OUT/grid_lam16.dat OUT/grid_lam32.dat 1,1,1"
+  "m3-lam-4     4 test_m3 laminar OUT/grid_lam16.dat OUT/grid_lam32.dat 1,2,2"
+  "m3-inv-1     1 test_m3 inviscid OUT/grid_uni16.dat 1,1,1"
+  "m3-inv-4     4 test_m3 inviscid OUT/grid_uni16.dat 1,2,2"
+  "m3-dec-1     1 test_m3 decomp $G 1,1,1 OUT 1"
+  "m3-dec-2y    2 test_m3 decomp $G 1,2,1 OUT 2y"
+  "m3-dec-2z    2 test_m3 decomp $G 1,1,2 OUT 2z"
+  "m3-dec-4     4 test_m3 decomp $G 1,2,2 OUT 4"
+  "m3-dec-6     6 test_m3 decomp $G 1,3,2 OUT 6"
+  "m3-dec-8     8 test_m3 decomp $G 1,2,4 OUT 8"
+  "m4-wale-1    1 test_m4 wale $G 1,1,1"
+  "m4-wale-4    4 test_m4 wale $G 1,2,2"
+  "m4-wale-8    8 test_m4 wale $G 1,4,2"
+  "m4-dles-1    1 test_m3 decomp $G 1,1,1 OUT les1 les"
+  "m4-dles-2y   2 test_m3 decomp $G 1,2,1 OUT les2y les"
+  "m4-dles-4    4 test_m3 decomp $G 1,2,2 OUT les4 les"
+  "m4-dles-6    6 test_m3 decomp $G 1,3,2 OUT les6 les"
+  "m4-dles-8    8 test_m3 decomp $G 1,2,4 OUT les8 les"
+)
+fail=0
+for r in "${runs[@]}"; do
+  read -r label n cmd args <<<"$r"
+  [ -n "$filter" ] && [[ "$label" != *"$filter"* ]] && continue
+  log=$out/$label.log
+  args=${args//OUT/$out}
+  # :OVERSUBSCRIBE lets the tests run more ranks than free cores (they are small).
+  # timeout: a deadlocked run fails after 300 s instead of hanging the script.
+  # shellcheck disable=SC2086
+  # shellcheck disable=SC2086
+  timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "${BIN:-./build}/$cmd" $args >"$log" 2>&1
+  rc=$?
+  info=$(grep -E '^(PASS|FAIL)' "$log" | grep -oE '\([^)]*\)' | head -2 | paste -sd' ')
+  if [ $rc -eq 0 ] && grep -q 'ALL PASS' "$log"; then
+    printf 'PASS  %-12s ranks=%-2s %s\n' "$label" "$n" "$info"
+  else
+    printf 'FAIL  %-12s ranks=%-2s (rc=%s, see %s)\n' "$label" "$n" "$rc" "$log"
+    fail=1
+  fi
+done
+exit $fail

@@ -3,7 +3,11 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${WM_PROJECT_DIR:?OpenFOAM environment not loaded (source .../etc/bashrc)}"
-TUT="${CH395_TUTORIAL:-$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/channel395}"
+# v2606 renamed channel395 -> periodicPlaneChannel (same mesh and settings; archive/sproj-2026-12/notes/07)
+TUT="${CH395_TUTORIAL:-}"
+for cand in periodicPlaneChannel channel395; do
+  [ -z "$TUT" ] && [ -d "$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand" ] && TUT="$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand"
+done
 [ -d "$TUT" ] || { echo "tutorial not found: $TUT (set CH395_TUTORIAL)"; exit 1; }
 WORK="$HERE/runs/spec-src"; OUT="$HERE/spec"
 rm -rf "$WORK"; mkdir -p "$WORK" "$OUT"; cp -r "$TUT/." "$WORK/"

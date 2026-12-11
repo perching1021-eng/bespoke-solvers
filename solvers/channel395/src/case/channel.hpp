@@ -1,0 +1,96 @@
+// The channel395 flow solver: staggered grid, RK3 + projection, direct
+// pressure solve. Every formula is in notes/08-channel395-solver-design.md
+// (section numbers below refer to it).
+//
+// Storage (x-pencil layout, local indices, one ghost layer):
+//   U[0] = u(i,j,k) at the low-x face of cell (i,j,k)
+//   U[1] = v(i,j,k) at the low-y face; v(i,0,k) on the bottom-wall rank and the
+//          top ghost v(i,n1,k) on the top-wall rank are the walls: always 0
+//   U[2] = w(i,j,k) at the low-z face
+//   p, nu at cell centres (nu = nu_molecular + nu_t)
+#pragma once
+#include <memory>
+#include <vector>
+#include "../core/poisson_fft.hpp"
+#include "grid.hpp"
+
+namespace chan {
+
+enum class Forcing { None, FlowRate, Gradient };
+
+struct Params {
+    double nu = 2e-5;                  // molecular viscosity
+    double dt = 0.2;
+    Forcing forcing = Forcing::FlowRate;
+    double Ubar = 0.1335;              // FlowRate: bulk velocity to hold (§4 step 5)
+    double G = 0.0;                    // Gradient: constant body force in x
+    bool les = false;                  // WALE eddy viscosity (§7)
+    double Ck = 0.094, Cw = 0.325;     // WALE coefficients (OpenFOAM defaults)
+};
+
+// Wall-clock seconds spent in the parts of a step (this rank), for profiling.
+struct Timers {
+    double rhs = 0, solve = 0, halo = 0, nut = 0, other = 0;
+};
+
+class Channel {
+public:
+    Channel(const core::Decomp& d, const Grid& g, Params P);
+
+    core::VecField U;                  // velocity (staggered)
+    core::Field p;                     // pressure
+    core::Field nu;                    // effective viscosity, ghosts included
+
+    void step();                       // one RK3 time step (§4)
+    void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
+    void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
+    void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
+    void updateNut();                  // nu = nu_molecular + WALE nu_t (§7); U ghosts must be current
+    // Start from a cell-centred velocity (e.g. OpenFOAM's): interpolate to the
+    // faces (linear in y, v = 0 on the walls), then project to div U = 0.
+    // Uc, Vc, Wc: interior values set; their ghosts are filled here.
+    void setFromCentres(core::Field& Uc, core::Field& Vc, core::Field& Wc);
+
+    // Diagnostics; each costs one global reduction.
+    double bulk();                     // volume average of u
+    double maxDiv();                   // max |div U| over all cells
+    double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
+    double kineticEnergy();
+    double momentumX();
+    double wallShear();                // nu * du/dy at the walls, averaged over both walls
+
+    double force() const { return force_; }   // mean x body force over the last step
+    double time() const { return t_; }
+    long steps() const { return nstep_; }
+    void setClock(double t, long n) { t_ = t; nstep_ = n; }   // for restarts
+    const Params& params() const { return P_; }
+    Timers timers;
+
+    // Local y geometry (j = -1..n1; beyond a wall: mirror images, §2).
+    double yc(int j) const { return yc_[j + 1]; }   // cell centre
+    double dy(int j) const { return dy_[j + 1]; }   // cell height
+    double h(int j) const { return h_[j + 1]; }     // face j: distance between centres j-1 and j
+    double dx() const { return dx_; }
+    double dz() const { return dz_; }
+    int firstV() const { return j0v_; }             // first unknown v face (1 on the bottom-wall rank)
+
+private:
+    void rhs(core::VecField& R);       // R = -convection + viscous stress (+ G), §3
+    double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
+    double whi(int j) const { return whi_[j + 1]; } // ... and of cell j
+
+    const core::Decomp& d_;
+    const Grid& g_;
+    Params P_;
+    double dx_, dz_;
+    std::vector<double> yc_, dy_, h_, wlo_, whi_;
+    int j0v_;
+    bool bottom_, top_;                // this rank touches the bottom / top wall
+    core::VecField Rold_, Rnew_;
+    core::Field phi_, div_;
+    std::unique_ptr<core::PoissonFFT> poisson_;
+    double force_ = 0, t_ = 0;
+    long nstep_ = 0;
+};
+
+}  // namespace chan

@@ -49,9 +49,36 @@ target_include_directories(ch395_core PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/gen
 target_link_libraries(ch395_core PUBLIC MPI::MPI_CXX OpenMP::OpenMP_CXX)
 target_compile_options(ch395_core PRIVATE ${CH395_FLAGS})
 
-add_executable(ch395 src/main.cpp)
+add_executable(ch395 src/main.cpp)   # infrastructure tool: --mode info | triad
 target_link_libraries(ch395 PRIVATE ch395_core)
 target_compile_options(ch395 PRIVATE ${CH395_FLAGS})
+
+# --- the channel395 solver (salvaged 2026-12-11 from the previous attempt; see README.md)
+#     src/core/{decomp,comm,field,fieldio,transpose,poisson_fft}: reusable structured-grid plumbing
+#     src/case/: what is specific to channel395 (grid, operators, RK3, WALE, forcing, statistics)
+find_path(FFTW3_INCLUDE_DIR fftw3.h REQUIRED)
+find_library(FFTW3_LIBRARY fftw3 REQUIRED)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_library(chan_solver
+  src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp
+  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
+target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
+target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
+target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} -Wshadow)
+add_executable(channel395 src/case/main.cpp)
+target_link_libraries(channel395 PRIVATE chan_solver)
+target_compile_options(channel395 PRIVATE ${CH395_FLAGS} -Wshadow)
+# the 60k-cell grid of the case (blockMesh's formula, full precision): <build>/case/grid.dat
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/case
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/make_grid.py -o ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat
+  DEPENDS tools/make_grid.py)
+add_custom_target(case_grid ALL DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat)
+foreach(m m1 m2 m3 m4)
+  add_executable(test_${m} tests/test_${m}.cpp)
+  target_link_libraries(test_${m} PRIVATE chan_solver)
+  target_compile_options(test_${m} PRIVATE ${CH395_FLAGS} -Wshadow)
+endforeach()
 
 # --- tests
 enable_testing()
@@ -68,3 +95,12 @@ endfunction()
 
 ch395_test(test_config 1)
 ch395_test(test_core_mpi 2)
+
+# Milestone tests of the solver: 38 runs on 1-8 ranks and several process grids (tests/run_tests.sh).
+string(REPLACE ";" " " _mpi_pre "${MPIEXEC_PREFLAGS} ${CH395_MPIEXEC_PREFLAGS}")
+foreach(m m1 m2 m3 m4)
+  add_test(NAME solver_${m} COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_tests.sh ${m}
+           WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(solver_${m} PROPERTIES TIMEOUT 900 ENVIRONMENT
+    "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+endforeach()

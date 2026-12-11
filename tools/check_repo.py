@@ -55,8 +55,8 @@ def check_cards():
 
 def check_links(files):
     for f in files:
-        if f.suffix != ".md" or not f.exists():
-            continue
+        if f.suffix != ".md" or not f.exists() or f.relative_to(ROOT).parts[0] == "archive":
+            continue                     # archive/ holds verbatim copies of old notes
         in_code = False
         for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if line.strip().startswith("```"):

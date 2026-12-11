@@ -21,6 +21,11 @@ This file gives the *shape* of the plan. Edit it by PR when the plan changes.
 ```
 
 **Critical path:** T-002 → T-004 → T-011 → T-012/13 → T-014 → T-015 → T-016 → T-017 → T-018 → T-020.
+
+**Update 2026-12-11 (salvage):** a working v0 solver from the previous attempt is now in `solvers/channel395/` (38 tests pass; it
+reproduces the DNS profile). T-012…T-016 are therefore in **review** (by either agent) instead of to-do. The new critical path is
+O-006 (wire it into run.json / profile CSV) → O-007 (scrutinise the OpenFOAM baseline) → T-004 → T-011 → T-017 → T-018 → T-020.
+Evidence and gaps: `docs/reports/salvaged-2026-12-11.md`.
 Surveys (1b) feed T-011. Run them in parallel with 1a.
 
 **Operating mode:** headless (ADR-0008). Set `COLLAB_TRACK=M` on one laptop and `COLLAB_TRACK=S` on the other.

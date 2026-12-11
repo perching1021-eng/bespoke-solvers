@@ -1,0 +1,383 @@
+#include "channel.hpp"
+#include <cmath>
+#include <cstdio>
+#include "../core/comm.hpp"
+#include "pressure.hpp"
+
+namespace chan {
+
+using core::Field;
+using core::VecField;
+
+Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
+    : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P), Rold_(d.n), Rnew_(d.n), phi_(d.n), div_(d.n) {
+    if (d.dims[0] != 1) {
+        if (d.rank == 0) std::fprintf(stderr, "Channel: needs an x-pencil decomposition (1 rank across x)\n");
+        MPI_Abort(d.comm, 1);
+    }
+    dx_ = uniformSpacing(g.ax[0], d);
+    dz_ = uniformSpacing(g.ax[2], d);
+    bottom_ = d.atBoundary(1, 0);
+    top_ = d.atBoundary(1, 1);
+    j0v_ = bottom_ ? 1 : 0;
+
+    // Local y geometry, j = -1..n1, with mirror images beyond the walls.
+    const Axis& Y = g.ax[1];
+    const int n1 = d.n[1], Ny = Y.N;
+    yc_.resize(n1 + 2);
+    dy_.resize(n1 + 2);
+    h_.assign(n1 + 2, 0.0);
+    wlo_.assign(n1 + 2, 0.0);
+    whi_.assign(n1 + 2, 0.0);
+    for (int j = -1; j <= n1; ++j) {
+        const int gj = d.off[1] + j;
+        if (gj < 0) {
+            yc_[j + 1] = 2 * Y.node[0] - Y.centre[0];
+            dy_[j + 1] = Y.width[0];
+        } else if (gj >= Ny) {
+            yc_[j + 1] = 2 * Y.node[Ny] - Y.centre[Ny - 1];
+            dy_[j + 1] = Y.width[Ny - 1];
+        } else {
+            yc_[j + 1] = Y.centre[gj];
+            dy_[j + 1] = Y.width[gj];
+        }
+    }
+    for (int j = 0; j <= n1; ++j) {
+        const double yn = Y.node[d.off[1] + j];   // face j
+        h_[j + 1] = yc(j) - yc(j - 1);
+        wlo_[j + 1] = (yc(j) - yn) / h(j);
+        whi_[j + 1] = (yn - yc(j - 1)) / h(j);
+    }
+
+    std::vector<double> a, b, c;
+    pressureCoeffsY(Y, a, b, c);
+    poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c);
+    nuGhosts();
+}
+
+// §2: halo exchange including edges, then the walls: mirror u and w (zero on
+// the wall to second order), v = 0 on the wall faces.
+void Channel::fillGhosts() {
+    core::exchangeAll(U, d_);
+    Field &u = U[0], &v = U[1], &w = U[2];
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    for (int k = -1; k <= n2; ++k)
+        for (int i = -1; i <= n0; ++i) {
+            if (bottom_) {
+                u(i, -1, k) = -u(i, 0, k);
+                w(i, -1, k) = -w(i, 0, k);
+                v(i, 0, k) = 0.0;
+                v(i, -1, k) = 0.0;
+            }
+            if (top_) {
+                u(i, n1, k) = -u(i, n1 - 1, k);
+                w(i, n1, k) = -w(i, n1 - 1, k);
+                v(i, n1, k) = 0.0;
+            }
+        }
+}
+
+// Wall value of nu_eff = molecular nu (nu_t = 0 on the wall, §7): the ghost is
+// set so that the average of the ghost and the first cell is nu.
+void Channel::nuGhosts() {
+    core::exchangeAll({&nu}, d_);
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    for (int k = -1; k <= n2; ++k)
+        for (int i = -1; i <= n0; ++i) {
+            if (bottom_) nu(i, -1, k) = 2 * P_.nu - nu(i, 0, k);
+            if (top_) nu(i, n1, k) = 2 * P_.nu - nu(i, n1 - 1, k);
+        }
+}
+
+// §3: R = -(convection) + (divergence of the viscous stress) (+ G for u).
+// Ghosts of U and nu must be current (fillGhosts, nuGhosts).
+void Channel::rhs(VecField& R) {
+    const Field &u = U[0], &v = U[1], &w = U[2];
+    const double dx = dx_, dz = dz_;
+    const double G = (P_.forcing == Forcing::Gradient) ? P_.G : 0.0;
+
+    // nu at cell edges: average of the 4 surrounding centres (linear weights in y).
+    auto nuXY = [&](int i, int jf, int k) {   // edge at x-face i, y-face jf
+        return 0.5 * (wlo(jf) * (nu(i - 1, jf - 1, k) + nu(i, jf - 1, k)) +
+                      whi(jf) * (nu(i - 1, jf, k) + nu(i, jf, k)));
+    };
+    auto nuXZ = [&](int i, int j, int kf) {   // edge at x-face i, z-face kf
+        return 0.25 * (nu(i - 1, j, kf - 1) + nu(i, j, kf - 1) + nu(i - 1, j, kf) + nu(i, j, kf));
+    };
+    auto nuYZ = [&](int i, int jf, int kf) {  // edge at y-face jf, z-face kf
+        return 0.5 * (wlo(jf) * (nu(i, jf - 1, kf - 1) + nu(i, jf - 1, kf)) +
+                      whi(jf) * (nu(i, jf, kf - 1) + nu(i, jf, kf)));
+    };
+    // Shear stresses at the edges (each used by two momentum equations).
+    auto tauXY = [&](int i, int jf, int k) {
+        return nuXY(i, jf, k) * ((u(i, jf, k) - u(i, jf - 1, k)) / h(jf) + (v(i, jf, k) - v(i - 1, jf, k)) / dx);
+    };
+    auto tauXZ = [&](int i, int j, int kf) {
+        return nuXZ(i, j, kf) * ((u(i, j, kf) - u(i, j, kf - 1)) / dz + (w(i, j, kf) - w(i - 1, j, kf)) / dx);
+    };
+    auto tauYZ = [&](int i, int jf, int kf) {
+        return nuYZ(i, jf, kf) * ((v(i, jf, kf) - v(i, jf, kf - 1)) / dz + (w(i, jf, kf) - w(i, jf - 1, kf)) / h(jf));
+    };
+
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) {
+                // ---------- u at (x-face i, centre j, centre k)
+                {
+                    const double ua = 0.5 * (u(i, j, k) + u(i + 1, j, k)), ub = 0.5 * (u(i - 1, j, k) + u(i, j, k));
+                    const double cx = (ua * ua - ub * ub) / dx;
+                    const double cy = (0.5 * (v(i - 1, j + 1, k) + v(i, j + 1, k)) * (wlo(j + 1) * u(i, j, k) + whi(j + 1) * u(i, j + 1, k)) -
+                                       0.5 * (v(i - 1, j, k) + v(i, j, k)) * (wlo(j) * u(i, j - 1, k) + whi(j) * u(i, j, k))) / dy(j);
+                    const double cz = (0.5 * (w(i - 1, j, k + 1) + w(i, j, k + 1)) * 0.5 * (u(i, j, k) + u(i, j, k + 1)) -
+                                       0.5 * (w(i - 1, j, k) + w(i, j, k)) * 0.5 * (u(i, j, k - 1) + u(i, j, k))) / dz;
+                    const double txxA = 2 * nu(i, j, k) * (u(i + 1, j, k) - u(i, j, k)) / dx;
+                    const double txxB = 2 * nu(i - 1, j, k) * (u(i, j, k) - u(i - 1, j, k)) / dx;
+                    const double visc = (txxA - txxB) / dx + (tauXY(i, j + 1, k) - tauXY(i, j, k)) / dy(j) +
+                                        (tauXZ(i, j, k + 1) - tauXZ(i, j, k)) / dz;
+                    R[0](i, j, k) = -(cx + cy + cz) + visc + G;
+                }
+                // ---------- v at (centre i, y-face j, centre k); wall faces stay 0
+                if (j >= j0v_) {
+                    const double cx = ((wlo(j) * u(i + 1, j - 1, k) + whi(j) * u(i + 1, j, k)) * 0.5 * (v(i, j, k) + v(i + 1, j, k)) -
+                                       (wlo(j) * u(i, j - 1, k) + whi(j) * u(i, j, k)) * 0.5 * (v(i - 1, j, k) + v(i, j, k))) / dx;
+                    const double va = 0.5 * (v(i, j, k) + v(i, j + 1, k)), vb = 0.5 * (v(i, j - 1, k) + v(i, j, k));
+                    const double cy = (va * va - vb * vb) / h(j);
+                    const double cz = ((wlo(j) * w(i, j - 1, k + 1) + whi(j) * w(i, j, k + 1)) * 0.5 * (v(i, j, k) + v(i, j, k + 1)) -
+                                       (wlo(j) * w(i, j - 1, k) + whi(j) * w(i, j, k)) * 0.5 * (v(i, j, k - 1) + v(i, j, k))) / dz;
+                    const double tyyA = 2 * nu(i, j, k) * (v(i, j + 1, k) - v(i, j, k)) / dy(j);
+                    const double tyyB = 2 * nu(i, j - 1, k) * (v(i, j, k) - v(i, j - 1, k)) / dy(j - 1);
+                    const double visc = (tauXY(i + 1, j, k) - tauXY(i, j, k)) / dx + (tyyA - tyyB) / h(j) +
+                                        (tauYZ(i, j, k + 1) - tauYZ(i, j, k)) / dz;
+                    R[1](i, j, k) = -(cx + cy + cz) + visc;
+                } else {
+                    R[1](i, j, k) = 0.0;
+                }
+                // ---------- w at (centre i, centre j, z-face k)
+                {
+                    const double cx = (0.5 * (u(i + 1, j, k - 1) + u(i + 1, j, k)) * 0.5 * (w(i, j, k) + w(i + 1, j, k)) -
+                                       0.5 * (u(i, j, k - 1) + u(i, j, k)) * 0.5 * (w(i - 1, j, k) + w(i, j, k))) / dx;
+                    const double cy = (0.5 * (v(i, j + 1, k - 1) + v(i, j + 1, k)) * (wlo(j + 1) * w(i, j, k) + whi(j + 1) * w(i, j + 1, k)) -
+                                       0.5 * (v(i, j, k - 1) + v(i, j, k)) * (wlo(j) * w(i, j - 1, k) + whi(j) * w(i, j, k))) / dy(j);
+                    const double wa = 0.5 * (w(i, j, k) + w(i, j, k + 1)), wb = 0.5 * (w(i, j, k - 1) + w(i, j, k));
+                    const double cz = (wa * wa - wb * wb) / dz;
+                    const double tzzA = 2 * nu(i, j, k) * (w(i, j, k + 1) - w(i, j, k)) / dz;
+                    const double tzzB = 2 * nu(i, j, k - 1) * (w(i, j, k) - w(i, j, k - 1)) / dz;
+                    const double visc = (tauXZ(i + 1, j, k) - tauXZ(i, j, k)) / dx + (tauYZ(i, j + 1, k) - tauYZ(i, j, k)) / dy(j) +
+                                        (tzzA - tzzB) / dz;
+                    R[2](i, j, k) = -(cx + cy + cz) + visc;
+                }
+            }
+}
+
+// §4 steps 3-4: L phi = div(U)/adt, U -= adt * G phi, p += phi.
+void Channel::project(double adt) {
+    core::exchange(U, d_);   // the divergence needs the +1 neighbours (faces only)
+    const Field &u = U[0], &v = U[1], &w = U[2];
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    for (int k = 0; k < n2; ++k)
+        for (int j = 0; j < n1; ++j) {
+            const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
+            for (int i = 0; i < n0; ++i) {
+                const double vt = topRow ? 0.0 : v(i, j + 1, k);
+                div_(i, j, k) = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
+                                 (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
+            }
+        }
+    poisson_->solve(div_, phi_);
+    core::exchange({&phi_}, d_);
+    Field &uu = U[0], &vv = U[1], &ww = U[2];
+    for (int k = 0; k < n2; ++k)
+        for (int j = 0; j < n1; ++j)
+            for (int i = 0; i < n0; ++i) {
+                uu(i, j, k) -= adt * (phi_(i, j, k) - phi_(i - 1, j, k)) / dx_;
+                if (j >= j0v_) vv(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j - 1, k)) / h(j);
+                ww(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j, k - 1)) / dz_;
+            }
+    // p += phi everywhere, ghosts included, so p's ghosts stay current without
+    // another exchange (only face ghosts are ever read).
+    for (size_t n = 0; n < p.v.size(); ++n) p.v[n] += phi_.v[n];
+}
+
+// §7: WALE (Nicoud & Ducros 1999) in OpenFOAM's form (WALE.C):
+//   k = (Cw^2 D / Ck)^2 (Sd:Sd)^3 / ((S:S)^(5/2) + (Sd:Sd)^(5/4))^2 + 1e-15),  nu_t = Ck D sqrt(k),
+// with S = symm(g), Sd = dev(symm(g.g)), D = cube root of the cell volume and
+// g_ab = d u_b / d x_a at the cell centre. Diagonal terms come straight from
+// the cell's faces; off-diagonal terms from centre values, Gauss style.
+void Channel::updateNut() {
+    const Field &u = U[0], &v = U[1], &w = U[2];
+    const double dx = dx_, dz = dz_, Ck = P_.Ck, Cw = P_.Cw;
+    auto uc = [&](int i, int j, int k) { return 0.5 * (u(i, j, k) + u(i + 1, j, k)); };
+    auto vc = [&](int i, int j, int k) { return 0.5 * (v(i, j, k) + v(i, j + 1, k)); };
+    auto wc = [&](int i, int j, int k) { return 0.5 * (w(i, j, k) + w(i, j, k + 1)); };
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j) {
+            const double D = std::cbrt(dx * dy(j) * dz);
+            const double cK = (Cw * Cw * D / Ck) * (Cw * Cw * D / Ck);
+            for (int i = 0; i < d_.n[0]; ++i) {
+                double g[3][3];
+                g[0][0] = (u(i + 1, j, k) - u(i, j, k)) / dx;
+                g[1][1] = (v(i, j + 1, k) - v(i, j, k)) / dy(j);
+                g[2][2] = (w(i, j, k + 1) - w(i, j, k)) / dz;
+                g[1][0] = ((wlo(j + 1) * uc(i, j, k) + whi(j + 1) * uc(i, j + 1, k)) -
+                           (wlo(j) * uc(i, j - 1, k) + whi(j) * uc(i, j, k))) / dy(j);
+                g[2][0] = (uc(i, j, k + 1) - uc(i, j, k - 1)) / (2 * dz);
+                g[0][1] = (vc(i + 1, j, k) - vc(i - 1, j, k)) / (2 * dx);
+                g[2][1] = (vc(i, j, k + 1) - vc(i, j, k - 1)) / (2 * dz);
+                g[0][2] = (wc(i + 1, j, k) - wc(i - 1, j, k)) / (2 * dx);
+                g[1][2] = ((wlo(j + 1) * wc(i, j, k) + whi(j + 1) * wc(i, j + 1, k)) -
+                           (wlo(j) * wc(i, j - 1, k) + whi(j) * wc(i, j, k))) / dy(j);
+                double g2[3][3], S2 = 0, Sd2 = 0;
+                for (int a = 0; a < 3; ++a)
+                    for (int b = 0; b < 3; ++b) {
+                        g2[a][b] = g[a][0] * g[0][b] + g[a][1] * g[1][b] + g[a][2] * g[2][b];
+                        const double s = 0.5 * (g[a][b] + g[b][a]);
+                        S2 += s * s;
+                    }
+                const double tr3 = (g2[0][0] + g2[1][1] + g2[2][2]) / 3.0;
+                for (int a = 0; a < 3; ++a)
+                    for (int b = 0; b < 3; ++b) {
+                        const double sd = 0.5 * (g2[a][b] + g2[b][a]) - (a == b ? tr3 : 0.0);
+                        Sd2 += sd * sd;
+                    }
+                const double den = S2 * S2 * std::sqrt(S2) + Sd2 * std::sqrt(std::sqrt(Sd2));   // S2^(5/2) + Sd2^(5/4)
+                const double kSgs = cK * Sd2 * Sd2 * Sd2 / (den * den + 1e-15);
+                nu(i, j, k) = P_.nu + Ck * D * std::sqrt(kSgs);
+            }
+        }
+}
+
+// §4: low-storage RK3 (Spalart, Moser & Rogers 1991) with a projection per substep.
+void Channel::step() {
+    static const double gam[3] = {8.0 / 15, 5.0 / 12, 3.0 / 4};
+    static const double zet[3] = {0.0, -17.0 / 60, -5.0 / 12};
+    const double dt = P_.dt;
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    double shiftSum = 0;
+    for (int s = 0; s < 3; ++s) {
+        const double a = gam[s] + zet[s];
+        double t0 = MPI_Wtime();
+        fillGhosts();
+        double t1 = MPI_Wtime();
+        timers.halo += t1 - t0;
+        if (s == 0 && P_.les) {   // nu_t once per step, from the start-of-step velocity
+            updateNut();
+            double t2 = MPI_Wtime();
+            nuGhosts();
+            timers.nut += t2 - t1;
+            timers.halo += MPI_Wtime() - t2;
+            t1 = MPI_Wtime();
+        }
+        rhs(Rnew_);
+        timers.rhs += MPI_Wtime() - t1;
+        t1 = MPI_Wtime();
+        Field &u = U[0], &v = U[1], &w = U[2];
+        for (int k = 0; k < n2; ++k)
+            for (int j = 0; j < n1; ++j)
+                for (int i = 0; i < n0; ++i) {
+                    u(i, j, k) += dt * (gam[s] * Rnew_[0](i, j, k) + zet[s] * Rold_[0](i, j, k)) -
+                                  a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
+                    if (j >= j0v_)
+                        v(i, j, k) += dt * (gam[s] * Rnew_[1](i, j, k) + zet[s] * Rold_[1](i, j, k)) -
+                                      a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
+                    w(i, j, k) += dt * (gam[s] * Rnew_[2](i, j, k) + zet[s] * Rold_[2](i, j, k)) -
+                                  a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
+                }
+        std::swap(Rold_, Rnew_);
+        timers.other += MPI_Wtime() - t1;
+        t1 = MPI_Wtime();
+        project(a * dt);
+        timers.solve += MPI_Wtime() - t1;
+        if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
+            const double shift = P_.Ubar - bulk();
+            for (double& x : U[0].v) x += shift;
+            shiftSum += shift;
+        }
+    }
+    force_ = (P_.forcing == Forcing::FlowRate) ? shiftSum / dt : (P_.forcing == Forcing::Gradient ? P_.G : 0.0);
+    t_ += dt;
+    ++nstep_;
+}
+
+double Channel::bulk() {
+    double s = 0;
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) s += U[0](i, j, k) * dy(j);
+    return core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length);
+}
+
+double Channel::maxDiv() {
+    core::exchange(U, d_);
+    const Field &u = U[0], &v = U[1], &w = U[2];
+    double m = 0;
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) {
+                const double vt = (top_ && j == d_.n[1] - 1) ? 0.0 : v(i, j + 1, k);
+                m = std::max(m, std::fabs((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
+                                          (w(i, j, k + 1) - w(i, j, k)) / dz_));
+            }
+    return core::gMax(m, d_);
+}
+
+double Channel::cfl() {
+    double m = 0;
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i)
+                m = std::max(m, std::fabs(U[0](i, j, k)) / dx_ + std::fabs(U[1](i, j, k)) / dy(j) +
+                                    std::fabs(U[2](i, j, k)) / dz_);
+    return P_.dt * core::gMax(m, d_);
+}
+
+double Channel::kineticEnergy() {
+    double e = 0;
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) {
+                const double u = U[0](i, j, k), v = U[1](i, j, k), w = U[2](i, j, k);
+                e += 0.5 * (u * u + w * w) * dy(j) + (j >= j0v_ ? 0.5 * v * v * h(j) : 0.0);
+            }
+    return core::gSum(e * dx_ * dz_, d_);
+}
+
+double Channel::momentumX() {
+    double s = 0;
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) s += U[0](i, j, k) * dy(j);
+    return core::gSum(s * dx_ * dz_, d_);
+}
+
+// Mean wall shear stress nu * du/dy over both walls (u = 0 on the wall, the
+// first u sits half a cell away).
+void Channel::setFromCentres(Field& Uc, Field& Vc, Field& Wc) {
+    core::exchangeAll({&Uc, &Vc, &Wc}, d_);
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int j = 0; j < d_.n[1]; ++j)
+            for (int i = 0; i < d_.n[0]; ++i) {
+                U[0](i, j, k) = 0.5 * (Uc(i - 1, j, k) + Uc(i, j, k));
+                U[1](i, j, k) = (j < j0v_) ? 0.0 : wlo(j) * Vc(i, j - 1, k) + whi(j) * Vc(i, j, k);
+                U[2](i, j, k) = 0.5 * (Wc(i, j, k - 1) + Wc(i, j, k));
+            }
+    project(1.0);
+    p.v.assign(p.v.size(), 0.0);   // the projection's phi is not a pressure
+    if (P_.forcing == Forcing::FlowRate) {
+        const double shift = P_.Ubar - bulk();
+        for (double& x : U[0].v) x += shift;
+    }
+}
+
+double Channel::wallShear() {
+    double s[2] = {0, 0};
+    const int n1 = d_.n[1];
+    for (int k = 0; k < d_.n[2]; ++k)
+        for (int i = 0; i < d_.n[0]; ++i) {
+            if (bottom_) { s[0] += P_.nu * U[0](i, 0, k) / (0.5 * dy(0)); s[1] += 1; }
+            if (top_) { s[0] += P_.nu * U[0](i, n1 - 1, k) / (0.5 * dy(n1 - 1)); s[1] += 1; }
+        }
+    core::gSumN(s, 2, d_);
+    return s[0] / s[1];
+}
+
+}  // namespace chan

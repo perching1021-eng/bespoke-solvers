@@ -16,4 +16,5 @@ Add new cards to the index below.
 ## Index
 | Card | Category | Kind | Evidence |
 |---|---|---|---|
-| [fft-tridiagonal-poisson](fft-tridiagonal-poisson.md) | 1, 2 | technique | claimed (textbook), verify in T-007 |
+| [fft-tridiagonal-poisson](fft-tridiagonal-poisson.md) | 1, 2 | technique | implemented + verified in `solvers/channel395` (`core/poisson_fft`); compare with CaNS/AFiD in T-007 |
+| [global-reductions-per-step](global-reductions-per-step.md) | 6, 2 | anti-pattern | measured (pimpleFoam 394.5/step vs ours 3) |

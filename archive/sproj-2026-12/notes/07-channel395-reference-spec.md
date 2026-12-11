@@ -1,0 +1,126 @@
+---
+tags: [solver, spec, channel395, openfoam]
+---
+# 07 · What pimpleFoam computes for channel395, step by step
+
+This note is the **contract for the new solver** in `channel395/`. Every formula here was read from the OpenFOAM **v2606** source (2026-12-11); the file is given with each item, so you can check it. The new solver copies these formulas exactly (decision 2026-12-11; see [[00-assumptions-and-open-questions]] A12 for what "exactly" means). When you review code, check it against the section it names.
+
+Background you may need: finite volumes and the PISO idea in [[01-channelfoam-overview]]; halos in [[02-parallel-openfoam]].
+
+## 1. The case
+In v2606 the tutorial is `tutorials/incompressible/pimpleFoam/LES/periodicPlaneChannel` (the classic name was `channel395`).
+
+| item | value |
+|---|---|
+| domain | $x \in [0,4]$ (streamwise), $y \in [0,2]$ (wall-normal), $z \in [0,2]$ (spanwise); half-height $h = 1$ |
+| boundaries | periodic (`cyclic`) in $x$ and $z$; no-slip walls at $y = 0$ and $y = 2$ |
+| mesh | two blocks of $40 \times 25 \times 30$ → $40 \times 50 \times 30 = 60\,000$ cells. Uniform in $x$ ($\Delta x = 0.1$) and $z$ ($\Delta z = 2/30$). In $y$, each half is geometrically graded: last cell / first cell $= 10.7028$, so cells are fine at the walls and coarse at the centre |
+| fluid | $\nu = 2\times10^{-5}$ |
+| forcing | `meanVelocityForce`: hold the bulk velocity at $U_{\text{bar}} = 0.1335$ in $x$ |
+| time | $\Delta t = 0.2$ fixed, end time $1000$ (5000 steps), write every 200 steps |
+| LES model | WALE, $C_k = 0.094$, $C_w = 0.325$, $\Delta = V^{1/3}$ (`cubeRootVol`) |
+| schemes | `backward` in time; `Gauss linear` for gradient, convection and the explicit stress term; `Gauss linear corrected` Laplacian (the mesh is orthogonal, so "corrected" adds nothing) |
+| algorithm | PIMPLE with 1 outer iteration = **PISO** with 2 pressure corrections, momentum predictor on, `ddtCorr` on, no relaxation (no `relaxationFactors` in `fvSolution`, and `fvMatrix::relax()` does nothing without them) |
+| linear solvers | $U$: `smoothSolver` (symmetric Gauss–Seidel), tolerance $10^{-5}$, relTol 0 (the single outer iteration is the final one, so `UFinal` applies). $p$: GAMG; 1st correction tolerance 0 with relTol 0.1, 2nd (`pFinal`) tolerance $10^{-6}$, relTol 0 |
+| pressure reference | `pRefCell 1001`, `pRefValue 0` (cell 1001 **in OpenFOAM's cell numbering after `renumberMesh`**; found from the cell centres) |
+| initial fields | `0.orig/{U,p,nut}.gz`: non-uniform (a developed field). $\nu_t$ is recomputed before the first step |
+
+Derived: $Re_b = U_{\text{bar}} h/\nu = 6675$; the target $Re_\tau = u_\tau h/\nu = 395$ means $u_\tau \approx 0.0079$.
+
+**Boundary conditions:** $U = 0$ at walls (`fixedValue`). $p$: `zeroGradient` at walls, so the wall-face value of $p$ is the adjacent cell value. $\nu_t$: `zeroGradient` at walls (the wall value is the adjacent cell's $\nu_t$; *not* zero).
+
+## 2. Geometry on this mesh
+Every cell is a box, so all the general finite-volume machinery collapses to 1-D formulas per direction. For a face $f$ between an owner cell $P$ (lower index) and a neighbour cell $N$:
+
+- **Area vector** $\mathbf S_f$ points from $P$ to $N$; e.g. an $x$-face has $\mathbf S_f = \Delta y\,\Delta z\,\mathbf e_x$. Volume $V = \Delta x\,\Delta y\,\Delta z$.
+- **Linear interpolation weight** (owner side), from `surfaceInterpolation::makeWeights`:
+  $$w_f = \frac{x_N - x_f}{x_N - x_P}, \qquad \phi_f = w_f\,\phi_P + (1-w_f)\,\phi_N .$$
+  $w_f = \tfrac12$ in $x$ and $z$; in $y$ it varies because of the grading. Across a periodic face, the distances wrap around the domain.
+- **Delta coefficient** $\delta_f = 1/|x_N - x_P|$. At a wall face, $\delta_f = 1/(\text{distance from the cell centre to the wall}) = 2/\Delta y_P$.
+- **Wall faces**: interpolation returns the boundary value itself (weight 1 on the boundary value).
+
+The mesh points come from `blockMesh` (formula in `channel395/tools/make_grid.py`) and are **written in ASCII with 6 significant digits**; OpenFOAM computes with those rounded values (A13, to verify).
+
+## 3. The building blocks
+Sums run over the 6 faces of cell $P$; $\mathbf S_f$ is taken **outward from $P$** in these sums.
+
+**Flux** (`fvc::flux`): $\;\phi_f = \mathbf S_f \cdot \mathbf U_f$ (interpolated $\mathbf U$). At walls $\phi_f = 0$.
+
+**Gradient** (`fvc::grad`, Gauss linear; `gaussGrad.C`):
+$$(\nabla \psi)_P = \frac{1}{V_P}\sum_f \mathbf S_f\,\psi_f .$$
+For a vector, OpenFOAM's convention is $(\nabla\mathbf U)_{ij} = \partial_i U_j$ (row = derivative direction).
+The gradient field also gets **wall-face values** (`gaussGrad::correctBoundaryConditions`): start from the adjacent cell's gradient, then replace its wall-normal part by the one-sided derivative
+$$(\nabla\mathbf U)_b = (\nabla\mathbf U)_P + \mathbf n\big(\partial_n \mathbf U - \mathbf n\cdot(\nabla\mathbf U)_P\big), \qquad \partial_n\mathbf U = (\mathbf U_b - \mathbf U_P)\,\delta_b .$$
+These wall values matter in one place: the explicit stress term below.
+
+**Divergence of a face flux** (`fvc::div(phi)`): $\;\frac{1}{V_P}\sum_f \phi_f$.
+
+**Convection matrix** (`fvm::div(phi,U)`, Gauss linear; `gaussConvectionScheme.C`). Row $P$ gets, for each face, $\phi_f\big(w_f \mathbf U_P + (1-w_f)\mathbf U_N\big)$ with $\phi_f$ outward from $P$. So the diagonal includes $\sum_f w_f\phi_f$, and it keeps the $\sum_f \phi_f$ part (not exactly zero, since the flux is only divergence-free to solver tolerance).
+
+**Laplacian matrix** (`fvm::laplacian(Γ, ψ)`): row $P$ gets $\sum_f \Gamma_f |\mathbf S_f|\,\delta_f\,(\psi_N - \psi_P)$, with $\Gamma_f$ linearly interpolated (at a wall: the wall value of $\Gamma$, and $\psi_N$ is the wall value).
+
+**Matrix form.** Each equation is stored as $a_P\psi_P + \sum_{nb} a_{nb}\psi_{nb} = b_P$ (7-point stencil). OpenFOAM's two derived quantities (`fvMatrix::A`, `fvMatrix::H`):
+$$A_P = \frac{a_P}{V_P}, \qquad \mathbf H_P = \frac{b_P - \sum_{nb} a_{nb}\,\mathbf U_{nb}}{V_P}.$$
+(OpenFOAM also adds a correction to $H$ when the boundary coefficients differ between components; here they are identical for $U_x, U_y, U_z$, so it vanishes.) $H$ uses the **current** $\mathbf U$.
+
+## 4. One time step
+Index $n$ = old time level, $n{+}1$ = new. Before the loop: $\nu_t$ from WALE with the initial $\mathbf U$ (`turbulence->validate()`), and $\phi = \text{flux}(\mathbf U^0)$ (`createPhi.H`; no `phi` file is shipped). Pressure-gradient state of the forcing: $G_0 = 0$, $\delta G = 0$.
+
+**Time coefficients** (`backwardDdtScheme.C`). On the **first step**, OpenFOAM's `backward` falls back to Euler ($\Delta t_0$ is set to a huge number when `timeIndex < 2`):
+$$c = 1,\ c_{00} = 0 \quad(\text{step }1); \qquad c = \tfrac32,\ c_{00} = \tfrac12 \quad(\text{after}); \qquad c_0 = c + c_{00}.$$
+The time derivative is $\big(c\,\psi^{n+1} - c_0\,\psi^{n} + c_{00}\,\psi^{n-1}\big)/\Delta t$.
+
+**Step 1: assemble the momentum matrix** (`UEqn.H`):
+$$\underbrace{\frac{c\,V}{\Delta t}}_{\text{diag}}\mathbf U^{n+1} + \text{conv}(\phi^n,\mathbf U^{n+1}) - \text{lap}(\nu_{\text{eff}},\mathbf U^{n+1}) = \frac{V}{\Delta t}\big(c_0\mathbf U^n - c_{00}\mathbf U^{n-1}\big) + V\,\nabla\!\cdot\!\big(\nu_{\text{eff}}\,\text{dev2}((\nabla\mathbf U^n)^T)\big) + V\,G\,\mathbf e_x$$
+- $\nu_{\text{eff}} = \nu + \nu_t$ (cell values; wall values $\nu + \nu_{t,P}$).
+- The explicit stress term (`linearViscousStress::divDevRhoReff`): $\text{dev2}(T) = T - \tfrac23\,\text{tr}(T)\,I$. The divergence of a tensor is $\frac1V\sum_f \mathbf S_f\cdot T_f$ (contract on the first index), with $T_f$ linearly interpolated from cell values, and at walls built from the wall-face gradient of §3. It uses $\mathbf U^n$ (the start-of-step field).
+- $G = G_0 + \delta G$, the current pressure gradient of the forcing (`meanVelocityForce::addSup`).
+
+**Step 2: forcing, constrain** (`meanVelocityForce::constrain`): store $r_A = 1/A_P$ from this matrix; then $G_0 \leftarrow G_0 + \delta G$, $\delta G \leftarrow 0$.
+
+**Step 3: momentum predictor**: solve the matrix with the extra source $-V(\nabla p^n)_P$, each component separately. Then **forcing correct** (below).
+
+**Forcing, correct** (`meanVelocityForce::correct`), used after the predictor and after each pressure correction:
+$$\langle r_A\rangle = \frac{\sum r_A V}{\sum V}, \quad \langle U_x\rangle = \frac{\sum U_x V}{\sum V}, \quad \delta G = \frac{U_{\text{bar}} - \langle U_x\rangle}{\langle r_A\rangle}, \quad U_x \leftarrow U_x + r_A\,\delta G .$$
+Two global sums per call (MPI reductions).
+
+**Step 4: PISO correction, done twice** (`pEqn.H`):
+1. $r_{AU} = 1/A_P$, $\;\mathbf{HbyA} = r_{AU}\,\mathbf H$ (wall value: $\mathbf U_b = 0$, `constrainHbyA`).
+2. Predicted flux with the `ddtCorr` term (`backwardDdtScheme::fvcDdtPhiCorr`, `ddtScheme::fvcDdtPhiCoeff`):
+   $$\phi^{*}_f = \mathbf S_f\cdot\mathbf{HbyA}_f + (r_{AU})_f\, k_f\,\frac{1}{\Delta t}\Big[\big(c_0\phi^n_f - c_{00}\phi^{n-1}_f\big) - \mathbf S_f\cdot\big(c_0\mathbf U^n - c_{00}\mathbf U^{n-1}\big)_f\Big],$$
+   $$k_f = 1 - \min\!\Big(\frac{|\phi^n_f - \mathbf S_f\cdot\mathbf U^n_f|}{|\phi^n_f| + 10^{-15}},\ 1\Big), \qquad k_f = 0 \text{ at walls}.$$
+   ($k_f$ is the v1712-and-earlier "standard" coefficient, the default.) This is OpenFOAM's form of **Rhie–Chow** coupling: it keeps the face flux tied to its own history, which stops checkerboard pressure on a collocated grid.
+3. Pressure equation: $\sum_f (r_{AU})_f|\mathbf S_f|\delta_f\,(p_N - p_P) = \sum_f \phi^*_f$, walls contribute nothing (zero gradient). The **reference cell**: its diagonal coefficient is doubled (`fvMatrix::setReference`, value 0). 1st correction: `p` settings; 2nd: `pFinal`.
+4. Flux: $\phi_f = \phi^*_f - (r_{AU})_f|\mathbf S_f|\delta_f\,(p_N - p_P)$ (`pEqn.flux()`). Divergence-free to solver tolerance.
+5. Velocity: $\mathbf U = \mathbf{HbyA} - r_{AU}\,(\nabla p)_P$; then **forcing correct**.
+
+The 2nd correction recomputes $\mathbf H$ with the corrected $\mathbf U$ (same matrix coefficients).
+
+**Step 5: turbulence** (`WALE.C`), after PISO: with $g = \nabla\mathbf U$ (cell values, Gauss linear),
+$$S_d = \text{dev}\big(\text{symm}(g\,g)\big), \quad k = \Big(\frac{C_w^2\,\Delta}{C_k}\Big)^2 \frac{(S_d\!:\!S_d)^3}{\Big((S\!:\!S)^{5/2} + (S_d\!:\!S_d)^{5/4}\Big)^2 + 10^{-15}}, \quad \nu_t = C_k\,\Delta\,\sqrt{k},$$
+with $S = \text{symm}(g)$, $\Delta = V^{1/3}$, $\text{dev}(T) = T - \tfrac13\text{tr}(T) I$. (Using $\partial_i U_j$ or its transpose gives the same $S_d$.)
+
+**Step 6: diagnostics and output** (printed every step by pimpleFoam; we print the same, to compare logs line by line): Courant number $\tfrac12\Delta t\max_P \frac{\sum_f|\phi_f|}{V_P}$ and its mean; continuity errors from $\nabla\cdot\phi$; the forcing's "uncorrected Ubar" and pressure gradient; linear-solver residuals and iteration counts.
+
+## 5. Linear-solver stopping rule
+OpenFOAM normalises residuals (`lduMatrix::solver::normFactor`):
+$$\text{res} = \frac{\sum|b - A\psi|}{\sum\big(|A\psi - A\bar\psi| + |b - A\bar\psi|\big) + 10^{-20}}, \qquad \bar\psi = \text{average of }\psi .$$
+A solve stops when res $<$ tolerance, or res $<$ relTol × initial res. The new solver uses the **same** normalisation and stopping rule, so "tolerance $10^{-6}$" means the same thing in both codes.
+
+## 6. Global reductions per time step (what limits scaling)
+Each of these is an `MPI_Allreduce` across all ranks:
+- forcing: 2 sums × 3 calls;
+- every linear solve: 2 for the norm factor, then at least 1 per iteration (CG: 2–3; GAMG adds a coarsest-level solve);
+- diagnostics: Courant number (max and sums), continuity errors.
+
+Counting these in both codes is the first scaling measurement (`bench/mpicount`).
+
+## 7. Allowed differences (A12)
+- **Linear solver internals**: OpenFOAM uses GAMG for $p$; the new solver starts with preconditioned CG. Same stopping rule, so fields agree to solver tolerance. For the step-by-step comparison both codes run with tight tolerances.
+- **Order of summation** differs, so results differ in the last bits. Turbulence amplifies such differences, so after many steps compare **statistics** (mean velocity, Reynolds stresses), not snapshots.
+
+## 8. Validation targets
+1. **New solver vs pimpleFoam**, same mesh, same initial field: fields after each of the first ~50 steps agree to solver tolerance (both run with tight tolerances), and the logs (Courant number, forcing pressure gradient, residuals) agree line by line.
+2. **Mean velocity profile vs DNS** (the prof's check, 2026-12-11): average over time and over $x$, $z$, and both halves of the channel, then plot
+   $$u^+ = \frac{\langle U\rangle}{u_\tau}, \qquad y^+ = \frac{y\,u_\tau}{\nu}, \qquad u_\tau = \sqrt{\nu\,\frac{\partial \langle U\rangle}{\partial y}\Big|_{\text{wall}}},$$
+   with $y^+$ on a log axis, against the DNS of **Moser, Kim & Mansour (1999), $Re_\tau = 395$**, from UT Austin's turbulence database (`chan395.means`, `chan395.reystress`). Expected shape: $u^+ = y^+$ for $y^+ \lesssim 5$, and $u^+ \approx \tfrac{1}{\kappa}\ln y^+ + B$ ($\kappa \approx 0.41$, $B \approx 5.2$) in the log region. This 60k-cell LES is coarse, so **pimpleFoam itself will not match the DNS exactly**; the bar for the new solver is to match pimpleFoam, and both are compared with the DNS.

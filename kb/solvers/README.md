@@ -5,7 +5,7 @@ pre-survey context from general knowledge, **to be verified** by the survey.
 
 | Solver | Why it's on the list | Task | Status |
 |---|---|---|---|
-| OpenFOAM (openfoam.com) | our baseline: unstructured FV, LDU matrices, PISO/PIMPLE, GAMG/PCG, processor-patch halos. We need to know exactly where it spends time on channel395 | T-006 | todo |
+| OpenFOAM (openfoam.com) | our baseline: unstructured FV, LDU matrices, PISO/PIMPLE, GAMG/PCG, processor-patch halos. We need to know exactly where it spends time on channel395 | T-006 | partial: [openfoam.md](openfoam.md) salvaged from the previous attempt (formulas from v2606 source + measured MPI counts); needs re-verification and technique cards |
 | CaNS | FFT-based 2nd-order finite-difference DNS code for canonical flows (Costa 2018), pencil decomposition, GPU port | T-007 | todo |
 | AFiD | pencil-distributed FD code for wall-bounded turbulence (van der Poel et al. 2015), GPU version | T-007 | todo |
 | Xcompact3d | high-order compact FD framework (Bartholomew et al. 2020) built on 2DECOMP&FFT | T-009 | todo |

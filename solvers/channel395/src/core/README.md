@@ -1,10 +1,22 @@
 # Module: core
 
-**Status:** implemented (bootstrap) · **Task:** bootstrap · **ADR:** ADR-0002
+**Status:** implemented · infra: bootstrap (ADR-0002) · plumbing: salvaged 2026-12-11 (tasks T-012, T-013, T-014 in review)
 
 ## Purpose
-The infrastructure every other module uses: the run environment (MPI + OpenMP init, command line),
-configuration, logging, phase timers, the `run.json` report, and a STREAM-triad bandwidth benchmark.
+Two layers that will be unified (O-006):
+- **Infrastructure** (`ch395::core`): run environment (MPI + OpenMP init, command line), configuration, logging, phase timers,
+  the `run.json` report, and a STREAM-triad bandwidth benchmark.
+- **Structured-grid plumbing** (`core`, salvaged): reusable by any solver on a box periodic in $x$ and $z$ with walls in $y$:
+  | File | What |
+  |---|---|
+  | `decomp.hpp/.cpp` | 3D process grid (`blockSplit`); `MPI_PROC_NULL` only in $y$ (walls) |
+  | `field.hpp` | one ghost layer, $x$ fastest |
+  | `comm.hpp/.cpp` | halo exchange (one message per neighbour for all fields; `exchangeAll` fills edges and corners in three directional passes); global reductions **with counters** |
+  | `fieldio.hpp/.cpp` | MPI-IO with subarray types |
+  | `transpose.hpp/.cpp` | general box-to-box `Alltoallv` (both sides compute the same intersections, so no extra messages) |
+  | `poisson_fft.hpp/.cpp` | FFTW r2r half-complex in $x$ and $z$, Thomas in $y$, singular mode pinned: 4 all-to-alls, 0 reductions per solve |
+
+The rest of this file documents the infrastructure layer.
 
 ## Interface
 | Header | What |
@@ -22,7 +34,7 @@ Command line: `ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [-
 Timers use `MPI_Wtime` with id-based start/stop (no allocation or lookup in the hot path). Don't put timers inside innermost loops.
 
 ## Tests
-`tests/test_config.cpp` covers parsing, types, defaults, overrides and errors. `tests/test_core_mpi.cpp` (2 ranks) covers config broadcast, timer reduction, mismatch detection and rank-0 logging.
+Plumbing: `tests/test_m1.cpp` (8 layouts) and `tests/test_m2.cpp` (9 layouts). Infrastructure: `tests/test_config.cpp` covers parsing, types, defaults, overrides and errors. `tests/test_core_mpi.cpp` (2 ranks) covers config broadcast, timer reduction, mismatch detection and rank-0 logging.
 
 ## Open questions
 - Add an `MPI_Comm` split for node-local communicators when hybrid decomposition arrives?

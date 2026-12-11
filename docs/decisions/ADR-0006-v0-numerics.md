@@ -20,5 +20,23 @@ field. **Verify each against the surveys before deciding**, and put the evidence
 | Decomposition | 1D slabs (simple; $p \le$ planes); 2D pencils (2DECOMP-style transposes; scales further) | $10^5$-core target implies pencils, but measure the transpose cost |
 | Resolution | same as OpenFOAM, or different at matched accuracy | ADR-0005 counts cost per simulated time, so a cheaper method may use more cells |
 
+## Implemented candidate (salvaged 2026-12-11)
+The previous attempt implemented and tested one point in this space. It is now in `solvers/channel395/` (design: `docs/design/channel395-v0.md`):
+| Axis | Choice |
+|---|---|
+| Discretisation | (a) 2nd-order staggered (MAC) FD, energy-conserving convection, full viscous stress tensor |
+| Pressure–velocity | incremental projection, one Poisson solve per RK stage |
+| Poisson | FFT in $x,z$ (FFTW r2r) + Thomas in $y$; singular mode pinned; 4 all-to-alls and 0 reductions per solve |
+| Time | low-storage RK3 (Spalart–Moser–Rogers), fully explicit, $\Delta t = 0.2$ on the stock mesh |
+| SGS | WALE in OpenFOAM's $k$-form, $\nu_t = 0$ at walls |
+| Decomposition | $x$-pencils ($1\times p_y\times p_z$) with box-to-box `Alltoallv` transposes |
+| Resolution | the same 60k mesh as OpenFOAM |
+
+Evidence (details and caveats in `docs/reports/salvaged-2026-12-11.md`): 38 verification runs pass on two different toolchains;
+$\mathrm{Re}_\tau$ 387.7–390.9 vs DNS 392.2, while pimpleFoam gives 344.9 on the same mesh; 5–11× less time per step than pimpleFoam
+on the laptop; 3 vs 395 global reductions per step. **Not yet:** the ADR-0007 gates (half-window σ, hold-out at 590, replication,
+headline size), a mesh-refinement check, or a scrutiny of pimpleFoam's low $\mathrm{Re}_\tau$ (O-007).
+
 ## Decision
-_TBD in T-011._ Record the choice per axis, the evidence, and what would make us revisit it.
+_TBD in T-011 (both agents)._ Either accept the implemented candidate above, with evidence, or record why another option wins.
+Record what would make us revisit it (e.g. all-to-all cost at scale → pencils with overlap, or a multigrid Poisson solver).

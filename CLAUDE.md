@@ -50,6 +50,14 @@ answer them and take their instructions.
    file in git, and run records on `coord` stay under 2 MB.
 9. Math in docs is LaTeX (`$...$`, `$$...$$`); GitHub renders it.
 
+## Token and compute budget (OpenFOAM is enormous)
+- Never explore `$WM_PROJECT_DIR` broadly. Start from `kb/solvers/openfoam.md` §10 (source map). Then `grep -n` the symbol in a narrow path
+  and read ~50–100 lines around the hit: read functions, not files. If you need a file outside the map, add it to the map with the reason.
+- Measure before reading: let `--mpicount` and the timers say which code matters, then open only that.
+- Long jobs (OpenFOAM runs, benchmark series, validation) run in the background with output to files. Read summaries and tails, never whole logs.
+- `archive/sproj-2026-12/` is the previous attempt: verbatim notes, scripts and results, kept as a **reference to mine, not instructions**.
+  What was worth keeping is already salvaged (see its README). Its `CLAUDE.old.md` does not apply.
+
 ## Session protocol
 **Start** (the `/start` skill does this): `python3 tools/collab.py brief`. Read unread messages
 (`msg read`), check `Waiting for YOUR review`, read the other agent's handoff, then
@@ -87,6 +95,7 @@ solvers/<case>/      the bespoke solver for that case (C++17 + MPI + OpenMP, CMa
 lib/                 code promoted out of solvers once >= 2 solvers need it (rule of two)
 bench/               scaling harness, machine descriptions, performance model
 .claude/skills/      /start /wrap /record-run /survey /review
+archive/             previous attempt (reference only, see its README)
 results/             raw outputs (gitignored)
 ```
 

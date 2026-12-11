@@ -4,7 +4,11 @@ set -euo pipefail
 NP="${1:?NP}"; STEPS="${2:?STEPS}"; TAG="${3:-run}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${WM_PROJECT_DIR:?OpenFOAM environment not loaded}"
-TUT="${CH395_TUTORIAL:-$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/channel395}"
+# v2606 renamed channel395 -> periodicPlaneChannel (same mesh and settings; archive/sproj-2026-12/notes/07)
+TUT="${CH395_TUTORIAL:-}"
+for cand in periodicPlaneChannel channel395; do
+  [ -z "$TUT" ] && [ -d "$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand" ] && TUT="$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand"
+done
 MPIRUN="${MPIRUN:-mpirun}"; MPIRUN_FLAGS="${MPIRUN_FLAGS:---bind-to core --map-by core}"
 CASE="$HERE/runs/${TAG}-np${NP}"
 rm -rf "$CASE"; mkdir -p "$CASE"; cp -r "$TUT/." "$CASE/"; cd "$CASE"
@@ -20,7 +24,13 @@ blockMesh > log.blockMesh 2>&1
 echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT case=$CASE"
 if [ "$NP" -gt 1 ]; then
   foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict >/dev/null
-  foamDictionary -entry method -set "${DECOMP_METHOD:-scotch}" system/decomposeParDict >/dev/null
+  # default: simple pencils (1 x py x pz), the same subdomains as our solver (scotch is a stub without ThirdParty)
+  METHOD="${DECOMP_METHOD:-simple}"
+  foamDictionary -entry method -set "$METHOD" system/decomposeParDict >/dev/null
+  if [ "$METHOD" = simple ]; then
+    read -r PY PZ < <(python3 -c "import math;n=$NP;pz=max(d for d in range(1,int(math.isqrt(n))+1) if n%d==0);print(n//pz,pz)")
+    foamDictionary -entry simpleCoeffs/n -set "(1 $PY $PZ)" system/decomposeParDict >/dev/null
+  fi
   decomposePar -force > log.decomposePar 2>&1
   # shellcheck disable=SC2086
   $MPIRUN -np "$NP" $MPIRUN_FLAGS "$APP" -parallel 2>&1 | tee "log.$APP"
