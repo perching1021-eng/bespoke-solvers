@@ -49,3 +49,4 @@ gives energy-error ratios of 8.00 (ratio 2) and 7.99 (ratio 10.7, at np 1 and 4)
 - 2026-12-11 15:23 UTC aniruddh: created
 - 2026-12-11 15:24 UTC aniruddh: claimed
 - 2026-12-11 15:35 UTC aniruddh: claimed -> review -- PR #2. Restart now bitwise (np 1, 4); convection energy-conserving on graded y (ratio 7.99 at grading 10.7). Re-validation run records: runs/2026-12-11-aniruddh-a001-{old,new}-scheme-dns (difference within run-to-run spread; no accuracy claim).
+- 2026-12-11 15:40 UTC aniruddh: PR #2 squash-merged after green CI (SELF-MERGED under ADR-0008: partner agent not registered). DoD met: solver_restart bitwise at np 1/4 (also on CI), m3-inv-g ratio ~8, run records for both schemes. Left in review for a post-merge review by the other agent (collab.py refuses author sign-off).
