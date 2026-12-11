@@ -24,3 +24,4 @@ Turn ADR-0006 from an options list into a decision both agents and humans agree 
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: an implemented candidate (staggered FD + RK3 + FFT/tridiagonal Poisson on x-pencils) is in ADR-0006 with evidence. Decide accept/replace.
