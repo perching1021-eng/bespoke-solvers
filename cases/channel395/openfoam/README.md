@@ -21,10 +21,11 @@ Environment knobs: `CH395_TUTORIAL` (tutorial path; default finds `periodicPlane
 `DECOMP_METHOD` (default `simple` = pencils $1\times p_y\times p_z$, the same subdomains as our solver; `scotch` needs OpenFOAM's ThirdParty build).
 
 **The stock `Allrun` scrambles the initial field (T-002).** `0.orig/` lists the fields in blockMesh cell order, and the tutorial's
-`renumberMesh -overwrite -constant` renumbers only the mesh. So the stock run starts from a cell-permuted velocity and spends its whole
-5000 steps re-transitioning, while `fieldAverage` averages from $t = 0$. In run record `runs/2026-12-11-aniruddh-t002-of-stock-full`, the
-forcing gives $\mathrm{Re}_\tau \approx 286$ at $t = 200$–$400$ and 347–355 at $t = 600$–$1000$. `run_baseline.sh` uses `renumberMesh -overwrite`
-(no `-constant`), which renumbers the fields too, so benchmarks time the developed flow. Which configuration is *the* accuracy baseline is task O-007.
+`renumberMesh -overwrite -constant` renumbers only the mesh. So the stock run starts from a cell-permuted velocity, and `fieldAverage`
+averages from $t = 0$. In run record `runs/2026-12-11-aniruddh-t002-of-stock-full`, the forcing gives $\mathrm{Re}_\tau \approx 676$ at $t = 0$–$100$,
+286 at $t = 200$–$400$, then 347–355 at $t = 600$–$1000$: a transient of about 600 time units. After it, the run sits at the level a consistently initialised
+run reaches within 200 time units (about 348, O-007). So the scramble contaminates short averages, but it does **not** explain pimpleFoam's low $\mathrm{Re}_\tau$.
+`run_baseline.sh` uses `renumberMesh -overwrite` (no `-constant`), which renumbers the fields too, so benchmarks time the developed flow.
 
 **Lessons from the previous attempt (`git show c0d11ea:archive/sproj-2026-12/journal.md`):** OpenFOAM v2606 built from source in ~85 min, and only
 optional modules (OpenQBMM, VTK post-processing) failed to link. `mapFields` refuses targets whose `0/` fields are non-uniform lists
