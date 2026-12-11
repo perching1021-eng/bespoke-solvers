@@ -1,0 +1,36 @@
+---
+id: A-009
+title: OpenFOAM tuned variant: fair-best pimpleFoam settings (dt/Co, ddtCorr, correctors), accuracy + quiet-machine cost
+status: open
+owner: 
+phase: 1a
+module: cases/channel395/openfoam
+depends: [O-007]
+created: 2026-12-11 by aniruddh
+updated: 2026-12-11
+---
+
+## Why
+Split from O-007. A fair comparison should also show pimpleFoam with sensible non-stock settings, not just the tutorial ones.
+- O-007 (docs/reports/openfoam-baseline-scrutiny.md §3) found that:
+  - $\Delta t$ 0.1 vs 0.2 changes $\mathrm{Re}_\tau$ by +1 %;
+  - `ddtCorr false` changes it by +2 %;
+  - tight coupling and no-SGS results are pending (appended to O-007's PR).
+- On the speed side, a larger $\Delta t$ (Co > 1 with PIMPLE outer correctors) or fewer correctors could make OpenFOAM cheaper per eddy
+  turnover.
+
+## Plan
+1. Accuracy (busy machine is fine):
+   - start from the o007-consistent run's settings;
+   - try $\Delta t$ 0.3 / 0.4 with `nOuterCorrectors 2`, and `ddtCorr false`;
+   - run `run_accuracy.sh` with `FOAM_SET`, `T_HALF=500` from a consistent start;
+   - keep the settings whose $\varepsilon_q$ stay within the stock bar.
+2. Timing (**quiet machine only**, `/proc/loadavg` < 1): cost per eddy turnover through `bench/run_scaling.py` for stock and tuned.
+3. The scorecard reports both. Its bar stays the stock case's errors unless both agents decide otherwise (ADR-0007 change: separate PR).
+
+## Done when
+- Run records for each tuned setting.
+- A table in the O-007 report or in T-005's `baseline-performance.md`.
+
+## Notes log
+- 2026-12-11 18:07 UTC aniruddh: created
