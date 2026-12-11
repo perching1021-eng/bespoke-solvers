@@ -3,6 +3,8 @@
 // One Env per process; pass it by reference to modules (no globals).
 //
 // Command line:  ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [--mode NAME]
+// A program may also accept short aliases, e.g. {"-dt", "time.dt"}: "-dt 0.1" means "--set time.dt=0.1".
+// An alias whose target starts with "--" stands for that option, e.g. {"-out", "--out"}.
 #include "core/config.hpp"
 #include "core/log.hpp"
 #include "core/timer.hpp"
@@ -24,7 +26,8 @@ struct Env {
     std::map<std::string, double> metrics;
     std::map<std::string, std::string> info;
 
-    void init(int argc, char** argv); // collective
+    // Collective. Later options win; --set and aliases override the config file.
+    void init(int argc, char** argv, const std::map<std::string, std::string>& aliases = {});
     void finalize();                  // collective: writes <out>/run.json, MPI_Finalize
     double t_start = 0.0;
 };

@@ -18,11 +18,14 @@ void fatal(const Env& env, const std::string& msg) {
     std::abort();
 }
 
-static void usage() {
-    std::printf("usage: ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [--mode info|triad]\n");
+static void usage(const char* prog, const std::map<std::string, std::string>& aliases) {
+    std::printf("usage: %s [-c config.ini] [--set section.key=value]... [--out DIR] [--mode NAME]\n", prog);
+    for (const auto& [flag, target] : aliases)
+        std::printf("  %-8s %s\n", flag.c_str(),
+                    target.rfind("--", 0) == 0 ? target.c_str() : ("VALUE = --set " + target + "=VALUE").c_str());
 }
 
-void Env::init(int argc, char** argv) {
+void Env::init(int argc, char** argv, const std::map<std::string, std::string>& aliases) {
     MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &thread_level);
     MPI_Comm_rank(comm, &rank);
     MPI_Comm_size(comm, &size);
@@ -31,7 +34,15 @@ void Env::init(int argc, char** argv) {
 
     std::vector<std::string> sets;
     for (int i = 1; i < argc; ++i) {
-        const std::string a = argv[i];
+        std::string a = argv[i];
+        if (auto al = aliases.find(a); al != aliases.end()) {
+            if (al->second.rfind("--", 0) == 0) a = al->second;
+            else {
+                if (i + 1 >= argc) fatal(*this, "missing value after " + a);
+                sets.push_back(al->second + "=" + argv[++i]);
+                continue;
+            }
+        }
         auto next = [&](const char* what) -> std::string {
             if (i + 1 >= argc) fatal(*this, std::string("missing value after ") + what);
             return argv[++i];
@@ -41,7 +52,7 @@ void Env::init(int argc, char** argv) {
         else if (a == "--out") out_dir = next("--out");
         else if (a == "--mode") mode = next("--mode");
         else if (a == "-h" || a == "--help") {
-            if (rank == 0) usage();
+            if (rank == 0) usage(argv[0], aliases);
             MPI_Finalize();
             std::exit(0);
         } else fatal(*this, "unknown argument: " + a);

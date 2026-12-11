@@ -1,70 +1,75 @@
-// channel395: the turbulent channel at Re_tau = 395 (notes/08). Runs the
-// solver, logs the flow, accumulates statistics, writes restart files.
+// channel395: the turbulent channel at Re_tau = 395 (docs/design/channel395-v0.md). Runs the
+// solver, logs the flow, accumulates statistics, writes restart files, profiles and run.json.
 //
 //   mpirun -n 4 build/channel395 -init foam:case/U_foam.bin -steps 10000 -out run/a
+//   mpirun -n 4 build/channel395 -c my.ini --set time.dt=0.1 --out run/b
 //
-// Options (defaults in brackets):
-//   -grid FILE     mesh from tools/make_grid.py [case/grid.dat]
-//   -dims PY,PZ    ranks across y and z [chosen by MPI]
-//   -dt X          time step [0.2]
-//   -steps N       steps in this run [5000]
-//   -les 0|1       WALE eddy viscosity [1]
-//   -init SPEC     laminar | foam:FILE (cell-centred U from tools/foam_to_raw.py)
-//                  | restart:FILE (written by this program) [laminar]
-//   -noise A       laminar start: random perturbation, fraction of Ubar [0.3]
-//   -stats N0      accumulate statistics after step N0 of this run [steps/2]
-//   -every M       sample statistics every M steps [10]
-//   -log L         print a log line every L steps [50]
-//   -save S        restart file + statistics every S steps, and at the end [1000]
-//   -out DIR       output folder [run]
-// Output in DIR: restart.bin (+ restart.txt: time, step), profiles.dat, timing.txt.
+// Settings are config keys (ch395::core::Config: -c FILE, --set key=value). Every value used, defaults
+// included, is written to run.json "config". The short options are aliases kept from the salvaged
+// solver: "-dt 0.1" means "--set time.dt=0.1".
+//   alias    key                default         meaning
+//   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
+//   -dims    run.dims           0,0             ranks across y and z (0,0: chosen by MPI)
+//   -dt      time.dt            0.2             time step
+//   -steps   time.steps         5000            steps in this run
+//   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
+//   -init    run.init           laminar         laminar | foam:FILE (cell-centred U from tools/foam_to_raw.py)
+//                                               | restart:FILE (written by this program)
+//   -noise   run.noise          0.3             laminar start: random perturbation, fraction of Ubulk
+//   -stats   stats.start        steps/2         accumulate statistics after step N0 of this run
+//   -every   stats.every        10              sample statistics every M steps
+//   -log     run.log_every      50              log line every L steps
+//   -save    io.save_every      1000            restart file + statistics every S steps, and at the end
+//   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
+//   -out     --out              run             output folder
+//   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
+//
+// Output in the output folder:
+//   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
+//   log.txt         the log (rank 0)
+//   restart.bin     u, v, w, p (+ restart.txt: time, step)
+//   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
+//                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
+//   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
 #include <mpi.h>
-#include <sys/stat.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <string>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
+#include "build_info.hpp"
 #include "channel.hpp"
+#include "core/env.hpp"
 #include "stats.hpp"
 
 using core::Decomp;
 using core::Field;
+using Env = ch395::core::Env;
 
 namespace {
 
+const std::map<std::string, std::string> kAliases = {
+    {"-grid", "io.grid"},       {"-dims", "run.dims"},         {"-dt", "time.dt"},
+    {"-steps", "time.steps"},   {"-les", "sgs.wale"},          {"-init", "run.init"},
+    {"-noise", "run.noise"},    {"-stats", "stats.start"},     {"-every", "stats.every"},
+    {"-log", "run.log_every"},  {"-save", "io.save_every"},    {"-warmup", "run.warmup_steps"},
+    {"-out", "--out"}};
+
 struct Opts {
-    std::string grid = "case/grid.dat", init = "laminar", out = "run";
+    std::string grid, init;
     int py = 0, pz = 0;
-    double dt = 0.2, noise = 0.3;
-    long steps = 5000, statsStart = -1, every = 10, log = 50, save = 1000;
-    bool les = true;
+    double noise = 0.3;
+    long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
 };
 
-bool parse(int argc, char** argv, Opts& o) {
-    for (int a = 1; a < argc; ++a) {
-        const std::string k = argv[a];
-        if (a + 1 >= argc) return false;
-        const char* v = argv[++a];
-        if (k == "-grid") o.grid = v;
-        else if (k == "-dims") { if (std::sscanf(v, "%d,%d", &o.py, &o.pz) != 2) return false; }
-        else if (k == "-dt") o.dt = std::atof(v);
-        else if (k == "-steps") o.steps = std::atol(v);
-        else if (k == "-les") o.les = std::atoi(v) != 0;
-        else if (k == "-init") o.init = v;
-        else if (k == "-noise") o.noise = std::atof(v);
-        else if (k == "-stats") o.statsStart = std::atol(v);
-        else if (k == "-every") o.every = std::max(1L, std::atol(v));
-        else if (k == "-log") o.log = std::max(1L, std::atol(v));
-        else if (k == "-save") o.save = std::max(1L, std::atol(v));
-        else if (k == "-out") o.out = v;
-        else return false;
-    }
-    if (o.statsStart < 0) o.statsStart = o.steps / 2;
-    return true;
+std::string fmt(const char* f, double x) {
+    char b[64];
+    std::snprintf(b, sizeof b, f, x);
+    return b;
 }
 
 // Deterministic noise in [-1, 1) from the global index: the same field on any
@@ -87,26 +92,59 @@ void saveRestart(const std::string& dir, chan::Channel& c, const Decomp& d) {
     }
 }
 
-int run(int argc, char** argv) {
-    Opts o;
-    int rank;
-    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-    if (!parse(argc, argv, o)) {
-        if (rank == 0) std::fprintf(stderr, "bad options; see the header of src/case/main.cpp\n");
-        return 2;
+// The grid file fixes the geometry and resolution, so record what it says next to the config: the
+// hold-out check (bench/score.py) then sees a changed grading as a changed setting.
+void recordGrid(ch395::core::Config& cfg, const chan::Grid& g) {
+    const char* nn[3] = {"grid.nx", "grid.ny", "grid.nz"};
+    const char* ll[3] = {"case.Lx", "case.Ly", "case.Lz"};
+    for (int a = 0; a < 3; ++a) {
+        cfg.record(nn[a], std::to_string(g.ax[a].N) + "  (grid file)");
+        cfg.record(ll[a], fmt("%.10g", g.ax[a].length) + "  (grid file)");
     }
-    if (rank == 0) mkdir(o.out.c_str(), 0755);
+    const chan::Axis& y = g.ax[1];
+    cfg.record("grid.y_ratio", fmt("%.6g", y.width[std::max(0, y.N / 2 - 1)] / y.width[0]) +
+                                   "  (grid file: centre / wall cell height)");
+}
+
+int run(Env& env) {
+    auto& cfg = env.cfg;
+    auto& log = env.log;
+    const int rank = env.rank;
+    Opts o;
+    chan::Params P;
+    o.grid = cfg.get<std::string>("io.grid", "case/grid.dat");
+    const std::string dims = cfg.get<std::string>("run.dims", "0,0");
+    if (std::sscanf(dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) ch395::core::fatal(env, "run.dims: expected PY,PZ");
+    P.dt = cfg.get<double>("time.dt", P.dt);
+    o.steps = std::max(0L, cfg.get<long>("time.steps", o.steps));
+    P.les = cfg.get<bool>("sgs.wale", true);
+    P.Ck = cfg.get<double>("sgs.ck", P.Ck);
+    P.Cw = cfg.get<double>("sgs.cw", P.Cw);
+    P.nu = cfg.get<double>("case.nu", P.nu);
+    P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
+    o.init = cfg.get<std::string>("run.init", "laminar");
+    o.noise = cfg.get<double>("run.noise", o.noise);
+    o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
+    o.every = std::max(1L, cfg.get<long>("stats.every", o.every));
+    o.log = std::max(1L, cfg.get<long>("run.log_every", o.log));
+    o.save = std::max(1L, cfg.get<long>("io.save_every", o.save));
+    o.warmup = std::max(0L, std::min(cfg.get<long>("run.warmup_steps", o.warmup), o.steps - 1));
+    const std::string out = env.out_dir;
 
     chan::Grid g = chan::readGrid(o.grid, MPI_COMM_WORLD);
+    recordGrid(cfg, g);
     Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
-    chan::Params P;
-    P.dt = o.dt;
-    P.les = o.les;
     chan::Channel c(d, g, P);
-    if (rank == 0)
-        std::printf("channel395: mesh %d x %d x %d, ranks %d (process grid %d x %d x %d), dt %g, LES %s, init %s\n",
-                    d.gn[0], d.gn[1], d.gn[2], d.size, d.dims[0], d.dims[1], d.dims[2], P.dt, P.les ? "WALE" : "off",
-                    o.init.c_str());
+    const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
+    const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
+    const std::string pgrid =
+        std::to_string(d.dims[0]) + "x" + std::to_string(d.dims[1]) + "x" + std::to_string(d.dims[2]);
+    log.info("channel395: mesh %s, ranks %d (process grid %s), dt %g, LES %s, init %s", mesh.c_str(), d.size,
+             pgrid.c_str(), P.dt, P.les ? "WALE" : "off", o.init.c_str());
+    env.info["mesh"] = mesh;
+    env.info["process_grid"] = pgrid;
+    env.metrics["cells"] = cells;
+    env.metrics["dt"] = P.dt;
 
     // Initial field.
     if (o.init == "laminar" || o.init.rfind("foam:", 0) == 0) {
@@ -139,99 +177,146 @@ int run(int argc, char** argv) {
         if (rank == 0) {
             std::string txt = file.substr(0, file.size() - 4) + ".txt";
             FILE* f = std::fopen(txt.c_str(), "r");
-            if (!f || std::fscanf(f, "%lf %ld", &t, &n) != 2) std::fprintf(stderr, "warning: no %s, clock starts at 0\n", txt.c_str());
+            if (!f || std::fscanf(f, "%lf %ld", &t, &n) != 2) log.warn("no %s, clock starts at 0", txt.c_str());
             if (f) std::fclose(f);
         }
         MPI_Bcast(&t, 1, MPI_DOUBLE, 0, d.comm);
         MPI_Bcast(&n, 1, MPI_LONG, 0, d.comm);
         c.setClock(t, n);
     } else {
-        if (rank == 0) std::fprintf(stderr, "unknown -init %s\n", o.init.c_str());
+        log.error("unknown run.init %s (laminar | foam:FILE | restart:FILE)", o.init.c_str());
+        env.info["status"] = "bad init";
         return 2;
     }
     {
         const double b = c.bulk(), dv = c.maxDiv(), cf = c.cfl();
-        if (rank == 0) std::printf("initial: bulk %.6f  max|div| %.2e  CFL %.3f\n", b, dv, cf);
+        log.info("initial: bulk %.6f  max|div| %.2e  CFL %.3f", b, dv, cf);
     }
 
+    // Statistics window (stats.start, steps], split in two halves by sample count (ADR-0007).
+    const long nSamples = o.steps > o.statsStart ? (o.steps - o.statsStart) / o.every : 0;
+    const long nMid = o.statsStart + (nSamples / 2) * o.every;   // last step of the first half
+    const std::string solverTag = std::string("channel395 ") + ch395::build::git + " (" + mesh + ", " +
+                                  std::to_string(d.size) + " ranks, dt " + fmt("%g", P.dt) +
+                                  (P.les ? ", WALE)" : ", no SGS)");
     chan::Stats st(d, g);
-    double tStats = -1;
-    const core::CommStats c0 = core::stats;
-    c.timers = chan::Timers{};
+
+    // Timers (docs/performance-methodology.md §7). Channel keeps its own per-part sums inside step();
+    // they are added to env.timers at the end. Everything is reset after the warm-up steps.
+    auto& T = env.timers;
+    const int tStep = T.id("step"), tMomentum = T.id("momentum"), tSgs = T.id("sgs"), tPoisson = T.id("poisson"),
+              tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction");
+    core::CommStats c0 = core::stats;
     double tLoop = 0, fLog = 0;
-    long nLog = 0;
-    if (rank == 0)
-        std::printf("%8s %10s %6s %10s %11s %9s %9s %9s %8s\n", "step", "time", "CFL", "bulk", "force", "utau_f",
-                    "utau_w", "max|div|", "ms/step");
+    long nLog = 0, done = 0;
     double tLast = MPI_Wtime();
+    int rc = 0;
+    log.info("%8s %10s %6s %10s %11s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
+             "max|div|", "ms/step");
     for (long n = 1; n <= o.steps; ++n) {
+        if (n == o.warmup + 1) {   // measured part starts here
+            T.reset();
+            c.timers = chan::Timers{};
+            c0 = core::stats;
+            tLoop = 0;
+        }
         const double t0 = MPI_Wtime();
+        T.start(tStep);
+        if (n == o.statsStart + 1) st.begin(c.time());
         c.step();
-        tLoop += MPI_Wtime() - t0;
+        ++done;
         fLog += c.force();
         ++nLog;
         if (n > o.statsStart) {
-            if (tStats < 0) tStats = c.time() - P.dt;
-            st.addForce(c.force());
-            if ((n - o.statsStart) % o.every == 0) st.sample(c);
+            st.addForce(c.force(), c.time());
+            if ((n - o.statsStart) % o.every == 0) {
+                auto s = T.scope(tStats);
+                st.sample(c);
+            }
+            if (n == nMid && nSamples >= 2) st.split(c.time());
         }
+        bool stop = false;
         if (n % o.log == 0 || n == o.steps) {
+            T.start(tRed);
             const double cf = c.cfl(), b = c.bulk(), dv = c.maxDiv();
             c.fillGhosts();
             const double tw = c.wallShear();
+            T.stop(tRed);
             const double now = MPI_Wtime();
-            if (rank == 0)
-                std::printf("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %8.2f\n", c.steps(), c.time(), cf, b,
-                            fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv,
-                            1e3 * (now - tLast) / nLog);
-            std::fflush(stdout);
+            log.info("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %8.2f", c.steps(), c.time(), cf, b,
+                     fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv,
+                     1e3 * (now - tLast) / nLog);
             tLast = now;
             fLog = 0;
             nLog = 0;
             if (!(cf < 5.0)) {
-                if (rank == 0) std::printf("CFL %.3g: unstable, stopping\n", cf);
-                return 3;
+                log.error("CFL %.3g: unstable, stopping", cf);
+                stop = true;
             }
         }
-        if (n % o.save == 0 || n == o.steps) {
-            saveRestart(o.out, c, d);
-            if (st.samples() > 0) st.write(o.out + "/profiles.dat", c, tStats);
+        if ((n % o.save == 0 || n == o.steps) && !stop) {   // never overwrite a good restart with a blown-up field
+            auto s = T.scope(tIo);
+            saveRestart(out, c, d);
+            if (st.samples() > 0) st.write(out, c, solverTag, n == o.steps);
+        }
+        T.stop(tStep);
+        tLoop += MPI_Wtime() - t0;
+        if (stop) {
+            rc = 3;
+            break;
         }
     }
 
-    // Timing and communication summary (max over ranks for times).
-    double tm[6] = {tLoop, c.timers.rhs, c.timers.solve, c.timers.halo, c.timers.nut, c.timers.other};
-    MPI_Allreduce(MPI_IN_PLACE, tm, 6, MPI_DOUBLE, MPI_MAX, d.comm);
+    // Results for run.json (docs/performance-methodology.md §7): time per step over the measured steps,
+    // max over ranks (every step synchronises all ranks, so this is the wall time of a step).
+    const long measured = std::max(1L, done - o.warmup);
+    const chan::Timers& ct = c.timers;
+    T.add(tMomentum, ct.rhs + ct.other, measured);
+    T.add(tPoisson, ct.solve, measured);
+    T.add(tHalo, ct.halo, measured);
+    if (P.les) T.add(tSgs, ct.nut, measured);
+    double tmax = tLoop;
+    MPI_Allreduce(MPI_IN_PLACE, &tmax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
     const core::CommStats& s = core::stats;
-    const double ns = double(std::max(1L, o.steps));
-    if (rank == 0) {
-        char buf[2000];
-        std::snprintf(buf, sizeof buf,
-                      "ranks %d (process grid %d x %d x %d), mesh %d x %d x %d, %ld steps, LES %s\n"
-                      "time per step: %.3f ms   (rhs %.3f, pressure solve %.3f, halos %.3f, nu_t %.3f, update %.3f; "
-                      "max over ranks)\n"
-                      "per step, rank 0: %.1f halo exchanges, %.1f messages, %.1f kB sent in halos; %.1f all-to-alls "
-                      "(%.1f kB); %.1f global reductions (including logging)\n",
-                      d.size, d.dims[0], d.dims[1], d.dims[2], d.gn[0], d.gn[1], d.gn[2], o.steps, P.les ? "on" : "off",
-                      1e3 * tm[0] / ns, 1e3 * tm[1] / ns, 1e3 * tm[2] / ns, 1e3 * tm[3] / ns, 1e3 * tm[4] / ns,
-                      1e3 * tm[5] / ns, (s.haloCalls - c0.haloCalls) / ns, (s.haloMsgs - c0.haloMsgs) / ns,
-                      (s.haloBytes - c0.haloBytes) / ns / 1e3, (s.alltoalls - c0.alltoalls) / ns,
-                      (s.alltoallBytes - c0.alltoallBytes) / ns / 1e3, (s.allreduces - c0.allreduces) / ns);
-        std::fputs(buf, stdout);
-        FILE* f = std::fopen((o.out + "/timing.txt").c_str(), "w");
-        if (f) {
-            std::fputs(buf, f);
-            std::fclose(f);
-        }
+    const double ns = double(measured);
+    auto& M = env.metrics;
+    M["steps"] = double(done);
+    M["warmup_steps"] = double(std::min(o.warmup, done));
+    M["time_per_step_s"] = done > o.warmup ? tmax / ns : NAN;
+    M["sim_time_end"] = c.time();
+    M["step_end"] = double(c.steps());
+    M["halo_exchanges_per_step"] = (s.haloCalls - c0.haloCalls) / ns;
+    M["halo_msgs_per_step"] = (s.haloMsgs - c0.haloMsgs) / ns;
+    M["halo_bytes_per_step"] = (s.haloBytes - c0.haloBytes) / ns;
+    M["alltoalls_per_step"] = (s.alltoalls - c0.alltoalls) / ns;
+    M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
+    M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
+    M["stats_samples"] = double(st.samples());
+    if (st.samples() > 0) {
+        const double h = 0.5 * g.ax[1].length, ut = std::sqrt(std::max(0.0, st.meanForce() * h));
+        M["u_tau_force"] = ut;
+        M["re_tau_force"] = ut * h / P.nu;
+        env.info["profiles"] = st.samples(0) > 0 && st.samples(1) > 0 && done == o.steps
+                                   ? "profile.csv profile_h1.csv profile_h2.csv"
+                                   : "profile.csv";
     }
-    return 0;
+    env.info["status"] = rc == 0 ? "ok" : "unstable";
+    log.info("time per step %.3f ms over %ld measured steps (max over ranks); per step, rank 0: %.1f halo exchanges, "
+             "%.1f messages, %.1f kB; %.1f all-to-alls (%.1f kB); %.1f global reductions (incl. logging)",
+             1e3 * M["time_per_step_s"], done - o.warmup, M["halo_exchanges_per_step"], M["halo_msgs_per_step"],
+             M["halo_bytes_per_step"] / 1e3, M["alltoalls_per_step"], M["alltoall_bytes_per_step"] / 1e3,
+             M["allreduces_per_step"]);
+    return rc;
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
-    MPI_Init(&argc, &argv);
-    const int rc = run(argc, argv);
-    MPI_Finalize();
+    Env env;
+    env.mode = "channel395";
+    env.out_dir = "run";
+    env.init(argc, argv, kAliases);
+    const int rc = run(env);
+    env.finalize();
     return rc;
 }
