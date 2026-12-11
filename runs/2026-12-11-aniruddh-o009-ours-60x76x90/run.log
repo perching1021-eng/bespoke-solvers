@@ -1,0 +1,6 @@
+wrote results/o009/grid-60x76x90.dat: 60 x 76 x 90 cells, first/last wall cell dy = 0.00635529 / 0.00635529, centre dy = 0.0680194
+== stage 1 start 2026-12-11T21:09:54Z
+stage 1 rc=0 2043.8682504960291 12000 0.17730003991626253 2026-12-11T21:19:28Z
+stage 2 plan: steps 13010 stats.start 1183 every 12 (recent dt 0.16912, stage-1 end t 2043.9)
+stage 2 rc=0 4299.3444831972565 25010 0.17813883280189538 2026-12-11T21:29:39Z
+== done
