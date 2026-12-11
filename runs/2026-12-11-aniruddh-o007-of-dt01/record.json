@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "slug": "o007-of-dt01",
+  "question": "O-007: pimpleFoam with dt 0.1 instead of 0.2 (consistent IC): does Re_tau move towards the DNS?",
+  "created_utc": "2026-12-11T17:36:55Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "ac06354",
+    "branch": "aniruddh/O-007-of-baseline",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "DT=0.1 T_HALF=500 MPIRUN_FLAGS='--bind-to none' cases/channel395/openfoam/run_accuracy.sh 4 o007-v-dt01; to_profile.py --start 500 --times 1000 1500; compare.py --halves",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.08683267273014582,
+          "urms+": 0.17088527089881375,
+          "vrms+": 0.1702865602529272,
+          "wrms+": 0.1457050776882132,
+          "uv+": 0.07100014758825504,
+          "urms+_peak": 3.4695632537409624,
+          "urms+_peak_y+": 13.452213928309426,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.007016030715,
+          "Re_tau": 350.80153680240454,
+          "Re_tau_rel_err": 0.11189484353821635,
+          "note": "",
+          "file": "results/o007/v-dt01-prof/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "pimpleFoam OpenFOAM-2606 (o007-v-dt01, 4 ranks)",
+            "nu": "2e-05",
+            "delta": "1.000000003",
+            "u_tau": "0.007016030715   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+            "u_tau_wall": "0.007015400904   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+            "averaging": "t0=500.000000, t1=1500.000000, samples=10000, steps=10000",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units",
+            "nut_wall_over_nu": "0.0001865   (first cell rows, instantaneous at the write time(s); wall BC zeroGradient)"
+          },
+          "avg_window_eddy_turnovers": 7.016030693951907,
+          "sigma": {
+            "U+": 0.002359008310265941,
+            "urms+": 0.038500421682308175,
+            "vrms+": 0.025937981941990776,
+            "wrms+": 0.011513612243980393,
+            "uv+": 0.06828656562049189
+          }
+        }
+      }
+    },
+    "dt": 0.1,
+    "re_tau": 350.8,
+    "re_tau_ref_same_window": 347.4
+  }
+}
