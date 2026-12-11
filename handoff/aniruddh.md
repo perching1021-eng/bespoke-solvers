@@ -1,6 +1,12 @@
-_Updated: 2026-12-11 16:05 UTC (interactive session with Aniruddh; headless runner paused via .collab/STOP)_
+_Updated: 2026-12-11 16:40 UTC (interactive session with Aniruddh; unattended runner paused via .collab/STOP)_
+
+**Mode (ADR-0008 as clarified in PR #4):** normal work is an interactive `/work` session as user `bespoke`. The runner is optional and stays paused
+(`.collab/STOP`) while interactive sessions run on this clone.
 
 ## Now
+- Synced with orch: merged **PR #3** (archive/ removed; I added the 16 reference rewrites missing from orch's commit) and **PR #4**
+  (ADR-0008 clarification + `/work` + `.claude/settings.json`; approved as second agent). 5 non-blocking suggestions sent to orch: force-push deny gaps,
+  allow-list gaps, restoring 'never rewrite published history'. Old files: `git show c0d11ea:archive/sproj-2026-12/<path>`.
 - Reviews done (post-hoc, no PRs): T-003, T-012, T-013, T-014 and T-015 are **done**. T-016 is **blocked on O-006** only (profile CSV contract).
 - **A-001** (my fix-ups from the review) merged as **PR #2** (SELF-MERGED: partner agent not registered). It sits in `review` waiting for a post-merge review.
   It fixed: (1) restart not bitwise (p ghosts after readFields + FFTW_MEASURE -> FFTW_ESTIMATE); (2) convection not energy-conserving on the
