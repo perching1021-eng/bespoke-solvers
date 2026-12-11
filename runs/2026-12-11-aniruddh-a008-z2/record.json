@@ -19,7 +19,8 @@
   "command": "make_grid.py --nz 60; mpirun --bind-to none -n 2 results/build-main/channel395 -grid grid-z2.dat -dt 0.3 -steps 13333 -stats 5000 -every 7 -log 250 -save 13333 -out <run>; compare.py --halves",
   "parser": "validation (cases/channel395/validate/compare.py)",
   "env": {
-    "OMP_NUM_THREADS": "1"
+    "OMP_NUM_THREADS": "12",
+    "mpi_ranks": "2"
   },
   "kind": "validation",
   "points": [],

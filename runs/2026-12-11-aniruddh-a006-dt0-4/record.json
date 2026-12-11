@@ -19,7 +19,8 @@
   "command": "mpirun --bind-to none -n 2 results/build-main/channel395 -grid results/build-main/case/grid.dat -init restart:results/a001/new/restart.bin -dt 0.4 -steps 6250 -stats 1250 -every 5 -log 250 -save 6250 -out <run>; compare.py --halves; results/a006/judge.py",
   "parser": "validation (cases/channel395/validate/compare.py)",
   "env": {
-    "OMP_NUM_THREADS": "1"
+    "OMP_NUM_THREADS": "12",
+    "mpi_ranks": "2"
   },
   "kind": "validation",
   "points": [],

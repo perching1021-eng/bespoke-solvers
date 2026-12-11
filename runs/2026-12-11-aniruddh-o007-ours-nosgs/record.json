@@ -19,7 +19,8 @@
   "command": "mpirun -n 2 build/channel395 -grid build/case/grid.dat -init restart:results/a001/new/restart.bin -les 0 -steps 10000 -stats 2500 -every 10 -log 1000 -save 10000 -out <run>; compare.py --halves",
   "parser": "validation (cases/channel395/validate/compare.py)",
   "env": {
-    "OMP_NUM_THREADS": "1"
+    "OMP_NUM_THREADS": "1",
+    "mpi_ranks": "2"
   },
   "kind": "validation",
   "points": [],

@@ -19,7 +19,8 @@
   "command": "mpirun --bind-to none -n 2 results/build-main/channel395 -grid grid-x2z2.dat -init restart:results/a008/x2z2/restart.bin -dt 0.17 -steps 14706 -stats 2941 -every 12 -log 250 -save 14706 -out <run>; compare.py --halves",
   "parser": "validation (cases/channel395/validate/compare.py)",
   "env": {
-    "OMP_NUM_THREADS": "1"
+    "OMP_NUM_THREADS": "12",
+    "mpi_ranks": "2"
   },
   "kind": "validation",
   "points": [],
