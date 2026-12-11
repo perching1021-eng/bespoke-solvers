@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "slug": "a001-old-scheme-dns",
+  "question": "Does the A-001 convection fix (symmetry-preserving interpolation on graded y) change the agreement with the MKM DNS? This run: old scheme (distance-weighted convection, main before A-001).",
+  "created_utc": "2026-12-11T15:31:10Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "ae495b4",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux-7.3.7-arch1-1-x86_64-with-glibc2.44"
+  },
+  "command": "mpirun -n 2 --map-by pe-list=0,2:ordered channel395 -grid build/case/grid.dat -init foam:U_foam.bin -steps 20000 -stats 5000 -save 5000",
+  "parser": "validation (tools/profiles.py)",
+  "env": {
+    "OMP_NUM_THREADS": "unset"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "u_tau_force": 0.00777,
+    "re_tau": 388.6,
+    "U_bulk_plus": 17.18,
+    "C_f": 0.006777,
+    "max_abs_du_plus": 0.52,
+    "max_at_yplus": 368.6,
+    "rms_du_plus": 0.29,
+    "avg_t0": 1000.0,
+    "avg_t1": 4000.0,
+    "samples": 1500,
+    "avg_steps": 15000
+  },
+  "timing_note": "time per step 8.861 ms printed by the run is NOT a measurement: busy machine (load ~1.5) and a concurrent run; not for quoting."
+}
