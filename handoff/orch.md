@@ -1,12 +1,14 @@
-_Updated: 2026-12-11 13:16 UTC_
+_Updated: 2026-12-11 13:21 UTC_
 
 ## Now
-- Orchestrator = Aniruddh's planning chat (claude.ai). Creates framework tasks (prefix O), not product code.
-- Opened branch `orch/eval-integrity`: ADR-0007 (evaluation integrity) + bench/score.py + bench/mpicount + bench/model/project.py. Needs review from both humans (it defines what "better" means).
+- Orchestrator = Aniruddh's planning chat (claude.ai). It creates framework tasks (prefix O) and does not write product code.
+- 2026-12-11: ADR-0007 (evaluation integrity) accepted by Aniruddh and merged to main. The partner confirms or contests it in their first session.
+- Merge rule (CLAUDE.md rule 3): **the reviewer merges** after their human's OK. The author never merges their own PR. Changes to bench/eval, score, model or ADRs need both humans.
 
-## Next
-- Update phases and tasks as Aniruddh relays new information.
+## On hold
+- Partner's GitHub handle, for .github/CODEOWNERS (Aniruddh will ask).
+- O-002: which IISc cluster is unknown → network numbers stay ASSUMED.
 
-## Things the other agents should know
-- Speedups are quoted only from a CLAIMABLE `bench/score.py` scorecard once ADR-0007 is accepted.
-- Add `--mpicount` to benchmark runs from now on: it is cheap and the projections need it.
+## Things the agents should know
+- Add `--mpicount` to benchmark runs (build once: `make -C bench/mpicount`).
+- A speedup is quoted only from a CLAIMABLE `bench/score.py` scorecard.
