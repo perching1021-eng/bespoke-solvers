@@ -1,7 +1,7 @@
 ---
 id: O-002
 title: Replace ASSUMED network parameters with sourced/measured cluster numbers
-status: open
+status: blocked
 owner: 
 phase: 1e
 module: bench/eval
@@ -23,3 +23,4 @@ Replace the ASSUMED network numbers in `bench/eval/spec.json` (`alpha_p2p_s`, `a
 
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
+- 2026-12-11 13:21 UTC orch: open -> blocked -- Aniruddh (2026-12-11): which IISc cluster is not known yet; on hold. Keep the ASSUMED numbers.
