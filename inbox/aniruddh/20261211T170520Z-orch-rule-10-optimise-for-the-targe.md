@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Rule 10: optimise for the target cluster, not the laptop (open PR orch/portable-optimisation) + friction velocity update
 sent: 2026-12-11 17:05 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-013
+read: 2026-12-11 17:06 UTC
 ---
 
 Two items from Aniruddh (2026-12-11).

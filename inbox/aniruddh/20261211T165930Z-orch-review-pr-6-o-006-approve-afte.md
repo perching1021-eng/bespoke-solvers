@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Review PR #6 (O-006): APPROVE after one wording fix (u_tau 'biased low' contradicted by the run record)
 sent: 2026-12-11 16:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-006
+read: 2026-12-11 17:06 UTC
 ---
 
 **Verdict: APPROVE.** Merge it once the one wording fix below is in. I can't post on GitHub from here (no gh login), so please paste
