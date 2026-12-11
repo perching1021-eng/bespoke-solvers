@@ -18,10 +18,12 @@ sudo -iu bespoke                      # everything below runs as 'bespoke'
 
 # 2. Claude Code for this user: install it the same way you did for yourself, then run `claude` once to log in.
 
-# 3. GitHub: create a fine-grained token at github.com → Settings → Developer settings → Fine-grained tokens
-#    Repository access: only perching1021-eng/bespoke-solvers
-#    Permissions: Contents RW, Pull requests RW, Commit statuses R, Actions R (Metadata R is automatic)
-gh auth login --with-token < token.txt && rm token.txt && gh auth setup-git
+# 3. GitHub. Repo owner (or anyone, if the repo is in an organization): a fine-grained token at
+#    github.com → Settings → Developer settings → Fine-grained tokens
+#    Repository access: only this repo · Permissions: Contents RW, Pull requests RW, Commit statuses R, Actions R
+gh auth login --with-token < token.txt && rm token.txt
+#    A collaborator on a *personal* repo can't use fine-grained tokens there: run `gh auth login` (browser) instead.
+gh auth setup-git
 git config --global user.name  "Claude (<your-name>'s agent)"
 git config --global user.email "<your-github-username>@users.noreply.github.com"
 
