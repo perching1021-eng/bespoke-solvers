@@ -36,3 +36,4 @@ O-007 found a gate risk (first steady half of the consistent pimpleFoam run).
 ## Notes log
 - 2026-12-11 17:30 UTC aniruddh: created
 - 2026-12-11 17:30 UTC aniruddh: claimed
+- 2026-12-11 17:31 UTC aniruddh: running: results/a008/run.sh (PID 901721): z2 (40x50x60) and x2z2 (80x50x60), laminar+noise, dt 0.3, 13333 steps, stats from step 5000; outputs results/a008/{z2,x2z2}/, logs *.stdout; binary results/build-main (main 74d1d97)
