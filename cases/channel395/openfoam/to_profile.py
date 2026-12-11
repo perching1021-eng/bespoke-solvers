@@ -2,6 +2,7 @@
 """OpenFOAM channel395 averages -> the profile CSV contract (docs/validation-protocol.md section 3), with half windows.
 
     python3 to_profile.py CASE --start T0 --times T1 [T2] -o OUTDIR
+    python3 to_profile.py --self-test      (synthetic case with hand-computed answers; CI)
 
 CASE is a reconstructed run of run_accuracy.sh: fieldAverage restarts after every write (restartOnOutput), so the
 UMean/UPrime2Mean written at T1 average over (T0, T1] and those at T2 over (T1, T2]. With two times this writes
@@ -121,7 +122,65 @@ def write_csv(path: Path, rows_out, ys, delta, nu, meta):
             f.write(f"{yod:.10e},{r['U']:.10e},{r['uu']:.10e},{r['vv']:.10e},{r['ww']:.10e},{r['uv']:.10e}\n")
 
 
+def self_test():
+    """Synthetic 4-row case with hand-computable answers: centring (dispersive part), folding (uv sign), combine(), u_tau."""
+    import tempfile
+    a, b, d, c, e, R, G = 0.10, 0.15, 0.01, 2e-4, 0.004, 1e-3, 5e-5
+    ys = [0.25, 0.75, 1.25, 1.75]                       # delta = 1, two cells per row
+    rowU = [a, b, b, a]
+    rowUV = [c, 0.0, 0.0, -c]                           # antisymmetric: folded uv = c on the wall row
+    fail = []
+
+    def vec(vals):
+        return "\n".join(f"({v[0]} {v[1]} {v[2]})" for v in vals)
+
+    def field(kind, n, body):
+        return f"FoamFile {{}}\ninternalField nonuniform List<{kind}>\n{n}\n(\n{body}\n)\n;\nboundaryField {{}}\n"
+
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        (t / "constant").mkdir(); (t / "0").mkdir()
+        (t / "constant" / "transportProperties").write_text("nu [0 2 -1 0 0 0 0] 2e-05;\n")
+        cells = [(j, s) for j in range(4) for s in (-1, 1)]
+        (t / "0" / "Cy").write_text(field("scalar", 8, "\n".join(str(ys[j]) for j, _ in cells)))
+        for tname, shift in (("10", 0.0), ("20", e)):    # window 2 has every mean shifted by e
+            (t / tname).mkdir()
+            U = [(rowU[j] + s * d + shift, 0.0, 0.0) for j, s in cells]
+            Rt = [(R, rowUV[j], 0.0, R, 0.0, R) for j, _ in cells]
+            (t / tname / "UMean").write_text(field("vector", 8, vec(U)))
+            (t / tname / "UPrime2Mean").write_text(field("symmTensor", 8, "\n".join("(" + " ".join(map(str, r)) + ")" for r in Rt)))
+        log = "Version: test\nnProcs : 1\n" + "".join(f"Time = {k}\n\npressure gradient = {G}\n" for k in range(1, 21))
+        (t / "log.pimpleFoam").write_text(log)
+        out = t / "out"
+        sys.argv = ["to_profile.py", str(t), "--start", "0", "--times", "10", "20", "-o", str(out)]
+        main()
+
+        def rows(name):
+            txt = (out / name).read_text()
+            ut = float(re.search(r"# u_tau: (\S+)", txt).group(1))
+            data = [list(map(float, l.split(","))) for l in txt.splitlines() if l and not l.startswith(("#", "y_"))]
+            return ut, data
+        ut, h1 = rows("profile_h1.csv")
+        _, full = rows("profile.csv")
+        checks = [
+            ("u_tau = sqrt(G delta)", ut, math.sqrt(G)),
+            ("h1 U wall row", h1[0][1], a), ("h1 U centre row", h1[1][1], b),
+            ("h1 uu = R + dispersive d^2", h1[0][2], R + d * d), ("h1 vv = R", h1[0][3], R),
+            ("h1 uv folded keeps the lower-wall sign", h1[0][5], c), ("h1 y/delta wall row", h1[0][0], 0.25),
+            ("full U = mean of the windows", full[0][1], a + e / 2),
+            ("full uu adds the window spread (e/2)^2", full[0][2], R + d * d + (e / 2) ** 2),
+        ]
+        for what, got, want in checks:
+            if abs(got - want) > 1e-9 * max(1.0, abs(want)):
+                fail.append(f"{what}: got {got:.12g}, want {want:.12g}")
+    print("to_profile self-test: " + ("OK" if not fail else "FAIL\n  " + "\n  ".join(fail)))
+    return 1 if fail else 0
+
+
 def main():
+    if "--self-test" in sys.argv:
+        sys.argv.remove("--self-test")
+        return self_test()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("case")
     ap.add_argument("--start", type=float, required=True, help="T0: start of the first averaging window")
