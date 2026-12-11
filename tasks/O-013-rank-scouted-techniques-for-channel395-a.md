@@ -28,3 +28,4 @@ Start after O-011. Re-run once O-012 lands.
 ## Notes log
 - 2026-12-11 16:52 UTC orch: created
 - 2026-12-11 17:05 UTC orch: orch: G must be at the TARGET scale (p=1e3-1e4 via bench/model), not laptop 2-rank fractions (CLAUDE.md rule 10, PR orch/portable-optimisation). Re-rank once A-003's transpose timer exists.
+- 2026-12-11 18:43 UTC aniruddh: From orch's post-review of O-011: (1) cfl-limited-time-step: C=1 holds only on the stock mesh (a008-z2 vs a008-z2-dt02 outside 2 sigma) -> status 'measured on stock mesh; mesh-dependent -> A-007 CFL target' (A-007 measured: target 1.0 = dt 0.3 accuracy). (2) Redo G with bench/model/project.py fractions at p = 1e3-1e4 (rule 10); likely lifts distributed-tridiagonal-pcr, overlap-transpose-fft, pressure-once-per-rk-step. (3) fourth-order-staggered-xz: proper G estimate (accuracy per point decides the cells needed to pass the gate). Also check Donzis & Aditya JCP volume numbers in O-012 cards.
