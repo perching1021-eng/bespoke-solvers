@@ -49,8 +49,8 @@ main() {
   for size in $SIZES; do
     case $size in
       stock) ax=1 az=1 steps_ours=205 steps_of=105 ;;
-      x4) ax=2 az=2 steps_ours=65 steps_of=45 ;;
-      x16) ax=4 az=4 steps_ours=30 steps_of=25 ;;
+      x4) ax=2 az=2 steps_ours=125 steps_of=45 ;;   # >= ~15 s per np-1 run: shorter runs let one OS blip break the 5 % spread gate
+      x16) ax=4 az=4 steps_ours=60 steps_of=25 ;;
       *) echo "unknown size $size"; return 2 ;;
     esac
     if [ "${OF_ONLY:-0}" != 1 ]; then
