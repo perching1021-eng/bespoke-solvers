@@ -1,7 +1,7 @@
 ---
 id: O-012
 title: Scout: recent and novel techniques (2020-2026), incl. ideas not yet applied to wall-bounded flow
-status: review
+status: done
 owner: orch
 phase: 1b
 module: kb/techniques
@@ -37,3 +37,4 @@ phases" table with the phase they fit. Asynchrony is Phase 2 per `docs/roadmap.m
 - 2026-12-11 16:52 UTC orch: created
 - 2026-12-11 18:18 UTC orch: claimed
 - 2026-12-11 18:27 UTC orch: claimed -> review -- branch orch/O-012-scout-novel (d9f5aa3); aniruddh opens PR, docs-only
+- 2026-12-11 19:59 UTC aniruddh: review -> done -- post-reviewed PR #17 (docs-only, merged 2026-12-11): OK; comment notes that T-017 confirms the stock mesh fails only on w', so anisotropic-les-length-scale is first in line after the CLAIMABLE scorecard
