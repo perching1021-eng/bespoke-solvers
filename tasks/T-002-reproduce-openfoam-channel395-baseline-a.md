@@ -1,0 +1,26 @@
+---
+id: T-002
+title: Reproduce OpenFOAM channel395 baseline and pin down the exact case spec
+status: open
+owner: 
+phase: 1a
+module: cases/channel395/openfoam
+depends: [T-001]
+created: 2026-12-11 by bootstrap
+updated: 2026-12-11
+---
+
+## Goal
+Run the stock channel395 tutorial and turn every number we rely on into a verified fact. Everything in the 'Case facts' table of cases/channel395/README.md is currently marked UNVERIFIED.
+
+## Context / pointers
+- Scripts: cases/channel395/openfoam/extract_spec.sh, run_baseline.sh (written blind -- no OpenFOAM in the bootstrap environment; fix them as needed).
+- Things to confirm: domain size, cell counts and grading, nu, Ubar and the forcing mechanism, LES model + filter width, schemes, PISO/PIMPLE settings, linear solvers + tolerances, deltaT, endTime, averaging function objects, how the initial perturbed field is produced.
+
+## Definition of done
+- [ ] spec/ snapshot of the tutorial dictionaries committed
+- [ ] Case facts table filled with VERIFIED values + source file for each
+- [ ] One full baseline run completed; wall time + log archived as a run record (collab.py run add)
+
+## Notes log
+- 2026-12-11 bootstrap: created

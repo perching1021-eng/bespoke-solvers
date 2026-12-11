@@ -1,0 +1,27 @@
+---
+id: T-004
+title: OpenFOAM baseline vs DNS: define the accuracy bar
+status: open
+owner: 
+phase: 1a
+module: cases/channel395/validate
+depends: [T-002, T-003]
+created: 2026-12-11 by bootstrap
+updated: 2026-12-11
+---
+
+## Goal
+Convert OpenFOAM's averaged fields into the profile CSV contract and measure its error vs DNS. That error table IS the accuracy bar the bespoke solver must meet (see ADR-0003).
+
+## Context / pointers
+- Profile CSV contract: docs/validation-protocol.md section 3.
+- OpenFOAM side: postChannel and/or fieldAverage output -- write cases/channel395/openfoam/to_profile.py.
+- Decide averaging window (discard transient) and document it.
+
+## Definition of done
+- [ ] to_profile.py committed + tested
+- [ ] Error table (U+, u_rms+, v_rms+, w_rms+, uv+, Re_tau) in docs/reports/baseline-accuracy.md
+- [ ] ADR-0003 updated from Proposed to Accepted with concrete tolerances (both agents + humans agree)
+
+## Notes log
+- 2026-12-11 bootstrap: created

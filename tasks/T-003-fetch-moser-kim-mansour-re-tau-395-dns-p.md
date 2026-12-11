@@ -1,0 +1,27 @@
+---
+id: T-003
+title: Fetch Moser-Kim-Mansour Re_tau=395 DNS profiles and validate the parser
+status: open
+owner: 
+phase: 1a
+module: cases/channel395/reference
+depends: []
+created: 2026-12-11 by bootstrap
+updated: 2026-12-11
+---
+
+## Goal
+Get the reference data into the repo with provenance and make cases/channel395/validate/compare.py read it correctly.
+
+## Context / pointers
+- Source (given by Aniruddh): torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan395/profiles/ (chan395.means, chan395.reystress).
+- fetch script: cases/channel395/reference/fetch_mkm.sh. The parser guesses column names from the header; CHECK them against the file.
+- Cite: Moser, Kim & Mansour, Phys. Fluids 11, 943 (1999).
+
+## Definition of done
+- [ ] data/ files committed with README provenance (URL, date fetched, sha256)
+- [ ] `python3 cases/channel395/validate/compare.py --self-test-real` passes
+- [ ] Column mapping documented in cases/channel395/reference/README.md
+
+## Notes log
+- 2026-12-11 bootstrap: created
