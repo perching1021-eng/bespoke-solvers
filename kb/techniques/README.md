@@ -24,3 +24,6 @@ Add new cards to the index below.
 | [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
 | [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | claimed (PyFR cache blocking; staggered Stokes smoothers) |
 | [temporal-blocking-across-rk-stages](temporal-blocking-across-rk-stages.md) | 4 | anti-pattern | structural (global pressure solve per stage) |
+| [cfl-limited-time-step](cfl-limited-time-step.md) | 3 | technique | verified (A-006: $\Delta t$ 0.3 at unchanged accuracy; CaNS `chkdt` read) |
+| [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |
+| [rk-stability-per-stage](rk-stability-per-stage.md) | 3 | technique | claimed (stability theory) |
