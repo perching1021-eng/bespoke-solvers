@@ -1,0 +1,108 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _481094fdf3-20260618 OPENFOAM=2606 version=v2606
+Arch   : "LSB;label=32;scalar=64"
+Exec   : decomposePar -cellDist
+Date   : Dec 11 2026
+Time   : 22:12:37
+Host   : arch
+PID    : 885327
+I/O    : uncollated
+Case   : /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+
+
+Decomposing mesh
+
+Create mesh
+
+Calculating distribution of cells
+Decomposition method simple [4] (region region0)
+
+Finished decomposition in 0.01 s
+
+Calculating original mesh data
+
+Distributing cells to processors
+
+Distributing faces to processors
+
+Distributing points to processors
+
+Constructing processor meshes
+
+Processor 0
+    Number of cells = 15000
+    Number of points = 17056
+    Number of faces shared with processor 1 = 600
+    Number of faces shared with processor 2 = 1000
+    Number of faces shared with processor 2 = 1000
+    Number of processor patches = 3
+    Number of processor faces = 2600
+    Number of boundary faces = 1350
+
+Processor 1
+    Number of cells = 15000
+    Number of points = 17056
+    Number of faces shared with processor 0 = 600
+    Number of faces shared with processor 3 = 1000
+    Number of faces shared with processor 3 = 1000
+    Number of processor patches = 3
+    Number of processor faces = 2600
+    Number of boundary faces = 1350
+
+Processor 2
+    Number of cells = 15000
+    Number of points = 17056
+    Number of faces shared with processor 0 = 1000
+    Number of faces shared with processor 0 = 1000
+    Number of faces shared with processor 3 = 600
+    Number of processor patches = 3
+    Number of processor faces = 2600
+    Number of boundary faces = 1350
+
+Processor 3
+    Number of cells = 15000
+    Number of points = 17056
+    Number of faces shared with processor 1 = 1000
+    Number of faces shared with processor 1 = 1000
+    Number of faces shared with processor 2 = 600
+    Number of processor patches = 3
+    Number of processor faces = 2600
+    Number of boundary faces = 1350
+
+Number of processor faces = 5200
+Max number of cells = 15000 (0% above average 15000)
+Max number of processor patches = 3 (0% above average 3)
+Max number of faces between processors = 2600 (0% above average 2600)
+
+
+Wrote decomposition to "0/cellDist" (volScalarField) for visualization.
+
+Wrote decomposition to "constant/cellDecomposition" for use in manual decomposition.
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+

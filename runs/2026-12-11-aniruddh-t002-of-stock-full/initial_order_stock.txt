@@ -1,0 +1,13 @@
+       y  mesh order  blockMesh order
+  0.0048     0.10885          0.00649
+  0.0149     0.11031          0.01982
+  0.0260     0.11136          0.03390
+  0.0669     0.11102          0.07601
+  0.2258     0.10671          0.12470
+  0.9486     0.11259          0.15808
+  1.0514     0.11280          0.15813
+  1.7742     0.11289          0.12401
+  1.9740     0.10348          0.03448
+  1.9851     0.10114          0.02017
+  1.9952     0.09875          0.00661
+MISMATCH: 0/U is not a wall-bounded profile on this mesh (it is one in blockMesh order: the mesh was renumbered without the fields)

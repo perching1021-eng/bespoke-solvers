@@ -1,0 +1,9 @@
+Restore 0/ from 0.orig/
+Running blockMesh on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+Running renumberMesh on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+Running checkMesh on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+Running decomposePar on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+Running pimpleFoam (4 processes) on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full 
+Running reconstructPar on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+Running postChannel on /home/bespoke/bespoke-solvers/cases/channel395/openfoam/runs/stock-full
+rc=0

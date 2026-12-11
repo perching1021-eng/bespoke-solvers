@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "slug": "t002-of-stock-full",
+  "question": "Does the stock OpenFOAM v2606 periodicPlaneChannel (channel395) tutorial run as shipped, how long does it take here, and what does it actually compute (initial field, forcing history)?",
+  "created_utc": "2026-12-11T16:49:20Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "42c9d66",
+    "branch": "aniruddh/T-002-openfoam-spec",
+    "dirty": false,
+    "_note": "the run used the stock tutorial only; repo code was not involved"
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "cp -r $FOAM_TUTORIALS/incompressible/pimpleFoam/LES/periodicPlaneChannel/. <case>; cd <case>; ./Allrun   (OpenFOAM v2606 Opt, SYSTEMOPENMPI; runParallel 4 ranks, no pinning)",
+  "parser": "openfoam log (forcing.csv extracted per step)",
+  "env": {
+    "OMP_NUM_THREADS": "unset"
+  },
+  "kind": "baseline-run",
+  "points": [],
+  "results": {
+    "allrun_wall_s": 268.99,
+    "pimpleFoam_execution_time_s": 242.0,
+    "steps": 5000,
+    "mean_s_per_step_after_5": 0.0484,
+    "timing_note": "NOT a benchmark: machine busy (loadavg 1-2.7), ranks unpinned (may include E-cores)",
+    "step1_pressure_gradient": 0.113302,
+    "step1_uncorrected_Ubar": 0.111286,
+    "forcing_windows": [
+      {
+        "t": [
+          0.0,
+          100.0
+        ],
+        "mean_gradient": 0.0001829908018,
+        "u_tau": 0.01353,
+        "re_tau": 676.4
+      },
+      {
+        "t": [
+          100.0,
+          200.0
+        ],
+        "mean_gradient": 3.6482663200000004e-05,
+        "u_tau": 0.00604,
+        "re_tau": 302.0
+      },
+      {
+        "t": [
+          200.0,
+          400.0
+        ],
+        "mean_gradient": 3.26815066e-05,
+        "u_tau": 0.00572,
+        "re_tau": 285.8
+      },
+      {
+        "t": [
+          400.0,
+          600.0
+        ],
+        "mean_gradient": 4.2498986e-05,
+        "u_tau": 0.00652,
+        "re_tau": 326.0
+      },
+      {
+        "t": [
+          600.0,
+          800.0
+        ],
+        "mean_gradient": 5.04579391e-05,
+        "u_tau": 0.0071,
+        "re_tau": 355.2
+      },
+      {
+        "t": [
+          800.0,
+          1000.0
+        ],
+        "mean_gradient": 4.82634477e-05,
+        "u_tau": 0.00695,
+        "re_tau": 347.4
+      },
+      {
+        "t": [
+          500.0,
+          1000.0
+        ],
+        "mean_gradient": 4.9450346e-05,
+        "u_tau": 0.00703,
+        "re_tau": 351.6
+      },
+      {
+        "t": [
+          0.0,
+          1000.0
+        ],
+        "mean_gradient": 5.672772238e-05,
+        "u_tau": 0.00753,
+        "re_tau": 376.6
+      }
+    ],
+    "initial_field": "scrambled: 0/U in blockMesh order on a renumbered mesh (initial_order_stock.txt); renumberMesh without -constant fixes it (initial_order_fixed.txt)"
+  },
+  "files": [
+    "Allrun.out",
+    "forcing.csv",
+    "graphs-1000/",
+    "initial_order_stock.txt",
+    "initial_order_fixed.txt",
+    "log.*"
+  ]
+}
