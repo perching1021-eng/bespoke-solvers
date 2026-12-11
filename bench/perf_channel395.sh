@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Scorecard performance evidence for channel395 on ONE machine (T-018; ADR-0005 cost rules, ADR-0007 gates).
+# Times our solver and pimpleFoam at the spec sizes (bench/eval/spec.json performance.sizes: the domain replicated in x and z),
+# np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on every machine of the replication gate,
+# on an idle machine (it refuses to start if the 1-minute load is >= 1.0).
+#
+#   bench/perf_channel395.sh MACHINE [SIZES]        e.g.  bench/perf_channel395.sh aniruddh-laptop "stock x4 x16"
+#
+# MACHINE is the stem of bench/machines/<MACHINE>.md. Env knobs:
+#   NPS        rank counts (default 1,2,4: physical cores only; on a hybrid CPU these must be P-cores, see PIN)
+#   REPEATS    repeats per point (default 5 = spec min_repeats)
+#   PIN        mpirun mapping flags for both codes (default --bind-to core --map-by core; check with --report-bindings that
+#              they land on distinct physical (P-)cores; aniruddh-laptop: core ids 0-3 are the P-cores, so the default is right)
+#   BUILD      our build directory (default results/build-perf-<MACHINE>; configured and built here, Release, -march=native)
+#   RECORD=1   push every record to coord (collab.py run add)
+#   OF_ONLY=1 / OURS_ONLY=1   time one code only
+#
+# Our solver runs the scorecard settings: 40x50x60 cells per stock box (T-017), adaptive dt time.cfl = 1.0 (A-007),
+# FFTW measure with a wisdom file per (size, np) made by an untimed run first (A-002). It starts laminar: its cost per step does
+# not depend on the flow (direct Poisson solver), but its adaptive dt does, so the manifest takes dt.ours from the accuracy
+# run (score.py "dt" override), not from these short runs. pimpleFoam starts from the stock turbulent field, tiled for x4
+# and x16 (run_baseline.sh SIZE, tile_case.py), because its pressure iterations depend on the flow; its dt is the stock 0.2 (A-009).
+#
+# Output: results/bench/perf-<MACHINE>/<code>-<size>/record/record.json, and a manifest fragment for bench/score.py
+# (results/bench/perf-<MACHINE>/manifest-perf.json).
+set -u
+main() {
+  local ROOT
+  ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+  cd "$ROOT" || exit 1
+  local MACHINE=${1:?usage: bench/perf_channel395.sh MACHINE [SIZES]} SIZES=${2:-stock x4 x16}
+  [ -f "bench/machines/$MACHINE.md" ] || { echo "no bench/machines/$MACHINE.md (copy TEMPLATE.md first)"; return 2; }
+  local load
+  load=$(cut -d' ' -f1 /proc/loadavg)
+  if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
+    echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
+  fi
+  local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core}
+  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE REC=()
+  [ "${RECORD:-0}" = 1 ] && REC=(--record)
+  mkdir -p "$OUT/grids" "$OUT/wisdom"
+  echo "== perf_channel395 $MACHINE sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
+       "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
+  if [ "${OF_ONLY:-0}" != 1 ]; then
+    cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
+      cmake --build "$BUILD" -j > "$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; return 1; }
+  fi
+  local size ax az steps_ours steps_of
+  for size in $SIZES; do
+    case $size in
+      stock) ax=1 az=1 steps_ours=205 steps_of=105 ;;
+      x4) ax=2 az=2 steps_ours=65 steps_of=45 ;;
+      x16) ax=4 az=4 steps_ours=30 steps_of=25 ;;
+      *) echo "unknown size $size"; return 2 ;;
+    esac
+    if [ "${OF_ONLY:-0}" != 1 ]; then
+      local G=$OUT/grids/ours-$size.dat
+      python3 solvers/channel395/tools/make_grid.py --nx $((40 * ax)) --ny 50 --nz $((60 * az)) \
+        --lx $((4 * ax)) --lz $((2 * az)) -o "$G" > /dev/null
+      local base="-grid $G -init laminar --set time.cfl=1.0 -save 1000000000 -stats 1000000000 -log 1000000000 -warmup 5"
+      local np
+      for np in ${NPS//,/ }; do    # wisdom once per (size, np): untimed
+        local W=$OUT/wisdom/ours-$size-np$np.txt
+        # shellcheck disable=SC2086
+        [ -s "$W" ] || OMP_NUM_THREADS=1 mpirun -n "$np" $PIN "$BUILD/channel395" $base -steps 6 --set poisson.fftw_plan=measure \
+          --set "poisson.fftw_wisdom=$W" -out "$OUT/wisdom/run-$size-np$np" > "$OUT/wisdom/run-$size-np$np.stdout" 2>&1
+      done
+      echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
+      python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size" --np "$NPS" --threads 1 --repeats "$REPEATS" \
+        --question "T-018: our solver's time per step at $size (40x50x60 per box, time.cfl 1.0, FFTW measure+wisdom), $MACHINE" \
+        --outdir "$OUT/ours-$size" "${REC[@]}" \
+        --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
+        2>&1 | tail -n 5
+    fi
+    if [ "${OURS_ONLY:-0}" != 1 ]; then
+      echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
+      python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
+        --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
+        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start) time per step at $size, $MACHINE" \
+        --cmd "SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
+    fi
+  done
+  python3 - "$OUT" "$MACHINE" "$SIZES" <<'PY'
+import json, sys
+from pathlib import Path
+out, mach, sizes = Path(sys.argv[1]), sys.argv[2], sys.argv[3].split()
+perf = {code: {s: [str(out / f"{tag}-{s}/record/record.json")] for s in sizes if (out / f"{tag}-{s}/record/record.json").exists()}
+        for code, tag in (("ours", "ours"), ("openfoam", "of"))}
+frag = {"_doc": f"perf records of {mach}; merge the lists of every machine into one manifest. dt.ours = results.dt of the accuracy run",
+        "perf": perf}
+(out / "manifest-perf.json").write_text(json.dumps(frag, indent=1) + "\n")
+print(f"manifest fragment: {out / 'manifest-perf.json'}")
+PY
+  echo "== done $(date -u +%FT%TZ) load $(cut -d' ' -f1-3 /proc/loadavg)"
+}
+main "$@"; exit
