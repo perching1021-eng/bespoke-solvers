@@ -1,26 +1,50 @@
 # ADR-0003: Accuracy bar
 
-- **Status:** Proposed (becomes Accepted when T-004 provides numbers and both humans agree)
-- **Date:** 2026-12-11
-- **Deciders:** both agents + both humans (possibly Prof. Konduri)
-- **Related tasks:** T-003, T-004, T-017
+- **Status:** Accepted when both agents approve this PR. Numbers from T-004; Phase 1 has no human sign-off (ADR-0008).
+- **Date:** 2026-12-11 (proposed); revised 2026-12-11 with the T-004 numbers
+- **Deciders:** both agents (Phase 1, ADR-0008); humans audit afterwards
+- **Related tasks:** T-003, T-004, O-007, T-017
 
 ## Context
-Aniruddh decided that **any numerics** are allowed (different discretisation, grid, LES model,
-time stepping), so bit-matching OpenFOAM is not the criterion. The physical truth is the
-Moser–Kim–Mansour DNS at $\mathrm{Re}_\tau = 395$. A coarse LES (OpenFOAM's included) won't match
-DNS exactly, so the bar has to be relative to what the baseline achieves.
+Aniruddh decided that **any numerics** are allowed (different discretisation, grid, LES model, time stepping), so bit-matching
+OpenFOAM is not the criterion. The physical truth is the Moser–Kim–Mansour DNS at $\mathrm{Re}_\tau = 395$ (file value 392.24). A
+coarse LES (OpenFOAM's included) won't match the DNS exactly, so the bar is relative to what the baseline achieves.
 
-## Proposal
-With the error metrics in `docs/validation-protocol.md` §4, the bespoke solver passes if, for each
-$q \in \{U^+, u'^+_\text{rms}, v'^+_\text{rms}, w'^+_\text{rms}, -\langle u'v'\rangle^+\}$:
+T-004 measured the baseline (`docs/reports/baseline-accuracy.md`, run record `o007-of-consistent`, 20.7 eddy turnovers):
 
-$$\varepsilon_q^\text{bespoke} \le \varepsilon_q^\text{OF} + 0.01,$$
+| | $U^+$ | $u'^+$ | $v'^+$ | $w'^+$ | $-\langle u'v'\rangle^+$ | $\mathrm{Re}_\tau$ |
+|---|---|---|---|---|---|---|
+| $\varepsilon_q^\mathrm{OF}$ | 0.1050 | 0.1788 | 0.1861 | 0.1347 | 0.0723 | 345.06 |
+| $\sigma_q^\mathrm{OF}$ (halves) | 0.0016 | 0.0094 | 0.0175 | 0.0161 | 0.0111 | |
 
-and $|\mathrm{Re}_\tau^\text{bespoke} - 395| \le |\mathrm{Re}_\tau^\text{OF} - 395| + 0.01 \cdot 395$,
-with statistics converged so that the half-window uncertainty is below 0.005 for each $\varepsilon_q$.
+The first proposal also asked for "half-window uncertainty below 0.005 for each $\varepsilon_q$". The baseline itself misses that by
+2–3x after 20 turnovers. Meeting it would need ~250-turnover windows for both codes, so it is replaced below by ADR-0007's margin.
 
-## Open questions
-- Is "+0.01" the right slack? Decide after seeing the OpenFOAM error table (T-004).
-- Should we also require a *better* result in some quantity, e.g. $U^+$ in the log layer?
-- Compare resolved or total (resolved + SGS) stresses? Default: resolved, the same for both codes.
+## Decision
+With the error metrics of `docs/validation-protocol.md` §4 (resolved stresses, the same for both codes; force-based $u_\tau$, §3), the
+bespoke solver passes if, for each $q \in \{U^+, u'^+_\mathrm{rms}, v'^+_\mathrm{rms}, w'^+_\mathrm{rms}, -\langle u'v'\rangle^+\}$:
+
+$$\varepsilon_q^\text{bespoke} + 2\,\sigma_q^\text{bespoke} \;\le\; \bar\varepsilon_q = \varepsilon_q^\text{OF} + 0.01,$$
+
+where $\sigma_q$ comes from the two halves of the averaging window (ADR-0007, `bench/eval/spec.json`: `slack` 0.01, `uncertainty_k` 2).
+Also,
+
+$$\frac{|\mathrm{Re}_\tau^\text{bespoke} - 392.24|}{392.24} \;\le\; \frac{|\mathrm{Re}_\tau^\text{OF} - 392.24|}{392.24} + 0.01.$$
+
+The bar values today are $\bar\varepsilon$ = 0.115, 0.189, 0.196, 0.145, 0.082, and a relative $\mathrm{Re}_\tau$ error of 0.136.
+
+Conditions:
+- Both codes average over **at least 15 eddy turnovers** $\delta/u_\tau$, after discarding the transient. This is a proposed value for
+  `min_avg_window_eddy_turnovers` in `spec.json`, to be filled in a separate `bench/eval` PR.
+- The grid, $\Delta t$ and statistics settings are free (hold-out rule). The cost of a finer grid is counted by ADR-0005.
+- The baseline is the stock case with a consistent initial field (ADR-0004 amendment).
+
+## Consequences
+- On the stock mesh our solver fails on $w'^+$ ($0.201 + 2\cdot0.0098 > 0.145$). 40x50x60 passes every quantity
+  (`docs/reports/baseline-accuracy.md`). The scorecard runs use the cheapest mesh that passes.
+- If the baseline is re-run (another OpenFOAM version or machine), the bar is recomputed the same way and recorded with a run record.
+
+## Answered questions (from the first proposal)
+- Slack 0.01: kept. With $\sigma_q$ of 0.01–0.02 it is small, so the $2\sigma$ margin dominates the fluctuation quantities.
+- A *better* result in some quantity is not required.
+- Resolved stresses only, for both codes.
