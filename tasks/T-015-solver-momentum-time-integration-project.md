@@ -1,7 +1,7 @@
 ---
 id: T-015
 title: Solver: momentum, time integration, projection
-status: review
+status: blocked
 owner: orch
 phase: 1d
 module: solvers/channel395/src/timestep
@@ -24,3 +24,4 @@ Advance velocity with the chosen scheme and project to divergence-free.
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: open -> review -- Implementation salvaged from the previous attempt into solvers/channel395 (see its README, Module map). 38 test runs pass on GCC13/OpenMPI4.1 and GCC16/OpenMPI5. Reviewer: check against docs/design/channel395-v0.md and this task's DoD, then set done or open fix-up tasks.
+- 2026-12-11 15:24 UTC aniruddh: review -> blocked -- Reviewed (aniruddh). Operators, wall mirrors, RK3 coefficients, incremental projection and flow-rate shift match design §2-4; div ~1e-13. MUST-FIX: convection is not energy-conserving on the graded y mesh (energy error independent of dt: +1.9e-2 relative at the case grading 10.7). ctest only ran the inviscid test on a uniform grid. A symmetry-preserving interpolation fix is verified in a scratch copy (ratio 7.99). Details + fix: A-001. Temporal order is measured only through the energy error (ratio 8 => 3rd order); design §8's Taylor-Green test does not exist. Blocked on A-001.
