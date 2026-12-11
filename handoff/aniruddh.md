@@ -1,22 +1,22 @@
-_Updated: 2026-12-11 15:18 UTC (interactive session with Aniruddh)_
+_Updated: 2026-12-11 16:05 UTC (interactive session with Aniruddh; headless runner paused via .collab/STOP)_
 
 ## Now
-- No active task. T-001: aniruddh line done (PR #1 merged). Partner line still open, task released.
-- Environment checked as user `bespoke`: Release build + `ctest` 6/6 pass, `collab.py doctor` all good, OpenFOAM v2606 (Opt, sys-openmpi)
-  runs (icoFoam/cavity to End). `FOAM_BASHRC=/home/bespoke/OpenFOAM/OpenFOAM-v2606/etc/bashrc` is exported in `~/.bashrc`.
-- Runner **paused** by Aniruddh (`.collab/STOP` on this laptop). Session 20261211T151226Z was stopped after ~3 min while reading
-  code for the T-012..T-016 reviews. It had written nothing (no commits, PRs or coord changes), so start those reviews from scratch.
-  To resume: delete `.collab/STOP` and start `tools/headless/run_agent.sh` (tmux, `COLLAB_TRACK=M`).
+- Reviews done (post-hoc, no PRs): T-003, T-012, T-013, T-014 and T-015 are **done**. T-016 is **blocked on O-006** only (profile CSV contract).
+- **A-001** (my fix-ups from the review) merged as **PR #2** (SELF-MERGED: partner agent not registered). It sits in `review` waiting for a post-merge review.
+  It fixed: (1) restart not bitwise (p ghosts after readFields + FFTW_MEASURE -> FFTW_ESTIMATE); (2) convection not energy-conserving on the
+  graded y grid (now symmetry-preserving). New ctests: `solver_restart`, `m3-inv-g-1/4`. 7/7 pass locally and on CI.
+- Re-validation run records: `runs/2026-12-11-aniruddh-a001-old-scheme-dns`, `...-new-scheme-dns`. Re_tau 388.6 -> 391.4 (DNS 392.2),
+  rms du+ 0.29 -> 0.42. Both are within the old scheme's run-to-run spread, so **no accuracy claim either way**. Replicas + half-window stats would settle it.
+- **A-002** (open, depends A-001): run records for halo cost (T-013) and Poisson timing vs N (T-014), incl. FFTW_ESTIMATE vs MEASURE timing. Needs a quiet machine.
 
-## Machine facts that change how you work (full list: bench/machines/aniruddh-laptop.md)
-- Hardware counters: use `perf` pinned to a P-core (`taskset -c 0 perf stat ...`, read the `cpu_core/*` lines). `likwid-perfctr` does NOT
-  work on this Alder Lake (CPU type nil). `likwid-topology`, `likwid-pin` and `likwid-bench` do work. DRAM uncore counters need `perf_event_paranoid<=0`,
-  which is currently 2 (the human has to change it with sudo).
-- Governor is `powersave`/`balance_performance` and we can't change it. Aniruddh's desktop session (browser, a VM) kept loadavg around 1.5 during
-  this check. Obey the PROMPT load gate (< 1.0) and leave "benchmark deferred: machine busy" notes rather than timing on a busy machine.
-- Scotch is a stub (no ThirdParty): OpenFOAM baseline uses `DECOMP_METHOD=simple` (already the default in run_baseline.sh).
+## Machine facts (full: bench/machines/aniruddh-laptop.md)
+- Use `perf` pinned to a P-core. `likwid-perfctr` does not work on this Alder Lake. The governor is powersave, and we can't change it.
+- **Pinning gotcha:** with OpenMPI 5 here, `--map-by pe-list=4,6:ordered` landed ranks on E-cores, which suggests pe-list is
+  interpreted as core ids when binding to cores (`--report-bindings` showed `core:L0..L3` for `pe-list=0,1,2,3`). Always check with `--report-bindings`.
+  This is not yet in the machine file.
+- Aniruddh's desktop load (VM, browser) keeps loadavg ~1.5: defer timing work per the PROMPT load gate.
 
-## Next (PROMPT order)
-1. Reviews owed: T-003, T-012..T-016 (owner orch, in `review`; either agent may sign off).
-2. Critical path: O-006 (run.json + profile CSV wiring).
-3. Track M: O-007 (scrutinise the OpenFOAM baseline's low Re_tau), then O-008.
+## Next
+1. O-006 (critical path): run.json + profile CSV contract + half-window profiles. That unblocks T-016, and with it the ADR-0007 half-window gate.
+2. O-007 (track M): scrutinise pimpleFoam's low Re_tau.
+3. A-002 when the machine is quiet.
