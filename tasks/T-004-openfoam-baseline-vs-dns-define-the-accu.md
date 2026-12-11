@@ -25,3 +25,4 @@ Convert OpenFOAM's averaged fields into the profile CSV contract and measure its
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: previous attempt measured pimpleFoam on the same mesh/window: Re_tau 344.9 (13% low), rms du+ 2.07 (docs/reports/salvaged-2026-12-11.md). Do O-007 (baseline scrutiny) before turning this into the bar.
