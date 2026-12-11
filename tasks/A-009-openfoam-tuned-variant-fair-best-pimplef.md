@@ -1,7 +1,7 @@
 ---
 id: A-009
 title: OpenFOAM tuned variant: fair-best pimpleFoam settings (dt/Co, ddtCorr, correctors), accuracy + quiet-machine cost
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
@@ -38,3 +38,4 @@ Split from O-007. A fair comparison should also show pimpleFoam with sensible no
 - 2026-12-11 18:58 UTC aniruddh: claimed
 - 2026-12-11 18:58 UTC aniruddh: Accuracy runs queued (background PID 926059): waits for the O-001 590 run (PID 925458), then results/a009/run.sh = run_accuracy.sh 4 a009-dt03 / a009-dt04 with DT=0.3/0.4, T_HALF=600 (T_HALF/DT must be an integer: 500/0.3 is not, so the third write would be lost). Log results/a009/run.log, outputs cases/channel395/openfoam/runs/a009-dt0{3,4}. Reference: o007-of-consistent (dt 0.2) and o007-of-dt01.
 - 2026-12-11 19:06 UTC aniruddh: Correction: the first queue fired at once (it waited on the Bash tool's subshell PID, not the script) and failed in 0 s: OpenFOAM env not loaded in the nohup shell (log results/a009/run-failed-env.log). Fixed: run.sh sources ~/OpenFOAM/OpenFOAM-v2606/etc/bashrc; re-queued as PID 929234, waiting for the 590 script (925465) and the T-017 script (928929).
+- 2026-12-11 19:56 UTC aniruddh: claimed -> review -- PR #22 (docs-only, auto-merge). Records a009-of-dt03, a009-of-dt04. Verdict: stock dt 0.2 is the largest accurate; monotonic Re_tau drop with dt.
