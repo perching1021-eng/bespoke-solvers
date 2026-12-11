@@ -1,0 +1,26 @@
+---
+id: O-004
+title: OpenFOAM baseline: MPI profile + latency exposure at stock/x4/x16 sizes
+status: open
+owner: 
+phase: 1a
+module: bench
+depends: [T-002]
+created: 2026-12-11 by orch
+updated: 2026-12-11
+---
+
+## Goal
+The OpenFOAM baseline's measured communication profile and latency exposure, at the stock size and at the ×4/×16 replicated sizes. This is the comparison point for every design decision about communication (feeds T-005, T-011, T-019).
+
+## Context / pointers
+- `make -C bench/mpicount`, then `bench/run_scaling.py --parser openfoam --mpicount --cells <N> ...`. Repeat with `--inject-us 20`.
+- Replicated sizes: edit the blockMeshDict copy (x and z lengths and cell counts ×2/×4). Add a `REPLICATE` option to `run_baseline.sh`.
+- Check that the LD_PRELOAD shim sees OpenFOAM's MPI calls (`mpicount.json` lists `Allreduce` etc.). If OpenFOAM's MPI is statically linked or a different MPI, rebuild the shim with that MPI's `mpicc`.
+
+## Definition of done
+- [ ] run records for stock/x4/x16 with --mpicount, and one injected-latency record
+- [ ] a short note: collectives per step (how many come from the pressure solver?), messages per step, latency exposure
+
+## Notes log
+- 2026-12-11 13:16 UTC orch: created
