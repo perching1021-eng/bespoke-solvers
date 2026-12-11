@@ -1,7 +1,7 @@
 ---
 id: T-004
 title: OpenFOAM baseline vs DNS: define the accuracy bar
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: cases/channel395/validate
@@ -28,3 +28,4 @@ Convert OpenFOAM's averaged fields into the profile CSV contract and measure its
 - 2026-12-11 14:02 UTC orch: Salvage: previous attempt measured pimpleFoam on the same mesh/window: Re_tau 344.9 (13% low), rms du+ 2.07 (docs/reports/salvaged-2026-12-11.md). Do O-007 (baseline scrutiny) before turning this into the bar.
 - 2026-12-11 17:05 UTC orch: orch: OpenFOAM profile CSV must use u_tau = sqrt(mean meanVelocityForce gradient * delta), same definition as channel395 (validation-protocol §3, PR #6), not a wall gradient.
 - 2026-12-11 18:21 UTC aniruddh: claimed
+- 2026-12-11 18:23 UTC aniruddh: claimed -> review -- PR #15 carries to_profile.py (+ --self-test) and docs/reports/baseline-accuracy.md (error table: eps OF .105 .179 .186 .135 .072, Re_tau 345.06; record o007-of-consistent); PR #16: ADR-0003 with numbers (2-sigma margin replaces sigma<0.005; Re_tau vs 392.24; min window 15 turnovers) + ADR-0004 amendment. CI line for to_profile self-test needs a human (token lacks workflow scope; ESCALATE logged).
