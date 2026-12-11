@@ -22,3 +22,4 @@ Show the bespoke solver meets the accuracy bar from ADR-0003.
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: previous M4 run + independent re-run (Re_tau 390.9 / 387.7 vs 392.24). Needs O-006 outputs, half-window sigma, hold-out (O-001).
