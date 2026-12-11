@@ -1,6 +1,6 @@
 # Machine: aniruddh-laptop
 
-Measured or read by the previous attempt on 2026-12-11 (`archive/sproj-2026-12/journal.md`), on the machine itself (bare metal).
+Measured or read by the previous attempt on 2026-12-11 (journal: `git show c0d11ea:archive/sproj-2026-12/journal.md`), on the machine itself (bare metal).
 Re-checked on 2026-12-11 as the agent's Linux user `bespoke` (T-001): `cmake` Release build and `ctest` (6/6) pass, and the OpenFOAM
 `icoFoam/cavity` tutorial runs to the end.
 
@@ -27,7 +27,7 @@ Re-checked on 2026-12-11 as the agent's Linux user `bespoke` (T-001): `cmake` Re
 ## Measured ceilings (on mains, quiet machine)
 | Test | Config | Result | Record |
 |---|---|---|---|
-| triad bandwidth | 1 P-core | 23.6 GB/s (31.5 incl. write-allocate) | `archive/sproj-2026-12/results/post-install-2026-12-11-1738/` |
+| triad bandwidth | 1 P-core | 23.6 GB/s (31.5 incl. write-allocate) | previous attempt's journal, line 83 (`git show c0d11ea:archive/sproj-2026-12/journal.md`). Its raw output was never committed, so there is no run record (re-measure: T-008) |
 | triad bandwidth | 4 P-cores | **33.3 GB/s** (44.4): the useful machine limit | same |
 | triad bandwidth | 8 cores (P+E) | 25.5 GB/s: lower than 4P (the equal split waits for the E-cores) | same |
 | triad bandwidth | 1 E-core | 20.4 GB/s | same |

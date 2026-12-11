@@ -4,7 +4,7 @@ set -euo pipefail
 NP="${1:?NP}"; STEPS="${2:?STEPS}"; TAG="${3:-run}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${WM_PROJECT_DIR:?OpenFOAM environment not loaded}"
-# v2606 renamed channel395 -> periodicPlaneChannel (same mesh and settings; archive/sproj-2026-12/notes/07)
+# v2606 renamed channel395 -> periodicPlaneChannel (same mesh and settings; git show c0d11ea:archive/sproj-2026-12/notes/07-channel395-reference-spec.md)
 TUT="${CH395_TUTORIAL:-}"
 for cand in periodicPlaneChannel channel395; do
   [ -z "$TUT" ] && [ -d "$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand" ] && TUT="$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/$cand"

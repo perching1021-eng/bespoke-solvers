@@ -1,7 +1,7 @@
 # OpenFOAM (openfoam.com v2606): what pimpleFoam computes for channel395
 
 - **Version studied:** ESI v2606, built from source on Aniruddh's laptop (`~/OpenFOAM/OpenFOAM-v2606`)
-- **Surveyed by:** previous attempt, 2026-12-11 (`archive/sproj-2026-12/notes/07`), salvaged here for **T-006**
+- **Surveyed by:** previous attempt, 2026-12-11 (`git show c0d11ea:archive/sproj-2026-12/notes/07-channel395-reference-spec.md`), salvaged here for **T-006**
 - **Evidence level:** every formula was read from the v2606 source; the file is named with each item. Not re-verified in this repo yet.
   The communication counts at the end were **measured** with an MPI call counter.
 - **Note:** originally written as a contract for *copying* pimpleFoam (since superseded by the channel-optimised design). It stays
