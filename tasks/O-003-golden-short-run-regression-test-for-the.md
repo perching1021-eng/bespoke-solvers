@@ -1,8 +1,8 @@
 ---
 id: O-003
 title: Golden short-run regression test for the fast optimisation loop
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/tests
 depends: [T-016]
@@ -24,3 +24,4 @@ A fast "did the answer change?" check for the inner optimisation loop: a short d
 
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
+- 2026-12-11 20:24 UTC aniruddh: claimed
