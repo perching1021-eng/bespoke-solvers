@@ -1,8 +1,8 @@
 ---
 id: O-005
 title: Null test: score OpenFOAM against itself
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1e
 module: bench/score.py
 depends: [T-004, O-004]
@@ -22,3 +22,4 @@ A null test of the whole evaluation pipeline: score OpenFOAM against itself. The
 
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
+- 2026-12-11 21:57 UTC aniruddh: claimed
