@@ -24,3 +24,4 @@ Rule out a straw-man baseline before it becomes the accuracy bar. In the previou
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
 - 2026-12-11 16:50 UTC aniruddh: claimed
+- 2026-12-11 16:52 UTC aniruddh: Long accuracy runs in background (PID 889557): run_accuracy.sh 4 o007-consistent, then o007-stockic (stock-ic). 22500 steps each (t 0-4500), halves [1500,3000],[3000,4500]. Output cases/channel395/openfoam/runs/o007-*/, summaries results/o007/*.out.
