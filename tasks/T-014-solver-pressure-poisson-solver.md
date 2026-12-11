@@ -1,7 +1,7 @@
 ---
 id: T-014
 title: Solver: pressure Poisson solver
-status: review
+status: done
 owner: orch
 phase: 1d
 module: solvers/channel395/src/poisson
@@ -23,3 +23,4 @@ Fast Poisson solve for the chosen discretization (e.g. FFT in x,z + tridiagonal 
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: open -> review -- Implementation salvaged from the previous attempt into solvers/channel395 (see its README, Module map). 38 test runs pass on GCC13/OpenMPI4.1 and GCC16/OpenMPI5. Reviewer: check against docs/design/channel395-v0.md and this task's DoD, then set done or open fix-up tasks.
+- 2026-12-11 15:24 UTC aniruddh: review -> done -- Reviewed (aniruddh). Code OK: X/Z/Y box layouts and Cart_sub rank order, FFT strides, half-complex eigenvalues, Thomas with singular (0,0) mode, 1/(Nx Nz) scaling all check out; test_m2 recovers a random field to ~2e-14 on 9 layouts (exact discrete inverse; spatial order is covered by test_m3 laminar, 1.99). FFTW_MEASURE makes plans (and round-off) differ between processes, which breaks bitwise restart: fix in A-001. DoD 'run record with timing vs N' NOT met: moved to A-002.
