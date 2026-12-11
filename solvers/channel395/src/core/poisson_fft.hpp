@@ -13,6 +13,7 @@
 #pragma once
 #include <fftw3.h>
 #include <memory>
+#include <string>
 #include <vector>
 #include "decomp.hpp"
 #include "field.hpp"
@@ -20,13 +21,28 @@
 
 namespace core {
 
+// FFTW planning (CLAUDE.md rule 10: runtime config, not hard-coded; A-002).
+//   plan:   estimate | measure | patient | exhaustive. estimate is deterministic, so restarts are bitwise without wisdom.
+//   wisdom: optional file. Rank 0 reads it if it exists and broadcasts it (one reader at any scale). Plans found there
+//           are reused, which keeps measure/patient runs bitwise reproducible. If the file does not exist and plan is
+//           not estimate, every rank's wisdom is gathered on rank 0 and written there after planning (once).
+struct FftOptions {
+    std::string plan = "estimate";
+    std::string wisdom;
+};
+bool fftwFlags(const std::string& plan, unsigned& flags);   // the FFTW flag for a plan name; false if unknown
+
 class PoissonFFT {
 public:
     // d: x-pencil decomposition (d.dims[0] must be 1).
     // dx, dz: the uniform spacings. a, b, c (size Ny): the y part of L in row j is
     //   a[j]*phi[j-1] + b[j]*phi[j] + c[j]*phi[j+1],  with a[0] = c[Ny-1] = 0 (walls).
     PoissonFFT(const Decomp& d, double dx, double dz,
-               std::vector<double> a, std::vector<double> b, std::vector<double> c);
+               std::vector<double> a, std::vector<double> b, std::vector<double> c,
+               const FftOptions& fft = {});
+    double planSeconds() const { return planSeconds_; }    // wall time spent in FFTW planning (this rank)
+    long wisdomRead() const { return wisdomRead_; }         // bytes of wisdom imported (0: none)
+    long wisdomWritten() const { return wisdomWritten_; }   // bytes written to the wisdom file (rank 0; 0: none)
     ~PoissonFFT();
     PoissonFFT(const PoissonFFT&) = delete;
     PoissonFFT& operator=(const PoissonFFT&) = delete;
@@ -55,6 +71,8 @@ private:
     std::vector<double> bufX_, bufZ_, bufY_, lamX_, lamZ_, a_, b_, c_, work_;
     // FFTW plans: forward (R2HC) and backward (HC2R) along x in X, along z in Z.
     fftw_plan planXf_ = nullptr, planXb_ = nullptr, planZf_ = nullptr, planZb_ = nullptr;
+    double planSeconds_ = 0;
+    long wisdomRead_ = 0, wisdomWritten_ = 0;
 };
 
 }  // namespace core
