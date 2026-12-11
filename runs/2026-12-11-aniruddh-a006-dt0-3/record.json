@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "slug": "a006-dt0.3",
+  "question": "A-006: channel395 accuracy at dt=0.3 vs the dt=0.2 reference (largest accurate time step)",
+  "created_utc": "2026-12-11T17:25:14Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "74d1d97ff6",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "mpirun --bind-to none -n 2 results/build-main/channel395 -grid results/build-main/case/grid.dat -init restart:results/a001/new/restart.bin -dt 0.3 -steps 8333 -stats 1667 -every 7 -log 250 -save 8333 -out <run>; compare.py --halves; results/a006/judge.py",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.02888099567757171,
+          "urms+": 0.07279975422780931,
+          "vrms+": 0.1519454825546842,
+          "wrms+": 0.2106518827129094,
+          "uv+": 0.023240762480417645,
+          "urms+_peak": 3.123593452769465,
+          "urms+_peak_y+": 10.175038171300463,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.007813431665,
+          "Re_tau": 390.67158324999997,
+          "Re_tau_rel_err": 0.010958017088607674,
+          "note": "",
+          "file": "results/a006/dt0.3/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 74d1d97ff6 (40x50x30, 2 ranks, dt 0.3, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.007813431665   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.00781343091   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=4500.100000, t1=6499.900000, samples=952, steps=6666",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 15.625300643666995,
+          "sigma": {
+            "U+": 0.001602053535257251,
+            "urms+": 0.006469243688591927,
+            "vrms+": 0.006071371102185768,
+            "wrms+": 0.00897209812079673,
+            "uv+": 0.007822120694748093
+          }
+        }
+      }
+    },
+    "dt": 0.3,
+    "re_tau": 390.671583,
+    "cfl_min_max": "0.869 1.233 "
+  }
+}
