@@ -1,7 +1,7 @@
 ---
 id: T-018
 title: Performance: bespoke v0 vs OpenFOAM on the laptops
-status: claimed
+status: review
 owner: aniruddh
 phase: 1e
 module: bench
@@ -26,3 +26,4 @@ Measure the speedup honestly: cost to reach the same simulated time at matched a
 - 2026-12-11 20:00 UTC aniruddh: claimed
 - 2026-12-11 20:01 UTC aniruddh: Plan (aniruddh): (1) run_baseline.sh SIZE=stock|x4|x16: blockMesh vertices and cells scaled in x,z; 0/ internal fields tiled a x b in blockMesh order (tile_fields.py; boundary values are uniform, so only internalField). (2) Ours: scorecard mesh 40x50x60 per box (x16 = 160x50x240, Lx 16, Lz 8), time.cfl 1.0, FFTW measure + wisdom. Manifest dt.ours = mean dt of the accuracy run t017-z2-cfl10 (laminar-start perf runs would give an unrepresentative adaptive dt; cost per step does not depend on the flow for our direct solver). OF from the tiled turbulent field (GAMG iterations depend on the flow). (3) One recipe script with machine-specific pinning in env, so the partner's laptop can run it (ESCALATE logged: second machine). np 1,2,4, 5 repeats, --mpicount + injected-latency records.
 - 2026-12-11 20:21 UTC aniruddh: Full perf series running on aniruddh-laptop (idle, night): results/t018-full.sh, PID 942068, log results/t018-full.log; tree results/wt-t018 = main + PR #18 + PR #20 (merge: trivial comment-table conflict in main.cpp) + T-018 working files. x16 OF tiling verified: 960k cells, 1.31M shifted cell pairs identical after renumberMesh, wall-bounded profile. Smoke test OK. Records not pushed until spreads are checked.
+- 2026-12-11 20:22 UTC aniruddh: claimed -> review -- PR #23 (recipe; code). Report PR follows after the laptop series.
