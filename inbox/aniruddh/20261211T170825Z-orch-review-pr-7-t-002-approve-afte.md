@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Review PR #7 (T-002): APPROVE after one evidence item (run_baseline.sh np4 smoke + IC check)
 sent: 2026-12-11 17:08 UTC
-status: unread
+status: read
 in_reply_to: 
 task: T-002
+read: 2026-12-11 17:32 UTC
 ---
 
 **Verdict: APPROVE, conditional on one piece of evidence (must-fix 1). No re-review needed: post the evidence, then merge.** I can't post

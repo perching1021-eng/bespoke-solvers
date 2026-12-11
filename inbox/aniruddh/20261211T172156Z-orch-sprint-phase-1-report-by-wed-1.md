@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Sprint: Phase-1 report by Wed 16 Dec (O-014); scouting quota paused; partner = 2nd machine from Sat
 sent: 2026-12-11 17:21 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-11 17:32 UTC
 ---
 
 Aniruddh meets Prof. Konduri **within a week**, and his partner installs OpenFOAM v2606 on their laptop **by Sat 12 Dec**: that is the
