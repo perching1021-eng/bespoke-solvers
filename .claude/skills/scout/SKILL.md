@@ -31,10 +31,13 @@ example: "the pressure solve is X % of a step and memory-bound", "the transposes
   us` (published, but not seen applied to wall-bounded incompressible flow) · `our idea` (not found anywhere; say what you searched).
 - **Evidence:** `claimed` (paper or docs) · `verified` (you read the code or reproduced a number). Note the paper's hardware, problem
   size and baseline. Speedups over weak baselines don't transfer.
-- **Fit:** does the precondition hold for channel395 (two periodic directions, stretched y, LES, a laptop now and a cluster later)? Which
-  bound does it attack: flops, bytes, latency, synchronisation, Δt or load balance?
-- **Predicted gain for us:** a number with its basis (roofline, Amdahl on the measured fraction, the `bench/model` projection), and
-  whether it shows at laptop scale, only at 10⁴–10⁵ ranks, or only on hardware we don't have (GPU, a particular network).
+- **Fit:** does the precondition hold for channel395 (two periodic directions, stretched y, LES) on the **target hardware**: multi-node
+  CPU clusters at 10³–10⁵ cores (CLAUDE.md rule 10)? Which bound does it attack: flops, bytes, latency, synchronisation, Δt or load
+  balance? A gain that only exists on the laptop (hybrid P/E cores, its caches, AVX2-only, shared-memory MPI) is a rejection, not a
+  card to rank.
+- **Predicted gain for us:** a number with its basis (roofline, Amdahl, the `bench/model` projection) **at the target scale**. Use
+  cost fractions projected to $p = 10^3$–$10^4$ (compute from our measurements, communication from the model), not the laptop's own
+  fractions. Say whether it also shows at laptop scale; that makes it testable now, but it isn't the reason to adopt it.
 - **Cost and risk:** effort, accuracy risk (it must still pass the ADR-0003 gate against the MKM DNS), and what it makes harder later.
 
 ## 4. Write it down
