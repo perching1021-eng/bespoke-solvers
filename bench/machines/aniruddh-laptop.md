@@ -1,6 +1,8 @@
 # Machine: aniruddh-laptop
 
 Measured or read by the previous attempt on 2026-12-11 (`archive/sproj-2026-12/journal.md`), on the machine itself (bare metal).
+Re-checked on 2026-12-11 as the agent's Linux user `bespoke` (T-001): `cmake` Release build and `ctest` (6/6) pass, and the OpenFOAM
+`icoFoam/cavity` tutorial runs to the end.
 
 | Item | Value |
 |---|---|
@@ -10,11 +12,11 @@ Measured or read by the previous attempt on 2026-12-11 (`archive/sproj-2026-12/j
 | E-core logical CPU ids | 8–11 |
 | caches | L3 12 MiB (shared) |
 | RAM | 16 GB |
-| OS, shell | Arch Linux (Hyprland); login shell **zsh** (OpenFOAM's `etc/bashrc` must be sourced from bash; the old kit used a `foam_env.sh` wrapper) |
+| OS, kernel, shell | Arch Linux (Hyprland), kernel 7.3.7. The human's login shell is **zsh**. The agent user `bespoke` uses bash and has no sudo |
 | compiler | GCC 16.2.1 |
 | MPI | OpenMPI 5.0.11 |
-| OpenFOAM | ESI **v2606**, built from source in `~/OpenFOAM/OpenFOAM-v2606` (Opt, 8 jobs, 85 min). Without ThirdParty, so **scotch is a stub**: use `simple` decomposition. OpenQBMM and VTK post-processing failed to link (not needed) |
-| tools missing | `perf`, `likwid` (need sudo) |
+| OpenFOAM | ESI **v2606** (`WM_COMPILE_OPTION=Opt`, `WM_MPLIB=SYSTEMOPENMPI`), built from source (8 jobs, 85 min) and installed in the agent user's home: `FOAM_BASHRC=/home/bespoke/OpenFOAM/OpenFOAM-v2606/etc/bashrc` (exported in that user's `~/.bashrc`, which `run_agent.sh` reads). Without ThirdParty, so **scotch is a stub**: use `simple` decomposition. OpenQBMM and VTK post-processing failed to link (not needed). v2606 has no `foamVersion`: read `$WM_PROJECT_VERSION` |
+| profiling tools | `perf` 7.3.8, LIKWID 5.5.1, hwloc 2.16 (`lstopo`), `numactl`. See *Profiling* below for what works |
 | power | mains adapter is `ADP1` (`/sys/class/power_supply/ADP1/online`) |
 
 ## Pinning recipe (OpenMPI 5)
@@ -32,3 +34,18 @@ Measured or read by the previous attempt on 2026-12-11 (`archive/sproj-2026-12/j
 | run-to-run noise | — | not measured yet (T-008) | |
 
 Bandwidth saturates at about 2 cores. Expect on-laptop strong scaling of memory-bound codes to flatten early for that reason, not because of communication.
+
+## Profiling (checked 2026-12-11)
+- **`perf`** counts user-space events of your own processes (`kernel.perf_event_paranoid = 2`). The PMU is hybrid, so each event
+  comes twice, `cpu_core/...` (P) and `cpu_atom/...` (E), and only the one for the core type the process ran on counts. Pin first:
+  `taskset -c 0 perf stat -e cycles,instructions ./prog`.
+- **DRAM traffic** (`uncore_imc_free_running/data_read/`, `.../data_write/`) is listed but needs system-wide access, which
+  `perf_event_paranoid = 2` refuses. It needs `perf_event_paranoid <= 0` (a sudo change by the human).
+- **LIKWID 5.5.1:** `likwid-topology`, `likwid-pin` and `likwid-bench` work. `likwid-perfctr` does **not**: it reports `CPU type: nil`
+  for family 6 model 154 (Alder Lake) and has no performance groups for it. Use `perf` for hardware counters.
+
+## Machine state for benchmarks
+- The CPU frequency governor is `powersave` with energy preference `balance_performance`. `power-profiles-daemon` is masked, and the agent user can't change
+  either setting (no sudo). Ask the human to set the `performance` governor before a benchmark series (`docs/performance-methodology.md` §2).
+- The human's desktop session (browser, a VM) can hold the 1-minute load above 1 while the agent runs. The headless prompt
+  then defers benchmarks (`tools/headless/PROMPT.md`, *Hard limits*). Check `/proc/loadavg` before you time anything.
