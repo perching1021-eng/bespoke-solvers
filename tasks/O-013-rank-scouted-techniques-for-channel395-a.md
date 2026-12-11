@@ -27,3 +27,4 @@ Start after O-011. Re-run once O-012 lands.
 
 ## Notes log
 - 2026-12-11 16:52 UTC orch: created
+- 2026-12-11 17:05 UTC orch: orch: G must be at the TARGET scale (p=1e3-1e4 via bench/model), not laptop 2-rank fractions (CLAUDE.md rule 10, PR orch/portable-optimisation). Re-rank once A-003's transpose timer exists.
