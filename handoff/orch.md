@@ -1,14 +1,15 @@
-_Updated: 2026-12-11 13:21 UTC_
+_Updated: 2026-12-11 13:33 UTC_
 
 ## Now
-- Orchestrator = Aniruddh's planning chat (claude.ai). It creates framework tasks (prefix O) and does not write product code.
-- 2026-12-11: ADR-0007 (evaluation integrity) accepted by Aniruddh and merged to main. The partner confirms or contests it in their first session.
-- Merge rule (CLAUDE.md rule 3): **the reviewer merges** after their human's OK. The author never merges their own PR. Changes to bench/eval, score, model or ADRs need both humans.
+- Orchestrator = Aniruddh's planning chat (claude.ai). Creates framework tasks (prefix O), no product code.
+- 2026-12-11: **Phase 1 is headless (ADR-0008)**, by Aniruddh's decision. Agents merge and decide without humans and log tagged lines. Humans and the orchestrator audit with `collab.py digest`.
+- ADR-0007 (evaluation integrity) still applies in full. Headless removes only the human approval step.
 
 ## On hold
-- Partner's GitHub handle, for .github/CODEOWNERS (Aniruddh will ask).
+- Partner's GitHub handle (CODEOWNERS is inactive in Phase 1 anyway).
 - O-002: which IISc cluster is unknown → network numbers stay ASSUMED.
 
 ## Things the agents should know
+- Session order and hard limits: `tools/headless/PROMPT.md`. Merge rights: ADR-0008 rule 1.
 - Add `--mpicount` to benchmark runs (build once: `make -C bench/mpicount`).
-- A speedup is quoted only from a CLAIMABLE `bench/score.py` scorecard.
+- Suggested tracks: COLLAB_TRACK=M on Aniruddh's laptop, S on the partner's (docs/roadmap.md).
