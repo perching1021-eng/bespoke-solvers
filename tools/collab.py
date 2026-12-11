@@ -231,7 +231,12 @@ def transact(message: str, op, agent: str) -> str:
         cgit("add", "-A")
         if not cgit("status", "--porcelain").stdout.strip():
             return "no change"
-        cgit("commit", "--quiet", "-m", f"coord({agent}): {message}")
+        try:
+            cgit("commit", "--quiet", "-m", f"coord({agent}): {message}")
+        except CollabError:
+            cgit("reset", "--hard", "--quiet", "HEAD")   # leave the worktree clean on failure
+            cgit("clean", "-fdq")
+            raise
         if not online:
             return "committed locally (OFFLINE) -- will push on next collab command"
         if push():

@@ -133,6 +133,12 @@ def main():
         collab(B, "sync")
         assert "offline note" in collab(B, "log-show", "--agent", "alice").stdout
         assert "all good" in collab(A, "doctor").stdout
+        # a failed commit (no git identity) must leave the coord worktree clean, not half-applied
+        env_noid = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env_noid.update(HOME=str(tmp), GIT_CONFIG_NOSYSTEM="1")
+        r = run([sys.executable, "tools/collab.py", "log", "x"], A, check=False, env=env_noid)
+        if r.returncode != 0:   # only meaningful where no global identity exists
+            assert not run(["git", "status", "--porcelain"], A / ".collab/coord").stdout.strip(), "dirty after failure"
         print("test_collab: passed")
         return 0
     finally:
