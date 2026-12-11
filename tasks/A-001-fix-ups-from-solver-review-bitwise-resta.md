@@ -1,8 +1,8 @@
 ---
 id: A-001
 title: Fix-ups from solver review: bitwise restart + energy-conserving convection on graded y
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -47,3 +47,4 @@ gives energy-error ratios of 8.00 (ratio 2) and 7.99 (ratio 10.7, at np 1 and 4)
 
 ## Notes log
 - 2026-12-11 15:23 UTC aniruddh: created
+- 2026-12-11 15:24 UTC aniruddh: claimed
