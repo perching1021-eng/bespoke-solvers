@@ -45,8 +45,9 @@ Extra columns (e.g. `nut`) and extra `# key: value` lines are allowed; `compare.
 
 **`u_tau`: give it, from the time-averaged driving force.** With the bulk velocity held fixed, the force per unit mass $\bar f$
 (OpenFOAM: the mean pressure-gradient source; ours: the flow-rate correction) balances the wall shear over the averaging window, so
-$u_\tau = \sqrt{\bar f\,\delta}$. In a statistically steady state this equals $\sqrt{\nu\, \partial \langle U\rangle/\partial y|_w}$, but it does not depend
-on a one-sided wall gradient, which an LES mesh with $y_1^+ \approx 2$ underestimates. **Both codes must use the same definition**, since every
+$u_\tau = \sqrt{\bar f\,\delta}$. In a statistically steady state this equals the total mean wall shear stress, i.e. $\nu\, \partial \langle U\rangle/\partial y|_w$
+plus any SGS viscosity the discretisation leaves at the wall face. Taking it from the force therefore measures the *total* wall stress and
+does not depend on a post-processing stencil. **Both codes must use the same definition**, since every
 wall-unit error depends on it. The wall-gradient value may be given as `# u_tau_wall:` for reference.
 
 **Half windows (ADR-0007).** A solver also writes the two halves of its averaging window in the same format (ours: `profile_h1.csv`,

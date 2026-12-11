@@ -37,6 +37,11 @@ A run writes to its `--out` folder:
 | `profiles.dat` | raw per-row means over both walls (`tools/profiles.py`) |
 | `restart.bin` + `restart.txt` | restart with `-init restart:<dir>/restart.bin` (bitwise continuation on the same ranks) |
 
+`time_per_step_s` is the whole timed loop divided by the steps: it includes the logging reductions (every `run.log_every` steps),
+statistics sampling and any restart/profile writes inside the loop, so it is conservative. Likewise the per-step reduction count
+includes the logging reductions. When comparing with pimpleFoam (whose `ExecutionTime` also includes its writes), state the log and
+write settings of both runs.
+
 `build/ch395 --mode triad` is the memory-bandwidth tool.
 
 ## Status (2026-12-11)

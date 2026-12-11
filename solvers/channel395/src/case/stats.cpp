@@ -81,7 +81,7 @@ void Stats::writeCsv(const std::string& path, const double* all, const Window& w
     std::fprintf(f, "# nu: %.10g\n# delta: %.10g\n", c.params().nu, h);
     if (fMean > 0)
         std::fprintf(f, "# u_tau: %.10g   (mean driving force f: u_tau^2 = f delta)\n", std::sqrt(fMean * h));
-    std::fprintf(f, "# u_tau_wall: %.10g   (nu dU/dy from the first cell centre; biased low)\n",
+    std::fprintf(f, "# u_tau_wall: %.10g   (nu dU/dy from the first cell centre; viscous part only)\n",
                  std::sqrt(std::fabs(tauW)));
     std::fprintf(f, "# averaging: t0=%.6f, t1=%.6f, samples=%ld, steps=%ld\n", w.t0, w.t1, w.nSample, w.nForce);
     std::fprintf(f, "# window: %s\n", label);
