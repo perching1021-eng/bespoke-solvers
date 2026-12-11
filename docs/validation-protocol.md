@@ -40,8 +40,18 @@ y_over_delta,U,uu,vv,ww,uv
 0.0012,0.0071,....
 ```
 `y_over_delta` lies in $[0, 1]$ (already folded). `U` is in simulation units. `uu, vv, ww, uv` are
-$\langle u'u'\rangle$ etc. in simulation units (not rms). Prefer to give `u_tau` computed by the solver
-from the averaged wall shear stress: $u_\tau = \sqrt{\nu\, \partial \langle U\rangle/\partial y|_w}$.
+$\langle u'u'\rangle$ etc. in simulation units (not rms), centred per $y$ row before folding; `uv` keeps the lower wall's sign (negative, as in the DNS files).
+Extra columns (e.g. `nut`) and extra `# key: value` lines are allowed; `compare.py` ignores them.
+
+**`u_tau`: give it, from the time-averaged driving force.** With the bulk velocity held fixed, the force per unit mass $\bar f$
+(OpenFOAM: the mean pressure-gradient source; ours: the flow-rate correction) balances the wall shear over the averaging window, so
+$u_\tau = \sqrt{\bar f\,\delta}$. In a statistically steady state this equals the total mean wall shear stress, i.e. $\nu\, \partial \langle U\rangle/\partial y|_w$
+plus any SGS viscosity the discretisation leaves at the wall face. Taking it from the force therefore measures the *total* wall stress and
+does not depend on a post-processing stencil. **Both codes must use the same definition**, since every
+wall-unit error depends on it. The wall-gradient value may be given as `# u_tau_wall:` for reference.
+
+**Half windows (ADR-0007).** A solver also writes the two halves of its averaging window in the same format (ours: `profile_h1.csv`,
+`profile_h2.csv` next to `profile.csv`), each with its own `# averaging:` line, for `compare.py --halves LABEL h1.csv h2.csv`.
 
 ## 4. Error metrics (`cases/channel395/validate/compare.py`)
 For each quantity $q$, interpolate the simulation profile (in $y/\delta$) onto the DNS points with

@@ -1,0 +1,83 @@
+# Run at the stability-limited time step (CFL-adaptive $\Delta t$)
+
+- **Category:** 3
+- **Kind:** technique
+- **Evidence level:** verified (A-006 sweep, run records `a006-dt0-3`, `-4`, `-5`); CaNS source read
+- **Novelty:** established (standard in FFT/finite-difference DNS codes, e.g. CaNS)
+- **Status:** tried (A-006). $\Delta t = 0.3$ adopted as the standard step; CFL-adaptive $\Delta t$ is next
+- **Predicted gain for channel395:** fewer steps per eddy turnover. Every phase of a step scales together, so the gain is the same at
+  every scale and on every machine (CLAUDE.md rule 10).
+  - Going from $\Delta t = 0.2$ to $0.4$ saves 50 % of time-to-solution.
+  - ADR-0005 counts $\Delta t$ fairly: cost per eddy turnover at matched accuracy.
+  - Bounded by accuracy, not stability, once the CFL nears the RK3 limit.
+
+## Idea
+Our solver runs at the OpenFOAM tutorial's fixed $\Delta t = 0.2$. Its logged convective CFL is $\Delta t \max \sum_i |u_i|/\Delta x_i$ (the
+same sum form as CaNS's `chkdt`). It is 0.55–0.75 with WALE and up to 0.92 without SGS (run records `runs/2026-12-11-aniruddh-o006-halves-new-scheme` and
+`runs/2026-12-11-aniruddh-o007-ours-nosgs`).
+
+Every 3-stage, third-order explicit RK scheme has the stability polynomial $1 + z + z^2/2 + z^3/6$. For centred (skew-symmetric)
+convection the eigenvalues are imaginary, $z = i\omega\Delta t$, and $|R(i y)|^2 = 1 - y^4/12 + y^6/36 \le 1$ holds for
+$y^2 \le 3$. So the limit is $\mathrm{CFL} \le \sqrt3 \approx 1.73$, and we use about 40 % of it.
+
+**CaNS** recomputes $\Delta t = \mathrm{cfl}\cdot\sqrt3/\max\sum_i|u_i|/\Delta x_i$ every few steps, with `cfl = 0.95` in its
+turbulent-channel examples. That is a sum-form CFL of about 1.65, 2.2–3× ours. The technique:
+1. Find the largest $\Delta t$ (or target CFL) at which the statistics stay within the accuracy bar.
+2. Adapt $\Delta t$ to that target CFL at run time, so it follows the flow rather than a hand-picked constant.
+
+## When it applies (preconditions)
+- The step is limited by convective stability, not by diffusion and not by accuracy.
+- Diffusion: our explicit viscous limit is about $\Delta t \approx 2$–3 on this mesh. The estimate is
+  $4\nu(\Delta x^{-2} + \Delta y_\text{min}^{-2} + \Delta z^{-2}) \approx 0.9$ against the RK3 real-axis bound $\approx 2.5$. CaNS's
+  conservative rule $1.65\,\Delta_\text{min}^2/(12\nu)$ gives 0.63. So diffusion only binds near $\Delta t \approx 0.6$, and only by
+  CaNS's rule.
+- At the Re_τ 590 hold-out, or with finer wall spacing, it binds earlier. Then IMEX with implicit wall-normal diffusion (tridiagonal
+  in $y$, KMM/CaNS option) moves it.
+- Accuracy: the time error must stay small against the LES spatial error. That error is large here (ε of $v'$ and $w'$ is 0.15–0.2),
+  so there is room.
+
+## Expected gain and why
+- Steps per eddy turnover scale as $1/\Delta t$, so all bounds (bytes, flops, messages, synchronisations) shrink together.
+- $\Delta t$ 0.2 → 0.4 halves time-to-solution. 0.2 → 0.33 (mean CFL ≈ 1.1) saves 40 %.
+- An adaptive $\Delta t$ costs one global max per check. We already do one per step for the CFL in the log, so it costs nothing extra.
+
+## Costs and risks
+- Accuracy is the risk: phase errors and dissipation of the RK3 scheme near its stability limit. A-001's energy-conserving convection
+  helps, since RK3 adds only weak dissipation on the imaginary axis.
+- The SGS term (WALE) is explicit and grows the real part of the spectrum.
+- Adaptive $\Delta t$ breaks bitwise restart only if the restart does not store $\Delta t$; store it.
+- The statistics must weight samples by time, not by count, once $\Delta t$ varies. Today `stats.every` is in steps.
+- Fairness: pimpleFoam's tutorial $\Delta t$ is also a choice. The "tuned OpenFOAM" variant (O-007 follow-up) should try a larger
+  $\Delta t$ too (PIMPLE allows Co > 1 with outer correctors).
+
+## Where seen
+| Code | File:function @ commit | Notes |
+|---|---|---|
+| CaNS | `src/chkdt.f90:chkdt` @ 494a2419 | `dtmax = sqrt(3.)/dti` with `dti = max(u/dx + v/dy + w/dz)` (sum form, all three staggered locations); viscous `1.65/12/visc*dlmin**2` |
+| CaNS | `src/main.f90` @ 494a2419 (lines 450, 538) | `dt = merge(dt_f, min(cfl*dt_cfl, dtmax), dt_f > 0.)`, re-checked every `icheck` steps; examples use `cfl = 0.95` |
+
+## How to measure it in our code
+A-006 restarts from the developed field ($t = 4000$) at $\Delta t \in \{0.3, 0.4, 0.5\}$. Each run discards 500 time units, averages
+over 2000, and compares $\varepsilon_q$ and $\mathrm{Re}_\tau$ with the $\Delta t = 0.2$ reference, within $2\sigma$ from the halves.
+Time per step does not change, so the gain is $\Delta t/0.2$ exactly. No timing run is needed.
+
+## Measured (A-006)
+Restarted from the developed field. WALE, 40 x 50 x 30, ~15.5 eddy turnovers per run, compared with the $\Delta t = 0.2$ reference
+(o006-halves-new-scheme).
+
+| $\Delta t$ | max CFL | $\mathrm{Re}_\tau$ (h1, h2) | profile errors vs the reference |
+|---|---|---|---|
+| 0.2 | 0.75 | 390.6 (391.0, 390.2) | reference |
+| 0.3 | 1.23 | 390.7 (390.4, 390.9) | all five within $2\sigma$ |
+| 0.4 | 1.65 | 386.5 (386.0, 387.1) | $\varepsilon_{U^+}$ shifts (0.027 → 0.017), the rest within $2\sigma$ |
+| 0.5 | 1.86 | 383.4 (383.0, 383.9) | $U^+$ and $v'^+$ (0.152 → 0.175) outside |
+
+The time error stays below the statistical spread up to a max CFL of ~1.2 and grows quickly after that. All runs were stable.
+
+## Used in our solvers
+`solvers/channel395`: fixed $\Delta t$ (`time.dt`), standard 0.3 since A-006. CFL-adaptive $\Delta t$ is not implemented yet.
+
+## References
+- CaNS: Costa, P. (2018), "A FFT-based finite-difference solver for massively-parallel direct numerical simulations of turbulent flows",
+  *Comput. Math. Appl.* 76, 1853–1862. Source: github.com/CaNS-World/CaNS @ 494a2419.
+- Spalart, Moser & Rogers (1991), *J. Comput. Phys.* 96, 297–324 (the low-storage RK3 we use).

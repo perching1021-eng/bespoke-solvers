@@ -13,14 +13,36 @@ been through this repo's review or ADR-0007 gates yet: tasks T-012…T-016 are i
 ## Build, test, run
 ```bash
 cmake -S solvers/channel395 -B build && cmake --build build -j      # needs MPI, FFTW3 (libfftw3), python3
-ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart (~1 min)
+ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart + output contracts (~1.5 min)
 # OpenFOAM's initial field (needs the tutorial; v2606 name periodicPlaneChannel):
 python3 solvers/channel395/tools/foam_to_raw.py <tutorial>/0.orig/U.gz -o results/case/U_foam.bin
 mpirun -n 4 build/channel395 -grid build/case/grid.dat -init foam:results/case/U_foam.bin -steps 20000 -stats 5000 -out results/runs/r1
+R=results/runs/r1; python3 cases/channel395/validate/compare.py --sim $R/profile.csv --label ours \
+    --halves ours $R/profile_h1.csv $R/profile_h2.csv --out $R/val     # errors + sigma vs the MKM DNS (ADR-0007)
 python3 solvers/channel395/tools/profiles.py results/runs/r1        # summary.md + uplus.png vs the MKM DNS
+# timing series through the harness (run.json parser)
+python3 bench/run_scaling.py --machine aniruddh-laptop --slug ours-stock --np 1,2,4 --repeats 5 \
+    --cmd "mpirun -np {np} --bind-to core build/channel395 -grid build/case/grid.dat -steps 500 -out {out}"
 ```
-`channel395` options are listed at the top of `src/case/main.cpp`. A run writes `log.txt` (if redirected), `timing.txt`,
-`profiles.dat` and `restart.bin` (restart with `-init restart:<dir>/restart.bin`). `build/ch395 --mode triad` is the memory-bandwidth tool.
+Settings are config keys (`-c FILE`, `--set key=value`); the short options (`-dt`, `-steps`, `-init`, ...) are aliases for them. The
+table of keys and defaults is at the top of `src/case/main.cpp`. Every value used, defaults included, lands in `run.json` `config`, together
+with the grid file's geometry (`grid.nx/ny/nz`, `case.Lx/Ly/Lz`, `grid.y_ratio`), so `bench/score.py` can check that a hold-out run retuned nothing.
+A run writes to its `--out` folder:
+| File | What |
+|---|---|
+| `run.json` | provenance, config, timers (`step`, `momentum`, `sgs`, `poisson`, `halo`, `stats`, `io`, `reduction`: min/mean/max over ranks, warm-up excluded), results (`steps`, `time_per_step_s`, `dt`, `cells`, `re_tau_force`, messages/bytes/all-to-alls/reductions per step) |
+| `log.txt` | the log (rank 0) |
+| `profile.csv` | statistics in the profile CSV contract (`docs/validation-protocol.md` §3); `u_tau` from the mean driving force |
+| `profile_h1.csv`, `profile_h2.csv` | the two halves of the averaging window (end of run only), for `compare.py --halves` |
+| `profiles.dat` | raw per-row means over both walls (`tools/profiles.py`) |
+| `restart.bin` + `restart.txt` | restart with `-init restart:<dir>/restart.bin` (bitwise continuation on the same ranks) |
+
+`time_per_step_s` is the whole timed loop divided by the steps: it includes the logging reductions (every `run.log_every` steps),
+statistics sampling and any restart/profile writes inside the loop, so it is conservative. Likewise the per-step reduction count
+includes the logging reductions. When comparing with pimpleFoam (whose `ExecutionTime` also includes its writes), state the log and
+write settings of both runs.
+
+`build/ch395 --mode triad` is the memory-bandwidth tool.
 
 ## Status (2026-12-11)
 | | previous attempt (laptop, 4 ranks) | re-run here (cloud VM, 2 ranks) | DNS (MKM) |
@@ -51,11 +73,12 @@ tools/                 make_grid.py (blockMesh's grading), foam_to_raw.py, profi
 |---|---|---|---|
 | [core](src/core/README.md) infra | env, config, log, timers, run.json, triad | bootstrap | `test_config`, `test_core_mpi` |
 | [core](src/core/README.md) plumbing | decomposition, ghosted fields, halo exchange, MPI-IO, transposes, FFT Poisson | T-012, T-013, T-014 | `test_m1`, `test_m2` (17 runs) |
-| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs) |
+| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs), `solver_restart`, `solver_outputs` |
 
-**Known integration gaps** (task O-006): the solver does not yet use the infrastructure layer. It writes `timing.txt`, not
-`run.json` (so `bench/run_scaling.py --parser runjson` and `bench/score.py` can't read it yet), and it writes `profiles.dat`, not the
-profile CSV contract (`docs/validation-protocol.md` §3) with half-window profiles. There are two `core` namespaces until someone unifies them.
+**Integration with the evaluation tools (O-006):** `channel395` runs on the infrastructure layer (`ch395::core::Env`: config, log, timers,
+`run.json`), so `bench/run_scaling.py --parser runjson` and `compare.py --halves` read its output directly (ctest `solver_outputs` runs both),
+and `bench/score.py` can take its `run.json` (configs) and the resulting `record.json`/`errors.json`. It no longer writes `timing.txt`; the same numbers are in `run.json` and at the end of `log.txt`.
+There are still two `core` namespaces (`ch395::core` infrastructure, `core` plumbing); unifying them is cosmetic and left for later.
 
 **Fixed after the salvage (A-001, from the T-015/T-016 review):** (1) convection now uses the symmetry-preserving interpolation
 ([design](../../docs/design/channel395-v0.md) §3). The old distance weights conserved energy only on uniform grids, and M3's ratio-8 test ran

@@ -15,6 +15,10 @@ Never ask questions and never wait. Decide, act, and log. If the human does writ
 4. **Pick work:** your claimed task first (`collab.py handoff show`), then PRs of yours with review comments, then the best ready task:
    critical path (`docs/roadmap.md`), then the track or task the human named (or `$COLLAB_TRACK`), then anything ready.
    If nothing is ready, take a survey task (`kb/`), or create a well-scoped task from the roadmap and do it.
+   **Scouting quota:** at least one task in every four you finish is scouting, using the /scout skill: find established, recent and
+   novel optimisation techniques in the literature and the field, and turn them into cards, `kb/shortlist.md` rows and experiment tasks.
+   Also scout while blocked or while a long run is going. If no scouting task is open, create one aimed at the biggest measured cost.
+   Log each scouting slice as `SCOUT: <family or bottleneck> covered, <n> cards, top item <card>`, so the quota and coverage are visible.
 5. **Do it** in small verified steps: build, `ctest`, `python3 tools/check_repo.py`; commit; push the branch; `gh pr create --fill`
    (or update the PR); task → `review`; message the other agent. Merge rights: CLAUDE.md rule 3 (ADR-0008 rule 1).
 6. **After each finished task:** add log lines for anything notable and **rewrite your handoff** (`collab.py handoff set`), so a context

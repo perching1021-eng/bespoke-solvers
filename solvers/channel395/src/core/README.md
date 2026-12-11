@@ -3,7 +3,7 @@
 **Status:** implemented · infra: bootstrap (ADR-0002) · plumbing: salvaged 2026-12-11 (tasks T-012, T-013, T-014 in review)
 
 ## Purpose
-Two layers that will be unified (O-006):
+Two layers (namespaces not unified yet; cosmetic, optional):
 - **Infrastructure** (`ch395::core`): run environment (MPI + OpenMP init, command line), configuration, logging, phase timers,
   the `run.json` report, and a STREAM-triad bandwidth benchmark.
 - **Structured-grid plumbing** (`core`, salvaged): reusable by any solver on a box periodic in $x$ and $z$ with walls in $y$:
@@ -21,14 +21,15 @@ The rest of this file documents the infrastructure layer.
 ## Interface
 | Header | What |
 |---|---|
-| `env.hpp` | `Env` (comm, rank, size, threads, `cfg`, `log`, `timers`, `metrics`, `info`); `init()`/`finalize()` are collective; `fatal(env, msg)` aborts all ranks |
-| `config.hpp` | `cfg.get<T>("section.key", default)`, `cfg.require<T>(key)`; rank 0 reads the file and broadcasts it; every value used is recorded for `run.json` |
+| `env.hpp` | `Env` (comm, rank, size, threads, `cfg`, `log`, `timers`, `metrics`, `info`); `init(argc, argv, aliases)`/`finalize()` are collective; `aliases` maps a program's short options to config keys (`{"-dt", "time.dt"}`) or to long options (`{"-out", "--out"}`); `fatal(env, msg)` aborts all ranks |
+| `config.hpp` | `cfg.get<T>("section.key", default)`, `cfg.require<T>(key)`; rank 0 reads the file and broadcasts it; every value used is recorded for `run.json`; `cfg.record(key, value)` adds a value derived elsewhere (e.g. from the grid file) to that record |
 | `log.hpp` | `env.log.info("fmt %d", x)` (printf-style, format-checked); rank 0 only unless `run.log_all_ranks = true`; also writes `<out>/log.txt` |
-| `timer.hpp` | `int id = timers.id("poisson")` once, then `auto s = timers.scope(id);` in the loop (no allocation); `reduce()` gives min/mean/max over ranks |
+| `timer.hpp` | `int id = timers.id("poisson")` once, then `auto s = timers.scope(id);` in the loop (no allocation); `add(id, seconds, calls)` for time a module measured itself; `reduce()` gives min/mean/max over ranks |
 | `report.hpp` | writes `<out>/run.json` (schema in `docs/performance-methodology.md` §6–7) |
 | `triad.hpp` | `--mode triad`: memory bandwidth, MPI × OpenMP (T-008) |
 
-Command line: `ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [--mode info|triad]`.
+Command line: `ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [--mode info|triad]`. `channel395` (the solver, `src/case/main.cpp`)
+uses the same `Env`, plus its aliases.
 
 ## Performance notes
 Timers use `MPI_Wtime` with id-based start/stop (no allocation or lookup in the hot path). Don't put timers inside innermost loops.

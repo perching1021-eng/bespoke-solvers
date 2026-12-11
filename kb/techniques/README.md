@@ -18,3 +18,14 @@ Add new cards to the index below.
 |---|---|---|---|
 | [fft-tridiagonal-poisson](fft-tridiagonal-poisson.md) | 1, 2 | technique | implemented + verified in `solvers/channel395` (`core/poisson_fft`); compare with CaNS/AFiD in T-007 |
 | [global-reductions-per-step](global-reductions-per-step.md) | 6, 2 | anti-pattern | measured (pimpleFoam 394.5/step vs ours 3) |
+| [distributed-tridiagonal-pcr](distributed-tridiagonal-pcr.md) | 2, 5 | technique | claimed (Diez Sanhueza, Peeters & Costa 2025) |
+| [process-grid-autotune](process-grid-autotune.md) | 5 | technique | claimed (cuDecomp, 2DECOMP&FFT docs) |
+| [alltoallw-subarray-transpose](alltoallw-subarray-transpose.md) | 4, 5 | technique | claimed (Dalcin et al. 2019) |
+| [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
+| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | claimed (PyFR cache blocking; staggered Stokes smoothers) |
+| [temporal-blocking-across-rk-stages](temporal-blocking-across-rk-stages.md) | 4 | anti-pattern | structural (global pressure solve per stage) |
+| [cfl-limited-time-step](cfl-limited-time-step.md) | 3 | technique | verified (A-006: $\Delta t$ 0.3 at unchanged accuracy; CaNS `chkdt` read) |
+| [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |
+| [rk-stability-per-stage](rk-stability-per-stage.md) | 3 | technique | claimed (stability theory) |
+| [fourth-order-staggered-xz](fourth-order-staggered-xz.md) | 1, 3 | technique | claimed (Morinishi et al. 1998) |
+| [fourier-pseudospectral-xz](fourier-pseudospectral-xz.md) | 1, 3 | technique | claimed (KMM 1987; Lee & Moser 2015) |

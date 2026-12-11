@@ -1,0 +1,47 @@
+# Technique shortlist: what to try next, ranked
+
+Maintained by the `/scout` skill (`.claude/skills/scout/SKILL.md`). One row per technique card in `techniques/`. Re-rank whenever a
+new measurement changes a cost fraction. The top rows that aren't queued yet should become experiment tasks.
+
+## Scoring
+For each row:
+- $G$: predicted fraction of time-to-solution saved **at the target scale** (multi-node CPU cluster, $p = 10^3$–$10^4$; CLAUDE.md rule 10),
+  by Amdahl on the cost fractions there. Get those fractions from `bench/model/project.py` (compute from our measurements, communication
+  from the model), not from the laptop's own fractions. For example, if the transposes are 30 % of a step at the target and the technique
+  halves them, then $G = 0.15$. Gains that exist only on the laptop (hybrid P/E cores, its caches, AVX2-only) score 0.
+- $C$: confidence. 0.25 = claimed elsewhere on a different problem; 0.5 = claimed on a similar problem (FFT or finite-difference
+  channel or box turbulence); 1 = measured in our code.
+- $E$: effort in agent-days (1, 2, 5, 10).
+- $R$: accuracy risk. 1 = none (bitwise or round-off); 0.7 = changes numerics but should pass the ADR-0003 gate; 0.4 = might fail it.
+
+$$\text{score} = \frac{G \cdot C \cdot R}{E}$$
+
+Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
+yet, go in the second table with the phase in which they can be tried.
+
+## Now (gain at the target scale; testable on the laptop or the cluster now)
+| Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy; adaptive $\Delta t$ next |
+| 2 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | all-to-alls + Poisson work (2 of 3 solves) | every scale, larger at the target | 0.25 | 0.25 | 2 | 1 | 0.031 | idea |
+| 3 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | all-to-all volume (pressure solve) | cluster, $10^3$+ ranks | 0.20 | 0.5 | 5 | 1 | 0.020 | idea (A-004) |
+| 4 | [fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md) | established | cells needed for the accuracy bar ($w'$ gate risk) | every scale | 0.40 | 0.25 | 5 | 1 | 0.020 | idea (after A-008) |
+| 5 | [fused-rk-stage-kernel](techniques/fused-rk-stage-kernel.md) | established | bytes (`momentum`) | laptop and cluster, x16 size (memory-bound); ~0 at stock size | 0.12 | 0.25 | 2 | 1 | 0.015 | queued (A-005) |
+| 6 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | transposes + halos | laptop and cluster | 0.05 | 0.25 | 1 | 1 | 0.013 | queued (A-003) |
+| 7 | [rk-stability-per-stage](techniques/rk-stability-per-stage.md) | established | steps per eddy turnover (if stability-limited) | every scale | 0.10 | 0.25 | 2 | 1 | 0.0125 | idea (after A-006) |
+| 8 | [alltoallw-subarray-transpose](techniques/alltoallw-subarray-transpose.md) | established | bytes (pack/unpack copies) | laptop and cluster | 0.02 | 0.25 | 2 | 1 | 0.0025 | idea |
+| 9 | [overlap-transpose-fft](techniques/overlap-transpose-fft.md) | established | exposed communication | cluster | 0.05 | 0.25 | 5 | 1 | 0.0025 | idea |
+| 10 | [fourier-pseudospectral-xz](techniques/fourier-pseudospectral-xz.md) | established | cells needed vs ~3x all-to-all volume | every scale (net likely negative at $10^3$+) | 0.10 | 0.25 | 10 | 1 | 0.0025 | idea |
+
+Basis for $G$ (2026-12-11): `poisson` = 32 % and `momentum` = 56 % of a step at 2 ranks on the laptop (run record
+`runs/2026-12-11-aniruddh-o006-halves-new-scheme`; machine not quiet, indicative). The **transpose share of `poisson` is not measured** (no `transpose` timer yet),
+so every $G$ in the transposes family is an estimate; A-003 adds the timer first. Re-rank when it exists.
+Stencil family (slice 2): the roofline position of `Channel::rhs` is not measured, so fusion's $G$ assumes it is bandwidth-bound at x16 (A-005 measures first).
+Time stepping (slice 3): $G$ for the time-step rows is scale-independent, because every phase scales with the number of steps. Pressure-once's $G$ uses the laptop `poisson` share (32 %, i.e. 0.21) raised for the larger transpose share at the target; re-rank under O-013.
+Formulation (slice 4): accuracy per grid point is a speedup lever, because ADR-0005 counts grid size and O-007 found a gate risk on $w'^+$. $G$ for fourth order assumes A-008 shows that a 2x refinement in $z$ is otherwise needed.
+Rejected: [temporal-blocking-across-rk-stages](techniques/temporal-blocking-across-rk-stages.md) (the per-stage pressure solve is a global dependency).
+P/E-core placement is already a rule (`docs/performance-methodology.md` §3; Intel's guidance agrees: P-cores only with static splits).
+
+## Later phases / other hardware
+| Card | Novelty | Bound | Needs | Phase | Note |
+|---|---|---|---|---|---|

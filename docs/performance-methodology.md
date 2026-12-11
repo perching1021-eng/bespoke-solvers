@@ -33,6 +33,8 @@ Secondary (diagnostic) metrics:
 7. **Harness:** use `bench/run_scaling.py`, which captures all of the above into a run record.
 
 ## 3. Hybrid laptop CPUs (Intel 12th gen, e.g. i5-12450H: 4 P-cores + 4 E-cores)
+This section is about **measuring cleanly** on the laptop, not about optimising for it. The solver itself must not depend on the
+laptop's specifics (CLAUDE.md rule 10).
 - P-cores (with hyper-threads) and E-cores differ in speed and cache. A run with more ranks than P-cores lands some ranks on E-cores, so the *slowest rank* sets the pace and "scaling" drops for reasons that have nothing to do with the code.
 - Find the topology: `lscpu --extended` (the `MAXMHZ` column distinguishes P and E) or `lstopo`. Record it in your machine file.
 - **Recipe:** strong scaling on 1, 2, 4 ranks on P-cores only (one rank per physical core, no hyper-threads). Then report 8 ranks (P+E) separately and label it as heterogeneous.

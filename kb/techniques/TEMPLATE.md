@@ -3,6 +3,9 @@
 - **Category:** (see README taxonomy)
 - **Kind:** technique | anti-pattern
 - **Evidence level:** verified (code/measurement) | claimed (paper/docs)
+- **Novelty:** established | recent (≈ last 5 years, few codes) | novel for us (not seen in wall-bounded incompressible flow) | our idea
+- **Status:** idea | queued (task id) | tried (run record) | adopted | rejected (why)
+- **Predicted gain for channel395:** which bound, roughly how much, on what basis (roofline, Amdahl on a measured fraction, `bench/model`), and at which scale it shows
 
 ## Idea
 One paragraph, plus math if needed.

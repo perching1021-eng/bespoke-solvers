@@ -66,7 +66,7 @@ target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
 target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} -Wshadow)
 add_executable(channel395 src/case/main.cpp)
-target_link_libraries(channel395 PRIVATE chan_solver)
+target_link_libraries(channel395 PRIVATE chan_solver ch395_core)   # ch395_core: Env, config, timers, run.json
 target_compile_options(channel395 PRIVATE ${CH395_FLAGS} -Wshadow)
 # the 60k-cell grid of the case (blockMesh's formula, full precision): <build>/case/grid.dat
 add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat
@@ -109,4 +109,10 @@ endforeach()
 add_test(NAME solver_restart COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/restart_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+
+# Output contracts (O-006): run.json for bench/run_scaling.py, profile CSV + half windows for compare.py (tests/outputs_test.py).
+add_test(NAME solver_outputs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/outputs_test.py
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(solver_outputs PROPERTIES TIMEOUT 900 ENVIRONMENT
   "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")

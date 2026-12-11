@@ -42,6 +42,10 @@ class Config {
         return convert<T>(key, it->second);
     }
 
+    // Record a value the run derived elsewhere (e.g. from an input file) so run.json shows it with the
+    // effective config. Not readable with get<>; for provenance and the hold-out retuning check only.
+    void record(const std::string& key, const std::string& value) { used_[key] = value; }
+
     const std::map<std::string, std::string>& used() const { return used_; }
     const std::map<std::string, std::string>& all() const { return values_; }
 

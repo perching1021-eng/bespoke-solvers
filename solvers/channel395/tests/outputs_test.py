@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Output contracts of build/channel395 (O-006): run.json and the profile CSVs.
+
+  python3 tests/outputs_test.py        (ctest: solver_outputs)
+
+Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from step 10):
+  1. run.json has the results bench/ relies on (steps, time_per_step_s, dt, cells) and the standard timer names
+     (docs/performance-methodology.md section 7), and its config records the grid file's geometry.
+  2. profile.csv equals an independent re-derivation from profiles.dat (centre per row, then fold; uv antisymmetric),
+     to the precision of the text files.
+  3. The two half-window files are consistent with the full window: U and u_tau^2 are the sample- and step-weighted
+     means of the halves, and the windows join up (h1.t1 == h2.t0).
+  4. 1 and 4 ranks give the same profiles (to 1e-9 relative; layouts differ only in round-off).
+  5. bench/run_scaling.py --parser runjson and cases/channel395/validate/compare.py --halves run on the output.
+Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
+"""
+import json
+import math
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]          # solvers/channel395
+ROOT = HERE.parents[1]                              # repo root
+BIN = Path(os.environ.get("BIN", HERE.parents[1] / "build"))
+GRID = os.environ.get("GRID", str(BIN / "case" / "grid.dat"))
+OUT = Path(os.environ.get("OUT_DIR", BIN / "test-out")) / "outputs"
+MPIRUN = os.environ.get("MPIRUN", "mpirun")
+MPIFLAGS = os.environ.get("MPIRUN_FLAGS", "--map-by :OVERSUBSCRIBE")
+STEPS, START, EVERY = 40, 10, 5
+fails = []
+
+
+def check(ok, what):
+    print(("PASS  " if ok else "FAIL  ") + what)
+    if not ok:
+        fails.append(what)
+    return ok
+
+
+def mpicmd(n, *args):
+    return [MPIRUN, "-n", str(n), *shlex.split(MPIFLAGS), str(BIN / "channel395"), *args]
+
+
+def run(cmd, **kw):
+    p = subprocess.run(cmd, text=True, capture_output=True, timeout=600, **kw)
+    if p.returncode != 0:
+        print(f"command failed (rc={p.returncode}): {' '.join(map(str, cmd))}\n{p.stdout[-2000:]}\n{p.stderr[-2000:]}")
+    return p
+
+
+def read_csv(path):
+    meta, names, rows = {}, None, []
+    for line in Path(path).read_text().splitlines():
+        if line.startswith("#"):
+            if ":" in line:
+                k, v = line[1:].split(":", 1)
+                meta[k.strip()] = v.strip()
+        elif names is None:
+            names = line.split(",")
+        else:
+            rows.append([float(x) for x in line.split(",")])
+    return meta, {n: [r[i] for r in rows] for i, n in enumerate(names)}
+
+
+def averaging(meta):
+    return dict(kv.strip().split("=") for kv in meta["averaging"].split(","))
+
+
+def refold(dat_path):
+    """profiles.dat (raw means per row, both walls) -> the CSV columns, computed independently."""
+    rows = [[float(x) for x in l.split()] for l in Path(dat_path).read_text().splitlines() if not l.startswith("#")]
+    ny = len(rows)
+    y = [r[1] for r in rows]
+    y0, y1 = 0.0, 2.0                                 # the case's walls (tools/make_grid.py default)
+    col = {n: [r[2 + i] for r in rows] for i, n in enumerate("U V W uu vv ww uv uw vw nut".split())}
+    c = {"U": col["U"], "nut": col["nut"],
+         "uu": [a - b * b for a, b in zip(col["uu"], col["U"])],
+         "vv": [a - b * b for a, b in zip(col["vv"], col["V"])],
+         "ww": [a - b * b for a, b in zip(col["ww"], col["W"])],
+         "uv": [a - b * d for a, b, d in zip(col["uv"], col["U"], col["V"])]}
+    out = {k: [] for k in ["y_over_delta", "U", "uu", "vv", "ww", "uv", "nut"]}
+    for j in range((ny + 1) // 2):
+        jp = ny - 1 - j
+        out["y_over_delta"].append(0.5 * ((y[j] - y0) + (y1 - y[jp])))
+        for k in ["U", "uu", "vv", "ww", "nut"]:
+            out[k].append(0.5 * (c[k][j] + c[k][jp]))
+        out["uv"].append(0.5 * (c["uv"][j] - c["uv"][jp]))
+    return out
+
+
+def maxrel(a, b):
+    scale = max(max(abs(x) for x in a), 1e-300)
+    return max(abs(x - z) for x, z in zip(a, b)) / scale
+
+
+def main():
+    profiles = {}
+    for n in (1, 4):
+        od = OUT / f"np{n}"
+        od.mkdir(parents=True, exist_ok=True)
+        for f in od.glob("*"):
+            f.unlink()
+        p = run(mpicmd(n, "-grid", GRID, "-steps", str(STEPS), "-stats", str(START), "-every", str(EVERY),
+                       "-log", "20", "-save", "1000", "-out", str(od)))
+        if not check(p.returncode == 0, f"np{n}: channel395 runs"):
+            continue
+        # 1. run.json
+        j = json.loads((od / "run.json").read_text())
+        res, cfg, tim = j["results"], j["config"], j["timers"]
+        check(res.get("steps") == STEPS and res.get("dt") == 0.2 and res.get("cells") == 60000
+              and res.get("time_per_step_s", 0) > 0 and res.get("status") == "ok",
+              f"np{n}: run.json results steps/dt/cells/time_per_step_s/status")
+        need = {"step", "momentum", "sgs", "poisson", "halo", "stats", "io", "reduction"}
+        check(need <= set(tim) and tim["step"]["calls"] == STEPS - res["warmup_steps"],
+              f"np{n}: run.json timers {sorted(need)}; 'step' counts the measured steps")
+        parts = sum(tim[k]["mean"] for k in ("momentum", "sgs", "poisson", "halo", "stats", "io", "reduction"))
+        check(parts <= tim["step"]["mean"] * 1.0001, f"np{n}: phase timers sum to <= step ({parts:.4f} <= {tim['step']['mean']:.4f} s)")
+        check(cfg.get("grid.ny", "").startswith("50") and cfg.get("grid.y_ratio", "").startswith("10.70")
+              and cfg.get("time.steps") == str(STEPS), f"np{n}: run.json config records grid geometry and settings")
+        # 2. profile.csv == re-derivation from profiles.dat
+        meta, d = read_csv(od / "profile.csv")
+        ref = refold(od / "profiles.dat")
+        worst = max(maxrel(ref[k], d[k]) for k in ref)
+        # Both files carry 11 significant digits; centring (<uu> - U^2) cancels up to ~1e3, hence 1e-6.
+        check(worst < 1e-6, f"np{n}: profile.csv == centred+folded profiles.dat (max rel diff {worst:.1e})")
+        check(all(k in meta for k in ("case", "solver", "nu", "delta", "u_tau", "averaging")),
+              f"np{n}: profile.csv header has case/solver/nu/delta/u_tau/averaging")
+        check(d["uv"][len(d["uv"]) // 2] < 0, f"np{n}: uv has the lower wall's sign (negative)")
+        # 3. halves vs full window
+        m1, h1 = read_csv(od / "profile_h1.csv")
+        m2, h2 = read_csv(od / "profile_h2.csv")
+        a, a1, a2 = averaging(meta), averaging(m1), averaging(m2)
+        n1, n2 = int(a1["samples"]), int(a2["samples"])
+        s1, s2 = int(a1["steps"]), int(a2["steps"])
+        check(n1 + n2 == int(a["samples"]) == (STEPS - START) // EVERY and s1 + s2 == int(a["steps"]) == STEPS - START
+              and a1["t0"] == a["t0"] and a1["t1"] == a2["t0"] and a2["t1"] == a["t1"],
+              f"np{n}: half windows partition the full window ({n1}+{n2} samples, {s1}+{s2} steps)")
+        um = [(n1 * x + n2 * z) / (n1 + n2) for x, z in zip(h1["U"], h2["U"])]
+        ut = lambda m: float(m["u_tau"].split()[0])
+        ut2 = (s1 * ut(m1) ** 2 + s2 * ut(m2) ** 2) / (s1 + s2)
+        check(maxrel(d["U"], um) < 1e-9 and abs(ut2 / ut(meta) ** 2 - 1) < 1e-8,
+              f"np{n}: full U and u_tau^2 are the weighted means of the halves")
+        profiles[n] = d
+    # 4. layout independence
+    if 1 in profiles and 4 in profiles:
+        worst = max(maxrel(profiles[1][k], profiles[4][k]) for k in profiles[1])
+        check(worst < 1e-9, f"1 vs 4 ranks: same profiles (max rel diff {worst:.1e})")
+    # 5. the harness and the validation script on this output
+    od = OUT / "harness"
+    cmd = " ".join([shlex.quote(MPIRUN), "-n {np}", MPIFLAGS, shlex.quote(str(BIN / "channel395")), "-grid",
+                    shlex.quote(GRID), "-steps 20 -stats 10 -every 5 -out {out}"])
+    p = run([sys.executable, str(ROOT / "bench" / "run_scaling.py"), "--parser", "runjson", "--np", "1,2",
+             "--repeats", "1", "--machine", "ci", "--slug", "o006-test", "--outdir", str(od), "--cmd", cmd])
+    if check(p.returncode == 0, "bench/run_scaling.py --parser runjson runs on channel395"):
+        rec = json.loads(next(od.rglob("record.json")).read_text())
+        mr = [pt["median_run"] for pt in rec["points"]]
+        check(all(r["steps"] == 20 and r["cells"] == 60000 and r["dt"] == 0.2 and r["time_per_step_s"] > 0 for r in mr),
+              "record.json: steps, cells, dt, time_per_step_s from run.json at np 1 and 2")
+    if (OUT / "np4" / "profile_h2.csv").exists():
+        o4 = OUT / "np4"
+        p = run([sys.executable, str(ROOT / "cases" / "channel395" / "validate" / "compare.py"),
+                 "--sim", str(o4 / "profile.csv"), "--label", "ours",
+                 "--halves", "ours", str(o4 / "profile_h1.csv"), str(o4 / "profile_h2.csv"), "--out", str(OUT / "val")])
+        if check(p.returncode == 0, "compare.py --sim profile.csv --halves h1 h2 runs"):
+            e = json.loads((OUT / "val" / "errors.json").read_text())["runs"]["ours"]
+            check(all(math.isfinite(e["sigma"][q]) for q in e["sigma"]) and e["avg_window_eddy_turnovers"] is not None,
+                  "errors.json has sigma for every quantity and the averaging window")
+    print(f"{'FAILED' if fails else 'OK'}: {len(fails)} failure(s)")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

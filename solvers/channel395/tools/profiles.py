@@ -10,8 +10,9 @@ the channel onto one wall, scales with u_tau, and writes
 
 u_tau comes from the mean driving force: in a steady channel the force on the
 fluid, f * (2h) per unit wall area, balances the shear on the two walls, so
-u_tau^2 = f h. (The wall-gradient value is reported too; on this mesh the first
-cell centre is at y+ ~ 1.9, so nu * u_0 / (dy/2) underestimates the slope a little.)
+u_tau^2 = f h. (The wall-gradient value nu * u_0 / (dy/2) is reported too. It is
+the viscous part of the wall stress only; in our discretisation it agrees with the
+force value to ~1e-5, run record 2026-12-11-aniruddh-o006-halves-new-scheme.)
 
 --foam DIR: pimpleFoam's folded profiles from OpenFOAM's postChannel
 (graphs/<time>/ with Uf.xy, u.xy, v.xy, w.xy, uv.xy; two columns y value), and

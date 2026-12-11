@@ -45,6 +45,12 @@ class Timers {
         int id_;
     };
     Scope scope(int id) { return Scope(*this, id); }
+    // Add time measured elsewhere (e.g. a module's own counters), as if start/stop had run `calls` times.
+    void add(int id, double seconds, long calls) {
+        Stat& s = stats_[static_cast<size_t>(id)];
+        s.total += seconds;
+        s.calls += calls;
+    }
 
     void reset();
     const std::vector<std::string>& names() const { return names_; }
