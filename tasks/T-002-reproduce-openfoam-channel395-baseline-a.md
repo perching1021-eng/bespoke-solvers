@@ -1,7 +1,7 @@
 ---
 id: T-002
 title: Reproduce OpenFOAM channel395 baseline and pin down the exact case spec
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
@@ -28,3 +28,4 @@ Run the stock channel395 tutorial and turn every number we rely on into a verifi
 - 2026-12-11 16:40 UTC aniruddh: claimed
 - 2026-12-11 16:41 UTC aniruddh: Full stock Allrun (periodicPlaneChannel v2606, 4 ranks, 5000 steps + postChannel) running in background: PID 884667, case cases/channel395/openfoam/runs/stock-full (Allrun.out, Allrun.time, log.*). spec/ extracted.
 - 2026-12-11 16:44 UTC aniruddh: Initial-field finding logged (scrambled by renumberMesh in stock Allrun). Evidence script: order check on runs/stock-full mesh (postProcess writeCellCentres).
+- 2026-12-11 16:49 UTC aniruddh: claimed -> review -- PR #7. spec/ committed; case facts all VERIFIED (spec/ or v2606 source for defaults); full stock Allrun = run record runs/2026-12-11-aniruddh-t002-of-stock-full (269 s, rc 0). Found: stock Allrun scrambles the IC (renumberMesh -constant). run_baseline.sh fixed (NP>1 abort; consistent renumbering).
