@@ -1,7 +1,7 @@
 ---
 id: A-001
 title: Fix-ups from solver review: bitwise restart + energy-conserving convection on graded y
-status: claimed
+status: review
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
@@ -48,3 +48,4 @@ gives energy-error ratios of 8.00 (ratio 2) and 7.99 (ratio 10.7, at np 1 and 4)
 ## Notes log
 - 2026-12-11 15:23 UTC aniruddh: created
 - 2026-12-11 15:24 UTC aniruddh: claimed
+- 2026-12-11 15:35 UTC aniruddh: claimed -> review -- PR #2. Restart now bitwise (np 1, 4); convection energy-conserving on graded y (ratio 7.99 at grading 10.7). Re-validation run records: runs/2026-12-11-aniruddh-a001-{old,new}-scheme-dns (difference within run-to-run spread; no accuracy claim).
