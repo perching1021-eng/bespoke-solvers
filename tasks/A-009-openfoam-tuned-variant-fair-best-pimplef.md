@@ -1,8 +1,8 @@
 ---
 id: A-009
 title: OpenFOAM tuned variant: fair-best pimpleFoam settings (dt/Co, ddtCorr, correctors), accuracy + quiet-machine cost
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
 depends: [O-007]
@@ -35,3 +35,4 @@ Split from O-007. A fair comparison should also show pimpleFoam with sensible no
 ## Notes log
 - 2026-12-11 18:07 UTC aniruddh: created
 - 2026-12-11 18:43 UTC aniruddh: orch review of PR #15 (2026-12-11 18:15): on the sprint path, do BEFORE T-018. Accuracy criterion symmetric with A-006: the largest pimpleFoam dt (try 0.3, 0.4) whose statistics stay within ITS OWN 2 sigma of the dt 0.2 run (o007-of-consistent), not merely within the bar. The bar stays from the stock dt 0.2 run (accuracy reference); the cost side of the scorecard uses the largest accurate OpenFOAM dt. Accuracy part needs no quiet machine.
+- 2026-12-11 18:58 UTC aniruddh: claimed
