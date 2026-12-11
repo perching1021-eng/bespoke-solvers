@@ -21,13 +21,42 @@ initial field in the mesh's own cell order. Details and evidence follow. Every n
 `run_accuracy.sh 4 o007-consistent`: stock numerics, mesh and $\Delta t = 0.2$, with the initial field renumbered together with the mesh.
 The run goes to $t = 4500$, and the two halves of the averaging window are (1500, 3000] and (3000, 4500].
 
-PLACEHOLDER-CONSISTENT
+| | $\mathrm{Re}_\tau$ (h1, h2) | $\varepsilon_{U^+}$ | $\varepsilon_{u'^+}$ | $\varepsilon_{v'^+}$ | $\varepsilon_{w'^+}$ | $\varepsilon_{uv^+}$ | Record |
+|---|---|---|---|---|---|---|---|
+| pimpleFoam, consistent start | **345.06** (344.82, 345.30) | 0.1050±0.0016 | 0.1788±0.0094 | 0.1861±0.0175 | 0.1347±0.0161 | 0.0723±0.0111 | `o007-of-consistent` |
+| ours, same mesh, $\Delta t$ 0.2 | 390.64 (391.04, 390.24) | 0.0273±0.0011 | 0.0766±0.0082 | 0.1522±0.0029 | 0.2010±0.0098 | 0.0208±0.0060 | `o006-halves-new-scheme` |
+
+($\pm\sigma_q$ from the two halves, ADR-0007. The pimpleFoam window is 20.7 eddy turnovers.)
+
+- **The level does not depend on the start.**
+  - Consistent start: $\mathrm{Re}_\tau$ is 340–353 in every 250-unit window from $t = 0$. Over (1500, 4500] the sd of the 300-unit
+    window means is 3.2.
+  - Scrambled stock start: 524, 286, 326, 355, 347 in 200-unit windows (`t002-of-stock-full`). After the ~600-unit transient it
+    reaches the same level.
+- The salvaged 344.9 is reproduced.
+- **Wall stress:** the force $u_\tau$ (0.0069012) and the viscous wall-gradient $u_\tau$ (0.0069003) differ by $1.3\times10^{-4}$.
+  $\nu_t/\nu$ at the first cells is $2\times10^{-4}$. So the wall shear is viscous, and the 12 % deficit is not an SGS-at-the-wall
+  effect (orch's hypothesis, PR #6 review).
+- **Provenance:** a script edit made bash re-run this case. The rerun's averaged fields at all three write times are bitwise identical
+  to the first run's, so the regenerated log belongs to it (run-record notes).
 
 ## 3. Sensitivity: which knob moves $\mathrm{Re}_\tau$?
 Short runs from the same consistent start, with windows (500, 1000] and (1000, 1500] (`T_HALF=500`). One setting is changed per run
 (`FOAM_SET`, kept in each case's `log.foamSet`).
 
-PLACEHOLDER-VARIANTS
+| Variant (one change) | $\mathrm{Re}_\tau$ over (500, 1500] (halves) | change | Record |
+|---|---|---|---|
+| reference: stock, $\Delta t$ 0.2 | 347.4 (345.0, 349.7) | | `o007-of-consistent` (same log) |
+| $\Delta t$ = 0.1 | 350.8 (351.9, 349.7) | +1.0 % | `o007-of-dt01` |
+| `ddtCorr false` | 354.7 (354.6, 354.7) | +2.1 % | `o007-of-noddtcorr` |
+| tight coupling: `nCorrectors 3`, `p` relTol 0 / tol 1e-7, `UFinal` tol 1e-8 | running | | (to be appended) |
+| no SGS (`simulationType laminar`) | queued | | (to be appended) |
+
+The sd of 250-unit window means is ~3.5, so $\pm 1$ % is about the noise of one variant.
+- Halving $\Delta t$ does nothing measurable.
+- Switching off `ddtCorr` (the correction that ties the face flux to the old-time velocity) raises $\mathrm{Re}_\tau$ by ~2 %, beyond the
+  noise. That is consistent with it adding damping, but it closes only a sixth of the gap.
+- No single solver setting closes the 12 %.
 
 ## 4. Our solver for comparison
 | Run | $\mathrm{Re}_\tau$ (h1, h2) | Record |
@@ -45,4 +74,32 @@ are claimed results; we have not re-run them.
   friction and so overpredict the mean velocity. Its explicit algebraic SGS model fixes this.
 - A CFD Online thread (forum 223335) reports pimpleFoam + WALE at a nominal 395 coming out at $\mathrm{Re}_\tau \approx 350$.
 
-PLACEHOLDER-CONCLUSION
+## 6. Conclusion
+- pimpleFoam's $\mathrm{Re}_\tau \approx 345$ on this mesh is real and reproducible. The same mesh, $\Delta t$, SGS model and forcing
+  give 390.6 in our solver (DNS 392.2).
+- What differs is the discretisation:
+  - pimpleFoam: collocated finite volume, `Gauss linear` with face-flux interpolation plus `ddtCorr`, implicit `backward` time stepping
+    with PISO, WALE on `cubeRootVol`;
+  - ours: staggered, energy-conserving second order, explicit RK3 with exact projection.
+- The literature reports the same symptom for coarse-mesh OpenFOAM LES of this flow (§5).
+- The tutorial is not mis-set: every case fact is verified (T-002) and the statistics are computed the same way for both codes.
+
+## 7. Consequences
+1. **Baseline (DECISION).** The OpenFOAM baseline for T-004 and the scorecard is the stock case started from a consistent initial
+   field (`run_accuracy.sh`, `run_baseline.sh`), not the scrambled stock `Allrun`. Its numerics stay stock; a "tuned OpenFOAM" variant
+   (larger $\Delta t$, `ddtCorr` off, corrector counts) is a separate task, because judging it needs quiet-machine timing.
+2. **Provisional accuracy bar** (T-004 makes it official): $\bar\varepsilon_q = \varepsilon_q(\text{OF}) + 0.01$ = 0.115 ($U^+$),
+   0.189 ($u'$), 0.196 ($v'$), 0.145 ($w'$), 0.082 ($uv$); $\mathrm{Re}_\tau$ error 13.6 %.
+3. **Gate risk for us, and its fix.**
+   - On the stock mesh our $w'^+$ fails: $0.201 + 2(0.0098) = 0.221 > 0.145$. pimpleFoam's $w'^+$ looks good partly because its 12 %
+     low $u_\tau$ inflates all its plus values. In dimensional units the two codes' $w'$ are close.
+   - Refining $z$ twofold fixes it. With 40 x 50 x 60 at $\Delta t$ 0.2 (`a008-z2-dt02`) we get: $\varepsilon_{U^+}$ 0.065,
+     $u'$ 0.063, $v'$ 0.060, $w'$ 0.068, $uv$ 0.021, $\mathrm{Re}_\tau$ 405.4 (+3.4 %). Every quantity passes with $2\sigma$ at 2x the
+     cells.
+   - ADR-0005 counts grid size fairly, so the scorecard should run our solver on the cheapest mesh that passes. A-008 continues with
+     80 x 50 x 60 at a converged time step.
+4. **Time step.** A fixed $\Delta t$ does not transfer across meshes:
+   - 0.3 is accurate on the stock mesh (A-006);
+   - on 40 x 50 x 60 it reaches CFL 1.5 and shifts $\mathrm{Re}_\tau$ by −0.7 %.
+
+   So the scorecard runs need the CFL-controlled step (A-007, target max CFL ≈ 1.2).
