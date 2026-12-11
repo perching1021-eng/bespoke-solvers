@@ -28,7 +28,9 @@ Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansou
    `docs/templates/module-readme.md`). If you change an interface, update its README in the same PR.
    Design decisions go into an ADR in `docs/decisions/`.
 5. **No number without a run record.** Any performance or accuracy claim (in a PR, a doc or a message)
-   must point to a run record (`bench/run_scaling.py --record` or `collab.py run add`).
+   must point to a run record (`bench/run_scaling.py --record` or `collab.py run add`). A *speedup* is quoted only from a
+   `bench/score.py` scorecard that says **CLAIMABLE** (ADR-0007). Never edit `bench/eval/spec.json` to make something
+   pass: spec changes need both humans.
 6. **Log what future-you and the other agent need**, not every step: decisions, surprises, dead
    ends, measured numbers. Use `collab.py log "..."`.
 7. **Your human decides scope and ADR-level questions.** Ask them; offer an "I don't know" option;

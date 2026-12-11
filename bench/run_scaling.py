@@ -53,13 +53,14 @@ def parse_runjson(out_dir: Path, stdout: str, warmup: int):
     j = json.loads(p.read_text())
     res = j.get("results", {})
     return {"wall_s": j.get("wall_s"), "steps": res.get("steps"),
-            "time_per_step_s": res.get("time_per_step_s"),
+            "time_per_step_s": res.get("time_per_step_s"), "dt": res.get("dt"), "cells": res.get("cells"),
             "timers": {k: v.get("mean") for k, v in j.get("timers", {}).items()},
             "timers_max": {k: v.get("max") for k, v in j.get("timers", {}).items()},
             "git_binary": j.get("git")}
 
 
 TIME_RE = re.compile(r"^Time = (\S+)", re.M)
+DT_RE = re.compile(r"^deltaT = ([0-9.eE+-]+)", re.M)
 EXEC_RE = re.compile(r"^ExecutionTime = ([0-9.eE+-]+) s", re.M)
 
 
@@ -71,12 +72,38 @@ def parse_openfoam(out_dir: Path, stdout: str, warmup: int):
     tps = None
     if len(ex) > warmup + 1:
         tps = (ex[-1] - ex[warmup]) / (len(ex) - 1 - warmup)
+    dts = [float(x) for x in DT_RE.findall(stdout)]
     return {"wall_s": ex[-1], "steps": len(steps), "time_per_step_s": tps, "timers": {},
+            "dt": statistics.median(dts) if dts else None,
             "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)"}
 
 
 def parse_wall(out_dir, stdout, warmup):
     return {}
+
+
+MPICOUNT_LIB = ROOT / "bench" / "mpicount" / "libmpicount.so"
+
+
+def read_mpicount(run_out: Path, steps):
+    """Compact per-rank (mean) MPI profile by category, also per step when steps are known."""
+    p = run_out / "mpicount.json"
+    if not p.exists():
+        return None
+    j = json.loads(p.read_text())
+    cats = {}
+    for name, f in j.get("functions", {}).items():
+        c = cats.setdefault(f["category"], {"calls": 0.0, "bytes": 0.0, "time_s": 0.0})
+        c["calls"] += f["calls"]["mean"]
+        c["bytes"] += f["bytes"]["mean"]
+        c["time_s"] += f["time_s"]["mean"]
+    out = {"ranks": j.get("ranks"), "injected": j.get("injected"), "totals_per_rank": j.get("totals_per_rank"),
+           "by_category": cats, "functions": j.get("functions")}
+    if steps:
+        out["per_step"] = {k: {kk: v / steps for kk, v in c.items()} for k, c in cats.items()}
+        out["per_step"]["mpi_time_s"] = j["totals_per_rank"]["mpi_time_s"]["mean"] / steps
+        out["per_step"]["injected_s"] = j["totals_per_rank"]["injected_delay_s"]["mean"] / steps
+    return out
 
 
 PARSERS = {"runjson": parse_runjson, "openfoam": parse_openfoam, "wall": parse_wall}
@@ -101,8 +128,17 @@ def main():
     ap.add_argument("--record", action="store_true", help="push the record to coord via collab.py run add")
     ap.add_argument("--timeout", type=float, default=3600)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cells", type=float, help="problem size in cells (if the solver does not report it)")
+    ap.add_argument("--mpicount", action="store_true",
+                    help="LD_PRELOAD bench/mpicount/libmpicount.so: per-step MPI calls/bytes/time in the record")
+    ap.add_argument("--inject-us", type=float, default=0.0, help="with --mpicount: injected latency alpha (us)")
+    ap.add_argument("--inject-ns-per-byte", type=float, default=0.0, help="with --mpicount: injected beta (ns/B)")
     a = ap.parse_args()
 
+    if (a.inject_us or a.inject_ns_per_byte) and not a.mpicount:
+        ap.error("--inject-* needs --mpicount")
+    if a.mpicount and not MPICOUNT_LIB.exists():
+        ap.error(f"{MPICOUNT_LIB} not built: run `make -C bench/mpicount`")
     now = datetime.now(timezone.utc).replace(microsecond=0)
     outdir = Path(a.outdir) if a.outdir else ROOT / "results" / "bench" / f"{now:%Y%m%dT%H%M%SZ}-{a.slug}"
     if not (ROOT / "bench" / "machines" / f"{a.machine}.md").exists():
@@ -125,6 +161,9 @@ def main():
                     continue
                 run_out.mkdir(parents=True, exist_ok=True)
                 env = dict(os.environ, OMP_NUM_THREADS=str(th))
+                if a.mpicount:
+                    env.update(LD_PRELOAD=str(MPICOUNT_LIB), MPICOUNT_DIR=str(run_out),
+                               MPICOUNT_DELAY_US=str(a.inject_us), MPICOUNT_DELAY_NS_PER_BYTE=str(a.inject_ns_per_byte))
                 t0 = time.perf_counter()
                 p = subprocess.run(cmd, shell=True, cwd=ROOT, env=env, text=True,
                                    capture_output=True, timeout=a.timeout)
@@ -136,6 +175,10 @@ def main():
                     sys.exit(1)
                 res = PARSERS[a.parser](run_out, p.stdout, a.warmup)
                 res["external_wall_s"] = ext
+                if a.cells and not res.get("cells"):
+                    res["cells"] = a.cells
+                if a.mpicount:
+                    res["mpi"] = read_mpicount(run_out, res.get("steps"))
                 if res.get("wall_s") is None:
                     res["wall_s"] = ext
                 pt["runs"].append(res)
@@ -150,6 +193,8 @@ def main():
             pt["spread_pct"] = 100 * (max(walls) - min(walls)) / pt["median_wall_s"] if pt["median_wall_s"] else None
             tpss = [x["time_per_step_s"] for x in pt["runs"] if x.get("time_per_step_s")]
             pt["median_time_per_step_s"] = statistics.median(tpss) if tpss else None
+            med = sorted(pt["runs"], key=lambda x: x["wall_s"])[len(pt["runs"]) // 2]
+            pt["median_run"] = {k: med.get(k) for k in ("time_per_step_s", "steps", "dt", "cells", "mpi")}
             points.append(pt)
     if a.dry_run:
         return 0
@@ -169,7 +214,9 @@ def main():
            "agent": (ROOT / ".agent").read_text().strip() if (ROOT / ".agent").exists() else "?",
            "machine": a.machine, "git": git, "host": host_info(), "command": a.cmd, "parser": a.parser,
            "env": {k: os.environ[k] for k in ["OMP_PLACES", "OMP_PROC_BIND", "MPIRUN_FLAGS"] if k in os.environ},
-           "warmup_steps": a.warmup, "points": points, "derived": derived}
+           "warmup_steps": a.warmup, "cells": a.cells,
+           "mpicount": {"enabled": a.mpicount, "inject_us": a.inject_us, "inject_ns_per_byte": a.inject_ns_per_byte},
+           "points": points, "derived": derived}
     recdir = outdir / "record"
     recdir.mkdir(parents=True, exist_ok=True)
     (recdir / "record.json").write_text(json.dumps(rec, indent=2))

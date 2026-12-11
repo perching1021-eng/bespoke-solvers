@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Scorecard: one command that says whether a speedup claim is valid (ADR-0007).
+
+  python3 bench/score.py --manifest results/eval/manifest.json [--spec bench/eval/spec.json] [--json out.json]
+
+The manifest lists the evidence (template: bench/eval/manifest.example.json):
+  accuracy   compare.py errors.json with the bespoke and OpenFOAM runs (+ --halves for sigma)
+  holdout    errors.json per hold-out case (e.g. chan590), same solver settings
+  configs    run.json of the main and hold-out runs (checks that nothing was retuned)
+  perf       run_scaling.py records per code, per size, on one or more machines (with --mpicount)
+  latency    base + injected-latency records per code (measured latency exposure)
+  dt         optional time-step override per code
+
+Gates (all must pass for CLAIMABLE): accuracy with statistical margin, required hold-outs, no
+retuning, record quality (repeats, noise), replication on >= 2 machines. Projections to large p are
+reported but never gate anything: they are PROJECTED under ASSUMED network parameters.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bench" / "model"))
+import project as model  # noqa: E402
+
+PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
+
+
+def load(p, base):
+    path = Path(p)
+    if not path.is_absolute():
+        path = (base / path) if (base / path).exists() else (ROOT / path)
+    return json.loads(path.read_text())
+
+
+def worst(*states):
+    return FAIL if FAIL in states else INC if INC in states else PASS
+
+
+class Card:
+    def __init__(self):
+        self.lines, self.data, self.reasons = [], {}, []
+
+    def h(self, t):
+        self.lines.append(f"\n== {t} ==")
+
+    def p(self, t=""):
+        self.lines.append(t)
+
+    def why(self, gate, state, msg):
+        if state != PASS:
+            self.reasons.append(f"[{gate}] {msg}")
+
+
+# --------------------------------------------------------------------------- gates
+def margin_check(card, gate, run, bars, spec_acc):
+    k = spec_acc["uncertainty_k"]
+    sig = run.get("sigma")
+    states = []
+    card.p(f"  {'q':<8} {'eps':>8} {'sigma':>8} {'eps+k*s':>9} {'bar':>8}  result")
+    for q in spec_acc["quantities"]:
+        eps = run[q]
+        s = sig.get(q) if sig else None
+        if s is None and spec_acc.get("require_halves", True):
+            st = INC
+            card.why(gate, st, f"{q}: no sigma (pass --halves to compare.py)")
+        val = eps + k * (s or 0.0)
+        st = PASS if val <= bars[q] else FAIL
+        if s is None and spec_acc.get("require_halves", True):
+            st = INC if st == PASS else FAIL
+        if st == FAIL:
+            card.why(gate, st, f"{q}: eps+k*sigma={val:.4f} > bar {bars[q]:.4f}")
+        states.append(st)
+        card.p(f"  {q:<8} {eps:>8.4f} {(s if s is not None else float('nan')):>8.4f} {val:>9.4f} {bars[q]:>8.4f}  {st}")
+    return worst(*states)
+
+
+def gate_accuracy(card, spec, man, base):
+    acc = spec["accuracy"]
+    card.h("1. Accuracy vs DNS (with statistical margin)")
+    m = man.get("accuracy")
+    if not m:
+        card.p("  missing in manifest")
+        card.why("accuracy", INC, "no accuracy evidence")
+        return INC, None
+    e = load(m["file"], base)["runs"]
+    ours, of = e[m.get("ours", "ours")], e[m.get("openfoam", "OF")]
+    bars = {q: of[q] + acc["slack"] for q in acc["quantities"]}
+    st = margin_check(card, "accuracy", ours, bars, acc)
+    re_bar = abs(of["Re_tau"] - spec["case"]["re_tau"]) + acc["re_tau_slack_rel"] * spec["case"]["re_tau"]
+    re_err = abs(ours["Re_tau"] - spec["case"]["re_tau"])
+    re_st = PASS if re_err <= re_bar else FAIL
+    card.p(f"  Re_tau: ours {ours['Re_tau']:.1f}, OF {of['Re_tau']:.1f}, |err| {re_err:.1f} <= {re_bar:.1f}  {re_st}")
+    card.why("accuracy", re_st, f"Re_tau error {re_err:.1f} > {re_bar:.1f}")
+    win, wmin = ours.get("avg_window_eddy_turnovers"), acc.get("min_avg_window_eddy_turnovers")
+    if wmin is None:
+        w_st = INC
+        card.p(f"  averaging window: {win} eddy turnovers; minimum UNSET in spec (T-004)")
+        card.why("accuracy", w_st, "spec.accuracy.min_avg_window_eddy_turnovers is unset")
+    else:
+        w_st = PASS if (win is not None and win >= wmin) else FAIL
+        card.p(f"  averaging window: {win} >= {wmin} eddy turnovers  {w_st}")
+        card.why("accuracy", w_st, f"averaging window {win} < {wmin}")
+    return worst(st, re_st, w_st), bars
+
+
+def gate_holdout(card, spec, man, base, bars):
+    card.h("2. Hold-out cases (no retuning)")
+    states = []
+    for case in spec["holdout"]["cases"]:
+        name, req = case["name"], case["required"]
+        h = man.get("holdout", {}).get(name)
+        if not h or bars is None:
+            st = INC if req else PASS
+            card.p(f"  {name}: {'missing' if not h else 'needs the 395 bar first'}{' (required)' if req else ' (optional)'}")
+            card.why("holdout", st, f"{name} missing")
+            states.append(st)
+            continue
+        card.p(f"  {name} (bar = the absolute 395 bar):")
+        run = load(h["file"], base)["runs"][h.get("ours", "ours")]
+        states.append(margin_check(card, f"holdout:{name}", run, bars, spec["accuracy"]))
+    # retuning check
+    cfg = man.get("configs", {})
+    if "main" in cfg:
+        main = load(cfg["main"], base).get("config", {})
+        allowed = spec["holdout"]["allowed_config_keys"]
+        for k, v in cfg.items():
+            if k == "main":
+                continue
+            other = load(v, base).get("config", {})
+            diff = sorted(x for x in set(main) | set(other) if main.get(x) != other.get(x))
+            bad = [x for x in diff if not any(fnmatch.fnmatch(x, pat) for pat in allowed)]
+            st = FAIL if bad else PASS
+            card.p(f"  config diff main vs {k}: {len(diff)} keys differ, disallowed: {bad or 'none'}  {st}")
+            card.why("holdout", st, f"retuned keys in {k}: {bad}")
+            states.append(st)
+    else:
+        card.p("  config check: no run.json configs in manifest")
+        card.why("holdout", INC, "no configs to check for retuning")
+        states.append(INC)
+    return worst(*states) if states else INC
+
+
+def pt_stats(rec, np_):
+    pt = next(p for p in rec["points"] if p["np"] == np_ and p.get("threads", 1) == 1)
+    return pt
+
+
+def gate_perf(card, spec, man, base):
+    card.h("3. Measured performance (laptops), cost per eddy-turnover at matched accuracy")
+    perf = man.get("perf", {})
+    if "ours" not in perf or "openfoam" not in perf:
+        card.p("  missing perf records for ours and/or openfoam")
+        card.why("perf", INC, "perf records missing")
+        return INC, {}
+    ps = spec["performance"]
+    case = spec["case"]
+    ut = case["re_tau"] * case["nu"] / case["delta"]
+    states, speedups = [], {}
+    for size in ps["sizes"]:
+        ro, rf = perf["ours"].get(size, []), perf["openfoam"].get(size, [])
+        ro = [load(x, base) for x in (ro if isinstance(ro, list) else [ro])]
+        rf = [load(x, base) for x in (rf if isinstance(rf, list) else [rf])]
+        for rec_o in ro:
+            mach = rec_o.get("machine")
+            rec_f = next((r for r in rf if r.get("machine") == mach), None)
+            if not rec_f:
+                continue
+            common = sorted({p["np"] for p in rec_o["points"]} & {p["np"] for p in rec_f["points"]})
+            card.p(f"  size={size} machine={mach}")
+            card.p(f"    {'np':>4} {'T_ours[s]':>11} {'T_OF[s]':>11} {'dt_ours':>9} {'dt_OF':>9} {'speedup':>8}  quality")
+            for n in common:
+                po, pf = pt_stats(rec_o, n), pt_stats(rec_f, n)
+                dto = man.get("dt", {}).get("ours") or po["median_run"].get("dt")
+                dtf = man.get("dt", {}).get("openfoam") or pf["median_run"].get("dt")
+                To = po.get("median_time_per_step_s") or po["median_wall_s"]
+                Tf = pf.get("median_time_per_step_s") or pf["median_wall_s"]
+                q_bad = [f"{lbl}: {len(p['runs'])} repeats" for lbl, p in (("ours", po), ("OF", pf))
+                         if len(p["runs"]) < ps["min_repeats"]]
+                q_bad += [f"{lbl}: spread {p['spread_pct']:.1f}%" for lbl, p in (("ours", po), ("OF", pf))
+                          if (p.get("spread_pct") or 0) > ps["max_spread_pct"]]
+                if dto and dtf:
+                    Co, Cf = n * To / (dto * ut / case["delta"]), n * Tf / (dtf * ut / case["delta"])
+                    S = Cf / Co
+                else:
+                    S = None
+                    q_bad.append("dt unknown")
+                st = PASS if not q_bad else FAIL
+                states.append(st)
+                card.why("perf", st, f"{size}/{mach}/np{n}: " + "; ".join(q_bad))
+                speedups.setdefault(size, {}).setdefault(mach, {})[n] = S
+                card.p(f"    {n:>4} {To:>11.4g} {Tf:>11.4g} {dto or float('nan'):>9.3g} {dtf or float('nan'):>9.3g} "
+                       f"{(S if S else float('nan')):>8.2f}  {'ok' if not q_bad else '; '.join(q_bad)}")
+    if not speedups:
+        card.why("perf", INC, "no matching (size, machine) pairs")
+        return INC, {}
+    head = speedups.get(ps["headline_size"])
+    rep = ps["replication"]
+    if not head:
+        card.p(f"  headline size '{ps['headline_size']}' not measured")
+        card.why("perf", INC, f"headline size {ps['headline_size']} not measured")
+        states.append(INC)
+    else:
+        best = {m: v[max(v)] for m, v in head.items() if v[max(v)]}
+        card.p(f"  headline ({ps['headline_size']}, max common np) speedup per machine: "
+               + ", ".join(f"{m}: {s:.2f}x" for m, s in best.items()))
+        if len(best) < rep["min_machines"]:
+            st = INC
+            card.why("replication", st, f"measured on {len(best)} machine(s), need {rep['min_machines']}")
+        else:
+            vals = list(best.values())
+            rel = (max(vals) - min(vals)) / statistics.median(vals)
+            st = PASS if rel <= rep["max_rel_diff"] else FAIL
+            card.why("replication", st, f"machines disagree by {rel:.0%} > {rep['max_rel_diff']:.0%}")
+        card.p(f"  replication: {st}")
+        states.append(st)
+    return worst(*states), speedups
+
+
+def comm_and_projection(card, spec, man, base):
+    card.h("4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network)")
+    perf, lat = man.get("perf", {}), man.get("latency", {})
+    proj_out = {}
+    T = {}
+    for code in ("openfoam", "ours"):
+        recs = []
+        for size, rs in perf.get(code, {}).items():
+            for r in (rs if isinstance(rs, list) else [rs]):
+                recs.append(load(r, base))
+        calibs = []
+        for r in recs:
+            try:
+                calibs.append(model.calib_from_record(r))
+            except (ValueError, KeyError, StopIteration) as e:
+                card.p(f"  {code}: {e}")
+        if not calibs:
+            card.p(f"  {code}: no records with --mpicount profiles")
+            continue
+        c = max(calibs, key=lambda c: c["n0"])
+        card.p(f"  {code} @ np={c['np']} ({c['n0']:.3g} cells/rank): per step {c['m0']:.1f} msgs / {c['b0']:.3g} B p2p, "
+               f"{c['k0']:.1f} collectives, {c['c0']:.1f} all-to-alls; MPI time {c['t_mpi']:.3g}s of {c['t_step']:.3g}s")
+        x_lat = 1.0
+        if code in lat:
+            le = model.latency_exposure(load(lat[code]["base"], base), load(lat[code]["injected"], base))
+            x_lat = le["exposure"] if le["exposure"] is not None else 1.0
+            card.p(f"    latency exposure (measured, injected delay): {x_lat:.2f}")
+        else:
+            card.p("    latency exposure: not measured (assuming 1.0 = fully exposed)")
+        pr = model.project(calibs, spec, code, x_lat)
+        proj_out[code] = pr
+        T[code] = (pr, c.get("dt") or man.get("dt", {}).get(code))
+        card.p(model.fmt_table(pr))
+    if "ours" in T and "openfoam" in T and T["ours"][1] and T["openfoam"][1]:
+        card.p("  PROJECTED speedup (cost per unit simulated time):")
+        for kind in ("strong", "weak"):
+            row = []
+            for ro, rf in zip(T["ours"][0][kind], T["openfoam"][0][kind]):
+                s = (rf["T"] / T["openfoam"][1]) / (ro["T"] / T["ours"][1])
+                row.append(f"p={ro['p']:.0e}: {s:.2f}x")
+            card.p(f"    {kind}: " + ", ".join(row))
+    card.p(f"  network ASSUMED: {spec['network'].get('_source')}")
+    return proj_out
+
+
+def score(spec, man, base):
+    card = Card()
+    nulls = [k for k, v in spec["accuracy"].items() if v is None] + \
+            [k for k, v in spec["projection"].items() if v is None and k != "weak_cells_per_rank"]
+    sh = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
+    card.p(f"spec v{spec['spec_version']} sha256:{sh}" + (f"  (PROVISIONAL: unset {nulls})" if nulls else ""))
+    a_st, bars = gate_accuracy(card, spec, man, base)
+    h_st = gate_holdout(card, spec, man, base, bars)
+    p_st, speedups = gate_perf(card, spec, man, base)
+    proj = comm_and_projection(card, spec, man, base)
+    overall = worst(a_st, h_st, p_st)
+    card.h("VERDICT")
+    head = speedups.get(spec["performance"]["headline_size"], {})
+    hs = ", ".join(f"{m}: {v[max(v)]:.2f}x" for m, v in head.items() if v and v[max(v)]) or "n/a"
+    card.p(f"  accuracy {a_st} | holdout {h_st} | perf+replication {p_st}")
+    card.p(("  CLAIMABLE: measured speedup (headline size) = " + hs) if overall == PASS
+           else f"  NOT CLAIMABLE ({overall}); measured speedup so far = {hs} (do not quote)")
+    for r in card.reasons:
+        card.p("   - " + r)
+    card.data = {"spec_sha": sh, "accuracy": a_st, "holdout": h_st, "perf": p_st, "overall": overall,
+                 "claimable": overall == PASS, "speedups": speedups, "reasons": card.reasons,
+                 "projection": proj}
+    return card
+
+
+# --------------------------------------------------------------------------- self test
+def self_test():
+    import tempfile
+    spec = json.loads((ROOT / "bench" / "eval" / "spec.json").read_text())
+    spec["accuracy"]["min_avg_window_eddy_turnovers"] = 20
+    q = spec["accuracy"]["quantities"]
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+
+        def errs(name, ours_eps, sigma, re=394.0, win=30.0):
+            runs = {"OF": {**{k: 0.05 for k in q}, "Re_tau": 380.0, "avg_window_eddy_turnovers": 30.0},
+                    "ours": {**{k: ours_eps for k in q}, "Re_tau": re, "avg_window_eddy_turnovers": win,
+                             "sigma": {k: sigma for k in q}}}
+            (td / name).write_text(json.dumps({"runs": runs}))
+
+        def rec(name, machine, t_ours, dt, cells, k0):
+            r = model.synthetic_record(name, 4, cells, t_ours, m0=6, b0=1e5, k0=k0)
+            r["machine"] = machine
+            pt = r["points"][0]
+            pt.update(median_wall_s=t_ours * 100, spread_pct=2.0, runs=[{}] * 5)
+            pt["median_run"]["dt"] = dt
+            (td / name).write_text(json.dumps(r))
+
+        errs("acc.json", 0.04, 0.002)
+        errs("h590.json", 0.055, 0.002)
+        (td / "cfg_main.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1"}}))
+        (td / "cfg_590.json").write_text(json.dumps({"config": {"case.nu": "1.3e-5", "sgs.cs": "0.1"}}))
+        (td / "cfg_590_bad.json").write_text(json.dumps({"config": {"case.nu": "1.3e-5", "sgs.cs": "0.12"}}))
+        for m in ("lapA", "lapB"):
+            rec(f"o_{m}.json", m, 2e-3, 0.004, 9.6e5, 3)
+            rec(f"f_{m}.json", m, 4e-2, 0.2, 9.6e5, 300)
+        man = {"accuracy": {"file": str(td / "acc.json")},
+               "holdout": {"chan590": {"file": str(td / "h590.json")}},
+               "configs": {"main": str(td / "cfg_main.json"), "holdout_chan590": str(td / "cfg_590.json")},
+               "perf": {"ours": {"x16": [str(td / "o_lapA.json"), str(td / "o_lapB.json")]},
+                        "openfoam": {"x16": [str(td / "f_lapA.json"), str(td / "f_lapB.json")]}}}
+        c = score(spec, man, td)
+        assert c.data["claimable"], "\n".join(c.lines)
+        s = c.data["speedups"]["x16"]["lapA"][4]
+        assert abs(s - (4e-2 / 0.2) / (2e-3 / 0.004)) < 1e-9, s          # = 0.4: OF takes 50x larger steps
+        # retuned SGS constant on the hold-out -> not claimable
+        man["configs"]["holdout_chan590"] = str(td / "cfg_590_bad.json")
+        assert not score(spec, man, td).data["claimable"]
+        man["configs"]["holdout_chan590"] = str(td / "cfg_590.json")
+        # passing only by noise: eps below bar but eps + 2 sigma above it -> fail
+        errs("acc.json", 0.055, 0.004)
+        assert score(spec, man, td).data["accuracy"] == FAIL
+        errs("acc.json", 0.04, 0.002)
+        # single machine -> replication incomplete
+        man["perf"] = {"ours": {"x16": [str(td / "o_lapA.json")]}, "openfoam": {"x16": [str(td / "f_lapA.json")]}}
+        d = score(spec, man, td).data
+        assert d["perf"] == INC and not d["claimable"], d
+        print("\n".join(c.lines))
+    print("\nscore.py self-test: passed")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--spec", default=str(ROOT / "bench" / "eval" / "spec.json"))
+    ap.add_argument("--manifest")
+    ap.add_argument("--json", help="write the machine-readable verdict here")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args()
+    if a.self_test:
+        self_test()
+        return 0
+    if not a.manifest:
+        ap.error("--manifest required")
+    spec = json.loads(Path(a.spec).read_text())
+    man_path = Path(a.manifest)
+    card = score(spec, json.loads(man_path.read_text()), man_path.parent)
+    print("\n".join(card.lines))
+    if a.json:
+        Path(a.json).write_text(json.dumps(card.data, indent=2, default=str))
+    return 0 if card.data["claimable"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,56 @@
+{
+  "spec_version": 1,
+  "_status": "PROVISIONAL: null values are set by T-004 (accuracy), O-001 (hold-out data) and O-002 (network). Any change to this file needs a PR approved by BOTH humans (ADR-0007, CODEOWNERS).",
+  "case": {"name": "channel395", "re_tau": 395, "nu": 2e-5, "delta": 1.0},
+
+  "accuracy": {
+    "_doc": "bar_q = eps_q(OpenFOAM) + slack. Pass iff eps_q(ours) + k*sigma_q <= bar_q for every q, where sigma_q comes from the half-window split.",
+    "quantities": ["U+", "urms+", "vrms+", "wrms+", "uv+"],
+    "slack": 0.01,
+    "re_tau_slack_rel": 0.01,
+    "uncertainty_k": 2.0,
+    "require_halves": true,
+    "min_avg_window_eddy_turnovers": null
+  },
+
+  "holdout": {
+    "_doc": "Same solver, same settings; only the keys in allowed_config_keys may differ from the 395 run. Bar = the absolute 395 bar, same margin rule.",
+    "cases": [
+      {"name": "chan590", "re_tau": 590, "required": true},
+      {"name": "chan180", "re_tau": 180, "required": false}
+    ],
+    "allowed_config_keys": ["case.nu", "case.re_tau_target", "case.Lx", "case.Lz", "case.Ubulk",
+                            "grid.nx", "grid.ny", "grid.nz", "time.*", "run.*", "stats.*", "io.*"]
+  },
+
+  "performance": {
+    "_doc": "Sizes replicate the domain in the periodic directions (x, z): cells per rank grow while the physics is unchanged. The headline is at a size that does not fit in cache.",
+    "sizes": {"stock": [1, 1], "x4": [2, 2], "x16": [4, 4]},
+    "headline_size": "x16",
+    "min_repeats": 5,
+    "max_spread_pct": 5.0,
+    "replication": {"min_machines": 2, "max_rel_diff": 0.25}
+  },
+
+  "network": {
+    "_source": "ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).",
+    "alpha_p2p_s": 2e-6,
+    "alpha_coll_s": 3e-6,
+    "node_bandwidth_Bps": 12.5e9,
+    "ranks_per_node": 48
+  },
+
+  "projection": {
+    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere.",
+    "ranks": [1000, 10000, 100000],
+    "strong_cells": 1e9,
+    "weak_cells_per_rank": null
+  },
+
+  "codes": {
+    "openfoam": {"halo_exponent": 0.667, "alltoall_partners": "none",
+                 "_note": "scotch decomposition ~ compact 3D subdomains"},
+    "ours": {"halo_exponent": 0.667, "alltoall_partners": "none",
+             "_note": "PLACEHOLDER until ADR-0006: pencils would be halo_exponent 0.5 and alltoall_partners sqrt"}
+  }
+}

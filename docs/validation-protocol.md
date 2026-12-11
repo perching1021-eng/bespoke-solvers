@@ -55,11 +55,16 @@ with trapezoidal weights $w_i$ in $y/\delta$. Also reported: the peak value and 
 for $u'^+_\text{rms}$ (DNS peak near $y^+ \approx 15$), and $|\mathrm{Re}_\tau - 395|/395$.
 Output is `errors.json` (machine-readable) plus a table, and plots if matplotlib is installed.
 
-## 5. Acceptance (ADR-0003, currently **Proposed**)
+## 5. Acceptance (ADR-0003 + ADR-0007, both **Proposed**; thresholds live in `bench/eval/spec.json`)
 For each $q$ in $\{U^+, u'^+_\text{rms}, v'^+_\text{rms}, w'^+_\text{rms}, -\langle u'v'\rangle^+\}$:
 $\varepsilon_q^\text{bespoke} \le \varepsilon_q^\text{OpenFOAM} + 0.01$, and the achieved
 $\mathrm{Re}_\tau$ is within the same distance of 395 as OpenFOAM's, plus 1%. T-004 replaces
 these placeholders with numbers once the baseline error table exists.
+
+Under ADR-0007 the test is $\varepsilon_q + k\sigma_q \le \text{bar}_q$ ($k=2$), with $\sigma_q$ from the half-window
+split (`compare.py --halves LABEL h1.csv h2.csv`). The same absolute bar must hold on the hold-out cases
+($\mathrm{Re}_\tau = 590$ required, 180 optional) with nothing retuned. The solver should therefore also write the
+two half-window profiles.
 
 **Statistical convergence:** split the averaging window into two halves. The difference
 between the half-window profiles is the statistical uncertainty, and it must be well below

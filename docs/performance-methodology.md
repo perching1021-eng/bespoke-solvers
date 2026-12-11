@@ -103,3 +103,21 @@ $$
   `step`, `momentum`, `sgs`, `poisson`, `projection`, `halo`, `transpose`, `reduction`, `stats`, `io`.
 - At the end, the solver writes `run.json` with, for every timer, the min, mean and max over ranks. A max/mean ratio above 1.1 means load imbalance or noise.
 - Never put timers inside innermost loops. Time whole kernels.
+- Every solver mode that advances time must report these keys in `run.json` `results`: `steps`, `time_per_step_s`
+  (excluding warm-up), `dt` (simulation units), `cells` (global). The harness and `bench/score.py` rely on them.
+
+## 8. Evaluation integrity: scorecard, communication accounting, latency exposure (ADR-0007)
+- **One verdict:** `python3 bench/score.py --manifest <m.json>` (template `bench/eval/manifest.example.json`) checks every
+  gate in ADR-0007 against the frozen spec `bench/eval/spec.json`, and prints **CLAIMABLE** or **NOT CLAIMABLE** with reasons.
+  Quote a speedup only from a CLAIMABLE scorecard (and attach the scorecard to the PR or report).
+- **Communication accounting:** `make -C bench/mpicount` once, then add `--mpicount` to `bench/run_scaling.py`. Every
+  record then holds MPI calls, bytes and time per rank per step by category (`p2p_send`, `collective`, `alltoall`, `wait`).
+  It works on any dynamically linked MPI program, OpenFOAM included. Build it with the same MPI as the application.
+  On multi-node runs, forward the environment (`mpirun -x LD_PRELOAD -x MPICOUNT_DIR ...`).
+- **Latency exposure:** repeat a measurement with `--mpicount --inject-us 20`. The injected delay model is: sends pay
+  $\alpha$, latency-bound collectives pay $\alpha\lceil\log_2 P\rceil$, all-to-all pays $\alpha(P-1)$ (plus optional per-byte $\beta$).
+  Exposure $= \Delta T_\text{step} / \text{injected per step}$. The injection is a busy-wait at the call site, so it
+  cannot model overlap of a slow wire perfectly. Treat it as a sensitivity measure, not a network emulator.
+- **Projection:** `python3 bench/model/project.py --code ours --record <rec1> --record <rec2>` (score.py runs it too).
+  Every network number it uses is ASSUMED until task O-002 replaces it.
+- **Null test:** score OpenFOAM against itself (O-005). Anything other than about 1.0× and PASS means the harness is broken.

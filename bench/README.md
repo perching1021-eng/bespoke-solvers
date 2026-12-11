@@ -4,7 +4,10 @@
 |---|---|
 | `run_scaling.py` | the harness: rank and thread sweeps × repeats → `results/bench/<stamp>-<slug>/record/{record.json, notes.md, scaling.png}`; `--record` pushes it to `coord` |
 | `machines/` | one file per machine (`TEMPLATE.md`): topology, bandwidth, pinning recipe, noise level, software versions |
-| `model/` | performance model for projecting to $10^4$–$10^5$ cores (T-019) |
+| `model/project.py` | performance model: measured comm + compute, ASSUMED network → projected step time at $10^3$–$10^5$ ranks |
+| `mpicount/` | PMPI `LD_PRELOAD` library: MPI calls, bytes and time per step, plus optional injected latency (`make -C bench/mpicount`) |
+| `eval/spec.json` | the frozen definition of "better" (ADR-0007); changes need both humans |
+| `score.py` | the scorecard: evidence manifest → CLAIMABLE / NOT CLAIMABLE, with reasons |
 
 Examples (more in `docs/performance-methodology.md` and the `/record-run` skill):
 ```bash

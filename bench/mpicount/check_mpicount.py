@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Test mpicount: exact counts on a known pattern, and that injected latency shows up in wall time."""
+import json, os, subprocess, sys, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LIB, APP = HERE / "libmpicount.so", HERE / "test_mpicount"
+MPIEXEC = os.environ.get("MPIEXEC", "mpiexec")
+FLAGS = os.environ.get("MPIEXEC_FLAGS", "--oversubscribe").split()
+
+
+def run(iters, delay_us=0):
+    d = tempfile.mkdtemp(prefix="mpicount-")
+    env = dict(os.environ, LD_PRELOAD=str(LIB), MPICOUNT_DIR=d, MPICOUNT_DELAY_US=str(delay_us))
+    subprocess.run([MPIEXEC, "-n", "2", *FLAGS, str(APP), str(iters)], env=env, check=True,
+                   capture_output=True, text=True)
+    return json.loads((Path(d) / "mpicount.json").read_text())
+
+
+j = run(10)
+f = j["functions"]
+assert j["ranks"] == 2
+assert f["Isend"]["calls"]["mean"] == 10 and f["Isend"]["bytes"]["mean"] == 10 * 800, f["Isend"]
+assert f["Irecv"]["calls"]["mean"] == 10
+assert f["Allreduce"]["calls"]["mean"] == 10 and f["Allreduce"]["bytes"]["mean"] == 80
+assert f["Alltoall"]["calls"]["mean"] == 1 and f["Alltoall"]["bytes"]["mean"] == 16   # 4 ints to 1 peer
+assert f["Barrier"]["calls"]["mean"] == 1 and f["Waitall"]["calls"]["mean"] == 10
+assert "Send" not in f
+base = run(2000)
+slow = run(2000, delay_us=20)
+# per iteration: Isend pays alpha, Allreduce pays alpha*ceil(log2 2)=alpha -> ~2*2000*20us = 80 ms
+inj = slow["totals_per_rank"]["injected_delay_s"]["mean"]
+assert abs(inj - 0.0805) < 0.01, inj
+extra = slow["totals_per_rank"]["wall_s"]["mean"] - base["totals_per_rank"]["wall_s"]["mean"]
+assert extra > 0.05, extra
+print(f"check_mpicount: passed (injected {inj*1e3:.1f} ms, wall +{extra*1e3:.1f} ms)")

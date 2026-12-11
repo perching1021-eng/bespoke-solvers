@@ -11,3 +11,4 @@ The PR discussion is the debate. Merging with Status **Accepted** makes it bindi
 | [0004](ADR-0004-baseline.md) | Baseline: openfoam.com `pimpleFoam` channel395 tutorial | Accepted |
 | [0005](ADR-0005-speedup-metric.md) | Speedup metric and scaling protocol | **Proposed** |
 | [0006](ADR-0006-v0-numerics.md) | Numerics of bespoke solver v0 | **Open** (T-011) |
+| [0007](ADR-0007-evaluation-integrity.md) | Evaluation integrity: margins, hold-outs, replication, measured comm, projection | **Proposed** |

@@ -1,0 +1,249 @@
+/* mpicount: PMPI interposition library -- per-function MPI call counts, bytes and time, plus
+ * optional injected latency to emulate a slower network. Works on any dynamically linked MPI
+ * program (OpenFOAM included) without recompiling:
+ *
+ *   LD_PRELOAD=bench/mpicount/libmpicount.so MPICOUNT_DIR=out mpirun -np 4 ./app
+ *
+ * Env:  MPICOUNT_DIR                 where rank 0 writes mpicount.json (default ".")
+ *       MPICOUNT_DELAY_US            injected latency alpha (microseconds), default 0
+ *       MPICOUNT_DELAY_NS_PER_BYTE   injected inverse bandwidth beta (ns per byte), default 0
+ * Injection model (approximate, see README): sends and Sendrecv pay alpha + beta*bytes before the
+ * call; latency-bound collectives pay alpha*ceil(log2 P); all-to-all pays alpha*(P-1) + beta*bytes.
+ */
+#include <math.h>
+#include <mpi.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {
+    F_SEND, F_ISEND, F_BSEND, F_SSEND, F_SENDRECV, F_RECV, F_IRECV, F_WAIT, F_WAITALL, F_TEST,
+    F_ALLREDUCE, F_IALLREDUCE, F_REDUCE, F_BCAST, F_BARRIER, F_ALLGATHER, F_ALLGATHERV, F_GATHER,
+    F_GATHERV, F_SCATTER, F_SCATTERV, F_ALLTOALL, F_ALLTOALLV, NF
+};
+static const char *NAME[NF] = {
+    "Send", "Isend", "Bsend", "Ssend", "Sendrecv", "Recv", "Irecv", "Wait", "Waitall", "Test",
+    "Allreduce", "Iallreduce", "Reduce", "Bcast", "Barrier", "Allgather", "Allgatherv", "Gather",
+    "Gatherv", "Scatter", "Scatterv", "Alltoall", "Alltoallv"};
+/* p2p_send: a message on the wire; p2p_recv/wait: completion side; collective: latency-bound
+ * tree-like; alltoall: transpose-like. */
+static const char *CAT[NF] = {
+    "p2p_send", "p2p_send", "p2p_send", "p2p_send", "p2p_send", "p2p_recv", "p2p_recv", "wait",
+    "wait", "wait", "collective", "collective", "collective", "collective", "collective",
+    "collective", "collective", "collective", "collective", "collective", "collective", "alltoall",
+    "alltoall"};
+
+static double T[NF], B[NF];
+static double N[NF];
+static double alpha = 0.0, beta = 0.0, t_init = 0.0, injected = 0.0;
+static char outdir[4096] = ".";
+
+static double tsize(MPI_Datatype t) {
+    int s = 0;
+    PMPI_Type_size(t, &s);
+    return (double)s;
+}
+static int csize(MPI_Comm c) {
+    int s = 1;
+    PMPI_Comm_size(c, &s);
+    return s;
+}
+static void busy(double s) {
+    if (s <= 0.0) return;
+    injected += s;
+    double t0 = PMPI_Wtime();
+    while (PMPI_Wtime() - t0 < s) {
+    }
+}
+static double lg(int p) { return p > 1 ? ceil(log2((double)p)) : 0.0; }
+
+#define BEGIN double _t0 = PMPI_Wtime()
+#define END(f, bytes) (T[f] += PMPI_Wtime() - _t0, N[f] += 1.0, B[f] += (bytes))
+
+static void setup(void) {
+    const char *e;
+    if ((e = getenv("MPICOUNT_DELAY_US"))) alpha = atof(e) * 1e-6;
+    if ((e = getenv("MPICOUNT_DELAY_NS_PER_BYTE"))) beta = atof(e) * 1e-9;
+    if ((e = getenv("MPICOUNT_DIR"))) snprintf(outdir, sizeof outdir, "%s", e);
+    t_init = PMPI_Wtime();
+}
+
+int MPI_Init(int *argc, char ***argv) {
+    int r = PMPI_Init(argc, argv);
+    setup();
+    return r;
+}
+int MPI_Init_thread(int *argc, char ***argv, int req, int *prov) {
+    int r = PMPI_Init_thread(argc, argv, req, prov);
+    setup();
+    return r;
+}
+
+/* ---- point to point ---- */
+int MPI_Send(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c) {
+    double by = n * tsize(t);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Send(b, n, t, d, tag, c); END(F_SEND, by); return r;
+}
+int MPI_Bsend(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c) {
+    double by = n * tsize(t);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Bsend(b, n, t, d, tag, c); END(F_BSEND, by); return r;
+}
+int MPI_Ssend(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c) {
+    double by = n * tsize(t);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Ssend(b, n, t, d, tag, c); END(F_SSEND, by); return r;
+}
+int MPI_Isend(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c, MPI_Request *q) {
+    double by = n * tsize(t);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Isend(b, n, t, d, tag, c, q); END(F_ISEND, by); return r;
+}
+int MPI_Sendrecv(const void *sb, int sn, MPI_Datatype st, int d, int stag, void *rb, int rn,
+                 MPI_Datatype rt, int s, int rtag, MPI_Comm c, MPI_Status *status) {
+    double by = sn * tsize(st);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Sendrecv(sb, sn, st, d, stag, rb, rn, rt, s, rtag, c, status);
+    END(F_SENDRECV, by); return r;
+}
+int MPI_Recv(void *b, int n, MPI_Datatype t, int s, int tag, MPI_Comm c, MPI_Status *st) {
+    BEGIN; int r = PMPI_Recv(b, n, t, s, tag, c, st); END(F_RECV, n * tsize(t)); return r;
+}
+int MPI_Irecv(void *b, int n, MPI_Datatype t, int s, int tag, MPI_Comm c, MPI_Request *q) {
+    BEGIN; int r = PMPI_Irecv(b, n, t, s, tag, c, q); END(F_IRECV, n * tsize(t)); return r;
+}
+int MPI_Wait(MPI_Request *q, MPI_Status *s) {
+    BEGIN; int r = PMPI_Wait(q, s); END(F_WAIT, 0.0); return r;
+}
+int MPI_Waitall(int n, MPI_Request q[], MPI_Status s[]) {
+    BEGIN; int r = PMPI_Waitall(n, q, s); END(F_WAITALL, 0.0); return r;
+}
+int MPI_Test(MPI_Request *q, int *flag, MPI_Status *s) {
+    BEGIN; int r = PMPI_Test(q, flag, s); END(F_TEST, 0.0); return r;
+}
+
+/* ---- latency-bound collectives ---- */
+#define COLL_DELAY(c) busy(alpha * lg(csize(c)))
+int MPI_Allreduce(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Allreduce(sb, rb, n, t, op, c); END(F_ALLREDUCE, n * tsize(t)); return r;
+}
+int MPI_Iallreduce(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, MPI_Comm c,
+                   MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Iallreduce(sb, rb, n, t, op, c, q); END(F_IALLREDUCE, n * tsize(t)); return r;
+}
+int MPI_Reduce(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, int root, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Reduce(sb, rb, n, t, op, root, c); END(F_REDUCE, n * tsize(t)); return r;
+}
+int MPI_Bcast(void *b, int n, MPI_Datatype t, int root, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Bcast(b, n, t, root, c); END(F_BCAST, n * tsize(t)); return r;
+}
+int MPI_Barrier(MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Barrier(c); END(F_BARRIER, 0.0); return r;
+}
+int MPI_Allgather(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt,
+                  MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Allgather(sb, sn, st, rb, rn, rt, c); END(F_ALLGATHER, sn * tsize(st)); return r;
+}
+int MPI_Allgatherv(const void *sb, int sn, MPI_Datatype st, void *rb, const int rc[], const int d[],
+                   MPI_Datatype rt, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Allgatherv(sb, sn, st, rb, rc, d, rt, c); END(F_ALLGATHERV, sn * tsize(st)); return r;
+}
+int MPI_Gather(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt, int root,
+               MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Gather(sb, sn, st, rb, rn, rt, root, c); END(F_GATHER, sn * tsize(st)); return r;
+}
+int MPI_Gatherv(const void *sb, int sn, MPI_Datatype st, void *rb, const int rc[], const int d[],
+                MPI_Datatype rt, int root, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Gatherv(sb, sn, st, rb, rc, d, rt, root, c); END(F_GATHERV, sn * tsize(st)); return r;
+}
+int MPI_Scatter(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt, int root,
+                MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Scatter(sb, sn, st, rb, rn, rt, root, c); END(F_SCATTER, rn * tsize(rt)); return r;
+}
+int MPI_Scatterv(const void *sb, const int sc[], const int d[], MPI_Datatype st, void *rb, int rn,
+                 MPI_Datatype rt, int root, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Scatterv(sb, sc, d, st, rb, rn, rt, root, c); END(F_SCATTERV, rn * tsize(rt)); return r;
+}
+
+/* ---- all-to-all (transposes) ---- */
+int MPI_Alltoall(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt,
+                 MPI_Comm c) {
+    int p = csize(c);
+    double by = (double)sn * (p - 1) * tsize(st);
+    busy(alpha * (p - 1) + beta * by);
+    BEGIN; int r = PMPI_Alltoall(sb, sn, st, rb, rn, rt, c); END(F_ALLTOALL, by); return r;
+}
+int MPI_Alltoallv(const void *sb, const int sc[], const int sd[], MPI_Datatype st, void *rb,
+                  const int rc[], const int rd[], MPI_Datatype rt, MPI_Comm c) {
+    int p = csize(c), me = 0;
+    PMPI_Comm_rank(c, &me);
+    double by = 0.0;
+    for (int i = 0; i < p; ++i)
+        if (i != me) by += sc[i];
+    by *= tsize(st);
+    busy(alpha * (p - 1) + beta * by);
+    BEGIN; int r = PMPI_Alltoallv(sb, sc, sd, st, rb, rc, rd, rt, c); END(F_ALLTOALLV, by); return r;
+}
+
+/* ---- report ---- */
+int MPI_Finalize(void) {
+    int rank = 0, size = 1;
+    PMPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    PMPI_Comm_size(MPI_COMM_WORLD, &size);
+    const int K = 3 * NF + 3;
+    double loc[3 * NF + 3], mn[3 * NF + 3], mx[3 * NF + 3], sm[3 * NF + 3];
+    double mpi_time = 0.0;
+    for (int f = 0; f < NF; ++f) {
+        loc[f] = N[f];
+        loc[NF + f] = B[f];
+        loc[2 * NF + f] = T[f];
+        mpi_time += T[f];
+    }
+    loc[3 * NF] = PMPI_Wtime() - t_init;
+    loc[3 * NF + 1] = mpi_time;
+    loc[3 * NF + 2] = injected;
+    PMPI_Reduce(loc, mn, K, MPI_DOUBLE, MPI_MIN, 0, MPI_COMM_WORLD);
+    PMPI_Reduce(loc, mx, K, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    PMPI_Reduce(loc, sm, K, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+    if (rank == 0) {
+        char path[4200];
+        snprintf(path, sizeof path, "%s/mpicount.json", outdir);
+        FILE *f = fopen(path, "w");
+        if (f) {
+            fprintf(f, "{\n  \"tool\": \"mpicount\", \"ranks\": %d,\n", size);
+            fprintf(f, "  \"injected\": {\"alpha_us\": %.6g, \"beta_ns_per_byte\": %.6g},\n", alpha * 1e6, beta * 1e9);
+            const char *tot[3] = {"wall_s", "mpi_time_s", "injected_delay_s"};
+            fprintf(f, "  \"totals_per_rank\": {");
+            for (int k = 0; k < 3; ++k)
+                fprintf(f, "%s\n    \"%s\": {\"min\": %.9g, \"mean\": %.9g, \"max\": %.9g}", k ? "," : "", tot[k],
+                        mn[3 * NF + k], sm[3 * NF + k] / size, mx[3 * NF + k]);
+            fprintf(f, "\n  },\n  \"functions\": {");
+            int first = 1;
+            for (int g = 0; g < NF; ++g) {
+                if (mx[g] == 0.0) continue;
+                fprintf(f, "%s\n    \"%s\": {\"category\": \"%s\", \"calls\": {\"min\": %.0f, \"mean\": %.6g, \"max\": %.0f}, "
+                           "\"bytes\": {\"mean\": %.6g, \"max\": %.6g}, \"time_s\": {\"mean\": %.6g, \"max\": %.6g}}",
+                        first ? "" : ",", NAME[g], CAT[g], mn[g], sm[g] / size, mx[g], sm[NF + g] / size,
+                        mx[NF + g], sm[2 * NF + g] / size, mx[2 * NF + g]);
+                first = 0;
+            }
+            fprintf(f, "\n  }\n}\n");
+            fclose(f);
+        } else {
+            fprintf(stderr, "mpicount: cannot write %s\n", path);
+        }
+    }
+    return PMPI_Finalize();
+}

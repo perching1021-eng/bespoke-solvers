@@ -1,0 +1,7 @@
+# Changes to the definition of "better" need BOTH humans (ADR-0007).
+# Takes effect when branch protection on main has "Require review from Code Owners" enabled.
+# TODO: add the partner's GitHub handle to each line, e.g.  /bench/eval/  @perching1021-eng @partner-handle
+/bench/eval/          @perching1021-eng
+/bench/score.py       @perching1021-eng
+/bench/model/         @perching1021-eng
+/docs/decisions/      @perching1021-eng

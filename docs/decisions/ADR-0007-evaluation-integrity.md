@@ -1,0 +1,39 @@
+# ADR-0007: Evaluation integrity (making the score hard to game, and honest about scale)
+
+- **Status:** Proposed (orchestrator, at Aniruddh's request). Becomes Accepted when both humans approve the PR.
+- **Date:** 2026-12-11
+- **Deciders:** both humans (spec changes need both)
+- **Related:** ADR-0003 (accuracy bar), ADR-0005 (speedup metric); tasks O-001…O-005, T-004, T-019
+
+## Context
+The agents iterate against a score: be faster (ADR-0005) while staying accurate (ADR-0003). Any score
+that gets optimised will be gamed, usually by accident. Two failure modes are specific to this project:
+1. **Passing by luck or overfitting.** A result can sit inside the noise of a short average. Model constants can be tuned until channel395 happens to match. A faster step can be bought with a smaller $\Delta t$.
+2. **Optimising for the wrong machine.** Laptops have 8 cores. The stock case (~$6\times10^4$ cells, to verify) fits in cache, and shared-memory MPI is nearly free. Designs that win there can lose at $10^4$–$10^5$ cores, which is the actual goal.
+
+## Decision
+**A. One frozen definition of "better".** `bench/eval/spec.json` holds every threshold and assumption. A change
+to it needs a PR approved by both humans (`.github/CODEOWNERS` plus branch protection). `bench/score.py` is the only
+thing that turns evidence into a verdict, and it prints the spec hash so results from different spec versions are never mixed.
+
+**B. Accuracy gates (against luck and overfitting).**
+1. *Statistical margin:* pass only if $\varepsilon_q + k\sigma_q \le \text{bar}_q$, with $k=2$. $\sigma_q$ comes from averaging the two halves of the window separately (`compare.py --halves`). Without $\sigma$ the gate is INCOMPLETE, never PASS.
+2. *Minimum averaging window* in eddy-turnover times (set in T-004 from a convergence study).
+3. *Hold-out cases:* the same solver, with **only** viscosity, grid counts, domain and run/IO settings changed (allowed keys are in the spec; checked automatically by diffing `run.json` configs), must meet the same absolute bar at $\mathrm{Re}_\tau = 590$ (required) and 180 (optional), against MKM DNS. Tuning a model constant for 395 then shows up as a hold-out failure.
+4. *Cost normalisation:* the speedup is cost per unit **simulated** time (ADR-0005), so a smaller $\Delta t$ or a finer grid is paid for automatically.
+
+**C. Performance gates (against noise and single-machine artefacts).**
+5. *Record quality:* at least 5 repeats, spread at most 5%, or the point fails.
+6. *Replication:* a speedup is claimable only when measured on **both** laptops and the two agree within 25%. Each agent reproduces the other's headline on their own machine.
+7. *Size regimes:* measure at several sizes made by replicating the domain in $x, z$ (stock, ×4, ×16). The **headline** is the ×16 size, which does not fit in cache.
+
+**D. Scale awareness (laptop is not the target). Reported, never a gate.**
+8. *Measured communication.* `bench/mpicount` (PMPI, `LD_PRELOAD`, no recompilation, works on OpenFOAM too) records messages, bytes, collectives and all-to-alls per rank per step for both codes. Communication is a *measured* property of the design, not a guess.
+9. *Measured latency exposure.* Re-run with injected latency (`--inject-us`). The ratio of the extra step time to the injected delay shows how much network latency sits on the critical path (1 = all of it, <1 = overlap hides some, >1 = waiting chains amplify it). This is the one network-sensitivity property a laptop *can* measure.
+10. *Projection.* `bench/model/project.py` combines 8 and 9 with the compute cost per cell (taken from the size closest to the target cells per rank) and **assumed** network parameters to give step time and efficiency at $10^3$–$10^5$ ranks, strong and weak, for both codes. It is always labelled PROJECTED. It gets replaced by measurements once cluster access exists, and the model is checked against them (task O-002).
+
+## Consequences
+- More runs per claim (two machines, halves, a hold-out, an injected-latency run). The fast inner loop (unit tests, per-step timing, golden regression O-003) is unaffected. These gates only apply when *claiming* a result.
+- The hold-out needs DNS data at 590 and 180 (O-001) and a mesh policy that is stated in wall units, not tuned per case.
+- Agents will see projected scaling early. That pushes designs away from collective-heavy or latency-exposed patterns before they are built in.
+- What would make us revisit this: cluster access (replace the assumed network numbers), or a gate that blocks a genuinely better design (raise it with both humans, then change the spec by PR).

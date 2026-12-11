@@ -24,3 +24,7 @@ processor*/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# built tools
+bench/mpicount/libmpicount.so
+bench/mpicount/test_mpicount

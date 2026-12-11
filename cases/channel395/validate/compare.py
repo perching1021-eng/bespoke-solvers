@@ -88,7 +88,7 @@ def load_profile(path: Path):
         if line.startswith("#"):
             if ":" in line:
                 k, v = line[1:].split(":", 1)
-                meta[k.strip()] = v.strip().split()[0] if v.strip() else ""
+                meta[k.strip()] = v.strip()
             continue
         if names is None and not _is_number_row(line):
             names = [n.strip() for n in line.split(",")]
@@ -106,12 +106,30 @@ def load_profile(path: Path):
 
 
 # ------------------------------------------------------------------ physics
-def wall_units(meta, d):
-    nu = float(meta["nu"])
-    delta = float(meta.get("delta", 1.0))
+def mnum(meta, key, default=None):
+    v = meta.get(key)
+    return float(v.split()[0]) if v else default
+
+
+def avg_window(meta, ut, delta):
+    """Averaging window in eddy-turnover times delta/u_tau, from '# averaging: t0=.., t1=..'."""
+    import re
+    a = meta.get("averaging", "")
+    t0 = re.search(r"t0\s*=\s*([-+0-9.eE]+)", a)
+    t1 = re.search(r"t1\s*=\s*([-+0-9.eE]+)", a)
+    if not (t0 and t1):
+        return None
+    return (float(t1.group(1)) - float(t0.group(1))) * ut / delta
+
+
+def wall_units(meta, d, ut_override=None):
+    nu = mnum(meta, "nu")
+    delta = mnum(meta, "delta", 1.0)
     note = ""
-    if meta.get("u_tau"):
-        ut = float(meta["u_tau"])
+    if ut_override:
+        ut = ut_override
+    elif meta.get("u_tau"):
+        ut = mnum(meta, "u_tau")
     else:
         y1 = d["y_over_delta"][0] * delta
         ut = math.sqrt(nu * d["U"][0] / y1)
@@ -165,7 +183,28 @@ def errors(ref, sim):
     return out
 
 
-def run_compare(refdir, sims, labels, outdir):
+def half_spread(ref, h1, h2):
+    """sigma_q = |q_h1 - q_h2|_L2 / |q_DNS|_L2 / 2 on the DNS points (std. error of the full-window mean)."""
+    ylo, yhi = max(h1["y"][0], h2["y"][0]), min(h1["y"][-1], h2["y"][-1])
+    idx = [i for i, y in enumerate(ref["y"]) if ylo <= y <= yhi]
+    ys = [ref["y"][i] for i in idx]
+    w = [0.0] * len(ys)
+    for k in range(len(ys) - 1):
+        h = ys[k + 1] - ys[k]
+        w[k] += h / 2
+        w[k + 1] += h / 2
+    out = {}
+    for q in QUANTS:
+        a = [interp(h1["y"], h1[q], y) for y in ys]
+        b = [interp(h2["y"], h2[q], y) for y in ys]
+        r = [ref[q][i] for i in idx]
+        num = sum(wi * (x - z) ** 2 for wi, x, z in zip(w, a, b))
+        den = sum(wi * z ** 2 for wi, z in zip(w, r))
+        out[q] = 0.5 * math.sqrt(num / den) if den > 0 else float("nan")
+    return out
+
+
+def run_compare(refdir, sims, labels, outdir, halves=None, re_target=395.0):
     ref, maplog = load_mkm(Path(refdir))
     print("DNS column mapping: " + ", ".join(maplog))
     re_dns = ref["y+"][-1] / ref["y"][-1] if ref["y"][-1] else float("nan")
@@ -175,8 +214,15 @@ def run_compare(refdir, sims, labels, outdir):
         meta, d = load_profile(Path(path))
         sim, ut, re_tau, note = wall_units(meta, d)
         e = errors(ref, sim)
-        e.update({"u_tau": ut, "Re_tau": re_tau, "Re_tau_rel_err": abs(re_tau - 395) / 395, "note": note,
-                  "file": str(path), "meta": meta})
+        e.update({"u_tau": ut, "Re_tau": re_tau, "Re_tau_rel_err": abs(re_tau - re_target) / re_target, "note": note,
+                  "file": str(path), "meta": meta,
+                  "avg_window_eddy_turnovers": avg_window(meta, ut, mnum(meta, "delta", 1.0))})
+        if halves and label in halves:
+            hs = []
+            for hp in halves[label]:
+                hm, hd = load_profile(Path(hp))
+                hs.append(wall_units(hm, hd, ut_override=ut)[0])   # same u_tau: isolate statistical spread
+            e["sigma"] = half_spread(ref, hs[0], hs[1])
         results["runs"][label] = e
         curves.append((label, sim))
         if note:
@@ -185,6 +231,13 @@ def run_compare(refdir, sims, labels, outdir):
     print(hdr + "\n" + "-" * len(hdr))
     for k in QUANTS + ["urms+_peak", "urms+_peak_y+", "Re_tau", "Re_tau_rel_err"]:
         print(f"{('eps_' + k) if k in QUANTS else k:<16}" + "".join(f"{results['runs'][l][k]:>14.4f}" for l in labels))
+    for q in QUANTS:
+        if any("sigma" in results["runs"][l] for l in labels):
+            print(f"{'sigma_' + q:<16}" + "".join(
+                f"{results['runs'][l]['sigma'][q]:>14.4f}" if "sigma" in results["runs"][l] else f"{'-':>14}" for l in labels))
+    print(f"{'avg window [tau]':<16}" + "".join(
+        f"{results['runs'][l]['avg_window_eddy_turnovers']:>14.1f}" if results['runs'][l]['avg_window_eddy_turnovers'] is not None
+        else f"{'?':>14}" for l in labels))
     print(f"(DNS Re_tau from file: {re_dns:.2f})")
     if outdir:
         od = Path(outdir)
@@ -246,6 +299,7 @@ def self_test():
         def write_sim(path, scaleU=1.0, give_ut=True):
             with open(path, "w") as f:
                 f.write(f"# case: channel395\n# solver: synthetic\n# nu: {nu}\n# delta: {delta}\n")
+                f.write("# averaging: t0=1000, t1=11000, samples=500\n")
                 if give_ut:
                     f.write(f"# u_tau: {ut}\n")
                 f.write("y_over_delta,U,uu,vv,ww,uv\n")
@@ -257,26 +311,31 @@ def self_test():
         write_sim(td / "exact.csv")
         write_sim(td / "plus2.csv", scaleU=1.02)
         write_sim(td / "noutau.csv", give_ut=False)
+        write_sim(td / "h1.csv", scaleU=1.01)
+        write_sim(td / "h2.csv", scaleU=0.99)
         res = run_compare(td, [td / "exact.csv", td / "plus2.csv", td / "noutau.csv"],
-                          ["exact", "plus2", "noutau"], td / "out")
+                          ["exact", "plus2", "noutau"], td / "out",
+                          halves={"exact": [td / "h1.csv", td / "h2.csv"]})
         r = res["runs"]
         assert all(r["exact"][q] < 5e-3 for q in QUANTS), r["exact"]
         assert abs(r["plus2"]["U+"] - 0.02) < 3e-3, r["plus2"]["U+"]
         assert abs(r["exact"]["Re_tau"] - ret) < 1e-6
         assert abs(r["noutau"]["Re_tau"] - ret) / ret < 0.2, r["noutau"]["Re_tau"]
         assert (td / "out" / "errors.json").exists()
+        assert abs(r["exact"]["sigma"]["U+"] - 0.01) < 2e-3, r["exact"]["sigma"]     # halves differ by 2% -> sigma 1%
+        assert abs(r["exact"]["avg_window_eddy_turnovers"] - 10000 * ut / delta) < 1e-6
     print("SELF-TEST PASSED")
 
 
-def self_test_real(refdir):
+def self_test_real(refdir, expect_re=395.0):
     ref, log = load_mkm(Path(refdir))
     print("mapping:", ", ".join(log))
     ret = ref["y+"][-1] / ref["y"][-1]
     i100 = min(range(len(ref["y+"])), key=lambda i: abs(ref["y+"][i] - 100))
     ip = max(range(len(ref["urms+"])), key=lambda i: ref["urms+"][i])
-    checks = [("Re_tau in [380, 410]", 380 <= ret <= 410, ret),
+    checks = [(f"Re_tau within 5% of {expect_re:g}", abs(ret - expect_re) / expect_re < 0.05, ret),
               ("y/delta spans ~[0,1]", ref["y"][0] < 0.01 and 0.95 < ref["y"][-1] <= 1.01, (ref["y"][0], ref["y"][-1])),
-              ("U+(y+~100) in [14, 19]", 14 <= ref["U+"][i100] <= 19, ref["U+"][i100]),
+              ("U+(y+~100) in [14, 19]", 14 <= ref["U+"][i100] <= 19 or expect_re < 300, ref["U+"][i100]),
               ("urms+ peak in [2.4, 3.1]", 2.4 <= ref["urms+"][ip] <= 3.1, ref["urms+"][ip]),
               ("urms+ peak at y+ in [8, 25]", 8 <= ref["y+"][ip] <= 25, ref["y+"][ip]),
               ("min uv+ in [-1.0, -0.6]", -1.0 <= min(ref["uv+"]) <= -0.6, min(ref["uv+"]))]
@@ -294,18 +353,21 @@ def main():
     ap.add_argument("--sim", action="append", default=[])
     ap.add_argument("--label", action="append", default=[])
     ap.add_argument("--out")
+    ap.add_argument("--halves", nargs=3, action="append", metavar=("LABEL", "H1", "H2"), default=[],
+                    help="profiles averaged over the 1st and 2nd half of the window -> sigma per quantity")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--self-test-real", action="store_true")
+    ap.add_argument("--re-target", type=float, default=395.0, help="target Re_tau (590/180 for hold-outs)")
     a = ap.parse_args()
     if a.self_test:
         self_test()
         return 0
     if a.self_test_real:
-        return self_test_real(a.ref)
+        return self_test_real(a.ref, a.re_target)
     if not a.sim:
         ap.error("--sim required")
     labels = a.label + [Path(s).stem for s in a.sim[len(a.label):]]
-    run_compare(a.ref, a.sim, labels, a.out)
+    run_compare(a.ref, a.sim, labels, a.out, halves={h[0]: [h[1], h[2]] for h in a.halves}, re_target=a.re_target)
     return 0
 
 

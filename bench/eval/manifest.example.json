@@ -1,0 +1,22 @@
+{
+  "_doc": "Copy to results/eval/<name>/manifest.json and point at real files (paths relative to this file or the repo root). Run: python3 bench/score.py --manifest <it>",
+  "accuracy": {"file": "results/val395/errors.json", "ours": "ours", "openfoam": "OF"},
+  "holdout": {
+    "chan590": {"file": "results/val590/errors.json", "ours": "ours"}
+  },
+  "configs": {
+    "main": "results/ours395/run.json",
+    "holdout_chan590": "results/ours590/run.json"
+  },
+  "perf": {
+    "ours":     {"stock": ["results/bench/A-ours-stock/record/record.json", "results/bench/P-ours-stock/record/record.json"],
+                 "x16":   ["results/bench/A-ours-x16/record/record.json",   "results/bench/P-ours-x16/record/record.json"]},
+    "openfoam": {"stock": ["results/bench/A-of-stock/record/record.json",   "results/bench/P-of-stock/record/record.json"],
+                 "x16":   ["results/bench/A-of-x16/record/record.json",     "results/bench/P-of-x16/record/record.json"]}
+  },
+  "latency": {
+    "ours":     {"base": "results/bench/A-ours-x16/record/record.json", "injected": "results/bench/A-ours-x16-inj20/record/record.json"},
+    "openfoam": {"base": "results/bench/A-of-x16/record/record.json",   "injected": "results/bench/A-of-x16-inj20/record/record.json"}
+  },
+  "dt": {"ours": null, "openfoam": null}
+}
