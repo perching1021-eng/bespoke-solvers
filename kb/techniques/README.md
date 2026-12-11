@@ -27,3 +27,5 @@ Add new cards to the index below.
 | [cfl-limited-time-step](cfl-limited-time-step.md) | 3 | technique | verified (A-006: $\Delta t$ 0.3 at unchanged accuracy; CaNS `chkdt` read) |
 | [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |
 | [rk-stability-per-stage](rk-stability-per-stage.md) | 3 | technique | claimed (stability theory) |
+| [fourth-order-staggered-xz](fourth-order-staggered-xz.md) | 1, 3 | technique | claimed (Morinishi et al. 1998) |
+| [fourier-pseudospectral-xz](fourier-pseudospectral-xz.md) | 1, 3 | technique | claimed (KMM 1987; Lee & Moser 2015) |
