@@ -16,7 +16,7 @@ The target is $\mathrm{Re}_\tau = u_\tau\delta/\nu = 395$, so $u_\tau = 395\,\nu
 
 ## Case facts
 Read from the **OpenFOAM v2606** source and tutorial by the previous attempt on 2026-12-11 (`kb/solvers/openfoam.md`, from
-`archive/sproj-2026-12/notes/07`). Status **READ** means taken from the files but not yet re-extracted by `extract_spec.sh` in this repo (T-002).
+`git show c0d11ea:archive/sproj-2026-12/notes/07-channel395-reference-spec.md`). Status **READ** means taken from the files but not yet re-extracted by `extract_spec.sh` in this repo (T-002).
 | Item | Value | Status | Source file |
 |---|---|---|---|
 | tutorial path | `$FOAM_TUTORIALS/incompressible/pimpleFoam/LES/periodicPlaneChannel` in v2606 (renamed from `channel395`; same mesh and settings) | READ | tutorial tree |

@@ -1,8 +1,8 @@
 # channel395 solver v0: design (salvaged)
 
-**Provenance:** written 2026-12-11 in the previous attempt (`archive/sproj-2026-12/notes/08`) as the contract for the code now in
+**Provenance:** written 2026-12-11 in the previous attempt (`git show c0d11ea:archive/sproj-2026-12/notes/08-channel395-solver-design.md`) as the contract for the code now in
 `solvers/channel395/`. Aniruddh chose the *channel-optimised method* there, rather than copying pimpleFoam. Choices made within it are
-listed as assumption A17 in `archive/sproj-2026-12/00-assumptions-and-open-questions.md`. In this repo it is the **implemented
+listed as assumption A17 in `git show c0d11ea:archive/sproj-2026-12/00-assumptions-and-open-questions.md`. In this repo it is the **implemented
 candidate** for ADR-0006. The agents accept or replace it in T-011.
 
 Case (same as `cases/channel395/README.md`): domain $4 \times 2 \times 2$, periodic in $x$ and $z$, walls at $y = 0, 2$;

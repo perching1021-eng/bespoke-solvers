@@ -5,7 +5,7 @@ Its method was chosen for this case, to run fast and scale: a **staggered grid**
 FFT/tridiagonal pressure solve** with no iterations and no global reductions, on **$x$-pencils** with transposes.
 Design: [`docs/design/channel395-v0.md`](../../docs/design/channel395-v0.md). ADR-0006 decides whether this is *the* design (task T-011).
 
-**Provenance.** This code was written on 2026-12-11 in the previous attempt (`archive/sproj-2026-12/`) and salvaged into this
+**Provenance.** This code was written on 2026-12-11 in the previous attempt (index: `git show c0d11ea:archive/sproj-2026-12/README.md`) and salvaged into this
 repo the same day. It was re-verified on an independent machine (GCC 13 + OpenMPI 4.1 instead of GCC 16 + OpenMPI 5): all
 38 milestone test runs pass, and a fresh 20 000-step turbulent run reproduces the DNS agreement (see Status). It has **not**
 been through this repo's review or ADR-0007 gates yet: tasks T-012…T-016 are in `review` for that.
@@ -113,9 +113,9 @@ and FFTW plans with `FFTW_ESTIMATE`. The Status table and milestone rows below c
 - The resolved rms velocities are compared with the DNS. Should an LES match them, exceed them or fall below them? (See the results: which way does ours go?)
 
 ### M5
-17. `archive/sproj-2026-12/bench/run_c395.sh`: the same mesh rounding as `bench/setup_case.sh`, $\Delta t = 0.2/f$, the core pinning of `run_strong.sh`. `archive/sproj-2026-12/bench/run_strong.sh`: the new `pencil` decomposition (scotch is not built here).
-18. `archive/sproj-2026-12/bench/m5_series.sh` (the whole series), `archive/sproj-2026-12/bench/m5_report.py` (tables, plot, MPI counts as a difference of two run lengths so start-up cancels).
-19. A19 in ``archive/sproj-2026-12/00-assumptions-and-open-questions.md``: every measurement choice.
+17. `git show c0d11ea:archive/sproj-2026-12/bench/run_c395.sh`: the same mesh rounding as `bench/setup_case.sh`, $\Delta t = 0.2/f$, the core pinning of `run_strong.sh`. `git show c0d11ea:archive/sproj-2026-12/bench/run_strong.sh`: the new `pencil` decomposition (scotch is not built here).
+18. `git show c0d11ea:archive/sproj-2026-12/bench/m5_series.sh` (the whole series), `git show c0d11ea:archive/sproj-2026-12/bench/m5_report.py` (tables, plot, MPI counts as a difference of two run lengths so start-up cancels).
+19. A19 in `git show c0d11ea:archive/sproj-2026-12/00-assumptions-and-open-questions.md`: every measurement choice.
 
 **Probing questions:**
 - channel395's pressure solve speeds up only 1.8× on 4 ranks while its convection part speeds up 3.3×. What does each do per byte of memory it touches, and why does that decide the speed-up on this laptop?
