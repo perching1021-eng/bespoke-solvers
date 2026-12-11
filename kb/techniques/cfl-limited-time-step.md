@@ -6,8 +6,8 @@
   `a007-cfl-every-cost`); CaNS source read
 - **Novelty:** established (standard in FFT/finite-difference DNS codes, e.g. CaNS)
 - **Status:** adopted (A-007). `time.cfl = 1.0`, re-checked every step, is the rule for scorecard and hold-out runs. The fixed
-  $\Delta t = 0.3$ (A-006) holds on the stock mesh only; it is mesh-dependent (`a008-z2` vs `a008-z2-dt02` are outside $2\sigma$ on
-  40x50x60)
+  $\Delta t = 0.3$ (A-006) is mesh-dependent: accurate on 40x50x30 and 40x50x60, not on 80x50x60 (max CFL 2.1, `a008-x2z2-dt03` vs
+  `-dt017`). `time.cfl = 1.0` is converged on 40x50x30 and 40x50x60 (`a007-cfl1-0`, `t017-z2-dt015`)
 - **Predicted gain for channel395:** fewer steps per eddy turnover. Every phase of a step scales together, so the gain is the same at
   every scale and on every machine (CLAUDE.md rule 10).
   - Going from $\Delta t = 0.2$ to $0.4$ saves 50 % of time-to-solution.
@@ -76,8 +76,10 @@ Restarted from the developed field. WALE, 40 x 50 x 30, ~15.5 eddy turnovers per
 | 0.5 | 1.86 | 383.4 (383.0, 383.9) | $U^+$ and $v'^+$ (0.152 → 0.175) outside |
 
 The time error stays below the statistical spread up to a max CFL of ~1.2 and grows quickly after that. All runs were stable.
-This holds **on the stock mesh only**: on 40x50x60, $\Delta t = 0.3$ (max CFL ≈ 1.5–2.1) moves $\varepsilon_{U^+}$ and
-$\mathrm{Re}_\tau$ beyond $2\sigma$ of $\Delta t = 0.2$ (`a008-z2` vs `a008-z2-dt02`). A fixed step does not transfer; a CFL target does.
+A fixed step does not transfer in general: on 80x50x60, $\Delta t = 0.3$ (max CFL 2.1) is outside $2\sigma$ of $\Delta t = 0.17$
+(`a008-x2z2-dt03` vs `-dt017`). On 40x50x60, $\Delta t = 0.3$ (max CFL 0.93–1.51, mean 1.11) stays within $2\sigma$ of $\Delta t = 0.15$
+(`t017-z2-dt015`). An earlier comparison with $\Delta t = 0.2$ on that mesh looked like a failure, but 0.2 turned out to be the outlier
+of the series (below).
 
 ## Measured (A-007, CFL-adaptive)
 $\Delta t = C/\max\sum_i|u_i|/\Delta x_i$, the same start and window as A-006, judged against `a006-dt0-3`.
@@ -91,6 +93,10 @@ $\Delta t = C/\max\sum_i|u_i|/\Delta x_i$, the same start and window as A-006, j
   An adaptive step pins it at $C$ all the time, so $C = 1.2$ is closer to a fixed 0.36 than to 0.3.
 - **Check every step.** The max CFL drifts 15–20 % within 10 steps, so a 10-step check at $C = 1.2$ reached 1.45. One check (a sweep plus
   one global max) costs 87 µs, ~1 % of a step on the laptop (`a007-cfl-every-cost`).
+- **40x50x60** (the likely scorecard mesh; same start for every run, `t017-z2-dt015`): fixed $\Delta t$ 0.15 / 0.2 and `time.cfl` 0.8 /
+  1.0 (mean $\Delta t$ 0.219 / 0.272) give $\mathrm{Re}_\tau$ 403.0, 405.4, 404.1, 402.0, with 8-batch uncertainties of 0.8–1.4: no
+  trend with $\Delta t$. Against $\Delta t = 0.15$, `time.cfl` 0.8 and 1.0 are within $2\sigma$ for all five quantities, and fixed
+  0.2 is *outside* on $U^+$. That is a false alarm of the two-halves $\sigma$, which has one degree of freedom.
 - On the stock mesh the gain over a well-chosen fixed step is zero (mean $\Delta t$ 0.295 vs 0.3). The gain is transfer: the same
   rule is accurate on other meshes and at the hold-outs without a per-case $\Delta t$ sweep.
 

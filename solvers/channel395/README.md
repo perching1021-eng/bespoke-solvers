@@ -31,7 +31,8 @@ with the grid file's geometry (`grid.nx/ny/nz`, `case.Lx/Ly/Lz`, `grid.y_ratio`)
 `--set time.cfl=C`: $\Delta t = C/\max\sum_i|u_i|/\Delta x_i$ every `time.cfl_every` (1) steps, capped at `time.dt_max`. The
 statistics are then weighted by the time each sample stands for. **Scorecard and hold-out runs use `time.cfl=1.0`.** On the stock
 mesh it reproduces the $\Delta t = 0.3$ statistics within $2\sigma$ at the same mean step (run record `a007-cfl1-0`), and unlike a
-fixed step it transfers to other meshes and $\mathrm{Re}_\tau$. Target 1.2 is outside $2\sigma$ (`a007-cfl1-2`).
+fixed step it transfers to other meshes and $\mathrm{Re}_\tau$: it is also converged on 40x50x60, within $2\sigma$ of
+$\Delta t = 0.15$ from the same start (`t017-z2-dt015`). Target 1.2 is outside $2\sigma$ (`a007-cfl1-2`).
 
 A run writes to its `--out` folder:
 | File | What |
