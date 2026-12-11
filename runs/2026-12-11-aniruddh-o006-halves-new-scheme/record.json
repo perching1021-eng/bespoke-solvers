@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "slug": "o006-halves-new-scheme",
+  "question": "Does the solver's new output path (profile CSV contract + half windows, O-006) reproduce the existing analysis, and what statistical spread sigma_q do the halves give over a ~16 eddy-turnover window?",
+  "created_utc": "2026-12-11T16:38:55Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "834f161fb8",
+    "branch": "aniruddh/O-006-runjson-profiles",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "mpirun -n 2 build/channel395 -grid build/case/grid.dat -init restart:results/a001/new/restart.bin -steps 10000 -stats 0 -every 10 -log 1000 -save 5000 -out <run>; compare.py --sim <run>/profile.csv --label ours --halves ours <run>/profile_h1.csv <run>/profile_h2.csv",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "re_tau": 390.64,
+    "u_tau_force": 0.007812798508,
+    "avg_window_eddy_turnovers": 15.63,
+    "eps": {
+      "U+": 0.0273,
+      "urms+": 0.0766,
+      "vrms+": 0.1522,
+      "wrms+": 0.201,
+      "uv+": 0.0208
+    },
+    "sigma": {
+      "U+": 0.0011,
+      "urms+": 0.0082,
+      "vrms+": 0.0029,
+      "wrms+": 0.0098,
+      "uv+": 0.006
+    },
+    "urms+_peak": 3.115,
+    "urms+_peak_y+": 10.17,
+    "re_tau_profiles_py": 390.6
+  },
+  "files": [
+    "profile.csv",
+    "profile_h1.csv",
+    "profile_h2.csv",
+    "run.json",
+    "errors.json"
+  ]
+}
