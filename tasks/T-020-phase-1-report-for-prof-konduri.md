@@ -1,8 +1,8 @@
 ---
 id: T-020
 title: Phase-1 report for Prof. Konduri
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: docs/reports
 depends: [T-018, T-019]
@@ -22,3 +22,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 17:22 UTC orch: orch: deadline Wed 2026-12-16 (Aniruddh meets Prof. Konduri within a week). Contents and plan: O-014.
+- 2026-12-11 22:24 UTC aniruddh: claimed
