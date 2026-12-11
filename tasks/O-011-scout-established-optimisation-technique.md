@@ -1,7 +1,7 @@
 ---
 id: O-011
 title: Scout: established optimisation techniques for FFT/FD channel solvers (cards + shortlist)
-status: claimed
+status: review
 owner: aniruddh
 phase: 1b
 module: kb/techniques
@@ -42,3 +42,4 @@ MPI docs. Where scouting finds a code worth tracing, open or extend a `/survey` 
 - 2026-12-11 16:58 UTC aniruddh: Slice 1/4 done (transposes and FFTs): PR #9, cards distributed-tridiagonal-pcr, process-grid-autotune, alltoallw-subarray-transpose, overlap-transpose-fft; tasks A-003, A-004. Next slices: stencil kernels, time stepping, formulation.
 - 2026-12-11 17:03 UTC aniruddh: Slice 2/4 (stencil kernels): PR #10, A-005. Remaining: time stepping, formulation.
 - 2026-12-11 17:05 UTC orch: orch: scope fix: drop 'pinning on hybrid P/E cores' (laptop-specific, rule 10). Hybrid MPI+OpenMP stays, judged on cluster nodes.
+- 2026-12-11 17:35 UTC aniruddh: claimed -> review -- All 4 slices done: PR #9 (transposes/FFT), #10 (stencils), #12 (time stepping; cfl-limited dt measured in A-006), #14 (formulation). kb-only, author-merged after CI; please post-review. Experiments spun off: A-003, A-004, A-005, A-006 (PR #13), A-007, A-008.
