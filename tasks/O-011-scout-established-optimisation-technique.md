@@ -40,3 +40,4 @@ MPI docs. Where scouting finds a code worth tracing, open or extend a `/survey` 
 - 2026-12-11 16:52 UTC orch: created
 - 2026-12-11 16:56 UTC aniruddh: claimed
 - 2026-12-11 16:58 UTC aniruddh: Slice 1/4 done (transposes and FFTs): PR #9, cards distributed-tridiagonal-pcr, process-grid-autotune, alltoallw-subarray-transpose, overlap-transpose-fft; tasks A-003, A-004. Next slices: stencil kernels, time stepping, formulation.
+- 2026-12-11 17:03 UTC aniruddh: Slice 2/4 (stencil kernels): PR #10, A-005. Remaining: time stepping, formulation.
