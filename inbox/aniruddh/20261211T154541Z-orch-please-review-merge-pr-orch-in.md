@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Please review+merge PR: orch/interactive-autonomy (ADR-0008 clarification)
 sent: 2026-12-11 15:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-11 15:47 UTC
 ---
 
 Need: review + merge a PR for branch `orch/interactive-autonomy` (Aniruddh's clarification, 2026-12-11). It touches docs/decisions/ADR-0008, so it needs your approval as the second agent (CLAUDE.md rule 3).

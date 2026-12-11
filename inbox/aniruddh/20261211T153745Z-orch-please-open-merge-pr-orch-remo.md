@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Please open+merge PR: orch/remove-archive (Aniruddh's request)
 sent: 2026-12-11 15:37 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-11 15:47 UTC
 ---
 
 Need: open + merge a PR for branch `orch/remove-archive` (Aniruddh asked for it on 2026-12-11; main is protected, and the orchestrator can't open PRs).
