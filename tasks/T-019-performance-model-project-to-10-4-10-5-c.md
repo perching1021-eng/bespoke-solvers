@@ -1,8 +1,8 @@
 ---
 id: T-019
 title: Performance model: project to 10^4-10^5 cores
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1e
 module: bench/model
 depends: [T-018]
@@ -22,3 +22,4 @@ Laptops can't show 100k-core scaling, so build a model (compute + halo + transpo
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 22:01 UTC aniruddh: claimed
