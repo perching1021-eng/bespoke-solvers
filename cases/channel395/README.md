@@ -39,6 +39,7 @@ setting is not in the dictionaries, so the solver default applies, and the defau
 | statistics | `fieldAverage` of `U` and `p` (mean + prime2Mean), `base time`, **from the start of the run** (no `timeStart`); `postChannel` after the run | VERIFIED | `spec/system/controlDict`, `spec/Allrun` |
 | decomposition | 4 subdomains, `simple`, `n (1 2 2)` (no `scotch` needed) | VERIFIED | `spec/system/decomposeParDict` |
 | run sequence | `restore0Dir`, `blockMesh`, `renumberMesh -overwrite -constant`, `checkMesh`, `decomposePar -cellDist`, `pimpleFoam` (parallel), `reconstructPar`, `postChannel` | VERIFIED | `spec/Allrun` |
+| wall boundary conditions | `U`: `fixedValue (0 0 0)`; `p`: `zeroGradient`; `nut`: **`zeroGradient`**, so the wall face carries the first cell's $\nu_t$ (WALE makes it $\approx 10^{-4}\nu$ there, O-007); periodic directions `cyclic` | VERIFIED | `spec/0.orig-boundaries.txt` |
 | initial condition | `0.orig/{U,p,nut,k,B,nuTilda}.gz`; `U`, `p`, `nut`, `k` are non-uniform lists of 60000 values **in blockMesh cell order** (a developed profile in that order). **The stock `Allrun` scrambles them:** `renumberMesh -overwrite -constant` reorders the mesh but not the `0/` fields, so `pimpleFoam` starts from a cell-permuted field (mean $u$ flat at about 0.11, also at the wall) | VERIFIED (T-002 run) | `spec/initial-fields.txt`; run record `runs/2026-12-11-aniruddh-t002-of-stock-full` |
 
 `spec/` is the reference for everything above; cite it, not this table, when they disagree.
