@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "slug": "a008-z2",
+  "question": "A-008: channel395 on 40x50x60 (2x spanwise): does it fix the w' error that fails the ADR-0007 gate on the stock mesh?",
+  "created_utc": "2026-12-11T17:43:34Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "74d1d97ff6",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "make_grid.py --nz 60; mpirun --bind-to none -n 2 results/build-main/channel395 -grid grid-z2.dat -dt 0.3 -steps 13333 -stats 5000 -every 7 -log 250 -save 13333 -out <run>; compare.py --halves",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.057421042830638896,
+          "urms+": 0.07003046243460719,
+          "vrms+": 0.06305606165193703,
+          "wrms+": 0.06683102529400371,
+          "uv+": 0.019330269635248712,
+          "urms+_peak": 2.763074550436275,
+          "urms+_peak_y+": 10.483746705818348,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.008050489551,
+          "Re_tau": 402.52447755,
+          "Re_tau_rel_err": 0.019049310253164486,
+          "note": "",
+          "file": "results/a008/z2/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 74d1d97ff6 (40x50x60, 2 ranks, dt 0.3, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.008050489551   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.008050550794   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=1500.000000, t1=3999.900000, samples=1190, steps=8333",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 20.125418828544902,
+          "sigma": {
+            "U+": 0.001169387388754979,
+            "urms+": 0.0074154953740716775,
+            "vrms+": 0.005291129918090546,
+            "wrms+": 0.00874617962019033,
+            "uv+": 0.007717130050247655
+          }
+        }
+      }
+    },
+    "re_tau": 402.5,
+    "mesh": "40x50x60",
+    "dt": 0.3
+  }
+}
