@@ -1,7 +1,7 @@
 ---
 id: O-004
 title: OpenFOAM baseline: MPI profile + latency exposure at stock/x4/x16 sizes
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: bench
@@ -27,3 +27,4 @@ The OpenFOAM baseline's measured communication profile and latency exposure, at 
 - 2026-12-11 14:02 UTC orch: Salvage: previous attempt measured pimpleFoam 394.5 Allreduce, 1857 Isend, 619 Waitall per step (60k, 4 ranks) with the old counter (kb/solvers/openfoam.md section 9). Re-measure with bench/mpicount after O-008.
 - 2026-12-11 21:31 UTC aniruddh: claimed
 - 2026-12-11 21:32 UTC aniruddh: Series running (aniruddh): results/o004/run.sh (PID 953504), log results/o004/run.log, tree results/wt-t018 (run_baseline SIZE from PR #23). Both codes, stock/x4/x16, np 4, --mpicount (3 repeats long + 1 short run for start-up cancelling), +20 us injected at x16. Fixed on PR #23: run_scaling passed a relative MPICOUNT_DIR, so OpenFOAM's mpicount.json was lost (run_baseline cds into the case). Smoke: pimpleFoam stock np4 = ~394 Allreduce, 1859 Isend, 620 Waitall per step (matches the salvage).
+- 2026-12-11 21:47 UTC aniruddh: claimed -> review -- Record o004-mpi-profile (16 mpicount records, start-up cancelled). kb note PR #27 (docs, auto-merge). OF 386-413 Allreduce + 1822-2379 Isend per step, exposure ~1; ours 4 Allreduce + 12 all-to-alls + 50 halo msgs, exposure 1.04 (stock). Needs PR #23 (MPICOUNT_DIR fix).
