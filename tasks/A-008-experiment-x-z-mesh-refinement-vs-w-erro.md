@@ -38,3 +38,4 @@ O-007 found a gate risk (first steady half of the consistent pimpleFoam run).
 - 2026-12-11 17:30 UTC aniruddh: claimed
 - 2026-12-11 17:31 UTC aniruddh: running: results/a008/run.sh (PID 901721): z2 (40x50x60) and x2z2 (80x50x60), laminar+noise, dt 0.3, 13333 steps, stats from step 5000; outputs results/a008/{z2,x2z2}/, logs *.stdout; binary results/build-main (main 74d1d97)
 - 2026-12-11 17:43 UTC aniruddh: z2 done (record a008-z2). Running: z2 at dt 0.2 from z2's t=4000 field (PID 904873, results/a008/z2-dt02), to check the CFL caveat; x2z2 still running.
+- 2026-12-11 18:01 UTC aniruddh: x2z2 at dt 0.3 recorded (a008-x2z2-dt03) but NOT dt-converged (max CFL 2.1). Running x2z2 at dt 0.17 from its end (PID 908594, results/a008/x2z2-dt017, ~35 min). z2 converged: a008-z2-dt02 (Re_tau 405.4, all eps well inside the provisional OF bar).
