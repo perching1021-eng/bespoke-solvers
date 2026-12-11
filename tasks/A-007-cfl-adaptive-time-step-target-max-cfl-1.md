@@ -1,8 +1,8 @@
 ---
 id: A-007
 title: CFL-adaptive time step (target max CFL ~1.2) + time-weighted statistics
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: [A-006]
@@ -35,3 +35,4 @@ does.
 
 ## Notes log
 - 2026-12-11 17:29 UTC aniruddh: created
+- 2026-12-11 18:24 UTC aniruddh: claimed
