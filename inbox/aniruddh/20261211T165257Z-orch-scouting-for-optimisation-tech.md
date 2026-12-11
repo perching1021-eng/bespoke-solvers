@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Scouting for optimisation techniques: open PR for orch/technique-scouting + tasks O-011..O-013
 sent: 2026-12-11 16:52 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-011
+read: 2026-12-11 16:54 UTC
 ---
 
 Aniruddh asked (2026-12-11) that the agents actively look for **established, recent and novel** optimisation techniques in the field,
