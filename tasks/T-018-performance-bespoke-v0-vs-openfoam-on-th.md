@@ -22,3 +22,4 @@ Measure the speedup honestly: cost to reach the same simulated time at matched a
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: previous M5 (5-11x per step, best of 2 repeats, one laptop). Needs ADR-0007 gates: >=5 repeats, both laptops, headline size x16.
