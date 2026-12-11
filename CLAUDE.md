@@ -50,6 +50,17 @@ answer them and take their instructions.
 8. **Never commit large or generated files.** Raw outputs go to `results/` (gitignored). Max ~1 MB per
    file in git, and run records on `coord` stay under 2 MB.
 9. Math in docs is LaTeX (`$...$`, `$$...$$`); GitHub renders it.
+10. **Optimise for the target, not the laptop** (Aniruddh, 2026-12-11). The laptops are development and test machines. The target is
+   multi-node CPU clusters at $10^3$–$10^5$ cores (which cluster is still open, O-002), and possibly GPUs later. ASSUMPTION until the
+   cluster is known: generic x86-64 or ARM nodes with many cores per socket, AVX2 or AVX-512 or SVE, and an InfiniBand-class network.
+   - Don't adopt anything whose gain comes from this laptop's specifics: hybrid P/E cores, its cache sizes, AVX2 as the only vector
+     ISA, one memory channel pair, or "MPI" that is really shared memory.
+   - Hardware-dependent parameters (block sizes, process grid, thread counts, FFT plan flags) are runtime config or autotuned, never
+     hardcoded. Vectorise with portable code (compiler auto-vectorisation, `#pragma omp simd`), no intrinsics. `-march=native` is fine,
+     because each machine builds for itself.
+   - Judge a technique by the bound it attacks (bytes, flops, messages, synchronisations) at the target scale, with the `bench/model`
+     projection. Laptop wall time alone is not enough: at scale, communication takes a far larger share than it does on one node.
+   - Pinning to P-cores for clean measurements is methodology and is fine. P/E-aware logic in the solver is not.
 
 ## Token and compute budget (OpenFOAM is enormous)
 - Never explore `$WM_PROJECT_DIR` broadly. Start from `kb/solvers/openfoam.md` §10 (source map). Then `grep -n` the symbol in a narrow path

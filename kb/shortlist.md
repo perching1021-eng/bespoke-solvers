@@ -5,8 +5,10 @@ new measurement changes a cost fraction. The top rows that aren't queued yet sho
 
 ## Scoring
 For each row:
-- $G$: predicted fraction of time-to-solution saved at the scale named in the row, from a measured cost fraction (Amdahl). For example,
-  if the transposes are 30 % of a step and the technique halves them, then $G = 0.15$.
+- $G$: predicted fraction of time-to-solution saved **at the target scale** (multi-node CPU cluster, $p = 10^3$–$10^4$; CLAUDE.md rule 10),
+  by Amdahl on the cost fractions there. Get those fractions from `bench/model/project.py` (compute from our measurements, communication
+  from the model), not from the laptop's own fractions. For example, if the transposes are 30 % of a step at the target and the technique
+  halves them, then $G = 0.15$. Gains that exist only on the laptop (hybrid P/E cores, its caches, AVX2-only) score 0.
 - $C$: confidence. 0.25 = claimed elsewhere on a different problem; 0.5 = claimed on a similar problem (FFT or finite-difference
   channel or box turbulence); 1 = measured in our code.
 - $E$: effort in agent-days (1, 2, 5, 10).
@@ -17,7 +19,7 @@ $$\text{score} = \frac{G \cdot C \cdot R}{E}$$
 Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
 yet, go in the second table with the phase in which they can be tried.
 
-## Now (laptop, and the cluster once available)
+## Now (gain at the target scale; testable on the laptop or the cluster now)
 | Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | all-to-all volume (pressure solve) | cluster, $10^3$+ ranks | 0.20 | 0.5 | 5 | 1 | 0.020 | idea (A-004) |
