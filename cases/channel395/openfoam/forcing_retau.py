@@ -38,14 +38,15 @@ def main():
     if not G:
         sys.exit(f"{a.log}: no 'pressure gradient' lines")
     re_tau = lambda g: math.sqrt(max(g, 0.0) * a.delta) * a.delta / a.nu
-    t = 0.0
-    while t < G[-1][0]:
-        v = [g for tt, g in G if t < tt <= t + a.window]
-        if v:
-            print(f"t {t:7.1f}-{t + a.window:7.1f} ({len(v):6d} steps): Re_tau {re_tau(sum(v) / len(v)):6.1f}")
-        t += a.window
     t0 = a.t0 if a.t0 is not None else G[0][0] - 1e-9
     t1 = a.t1 if a.t1 is not None else G[-1][0]
+    t = a.t0 if a.t0 is not None else 0.0          # windows of the listing start at --from and stop at --to
+    while t < t1 - 1e-9:
+        hi = min(t + a.window, t1)
+        v = [g for tt, g in G if t < tt <= hi + 1e-9]
+        if v:
+            print(f"t {t:7.1f}-{hi:7.1f} ({len(v):6d} steps): Re_tau {re_tau(sum(v) / len(v)):6.1f}")
+        t += a.window
     v = [g for tt, g in G if t0 < tt <= t1 + 1e-9]
     w = [re_tau(sum(x) / len(x)) for x in
          ([g for tt, g in G if t0 + k * a.window < tt <= t0 + (k + 1) * a.window] for k in range(int((t1 - t0) // a.window)))
