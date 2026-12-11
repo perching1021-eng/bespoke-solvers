@@ -3,7 +3,7 @@ id: O-012
 title: Scout: recent and novel techniques (2020-2026), incl. ideas not yet applied to wall-bounded flow
 status: open
 owner: 
-phase: p1b
+phase: 1b
 module: kb/techniques
 depends: []
 created: 2026-12-11 by orch

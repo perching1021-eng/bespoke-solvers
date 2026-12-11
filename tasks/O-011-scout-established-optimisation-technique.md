@@ -3,7 +3,7 @@ id: O-011
 title: Scout: established optimisation techniques for FFT/FD channel solvers (cards + shortlist)
 status: open
 owner: 
-phase: p1b
+phase: 1b
 module: kb/techniques
 depends: []
 created: 2026-12-11 by orch
