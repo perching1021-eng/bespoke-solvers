@@ -1,0 +1,1051 @@
+{
+  "schema": 1,
+  "slug": "o004-of-x16-inj20-long",
+  "question": "O-004: pimpleFoam MPI profile per step at x16, np 4 (long run, injected 20 us)",
+  "created_utc": "2026-12-11T21:41:20Z",
+  "agent": "?",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "258cdc3ca7-dirty",
+    "branch": "HEAD",
+    "dirty": true
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "SIZE=x16 MPIRUN_FLAGS='--bind-to core --map-by core' cases/channel395/openfoam/run_baseline.sh {np} 25 o004-x16",
+  "parser": "openfoam",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": true,
+    "inject_us": 20.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 4,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 34.51,
+          "steps": 25,
+          "time_per_step_s": 1.316315789473684,
+          "timers": {},
+          "dt": 0.2,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 59.6031554450019,
+          "mpi": {
+            "ranks": 4,
+            "injected": {
+              "alpha_us": 20,
+              "beta_ns_per_byte": 0
+            },
+            "totals_per_rank": {
+              "wall_s": {
+                "min": 34.8215345,
+                "mean": 34.8240335,
+                "max": 34.8271035
+              },
+              "mpi_time_s": {
+                "min": 0.738487976,
+                "mean": 0.87279011,
+                "max": 1.08013378
+              },
+              "injected_delay_s": {
+                "min": 1.695,
+                "mean": 1.695015,
+                "max": 1.69502
+              }
+            },
+            "by_category": {
+              "p2p_send": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.03149454375
+              },
+              "p2p_recv": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.03229073475
+              },
+              "wait": {
+                "calls": 83629.0,
+                "bytes": 0.0,
+                "time_s": 0.7206728299999999
+              },
+              "collective": {
+                "calls": 10992.0,
+                "bytes": 113565.0,
+                "time_s": 0.08748752875
+              },
+              "alltoall": {
+                "calls": 3.0,
+                "bytes": 36.0,
+                "time_s": 0.000844174
+              }
+            },
+            "functions": {
+              "Send": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 1
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 60
+                },
+                "time_s": {
+                  "mean": 2.04375e-06,
+                  "max": 3.515e-06
+                }
+              },
+              "Isend": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0314925,
+                  "max": 0.0337966
+                }
+              },
+              "Recv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 180
+                },
+                "time_s": {
+                  "mean": 5.3475e-07,
+                  "max": 2.139e-06
+                }
+              },
+              "Irecv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0322902,
+                  "max": 0.0351392
+                }
+              },
+              "Waitall": {
+                "category": "wait",
+                "calls": {
+                  "min": 20920,
+                  "mean": 20920,
+                  "max": 20920
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.71734,
+                  "max": 0.907119
+                }
+              },
+              "Test": {
+                "category": "wait",
+                "calls": {
+                  "min": 62709,
+                  "mean": 62709,
+                  "max": 62709
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.00333283,
+                  "max": 0.00362389
+                }
+              },
+              "Allreduce": {
+                "category": "collective",
+                "calls": {
+                  "min": 10920,
+                  "mean": 10920,
+                  "max": 10920
+                },
+                "bytes": {
+                  "mean": 105647,
+                  "max": 105647
+                },
+                "time_s": {
+                  "mean": 0.0812921,
+                  "max": 0.0900823
+                }
+              },
+              "Bcast": {
+                "category": "collective",
+                "calls": {
+                  "min": 70,
+                  "mean": 70,
+                  "max": 70
+                },
+                "bytes": {
+                  "mean": 7886,
+                  "max": 7886
+                },
+                "time_s": {
+                  "mean": 0.00618692,
+                  "max": 0.00929707
+                }
+              },
+              "Allgather": {
+                "category": "collective",
+                "calls": {
+                  "min": 2,
+                  "mean": 2,
+                  "max": 2
+                },
+                "bytes": {
+                  "mean": 32,
+                  "max": 32
+                },
+                "time_s": {
+                  "mean": 8.50875e-06,
+                  "max": 1.0656e-05
+                }
+              },
+              "Alltoall": {
+                "category": "alltoall",
+                "calls": {
+                  "min": 3,
+                  "mean": 3,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 36,
+                  "max": 36
+                },
+                "time_s": {
+                  "mean": 0.000844174,
+                  "max": 0.00159245
+                }
+              }
+            },
+            "per_step": {
+              "p2p_send": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.00125978175
+              },
+              "p2p_recv": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.00129162939
+              },
+              "wait": {
+                "calls": 3345.16,
+                "bytes": 0.0,
+                "time_s": 0.0288269132
+              },
+              "collective": {
+                "calls": 439.68,
+                "bytes": 4542.6,
+                "time_s": 0.00349950115
+              },
+              "alltoall": {
+                "calls": 0.12,
+                "bytes": 1.44,
+                "time_s": 3.376696e-05
+              },
+              "mpi_time_s": 0.0349116044,
+              "injected_s": 0.0678006
+            }
+          }
+        },
+        {
+          "wall_s": 34.43,
+          "steps": 25,
+          "time_per_step_s": 1.3121052631578947,
+          "timers": {},
+          "dt": 0.2,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 59.24799023199739,
+          "mpi": {
+            "ranks": 4,
+            "injected": {
+              "alpha_us": 20,
+              "beta_ns_per_byte": 0
+            },
+            "totals_per_rank": {
+              "wall_s": {
+                "min": 34.7550839,
+                "mean": 34.7556589,
+                "max": 34.7561667
+              },
+              "mpi_time_s": {
+                "min": 0.7208414,
+                "mean": 0.835705849,
+                "max": 0.9271698
+              },
+              "injected_delay_s": {
+                "min": 1.695,
+                "mean": 1.695015,
+                "max": 1.69502
+              }
+            },
+            "by_category": {
+              "p2p_send": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.0309998585
+              },
+              "p2p_recv": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.031898935
+              },
+              "wait": {
+                "calls": 83629.0,
+                "bytes": 0.0,
+                "time_s": 0.68878898
+              },
+              "collective": {
+                "calls": 10992.0,
+                "bytes": 113565.0,
+                "time_s": 0.08315795625
+              },
+              "alltoall": {
+                "calls": 3.0,
+                "bytes": 36.0,
+                "time_s": 0.000860009
+              }
+            },
+            "functions": {
+              "Send": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 1
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 60
+                },
+                "time_s": {
+                  "mean": 1.7585e-06,
+                  "max": 3.735e-06
+                }
+              },
+              "Isend": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0309981,
+                  "max": 0.0321409
+                }
+              },
+              "Recv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 180
+                },
+                "time_s": {
+                  "mean": 5.35e-07,
+                  "max": 2.14e-06
+                }
+              },
+              "Irecv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0318984,
+                  "max": 0.0348844
+                }
+              },
+              "Waitall": {
+                "category": "wait",
+                "calls": {
+                  "min": 20920,
+                  "mean": 20920,
+                  "max": 20920
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.685513,
+                  "max": 0.777843
+                }
+              },
+              "Test": {
+                "category": "wait",
+                "calls": {
+                  "min": 62709,
+                  "mean": 62709,
+                  "max": 62709
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.00327598,
+                  "max": 0.00347023
+                }
+              },
+              "Allreduce": {
+                "category": "collective",
+                "calls": {
+                  "min": 10920,
+                  "mean": 10920,
+                  "max": 10920
+                },
+                "bytes": {
+                  "mean": 105647,
+                  "max": 105647
+                },
+                "time_s": {
+                  "mean": 0.0766501,
+                  "max": 0.102473
+                }
+              },
+              "Bcast": {
+                "category": "collective",
+                "calls": {
+                  "min": 70,
+                  "mean": 70,
+                  "max": 70
+                },
+                "bytes": {
+                  "mean": 7886,
+                  "max": 7886
+                },
+                "time_s": {
+                  "mean": 0.00650049,
+                  "max": 0.0117306
+                }
+              },
+              "Allgather": {
+                "category": "collective",
+                "calls": {
+                  "min": 2,
+                  "mean": 2,
+                  "max": 2
+                },
+                "bytes": {
+                  "mean": 32,
+                  "max": 32
+                },
+                "time_s": {
+                  "mean": 7.36625e-06,
+                  "max": 1.1488e-05
+                }
+              },
+              "Alltoall": {
+                "category": "alltoall",
+                "calls": {
+                  "min": 3,
+                  "mean": 3,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 36,
+                  "max": 36
+                },
+                "time_s": {
+                  "mean": 0.000860009,
+                  "max": 0.0015913
+                }
+              }
+            },
+            "per_step": {
+              "p2p_send": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.00123999434
+              },
+              "p2p_recv": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.0012759574000000002
+              },
+              "wait": {
+                "calls": 3345.16,
+                "bytes": 0.0,
+                "time_s": 0.0275515592
+              },
+              "collective": {
+                "calls": 439.68,
+                "bytes": 4542.6,
+                "time_s": 0.00332631825
+              },
+              "alltoall": {
+                "calls": 0.12,
+                "bytes": 1.44,
+                "time_s": 3.440036e-05
+              },
+              "mpi_time_s": 0.03342823396,
+              "injected_s": 0.0678006
+            }
+          }
+        },
+        {
+          "wall_s": 34.27,
+          "steps": 25,
+          "time_per_step_s": 1.3052631578947371,
+          "timers": {},
+          "dt": 0.2,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 58.94625328500115,
+          "mpi": {
+            "ranks": 4,
+            "injected": {
+              "alpha_us": 20,
+              "beta_ns_per_byte": 0
+            },
+            "totals_per_rank": {
+              "wall_s": {
+                "min": 34.5858934,
+                "mean": 34.5867206,
+                "max": 34.5878813
+              },
+              "mpi_time_s": {
+                "min": 0.686197388,
+                "mean": 0.840869356,
+                "max": 1.0534664
+              },
+              "injected_delay_s": {
+                "min": 1.695,
+                "mean": 1.695015,
+                "max": 1.69502
+              }
+            },
+            "by_category": {
+              "p2p_send": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.0308203485
+              },
+              "p2p_recv": {
+                "calls": 62757.75,
+                "bytes": 820788045.0,
+                "time_s": 0.0316950755
+              },
+              "wait": {
+                "calls": 83629.0,
+                "bytes": 0.0,
+                "time_s": 0.6994415100000001
+              },
+              "collective": {
+                "calls": 10992.0,
+                "bytes": 113565.0,
+                "time_s": 0.07814342219999999
+              },
+              "alltoall": {
+                "calls": 3.0,
+                "bytes": 36.0,
+                "time_s": 0.000769289
+              }
+            },
+            "functions": {
+              "Send": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 1
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 60
+                },
+                "time_s": {
+                  "mean": 1.7485e-06,
+                  "max": 3.785e-06
+                }
+              },
+              "Isend": {
+                "category": "p2p_send",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0308186,
+                  "max": 0.0326979
+                }
+              },
+              "Recv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 0,
+                  "mean": 0.75,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 45,
+                  "max": 180
+                },
+                "time_s": {
+                  "mean": 5.755e-07,
+                  "max": 2.302e-06
+                }
+              },
+              "Irecv": {
+                "category": "p2p_recv",
+                "calls": {
+                  "min": 62757,
+                  "mean": 62757,
+                  "max": 62757
+                },
+                "bytes": {
+                  "mean": 820788000.0,
+                  "max": 841411000.0
+                },
+                "time_s": {
+                  "mean": 0.0316945,
+                  "max": 0.0349291
+                }
+              },
+              "Waitall": {
+                "category": "wait",
+                "calls": {
+                  "min": 20920,
+                  "mean": 20920,
+                  "max": 20920
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.696131,
+                  "max": 0.903001
+                }
+              },
+              "Test": {
+                "category": "wait",
+                "calls": {
+                  "min": 62709,
+                  "mean": 62709,
+                  "max": 62709
+                },
+                "bytes": {
+                  "mean": 0,
+                  "max": 0
+                },
+                "time_s": {
+                  "mean": 0.00331051,
+                  "max": 0.00350908
+                }
+              },
+              "Allreduce": {
+                "category": "collective",
+                "calls": {
+                  "min": 10920,
+                  "mean": 10920,
+                  "max": 10920
+                },
+                "bytes": {
+                  "mean": 105647,
+                  "max": 105647
+                },
+                "time_s": {
+                  "mean": 0.0732274,
+                  "max": 0.0840899
+                }
+              },
+              "Bcast": {
+                "category": "collective",
+                "calls": {
+                  "min": 70,
+                  "mean": 70,
+                  "max": 70
+                },
+                "bytes": {
+                  "mean": 7886,
+                  "max": 7886
+                },
+                "time_s": {
+                  "mean": 0.00490394,
+                  "max": 0.00823089
+                }
+              },
+              "Allgather": {
+                "category": "collective",
+                "calls": {
+                  "min": 2,
+                  "mean": 2,
+                  "max": 2
+                },
+                "bytes": {
+                  "mean": 32,
+                  "max": 32
+                },
+                "time_s": {
+                  "mean": 1.20822e-05,
+                  "max": 1.4436e-05
+                }
+              },
+              "Alltoall": {
+                "category": "alltoall",
+                "calls": {
+                  "min": 3,
+                  "mean": 3,
+                  "max": 3
+                },
+                "bytes": {
+                  "mean": 36,
+                  "max": 36
+                },
+                "time_s": {
+                  "mean": 0.000769289,
+                  "max": 0.00217361
+                }
+              }
+            },
+            "per_step": {
+              "p2p_send": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.00123281394
+              },
+              "p2p_recv": {
+                "calls": 2510.31,
+                "bytes": 32831521.8,
+                "time_s": 0.0012678030200000002
+              },
+              "wait": {
+                "calls": 3345.16,
+                "bytes": 0.0,
+                "time_s": 0.027977660400000003
+              },
+              "collective": {
+                "calls": 439.68,
+                "bytes": 4542.6,
+                "time_s": 0.0031257368879999995
+              },
+              "alltoall": {
+                "calls": 0.12,
+                "bytes": 1.44,
+                "time_s": 3.077156e-05
+              },
+              "mpi_time_s": 0.03363477424,
+              "injected_s": 0.0678006
+            }
+          }
+        }
+      ],
+      "median_wall_s": 34.43,
+      "min_wall_s": 34.27,
+      "spread_pct": 0.6970665117629825,
+      "median_time_per_step_s": 1.3121052631578947,
+      "median_run": {
+        "time_per_step_s": 1.3121052631578947,
+        "steps": 25,
+        "dt": 0.2,
+        "cells": null,
+        "mpi": {
+          "ranks": 4,
+          "injected": {
+            "alpha_us": 20,
+            "beta_ns_per_byte": 0
+          },
+          "totals_per_rank": {
+            "wall_s": {
+              "min": 34.7550839,
+              "mean": 34.7556589,
+              "max": 34.7561667
+            },
+            "mpi_time_s": {
+              "min": 0.7208414,
+              "mean": 0.835705849,
+              "max": 0.9271698
+            },
+            "injected_delay_s": {
+              "min": 1.695,
+              "mean": 1.695015,
+              "max": 1.69502
+            }
+          },
+          "by_category": {
+            "p2p_send": {
+              "calls": 62757.75,
+              "bytes": 820788045.0,
+              "time_s": 0.0309998585
+            },
+            "p2p_recv": {
+              "calls": 62757.75,
+              "bytes": 820788045.0,
+              "time_s": 0.031898935
+            },
+            "wait": {
+              "calls": 83629.0,
+              "bytes": 0.0,
+              "time_s": 0.68878898
+            },
+            "collective": {
+              "calls": 10992.0,
+              "bytes": 113565.0,
+              "time_s": 0.08315795625
+            },
+            "alltoall": {
+              "calls": 3.0,
+              "bytes": 36.0,
+              "time_s": 0.000860009
+            }
+          },
+          "functions": {
+            "Send": {
+              "category": "p2p_send",
+              "calls": {
+                "min": 0,
+                "mean": 0.75,
+                "max": 1
+              },
+              "bytes": {
+                "mean": 45,
+                "max": 60
+              },
+              "time_s": {
+                "mean": 1.7585e-06,
+                "max": 3.735e-06
+              }
+            },
+            "Isend": {
+              "category": "p2p_send",
+              "calls": {
+                "min": 62757,
+                "mean": 62757,
+                "max": 62757
+              },
+              "bytes": {
+                "mean": 820788000.0,
+                "max": 841411000.0
+              },
+              "time_s": {
+                "mean": 0.0309981,
+                "max": 0.0321409
+              }
+            },
+            "Recv": {
+              "category": "p2p_recv",
+              "calls": {
+                "min": 0,
+                "mean": 0.75,
+                "max": 3
+              },
+              "bytes": {
+                "mean": 45,
+                "max": 180
+              },
+              "time_s": {
+                "mean": 5.35e-07,
+                "max": 2.14e-06
+              }
+            },
+            "Irecv": {
+              "category": "p2p_recv",
+              "calls": {
+                "min": 62757,
+                "mean": 62757,
+                "max": 62757
+              },
+              "bytes": {
+                "mean": 820788000.0,
+                "max": 841411000.0
+              },
+              "time_s": {
+                "mean": 0.0318984,
+                "max": 0.0348844
+              }
+            },
+            "Waitall": {
+              "category": "wait",
+              "calls": {
+                "min": 20920,
+                "mean": 20920,
+                "max": 20920
+              },
+              "bytes": {
+                "mean": 0,
+                "max": 0
+              },
+              "time_s": {
+                "mean": 0.685513,
+                "max": 0.777843
+              }
+            },
+            "Test": {
+              "category": "wait",
+              "calls": {
+                "min": 62709,
+                "mean": 62709,
+                "max": 62709
+              },
+              "bytes": {
+                "mean": 0,
+                "max": 0
+              },
+              "time_s": {
+                "mean": 0.00327598,
+                "max": 0.00347023
+              }
+            },
+            "Allreduce": {
+              "category": "collective",
+              "calls": {
+                "min": 10920,
+                "mean": 10920,
+                "max": 10920
+              },
+              "bytes": {
+                "mean": 105647,
+                "max": 105647
+              },
+              "time_s": {
+                "mean": 0.0766501,
+                "max": 0.102473
+              }
+            },
+            "Bcast": {
+              "category": "collective",
+              "calls": {
+                "min": 70,
+                "mean": 70,
+                "max": 70
+              },
+              "bytes": {
+                "mean": 7886,
+                "max": 7886
+              },
+              "time_s": {
+                "mean": 0.00650049,
+                "max": 0.0117306
+              }
+            },
+            "Allgather": {
+              "category": "collective",
+              "calls": {
+                "min": 2,
+                "mean": 2,
+                "max": 2
+              },
+              "bytes": {
+                "mean": 32,
+                "max": 32
+              },
+              "time_s": {
+                "mean": 7.36625e-06,
+                "max": 1.1488e-05
+              }
+            },
+            "Alltoall": {
+              "category": "alltoall",
+              "calls": {
+                "min": 3,
+                "mean": 3,
+                "max": 3
+              },
+              "bytes": {
+                "mean": 36,
+                "max": 36
+              },
+              "time_s": {
+                "mean": 0.000860009,
+                "max": 0.0015913
+              }
+            }
+          },
+          "per_step": {
+            "p2p_send": {
+              "calls": 2510.31,
+              "bytes": 32831521.8,
+              "time_s": 0.00123999434
+            },
+            "p2p_recv": {
+              "calls": 2510.31,
+              "bytes": 32831521.8,
+              "time_s": 0.0012759574000000002
+            },
+            "wait": {
+              "calls": 3345.16,
+              "bytes": 0.0,
+              "time_s": 0.0275515592
+            },
+            "collective": {
+              "calls": 439.68,
+              "bytes": 4542.6,
+              "time_s": 0.00332631825
+            },
+            "alltoall": {
+              "calls": 0.12,
+              "bytes": 1.44,
+              "time_s": 3.440036e-05
+            },
+            "mpi_time_s": 0.03342823396,
+            "injected_s": 0.0678006
+          }
+        }
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "4x1": 1.0
+    },
+    "strong_efficiency": {
+      "4x1": 1.0
+    },
+    "basis": "median_time_per_step_s"
+  }
+}
