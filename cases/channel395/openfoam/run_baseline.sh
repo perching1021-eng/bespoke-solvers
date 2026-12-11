@@ -34,7 +34,8 @@ blockMesh > log.blockMesh 2>&1
 # 0/ fields are renumbered too. The stock 'renumberMesh -overwrite -constant' leaves 0/ in blockMesh order and pimpleFoam
 # then starts from a cell-scrambled field (T-002; check with check_initial_order.py).
 renumberMesh -overwrite > log.renumberMesh 2>&1
-echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT size=$SIZE case=$CASE"
+CELLS="$(awk '/nCells:/{print $2; exit}' log.blockMesh)"
+echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT cells=$CELLS size=$SIZE case=$CASE"
 if [ "$NP" -gt 1 ]; then
   foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict >/dev/null
   # default: simple pencils (1 x py x pz), the same subdomains as our solver (scotch is a stub without ThirdParty)
