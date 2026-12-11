@@ -1,1 +1,7 @@
-{}
+{
+  "orch": {
+    "prefix": "O",
+    "human": "Orchestrator (Aniruddh's planning chat)",
+    "registered": "2026-12-11 13:16 UTC"
+  }
+}
