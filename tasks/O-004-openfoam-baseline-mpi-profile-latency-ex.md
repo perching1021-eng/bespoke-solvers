@@ -1,8 +1,8 @@
 ---
 id: O-004
 title: OpenFOAM baseline: MPI profile + latency exposure at stock/x4/x16 sizes
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: bench
 depends: [T-002]
@@ -25,3 +25,4 @@ The OpenFOAM baseline's measured communication profile and latency exposure, at 
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
 - 2026-12-11 14:02 UTC orch: Salvage: previous attempt measured pimpleFoam 394.5 Allreduce, 1857 Isend, 619 Waitall per step (60k, 4 ranks) with the old counter (kb/solvers/openfoam.md section 9). Re-measure with bench/mpicount after O-008.
+- 2026-12-11 21:31 UTC aniruddh: claimed
