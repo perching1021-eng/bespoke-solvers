@@ -9,7 +9,9 @@
 | `run_baseline.sh NP STEPS [TAG]` | fresh copy of the tutorial into `runs/<TAG>-np<NP>/` (gitignored), `endTime` = `STEPS·deltaT`, no field writes, `renumberMesh` **with** the fields (see below), decomposes and runs `pimpleFoam` with pinning; the solver log goes to stdout for the harness |
 | `check_initial_order.py CASE` | is `0/U` in the mesh's cell order? (needs `0/Cy` from `postProcess -func writeCellCentres -time 0`) |
 | `spec/` | snapshot of the v2606 tutorial dictionaries, `Allrun` and `checkMesh` summary (T-002): the source for the case-facts table in `../README.md` |
-| `to_profile.py` | _T-004:_ convert averaged OpenFOAM output → profile CSV contract (`docs/validation-protocol.md` §3) |
+| `run_accuracy.sh NP TAG [stock-ic]` | long accuracy run (O-007, T-004): the stock case to $t = 3\,T_{half}$ (default 4500), fields written at $T_{half}$, $2T_{half}$, $3T_{half}$ with `fieldAverage` restarting at each write, so the last two writes are the two halves of the averaging window (ADR-0007). Consistent initial field by default; `stock-ic` reproduces the stock scrambled start. Env `DT`, `T_HALF`, `FOAM_SET` (dictionary edits for sensitivity variants, kept in `log.foamSet`) |
+| `to_profile.py CASE --start T0 --times T1 [T2] -o DIR` | averaged OpenFOAM output → profile CSV contract (`docs/validation-protocol.md` §3) with half windows: same centring and folding as our solver; $u_\tau$ from the logged `meanVelocityForce` gradient; also the viscous wall-gradient $u_\tau$ and $\nu_t$ at the wall for reference; `--self-test` (synthetic case with hand-computed answers) |
+| `forcing_retau.py LOG [--window W] [--from T0] [--to T1]` | $\mathrm{Re}_\tau$ per time window from the logged forcing gradient: shows transients and the window-to-window spread |
 
 Benchmark through the harness (it parses `ExecutionTime` per step and drops warm-up steps):
 ```bash
