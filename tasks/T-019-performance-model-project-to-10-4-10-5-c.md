@@ -1,7 +1,7 @@
 ---
 id: T-019
 title: Performance model: project to 10^4-10^5 cores
-status: claimed
+status: review
 owner: aniruddh
 phase: 1e
 module: bench/model
@@ -24,3 +24,4 @@ Laptops can't show 100k-core scaling, so build a model (compute + halo + transpo
 - 2026-12-11 bootstrap: created
 - 2026-12-11 22:01 UTC aniruddh: claimed
 - 2026-12-11 22:21 UTC aniruddh: Report docs/reports/scaling-model.md merged (#29, docs-only). Model: PR #30 bench/model/geometry.py + score.py section 4 (protected, stacked on #28). Run record t019-projection. Cluster measurement list in the report section 9.
+- 2026-12-11 22:21 UTC aniruddh: claimed -> review -- PR #29 (merged report) + PR #30 (model, needs approval)
