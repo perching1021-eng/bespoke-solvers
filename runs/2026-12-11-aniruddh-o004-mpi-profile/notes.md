@@ -15,8 +15,9 @@ injected network latency ends up on the critical path (ADR-0007 D.8, D.9)?
 
 **Result:** see `tables.md`.
 - **pimpleFoam:**
-  - 386 / 405 / 413 Allreduce per step (stock / x4 / x16), about 99 % of its collectives. They come from GAMG (residual norms and
-    coarse levels) and PISO; the count grows with size.
+  - 386 / 405 / 413 Allreduce per step (stock / x4 / x16), about 99 % of its collectives. The count grows with size. The likely source is the
+    linear solvers' residual norms and GAMG's coarse levels, but that attribution is not measured here (it needs a call-site
+    profile).
   - 1822–2379 Isend per step.
   - MPI time is 9 %, 4 % and 3 % of a step.
 - **Ours:**
