@@ -44,3 +44,4 @@ matched accuracy), so a larger stable and accurate $\Delta t$ is a direct speedu
 - 2026-12-11 17:14 UTC aniruddh: created
 - 2026-12-11 17:15 UTC aniruddh: claimed
 - 2026-12-11 17:15 UTC aniruddh: running: results/a006/sweep.sh (PID 896438), dt 0.4, 0.5, 0.3 from results/a001/new/restart.bin (t=4000, 2 ranks), binary results/build-main (main 74d1d97); log results/a006/sweep.log; outputs results/a006/dt*/
+- 2026-12-11 17:29 UTC aniruddh: PR #13: default dt 0.3 (sweep done: run records a006-dt0-3/-4/-5). Remaining under A-006: CFL-adaptive dt (target max CFL ~1.2), before O-001.
