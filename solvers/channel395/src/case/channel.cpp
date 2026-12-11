@@ -91,6 +91,16 @@ void Channel::nuGhosts() {
 
 // §3: R = -(convection) + (divergence of the viscous stress) (+ G for u).
 // Ghosts of U and nu must be current (fillGhosts, nuGhosts).
+//
+// Convection is symmetry-preserving (Verstappen & Veldman 2003), so it conserves kinetic energy
+// on the graded y axis too, not only on uniform grids (A-001). Two rules:
+//  - the CONVECTED velocity at a control-volume face is the plain average of its two neighbours,
+//    never the distance-weighted interpolation (wlo/whi);
+//  - the CONVECTING velocity through a face of the v control volume (height h(j), between the
+//    centres j-1 and j) is the flux average of the two cells it overlaps,
+//    (dy(j-1) u_{j-1} + dy(j) u_j) / (2 h(j)), so discrete continuity holds on that volume.
+// With distance weights instead, the inviscid energy error at the case grading (10.7) is +1.9%
+// and does not shrink with dt (tests/run_tests.sh m3-inv-g).
 void Channel::rhs(VecField& R) {
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_;
@@ -126,8 +136,8 @@ void Channel::rhs(VecField& R) {
                 {
                     const double ua = 0.5 * (u(i, j, k) + u(i + 1, j, k)), ub = 0.5 * (u(i - 1, j, k) + u(i, j, k));
                     const double cx = (ua * ua - ub * ub) / dx;
-                    const double cy = (0.5 * (v(i - 1, j + 1, k) + v(i, j + 1, k)) * (wlo(j + 1) * u(i, j, k) + whi(j + 1) * u(i, j + 1, k)) -
-                                       0.5 * (v(i - 1, j, k) + v(i, j, k)) * (wlo(j) * u(i, j - 1, k) + whi(j) * u(i, j, k))) / dy(j);
+                    const double cy = (0.5 * (v(i - 1, j + 1, k) + v(i, j + 1, k)) * 0.5 * (u(i, j, k) + u(i, j + 1, k)) -
+                                       0.5 * (v(i - 1, j, k) + v(i, j, k)) * 0.5 * (u(i, j - 1, k) + u(i, j, k))) / dy(j);
                     const double cz = (0.5 * (w(i - 1, j, k + 1) + w(i, j, k + 1)) * 0.5 * (u(i, j, k) + u(i, j, k + 1)) -
                                        0.5 * (w(i - 1, j, k) + w(i, j, k)) * 0.5 * (u(i, j, k - 1) + u(i, j, k))) / dz;
                     const double txxA = 2 * nu(i, j, k) * (u(i + 1, j, k) - u(i, j, k)) / dx;
@@ -138,12 +148,13 @@ void Channel::rhs(VecField& R) {
                 }
                 // ---------- v at (centre i, y-face j, centre k); wall faces stay 0
                 if (j >= j0v_) {
-                    const double cx = ((wlo(j) * u(i + 1, j - 1, k) + whi(j) * u(i + 1, j, k)) * 0.5 * (v(i, j, k) + v(i + 1, j, k)) -
-                                       (wlo(j) * u(i, j - 1, k) + whi(j) * u(i, j, k)) * 0.5 * (v(i - 1, j, k) + v(i, j, k))) / dx;
+                    const double qa = dy(j - 1) / (2 * h(j)), qb = dy(j) / (2 * h(j));   // flux average
+                    const double cx = ((qa * u(i + 1, j - 1, k) + qb * u(i + 1, j, k)) * 0.5 * (v(i, j, k) + v(i + 1, j, k)) -
+                                       (qa * u(i, j - 1, k) + qb * u(i, j, k)) * 0.5 * (v(i - 1, j, k) + v(i, j, k))) / dx;
                     const double va = 0.5 * (v(i, j, k) + v(i, j + 1, k)), vb = 0.5 * (v(i, j - 1, k) + v(i, j, k));
                     const double cy = (va * va - vb * vb) / h(j);
-                    const double cz = ((wlo(j) * w(i, j - 1, k + 1) + whi(j) * w(i, j, k + 1)) * 0.5 * (v(i, j, k) + v(i, j, k + 1)) -
-                                       (wlo(j) * w(i, j - 1, k) + whi(j) * w(i, j, k)) * 0.5 * (v(i, j, k - 1) + v(i, j, k))) / dz;
+                    const double cz = ((qa * w(i, j - 1, k + 1) + qb * w(i, j, k + 1)) * 0.5 * (v(i, j, k) + v(i, j, k + 1)) -
+                                       (qa * w(i, j - 1, k) + qb * w(i, j, k)) * 0.5 * (v(i, j, k - 1) + v(i, j, k))) / dz;
                     const double tyyA = 2 * nu(i, j, k) * (v(i, j + 1, k) - v(i, j, k)) / dy(j);
                     const double tyyB = 2 * nu(i, j - 1, k) * (v(i, j, k) - v(i, j - 1, k)) / dy(j - 1);
                     const double visc = (tauXY(i + 1, j, k) - tauXY(i, j, k)) / dx + (tyyA - tyyB) / h(j) +
@@ -156,8 +167,8 @@ void Channel::rhs(VecField& R) {
                 {
                     const double cx = (0.5 * (u(i + 1, j, k - 1) + u(i + 1, j, k)) * 0.5 * (w(i, j, k) + w(i + 1, j, k)) -
                                        0.5 * (u(i, j, k - 1) + u(i, j, k)) * 0.5 * (w(i - 1, j, k) + w(i, j, k))) / dx;
-                    const double cy = (0.5 * (v(i, j + 1, k - 1) + v(i, j + 1, k)) * (wlo(j + 1) * w(i, j, k) + whi(j + 1) * w(i, j + 1, k)) -
-                                       0.5 * (v(i, j, k - 1) + v(i, j, k)) * (wlo(j) * w(i, j - 1, k) + whi(j) * w(i, j, k))) / dy(j);
+                    const double cy = (0.5 * (v(i, j + 1, k - 1) + v(i, j + 1, k)) * 0.5 * (w(i, j, k) + w(i, j + 1, k)) -
+                                       0.5 * (v(i, j, k - 1) + v(i, j, k)) * 0.5 * (w(i, j - 1, k) + w(i, j, k))) / dy(j);
                     const double wa = 0.5 * (w(i, j, k) + w(i, j, k + 1)), wb = 0.5 * (w(i, j, k - 1) + w(i, j, k));
                     const double cz = (wa * wa - wb * wb) / dz;
                     const double tzzA = 2 * nu(i, j, k) * (w(i, j, k + 1) - w(i, j, k)) / dz;
@@ -349,8 +360,6 @@ double Channel::momentumX() {
     return core::gSum(s * dx_ * dz_, d_);
 }
 
-// Mean wall shear stress nu * du/dy over both walls (u = 0 on the wall, the
-// first u sits half a cell away).
 void Channel::setFromCentres(Field& Uc, Field& Vc, Field& Wc) {
     core::exchangeAll({&Uc, &Vc, &Wc}, d_);
     for (int k = 0; k < d_.n[2]; ++k)
@@ -368,6 +377,8 @@ void Channel::setFromCentres(Field& Uc, Field& Vc, Field& Wc) {
     }
 }
 
+// Mean wall shear stress nu * du/dy over both walls (u = 0 on the wall, the
+// first u sits half a cell away).
 double Channel::wallShear() {
     double s[2] = {0, 0};
     const int n1 = d_.n[1];

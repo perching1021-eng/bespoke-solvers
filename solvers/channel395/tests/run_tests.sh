@@ -14,6 +14,8 @@ filter=${1:-}
 python3 tools/make_grid.py --nx 4 --ny 16 --nz 4 --ratio 2 -o $out/grid_lam16.dat >/dev/null
 python3 tools/make_grid.py --nx 4 --ny 32 --nz 4 --ratio 2 -o $out/grid_lam32.dat >/dev/null
 python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 1 -o $out/grid_uni16.dat >/dev/null
+# The case's own y grading (10.7028): energy conservation must hold on graded grids too (A-001).
+python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 10.7028 -o $out/grid_gr16.dat >/dev/null
 G=${GRID:-case/grid.dat}
 
 # label         ranks  command and arguments (OUT = the output folder)
@@ -42,6 +44,8 @@ runs=(
   "m3-lam-4     4 test_m3 laminar OUT/grid_lam16.dat OUT/grid_lam32.dat 1,2,2"
   "m3-inv-1     1 test_m3 inviscid OUT/grid_uni16.dat 1,1,1"
   "m3-inv-4     4 test_m3 inviscid OUT/grid_uni16.dat 1,2,2"
+  "m3-inv-g-1   1 test_m3 inviscid OUT/grid_gr16.dat 1,1,1"
+  "m3-inv-g-4   4 test_m3 inviscid OUT/grid_gr16.dat 1,2,2"
   "m3-dec-1     1 test_m3 decomp $G 1,1,1 OUT 1"
   "m3-dec-2y    2 test_m3 decomp $G 1,2,1 OUT 2y"
   "m3-dec-2z    2 test_m3 decomp $G 1,1,2 OUT 2z"
