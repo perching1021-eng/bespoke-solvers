@@ -20,7 +20,8 @@ enum class Forcing { None, FlowRate, Gradient };
 
 struct Params {
     double nu = 2e-5;                  // molecular viscosity
-    double dt = 0.3;  // A-006: same accuracy as 0.2 (run records a006-dt0-3, o006-halves-new-scheme), max CFL ~1.2
+    double dt = 0.3;  // A-006: same accuracy as 0.2 on the stock 40x50x30 mesh only (max CFL ~1.2;
+                      // a006-dt0-3); not on 40x50x60 (a008-z2)
     Forcing forcing = Forcing::FlowRate;
     double Ubar = 0.1335;              // FlowRate: bulk velocity to hold (§4 step 5)
     double G = 0.0;                    // Gradient: constant body force in x
