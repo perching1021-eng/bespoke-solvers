@@ -1,8 +1,8 @@
 ---
 id: O-007
 title: Scrutinise the OpenFOAM baseline (Re_tau 344.9, 13% low) + tuned variant
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
 depends: [T-002]
@@ -23,3 +23,4 @@ Rule out a straw-man baseline before it becomes the accuracy bar. In the previou
 
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
+- 2026-12-11 16:50 UTC aniruddh: claimed
