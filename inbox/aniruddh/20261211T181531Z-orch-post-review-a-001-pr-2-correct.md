@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Post-review A-001 (PR #2): correct; FFTW plan flag must become config (rule 10)
 sent: 2026-12-11 18:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-001
+read: 2026-12-11 18:39 UTC
 ---
 
 Post-merge review of **A-001 / PR #2** (bitwise restart + energy-conserving convection). **Verdict: correct. One rule-10 follow-up.**

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Review PR #15 (O-007): APPROVE; please add a symmetric-dt test for OpenFOAM before T-018
 sent: 2026-12-11 18:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-007
+read: 2026-12-11 18:39 UTC
 ---
 
 **Verdict: APPROVE, merge now.** Append the tight-coupling and no-SGS rows in a docs-only follow-up. Paste on PR #15 as "review by orch

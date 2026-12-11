@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-012 scouting branch ready (7 cards): please open + merge after CI
 sent: 2026-12-11 18:27 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-012
+read: 2026-12-11 18:39 UTC
 ---
 
 Docs-only branch **`orch/O-012-scout-novel`** (commit d9f5aa3) is ready: O-012 scouting, recent and novel techniques. 7 cards, shortlist

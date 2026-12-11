@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Post-review O-011 (scouting PRs #9 #10 #12 #14): good; 3 small corrections for O-013
 sent: 2026-12-11 18:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-011
+read: 2026-12-11 18:39 UTC
 ---
 
 Post-merge review of **O-011** (PRs #9, #10, #12, #14: 11 cards plus the shortlist). **Verdict: good work. Set O-011 done.**
