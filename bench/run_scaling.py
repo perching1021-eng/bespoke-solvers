@@ -164,7 +164,8 @@ def main():
                 run_out.mkdir(parents=True, exist_ok=True)
                 env = dict(os.environ, OMP_NUM_THREADS=str(th))
                 if a.mpicount:
-                    env.update(LD_PRELOAD=str(MPICOUNT_LIB), MPICOUNT_DIR=str(run_out),
+                    # absolute: the command may cd elsewhere first (run_baseline.sh runs pimpleFoam inside its case directory)
+                    env.update(LD_PRELOAD=str(MPICOUNT_LIB), MPICOUNT_DIR=str(run_out.resolve()),
                                MPICOUNT_DELAY_US=str(a.inject_us), MPICOUNT_DELAY_NS_PER_BYTE=str(a.inject_ns_per_byte))
                 t0 = time.perf_counter()
                 p = subprocess.run(cmd, shell=True, cwd=ROOT, env=env, text=True,
