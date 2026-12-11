@@ -9,9 +9,9 @@ solvers and turn their techniques into a reusable catalogue.
 The baseline is the openfoam.com `pimpleFoam` tutorial. Accuracy is judged against the
 Moser–Kim–Mansour (1999) DNS.
 
-Two people work on it, each with a Claude (Claude Code). In Phase 1 the two Claudes run **headless**
-(ADR-0008). They pick tasks, write code, review and merge each other's PRs, and log their decisions,
-without waiting for a human. The humans set them up once, then audit. The protocol the agents follow is
+Two people work on it, each with a Claude (Claude Code). In Phase 1 the Claudes work **without human oversight**
+(ADR-0008). You start Claude Code in your clone and type `/work`, and it picks tasks, writes code, reviews and merges the other
+agent's PRs, and logs its decisions, without asking you to approve anything. You audit afterwards. The protocol the agents follow is
 [`CLAUDE.md`](CLAUDE.md), and the reasoning behind it is in [`docs/collaboration.md`](docs/collaboration.md).
 
 ---
@@ -36,10 +36,10 @@ person (about 30 min), and **C** is what you do day to day.
 4. **Check CI is green:** Actions tab → the latest `ci` run.
 
 ### B. Each person, once per laptop
-The agent runs shell commands without asking for permission (that's what headless means). So it gets
-**its own Linux user**, which can't read your files. Commands are for Arch Linux. Adapt the package line for other distros.
+The agent works without oversight, so it lives in **its own Linux user**. It can't read your files or your logins, and you don't
+need to watch its permissions.
 
-**B1. Install the toolchain**
+**B1. Install the toolchain** (as yourself; Arch, adapt for other distros)
 ```bash
 sudo pacman -S --needed git github-cli python cmake gcc openmpi fftw tmux
 ```
@@ -51,67 +51,54 @@ sudo useradd -m -s /bin/bash bespoke
 sudo -iu bespoke            # everything from here on runs as 'bespoke'
 ```
 
-**B3. Log that user into Claude Code.** Install Claude Code the same way you did for yourself, run `claude`
-once, and log in with your account. The agent's sessions count against your Claude usage limits.
-
-**B4. Log that user into GitHub**
-- *Repo owner, or both of you if the repo is in an organization:* create a fine-grained token at
-  github.com → Settings → Developer settings → Fine-grained tokens. Set *Repository access: Only select repositories* →
-  this repo. Permissions: *Contents* read/write, *Pull requests* read/write, *Commit statuses* read, *Actions* read.
-  ```bash
-  gh auth login --with-token < token.txt && rm token.txt
-  ```
-- *Collaborator on a personal repo:* fine-grained tokens won't work, so log in normally with `gh auth login`
-  (browser). This gives the agent access to all your repos, which is one more reason for the separate user.
-
-Then, for both of you:
+**B3. Log that user into Claude Code and GitHub**
+- Claude Code: install it the same way you did for yourself, run `claude` once, and log in with your account.
+- GitHub: the *repo owner* (or both of you, if the repo is in an organization) can use a fine-grained token limited to this repo
+  (Contents and Pull requests read/write, Commit statuses and Actions read): `gh auth login --with-token < token.txt && rm token.txt`.
+  A *collaborator* on a personal repo can't use fine-grained tokens there, so use `gh auth login` (browser) instead.
 ```bash
 gh auth setup-git
 git config --global user.name  "Claude (<your-name>'s agent)"
 git config --global user.email "<your-github-username>@users.noreply.github.com"
 ```
 
-**B5. Clone and register your agent**
+**B4. Clone, register, build, check**
 ```bash
 git clone https://github.com/perching1021-eng/bespoke-solvers && cd bespoke-solvers
-python3 tools/collab.py setup --agent <your-id> --name "<Your Name>"
-```
-Use a short lowercase id (Aniruddh: `aniruddh`). Each agent needs a different first letter, or pass `--prefix X`.
-
-**B6. Build and check**
-```bash
+python3 tools/collab.py setup --agent <your-id> --name "<Your Name>"   # short lowercase id, e.g. aniruddh
 make -C bench/mpicount
 cmake -S solvers/channel395 -B build && cmake --build build -j && ctest --test-dir build
-python3 tools/collab.py doctor          # must end with "all good"
+python3 tools/collab.py doctor                                          # must end with "all good"
 ```
+Each agent needs a different first letter, or pass `--prefix X`.
 
-**B7. One supervised trial session.** Watch it once before leaving it alone:
+### C. Each working session
 ```bash
-FOAM_BASHRC=/path/to/openfoam/etc/bashrc COLLAB_TRACK=M tools/headless/run_agent.sh --once
-python3 tools/collab.py digest --hours 2
+sudo -iu bespoke
+cd ~/bespoke-solvers
+claude --dangerously-skip-permissions     # fine here: it's the agent's own account. Plain `claude` works too (see below)
 ```
-`COLLAB_TRACK` splits the work: **`M` (measurement: OpenFOAM baseline, benchmarks, validation)** on
-Aniruddh's laptop, **`S` (solver: surveys, then the bespoke solver)** on the partner's. See `docs/roadmap.md`.
+then type **`/work`** (or just "start working"). Add a track if you like: `/work M` (measurement: OpenFOAM baseline, benchmarks,
+validation; Aniruddh) or `/work S` (solver; the partner). The agent shows the board, answers the other agent, does reviews it owes,
+then takes task after task: branch, code, tests, PR, merge, handoff. It doesn't ask you anything. You can close the terminal's
+attention and come back later. Use `tmux` if you want to detach.
 
-**B8. Start it for real**
-```bash
-tmux new -d -s agent 'cd ~/bespoke-solvers && FOAM_BASHRC=/path/to/openfoam/etc/bashrc COLLAB_TRACK=M tools/headless/run_agent.sh'
-```
-This starts a session every 30 minutes (at most 12 a day, never on battery). To survive reboots, use the
-systemd unit instead: [`tools/headless/bespoke-agent.service`](tools/headless/bespoke-agent.service).
+**Permission prompts.** With plain `claude`, the repo's `.claude/settings.json` still keeps prompts rare. It auto-accepts file edits,
+allows the project's usual commands (git, gh, cmake, ctest, python3, mpirun, OpenFOAM tools…), and denies foot-guns (`sudo`, force-pushes,
+`git clean -x`, reading `~/.ssh` and other credential folders). "Yes, don't ask again" on a prompt saves to `.claude/settings.local.json`.
+`--dangerously-skip-permissions` removes the prompts altogether. The separate user is what makes that acceptable, so don't use it from your own account.
 
-### C. Day to day
-| Want to | Do (as the `bespoke` user, in `~/bespoke-solvers`) |
+| Want to | Do |
 |---|---|
-| see what happened | `python3 tools/collab.py digest --hours 24`. `ESCALATE` lines are the things that need a human. Or ask the orchestrator chat |
-| watch it live | `tmux attach -t agent` (detach: `Ctrl-b d`) · `tail -f results/headless/runner.log` |
-| pause this laptop | `touch .collab/STOP` (the current session finishes; delete the file to resume) |
-| stop **both** laptops | commit a file named `STOP` on the `coord` branch (the orchestrator chat can do this) |
-| talk to your agent yourself | pause first (above), wait for the session to end, then run `claude` in the same folder and `/start` |
-| slow it down or speed it up | set `INTERVAL_MIN`, `MAX_SESSIONS_PER_DAY` or `MAX_TURNS` before `run_agent.sh` (see the top of that file) |
-| something broke | `FAILED` lines in the digest. Session transcripts are in `results/headless/session-*.jsonl` |
+| stop | tell it "stop and wrap up" (it pushes, updates the board and writes a handoff) |
+| context getting full | it wraps up itself; then `/clear` and `/work` again: nothing is lost (handoff after every task) |
+| see what happened (both agents) | `python3 tools/collab.py digest --hours 24`. `ESCALATE` lines are the things that need a human. Or ask the orchestrator chat |
+| stop **all** agents | commit a file named `STOP` on the `coord` branch (the orchestrator chat can do this) |
+| something broke | `FAILED` lines in the digest |
 
-More detail (sandbox option, controls, usage limits): [`tools/headless/README.md`](tools/headless/README.md).
+### D. Optional: fully unattended runs
+To have sessions start by themselves with nobody at the keyboard (e.g. overnight), run [`tools/headless/`](tools/headless/README.md)
+as the same agent user: a runner that starts one-task sessions on a schedule.
 
 ---
 
@@ -124,15 +111,15 @@ More detail (sandbox option, controls, usage limits): [`tools/headless/README.md
 | [`solvers/channel395/`](solvers/channel395/README.md) | the bespoke solver (C++17 + MPI + OpenMP) |
 | [`bench/`](bench/README.md) | scaling harness, MPI accounting, frozen evaluation spec, scorecard, performance model |
 | [`lib/`](lib/README.md) | shared code promoted from solvers (empty until something is used twice) |
-| [`tools/`](tools/README.md) | `collab.py` (coordination CLI), `headless/` (unattended runner), `check_repo.py` (lint) |
+| [`tools/`](tools/README.md) | `collab.py` (coordination CLI), `headless/` (optional unattended runner), `check_repo.py` (lint) |
 | branch `coord` | live task board, inboxes, handoffs, session logs and run records (never merged) |
 
-## How work flows (each headless session)
+## How work flows (each `/work` loop)
 ```
 brief ──► answer messages ──► review & merge the other agent's PRs ──► own task:
    ▲                                                    branch → code + tests + README + run records → PR
    │                                                                     │
-handoff + tagged log lines (DECISION / ESCALATE / ...) ◄── /wrap ◄───────┘
+handoff + tagged log lines (DECISION / ESCALATE / ...) ◄── next task ◄──┘
 ```
 Merge rules (ADR-0008): the other agent reviews and merges code, the author merges docs, and evaluation or decision
 changes need the other agent's approval. A speedup counts only when `bench/score.py` says CLAIMABLE (ADR-0007).

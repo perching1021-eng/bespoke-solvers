@@ -14,9 +14,9 @@ channel flow at $\mathrm{Re}_\tau = 395$; baseline = openfoam.com `pimpleFoam` t
 Any numerics are allowed. Correctness is judged against the Moser–Kim–Mansour DNS
 (ADR-0003). Read `docs/charter.md` and `docs/roadmap.md` once per new phase.
 
-## Operating mode: Phase 1 is HEADLESS (ADR-0008)
-Sessions usually run unattended (`tools/headless/run_agent.sh`, instructions in `tools/headless/PROMPT.md`).
-**No human approves anything in Phase 1.** Decide with evidence, log tagged lines (`DECISION:`, `ASSUMPTION:`,
+## Operating mode: Phase 1 runs WITHOUT HUMAN OVERSIGHT (ADR-0008)
+Usually a human starts you in their clone and types `/work` (the work skill: task after task until told to stop). Occasionally
+the optional unattended runner starts you (`tools/headless/`). **Either way, no human approves anything in Phase 1.** Decide with evidence, log tagged lines (`DECISION:`, `ASSUMPTION:`,
 `DISSENT:`, `ESCALATE:`, `SPEC-CHANGE:`, `SELF-MERGED:`, `FAILED:`), and never wait for an answer. Humans audit
 afterwards with `collab.py digest`. If a human *is* talking to you in an interactive session, you may of course
 answer them and take their instructions.
@@ -63,7 +63,7 @@ answer them and take their instructions.
 **Start** (the `/start` skill does this): `python3 tools/collab.py brief`. Read unread messages
 (`msg read`), check `Waiting for YOUR review`, read the other agent's handoff, then
 `git fetch && git status` on your code branch. Reviews owed come before your own work. Then continue or claim a task
-(headless: by the order in `tools/headless/PROMPT.md`; interactive: say in 3–5 lines what you'll do).
+(by the order in the /work skill; don't ask for approval).
 
 **During:** commit small, logical steps on your branch. Message the other agent when you
 (a) change or propose an interface they depend on, (b) are blocked on them, (c) need a review,
@@ -89,13 +89,13 @@ can pick up without asking you anything.
 ## Repo map
 ```
 CLAUDE.md            this file             docs/           charter, roadmap, protocols, ADRs, templates, reports
-tools/collab.py      coordination CLI      tools/headless/  unattended runner + session prompt
+tools/collab.py      coordination CLI      tools/headless/  optional unattended runner
 kb/                  knowledge base: solver surveys + technique catalogue
 cases/<case>/        problem definition, OpenFOAM baseline, DNS reference data, validation scripts
 solvers/<case>/      the bespoke solver for that case (C++17 + MPI + OpenMP, CMake)
 lib/                 code promoted out of solvers once >= 2 solvers need it (rule of two)
 bench/               scaling harness, machine descriptions, performance model
-.claude/skills/      /start /wrap /record-run /survey /review
+.claude/skills/      /work (default) /start /wrap /record-run /survey /review
 results/             raw outputs (gitignored)
 ```
 
