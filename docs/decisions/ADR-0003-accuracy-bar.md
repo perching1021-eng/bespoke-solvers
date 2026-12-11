@@ -29,14 +29,25 @@ $$\varepsilon_q^\text{bespoke} + 2\,\sigma_q^\text{bespoke} \;\le\; \bar\varepsi
 where $\sigma_q$ comes from the two halves of the averaging window (ADR-0007, `bench/eval/spec.json`: `slack` 0.01, `uncertainty_k` 2).
 Also,
 
-$$\frac{|\mathrm{Re}_\tau^\text{bespoke} - 392.24|}{392.24} \;\le\; \frac{|\mathrm{Re}_\tau^\text{OF} - 392.24|}{392.24} + 0.01.$$
+$$\frac{|\mathrm{Re}_\tau^\text{bespoke} - 395|}{395} \;\le\; \frac{|\mathrm{Re}_\tau^\text{OF} - 395|}{395} + 0.01.$$
 
-The bar values today are $\bar\varepsilon$ = 0.115, 0.189, 0.196, 0.145, 0.082, and a relative $\mathrm{Re}_\tau$ error of 0.136.
+The reference is the nominal 395, as `compare.py`, `spec.json` (`case.re_tau`) and `score.py` already use; the DNS file value 392.24
+would give 0.130 instead of 0.136 and changes no verdict. The profiles are compared in plus units with each code's own $u_\tau$, so the
+reference enters only this test.
+
+The bar values today are $\bar\varepsilon$ = 0.115, 0.189, 0.196, 0.145, 0.082 (each uncertain by the baseline's $\sigma_q^\mathrm{OF}$
+above, e.g. $w'^+$: $0.145 \pm 0.016$), and a relative $\mathrm{Re}_\tau$ error of 0.136. The bar is applied as a point value, so the
+test is reproducible, and is always quoted with its $\sigma$.
 
 Conditions:
 - Both codes average over **at least 15 eddy turnovers** $\delta/u_\tau$, after discarding the transient. This is a proposed value for
   `min_avg_window_eddy_turnovers` in `spec.json`, to be filled in a separate `bench/eval` PR.
 - The grid, $\Delta t$ and statistics settings are free (hold-out rule). The cost of a finer grid is counted by ADR-0005.
+- The time-step rule is **fixed before scoring** and is the same at the hold-outs (for the bespoke solver a CFL target, A-007). It is
+  admissible only if it is converged: its statistics lie within $2\sigma$ of a run with a smaller $\Delta t$ (the A-006 test). A
+  $\Delta t$ whose error moves *towards* the DNS through a shifted $\mathrm{Re}_\tau$ is error cancellation and is not admissible.
+  The same test sets the largest admissible $\Delta t$ of the OpenFOAM baseline on the cost side (A-009); its bar stays from the
+  stock $\Delta t = 0.2$ run.
 - The baseline is the stock case with a consistent initial field (ADR-0004 amendment).
 
 ## Consequences
