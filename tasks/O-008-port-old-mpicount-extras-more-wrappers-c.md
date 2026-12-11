@@ -1,0 +1,26 @@
+---
+id: O-008
+title: Port old mpicount extras: more wrappers, coverage check, start-up-cancelling diff
+status: open
+owner: 
+phase: 1a
+module: bench/mpicount
+depends: []
+created: 2026-12-11 by orch
+updated: 2026-12-11
+---
+
+## Goal
+Port what the old MPI counter did better into `bench/mpicount` (old code: `archive/sproj-2026-12/bench/mpicount/`).
+
+## Context / pointers
+- Extra wrappers: Waitany, Waitsome, Testall/Testany/Testsome, Rsend, Ibcast, Ireduce, other v-/non-blocking collectives OpenFOAM's libPstream may call.
+- `coverage.sh`: lists MPI symbols that libPstream imports but the shim doesn't wrap. Run it against the real OpenFOAM build.
+- Start-up cancellation: difference of two run lengths (e.g. 120 vs 60 steps) divided by the step difference (`mpicount_diff.py`). Better than dividing totals by steps. Add it as a harness mode.
+
+## Definition of done
+- [ ] `make -C bench/mpicount test` passes with the new wrappers; coverage check runs clean on OpenFOAM
+- [ ] run_scaling.py option for the two-length difference; documented in performance-methodology §8
+
+## Notes log
+- 2026-12-11 14:02 UTC orch: created
