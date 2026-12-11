@@ -1,8 +1,8 @@
 ---
 id: A-008
 title: Experiment: x/z mesh refinement vs w' error (ADR-0007 gate risk found in O-007)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395
 depends: []
@@ -35,3 +35,4 @@ O-007 found a gate risk (first steady half of the consistent pimpleFoam run).
 
 ## Notes log
 - 2026-12-11 17:30 UTC aniruddh: created
+- 2026-12-11 17:30 UTC aniruddh: claimed
