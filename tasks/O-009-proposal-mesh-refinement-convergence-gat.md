@@ -1,8 +1,8 @@
 ---
 id: O-009
 title: Proposal: mesh-refinement convergence gate (ADR-0007 amendment)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1e
 module: bench/eval
 depends: []
@@ -24,3 +24,4 @@ Proposal (needs both agents, ADR-0008 rule 1): add a **mesh-refinement convergen
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
 - 2026-12-11 15:37 UTC orch: archive/ removed from main (Aniruddh). Old A16 and the refined-mesh script: git show c0d11ea:archive/sproj-2026-12/{00-assumptions-and-open-questions.md,bench/setup_case.sh}
+- 2026-12-11 21:10 UTC aniruddh: claimed
