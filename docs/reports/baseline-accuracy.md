@@ -24,7 +24,7 @@ and why that is a real property of pimpleFoam on this mesh, is in [openfoam-base
 ## Error table
 | | $U^+$ | $u'^+_\mathrm{rms}$ | $v'^+_\mathrm{rms}$ | $w'^+_\mathrm{rms}$ | $-\langle u'v'\rangle^+$ | $\mathrm{Re}_\tau$ |
 |---|---|---|---|---|---|---|
-| $\varepsilon_q^\mathrm{OF}$ | 0.1050 | 0.1788 | 0.1861 | 0.1347 | 0.0723 | 345.06 (−12.0 %) |
+| $\varepsilon_q^\mathrm{OF}$ | 0.1050 | 0.1788 | 0.1861 | 0.1347 | 0.0723 | 345.06 (−12.6 % vs 395) |
 | $\sigma_q$ (halves) | 0.0016 | 0.0094 | 0.0175 | 0.0161 | 0.0111 | halves 344.82, 345.30 |
 | **bar** $\varepsilon_q^\mathrm{OF} + 0.01$ | **0.115** | **0.189** | **0.196** | **0.145** | **0.082** | rel. error ≤ 0.136 |
 
@@ -49,9 +49,14 @@ Pass test: $\varepsilon_q + 2\sigma_q \le$ bar (ADR-0007, `bench/eval/spec.json`
    **Proposal:** replace it with ADR-0007's margin. The bespoke solver must satisfy $\varepsilon_q + 2\sigma_q \le \bar\varepsilon_q$
    (already in `spec.json`), and both codes average over at least 15 eddy turnovers (fill `min_avg_window_eddy_turnovers`). The margin
    then penalises a noisy estimate instead of forbidding it.
-2. **$\mathrm{Re}_\tau$ reference.** ADR-0003 writes $|\mathrm{Re}_\tau - 395|$, but `compare.py` and `spec.json` use the DNS file's
-   392.24. **Proposal:** 392.24 everywhere.
+2. **$\mathrm{Re}_\tau$ reference.** `compare.py` (`re_target = 395.0`), `spec.json` (`case.re_tau = 395`) and `score.py` all use
+   the nominal 395; only the DNS file says 392.24. **Decision:** the nominal 395 everywhere, as the instruments already do. No
+   conclusion depends on it: the bar is 0.136 against 395 and 0.130 against 392.24, and our runs sit at 0.01–0.03 either way. The
+   profiles are compared in plus units with each code's own $u_\tau$, so the reference only enters the $\mathrm{Re}_\tau$ gate.
 3. **Slack 0.01.** It is kept. With this table it is small next to $\sigma_q$, so the $2\sigma$ margin dominates for $u'$, $v'$, $w'$,
-   $uv$.
+   $uv$. The bar itself is uncertain by the baseline's own $\sigma_q$ (e.g. $w'$: $0.145 \pm 0.016$), which for four quantities is
+   larger than the slack. The bar stays a point value, so the test is reproducible, and its $\sigma$ is quoted with it. No verdict is
+   near that edge today. For example, the $40\times50\times60$ mesh passes $w'$ with $0.067 + 2\cdot0.009$ against
+   $0.145 - 0.016$ (`a008-z2`).
 4. **Mesh.** The bar is per quantity against the DNS, and the grid is free (`grid.nx/ny/nz`; ADR-0005 counts it in the cost). So our
    scorecard runs use the cheapest mesh that passes. Today that is 40x50x60.

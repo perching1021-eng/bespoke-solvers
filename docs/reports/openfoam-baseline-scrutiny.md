@@ -76,7 +76,8 @@ A low skin friction from OpenFOAM LES of channel flow at $\mathrm{Re}_\tau \appr
 are claimed results; we have not re-run them.
 - A KTH study (ETMM12, mech.kth.se/~matteomo/docs/ETMM12paper.pdf) finds that OpenFOAM's dynamic-SGS and no-model LES underpredict skin
   friction and so overpredict the mean velocity. Its explicit algebraic SGS model fixes this.
-- A CFD Online thread (forum 223335) reports pimpleFoam + WALE at a nominal 395 coming out at $\mathrm{Re}_\tau \approx 350$.
+- Anecdotal (a forum post, not a study): a CFD Online thread (forum 223335) reports pimpleFoam + WALE at a nominal 395 coming out at
+  $\mathrm{Re}_\tau \approx 350$. It agrees with our measurement but is not evidence on its own.
 
 ## 6. Conclusion
 - pimpleFoam's $\mathrm{Re}_\tau \approx 345$ on this mesh is real and reproducible. The same mesh, $\Delta t$, SGS model and forcing
