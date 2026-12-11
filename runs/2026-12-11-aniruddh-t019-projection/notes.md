@@ -50,3 +50,9 @@ the assumed network?
 - GAMG coarse-level agglomeration at scale is not modelled, which is optimistic for OpenFOAM.
 - Bruck all-to-all needs uniform `MPI_Alltoall`. Our `Alltoallv` gets pairwise or linear algorithms in Open MPI.
 - Overlap of communication and compute is not modelled. Both codes measured exposure ≈ 1.
+
+**Addendum (2026-12-12, shortlist re-rank):** `levers.py` → `levers.txt`, using PR #30's `geometry.py` and spec.
+- **Process-grid autotune:** the best $p_y$ saves 0–46 % against the better of the naive valid grids $p_y = 1$ and $p_y = N_y$
+  ($10^3$–$10^4$ ranks).
+- **Node-aware placement:** with the $y$ sub-communicator inside a node (rank order $y$-fastest, $p_y \le 48$), the $y$ halos and
+  the $y$ all-to-alls leave the network. Saving 22–47 %. On-node copies are treated as free, so this is optimistic.

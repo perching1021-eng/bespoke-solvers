@@ -1,0 +1,4 @@
+weak   p=1e+03: best 1x3x333 457.6 ms; naive p_y=1 495.1 ms -> autotune saves 8 %; node-aware (p_y=45) 311.8 ms saves 32 %
+weak   p=1e+04: best 1x7x1429 567.3 ms; naive p_y=50 1054.6 ms -> autotune saves 46 %; node-aware (p_y=45) 332.8 ms saves 41 %
+strong p=1e+03: best 1x1x1000 1652.7 ms; naive p_y=1 1652.7 ms -> autotune saves 0 %; node-aware (p_y=45) 1283.0 ms saves 22 %
+strong p=1e+04: best 1x9x1111 252.5 ms; naive p_y=50 434.7 ms -> autotune saves 42 %; node-aware (p_y=45) 134.1 ms saves 47 %
