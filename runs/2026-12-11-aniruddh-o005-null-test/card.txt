@@ -1,0 +1,61 @@
+spec v1 sha256:4389b6268a26  (PROVISIONAL: unset ['min_avg_window_eddy_turnovers'])
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.1050   0.0016    0.1082   0.1150  PASS
+  urms+      0.1788   0.0094    0.1976   0.1888  FAIL
+  vrms+      0.1861   0.0175    0.2211   0.1961  FAIL
+  wrms+      0.1347   0.0161    0.1668   0.1447  FAIL
+  uv+        0.0723   0.0111    0.0944   0.0823  FAIL
+  Re_tau: ours 345.1, OF 345.1, |err| 49.9 <= 53.9  PASS
+  averaging window: 20.703608400889177 eddy turnovers; minimum UNSET in spec (T-004)
+
+== 2. Hold-out cases (no retuning) ==
+  chan590: missing (required)
+  chan180: missing (optional)
+  config check: no run.json configs in manifest
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=stock machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       4     0.04576     0.04707       0.2       0.2     1.03  ours: 3 repeats
+  size=x4 machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       4      0.2474      0.2515       0.2       0.2     1.02  ours: 3 repeats
+  size=x16 machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       4       1.247       1.247       0.2       0.2     1.00  ours: 3 repeats
+  headline (x16, max common np) speedup per machine: aniruddh-laptop: 1.00x
+  replication: INCOMPLETE
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: record perf-of-stock np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x4 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: no records with --mpicount profiles
+  ours @ np=4 (2.4e+05 cells/rank): per step 2510.3 msgs / 3.28e+07 B p2p, 439.7 collectives, 0.1 all-to-alls; MPI time 0.0334s of 1.25s
+    latency exposure: not measured (assuming 1.0 = fully exposed)
+  strong        p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000       1e+06       5.332      5.06    0.0182     0.257   1.00  compute
+            10000       1e+05      0.4752     0.396    0.0218    0.0577   1.12  compute
+           100000       1e+04     0.06558    0.0276    0.0235    0.0145   0.81  compute
+  weak          p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000     2.4e+05       1.358      1.21    0.0182     0.126   1.00  compute
+            10000     2.4e+05       1.363      1.21    0.0235     0.126   1.00  compute
+           100000     2.4e+05       1.367      1.21    0.0275     0.126   0.99  compute
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy FAIL | holdout INCOMPLETE | perf+replication FAIL
+  NOT CLAIMABLE (FAIL); measured speedup so far = aniruddh-laptop: 1.00x (do not quote)
+   - [accuracy] urms+: eps+k*sigma=0.1976 > bar 0.1888
+   - [accuracy] vrms+: eps+k*sigma=0.2211 > bar 0.1961
+   - [accuracy] wrms+: eps+k*sigma=0.1668 > bar 0.1447
+   - [accuracy] uv+: eps+k*sigma=0.0944 > bar 0.0823
+   - [accuracy] spec.accuracy.min_avg_window_eddy_turnovers is unset
+   - [holdout] chan590 missing
+   - [holdout] no configs to check for retuning
+   - [perf] stock/aniruddh-laptop/np4: ours: 3 repeats
+   - [perf] x4/aniruddh-laptop/np4: ours: 3 repeats
+   - [perf] x16/aniruddh-laptop/np4: ours: 3 repeats
+   - [replication] measured on 1 machine(s), need 2

@@ -1,0 +1,36 @@
+{
+ "_doc": "O-005 null test: OpenFOAM scored against itself. accuracy: the same run (o007-of-consistent) as both codes; perf: two independent pimpleFoam series (T-018 perf records vs the O-004 mpicount re-runs), np 4 in common",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-stock-long-v2/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x4-long-v2/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x16-long-v2/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-x16/record/record.json"
+   ]
+  }
+ },
+ "dt": {
+  "ours": 0.2,
+  "openfoam": 0.2
+ }
+}
