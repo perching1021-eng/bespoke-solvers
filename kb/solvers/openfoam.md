@@ -23,7 +23,7 @@ In v2606 the tutorial is `tutorials/incompressible/pimpleFoam/LES/periodicPlaneC
 | algorithm | PIMPLE with 1 outer iteration = **PISO** with 2 pressure corrections, momentum predictor on, `ddtCorr` on, no relaxation (no `relaxationFactors` in `fvSolution`, and `fvMatrix::relax()` does nothing without them) |
 | linear solvers | $U$: `smoothSolver` (symmetric Gauss–Seidel), tolerance $10^{-5}$, relTol 0 (the single outer iteration is the final one, so `UFinal` applies). $p$: GAMG; 1st correction tolerance 0 with relTol 0.1, 2nd (`pFinal`) tolerance $10^{-6}$, relTol 0 |
 | pressure reference | `pRefCell 1001`, `pRefValue 0` (cell 1001 **in OpenFOAM's cell numbering after `renumberMesh`**; found from the cell centres) |
-| initial fields | `0.orig/{U,p,nut}.gz`: non-uniform (a developed field). $\nu_t$ is recomputed before the first step |
+| initial fields | `0.orig/{U,p,nut}.gz`: non-uniform, a developed field **in blockMesh cell order**. $\nu_t$ is recomputed before the first step. **Pitfall (T-002):** the stock `Allrun` runs `renumberMesh -overwrite -constant`, which renumbers the mesh but not `0/`, so `pimpleFoam` starts from a cell-scrambled field (mean $u$ flat at about 0.11; step-1 forcing gradient 0.11, about 1800× steady). `renumberMesh -overwrite` (no `-constant`) renumbers both. Check: `cases/channel395/openfoam/check_initial_order.py` |
 
 Derived: $Re_b = U_{\text{bar}} h/\nu = 6675$; the target $Re_\tau = u_\tau h/\nu = 395$ means $u_\tau \approx 0.0079$.
 
@@ -120,7 +120,7 @@ Counting these in both codes is the first scaling measurement (`bench/mpicount`)
 - **Order of summation** differs, so results differ in the last bits. Turbulence amplifies such differences, so after many steps compare **statistics** (mean velocity, Reynolds stresses), not snapshots.
 
 ## 8. Validation targets
-1. **New solver vs pimpleFoam**, same mesh, same initial field: fields after each of the first ~50 steps agree to solver tolerance (both run with tight tolerances), and the logs (Courant number, forcing pressure gradient, residuals) agree line by line.
+1. **New solver vs pimpleFoam**, same mesh, same initial field (make sure it *is* the same: see the renumbering pitfall in §1): fields after each of the first ~50 steps agree to solver tolerance (both run with tight tolerances), and the logs (Courant number, forcing pressure gradient, residuals) agree line by line.
 2. **Mean velocity profile vs DNS** (the prof's check, 2026-12-11): average over time and over $x$, $z$, and both halves of the channel, then plot
    $$u^+ = \frac{\langle U\rangle}{u_\tau}, \qquad y^+ = \frac{y\,u_\tau}{\nu}, \qquad u_\tau = \sqrt{\nu\,\frac{\partial \langle U\rangle}{\partial y}\Big|_{\text{wall}}},$$
    with $y^+$ on a log axis, against the DNS of **Moser, Kim & Mansour (1999), $Re_\tau = 395$**, from UT Austin's turbulence database (`chan395.means`, `chan395.reystress`). Expected shape: $u^+ = y^+$ for $y^+ \lesssim 5$, and $u^+ \approx \tfrac{1}{\kappa}\ln y^+ + B$ ($\kappa \approx 0.41$, $B \approx 5.2$) in the log region. This 60k-cell LES is coarse, so **pimpleFoam itself will not match the DNS exactly**; the bar for the new solver is to match pimpleFoam, and both are compared with the DNS.

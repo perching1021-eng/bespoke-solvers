@@ -1,0 +1,14 @@
+OpenFOAM: OpenFOAM-v2606 (Opt, Gcc, SYSTEMOPENMPI)
+tutorial: /home/bespoke/OpenFOAM/OpenFOAM-v2606/tutorials/incompressible/pimpleFoam/LES/periodicPlaneChannel
+date: 2026-12-11T16:40:43Z
+application: pimpleFoam
+deltaT: 0.2
+endTime: 1000
+--- checkMesh summary
+    points:           64821
+    faces:            184700
+    cells:            60000
+    boundary patches: 10
+    Overall domain bounding box (0 0 0) (4 2 2)
+    Max aspect ratio = 10.4167 OK.
+    Mesh non-orthogonality Max: 0 average: 0
