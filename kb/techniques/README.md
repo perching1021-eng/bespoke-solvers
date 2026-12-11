@@ -22,3 +22,5 @@ Add new cards to the index below.
 | [process-grid-autotune](process-grid-autotune.md) | 5 | technique | claimed (cuDecomp, 2DECOMP&FFT docs) |
 | [alltoallw-subarray-transpose](alltoallw-subarray-transpose.md) | 4, 5 | technique | claimed (Dalcin et al. 2019) |
 | [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
+| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | claimed (PyFR cache blocking; staggered Stokes smoothers) |
+| [temporal-blocking-across-rk-stages](temporal-blocking-across-rk-stages.md) | 4 | anti-pattern | structural (global pressure solve per stage) |
