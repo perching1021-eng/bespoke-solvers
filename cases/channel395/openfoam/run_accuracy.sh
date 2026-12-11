@@ -11,7 +11,10 @@
 # Env: T_HALF, MPIRUN (default mpirun), MPIRUN_FLAGS (default --bind-to core --map-by core), DECOMP_METHOD (default simple),
 #      DT (override deltaT), FOAM_SET (dictionary edits for sensitivity variants, ';'-separated FILE:ENTRY=VALUE, e.g.
 #      "system/fvSolution:PIMPLE/nCorrectors=3;constant/turbulenceProperties:simulationType=laminar"). Edits are echoed and kept in log.foamSet.
+# The body is one function, parsed completely before it runs, so editing this file while a run is going cannot change it
+# (bash otherwise reads a script incrementally and resumes at a stale offset; that re-ran an O-007 run).
 set -euo pipefail
+main() {
 NP="${1:?NP}"; TAG="${2:?TAG}"; IC="${3:-consistent}"
 T_HALF="${T_HALF:-1500}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -66,3 +69,6 @@ else
   pimpleFoam > log.pimpleFoam 2>&1
 fi
 echo "# run_accuracy: done; $(grep -c '^Time =' log.pimpleFoam) steps; $(grep '^ExecutionTime' log.pimpleFoam | tail -1)"
+}
+main "$@"
+exit
