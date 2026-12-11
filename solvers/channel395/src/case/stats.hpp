@@ -26,8 +26,9 @@ public:
     Stats(const core::Decomp& d, const Grid& g);
     void begin(double t);      // start of the averaging window
     void split(double t);      // from now on, samples and forces go to the second half
-    void sample(Channel& c);   // fills c's ghosts first (one halo exchange) + one reduction (wall shear)
-    void addForce(double f, double t);   // every step; t = time at the end of the step
+    // wt: the weight of this sample, i.e. the time it represents (1 with a fixed dt; the elapsed time with an adaptive dt, A-007).
+    void sample(Channel& c, double wt = 1.0);   // fills c's ghosts first (one halo exchange) + one reduction (wall shear)
+    void addForce(double f, double t, double wt = 1.0);   // every step; t = time at the end of the step; wt = its weight (dt)
     // Collective. `solver` goes into the CSV header. Writes the halves only if `halves` is true and both
     // halves have samples. Returns true if the half files were written (rank 0; false elsewhere).
     bool write(const std::string& dir, const Channel& c, const std::string& solver, bool halves) const;
@@ -40,6 +41,7 @@ private:
         std::vector<double> sum;   // [j * NQ + q], local rows
         double wallSum = 0, forceSum = 0, t0 = 0, t1 = 0;
         long nSample = 0, nForce = 0;
+        double wSample = 0, wForce = 0;   // sums of the weights
     };
     // Rank 0: writes one window (global rows in `all`) as a profile CSV.
     void writeCsv(const std::string& path, const double* all, const Window& w, const Channel& c,

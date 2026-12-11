@@ -23,11 +23,14 @@
 //   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
+//   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
+//              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
+//              only the first step's dt. Statistics are then weighted by time (A-007; A-006: max CFL <= ~1.2 is accurate)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
 //   log.txt         the log (rank 0)
-//   restart.bin     u, v, w, p (+ restart.txt: time, step)
+//   restart.bin     u, v, w, p (+ restart.txt: time, step, dt; an adaptive run continues with that dt)
 //   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
 //                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
 //   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
@@ -64,6 +67,8 @@ struct Opts {
     int py = 0, pz = 0;
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
+    double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
+    long cflEvery = 1;   // A-007: max CFL drifts 15-20 % in 10 steps; checking every step costs ~1 % of a step
 };
 
 std::string fmt(const char* f, double x) {
@@ -86,7 +91,7 @@ void saveRestart(const std::string& dir, chan::Channel& c, const Decomp& d) {
     if (d.rank == 0) {
         FILE* f = std::fopen((dir + "/restart.txt").c_str(), "w");
         if (f) {
-            std::fprintf(f, "%.17g %ld\n", c.time(), c.steps());
+            std::fprintf(f, "%.17g %ld %.17g\n", c.time(), c.steps(), c.params().dt);
             std::fclose(f);
         }
     }
@@ -116,6 +121,11 @@ int run(Env& env) {
     const std::string dims = cfg.get<std::string>("run.dims", "0,0");
     if (std::sscanf(dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) ch395::core::fatal(env, "run.dims: expected PY,PZ");
     P.dt = cfg.get<double>("time.dt", P.dt);
+    o.cfl = cfg.get<double>("time.cfl", o.cfl);
+    if (o.cfl > 0) {
+        o.cflEvery = std::max(1L, cfg.get<long>("time.cfl_every", o.cflEvery));
+        o.dtMax = cfg.get<double>("time.dt_max", o.dtMax);
+    }
     o.steps = std::max(0L, cfg.get<long>("time.steps", o.steps));
     P.les = cfg.get<bool>("sgs.wale", true);
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
@@ -139,8 +149,9 @@ int run(Env& env) {
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =
         std::to_string(d.dims[0]) + "x" + std::to_string(d.dims[1]) + "x" + std::to_string(d.dims[2]);
-    log.info("channel395: mesh %s, ranks %d (process grid %s), dt %g, LES %s, init %s", mesh.c_str(), d.size,
-             pgrid.c_str(), P.dt, P.les ? "WALE" : "off", o.init.c_str());
+    const std::string dtTag = o.cfl > 0 ? "adaptive (CFL " + fmt("%g", o.cfl) + ")" : fmt("%g", P.dt);
+    log.info("channel395: mesh %s, ranks %d (process grid %s), dt %s, LES %s, init %s", mesh.c_str(), d.size,
+             pgrid.c_str(), dtTag.c_str(), P.les ? "WALE" : "off", o.init.c_str());
     env.info["mesh"] = mesh;
     env.info["process_grid"] = pgrid;
     env.metrics["cells"] = cells;
@@ -172,17 +183,21 @@ int run(Env& env) {
         // readFields fills interiors only. The first substep reads p's face ghosts (pressure
         // gradient across the periodic x wrap and rank boundaries), so fill them now (A-001).
         core::exchange({&c.p}, d);
-        double t = 0;
+        double t = 0, dtr = 0;
         long n = 0;
         if (rank == 0) {
             std::string txt = file.substr(0, file.size() - 4) + ".txt";
             FILE* f = std::fopen(txt.c_str(), "r");
-            if (!f || std::fscanf(f, "%lf %ld", &t, &n) != 2) log.warn("no %s, clock starts at 0", txt.c_str());
+            const int got = f ? std::fscanf(f, "%lf %ld %lf", &t, &n, &dtr) : 0;
+            if (got < 2) log.warn("no %s, clock starts at 0", txt.c_str());
+            if (got < 3) dtr = 0;
             if (f) std::fclose(f);
         }
         MPI_Bcast(&t, 1, MPI_DOUBLE, 0, d.comm);
         MPI_Bcast(&n, 1, MPI_LONG, 0, d.comm);
+        MPI_Bcast(&dtr, 1, MPI_DOUBLE, 0, d.comm);
         c.setClock(t, n);
+        if (o.cfl > 0 && dtr > 0) c.setDt(dtr);   // an adaptive run continues bitwise with the saved dt
     } else {
         log.error("unknown run.init %s (laminar | foam:FILE | restart:FILE)", o.init.c_str());
         env.info["status"] = "bad init";
@@ -193,11 +208,12 @@ int run(Env& env) {
         log.info("initial: bulk %.6f  max|div| %.2e  CFL %.3f", b, dv, cf);
     }
 
-    // Statistics window (stats.start, steps], split in two halves by sample count (ADR-0007).
+    // Statistics window (stats.start, steps], split in two halves by sample count (ADR-0007). With adaptive dt the
+    // halves then differ in simulated time by ~1-2 % (A-007); each half's means are weighted by time.
     const long nSamples = o.steps > o.statsStart ? (o.steps - o.statsStart) / o.every : 0;
     const long nMid = o.statsStart + (nSamples / 2) * o.every;   // last step of the first half
     const std::string solverTag = std::string("channel395 ") + ch395::build::git + " (" + mesh + ", " +
-                                  std::to_string(d.size) + " ranks, dt " + fmt("%g", P.dt) +
+                                  std::to_string(d.size) + " ranks, dt " + (o.cfl > 0 ? fmt("adaptive CFL %g", o.cfl) : fmt("%g", P.dt)) +
                                   (P.les ? ", WALE)" : ", no SGS)");
     chan::Stats st(d, g);
 
@@ -209,6 +225,9 @@ int run(Env& env) {
     core::CommStats c0 = core::stats;
     double tLoop = 0, fLog = 0;
     long nLog = 0, done = 0;
+    const bool adaptive = o.cfl > 0;
+    const double tRun0 = c.time();
+    double tSample = c.time(), dtLo = 1e300, dtHi = 0;
     double tLast = MPI_Wtime();
     int rc = 0;
     log.info("%8s %10s %6s %10s %11s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
@@ -222,16 +241,27 @@ int run(Env& env) {
         }
         const double t0 = MPI_Wtime();
         T.start(tStep);
-        if (n == o.statsStart + 1) st.begin(c.time());
+        if (adaptive && c.steps() % o.cflEvery == 0) {   // global step count, so a restart re-sets dt at the same steps
+            auto s = T.scope(tRed);
+            const double cf = c.cfl();                   // dt * max(...)
+            if (cf > 0) c.setDt(std::min(o.dtMax, c.params().dt * o.cfl / cf));
+        }
+        dtLo = std::min(dtLo, c.params().dt);   // the dt this step uses
+        dtHi = std::max(dtHi, c.params().dt);
+        if (n == o.statsStart + 1) {
+            st.begin(c.time());
+            tSample = c.time();
+        }
         c.step();
         ++done;
         fLog += c.force();
         ++nLog;
         if (n > o.statsStart) {
-            st.addForce(c.force(), c.time());
+            st.addForce(c.force(), c.time(), adaptive ? c.params().dt : 1.0);
             if ((n - o.statsStart) % o.every == 0) {
                 auto s = T.scope(tStats);
-                st.sample(c);
+                st.sample(c, adaptive ? c.time() - tSample : 1.0);   // weight = the time this sample stands for
+                tSample = c.time();
             }
             if (n == nMid && nSamples >= 2) st.split(c.time());
         }
@@ -284,6 +314,11 @@ int run(Env& env) {
     M["warmup_steps"] = double(std::min(o.warmup, done));
     M["time_per_step_s"] = done > o.warmup ? tmax / ns : NAN;
     M["sim_time_end"] = c.time();
+    if (adaptive && done > 0) {   // bench/ divides by dt: the mean step is the right one for cost per simulated time
+        M["dt"] = (c.time() - tRun0) / double(done);
+        M["dt_min"] = dtLo;
+        M["dt_max"] = dtHi;
+    }
     M["step_end"] = double(c.steps());
     M["halo_exchanges_per_step"] = (s.haloCalls - c0.haloCalls) / ns;
     M["halo_msgs_per_step"] = (s.haloMsgs - c0.haloMsgs) / ns;

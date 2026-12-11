@@ -65,6 +65,7 @@ public:
     long steps() const { return nstep_; }
     void setClock(double t, long n) { t_ = t; nstep_ = n; }   // for restarts
     const Params& params() const { return P_; }
+    void setDt(double dt) { P_.dt = dt; }   // between steps only (RK3 stage 1 uses no history, A-007)
     Timers timers;
 
     // Local y geometry (j = -1..n1; beyond a wall: mirror images, §2).
