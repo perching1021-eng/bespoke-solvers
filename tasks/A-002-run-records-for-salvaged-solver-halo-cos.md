@@ -28,3 +28,4 @@ Turn the salvaged solver measurements that T-013 and T-014 require into run reco
 
 ## Notes log
 - 2026-12-11 15:23 UTC aniruddh: created
+- 2026-12-11 18:43 UTC aniruddh: From orch's post-review of A-001 (rule 10): FFTW_ESTIMATE is now a hard-coded plan flag. Add poisson.fftw_plan = estimate|measure|patient (+ optional poisson.fftw_wisdom = FILE). Default estimate for ctest/bitwise checks; benchmarks use measure with a wisdom file generated once per machine and recorded in the run record (saved wisdom keeps restarts bitwise). Time estimate vs measure here before T-018 picks the setting. Optional: a 4-rank variant of the graded-grid inviscid test (m3-inv-g).
