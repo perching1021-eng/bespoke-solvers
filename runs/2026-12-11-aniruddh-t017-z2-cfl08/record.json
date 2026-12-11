@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "slug": "t017-z2-cfl08",
+  "question": "T-017/A-007: channel395 on 40x50x60, --set time.cfl=0.8 -steps 11468 -stats 2294 -every 9: converged in dt, and its errors vs the MKM DNS",
+  "created_utc": "2026-12-11T19:31:59Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "0b2fd87-dirty",
+    "branch": "aniruddh/A-007-adaptive-dt",
+    "dirty": true
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "mpirun --bind-to none -n 2 results/build-a006/channel395 -grid <grid> -init restart:<t=4000 field> --set time.cfl=0.8 -steps 11468 -stats 2294 -every 9",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "4",
+    "mpi_ranks": "2"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.06059920154927387,
+          "urms+": 0.05665686601618847,
+          "vrms+": 0.05839366727649217,
+          "wrms+": 0.06683657634903586,
+          "uv+": 0.020497568950016858,
+          "urms+_peak": 2.760268962277946,
+          "urms+_peak_y+": 10.520415676325575,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.008078647725,
+          "Re_tau": 403.93238625,
+          "Re_tau_rel_err": 0.022613636075949316,
+          "note": "",
+          "file": "t017/z2-cfl08/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 0b2fd87baf-dirty (40x50x60, 2 ranks, dt adaptive CFL 0.8, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.008078647725   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.00807851233   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=4500.225589, t1=6508.013041, samples=1019, steps=9174",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 16.220207531383352,
+          "sigma": {
+            "U+": 0.0012348147789428806,
+            "urms+": 0.009914244387583187,
+            "vrms+": 0.007093546855885162,
+            "wrms+": 0.007118606591383781,
+            "uv+": 0.007223589485884617
+          }
+        }
+      }
+    }
+  }
+}
