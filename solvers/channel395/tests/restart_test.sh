@@ -19,13 +19,13 @@ for n in 1 4; do
     local o=$1 s=$2; shift 2
     # shellcheck disable=SC2086
     timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" \
-      -steps "$s" -save "$s" -stats 1000 -log "$s" -out "$o" "$@" >"$o/log.txt" 2>&1
+      -steps "$s" -save "$s" -stats 1000 -log "$s" -out "$o" "$@" >"$o/stdout.txt" 2>&1
   }
   run "$d/full" 20 -init laminar && run "$d/half" 10 -init laminar &&
     run "$d/resumed" 10 -init "restart:$d/half/restart.bin"
   rc=$?
   if [ $rc -ne 0 ]; then
-    printf 'FAIL  restart-%-4s ranks=%-2s (a run failed, rc=%s; see %s/*/log.txt)\n' "$n" "$n" "$rc" "$d"
+    printf 'FAIL  restart-%-4s ranks=%-2s (a run failed, rc=%s; see %s/*/stdout.txt)\n' "$n" "$n" "$rc" "$d"
     fail=1
   elif cmp -s "$d/full/restart.bin" "$d/resumed/restart.bin" &&
        [ "$(cat "$d/full/restart.txt")" = "$(cat "$d/resumed/restart.txt")" ]; then
