@@ -1,0 +1,158 @@
+# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-12)
+
+> **Draft for review by both humans** (T-020's definition of done). Items marked **[pending]** close before Wed 16 December:
+> - the second laptop's runs (replication);
+> - the ADR approvals (PRs #16, #26, #28, #30);
+> - the final scorecard.
+>
+> Every number links to a run record (`collab.py run show <name>`) or a report. **No speedup is stated**: the scorecard
+> (`bench/score.py`) says NOT CLAIMABLE, and ADR-0007 allows a speedup only from a CLAIMABLE scorecard.
+
+## 1. Summary
+1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (40×50×60 per box) it meets
+   the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin. It also meets the bar on a
+   held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned, and stays consistent under 1.5× mesh refinement.
+2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
+   - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
+   - its largest accurate time step is the stock 0.2.
+3. **Laptop performance.** Both codes are measured at three problem sizes on 1–4 cores. Per-code costs are in §4. The speedup is
+   **not yet claimable** for three reasons:
+   - the second laptop has not run the benchmark yet;
+   - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate;
+   - one ADR approval is outstanding.
+4. **Communication.** It is measured, not guessed:
+   - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
+   - ours does 4 reductions, 12 all-to-alls and 50 messages.
+5. **Scale (PROJECTED, ASSUMED network).**
+   - pimpleFoam stays compute-bound at $10^3$–$10^5$ cores.
+   - Ours, as built, becomes network-bandwidth-bound: it needs 280–580 MB/s per core, and a typical InfiniBand node gives ~260.
+   - This sets the Phase-2 agenda: cut bytes per cell (grid autotuning, FP32 transposes, node-aware placement, fewer pressure solves).
+6. **The ask.** Phase 2 needs cluster access (O-002). The measurements we need are listed in §6.
+
+## 2. The problem and the baseline
+**The case.** LES of turbulent channel flow at $\mathrm{Re}_\tau = 395$, the openfoam.com v2606 tutorial `periodicPlaneChannel`
+(pimpleFoam, WALE, 40×50×30 cells, $\Delta t = 0.2$).
+- Correctness is judged against the Moser–Kim–Mansour DNS (ADR-0003).
+- Cost is core-seconds per eddy turnover $\delta/u_\tau$ of simulated flow (ADR-0005), so a coarser mesh or a longer step counts
+  only if accuracy holds.
+
+**The baseline, scrutinised** (reports [baseline-accuracy.md](baseline-accuracy.md),
+[openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md)):
+- **$\mathrm{Re}_\tau$ is low but real.** pimpleFoam gives $\mathrm{Re}_\tau = 345.1$ against the DNS's 392.2. Set-up, statistics and
+  the wall treatment were all ruled out.
+  - The stock `Allrun` scrambles the initial field (`renumberMesh`), which costs a ~600-unit transient. We start from a consistent
+    field instead (`o007-of-consistent`).
+- **Its time step is already the largest accurate one.** $\Delta t$ 0.1, 0.2, 0.3 and 0.4 change its error monotonically, so the stock
+  0.2 is its fair-best (A-009, `a009-of-dt03`, `a009-of-dt04`).
+- **Its error table defines the accuracy bar.** For each quantity: $\varepsilon_q + 2\sigma_q \le \varepsilon_q^\mathrm{OF} + 0.01$,
+  with $\sigma$ from the two halves of the averaging window (ADR-0007).
+
+## 3. What we built (ADR-0006; design `docs/design/channel395-v0.md`)
+- **Discretisation:** a staggered second-order finite-volume grid, graded in $y$, and an energy-conserving convection form.
+- **Time integration:** RK3 with a pressure projection at every stage. The step is CFL-adaptive at a maximum CFL of 1.0 (A-006,
+  A-007).
+- **Pressure solve:** FFT in $x$ and $z$, tridiagonal in $y$, on x-pencils ($1 \times p_y \times p_z$), with 4 all-to-all transposes
+  per solve.
+- **SGS model:** WALE, as in the baseline. The flow rate is held constant, as in `meanVelocityForce`.
+- **Tests:** a ctest suite of unit and MPI tests, bitwise restart (A-001), and a golden short-run regression test (O-003, PR #24).
+
+## 4. Results on the laptops (measured)
+**Accuracy** ([v0-accuracy.md](v0-accuracy.md), T-017). Error against the DNS is $\varepsilon \pm \sigma$; the bar is
+$\varepsilon + 2\sigma \le$ bar.
+
+| run | $U^+$ | $u'^+$ | $v'^+$ | $w'^+$ | $-\overline{u'v'}^+$ | $\mathrm{Re}_\tau$ | verdict |
+|---|---|---|---|---|---|---|---|
+| bar | 0.115 | 0.189 | 0.196 | 0.145 | 0.082 | ±13.6 % | |
+| pimpleFoam 40×50×30 (`o007-of-consistent`) | 0.105±0.002 | 0.179±0.009 | 0.186±0.017 | 0.135±0.016 | 0.072±0.011 | 345.1 | defines the bar |
+| ours 40×50×30 (`t017-stock-cfl10`) | 0.025±0.003 | 0.082±0.006 | 0.152±0.006 | 0.202±0.007 | 0.026±0.005 | 389.9 | fails $w'$ only |
+| **ours 40×50×60** (`t017-z2-cfl10`) | 0.056±0.002 | 0.066±0.012 | 0.068±0.005 | 0.072±0.007 | 0.021±0.010 | 401.9 | **pass** |
+| **ours, 590 hold-out** (`o001-ours-590`) | 0.071±0.0005 | 0.096±0.006 | 0.042±0.002 | 0.068±0.007 | 0.030±0.004 | 631.1 / 587.2 | **pass** |
+
+- **Refinement consistency.** On a mesh 1.5× finer in every direction (`o009-ours-60x76x90`) no quantity gets worse beyond $2\sigma$,
+  and all stay within the bar. This is ADR-0007 gate B.3b, proposed in PR #26.
+
+**Speed** ([v0-performance.md](v0-performance.md), T-018). Both codes run at three sizes (the stock box replicated 1×, 4×, 16×), on
+1–4 pinned P-cores, 5 repeats each, each on the mesh its accuracy evidence uses. Cost is core-seconds per eddy turnover:
+
+| size | ours np 1 / 2 / 4 | pimpleFoam np 1 / 2 / 4 |
+|---|---|---|
+| stock | 14.8 / 16.2 / 19.5 | 61.1 / 79.1 / 119.2 |
+| ×4 | 61.7 / 74.2 / 99.6 | 277.2 / 399.2 / 636.8 |
+| ×16 | 255.5 / 312.7 / 451.5 | 1221.9 / 1866.1 / 3157.9 |
+
+**Records:** `perf-{ours,of}-{stock,x4,x16}-aniruddh-laptop`. **[pending]** the second laptop's records, and agreement within 25 %
+(ADR-0007 gate 6).
+
+**Laptop scaling is not a cluster result.** Both codes are memory-bandwidth-bound on a laptop, so efficiency at 4 ranks reflects the
+laptop's memory bandwidth, not communication.
+
+**Communication per step and rank** (4 ranks; `o004-mpi-profile`; start-up cancelled):
+
+| | global reductions | point-to-point messages | all-to-alls | latency exposure (20 µs injected) |
+|---|---|---|---|---|
+| pimpleFoam | 387 / 406 / 414 (grows with size) | 1822–2379 | 0 | 1.00 (none hidden) |
+| ours | 4 | 50 | 12 | 1.04 (none hidden) |
+
+## 5. Projection to $10^3$–$10^5$ cores (PROJECTED, network ASSUMED)
+[scaling-model.md](scaling-model.md), T-019, `t019-projection`.
+
+**How it works.** The model takes each code's measured compute per cell and its measured communication. Communication comes from the
+real subdomain geometry: our halo traffic reproduces the measured bytes exactly, OpenFOAM's within 1.6 %. Both codes solve the same
+physical problem. The network is assumed: 2 µs per message, 12.5 GB/s and 48 cores per node.
+
+![Projected step-time split](figures/scaling-model-split.png)
+
+| | weak efficiency at $10^5$ (range over the network) | strong efficiency at $10^5$ | bound |
+|---|---|---|---|
+| pimpleFoam | 0.99 (0.94–0.99) | 0.74 (0.20–0.87) | compute; reductions at strong scale |
+| ours, as built | 0.57 (0.49–0.66) | 0.21 (0.14–0.30) | network bandwidth |
+
+- **What bounds ours.** It computes a cell-step in 0.46 µs (pimpleFoam: 5.1 µs) but moves 130–270 bytes per cell per step. About
+  90 B of that is pressure transposes; the rest is halos of pencils that get thin at scale (the wall-normal 50 cells cap $p_y$).
+- **What it means.** Our advantage measured on the laptop will shrink at scale unless the bytes are cut. That is §7's agenda.
+- **Caveats.** Overlap, GAMG coarse levels and network contention are not modelled. The bias table is in the report, §6.
+
+## 6. What we need from the cluster (the ask; O-002)
+Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to calibrate, then runs on 1–64 nodes.
+1. One full node: the compute cost per cell for both codes with every core busy, plus STREAM.
+2. The network:
+   - OSU latency, bandwidth, `Allreduce` and `Alltoall(v)` against core count and message size;
+   - node injection bandwidth;
+   - ranks per node and topology.
+3. Validation runs of both codes with `--mpicount` on 1–16 nodes, weak and strong. These check the projection point by point and
+   replace every ASSUMED number.
+
+## 7. What we learned and what comes next
+**Evaluation integrity** (ADR-0007), the gates that keep a speedup honest:
+- a statistical margin on accuracy;
+- a held-out Reynolds number;
+- a check that nothing was retuned;
+- refinement consistency;
+- noise and repeat rules;
+- two-machine replication;
+- cost per unit simulated time.
+
+A null test (pimpleFoam scored against itself, `o005-null-test`) shows that the harness is sound. It also shows that the accuracy
+margin is stricter than parity: a code exactly as accurate as the baseline fails it. **[pending]** the decision on that margin (O-005).
+
+**Technique catalogue.** `kb/` holds an OpenFOAM survey (its per-step algorithm, source map and MPI profile) and 20 technique cards. They are ranked for this problem at the target scale in
+[`kb/shortlist.md`](../../kb/shortlist.md) (re-ranked with the T-019 fractions). The top of the list for Phase 2:
+1. **CFL-limited time step** (done, measured): 1.5× fewer steps per eddy turnover at the same accuracy (A-006).
+2. **Process-grid autotuning:** required at scale (MPI's default grid is invalid beyond $p_y = N_y$); 0–46 % by the model.
+3. **Anisotropic LES length scale:** might let the stock mesh pass $w'$ and halve our cells.
+4. **FP32 pressure transposes:** half the all-to-all bytes.
+5. **Node-aware placement:** keep the $y$ communicator inside a node.
+6. **Pressure once per RK step:** 8 of 12 all-to-alls per step.
+
+**Proposal for Phase 2:**
+1. Get cluster access and calibrate the model (§6).
+2. Implement the top communication levers on the cluster, each through the scorecard.
+3. Then decide between CPU-only and a GPU-resident pencil solver, on measured cluster numbers.
+
+## Appendix: evidence index
+- Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
+  [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
+- ADRs: 0003 (accuracy bar), 0004 (baseline), 0005 (cost metric), 0006 (v0 numerics), 0007 (evaluation integrity), 0008 (headless
+  Phase 1).
+- Scorecard: `python3 bench/score.py --manifest results/eval/scorecard-v0/manifest.json`. **[pending]** the final verdict and its
+  attachment.
