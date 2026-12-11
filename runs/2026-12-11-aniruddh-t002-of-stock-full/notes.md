@@ -25,10 +25,11 @@ Dictionaries: `cases/channel395/openfoam/spec/` (commit 42c9d66).
   `timeStart`, so the tutorial's averages (and `graphs-1000/`, from postChannel) include the whole transient.
 
 ## Conclusion
-The stock tutorial's statistics are those of a re-transition from a scrambled field, not of developed turbulence. This very likely explains the previous
-attempt's Re_tau 344.9 (13% low). Confirming that is **O-007**, which should define the accuracy baseline as: renumber the fields consistently (or don't renumber),
-run past the transient, and average only after it. Earlier "same initial field" comparisons with our solver were not like-for-like: `foam_to_raw.py` reads
-`0.orig` in blockMesh order, which is the developed field.
+The stock tutorial's statistics include a ~600-time-unit transient caused by the scrambled start, so short averages from $t = 0$ are contaminated.
+**Correction (same day, O-007):** this does *not* explain the previous attempt's Re_tau 344.9, which averaged over $t = 1000$–$4000$. A consistently initialised
+run settles at forcing Re_tau ≈ 348 within 200 time units, the same level this run reaches after its transient. The low Re_tau is a property of pimpleFoam on this
+mesh and these settings; O-007 investigates. Earlier "same initial field" comparisons with our solver were still not like-for-like (`foam_to_raw.py` reads
+`0.orig` in blockMesh order, which is the developed field), but for long averages that no longer matters.
 
 ## Next
-O-007: correctly ordered initial field, long run, averaging after the transient; then T-004 (to_profile.py + error table with the same $u_\tau$ definition).
+O-007: why pimpleFoam settles at Re_tau ≈ 348 on this mesh; then T-004 (to_profile.py + error table with the same $u_\tau$ definition).
