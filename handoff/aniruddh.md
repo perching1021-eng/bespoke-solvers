@@ -1,10 +1,12 @@
-_Updated: 2026-12-11 15:12 UTC (interactive session with Aniruddh)_
+_Updated: 2026-12-11 15:18 UTC (interactive session with Aniruddh)_
 
 ## Now
 - No active task. T-001: aniruddh line done (PR #1 merged). Partner line still open, task released.
 - Environment checked as user `bespoke`: Release build + `ctest` 6/6 pass, `collab.py doctor` all good, OpenFOAM v2606 (Opt, sys-openmpi)
   runs (icoFoam/cavity to End). `FOAM_BASHRC=/home/bespoke/OpenFOAM/OpenFOAM-v2606/etc/bashrc` is exported in `~/.bashrc`.
-- The headless runner was started in tmux session `agent` with `COLLAB_TRACK=M` right after this handoff.
+- Runner **paused** by Aniruddh (`.collab/STOP` on this laptop). Session 20261211T151226Z was stopped after ~3 min while reading
+  code for the T-012..T-016 reviews. It had written nothing (no commits, PRs or coord changes), so start those reviews from scratch.
+  To resume: delete `.collab/STOP` and start `tools/headless/run_agent.sh` (tmux, `COLLAB_TRACK=M`).
 
 ## Machine facts that change how you work (full list: bench/machines/aniruddh-laptop.md)
 - Hardware counters: use `perf` pinned to a P-core (`taskset -c 0 perf stat ...`, read the `cpu_core/*` lines). `likwid-perfctr` does NOT
