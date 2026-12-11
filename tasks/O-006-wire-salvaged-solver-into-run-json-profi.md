@@ -1,8 +1,8 @@
 ---
 id: O-006
 title: Wire salvaged solver into run.json + profile CSV contract (+ half-window profiles)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1e
 module: solvers/channel395/src/case
 depends: []
@@ -24,3 +24,4 @@ Make the salvaged solver speak the repo's evaluation interfaces, so `bench/run_s
 
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
+- 2026-12-11 16:24 UTC aniruddh: claimed
