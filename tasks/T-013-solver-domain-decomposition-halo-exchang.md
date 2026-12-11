@@ -1,7 +1,7 @@
 ---
 id: T-013
 title: Solver: domain decomposition + halo exchange
-status: review
+status: done
 owner: orch
 phase: 1d
 module: solvers/channel395/src/decomp
@@ -23,3 +23,4 @@ MPI decomposition (slab or pencil per ADR-0006) and halo exchange, tested at 1/2
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: open -> review -- Implementation salvaged from the previous attempt into solvers/channel395 (see its README, Module map). 38 test runs pass on GCC13/OpenMPI4.1 and GCC16/OpenMPI5. Reviewer: check against docs/design/channel395-v0.md and this task's DoD, then set done or open fix-up tasks.
+- 2026-12-11 15:24 UTC aniruddh: review -> done -- Reviewed (aniruddh). Code OK: tag rule (2*dir + receiver side) is correct for self- and 2-rank periodic neighbours; exchangeAll's x->y->z passes fill edges/corners; wall ghosts left to BCs; Waitall before reuse; decomposition aborts collectively. MPI tests at 1-8 ranks pass. DoD item 'halo exchange cost measured in a run record' NOT met (no run records exist): moved to A-002.
