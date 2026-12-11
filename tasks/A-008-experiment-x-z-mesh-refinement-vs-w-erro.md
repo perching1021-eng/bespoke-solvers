@@ -1,0 +1,37 @@
+---
+id: A-008
+title: Experiment: x/z mesh refinement vs w' error (ADR-0007 gate risk found in O-007)
+status: open
+owner: 
+phase: 1d
+module: solvers/channel395
+depends: []
+created: 2026-12-11 by aniruddh
+updated: 2026-12-11
+---
+
+## Why
+O-007 found a gate risk (first steady half of the consistent pimpleFoam run).
+- ADR-0007 requires $\varepsilon_q(\text{ours}) + 2\sigma_q \le \varepsilon_q(\text{OF}) + 0.01$ for every $q$.
+- On $w'^+$: pimpleFoam has $\varepsilon = 0.148$; ours has 0.201 at $\Delta t$ 0.2 and 0.211 at 0.3. So we fail on $w'^+$.
+- Our $w'^+$ is ~15 % below MKM through the buffer and log layers. In dimensional units the two codes' $w'$ are close. pimpleFoam's
+  $w'^+$ looks better because its $u_\tau$ is 12 % low.
+- The grid is free under the hold-out rule (`grid.nx/ny/nz`), and ADR-0005 counts grid size fairly. So the cheapest fix is a finer mesh
+  in $z$ (and perhaps $x$), if its extra cost stays well below the speed margin.
+
+## Plan
+1. Same box and $y$ grading. Meshes:
+   - $40\times50\times60$ ($\Delta z^+ \approx 13$ instead of 26);
+   - $80\times50\times60$ ($\Delta x^+ \approx 20$ as well).
+2. Start from laminar + noise, $\Delta t = 0.3$. Discard the transient (check $u_\tau$ in the log), then average over ≥ 2000 time units
+   with halves.
+3. Compare all five $\varepsilon_q$ and $\mathrm{Re}_\tau$ with the stock-mesh record `a006-dt0-3` and with pimpleFoam's bar (O-007/T-004).
+
+## Done when
+- Run records for both meshes.
+- A note on which mesh (if any) passes every quantity against the OpenFOAM bar, and at what cost in cells (the cost per step scales
+  roughly with the cells).
+- The result feeds T-004 and the scorecard configuration.
+
+## Notes log
+- 2026-12-11 17:30 UTC aniruddh: created
