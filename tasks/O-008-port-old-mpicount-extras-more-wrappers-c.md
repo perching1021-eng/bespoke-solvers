@@ -24,3 +24,4 @@ Port what the old MPI counter did better into `bench/mpicount` (old code: `archi
 
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
+- 2026-12-11 15:37 UTC orch: archive/ removed from main (Aniruddh). Old mpicount code: git show c0d11ea:archive/sproj-2026-12/bench/mpicount/{mpicount.c,mpicount_diff.py,coverage.sh}
