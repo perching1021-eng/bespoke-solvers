@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "slug": "a007-cfl-every-cost",
+  "question": "A-007: cost of re-checking the CFL every step vs every 10 steps",
+  "created_utc": "2026-12-11T18:47:02Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "b588cb3-dirty",
+    "branch": "aniruddh/A-007-adaptive-dt",
+    "dirty": true
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "for rep in 1 2 3; for ce in 1 10: mpirun --bind-to none -n 2 results/build-a006/channel395 -grid results/build-a006/case/grid.dat --set time.cfl=1.2 --set time.cfl_every=$ce -stats 100000 -log 100000 -init restart:results/a001/new/restart.bin -steps 400 -out results/a007/cost/ce$ce-$rep",
+  "parser": "runjson",
+  "env": {
+    "OMP_NUM_THREADS": "12",
+    "mpi_ranks": "2",
+    "loadavg_1min_before": 0.31,
+    "loadavg_1min_after": 0.67
+  },
+  "kind": "timing",
+  "points": [
+    {
+      "cfl_every": 1,
+      "repeat": 1,
+      "time_per_step_s": 0.00833910563,
+      "dt_mean": 0.348828781,
+      "reduction_mean_s": 0.0347404125,
+      "reduction_calls": 396
+    },
+    {
+      "cfl_every": 1,
+      "repeat": 2,
+      "time_per_step_s": 0.00825407829,
+      "dt_mean": 0.348828781,
+      "reduction_mean_s": 0.034574431,
+      "reduction_calls": 396
+    },
+    {
+      "cfl_every": 1,
+      "repeat": 3,
+      "time_per_step_s": 0.0081868489,
+      "dt_mean": 0.348828781,
+      "reduction_mean_s": 0.034598127,
+      "reduction_calls": 396
+    },
+    {
+      "cfl_every": 10,
+      "repeat": 1,
+      "time_per_step_s": 0.00847980045,
+      "dt_mean": 0.348015461,
+      "reduction_mean_s": 0.003788964,
+      "reduction_calls": 40
+    },
+    {
+      "cfl_every": 10,
+      "repeat": 2,
+      "time_per_step_s": 0.00822697589,
+      "dt_mean": 0.348015461,
+      "reduction_mean_s": 0.003716182,
+      "reduction_calls": 40
+    },
+    {
+      "cfl_every": 10,
+      "repeat": 3,
+      "time_per_step_s": 0.00811339913,
+      "dt_mean": 0.348015461,
+      "reduction_mean_s": 0.0036956325,
+      "reduction_calls": 40
+    }
+  ],
+  "results": {
+    "reduction_us_per_call_cfl_every_1": 87.5,
+    "ms_per_step_cfl_every_1": [
+      8.339,
+      8.254,
+      8.187
+    ],
+    "ms_per_step_cfl_every_10": [
+      8.48,
+      8.227,
+      8.113
+    ]
+  }
+}
