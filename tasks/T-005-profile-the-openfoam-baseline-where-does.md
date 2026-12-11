@@ -24,3 +24,4 @@ Per-phase timing breakdown of pimpleFoam on channel395 (momentum assembly/solve,
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: M5 tables (ms/step, efficiency, where time goes) in docs/reports/salvaged-2026-12-11.md; re-measure with run_scaling.py --mpicount (>=5 repeats).
