@@ -1,7 +1,7 @@
 ---
 id: O-003
 title: Golden short-run regression test for the fast optimisation loop
-status: claimed
+status: review
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/tests
@@ -25,3 +25,4 @@ A fast "did the answer change?" check for the inner optimisation loop: a short d
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
 - 2026-12-11 20:24 UTC aniruddh: claimed
+- 2026-12-11 21:15 UTC aniruddh: claimed -> review -- PR #24: tests/golden_test.py (ctest solver_golden, ~7 s), 3.7 kB snapshot, tol 1e-8 of column max; detects a 0.3 % WALE-constant change by >= 300x; 1 vs 4 ranks <= 1e-11; passes on the #18+#20 build. Re-bless: --bless --because <validated run record>.
