@@ -24,3 +24,4 @@ Show the bespoke solver meets the accuracy bar from ADR-0003.
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: previous M4 run + independent re-run (Re_tau 390.9 / 387.7 vs 392.24). Needs O-006 outputs, half-window sigma, hold-out (O-001).
 - 2026-12-11 19:04 UTC aniruddh: claimed
+- 2026-12-11 19:04 UTC aniruddh: Validation runs queued (PID 928925, waits for the A-009 chain PID 926059): results/t017/run.sh, log results/t017/run.log. Stock 40x50x30 and 40x50x60, time.cfl=1.0 (A-007 binary results/build-a006), from developed t=4000 fields; stage 1 ~500 units discard, stage 2 stats 2000 units; 2 ranks x 6 threads. Plus the O-001 590 run (results/o001/s2). Report: docs/reports/v0-accuracy.md.
