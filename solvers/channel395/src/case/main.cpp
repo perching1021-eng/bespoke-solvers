@@ -10,7 +10,7 @@
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
 //   -dims    run.dims           0,0             ranks across y and z (0,0: chosen by MPI)
-//   -dt      time.dt            0.2             time step
+//   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
 //   -init    run.init           laminar         laminar | foam:FILE (cell-centred U from tools/foam_to_raw.py)

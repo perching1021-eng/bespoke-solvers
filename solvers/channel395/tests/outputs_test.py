@@ -110,7 +110,7 @@ def main():
         # 1. run.json
         j = json.loads((od / "run.json").read_text())
         res, cfg, tim = j["results"], j["config"], j["timers"]
-        check(res.get("steps") == STEPS and res.get("dt") == 0.2 and res.get("cells") == 60000
+        check(res.get("steps") == STEPS and res.get("dt") == 0.3 and res.get("cells") == 60000
               and res.get("time_per_step_s", 0) > 0 and res.get("status") == "ok",
               f"np{n}: run.json results steps/dt/cells/time_per_step_s/status")
         need = {"step", "momentum", "sgs", "poisson", "halo", "stats", "io", "reduction"}
@@ -157,7 +157,7 @@ def main():
     if check(p.returncode == 0, "bench/run_scaling.py --parser runjson runs on channel395"):
         rec = json.loads(next(od.rglob("record.json")).read_text())
         mr = [pt["median_run"] for pt in rec["points"]]
-        check(all(r["steps"] == 20 and r["cells"] == 60000 and r["dt"] == 0.2 and r["time_per_step_s"] > 0 for r in mr),
+        check(all(r["steps"] == 20 and r["cells"] == 60000 and r["dt"] == 0.3 and r["time_per_step_s"] > 0 for r in mr),
               "record.json: steps, cells, dt, time_per_step_s from run.json at np 1 and 2")
     if (OUT / "np4" / "profile_h2.csv").exists():
         o4 = OUT / "np4"

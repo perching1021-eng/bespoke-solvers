@@ -6,7 +6,7 @@ listed as assumption A17 in `git show c0d11ea:archive/sproj-2026-12/00-assumptio
 candidate** for ADR-0006. The agents accept or replace it in T-011.
 
 Case (same as `cases/channel395/README.md`): domain $4 \times 2 \times 2$, periodic in $x$ and $z$, walls at $y = 0, 2$;
-$40 \times 50 \times 30$ cells graded in $y$; $\nu = 2\times10^{-5}$; $U_{\text{bar}} = 0.1335$; WALE LES; $\Delta t = 0.2$.
+$40 \times 50 \times 30$ cells graded in $y$; $\nu = 2\times10^{-5}$; $U_{\text{bar}} = 0.1335$; WALE LES; $\Delta t = 0.3$ (the tutorial uses 0.2; §4).
 
 ## 1. Equations
 Filtered incompressible Navier–Stokes with an eddy viscosity $\nu_{\text{eff}} = \nu + \nu_t$:
@@ -45,7 +45,7 @@ Substep $k = 1, 2, 3$, with $R = -C(u) + V(u)$ (convection and viscous terms):
 4. $u^k = u^* - \alpha_k \Delta t\, G\phi$, $\;p^k = p^{k-1} + \phi$. Now $Du^k = 0$ to round-off.
 5. **flow rate:** $u^k \leftarrow u^k + (U_{\text{bar}} - \langle u^k\rangle)$, where $\langle\cdot\rangle$ is the volume average. A uniform shift keeps $Du = 0$. The shift divided by $\alpha_k\Delta t$ is the forcing $f$ (logged).
 
-**Stability:** convective CFL $\Delta t \sum_i |u_i|/\Delta x_i \lesssim \sqrt3$ and explicit diffusion; at $\Delta t = 0.2$ on this mesh both have large margins (estimates: CFL $\approx 0.35$; diffusion limit $\Delta t \approx 2$). Refined meshes may need implicit wall-normal diffusion later (§9).
+**Stability and time step:** convective CFL $\Delta t \max \sum_i |u_i|/\Delta x_i \lesssim \sqrt3$, and explicit diffusion (limit $\Delta t \approx 2$ on this mesh). Measured CFL at $\Delta t = 0.2$ (the OpenFOAM tutorial's step): 0.55–0.75 with WALE. **The standard step is $\Delta t = 0.3$ on the stock $40\times50\times30$ mesh** (max CFL ≈ 1.2): A-006 found the same statistics as at 0.2 within the half-window spread, while 0.4 (max CFL 1.65) lowers $\mathrm{Re}_\tau$ by ~1 % (run records `a006-dt0-3`, `-4`, `-5`; card `kb/techniques/cfl-limited-time-step.md`). This does not transfer: on $40\times50\times60$, $\Delta t = 0.3$ moves $\varepsilon_{U^+}$ and $\mathrm{Re}_\tau$ beyond $2\sigma$ of $\Delta t = 0.2$ (`a008-z2` vs `a008-z2-dt02`). Next: CFL-adaptive $\Delta t$ (A-007). Refined meshes may need implicit wall-normal diffusion later (§9).
 
 ## 5. Pressure solver: FFT in $x$ and $z$, tridiagonal in $y$ (direct, no iterations)
 $x$ and $z$ are periodic and uniform, so the discrete Fourier modes are exact eigenvectors of the $x$ and $z$ parts of $L$. With a real-to-real (half-complex) FFT of length $N$, entry $m$ has the eigenvalue
