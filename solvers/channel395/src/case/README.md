@@ -32,6 +32,11 @@ with the case's grading 10.7, layout independence) and
 `tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks. That needs `p`'s ghosts
 exchanged after reading a restart file, and deterministic FFTW plans (`FFTW_ESTIMATE`). Both were added in A-001.
 Layout tests can't catch a formula that is wrong identically on every layout: only reference values can (M4 found a real bug that way).
+`tests/golden_test.py` (ctest `solver_golden`, O-003): the fast "did the answer change?" check for optimisation PRs. 60 steps from the
+deterministic noisy laminar start (stock grid, $\Delta t$ 0.3, WALE) on 1 and 4 ranks; every `profile.csv` column and $u_\tau$ must match
+`tests/golden/profile-40x50x30.csv` to $10^{-8}$ of the column maximum. Not bitwise, because `-march=native`, FFTW codelets and the reduction
+order change the last bits across machines. If an optimisation legitimately changes results, re-validate against the DNS (slow loop, a
+run record that passes ADR-0003), then `python3 tests/golden_test.py --bless --because <slug>` and commit the new snapshot in the same PR.
 
 ## Open questions
 - Half windows are split by sample count over the *planned* window (`stats.start`, `time.steps`] and written only at the end of a run.

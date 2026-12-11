@@ -111,6 +111,12 @@ add_test(NAME solver_restart COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/rest
 set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
   "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
 
+# Golden short-run regression (O-003): 60 steps on 1 and 4 ranks vs tests/golden/profile-40x50x30.csv (tests/golden_test.py).
+add_test(NAME solver_golden COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden_test.py
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(solver_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+
 # Output contracts (O-006): run.json for bench/run_scaling.py, profile CSV + half windows for compare.py (tests/outputs_test.py).
 add_test(NAME solver_outputs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/outputs_test.py
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

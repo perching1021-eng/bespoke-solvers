@@ -13,7 +13,7 @@ been through this repo's review or ADR-0007 gates yet: tasks T-012…T-016 are i
 ## Build, test, run
 ```bash
 cmake -S solvers/channel395 -B build && cmake --build build -j      # needs MPI, FFTW3 (libfftw3), python3
-ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart + output contracts (~1.5 min)
+ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart + output contracts + golden snapshot (~1.5 min)
 # OpenFOAM's initial field (needs the tutorial; v2606 name periodicPlaneChannel):
 python3 solvers/channel395/tools/foam_to_raw.py <tutorial>/0.orig/U.gz -o results/case/U_foam.bin
 mpirun -n 4 build/channel395 -grid build/case/grid.dat -init foam:results/case/U_foam.bin -steps 20000 -stats 5000 -out results/runs/r1
@@ -73,7 +73,7 @@ tools/                 make_grid.py (blockMesh's grading), foam_to_raw.py, profi
 |---|---|---|---|
 | [core](src/core/README.md) infra | env, config, log, timers, run.json, triad | bootstrap | `test_config`, `test_core_mpi` |
 | [core](src/core/README.md) plumbing | decomposition, ghosted fields, halo exchange, MPI-IO, transposes, FFT Poisson | T-012, T-013, T-014 | `test_m1`, `test_m2` (17 runs) |
-| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs), `solver_restart`, `solver_outputs` |
+| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs), `solver_restart`, `solver_outputs`, `solver_golden` |
 
 **Integration with the evaluation tools (O-006):** `channel395` runs on the infrastructure layer (`ch395::core::Env`: config, log, timers,
 `run.json`), so `bench/run_scaling.py --parser runjson` and `compare.py --halves` read its output directly (ctest `solver_outputs` runs both),
