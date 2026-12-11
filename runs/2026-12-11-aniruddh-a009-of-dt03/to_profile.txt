@@ -1,0 +1,3 @@
+wrote results/a009/a009-dt03-prof/profile_h1.csv: t 600-1200, 2000 steps, u_tau 0.006851 (wall, viscous: 0.006850, rel. gap -1.6e-04), Re_tau 342.54, nut_1/nu 0.0002
+wrote results/a009/a009-dt03-prof/profile_h2.csv: t 1200-1800, 2000 steps, u_tau 0.006851 (wall, viscous: 0.006850, rel. gap -1.6e-04), Re_tau 342.54, nut_1/nu 0.00015
+wrote results/a009/a009-dt03-prof/profile.csv: t 600-1800, 4000 steps, u_tau 0.006851 (wall, viscous: 0.006850, rel. gap -1.6e-04), Re_tau 342.54, nut_1/nu 0.00018
