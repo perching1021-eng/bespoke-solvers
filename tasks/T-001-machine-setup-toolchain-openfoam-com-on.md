@@ -1,8 +1,8 @@
 ---
 id: T-001
 title: Machine setup: toolchain + openfoam.com on each laptop
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: bench/machines
 depends: []
@@ -25,3 +25,4 @@ Both machines can build the solver skeleton and run OpenFOAM (openfoam.com v2xxx
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 15:09 UTC aniruddh: claimed
