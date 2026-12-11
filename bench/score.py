@@ -257,7 +257,7 @@ def comm_and_projection(card, spec, man, base):
             card.p("    latency exposure: not measured (assuming 1.0 = fully exposed)")
         pr = model.project(calibs, spec, code, x_lat)
         proj_out[code] = pr
-        T[code] = (pr, c.get("dt") or man.get("dt", {}).get(code))
+        T[code] = (pr, man.get("dt", {}).get(code) or c.get("dt"))   # manifest first, as in gate_perf: comm records are short starts
         card.p(model.fmt_table(pr))
     if "ours" in T and "openfoam" in T and T["ours"][1] and T["openfoam"][1]:
         card.p("  PROJECTED speedup (cost per unit simulated time):")
