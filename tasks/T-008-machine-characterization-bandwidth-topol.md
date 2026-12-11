@@ -24,3 +24,4 @@ Know the ceilings of each laptop so we can say how close to peak we are (rooflin
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: Salvage: bandwidth table, CPU topology and P-core pinning recipe are in bench/machines/aniruddh-laptop.md. Remaining: run-to-run noise, partner's machine.
