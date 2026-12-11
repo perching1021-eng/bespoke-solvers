@@ -1,0 +1,34 @@
+#pragma once
+// Run environment: MPI + OpenMP init, command line, config, logger, timers, results, run.json.
+// One Env per process; pass it by reference to modules (no globals).
+//
+// Command line:  ch395 [-c config.ini] [--set section.key=value]... [--out DIR] [--mode NAME]
+#include "core/config.hpp"
+#include "core/log.hpp"
+#include "core/timer.hpp"
+
+#include <map>
+#include <mpi.h>
+#include <string>
+
+namespace ch395::core {
+
+struct Env {
+    MPI_Comm comm = MPI_COMM_WORLD;
+    int rank = 0, size = 1, threads = 1, thread_level = 0;
+    std::string mode = "info", out_dir = ".", config_path;
+    Config cfg;
+    Logger log;
+    Timers timers;
+    // Anything a run wants in run.json under "results" (e.g. steps, time_per_step_s, cells).
+    std::map<std::string, double> metrics;
+    std::map<std::string, std::string> info;
+
+    void init(int argc, char** argv); // collective
+    void finalize();                  // collective: writes <out>/run.json, MPI_Finalize
+    double t_start = 0.0;
+};
+
+[[noreturn]] void fatal(const Env& env, const std::string& msg);
+
+} // namespace ch395::core

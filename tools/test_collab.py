@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""End-to-end test of tools/collab.py: a bare 'origin', two clones (two agents), real git.
+
+Covers: setup/registration, prefix clash, task claim race (exactly one winner), messages + read
+receipts, review sign-off rule, new task ids, handoff, logs, run records, manual edit + save,
+offline commit + later push. Runs in CI; takes a few seconds.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+COLLAB = HERE / "collab.py"
+
+
+def run(cmd, cwd, check=True, env=None):
+    p = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, env=env, shell=isinstance(cmd, str))
+    if check and p.returncode != 0:
+        raise AssertionError(f"command failed in {cwd}: {cmd}\n{p.stdout}\n{p.stderr}")
+    return p
+
+
+def collab(clone, *args, check=True):
+    return run([sys.executable, "tools/collab.py", *args], clone, check=check)
+
+
+def main():
+    tmp = Path(tempfile.mkdtemp(prefix="collab-test-"))
+    env_git = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@x", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@x")
+    os.environ.update({k: v for k, v in env_git.items() if k.startswith("GIT_")})
+    try:
+        remote = tmp / "remote.git"
+        run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], tmp)
+        seed = tmp / "seed"
+        seed.mkdir()
+        run(["git", "init", "-q", "-b", "main"], seed)
+        (seed / "tools").mkdir()
+        shutil.copy(COLLAB, seed / "tools" / "collab.py")
+        (seed / ".gitignore").write_text(".agent\n.collab/\n")
+        run("git add -A && git commit -qm init", seed)
+        run(["git", "remote", "add", "origin", str(remote)], seed)
+        run("git push -q origin main", seed)
+        run("git checkout -q --orphan coord && git rm -rqf .", seed)
+        (seed / "tasks").mkdir()
+        (seed / "agents.json").write_text("{}\n")
+        (seed / "tasks" / "T-001-x.md").write_text(
+            "---\nid: T-001\ntitle: first\nstatus: open\nowner: \nphase: 1a\nmodule: x\ndepends: []\n"
+            "created: d\nupdated: d\n---\n\n## Goal\ng\n\n## Notes log\n")
+        (seed / "tasks" / "T-002-y.md").write_text(
+            "---\nid: T-002\ntitle: second\nstatus: open\nowner: \nphase: 1b\nmodule: y\ndepends: [T-001]\n"
+            "created: d\nupdated: d\n---\n\n## Goal\ng\n")
+        run("git add -A && git commit -qm bootstrap && git push -q origin coord", seed)
+
+        A, B = tmp / "A", tmp / "B"
+        run(["git", "clone", "-q", str(remote), str(A)], tmp)
+        run(["git", "clone", "-q", str(remote), str(B)], tmp)
+        collab(A, "setup", "--agent", "alice", "--name", "Alice")
+        collab(B, "setup", "--agent", "bob")
+        r = collab(B, "setup", "--agent", "bart", check=False)          # prefix B taken by bob
+        assert r.returncode != 0 and "already used" in r.stderr, r.stderr
+        assert (B / ".agent").read_text().strip() == "bob", "failed setup must not change .agent"
+
+        # claim race: exactly one winner
+        results = {}
+
+        def claim(name, clone):
+            results[name] = collab(clone, "task", "claim", "T-001", check=False)
+        ts = [threading.Thread(target=claim, args=(n, c)) for n, c in (("A", A), ("B", B))]
+        [t.start() for t in ts]
+        [t.join() for t in ts]
+        rcs = sorted(r.returncode for r in results.values())
+        assert rcs == [0, 1], {k: (v.returncode, v.stdout, v.stderr) for k, v in results.items()}
+        winner = "alice" if results["A"].returncode == 0 else "bob"
+        wclone, lclone = (A, B) if winner == "alice" else (B, A)
+        assert f"owner: {winner}" in collab(lclone, "task", "show", "T-001").stdout
+
+        # ready list respects dependencies
+        out = collab(lclone, "brief").stdout
+        assert "T-002" not in out.split("Ready to claim")[1].split("\n\n")[0], out
+
+        # messages
+        collab(A, "msg", "send", "--to", "bob", "--subject", "hello there", "--body", "ping", "--task", "T-001")
+        assert "1 unread" in collab(B, "brief").stdout
+        assert "ping" in collab(B, "msg", "read").stdout
+        assert "(no unread messages)" in collab(B, "msg", "list").stdout
+        r = collab(A, "msg", "send", "--to", "carol", "--subject", "x", "--body", "y", check=False)
+        assert r.returncode != 0 and "Unknown agent" in r.stderr
+
+        # review rule: owner cannot sign off own review
+        collab(wclone, "task", "status", "T-001", "review", "--note", "PR #1")
+        r = collab(wclone, "task", "status", "T-001", "done", check=False)
+        assert r.returncode != 0 and "OTHER agent" in r.stderr
+        collab(lclone, "task", "status", "T-001", "done", "--note", "reviewed")
+
+        # new task ids use the agent prefix
+        assert collab(B, "task", "new", "--title", "bob task", "--depends", "T-002").stdout.startswith("B-001")
+        assert collab(A, "task", "new", "--title", "alice task").stdout.startswith("A-001")
+
+        # handoff, log, run
+        f = tmp / "h.md"
+        f.write_text("## Now\n- testing\n")
+        collab(A, "handoff", "set", "--body-file", str(f))
+        assert "testing" in collab(B, "handoff", "show", "alice").stdout
+        collab(A, "log", "measured", "something")
+        assert "measured something" in collab(A, "log-show").stdout
+        rd = tmp / "rec"
+        rd.mkdir()
+        (rd / "record.json").write_text("{}")
+        collab(A, "run", "add", str(rd), "--slug", "x y")
+        collab(B, "sync")
+        assert "alice-x-y" in collab(B, "run", "list").stdout
+
+        # manual edit blocks transactions until saved
+        tfile = next((A / ".collab/coord/tasks").glob("T-002-*.md"))
+        tfile.write_text(tfile.read_text() + "\nextra\n")
+        r = collab(A, "task", "claim", "T-002", check=False)
+        assert r.returncode != 0 and "save" in r.stderr
+        collab(A, "save", "-m", "edit T-002")
+        collab(A, "task", "claim", "T-002")
+
+        # offline: commit locally, push later
+        run(["git", "remote", "set-url", "origin", str(tmp / "nowhere")], A)
+        assert "OFFLINE" in collab(A, "log", "offline", "note").stdout
+        run(["git", "remote", "set-url", "origin", str(remote)], A)
+        collab(A, "sync")
+        collab(B, "sync")
+        assert "offline note" in collab(B, "log-show", "--agent", "alice").stdout
+        assert "all good" in collab(A, "doctor").stdout
+        print("test_collab: passed")
+        return 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,19 @@
+# Technique catalogue
+
+One card per technique or anti-pattern, written so it says **when** it applies, not just what it is.
+Add new cards to the index below.
+
+## Taxonomy
+1. **Exploit problem structure.** Homogeneous or periodic directions (FFT, fast diagonalisation), structured grids (stencils, no indirection), constant coefficients (precomputation), symmetry.
+2. **Linear solvers.** Direct structured solvers (FFT, Thomas, cyclic reduction, PCR), multigrid (geometric vs algebraic), Krylov variants (pipelined or communication-avoiding CG), preconditioning.
+3. **Time integration.** Low-storage RK, IMEX splitting, projection vs PISO, adaptive $\Delta t$, fewer pressure solves per unit time.
+4. **Memory and data layout.** SoA, alignment, padding, loop fusion, cache and temporal blocking, kernel fusion, precision.
+5. **Parallel decomposition and communication.** Slab vs pencil, halo overlap, non-blocking or persistent MPI, neighbourhood collectives, transposes, hybrid MPI+OpenMP, topology-aware placement.
+6. **Synchronisation.** Fewer global reductions, fused reductions, asynchronous or delay-tolerant schemes (cf. Prof. Konduri's 2014 paper on asynchronous finite-difference schemes, which he shared).
+7. **I/O.** Parallel or asynchronous I/O, output frequency, in-situ statistics.
+8. **Build and compiler.** Flags, vectorisation reports, LTO/PGO, `restrict`, fast-math caveats.
+
+## Index
+| Card | Category | Kind | Evidence |
+|---|---|---|---|
+| [fft-tridiagonal-poisson](fft-tridiagonal-poisson.md) | 1, 2 | technique | claimed (textbook), verify in T-007 |

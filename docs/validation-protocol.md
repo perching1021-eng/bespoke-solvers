@@ -1,0 +1,77 @@
+# Validation protocol
+
+Two separate questions, kept separate on purpose:
+- **Verification:** does the code solve the equations we *think* it solves? (§6, unit and convergence tests)
+- **Validation:** do the turbulence statistics come out right? (§1–5, compared with DNS)
+
+## 1. Reference data
+Moser, Kim & Mansour (1999), *Phys. Fluids* 11, 943: DNS of channel flow at $\mathrm{Re}_\tau = 395$.
+Profiles in wall units as a function of $y/\delta$ and $y^+$. They are fetched by
+`cases/channel395/reference/fetch_mkm.sh` from the AGARD database at torroja.dmt.upm.es
+(provenance in `cases/channel395/reference/README.md`, task T-003).
+
+## 2. Quantities compared
+| Symbol | Meaning |
+|---|---|
+| $U^+(y^+)$ | mean streamwise velocity |
+| $u'^+_\text{rms}, v'^+_\text{rms}, w'^+_\text{rms}$ | rms of resolved fluctuations, $\sqrt{\langle u'u'\rangle}/u_\tau$, etc. |
+| $-\langle u'v'\rangle^+$ | resolved Reynolds shear stress |
+| $\mathrm{Re}_\tau$ achieved | from wall shear stress; with constant bulk velocity forcing, this is an *output* |
+
+Averages $\langle\cdot\rangle$ are over $x$, $z$ and time (after the transient), and over both channel halves using symmetry:
+$U$, $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$ are symmetric about $y=\delta$, and $\langle u'v'\rangle$ is antisymmetric.
+
+**The LES caveat.** LES rms values contain only resolved fluctuations, and a coarse LES will not
+match DNS exactly. That is why the bar is "at least as good as OpenFOAM's LES on this case"
+(ADR-0003), not "equal to DNS". If we compare total stresses (resolved plus modelled), we say
+so explicitly.
+
+## 3. Profile CSV contract
+Every solver (OpenFOAM via `to_profile.py`, ours natively) writes the same file, so a single
+script compares everything:
+```
+# case: channel395
+# solver: ch395 a1b2c3d            (free text)
+# nu: 2e-05                        (kinematic viscosity, simulation units)
+# delta: 1.0                       (half-height)
+# u_tau: 0.0079                    (optional; if absent, compare.py estimates it from dU/dy at the wall)
+# averaging: t0=..., t1=..., samples=...
+y_over_delta,U,uu,vv,ww,uv
+0.0012,0.0071,....
+```
+`y_over_delta` lies in $[0, 1]$ (already folded). `U` is in simulation units. `uu, vv, ww, uv` are
+$\langle u'u'\rangle$ etc. in simulation units (not rms). Prefer to give `u_tau` computed by the solver
+from the averaged wall shear stress: $u_\tau = \sqrt{\nu\, \partial \langle U\rangle/\partial y|_w}$.
+
+## 4. Error metrics (`cases/channel395/validate/compare.py`)
+For each quantity $q$, interpolate the simulation profile (in $y/\delta$) onto the DNS points with
+$y/\delta$ inside the simulated range, then compute the relative $L_2$ error
+
+$$
+\varepsilon_q = \sqrt{\frac{\sum_i \left(q^\text{sim}_i - q^\text{DNS}_i\right)^2 w_i}{\sum_i \left(q^\text{DNS}_i\right)^2 w_i}},
+$$
+
+with trapezoidal weights $w_i$ in $y/\delta$. Also reported: the peak value and its location
+for $u'^+_\text{rms}$ (DNS peak near $y^+ \approx 15$), and $|\mathrm{Re}_\tau - 395|/395$.
+Output is `errors.json` (machine-readable) plus a table, and plots if matplotlib is installed.
+
+## 5. Acceptance (ADR-0003, currently **Proposed**)
+For each $q$ in $\{U^+, u'^+_\text{rms}, v'^+_\text{rms}, w'^+_\text{rms}, -\langle u'v'\rangle^+\}$:
+$\varepsilon_q^\text{bespoke} \le \varepsilon_q^\text{OpenFOAM} + 0.01$, and the achieved
+$\mathrm{Re}_\tau$ is within the same distance of 395 as OpenFOAM's, plus 1%. T-004 replaces
+these placeholders with numbers once the baseline error table exists.
+
+**Statistical convergence:** split the averaging window into two halves. The difference
+between the half-window profiles is the statistical uncertainty, and it must be well below
+the errors being compared. State the averaging window in eddy-turnover times
+$t\,u_\tau/\delta$.
+
+## 6. Verification ladder (our solver, in `ctest`)
+1. Operators: discrete derivatives of analytic functions converge at the design order.
+2. Poisson solver: manufactured solution, expected order, residual at round-off.
+3. Steady laminar Poiseuille flow: exact solution to round-off (for second-order FD on any grid, the parabola is exact).
+4. Periodic decaying vortex (Taylor–Green-like) in a box: decay rate vs the analytic one; temporal order of accuracy.
+5. Divergence after projection at round-off, $\max|\nabla\cdot u| \lesssim 10^{-12}$ (relative).
+6. Conservation: the bulk flow rate holds the target with constant-flow-rate forcing; kinetic energy budget sanity.
+7. Restart: bitwise identical continuation (same rank count).
+8. Parallel consistency: the same result (to round-off, or bitwise where designed) on 1, 2 and 4 ranks.

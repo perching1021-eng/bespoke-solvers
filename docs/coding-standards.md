@@ -1,0 +1,39 @@
+# Coding standards
+
+## Toolchain (ADR-0002)
+- **C++17**, **MPI** (OpenMPI or MPICH), **OpenMP**, **CMake ≥ 3.20**. GCC ≥ 10 or Clang ≥ 12.
+- Python ≥ 3.8 for tooling (stdlib only in `tools/` and `bench/`; matplotlib is optional for plots).
+- Third-party libraries only through an ADR. Likely candidates: FFTW3 (or a vendor FFT) for Poisson, and maybe 2DECOMP-style transposes written by us.
+- Arch Linux: `sudo pacman -S base-devel cmake openmpi fftw`. Ubuntu: `sudo apt install build-essential cmake libopenmpi-dev openmpi-bin libfftw3-dev`.
+
+## Layout of a solver
+```
+solvers/<case>/
+  CMakeLists.txt  README.md  config/*.ini
+  src/main.cpp
+  src/<module>/{README.md, *.hpp, *.cpp}     one directory per module, each with a README
+  tests/test_<module>.cpp                    one test file per module, registered in ctest
+```
+A module has one job and a small header interface. Module dependencies point one way
+(core ← grid ← field ← decomp ← ops ← poisson/timestep ← main). No cycles.
+
+## C++ rules
+- Names: `snake_case` for functions and variables, `PascalCase` for types, `kConstant` for constants, namespaces per module (`ch395::poisson`).
+- No global mutable state. Pass a context struct (`core::Env`: MPI comm, rank, logger, timers).
+- Errors: in setup code, check and abort with a clear message (`core::fatal(...)`, which calls `MPI_Abort`). No exceptions or allocation inside the time loop.
+- Every MPI call goes through a small wrapper or is checked. Every rank must call every collective, in the same order.
+- `clang-format` (repo `.clang-format`) before committing.
+
+## Performance rules of thumb
+1. **Measure before optimising.** Run the timers, then roofline, then optimise the top item.
+2. **Structure-of-arrays**, contiguous, 64-byte aligned. The innermost loop runs over the unit-stride index, with no indirect addressing.
+3. Index arithmetic through inline functions or macros on padded arrays, with halos included in the allocation.
+4. **Fuse** loops that stream the same arrays. Avoid temporaries the size of a field.
+5. No allocation, no `std::map`, no virtual dispatch in the time loop.
+6. OpenMP: `parallel for` on the outer loop, `schedule(static)`, and first-touch initialise in the same pattern. Hot loops get `#pragma omp simd` where it helps, after checking the vectorisation report (`-fopt-info-vec-missed`).
+7. MPI: post receives early, use non-blocking halo exchange and overlap it with interior work. Keep global reductions to the minimum (ideally one per step, for the CFL or flow-rate check).
+8. Keep it GPU-portable in spirit: flat arrays, kernels as simple loops over index ranges.
+
+## Tests
+- `ctest` must pass before any PR. MPI tests are registered with `mpiexec -n 2` (and 4 where meaningful).
+- Tests are fast (each under ~10 s) and deterministic. Long validation runs belong in `cases/` scripts and run records, not ctest.

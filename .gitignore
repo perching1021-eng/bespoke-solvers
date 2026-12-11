@@ -1,0 +1,26 @@
+# local agent identity + coord worktree (see tools/collab.py)
+.agent
+.collab/
+
+# builds and raw outputs
+build/
+build-*/
+results/
+*.o
+*.a
+*.so
+__pycache__/
+*.pyc
+
+# OpenFOAM run directories created by scripts
+cases/*/openfoam/runs/
+processor*/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Claude Code personal settings
+.claude/settings.local.json

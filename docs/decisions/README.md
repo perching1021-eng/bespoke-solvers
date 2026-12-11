@@ -1,0 +1,13 @@
+# Decision records
+
+One file per decision that constrains future work. Propose by PR (template: `docs/templates/adr.md`).
+The PR discussion is the debate. Merging with Status **Accepted** makes it binding until superseded.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](ADR-0001-collaboration-model.md) | Collaboration model: `coord` branch + `collab.py` + PR review | Accepted |
+| [0002](ADR-0002-toolchain.md) | Toolchain: C++17 + MPI + OpenMP, CMake | Accepted |
+| [0003](ADR-0003-accuracy-bar.md) | Accuracy bar: any numerics, judged vs MKM DNS relative to OpenFOAM | **Proposed** (T-004) |
+| [0004](ADR-0004-baseline.md) | Baseline: openfoam.com `pimpleFoam` channel395 tutorial | Accepted |
+| [0005](ADR-0005-speedup-metric.md) | Speedup metric and scaling protocol | **Proposed** |
+| [0006](ADR-0006-v0-numerics.md) | Numerics of bespoke solver v0 | **Open** (T-011) |
