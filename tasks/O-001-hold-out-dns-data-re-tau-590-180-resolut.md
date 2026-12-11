@@ -1,8 +1,8 @@
 ---
 id: O-001
 title: Hold-out DNS data (Re_tau 590, 180) + resolution policy in wall units
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: cases/channel395/reference
 depends: [T-003]
@@ -25,3 +25,4 @@ Hold-out DNS data and a resolution policy stated in wall units, so that the 590/
 
 ## Notes log
 - 2026-12-11 13:16 UTC orch: created
+- 2026-12-11 18:51 UTC aniruddh: claimed
