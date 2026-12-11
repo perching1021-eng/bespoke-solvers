@@ -1,8 +1,8 @@
 ---
 id: O-012
 title: Scout: recent and novel techniques (2020-2026), incl. ideas not yet applied to wall-bounded flow
-status: open
-owner: 
+status: claimed
+owner: orch
 phase: 1b
 module: kb/techniques
 depends: []
@@ -35,3 +35,4 @@ phases" table with the phase they fit. Asynchrony is Phase 2 per `docs/roadmap.m
 
 ## Notes log
 - 2026-12-11 16:52 UTC orch: created
+- 2026-12-11 18:18 UTC orch: claimed
