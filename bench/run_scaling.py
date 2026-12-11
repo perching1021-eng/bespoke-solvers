@@ -61,6 +61,8 @@ def parse_runjson(out_dir: Path, stdout: str, warmup: int):
 
 TIME_RE = re.compile(r"^Time = (\S+)", re.M)
 DT_RE = re.compile(r"^deltaT = ([0-9.eE+-]+)", re.M)
+# fixed-step pimpleFoam prints no "deltaT =" lines; run_baseline.sh states the controlDict deltaT in its header line
+DT_HDR_RE = re.compile(r"^# run_baseline: .*\bdeltaT=([0-9.eE+-]+)", re.M)
 EXEC_RE = re.compile(r"^ExecutionTime = ([0-9.eE+-]+) s", re.M)
 
 
@@ -72,7 +74,7 @@ def parse_openfoam(out_dir: Path, stdout: str, warmup: int):
     tps = None
     if len(ex) > warmup + 1:
         tps = (ex[-1] - ex[warmup]) / (len(ex) - 1 - warmup)
-    dts = [float(x) for x in DT_RE.findall(stdout)]
+    dts = [float(x) for x in DT_RE.findall(stdout)] or [float(x) for x in DT_HDR_RE.findall(stdout)]
     return {"wall_s": ex[-1], "steps": len(steps), "time_per_step_s": tps, "timers": {},
             "dt": statistics.median(dts) if dts else None,
             "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)"}
