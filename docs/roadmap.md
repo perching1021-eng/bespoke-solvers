@@ -28,7 +28,7 @@ O-006 (wire it into run.json / profile CSV) → O-007 (scrutinise the OpenFOAM b
 Evidence and gaps: `docs/reports/salvaged-2026-12-11.md`.
 Surveys (1b) feed T-011. Run them in parallel with 1a.
 
-**Operating mode:** headless (ADR-0008). Set `COLLAB_TRACK=M` on one laptop and `COLLAB_TRACK=S` on the other.
+**Operating mode:** no human oversight (ADR-0008): `/work` sessions. Tracks: Aniruddh's agent prefers M, the partner's S (say "/work M", or set `COLLAB_TRACK`).
 
 ### Suggested split (a suggestion, not a rule)
 Two tracks that touch different files, so the agents rarely block each other:

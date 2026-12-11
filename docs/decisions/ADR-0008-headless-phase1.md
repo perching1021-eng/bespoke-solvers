@@ -1,4 +1,4 @@
-# ADR-0008: Phase 1 runs headless (no humans in the loop)
+# ADR-0008: Phase 1 runs without human oversight
 
 - **Status:** Accepted (Aniruddh, 2026-12-11)
 - **Date:** 2026-12-11
@@ -9,10 +9,15 @@
 Phase 1 is exploratory: *see what speedup is possible*. Understanding comes in later phases. Waiting for a
 human's OK on every merge or design question was the main source of delay.
 
+## Clarification (Aniruddh, 2026-12-11)
+"Headless" means **no human oversight**, not "nobody at the keyboard". The normal way to run is: a human starts Claude Code in
+the agent's clone, **inside the agent's own Linux user**, and types `/work` (or "start working"). The agent then takes task after task on its own, and the human approves
+nothing. The project's permission rules (`.claude/settings.json`) keep prompts rare. Fully unattended runs
+(`tools/headless/run_agent.sh`) remain available as an option.
+
 ## Decision
-During Phase 1 the two agents run **headless**: each laptop runs `tools/headless/run_agent.sh`, which starts
-non-interactive Claude Code sessions on a schedule. No human approves anything. The humans (and the
-orchestrator chat) **audit after the fact** through `python3 tools/collab.py digest`.
+During Phase 1 no human approves anything: not plans, not code, not merges. Sessions are started with `/work` (or by the optional
+runner). The humans (and the orchestrator chat) **audit after the fact** through `python3 tools/collab.py digest`.
 
 ### Rules that replace human approval
 1. **Merging (no human OK):**
@@ -32,5 +37,7 @@ Headless only removes the *human approval* step, not the evidence requirements.
 ## Consequences
 - Throughput is limited by compute, CI and Claude usage limits, not by human availability.
 - Humans may find code they don't understand yet. That is accepted for Phase 1, and the README/ADR trail is what later phases learn from.
-- Risk: an autonomous agent with shell access on a personal laptop. Mitigation (`tools/headless/README.md`): run it as a **separate Linux user** with a GitHub token limited to this repo, optionally inside Claude Code's sandbox, with session, turn and daily caps.
+- Risk: an autonomous agent with shell access on a personal laptop. Mitigation: the agent runs as its **own Linux user** with its own
+  clone and GitHub login, so it can't read the human's files. Inside it, `--dangerously-skip-permissions` is acceptable. Project
+  allow/deny rules (`.claude/settings.json`) keep prompts rare when checks are on.
 - Revisit at the start of Phase 2 (planned: back to human-reviewed merges, to build understanding).

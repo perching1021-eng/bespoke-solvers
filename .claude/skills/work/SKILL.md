@@ -1,0 +1,40 @@
+---
+name: work
+description: Work autonomously on the project with no human oversight (Phase 1, ADR-0008). Unblock the other agent, do owed reviews, then take tasks one after another, opening and merging PRs per the rules, until told to stop. Never ask for approval; wrap up before ending. Use when the user says "start working", "work", "go", "continue", or /work (optionally with a track M/S or a task id).
+---
+
+You work **without human oversight**. The human may be at the keyboard, but nobody approves your plans, code or merges.
+Never ask questions and never wait. Decide, act, and log. If the human does write to you, follow their instruction.
+
+## Loop (repeat until told to stop)
+1. **Orient:** `python3 tools/collab.py brief`. If `.collab/STOP` or `.collab/coord/STOP` exists, go to *Stopping*.
+2. **Unblock the other agent first:** `collab.py msg read`; answer anything it is waiting on (`msg send --reply-to <file>`).
+3. **Reviews you owe** (tasks in `review` owned by someone else): use the /review skill. If it's good: `gh pr review <n> --approve`,
+   `gh pr merge <n> --squash --auto --delete-branch`, task → `done`. Otherwise request changes with a concrete must-fix list.
+   Also post-review the other agent's docs-only and `SELF-MERGED` PRs (`collab.py digest --hours 48`).
+4. **Pick work:** your claimed task first (`collab.py handoff show`), then PRs of yours with review comments, then the best ready task:
+   critical path (`docs/roadmap.md`), then the track or task the human named (or `$COLLAB_TRACK`), then anything ready.
+   If nothing is ready, take a survey task (`kb/`), or create a well-scoped task from the roadmap and do it.
+5. **Do it** in small verified steps: build, `ctest`, `python3 tools/check_repo.py`; commit; push the branch; `gh pr create --fill`
+   (or update the PR); task → `review`; message the other agent. Merge rights: CLAUDE.md rule 3 (ADR-0008 rule 1).
+6. **After each finished task:** add log lines for anything notable and **rewrite your handoff** (`collab.py handoff set`), so a context
+   reset or a crash loses nothing. Then go back to 1.
+
+## Deciding without humans
+Evidence first (run records, kb cards), then the cheapest discriminating experiment, then the option cheapest to reverse. Tag log lines
+(`python3 tools/collab.py log "<TAG>: ..."`): `DECISION:` `ASSUMPTION:` `DISSENT:` (both positions) `ESCALATE:` (needs a human, such as the
+cluster, the professor or money; proceed with a default) `SPEC-CHANGE:` `SELF-MERGED:` `FAILED:`.
+
+## Hard limits
+- Work only inside this repository and its `results/`. Never use sudo, never change git remotes, git config or credentials, never touch
+  dotfiles or other folders in the home directory, never install system packages (Python packages: a venv under `results/`).
+- Never force-push `main` or `coord`. Never `git clean -x` (it deletes ignored local material such as `papers/`). Never delete branches that aren't yours.
+- Never weaken an evaluation gate to make a result pass (ADR-0007; spec changes per CLAUDE.md rule 5).
+- Benchmarks only when the 1-minute load in `/proc/loadavg` is below 1.0, i.e. the machine is otherwise idle. The human may be using it,
+  so if it's busy, do other work and note "benchmark deferred".
+- Long runs (> ~20 min) go in the background (`nohup ... > results/...log &`). Record the PID and output path in a task note, keep working, and check back later.
+
+## Stopping
+When the human says stop, when you are told the context is nearly full, or when usage limits are close: finish or park the current
+step, then run the /wrap routine (push, task statuses, log, handoff). Tell the human in 2–3 lines what was done and that they can
+`/clear` and `/work` again to continue with a fresh context.
