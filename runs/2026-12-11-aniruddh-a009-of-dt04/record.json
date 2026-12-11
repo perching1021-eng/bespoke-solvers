@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "slug": "a009-of-dt04",
+  "question": "A-009: is pimpleFoam within its own 2 sigma of dt 0.2 at dt 0.4? (symmetric dt test)",
+  "created_utc": "2026-12-11T19:53:21Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "751123b",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "DT=0.4 T_HALF=600 bash cases/channel395/openfoam/run_accuracy.sh 4 a009-dt04; to_profile.py --start 600 --times 1200 1800; compare.py --halves",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.13270447940882435,
+          "urms+": 0.27293510827764866,
+          "vrms+": 0.2236030646354109,
+          "wrms+": 0.15481973763990234,
+          "uv+": 0.08841278797696658,
+          "urms+_peak": 3.5891839567020227,
+          "urms+_peak_y+": 17.499750172559054,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.006739749393,
+          "Re_tau": 336.9874706609624,
+          "Re_tau_rel_err": 0.1468671628836395,
+          "note": "",
+          "file": "results/a009/a009-dt04-prof/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "pimpleFoam OpenFOAM-2606 (a009-dt04, 4 ranks)",
+            "nu": "2e-05",
+            "delta": "1.000000003",
+            "u_tau": "0.006739749393   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+            "u_tau_wall": "0.00673867957   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+            "averaging": "t0=600.000000, t1=1800.000000, samples=3000, steps=3000",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units",
+            "nut_wall_over_nu": "0.0001761   (first cell rows, instantaneous at the write time(s); wall BC zeroGradient)"
+          },
+          "avg_window_eddy_turnovers": 8.087699247336902,
+          "sigma": {
+            "U+": 0.0020582944085497106,
+            "urms+": 0.03317851205227669,
+            "vrms+": 0.025268248393815196,
+            "wrms+": 0.030359352118067673,
+            "uv+": 0.04173291363649939
+          }
+        }
+      }
+    }
+  }
+}

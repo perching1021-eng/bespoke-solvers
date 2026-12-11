@@ -1,0 +1,7 @@
+t     0.0-  300.0 (   750 steps): Re_tau  342.3
+t   300.0-  600.0 (   750 steps): Re_tau  334.0
+t   600.0-  900.0 (   750 steps): Re_tau  341.4
+t   900.0- 1200.0 (   750 steps): Re_tau  340.1
+t  1200.0- 1500.0 (   750 steps): Re_tau  330.8
+t  1500.0- 1800.0 (   750 steps): Re_tau  335.5
+mean over (0, 1800]: 4500 steps, Re_tau 337.4  (spread of 6 window means: sd 4.6, sd/sqrt(n) 1.9)
