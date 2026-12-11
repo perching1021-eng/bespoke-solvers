@@ -1,8 +1,8 @@
 ---
 id: T-003
 title: Fetch Moser-Kim-Mansour Re_tau=395 DNS profiles and validate the parser
-status: open
-owner: 
+status: review
+owner: orch
 phase: 1a
 module: cases/channel395/reference
 depends: []
@@ -25,3 +25,4 @@ Get the reference data into the repo with provenance and make cases/channel395/v
 
 ## Notes log
 - 2026-12-11 bootstrap: created
+- 2026-12-11 14:02 UTC orch: open -> review -- DNS files salvaged into cases/channel395/reference/data (SHA256 verified); compare.py --self-test-real passes reading the column names directly. Reviewer: confirm and set done.
