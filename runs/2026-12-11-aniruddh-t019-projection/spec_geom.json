@@ -1,0 +1,62 @@
+{
+  "spec_version": 1,
+  "_status": "PROVISIONAL: null values are set by T-004 (accuracy), O-001 (hold-out data) and O-002 (network). Any change to this file needs a PR approved by BOTH humans (ADR-0007, CODEOWNERS).",
+  "case": {"name": "channel395", "re_tau": 395, "nu": 2e-5, "delta": 1.0},
+
+  "accuracy": {
+    "_doc": "bar_q = eps_q(OpenFOAM) + slack. Pass iff eps_q(ours) + k*sigma_q <= bar_q for every q, where sigma_q comes from the half-window split.",
+    "quantities": ["U+", "urms+", "vrms+", "wrms+", "uv+"],
+    "slack": 0.01,
+    "re_tau_slack_rel": 0.01,
+    "uncertainty_k": 2.0,
+    "require_halves": true,
+    "min_avg_window_eddy_turnovers": null
+  },
+
+  "holdout": {
+    "_doc": "Same solver, same settings; only the keys in allowed_config_keys may differ from the 395 run. Bar = the absolute 395 bar, same margin rule.",
+    "cases": [
+      {"name": "chan590", "re_tau": 590, "required": true},
+      {"name": "chan180", "re_tau": 180, "required": false}
+    ],
+    "allowed_config_keys": ["case.nu", "case.re_tau_target", "case.Lx", "case.Lz", "case.Ubulk",
+                            "grid.nx", "grid.ny", "grid.nz", "time.*", "run.*", "stats.*", "io.*"]
+  },
+
+  "performance": {
+    "_doc": "Sizes replicate the domain in the periodic directions (x, z): cells per rank grow while the physics is unchanged. The headline is at a size that does not fit in cache.",
+    "sizes": {"stock": [1, 1], "x4": [2, 2], "x16": [4, 4]},
+    "headline_size": "x16",
+    "min_repeats": 5,
+    "max_spread_pct": 5.0,
+    "replication": {"min_machines": 2, "max_rel_diff": 0.25}
+  },
+
+  "network": {
+    "_source": "ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).",
+    "alpha_p2p_s": 2e-6,
+    "alpha_coll_s": 3e-6,
+    "node_bandwidth_Bps": 12.5e9,
+    "ranks_per_node": 48
+  },
+
+  "projection": {
+    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere. With codes.<code>.geometry (bench/model/geometry.py) the problem is PHYSICAL: strong_cells counts cells of the baseline (openfoam) mesh, i.e. strong_cells / prod(openfoam box_cells) replicated stock boxes, and each code gets the cells its own box mesh needs; weak keeps the boxes per rank of the largest comm record.",
+    "ranks": [1000, 10000, 100000],
+    "strong_cells": 1e9,
+    "weak_cells_per_rank": null
+  },
+
+  "codes": {
+    "openfoam": {"halo_exponent": 0.667, "alltoall_partners": "none",
+                 "_note": "scotch decomposition ~ compact 3D subdomains",
+                 "geometry": {"box_cells": [40, 50, 30], "decomp": "blocks", "halo": {"model": "per_face"},
+                              "_note": "stock tutorial mesh per box; processor-patch bytes per face cell and messages per neighbour fitted on the comm records (T-019: 1798 B, within 1.6 %); cyclic patches on one rank are not MPI messages"}},
+    "ours": {"halo_exponent": 0.5, "alltoall_partners": "sqrt",
+             "_note": "x-pencils 1 x py x pz (ADR-0006 as built): halo ~ Nx * N_yz/sqrt(p) = n^(1/2); the 4 transposes per Poisson solve are Alltoallv on MPI_Cart_sub row/column communicators of size py, pz ~ sqrt(p) (src/core/poisson_fft.cpp)",
+             "geometry": {"box_cells": [40, 50, 60], "decomp": "x-pencil",
+                          "halo": {"model": "planes", "edges": 10, "faces": 12, "exchanges": 10},
+                          "alltoall": {"per_step": 12, "comms": ["z", "y"]},
+                          "_note": "scorecard mesh per box (T-017). Exchange plan from src/case/channel.cpp: per RK stage fillGhosts (u,v,w with edges) and project (u,v,w faces, then phi faces), plus nu_eff with edges once per step = 10 edge + 12 face field-planes in 10 calls; reproduces the O-004 bytes and messages exactly. 4 transposes per Poisson solve x 3 stages, alternating the z and y sub-communicators"}}
+  }
+}

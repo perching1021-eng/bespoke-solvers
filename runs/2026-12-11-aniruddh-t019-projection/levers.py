@@ -6,9 +6,9 @@
 Needs bench/model/geometry.py and spec codes.ours.geometry from PR #30 (paths below) and the scorecard manifest's comm entries."""
 import json, math, sys
 sys.path.insert(0, "/home/bespoke/bespoke-solvers/bench/model")
-sys.path.insert(0, "/tmp/claude-1001/s/905782694083/scratchpad")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import geometry_mod as G, project as M   # geometry_mod = PR #30's bench/model/geometry.py
-spec = json.load(open("/tmp/claude-1001/s/905782694083/scratchpad/spec_geom.json"))   # PR #30's spec.json
+spec = json.load(open(__import__("pathlib").Path(__file__).resolve().parent / "spec_geom.json"))   # PR #30's spec.json
 man = json.load(open("/home/bespoke/bespoke-solvers/results/eval/scorecard-v0/manifest.json"))
 ld = lambda p: json.load(open(p))
 geom = spec["codes"]["ours"]["geometry"]
