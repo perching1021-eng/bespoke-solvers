@@ -25,7 +25,8 @@
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
-//              only the first step's dt. Statistics are then weighted by time (A-007; A-006: max CFL <= ~1.2 is accurate)
+//              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
+//              fixed dt 0.3 statistics on the stock mesh (a007-cfl1-0); 1.2 does not (a007-cfl1-2)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -68,7 +69,7 @@ struct Opts {
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
-    long cflEvery = 1;   // A-007: max CFL drifts 15-20 % in 10 steps; checking every step costs ~1 % of a step
+    long cflEvery = 1;   // A-007: max CFL drifts 15-20 % in 10 steps; a check is ~1 % of a step (a007-cfl-every-cost)
 };
 
 std::string fmt(const char* f, double x) {

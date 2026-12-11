@@ -12,6 +12,8 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
      means of the halves, and the windows join up (h1.t1 == h2.t0).
   4. 1 and 4 ranks give the same profiles (to 1e-9 relative; layouts differ only in round-off).
   5. bench/run_scaling.py --parser runjson and cases/channel395/validate/compare.py --halves run on the output.
+  6. Adaptive dt (time.cfl = 1, A-007), 1 rank: run.json reports the mean dt and dt_min < dt_max <= time.dt_max, the solver tag
+     says adaptive, and the full window is the *time*-weighted mean of the halves (weights t1 - t0).
 Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
 """
 import json
@@ -168,6 +170,29 @@ def main():
             e = json.loads((OUT / "val" / "errors.json").read_text())["runs"]["ours"]
             check(all(math.isfinite(e["sigma"][q]) for q in e["sigma"]) and e["avg_window_eddy_turnovers"] is not None,
                   "errors.json has sigma for every quantity and the averaging window")
+    # 6. adaptive dt: time-weighted statistics
+    od = OUT / "adaptive"
+    od.mkdir(parents=True, exist_ok=True)
+    for f in od.glob("*"):
+        f.unlink()
+    p = run(mpicmd(1, "-grid", GRID, "-steps", str(STEPS), "-stats", str(START), "-every", str(EVERY), "--set", "time.cfl=1",
+                   "-log", "20", "-save", "1000", "-out", str(od)))
+    if check(p.returncode == 0, "adaptive: channel395 runs with time.cfl=1"):
+        res = json.loads((od / "run.json").read_text())["results"]
+        check(0 < res["dt_min"] < res["dt_max"] <= 1.0 and abs(res["dt"] * STEPS / res["sim_time_end"] - 1) < 1e-6,
+              f"adaptive: run.json dt is the mean step ({res['dt']:.4f}), dt_min < dt_max <= time.dt_max")
+        meta, d = read_csv(od / "profile.csv")
+        m1, h1 = read_csv(od / "profile_h1.csv")
+        m2, h2 = read_csv(od / "profile_h2.csv")
+        check("adaptive" in meta["solver"], f"adaptive: profile.csv solver tag says so ({meta['solver']})")
+        a1, a2 = averaging(m1), averaging(m2)
+        w1, w2 = float(a1["t1"]) - float(a1["t0"]), float(a2["t1"]) - float(a2["t0"])
+        um = [(w1 * x + w2 * z) / (w1 + w2) for x, z in zip(h1["U"], h2["U"])]
+        ut = lambda m: float(m["u_tau"].split()[0])
+        ut2 = (w1 * ut(m1) ** 2 + w2 * ut(m2) ** 2) / (w1 + w2)
+        # t0/t1 carry 6 decimals, so the weights are good to ~1e-7 relative over this short window
+        check(maxrel(d["U"], um) < 1e-6 and abs(ut2 / ut(meta) ** 2 - 1) < 1e-6,
+              f"adaptive: full U and u_tau^2 are the time-weighted means of the halves (w {w1:.3f}, {w2:.3f})")
     print(f"{'FAILED' if fails else 'OK'}: {len(fails)} failure(s)")
     return 1 if fails else 0
 

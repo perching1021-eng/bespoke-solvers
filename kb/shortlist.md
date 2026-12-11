@@ -31,7 +31,7 @@ yet, go in the second table with the phase in which they can be tried.
 ## Now (gain at the target scale; testable on the laptop or the cluster now)
 | Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy; adaptive $\Delta t$ next |
+| 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy (stock mesh only); **adopted** (A-007): `time.cfl` 1.0, same mean $\Delta t$, transfers across meshes |
 | 2 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | all-to-alls + Poisson work (2 of 3 solves) | every scale, larger at the target | 0.25 | 0.25 | 2 | 1 | 0.031 | idea |
 | 3 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | all-to-all volume (pressure solve) | cluster, $10^3$+ ranks | 0.20 | 0.5 | 5 | 1 | 0.020 | idea (A-004) |
 | 4 | [fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md) | established | cells needed for the accuracy bar ($w'$ gate risk) | every scale | 0.40 | 0.25 | 5 | 1 | 0.020 | idea (after A-008) |
