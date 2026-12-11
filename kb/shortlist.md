@@ -3,6 +3,15 @@
 Maintained by the `/scout` skill (`.claude/skills/scout/SKILL.md`). One row per technique card in `techniques/`. Re-rank whenever a
 new measurement changes a cost fraction. The top rows that aren't queued yet should become experiment tasks.
 
+**Most promising recent and novel ideas (O-012, 2026-12-11).** (1) [reduced-precision-transpose](techniques/reduced-precision-transpose.md):
+send the pressure-solve transposes in FP32 while computing in FP64; a channel-flow study found it indistinguishable from FP64, it halves
+all-to-all bytes in the bandwidth-bound (weak-scaling) regime, and it is a one-day, reversible switch. (2)
+[anisotropic-les-length-scale](techniques/anisotropic-les-length-scale.md): replace WALE's $(\Delta x \Delta y \Delta z)^{1/3}$ by a
+gradient-weighted length tested on channel $Re_\tau = 395$; if it lets the stock $n_z = 30$ pass the $w'$ gate it halves the cells, for a
+few lines of code. (3) [node-aware-alltoall](techniques/node-aware-alltoall.md): keep one pencil communicator inside a node and aggregate
+inter-node all-to-all messages; at the target the step is mostly all-to-all latency (strong scaling) or bytes (weak scaling), and recent
+algorithms claim up to 3x on such exchanges. All three gains are model estimates (`bench/eval/spec.json` network is ASSUMED) or claimed elsewhere.
+
 ## Scoring
 For each row:
 - $G$: predicted fraction of time-to-solution saved **at the target scale** (multi-node CPU cluster, $p = 10^3$–$10^4$; CLAUDE.md rule 10),
@@ -32,6 +41,11 @@ yet, go in the second table with the phase in which they can be tried.
 | 8 | [alltoallw-subarray-transpose](techniques/alltoallw-subarray-transpose.md) | established | bytes (pack/unpack copies) | laptop and cluster | 0.02 | 0.25 | 2 | 1 | 0.0025 | idea |
 | 9 | [overlap-transpose-fft](techniques/overlap-transpose-fft.md) | established | exposed communication | cluster | 0.05 | 0.25 | 5 | 1 | 0.0025 | idea |
 | 10 | [fourier-pseudospectral-xz](techniques/fourier-pseudospectral-xz.md) | established | cells needed vs ~3x all-to-all volume | every scale (net likely negative at $10^3$+) | 0.10 | 0.25 | 10 | 1 | 0.0025 | idea |
+| new | [reduced-precision-transpose](techniques/reduced-precision-transpose.md) | recent | all-to-all bytes (pressure transposes) | cluster, bandwidth-bound (weak scaling); ~0 latency-bound | 0.15 | 0.5 | 1 | 0.7 | 0.053 | idea (O-012) |
+| new | [anisotropic-les-length-scale](techniques/anisotropic-les-length-scale.md) | recent | cells needed for the accuracy bar ($w'$ gate) | every scale | 0.30 | 0.25 | 1 | 0.7 | 0.053 | idea (O-012; needs A-008 context) |
+| new | [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | all-to-all latency and inter-node bytes | cluster, multi-node only | 0.30 | 0.25 | 2 | 1 | 0.038 | idea (O-012; after O-002) |
+| new | [fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md) | recent | bytes (kernels and transposes) | laptop and cluster, bandwidth-bound regimes | 0.30 | 0.5 | 5 | 0.7 | 0.021 | idea (O-012; project idea 3b) |
+| new | [mean-advection-shift](techniques/mean-advection-shift.md) | novel for us | steps per unit time (CFL without mean advection) | every scale | 0.20 | 0.25 | 5 | 0.4 | 0.004 | idea (O-012) |
 
 Basis for $G$ (2026-12-11): `poisson` = 32 % and `momentum` = 56 % of a step at 2 ranks on the laptop (run record
 `runs/2026-12-11-aniruddh-o006-halves-new-scheme`; machine not quiet, indicative). The **transpose share of `poisson` is not measured** (no `transpose` timer yet),
@@ -39,9 +53,12 @@ so every $G$ in the transposes family is an estimate; A-003 adds the timer first
 Stencil family (slice 2): the roofline position of `Channel::rhs` is not measured, so fusion's $G$ assumes it is bandwidth-bound at x16 (A-005 measures first).
 Time stepping (slice 3): $G$ for the time-step rows is scale-independent, because every phase scales with the number of steps. Pressure-once's $G$ uses the laptop `poisson` share (32 %, i.e. 0.21) raised for the larger transpose share at the target; re-rank under O-013.
 Formulation (slice 4): accuracy per grid point is a speedup lever, because ADR-0005 counts grid size and O-007 found a gate risk on $w'^+$. $G$ for fourth order assumes A-008 shows that a 2x refinement in $z$ is otherwise needed.
+O-012 (recent and novel, rows marked "new", not yet merged into the ranking): target fractions from the `bench/model` formulas by hand, with the ASSUMED `spec.json` network and $c_\text{cell} \approx 0.27\,\mu$s/cell/step from the run record above. Stock mesh strong-scaled to $p = 1024$: the step is almost all all-to-all latency ($\approx 0.77$ ms vs $\approx 16\,\mu$s compute). Weak scaling at 32k cells per rank: all-to-all $\approx 0.55$–$0.6$ of a step, mostly bandwidth. Not carded (O-012): implicit wall-normal diffusion (viscous number $\nu\Delta t/\Delta y_1^2 \approx 0.07$ at $\Delta t = 0.3$, so the step is not viscous-limited); wall-modelled LES (the gate is the near-wall DNS profile, and at $Re_\tau = 395$ the near-wall cells are cheap); task-based FFT runtimes (DaggerFFT 2026: an implementation route for [overlap-transpose-fft](techniques/overlap-transpose-fft.md), not a new technique).
 Rejected: [temporal-blocking-across-rk-stages](techniques/temporal-blocking-across-rk-stages.md) (the per-stage pressure solve is a global dependency).
 P/E-core placement is already a rule (`docs/performance-methodology.md` §3; Intel's guidance agrees: P-cores only with static splits).
 
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |
 |---|---|---|---|---|---|
+| [asynchrony-tolerant-halos](techniques/asynchrony-tolerant-halos.md) | recent (novel for us) | halo latency and synchronisation (not the all-to-alls) | $\ge 10^4$ ranks; only after pressure-once | Phase 1, cluster at scale | $G \approx 0.05$–$0.1$ estimated; the per-stage global pressure solve cancels SAA's benefit, so only the CAA variant fits |
+| [gpu-resident-pencil-solver](techniques/gpu-resident-pencil-solver.md) | recent | node throughput, intra-node transpose bandwidth | GPU nodes, refined meshes ($10^6$+ cells per GPU) | later phase (GPU target) | raises the weight of every communication card |
