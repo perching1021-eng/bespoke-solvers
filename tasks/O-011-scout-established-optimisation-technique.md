@@ -1,8 +1,8 @@
 ---
 id: O-011
 title: Scout: established optimisation techniques for FFT/FD channel solvers (cards + shortlist)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1b
 module: kb/techniques
 depends: []
@@ -38,3 +38,4 @@ MPI docs. Where scouting finds a code worth tracing, open or extend a `/survey` 
 
 ## Notes log
 - 2026-12-11 16:52 UTC orch: created
+- 2026-12-11 16:56 UTC aniruddh: claimed
