@@ -20,6 +20,14 @@ yet, go in the second table with the phase in which they can be tried.
 ## Now (laptop, and the cluster once available)
 | Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 1 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | all-to-all volume (pressure solve) | cluster, $10^3$+ ranks | 0.20 | 0.5 | 5 | 1 | 0.020 | idea (A-004) |
+| 2 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | transposes + halos | laptop and cluster | 0.05 | 0.25 | 1 | 1 | 0.013 | queued (A-003) |
+| 3 | [alltoallw-subarray-transpose](techniques/alltoallw-subarray-transpose.md) | established | bytes (pack/unpack copies) | laptop and cluster | 0.02 | 0.25 | 2 | 1 | 0.0025 | idea |
+| 4 | [overlap-transpose-fft](techniques/overlap-transpose-fft.md) | established | exposed communication | cluster | 0.05 | 0.25 | 5 | 1 | 0.0025 | idea |
+
+Basis for $G$ (2026-12-11): `poisson` = 32 % and `momentum` = 56 % of a step at 2 ranks on the laptop (run record
+`runs/2026-12-11-aniruddh-o006-halves-new-scheme`; machine not quiet, indicative). The **transpose share of `poisson` is not measured** (no `transpose` timer yet),
+so every $G$ in the transposes family is an estimate; A-003 adds the timer first. Re-rank when it exists.
 
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |

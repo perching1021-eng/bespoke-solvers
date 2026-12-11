@@ -18,3 +18,7 @@ Add new cards to the index below.
 |---|---|---|---|
 | [fft-tridiagonal-poisson](fft-tridiagonal-poisson.md) | 1, 2 | technique | implemented + verified in `solvers/channel395` (`core/poisson_fft`); compare with CaNS/AFiD in T-007 |
 | [global-reductions-per-step](global-reductions-per-step.md) | 6, 2 | anti-pattern | measured (pimpleFoam 394.5/step vs ours 3) |
+| [distributed-tridiagonal-pcr](distributed-tridiagonal-pcr.md) | 2, 5 | technique | claimed (Diez Sanhueza, Peeters & Costa 2025) |
+| [process-grid-autotune](process-grid-autotune.md) | 5 | technique | claimed (cuDecomp, 2DECOMP&FFT docs) |
+| [alltoallw-subarray-transpose](alltoallw-subarray-transpose.md) | 4, 5 | technique | claimed (Dalcin et al. 2019) |
+| [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
