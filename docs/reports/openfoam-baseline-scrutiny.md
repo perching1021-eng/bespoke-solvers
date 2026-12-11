@@ -49,13 +49,15 @@ Short runs from the same consistent start, with windows (500, 1000] and (1000, 1
 | reference: stock, $\Delta t$ 0.2 | 347.4 (345.0, 349.7) | | `o007-of-consistent` (same log) |
 | $\Delta t$ = 0.1 | 350.8 (351.9, 349.7) | +1.0 % | `o007-of-dt01` |
 | `ddtCorr false` | 354.7 (354.6, 354.7) | +2.1 % | `o007-of-noddtcorr` |
-| tight coupling: `nCorrectors 3`, `p` relTol 0 / tol 1e-7, `UFinal` tol 1e-8 | running | | (to be appended) |
+| tight coupling: `nCorrectors 3`, `p` relTol 0 / tol 1e-7, `pFinal` 1e-7, `UFinal` 1e-8 | 347.7 (345.2, 350.2) | +0.1 % | `o007-of-tight` |
 | no SGS (`simulationType laminar`) | queued | | (to be appended) |
 
 The sd of 250-unit window means is ~3.5, so $\pm 1$ % is about the noise of one variant.
 - Halving $\Delta t$ does nothing measurable.
 - Switching off `ddtCorr` (the correction that ties the face flux to the old-time velocity) raises $\mathrm{Re}_\tau$ by ~2 %, beyond the
   noise. That is consistent with it adding damping, but it closes only a sixth of the gap.
+- Converging the pressure–velocity coupling (3 correctors, exact pressure solves) changes nothing, so splitting and solver-tolerance
+  errors are ruled out.
 - No single solver setting closes the 12 %.
 
 ## 4. Our solver for comparison
@@ -96,8 +98,10 @@ are claimed results; we have not re-run them.
    - Refining $z$ twofold fixes it. With 40 x 50 x 60 at $\Delta t$ 0.2 (`a008-z2-dt02`) we get: $\varepsilon_{U^+}$ 0.065,
      $u'$ 0.063, $v'$ 0.060, $w'$ 0.068, $uv$ 0.021, $\mathrm{Re}_\tau$ 405.4 (+3.4 %). Every quantity passes with $2\sigma$ at 2x the
      cells.
-   - ADR-0005 counts grid size fairly, so the scorecard should run our solver on the cheapest mesh that passes. A-008 continues with
-     80 x 50 x 60 at a converged time step.
+   - 80 x 50 x 60 at a converged $\Delta t$ of 0.17 (`a008-x2z2-dt017`) gives: $\varepsilon_{U^+}$ 0.021, $u'$ 0.018, $v'$ 0.078,
+     $w'$ 0.072, $uv$ 0.021, $\mathrm{Re}_\tau$ 388.0 (−1.1 %). It also passes, but costs ~3x more per eddy turnover than 40 x 50 x 60.
+   - ADR-0005 counts grid size fairly, so **the scorecard should run our solver on the cheapest mesh that passes: 40 x 50 x 60** (proposal
+     for T-004).
 4. **Time step.** A fixed $\Delta t$ does not transfer across meshes:
    - 0.3 is accurate on the stock mesh (A-006);
    - on 40 x 50 x 60 it reaches CFL 1.5 and shifts $\mathrm{Re}_\tau$ by −0.7 %.
