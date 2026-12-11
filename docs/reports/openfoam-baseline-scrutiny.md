@@ -50,7 +50,7 @@ Short runs from the same consistent start, with windows (500, 1000] and (1000, 1
 | $\Delta t$ = 0.1 | 350.8 (351.9, 349.7) | +1.0 % | `o007-of-dt01` |
 | `ddtCorr false` | 354.7 (354.6, 354.7) | +2.1 % | `o007-of-noddtcorr` |
 | tight coupling: `nCorrectors 3`, `p` relTol 0 / tol 1e-7, `pFinal` 1e-7, `UFinal` 1e-8 | 347.7 (345.2, 350.2) | +0.1 % | `o007-of-tight` |
-| no SGS (`simulationType laminar`) | queued | | (to be appended) |
+| no SGS (`simulationType laminar`) | 353.5 (353.0, 354.1) | +1.8 % | `o007-of-nosgs` |
 
 The sd of 250-unit window means is ~3.5, so $\pm 1$ % is about the noise of one variant.
 - Halving $\Delta t$ does nothing measurable.
@@ -58,7 +58,9 @@ The sd of 250-unit window means is ~3.5, so $\pm 1$ % is about the noise of one 
   noise. That is consistent with it adding damping, but it closes only a sixth of the gap.
 - Converging the pressure–velocity coupling (3 correctors, exact pressure solves) changes nothing, so splitting and solver-tolerance
   errors are ruled out.
-- No single solver setting closes the 12 %.
+- Removing the SGS model raises $\mathrm{Re}_\tau$ by 1.8 %. That is the same shift as in our code (390.6 → 398.3, +2.0 %,
+  `o007-ours-nosgs`), so WALE acts alike in both codes and is not where they differ.
+- No single solver setting closes the 12 %. The largest effects (`ddtCorr`, SGS) are ~2 % each.
 
 ## 4. Our solver for comparison
 | Run | $\mathrm{Re}_\tau$ (h1, h2) | Record |
