@@ -1,0 +1,96 @@
+spec v1 sha256:97270f69751e
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0498   0.0021    0.0541   0.1150  PASS
+  urms+      0.0905   0.0094    0.1093   0.1888  PASS
+  vrms+      0.0427   0.0025    0.0476   0.1961  PASS
+  wrms+      0.0578   0.0080    0.0737   0.1447  PASS
+  uv+        0.0150   0.0059    0.0267   0.0823  PASS
+  Re_tau: ours 399.7, OF 345.1, |err| 4.7 <= 53.9  PASS
+  averaging window: 24.68809971044361 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590 (bar = the absolute 395 bar):
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0484   0.0003    0.0491   0.1150  PASS
+  urms+      0.1031   0.0037    0.1104   0.1888  PASS
+  vrms+      0.0384   0.0039    0.0463   0.1961  PASS
+  wrms+      0.0531   0.0054    0.0639   0.1447  PASS
+  uv+        0.0231   0.0037    0.0305   0.0823  PASS
+  chan180: missing (optional)
+  config diff main vs holdout_chan590: 10 keys differ, disallowed: none  PASS
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  smallest refinement factor over x, y, z: 1.5 (>= 1.5)  PASS
+  config diff scorecard run vs refined run: 9 keys differ, disallowed: none  PASS
+  q         eps_base   eps_ref    change  k*s_comb  not worse?
+  U+          0.0498    0.0213   -0.0285    0.0046  PASS
+  urms+       0.0905    0.0851   -0.0054    0.0220  PASS
+  vrms+       0.0427    0.0296   -0.0131    0.0100  PASS
+  wrms+       0.0578    0.0437   -0.0140    0.0185  PASS
+  uv+         0.0150    0.0107   -0.0042    0.0155  PASS
+  refined run against the bar:
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0213   0.0009    0.0232   0.1150  PASS
+  urms+      0.0851   0.0056    0.0964   0.1888  PASS
+  vrms+      0.0296   0.0044    0.0383   0.1961  PASS
+  wrms+      0.0437   0.0047    0.0531   0.1447  PASS
+  uv+        0.0107   0.0051    0.0209   0.0823  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=stock machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.09359     0.07109     0.174       0.2     0.66  ok
+       2     0.05118     0.04171     0.174       0.2     0.71  ok
+       4     0.03136     0.02925     0.174       0.2     0.81  ok
+  size=x4 machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.3923      0.3297     0.174       0.2     0.73  ok
+       2      0.2296      0.2246     0.174       0.2     0.85  ok
+       4       0.148      0.1656     0.174       0.2     0.97  ok
+  size=x16 machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1       1.648       1.605     0.174       0.2     0.85  ok
+       2       1.003        1.21     0.174       0.2     1.05  ok
+       4      0.6627      0.9632     0.174       0.2     1.26  ok
+  headline (x16, max common np) speedup per machine: aniruddh-lab-12900k: 1.26x
+  replication: PASS (min_machines 1): NOT REPLICATED, 1 machine only
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam @ np=4 (2.4e+05 cells/rank, x16): per step 2379.2 msgs / 3.17e+07 B p2p, 414.2 collectives, 0.0 all-to-alls / 0 B; MPI time 0.0253s of 0.963s
+    latency exposure (measured, injected delay): 0.99
+    model check stock: p2p bytes +1.7 %, messages 2104 vs 1822 measured
+    model check x4: p2p bytes +0.2 %, messages 2104 vs 2112 measured
+    model check x16: p2p bytes -0.1 %, messages 2104 vs 2379 measured
+    problem: 1.67e+04 stock boxes (strong), 4 per rank (weak); box mesh [40, 50, 30], decomposition blocks
+  strong        p  cells/rank             grid  halo/n  T_step[s]   compute   latency    bandw.    eff  dominant
+             1000       1e+06   38x  1x     26    0.03      4.119      3.91    0.0178     0.196   1.00  compute
+            10000       1e+05  110x  1x     91    0.09     0.3479     0.263    0.0224    0.0619   1.18  compute
+           100000       1e+04  259x  2x    193    0.24    0.06049    0.0174    0.0264    0.0166   0.68  latency
+  weak          p  cells/rank             grid  halo/n  T_step[s]   compute   latency    bandw.    eff  dominant
+             1000     2.4e+05   34x  1x     29    0.06      1.051     0.937    0.0178    0.0961   1.00  compute
+            10000     2.4e+05  112x  1x     89    0.06      1.056     0.937    0.0228    0.0959   1.00  compute
+           100000     2.4e+05  340x  1x    294    0.06       1.06     0.937    0.0264    0.0961   0.99  compute
+  ours @ np=4 (1.64e+06 cells/rank, x16): per step 50.0 msgs / 1.33e+07 B p2p, 4.0 collectives, 12.0 all-to-alls / 7.88e+07 B; MPI time 0.0516s of 0.665s
+    latency exposure (measured, injected delay): 1.60
+    model check stock: p2p bytes +0.0 %, messages 50 vs 50 measured
+    model check x4: p2p bytes +0.0 %, messages 50 vs 50 measured
+    model check x16: p2p bytes +0.0 %, messages 50 vs 50 measured
+    problem: 1.67e+04 stock boxes (strong), 4 per rank (weak); box mesh [60, 76, 90], decomposition x-pencil
+  strong        p  cells/rank             grid  halo/n  T_step[s]   compute   latency    bandw.    eff  dominant
+             1000    6.84e+06    1x  1x   1000    0.17      4.641      2.56    0.0194      2.06   1.00  compute
+            10000    6.84e+05    1x  8x   1250    0.40     0.6801     0.225    0.0244      0.43   0.68  bandwidth
+           100000    6.84e+04    1x 45x   2222    1.54     0.1683    0.0188    0.0438     0.106   0.28  bandwidth
+  weak          p  cells/rank             grid  halo/n  T_step[s]   compute   latency    bandw.    eff  dominant
+             1000    1.64e+06    1x  2x    500    0.20      1.306     0.614   0.00986     0.682   1.00  bandwidth
+            10000    1.64e+06    1x  6x   1667    0.32      1.567     0.614    0.0324     0.921   0.83  bandwidth
+           100000    1.64e+06    1x 14x   7143    0.59      2.039     0.614     0.137      1.29   0.64  bandwidth
+  PROJECTED speedup (cost per unit simulated time):
+    strong: p=1e+03: 0.77x, p=1e+04: 0.44x, p=1e+05: 0.31x
+    weak: p=1e+03: 0.70x, p=1e+04: 0.59x, p=1e+05: 0.45x
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy PASS | holdout PASS | refinement PASS | perf+replication PASS
+  CLAIMABLE [NOT REPLICATED: 1 machine; quote it as single-machine]: measured speedup (headline size) = aniruddh-lab-12900k: 1.26x
