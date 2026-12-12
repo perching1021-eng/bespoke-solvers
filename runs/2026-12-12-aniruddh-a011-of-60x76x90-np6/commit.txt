@@ -1,0 +1,1 @@
+a66d907 case(openfoam): run_accuracy.sh MESH: zero for volTensorField (B) and refuse unknown field classes

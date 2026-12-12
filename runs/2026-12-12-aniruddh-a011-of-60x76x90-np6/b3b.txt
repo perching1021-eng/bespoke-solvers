@@ -1,0 +1,10 @@
+base .collab/coord/runs/2026-12-12-aniruddh-a011-of-40x50x60/errors.json
+ref  results/a011/a011-of-60x76x90-np6/errors.json
+  q       eps_base  eps_ref    diff  tol(a) (a)     eps+ks     bar (b)
+  U+        0.0158   0.0177 +0.0019  0.0038 PASS    0.0206  0.1150 PASS
+  urms+     0.0654   0.0513 -0.0141  0.0158 PASS    0.0641  0.1888 PASS
+  vrms+     0.1008   0.0583 -0.0425  0.0231 PASS    0.0746  0.1961 PASS
+  wrms+     0.0835   0.0679 -0.0156  0.0246 PASS    0.0750  0.1447 PASS
+  uv+       0.0316   0.0134 -0.0182  0.0119 PASS    0.0187  0.0823 PASS
+  Re_tau base 377.7 ref 386.0; rel err 4.4 % -> 2.3 %
+
