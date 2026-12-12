@@ -42,3 +42,4 @@ Phase 2 needs.
 ## Notes log
 - 2026-12-11 17:21 UTC orch: created
 - 2026-12-12 04:55 UTC orch: orch 2026-12-12: Aniruddh chose (b): after the evidence items, do A-003 (process grid, valid at target) then O-015 (FP32 transpose payloads); report section 'Scaling ideas implemented this week'. Drop O-015 first if evidence slips.
+- 2026-12-12 06:55 UTC aniruddh: aniruddh: o014ref2 done (record o014-ours-90x114x135): 60x76x90 passes B.3b. Recommended as scorecard mesh (msg to orch). 590 hold-out on the matching grid running on the desktop queue (110-P-holdout590-g60). PR #39 = MESH knob for the perf series.
