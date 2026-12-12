@@ -36,3 +36,6 @@ Add new cards to the index below.
 | [mean-advection-shift](mean-advection-shift.md) | 3, 1 | technique | claimed (Bernardini et al. 2013; FARGO/PLUTO orbital advection) |
 | [asynchrony-tolerant-halos](asynchrony-tolerant-halos.md) | 6, 5, 3 | technique | claimed (Donzis & Aditya 2014 onward; compressible codes only) |
 | [gpu-resident-pencil-solver](gpu-resident-pencil-solver.md) | 5, 4 | technique | claimed (cuDecomp docs; PASC 2022) |
+| [y-pencil-home-layout](y-pencil-home-layout.md) | 5, 1 | technique | claimed (standard 2D-pencil transposes; counts derived on paper for O-017) |
+| [halo-only-multigrid-pressure](halo-only-multigrid-pressure.md) | 2, 5 | technique | claimed (CaNS-EIGEN 2026; Gholami et al. 2016; Ibeid et al. 2020) |
+| [bisection-limited-alltoall](bisection-limited-alltoall.md) | 5 | anti-pattern (projection) | claimed (Ibeid et al. 2020 eq. 12; Gholami et al. 2016) |
