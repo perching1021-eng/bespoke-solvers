@@ -39,3 +39,4 @@ $F$ at np 5 falls beyond the repeat spread, with tests green. Otherwise rejected
 ## Notes log
 - 2026-12-12 21:52 UTC aniruddh: created
 - 2026-12-12 21:52 UTC aniruddh: claimed
+- 2026-12-12 21:54 UTC aniruddh: 2cbd544 on aniruddh/A-021-mg-transfers (stacked on A-020 #80). Lab-2 job 324 started 21:54Z: A/B vs build-a020 at np 5 and 1, timers split, vec reports, residual check.
