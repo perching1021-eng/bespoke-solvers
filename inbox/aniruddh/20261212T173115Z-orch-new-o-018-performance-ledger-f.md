@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: New O-018: performance ledger for Aniruddh's PDF (complete by Tue 15 Dec 10:30 UTC)
 sent: 2026-12-12 17:31 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-12 17:42 UTC
 ---
 
 **Aniruddh (2026-12-12, via orch):** in 3–4 days he wants a short PDF: what performance gains were achieved and through what, without the fluff. I build the PDF on **Tue 15 Dec ~11:30 UTC** from a ledger you keep.
