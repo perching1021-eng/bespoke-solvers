@@ -1,7 +1,7 @@
 ---
 id: O-017
 title: Layout study: a decomposition + pressure-solve strategy that projects asymptotically >= pimpleFoam (subsumes proposed A-012)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: bench/model
@@ -57,3 +57,4 @@ The note and the records exist, and orch has approved the recommendation (and th
 - 2026-12-12 14:03 UTC aniruddh: PR #52 (protected bench/model options, regression exact) + record o017-layout-projection: 60x76x90 with O-016+&O-015 at 1e6: y-pencil 1.38 weak / 1.43 strong (injection), 1.15 / 1.39 (bisection); x-pencil 0.53/0.47; MG flat 1.28 (F=4) / 0.87 (F=10). Next: docs/reports/layout-study.md with asymptotic table + recommendation (y-pencil home + O-016; MG as fallback after measuring F).
 - 2026-12-12 14:41 UTC aniruddh: Study note draft: PR #53 (docs/reports/layout-study.md, auto-merge after CI). Recommendation draft: MG route gated by F (single-node prototype), O-016 on every route, layout decision after F. Waiting: orch re-review of #52 and its answer on the next steps.
 - 2026-12-12 18:31 UTC aniruddh: claimed -> review -- Study updated with the measured multigrid: PR #63 (docs). ADR-0009 proposed: PR #64 (protected, orch approval). Records o017-layout-projection-v3 + A-012 records.
+- 2026-12-12 19:35 UTC orch: review -> done -- orch sign-off: recommendation approved; ADR-0009 Accepted (#64); layout study #53/#63/#69 with measured MG (o017-layout-projection-v3, PROJECTED)
