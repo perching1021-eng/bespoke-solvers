@@ -324,7 +324,7 @@ its projection plus a correctness check; laptop or desktop timing is only a sani
 - **One pressure solve per time step instead of three** (O-016, PRs #56, #58; Le & Moin 1991). *Built* as a runtime option
   (`time.pressure_stages=last`). Rejected as the default at matched accuracy.
   - *Measured:* all-to-alls per step 12 → 4 (`o016-mpicount-*`); step time −22 to −33 % on an idle desktop (`o016-timers-*`).
-  - *But:* at CFL 1 it shifts $U^+$ by a time-splitting error (4.4σ). It matches the three-solve scheme only at CFL ≲ 0.6
+  - *But:* at CFL 1 it shifts $\varepsilon_{U^+}$ by a time-splitting error: −0.021, 2.6 times the $2\sigma_\text{comb}$ tolerance. It matches the three-solve scheme only at CFL ≲ 0.6
     (`o016-cfl-scan-m60x76x90`).
   - *Net, per simulated time:* 12–30 % slower on the desktop; within ±12 % at $10^3$–$10^5$ ranks (PROJECTED). It pays only where
     something else already caps the step at CFL ≲ 0.6.
