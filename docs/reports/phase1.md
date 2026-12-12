@@ -1,0 +1,399 @@
+# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-12)
+
+> **Draft for review by both humans** (T-020's definition of done). The evidence is complete as of 12 December:
+> - **Scorecard v2** (`scorecard-v2-o014`, §4.1): every gate passes on the scorecard mesh (60×76×90), and the verdict is
+>   **CLAIMABLE [NOT REPLICATED: 1 machine]**. It is measured on one lab desktop (i9-12900K): in Phase 1 one machine suffices,
+>   labelled NOT REPLICATED (ADR-0007 C.6 amendment, Aniruddh's decision).
+> - **Build cross-check** (`crosscheck-x16-o014`): the desktop re-times the laptop's 11 December x16 point, and the two machines agree
+>   within 6 % (§4.1).
+>
+> All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35, #45, #48).
+>
+> Every number links to a run record (`collab.py run show <name>`) or a report. Speedups are quoted only from scorecard v2, the one
+> CLAIMABLE scorecard (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
+
+## 1. Summary
+**Two headlines.**
+- **Measured, single machine: 1.26×.** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
+  1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
+  (`scorecard-v2-o014`, §4.1).
+- **PROJECTED, network ASSUMED: at target scale, ours as built is slower than pimpleFoam.**
+  - Projected speedup at $10^3$ / $10^4$ / $10^5$ cores: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak).
+  - Why: the 12 all-to-alls per step move the whole field. Ours is network-bandwidth-bound from $10^4$ ranks in strong scaling, and
+    at every scale in weak scaling. pimpleFoam stays compute-bound (§5).
+  - **Sensitivity to the network assumption.** With twice the assumed node bandwidth (25 instead of 12.5 GB/s), the projection is
+    0.97× / 0.59× / 0.40× (strong) and 0.90× / 0.79× / 0.63× (weak) (`scorecard-v2-sens-bw2x`). The deficit narrows but stays: it
+    is not an artefact of the assumption.
+
+**Why the measured speedup is modest.**
+- Per cell and time step, ours is 6.7× (1 core) to 9.9× (4 cores) cheaper than pimpleFoam at x16 (`scorecard-v2-o014`).
+- But the scorecard mesh has 6.84× pimpleFoam's cells per box (60×76×90 against 40×50×30), and our time step is 1.15× smaller
+  (0.174 against 0.2). So on 1 core ours comes out at about 0.85×; the 1.26× on 4 cores comes from pimpleFoam scaling worse on this
+  desktop.
+- The cheaper 40×50×60 mesh passes the accuracy bar (7.41× at x16 on 4 cores on the same desktop, `crosscheck-x16-o014`), but it
+  fails refinement gate B.3b. The next mesh that passes costs about 5.3× more (cells × time step).
+- **Limitation:** gate B.3b applies to our solver only. pimpleFoam's stock mesh was not put through it.
+
+1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (60×76×90 per box) it meets
+   the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24.7-turnover
+   window (`o009-ours-60x76x90-v1`). Its errors are 0.21–0.51 of pimpleFoam's. It also meets the bar on a held-out
+   $\mathrm{Re}_\tau = 590$ case with nothing retuned (`o014-ours-590-g60`).
+   - **Why not the cheaper 40×50×60 mesh.** It meets the bar too (`t017-z2-w24`), but it fails the refinement-consistency gate on
+     $u'^+$. On a mesh 1.5× finer in every direction, the streamwise fluctuation error *grows* beyond $2\sigma$, while every other
+     quantity improves.
+   - The error sits mostly in the outer layer, where $u'$ is under-predicted, and refinement makes that worse. So the 40×50×60
+     pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
+   - **60×76×90 passes the same gate** against 90×114×135 (`o014-ours-90x114x135`): every quantity improves or holds, and the $u'^+$
+     error stops growing. So 40×50×60 is not mesh-converged and 60×76×90 is, to the gate's tolerance. It became the scorecard mesh
+     (decided 12 December), at about 5.3× our cost per turnover on 40×50×60 by cells × time step (5.5–5.9× measured at x16 on the
+     lab desktop).
+2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
+   - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
+   - its largest accurate time step is the stock 0.2.
+3. **Performance** (scorecard v2, §4.1). Both codes run at three problem sizes on 1–4 cores of the lab desktop.
+   - The 1.26× headline is the only clear win. On 1 core, and at the two smaller sizes, ours costs *more* per turnover (0.66–0.97×).
+     x16 on 2 cores is 1.05×.
+   - **The build cross-check passes.** The laptop and the desktop agree within 6 % on the old 40×50×60 configuration
+     (`crosscheck-x16-o014`). That configuration is not claimable, because it fails the refinement gate.
+4. **Communication.** It is measured, not guessed:
+   - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
+   - ours does 4 reductions, 12 all-to-alls and 50 messages.
+5. **Scale** (the second headline; §5). The projected deficit sets the next agenda: cut the all-to-all traffic (Aniruddh's choice,
+   12 December; §7). The candidates are:
+   - fewer pressure solves per step;
+   - FP32 transposes;
+   - a wall-normal solve without transposes;
+   - grid autotuning and node-aware placement.
+6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
+   The measurements it would take are listed in §6.
+
+## 2. The problem and the baseline
+**The case.** LES of turbulent channel flow at $\mathrm{Re}_\tau = 395$, the openfoam.com v2606 tutorial `periodicPlaneChannel`
+(pimpleFoam, WALE, 40×50×30 cells, $\Delta t = 0.2$).
+- Correctness is judged against the Moser–Kim–Mansour DNS (ADR-0003).
+- Cost is core-seconds per eddy turnover $\delta/u_\tau$ of simulated flow (ADR-0005), so a coarser mesh or a longer step counts
+  only if accuracy holds.
+
+**The baseline, scrutinised** (reports [baseline-accuracy.md](baseline-accuracy.md),
+[openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md)):
+- **$\mathrm{Re}_\tau$ is low but real.** pimpleFoam gives $\mathrm{Re}_\tau = 345.1$ against the DNS's 392.2. Set-up, statistics and
+  the wall treatment were all ruled out.
+  - The stock `Allrun` scrambles the initial field (`renumberMesh`), which costs a ~600-unit transient. We start from a consistent
+    field instead (`o007-of-consistent`).
+- **Its time step is already the largest accurate one.** $\Delta t$ 0.1, 0.2, 0.3 and 0.4 change its error monotonically, so the stock
+  0.2 is its fair-best (A-009, `a009-of-dt03`, `a009-of-dt04`).
+- **Its error table defines the accuracy bar.** For each quantity: $\varepsilon_q + 2\sigma_q \le \varepsilon_q^\mathrm{OF} + 0.01$,
+  with $\sigma$ from the two halves of the averaging window (ADR-0007).
+
+## 3. What we built (ADR-0006; design `docs/design/channel395-v0.md`)
+- **Discretisation:** a staggered second-order finite-volume grid, graded in $y$, and an energy-conserving convection form.
+- **Time integration:** RK3 with a pressure projection at every stage. The step is CFL-adaptive at a maximum CFL of 1.0 (A-006,
+  A-007).
+- **Pressure solve:** FFT in $x$ and $z$, tridiagonal in $y$, on x-pencils ($1 \times p_y \times p_z$), with 4 all-to-all transposes
+  per solve.
+- **SGS model:** WALE, as in the baseline. The flow rate is held constant, as in `meanVelocityForce`.
+- **Tests:** a ctest suite of unit and MPI tests, bitwise restart (A-001), and a golden short-run regression test (O-003, PR #24).
+
+## 4. Results (measured: laptops, and the lab desktop for the scorecard)
+**Accuracy** ([v0-accuracy.md](v0-accuracy.md), T-017). Error against the DNS is $\varepsilon \pm \sigma$; the bar is
+$\varepsilon + 2\sigma \le$ bar.
+
+| run | $U^+$ | $u'^+$ | $v'^+$ | $w'^+$ | $-\overline{u'v'}^+$ | $\mathrm{Re}_\tau$ | verdict |
+|---|---|---|---|---|---|---|---|
+| bar | 0.115 | 0.189 | 0.196 | 0.145 | 0.082 | ±13.6 % | |
+| pimpleFoam 40×50×30 (`o007-of-consistent`) | 0.105±0.002 | 0.179±0.009 | 0.186±0.017 | 0.135±0.016 | 0.072±0.011 | 345.1 | defines the bar |
+| ours 40×50×30 (`t017-stock-cfl10`) | 0.025±0.003 | 0.082±0.006 | 0.152±0.006 | 0.202±0.007 | 0.026±0.005 | 389.9 | fails $w'$ only |
+| **ours 40×50×60**, 24 turnovers (`t017-z2-w24`) | 0.058±0.001 | 0.065±0.004 | 0.068±0.006 | 0.071±0.005 | 0.020±0.008 | 402.7 | **pass** |
+| **ours, 590 hold-out** (`o001-ours-590`) | 0.071±0.0005 | 0.096±0.006 | 0.042±0.002 | 0.068±0.007 | 0.030±0.004 | 631.1 / 587.2 | **pass** |
+| **ours 60×76×90** (scorecard mesh), 24.7 turnovers (`o009-ours-60x76x90-v1`) | 0.050±0.002 | 0.091±0.009 | 0.043±0.003 | 0.058±0.008 | 0.015±0.006 | 399.7 | **pass** |
+| **ours, 590 hold-out on the 60×76×90 policy** (`o014-ours-590-g60`, 90×114×135, 24.8 turnovers) | 0.048±0.0003 | 0.103±0.004 | 0.038±0.004 | 0.053±0.005 | 0.023±0.004 | 616.6 / 587.2 | **pass** |
+
+- **The averaging window.** The spec minimum is 15 eddy turnovers (ADR-0003, PR #35). Because 15 was set after we had seen our 16.1, the
+  scorecard run was extended to 24.1 turnovers (window fixed before the run). The errors agree with the 16-turnover run
+  (`t017-z2-cfl10`) to within its $\sigma$, and the $\sigma$ values shrank.
+- **$\mathrm{Re}_\tau$ in context.**
+  - The tutorial's flow rate is 3.0 % below the 395 DNS's, so a perfect simulation of *this* case would reach about 382, an estimate
+    interpolated between the DNS points.
+  - Against that, ours is about +5 % on both 40×50×60 and 60×76×90 (402.7 and 399.7) and pimpleFoam about −10 % ([v0-accuracy.md](v0-accuracy.md)).
+  - At the 590 hold-out, run at the DNS's own flow rate, ours is **+7.5 %** (631.1 vs 587.2), against +1.7 % at 395. It passes the
+    13.6 % bar, but the error grew about 4×. With the 60×76×90 grid policy (90×114×135 at 590) it is **+5.0 %** (616.6), so part of
+    the overshoot is resolution.
+  - At fixed wall-unit resolution the friction overshoot grows with $\mathrm{Re}_\tau$. That is a resolution-policy or SGS signal,
+    and a Phase-2 item.
+- **Refinement consistency** (ADR-0007 gate B.3b, PR #26 merged): a mesh 1.5× finer in every direction (60×76×90) must not be
+  significantly worse on any quantity.
+  - Against the 16-turnover base it passed (`o009-ours-60x76x90`).
+  - **Like-for-like it fails on $u'^+$** (`o009-ours-60x76x90-v1`: same build, same 24-turnover window, plan fixed before the run).
+
+    | q | 40×50×60 | 60×76×90 | change | $2\sigma_\text{comb}$ |
+    |---|---|---|---|---|
+    | $U^+$ | 0.058 | 0.050 | −0.008 | 0.004 |
+    | $u'^+$ | 0.065 | 0.091 | **+0.026** | 0.021 |
+    | $v'^+$ | 0.068 | 0.043 | −0.026 | 0.013 |
+    | $w'^+$ | 0.071 | 0.058 | −0.013 | 0.019 |
+    | $-\overline{u'v'}^+$ | 0.020 | 0.015 | −0.005 | 0.020 |
+
+  - **Where the error lives:** 70–80 % of the $u'^+$ error norm comes from the outer layer, $y^+ > 100$. There both meshes under-predict
+    $u'$ (by 0.10 and 0.13 on average), and refinement lowers $u'$ at every height above $y^+ \approx 5$ instead of moving it towards the
+    DNS. The near-wall peak (2.77 at $y^+$ 10.5, then 2.63 at 12.9; DNS 2.74 at 14.2) carries little weight in the norm.
+  - So this is a non-monotone convergence of the outer-layer $u'$, not mainly a peak effect. Candidate causes, none tested:
+    - the WALE length scale on anisotropic cells (`anisotropic-les-length-scale` on the shortlist);
+    - the outer-layer resolution in $y$;
+    - the second-order convection scheme.
+  - The refined run itself passes the bar on every quantity.
+  - Under the 16-turnover base the difference had been hidden by noise.
+  - **One level finer, it converges** (`o014-ours-90x114x135`, plan fixed before the run): 60×76×90 against 90×114×135 passes on every
+    quantity, and the refined run passes the bar.
+
+    | q | 60×76×90 | 90×114×135 | change | $2\sigma_\text{comb}$ |
+    |---|---|---|---|---|
+    | $U^+$ | 0.050 | 0.021 | −0.029 | 0.005 |
+    | $u'^+$ | 0.091 | 0.085 | −0.005 | 0.022 |
+    | $v'^+$ | 0.043 | 0.030 | −0.013 | 0.010 |
+    | $w'^+$ | 0.058 | 0.044 | −0.014 | 0.019 |
+    | $-\overline{u'v'}^+$ | 0.015 | 0.011 | −0.004 | 0.016 |
+
+    - The outer-layer under-prediction of $u'$ stays at about −0.12 to −0.13 instead of growing, and the near-wall peak moves to the
+      DNS location (2.60 at $y^+$ 14.3; DNS 2.74 at 14.2). $\mathrm{Re}_\tau$ is 388.5 (DNS 392.24).
+    - Reading of the three meshes: at 40×50×60 a near-wall over-prediction ($+0.15$ for $y^+ < 5$) partly offsets the outer-layer
+      under-prediction, which makes its $u'^+$ error look smaller than it is. 40×50×60 is therefore not converged, and 60×76×90 is,
+      to the gate's tolerance.
+    - The remaining $u'^+$ error (about 9 %, mostly outer layer) is within the bar. It is a model or numerics property, not a
+      resolution one: the candidate causes above are Phase-2 items.
+    - Provenance: the spin-up ran on the laptop and the statistics on the lab desktop. The solver source is identical (no commits under
+      `solvers/` between the two builds), and the record says so.
+- **Hold-out with the same build** (`o001-ours-590-v1`): bitwise identical to `o001-ours-590`.
+
+**Speed** ([v0-performance.md](v0-performance.md), T-018). Both codes run at three sizes (the stock box replicated 1×, 4×, 16×), on
+1–4 pinned P-cores, 5 repeats each, each on the mesh its accuracy evidence used on 11 December (ours: 40×50×60, the scorecard mesh
+until the refinement gate moved it to 60×76×90; the scorecard numbers are in §4.1). Cost is core-seconds per eddy turnover:
+
+| size | ours np 1 / 2 / 4 | pimpleFoam np 1 / 2 / 4 |
+|---|---|---|
+| stock | 14.8 / 16.2 / 19.5 | 61.1 / 79.1 / 119.2 |
+| ×4 | 61.7 / 74.2 / 99.6 | 277.2 / 399.2 / 636.8 |
+| ×16 | 255.5 / 312.7 / 451.5 | 1221.9 / 1866.1 / 3157.9 |
+
+**Records:** `perf-{ours,of}-{stock,x4,x16}-aniruddh-laptop`. The scorecard machine is the lab desktop (§4.1); it also re-times the x16
+point of this table as the build cross-check. The laptop (i5-12450H) and the desktop (i9-12900K) are the same Intel generation (Alder
+Lake), so neither says anything about a cluster: that is what the projection (§5) is for.
+
+**Laptop scaling is not a cluster result.** Both codes are memory-bandwidth-bound on a laptop, so efficiency at 4 ranks reflects the
+laptop's memory bandwidth, not communication.
+- One core already draws 74 % of the 4-core STREAM-triad bandwidth: 23.4 of 31.5 GB/s, record `t008-triad`.
+- So purely bandwidth-bound work can reach at most about 0.34 efficiency from 1 to 4 ranks.
+- Run-to-run noise on an idle laptop, 10 repeats at x4 on 1 rank:
+  - our median is stable to 0.6 % (stdev) and pimpleFoam's to 1.8 %;
+  - a single slow repeat can still push the spread over the 5 % gate;
+  - records `t008-noise-ours-x4` and `t008-noise-of-x4`.
+
+**The lab desktop is limited by its cooling.** Ubuntu's `thermald` moves the package power limit every few seconds (56–80 W seen) to hold about 95 °C under load (`bench/machines/aniruddh-lab-12900k.md`). So per-core clocks fall as more cores are busy and as the package heats, which depresses strong-scaling efficiency there for both codes. The ratio of the two codes at equal np is fair only as far as both heat the package alike. Every desktop timing record ran with the whole machine idle and carries `clocks.txt`, the clock and temperature log of its window.
+
+**Communication per step and rank** (4 ranks; `o004-mpi-profile`; start-up cancelled):
+
+| | global reductions | point-to-point messages | all-to-alls | latency exposure (20 µs injected) |
+|---|---|---|---|---|
+| pimpleFoam | 387 / 406 / 414 (grows with size) | 1822–2379 | 0 | 1.00 (none hidden) |
+| ours | 4 | 50 | 12 | 1.04 (none hidden) |
+
+### 4.1 The scorecard: lab desktop, 60×76×90 (scorecard v2, CLAIMABLE [NOT REPLICATED])
+`python3 bench/score.py --manifest manifest.json` (record `scorecard-v2-o014`, which holds the card, the manifest and its builder).
+- **Gates:** accuracy PASS | hold-out PASS | refinement PASS | perf + replication PASS.
+- **Verdict: CLAIMABLE [NOT REPLICATED: 1 machine; quote it as single-machine].**
+- **Machine:** `aniruddh-lab-12900k`, i9-12900K, pinned P-cores, the whole machine idle for every timed job.
+- **Setup per code:** ours on 60×76×90 per box with `run.dims=mpi` (the A-003 sweep's policy for the series); pimpleFoam on its stock
+  mesh with dt 0.2.
+
+Time per step and speedup in cost per eddy turnover. Ours runs at dt 0.174, the mean CFL-limited step of the accuracy run, against
+pimpleFoam's 0.2:
+
+| size | np | ours ms/step | pimpleFoam ms/step | **speedup** |
+|---|---|---|---|---|
+| stock | 1 / 2 / 4 | 93.6 / 51.2 / 31.4 | 71.1 / 41.7 / 29.3 | 0.66 / 0.71 / 0.81 |
+| ×4 | 1 / 2 / 4 | 392.3 / 229.6 / 148.0 | 329.7 / 224.6 / 165.6 | 0.73 / 0.85 / 0.97 |
+| ×16 | 1 / 2 / 4 | 1647.5 / 1002.9 / 662.7 | 1604.7 / 1210.0 / 963.2 | 0.85 / 1.05 / **1.26** |
+
+- **Headline (single machine): 1.26× at x16 on 4 cores.** It is the only clear win. On 1 core and at the smaller sizes ours costs
+  more per turnover.
+- **Why it is narrow** (also in §1):
+  - Per cell and step, ours is 6.7× cheaper at x16 on 1 core (0.25 µs against 1.67 µs) and 9.9× on 4 cores.
+  - But the converged mesh has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller, so 1 core gives about 0.85×.
+  - pimpleFoam scales worse on this desktop: efficiency from 1 to 4 cores at x16 is 0.42, ours 0.62. That is where the 1.26× comes
+    from. On one desktop the likely causes are memory bandwidth and clocks (thermal context below), not the network.
+  - Gate B.3b applies to our solver only; pimpleFoam's stock mesh was not put through it (limitation).
+- **Thermal context.** The desktop is cooling-limited: thermald moves the power limit, and the package runs at about 90–97 °C under
+  load. Every record carries `clocks.txt`. Over the series the two codes ran at the same P-core clocks (4.26–4.39 GHz). In the final
+  stock window pimpleFoam ran hotter (max 100 °C, 4.16 GHz) than ours (90 °C, 4.38 GHz), but its medians match two earlier attempts
+  within 1 %.
+- **Every stock attempt.** The stock size was timed three times; orch's rule (12 December) was one final re-time, used whatever it
+  showed:
+  1. Queue job 130, 105-step runs (3 s at 4 cores): pimpleFoam at 4 cores failed the 5 % spread gate (8.3 %,
+     `perf-of-stock-attempt1-aniruddh-lab-12900k`). Ours passed (`perf-ours-stock-m60-attempt1-aniruddh-lab-12900k`).
+  2. Job 132, re-run of pimpleFoam: 7.7 % (`perf-of-stock-attempt2-aniruddh-lab-12900k`). The medians agreed within 0.4 %. Cause: one
+     slow repeat in runs shorter than thermald's power swings.
+  3. Fix, PR #49: stock runs of both codes last at least about 10 s at 4 cores (410 and 420 steps); the gate is unchanged. Job 137 then
+     re-timed both codes once, and both passed (spread at most 1.9 % and 2.7 %). Its records are the ones in the scorecard.
+
+  The x4 and x16 records come from main 434e608, the stock ones from 647a824. The solver source is the same in both: the range touches
+  only comments, a test and a README under `solvers/`.
+- **Communication on the scorecard mesh** (16 `o014-comm-*-lab-12900k` records, 4 ranks, long minus short runs). The per-step plan
+  matches the laptop table above:
+  - ours 50 messages, 4 reductions, 12 all-to-alls;
+  - pimpleFoam 1822–2379 messages and 387–414 collectives (growing with size).
+  Measured latency exposure:
+  - pimpleFoam 0.99;
+  - ours 1.60. Above 1 means the injected delay cost more than its own length; this was not investigated. Latency is not what bounds
+    ours at scale (§5).
+- **Build cross-check** (`crosscheck-x16-o014`; reported, not a gate). It re-times the laptop's x16 point with the 11 December
+  configuration (ours on 40×50×60). The ratio agrees between the two machines:
+  - per-machine line `aniruddh-laptop: 6.95x, aniruddh-lab-12900k: 7.41x`;
+  - disagreement line `PASS (2 machines, disagreement 6%, limit 25%)`;
+  - within about 1 % at 1 and 2 cores.
+
+  So the desktop shows no build or machine artefact. These 40×50×60 ratios are context, **not a claim**: that mesh fails the
+  refinement gate. The laptop's ours build was from a dirty tree (258cdc3ca7-dirty), stated as-is.
+
+## 5. Projection to $10^3$–$10^5$ cores (PROJECTED, network ASSUMED)
+[scaling-model.md](scaling-model.md), T-019, `t019-projection`.
+
+**How it works.** The model takes each code's measured compute per cell and its measured communication. Communication comes from the
+real subdomain geometry: our halo traffic reproduces the measured bytes exactly, OpenFOAM's within 1.6 %. Both codes solve the same
+physical problem. The network is assumed: 2 µs per message, 12.5 GB/s and 48 cores per node.
+
+![Projected step-time split](figures/scaling-model-split.png)
+
+The table below is T-019's analysis, on the laptop calibration with ours on 40×50×60:
+
+| | weak efficiency at $10^5$ (range over the network) | strong efficiency at $10^5$ | bound |
+|---|---|---|---|
+| pimpleFoam | 0.99 (0.94–0.99) | 0.74 (0.20–0.87) | compute; reductions at strong scale |
+| ours, as built | 0.57 (0.49–0.66) | 0.21 (0.14–0.30) | network bandwidth |
+
+**On the scorecard mesh: scorecard v2 §4** (`scorecard-v2-o014`). It is calibrated on the desktop records: compute from the perf
+series, communication from the 16 `o014-comm` records on 60×76×90. Each code gets the cheapest valid process grid under the model.
+- Strong scaling, 16 700 stock boxes:
+  - pimpleFoam stays compute-bound to $10^4$ and turns latency-bound at $10^5$;
+  - ours is bandwidth-bound from $10^4$, with efficiency 0.68 and 0.28 at $10^4$ and $10^5$.
+- Weak scaling, 4 boxes per rank: ours is bandwidth-bound throughout, with efficiency 0.64 at $10^5$; pimpleFoam's is 0.99.
+
+| PROJECTED cost ratio (pimpleFoam ÷ ours, per unit simulated time) | $10^3$ | $10^4$ | $10^5$ cores |
+|---|---|---|---|
+| strong | 0.77× | 0.44× | 0.31× |
+| weak | 0.70× | 0.59× | 0.45× |
+| strong, node bandwidth doubled to 25 GB/s | 0.97× | 0.59× | 0.40× |
+| weak, node bandwidth doubled to 25 GB/s | 0.90× | 0.79× | 0.63× |
+
+The doubled-bandwidth rows are a sensitivity check, computed by `bench/score.py` with a scratch copy of the spec
+(`scorecard-v2-sens-bw2x`; the spec itself is unchanged). With twice the bandwidth ours is compute-bound up to $10^4$ ranks, but still
+bandwidth-bound at $10^5$ and slower everywhere.
+
+**As built, ours is projected to be slower than pimpleFoam on a cluster** (PROJECTED, network ASSUMED; the measured headline is the
+single-machine 1.26× of §4.1).
+
+- **What bounds ours.** It computes a cell-step in 0.46 µs (pimpleFoam: 5.1 µs) but moves 130–270 bytes per cell per step. About
+  90 B of that is pressure transposes; the rest is halos of pencils that get thin at scale (the wall-normal 50 cells cap $p_y$).
+- **What it means.** On the scorecard mesh the single-machine margin (1.26×) is already small. At scale it turns into a projected
+  deficit unless the bytes per cell are cut. That is §7's agenda.
+- **Efficiency is not time-to-solution.** A code several times cheaper per cell, on the same network, *must* show a lower parallel
+  efficiency: the same communication is a larger share of a shorter step. The question for the cluster is whether ours is still
+  faster at scale, not which code scales better.
+  - The projection answers it with time per eddy turnover for each code. As built, the answer is no (table above).
+- **Caveats.** Overlap, GAMG coarse levels and network contention are not modelled. The bias table is in the report, §6.
+
+### 5.1 Scaling ideas implemented this week
+Both target the bound above (bytes and messages at scale), not laptop time (CLAUDE.md rule 10). The default for each is decided by
+its projection plus a correctness check; laptop or desktop timing is only a sanity check.
+
+- **Process grid chosen by the communication model** (A-003, PR #40).
+  - *Built:* `run.dims=auto`, the new default. At start-up the solver ranks every valid $1 \times p_y \times p_z$ grid by the
+    per-rank communication model of §5 and takes the cheapest. Network constants are runtime config. Grids the pressure solver
+    cannot run are refused with a message, and a `transpose` timer was added.
+  - *Why:* `MPI_Dims_create` picks the most square grid and ignores the mesh. With 76 cells across the channel (60×76×90 per box),
+    from $10^4$ ranks on its grid has $p_y > N_y$, so the solver **could not run at all**.
+  - *PROJECTED effect* (`tools/procgrid_projection.py`, the model's mirror, which matches the solver's log exactly; strong problem of
+    §5, 7740×76×11610 cells): where MPI's grid is valid ($10^3$ and 4096 ranks), `auto`'s grid needs about 3× less communication
+    time per step. It prefers few ranks across $y$; with $p_y = 1$ the second transpose stays on the rank.
+  - *Measured* (sanity sweep on the desktop, every valid grid at 4 and 8 ranks, `a003-sweep-lab-12900k`):
+    - one node cannot separate the sensible grids: they lie within about 5 % of each other, which is the noise floor;
+    - grids with $p_y$ = 8 or 16 cost 11–16 % more;
+    - `auto`'s pick is 0.3–8.3 % from the fastest grid, MPI's 0.2–5.6 %, so the gain is a scale effect, as designed;
+    - the transposes take 11–28 % of a step.
+
+    The timing series used `run.dims=mpi`.
+- **FP32 payloads in the pressure transposes** (O-015): not started. It was to start after the scorecard evidence, which is now in,
+  so it is the next experiment. It halves the transpose bytes, which are about 90 B of our 130–270 B per cell per step (T-019, 40×50×60).
+
+## 6. What we need from the cluster (the ask; O-002)
+Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to calibrate, then runs on 1–64 nodes.
+1. One full node: the compute cost per cell for both codes with every core busy, plus STREAM.
+2. The network:
+   - OSU latency, bandwidth, `Allreduce` and `Alltoall(v)` against core count and message size;
+   - node injection bandwidth;
+   - ranks per node and topology.
+3. Validation runs of both codes with `--mpicount` on 1–16 nodes, weak and strong. These check the projection point by point and
+   replace every ASSUMED number.
+
+## 7. What we learned and what comes next
+**Evaluation integrity** (ADR-0007), the gates that keep a speedup honest:
+- a statistical margin on accuracy;
+- a held-out Reynolds number;
+- a check that nothing was retuned;
+- refinement consistency;
+- noise and repeat rules;
+- two-machine replication (in Phase 1: one machine, labelled NOT REPLICATED, plus a build cross-check; ADR-0007 C.6 amendment);
+- cost per unit simulated time.
+
+A null test (pimpleFoam scored against itself, `o005-null-test`) shows that the harness is sound. It also shows that the accuracy
+margin is stricter than parity: a code exactly as accurate as the baseline fails it.
+- Decided (O-005, option a): the strict gate is kept. Passing needs errors smaller by about $2\sigma - 0.01$ per quantity, and ADR-0003
+  now says so.
+- The humans can overrule this.
+
+**Technique catalogue.** `kb/` holds an OpenFOAM survey (its per-step algorithm, source map and MPI profile) and 20 technique cards. They are ranked for this problem at the target scale in
+[`kb/shortlist.md`](../../kb/shortlist.md) (re-ranked with the T-019 fractions). The top of the list for Phase 2:
+1. **CFL-limited time step** (done, measured): 1.5× fewer steps per eddy turnover at the same accuracy (A-006).
+2. **Process-grid autotuning:** required at scale (MPI's default grid is invalid beyond $p_y = N_y$); 0–46 % by the model.
+3. **Anisotropic LES length scale:** might let the stock mesh pass $w'$ and halve our cells.
+4. **FP32 pressure transposes:** half the all-to-all bytes.
+5. **Node-aware placement:** keep the $y$ communicator inside a node.
+6. **Pressure once per RK step:** 8 of 12 all-to-alls per step.
+
+**Next: cut the all-to-all traffic** (Aniruddh's choice, 12 December; cluster access is not being pursued for now).
+
+**Update, 12 December (Aniruddh): a layout study comes first (O-017).** The cut options' projection shows that none of them brings the
+current $x$-pencil layout up to pimpleFoam's cost at scale, so the study looks for a decomposition and pressure solve whose projection
+is asymptotically at least 1. The candidates are $y$-pencils, 3D blocks with a distributed tridiagonal solve, a halo-only multigrid pressure solve and node-aware hybrids.
+This is **PROJECTED only**. The cuts below follow where they apply to the chosen layout.
+
+1. **Projection first, no code.** `bench/model` projects each option, and their combinations, for ours at $10^3$–$10^5$ ranks, strong
+   and weak. The options:
+   - pressure once per RK step, 12 → 4 all-to-alls (O-016);
+   - FP32 transpose payloads, half the bytes (O-015);
+   - a distributed PCR solve in $y$ that drops the $y$-transposes when $p_y > 1$ (A-004).
+2. **Then build** in order of projected gain per effort.
+3. **Then gate.** Each change is adopted only through its task's adoption rule, and a scorecard v3 re-runs accuracy, hold-out and
+   refinement with the adopted settings.
+
+Their effect is **PROJECTED only**, and no numbers are given here until that projection table exists. Desktop wall time will be
+reported, but it is not the criterion (CLAUDE.md rule 10).
+
+**Later:** cluster access, to calibrate the model (§6), and then a decision between CPU-only and a GPU-resident pencil solver on
+measured cluster numbers.
+
+## Appendix: evidence index
+- Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
+  [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
+- ADRs: 0003 (accuracy bar), 0004 (baseline), 0005 (cost metric), 0006 (v0 numerics), 0007 (evaluation integrity), 0008 (headless
+  Phase 1).
+- Scorecard v1: `python3 bench/score.py --manifest results/eval/scorecard-v1/manifest.json`. It gives accuracy PASS, holdout PASS,
+  refinement FAIL ($u'^+$), perf FAIL (one point's spread) and replication 1 of 2 machines: **NOT CLAIMABLE** (40×50×60, laptops).
+- **Scorecard v2 (final)**: record `scorecard-v2-o014` (`card.txt`, `card.json`, `manifest.json` and its builder
+  `build_manifest.py`); re-run with `python3 bench/score.py --manifest manifest.json`. All gates PASS on 60×76×90: **CLAIMABLE [NOT
+  REPLICATED: 1 machine]**, headline 1.26× at x16 on 4 cores, `aniruddh-lab-12900k`.
+- Build cross-check: record `crosscheck-x16-o014`.
+- Lab-desktop records:
+  - timing: `perf-{ours,of}-{stock,x4,x16}*-aniruddh-lab-12900k`, plus the three superseded stock attempts `*-attempt*`;
+  - communication: `o014-comm-*-lab-12900k`;
+  - process-grid sweep: `a003-sweep-lab-12900k`;
+  - bandwidth and noise: `t008-*-lab-12900k`.
+- Machine file: `bench/machines/aniruddh-lab-12900k.md`.
