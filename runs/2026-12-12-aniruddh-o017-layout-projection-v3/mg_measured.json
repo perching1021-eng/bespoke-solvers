@@ -1,0 +1,7 @@
+{
+ "F": 0.854,
+ "phi_solve": 0.275,
+ "cycles_per_solve": 1.0,
+ "halo_planes": 8,
+ "source": "A-012 round 3, record a012-mg-round3-m60x76x90-lab-12900k-2 (lab-2, 60x76x90, 300 steps from the scorecard restart, time.cfl 1, all; build 7fbd701 = c8fda9c's algorithm here). F = MG (tol 1e-1, guess zero) / FFT poisson_solve timer at np 5 (one rank per P-core, 18 z-planes per rank, the loaded-node case; np 1 gives 0.786; MG is the more memory-bound of the two, so the loaded value is used); phi_solve = FFT poisson_solve / step at np 1 = 7.584 / 27.571 s (compute only); 1.00 V(2,1) cycle per solve (tol 1e-1 met by one cycle, residual 4.5e-2); halo planes per cycle per level 8 (3 red-black smoothing sweeps x 2 + residual + prolongation). Accuracy at tol 1e-1: full-window A/B vs o009-ours-60x76x90-v1 within 2 sigma on all 5 quantities + ADR-0003 pass (record a012-acc-m60x76x90-lab-12900k: d1, build dd1cf9d, 1.73 cycles/solve; fixed 1 V(1,1) cycle also passes); final-build confirmation a012-acc2-m60x76x90-lab-12900k pending. Cycles per solve flat with mesh size (record a012-mg-trend-lab-12900k-2: 2 cycles to 1e-3, 5 to 1e-6, from 40x50x60 to 240x76x360)."
+}
