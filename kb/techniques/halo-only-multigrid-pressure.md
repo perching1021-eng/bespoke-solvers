@@ -6,8 +6,9 @@
 - **Novelty:** established (geometric multigrid for the pressure Poisson equation; zebra $y$-line relaxation for wall-stretched grids)
 - **Status:** the scale layout's pressure solve (ADR-0009, amended 2026-12-12 in #75: **2 fixed V(2,1) cycles per solve**). Runtime
   `poisson.solver=mg` on $p_x \times 1 \times p_z$ (A-013, #66) with coarse-level agglomeration and a layout-independent hierarchy
-  (A-015, #71). Default stays `fft` until a scorecard with `mg` passes every gate (scorecard v3, A-014). Next lever: mixed-precision
-  cycles (A-016), after a cycle-shape scan (A-017).
+  (A-015, #71). Default stays `fft` until a scorecard with `mg` passes every gate (scorecard v3, A-014). Levers tried: cycle shape
+  (A-017) and smoother layout (A-018) rejected; FP32 cycles (A-016) kept as an option, not adopted; span-aware process grid (A-019,
+  #78). Next: a per-kernel timer split of the solve.
 - **Measured for channel395:**
   - **One cycle per solve is not enough.** The test: $n = 4$ full-window runs per solver from the scorecard restart at different rank
     counts (`a012-spread-m60x76x90`). Against FFT, one V(2,1) cycle (tol $10^{-1}$, $F$ 0.85) shifts $\varepsilon_{U^+}$ by −0.0027
@@ -109,12 +110,19 @@ statistics (above). Each extra cycle costs about $0.6F$.
 **Built since:** the $x$–$z$ decomposition (A-013, #66) and coarse-level agglomeration with the 1-rank hierarchy on every layout
 (A-015, #71). Cycles per solve are flat with mesh size: 2 to $10^{-3}$ from 40x50x60 to 240x76x360 (`a012-mg-trend-lab-12900k-2`).
 
-**Open:** a lower $F$. Strong scaling is about parity at $10^4$–$10^5$ ranks at $F$ 1.32 (`o017-layout-projection-v4`).
-- **Cycle shape (A-017, config only):** V(1,1) × 2, V(1,2) × 2, W(1,1) × 1, W(2,1) × 1 against V(2,1) × 2, kept only if they reach
-  the same residual.
-- **Mixed precision (A-016):** solve the correction equation in FP32 on every level, with the FP64 residual and update once per cycle
-  on the finest level. The smoother is memory-bound, so this predicts $F$ ≈ 0.75–0.90.
-- Then the residual fused with the restriction (no accuracy risk).
+**Levers tried for a lower $F$** (np 5 on 60x76x90, 3 interleaved repeats per variant, $F$ against FFT in the same job). Strong
+scaling is about parity with pimpleFoam at $10^4$–$10^5$ ranks at $F$ 1.32 (`o017-layout-projection-v4`), so $F$ is what limits it.
+
+| lever | result | verdict | record |
+|---|---|---|---|
+| cycle shape (A-017, config only) | V(2,1)×2: $F$ 1.31, residual $5.8\times10^{-3}$. V(1,2)×2: 1.32, $5.4\times10^{-3}$ (ties). V(1,1)×2: 1.14, but $2.1\times10^{-2}$. W(1,1)×1: 1.23, $7.7\times10^{-2}$. W(2,1)×1: 1.41, $4.1\times10^{-2}$, against V(2,1)×1's $4.4\times10^{-2}$ | rejected: no shape reaches the operating point's residual at a lower $F$. A W-cycle barely improves on a V-cycle, so the coarse-grid correction is good and the leftover residual is fine-level smoothing error | `a017-shapes-m60x76x90-lab-12900k-2` |
+| FP32 cycles with the FP64 residual and update (A-016) | $F$ 1.228 vs 1.301 (−5.6 %), step −3.6 %; same residual ($5.8\times10^{-3}$) and divergence. Predicted 0.75–0.90 | option `poisson.mg_precision=mixed` (#77), not adopted. At np 5 the level blocks fit in cache, so halving the bytes gains little. It may pay where the levels are DRAM-bound | `a016-mixed-m60x76x90-lab-12900k-2` |
+| smoother layout with $y$ slowest (A-018, micro-benchmark) | one colour pass: layout B gains 0–13 % (the gate was 2×). The current pass already takes 0.6–0.8 ns/cell FP64 and 0.4–0.5 FP32, with identical values | rejected. The smoothing arithmetic is not what makes $F > 1$ in situ. The suspects are the ghost exchange before each colour pass, the transfers (the prolongation does not vectorise) and the copies | `a018-smooth-layout-bench-lab-12900k` |
+| process grid (A-019, #78) | scorecard v3's auto grids agglomerated early levels: `poisson_solve` per step did not fall from np 1 to 4 (stock 35.8 → 28.4 ms, x4 151.9 → 163.0 ms on d1). `PoissonMG::spanRatio` (critical-path work over the hierarchy) now steers `run.dims auto` | fix in review; re-timing queued | `a019-v3oldgrids-lab-12900k`, `a019-v3oldgrids-lab-12900k-2` |
+
+**Next:**
+- A per-kernel timer split of the solve (ghosts, smoothing, residual, restriction, prolongation, copies), plus the `-fopt-info-vec` report, in one lab job.
+- Then the residual fused with the restriction (no accuracy risk), and the ghost exchange overlapped or batched per colour.
 - Also open: the coarse-level latency at $10^5$+ ranks (modelled $O(\log p)$, #72).
 
 ## Used in our solvers
