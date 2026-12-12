@@ -443,11 +443,12 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
     }
     if (comm) stats.haloCalls++;
     L.ghostCalls++;
-    if (o_.timers) {
-        L.ghostS += MPI_Wtime() - tk;
+    if (o_.timers) {   // one clock read for the kernel and the level, so the per-level split sums to kGhosts exactly
+        const double el = MPI_Wtime() - tk;
+        kt_[size_t(kGhosts)] += el;
+        L.ghostS += el;
         L.ghostMpiS += mpiS;
     }
-    toc(kGhosts, tk);
 }
 
 // One colour of y-line Gauss-Seidel: every line (i, k) with (global i + global k) % 2 == colour is solved exactly in y with its
