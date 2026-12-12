@@ -472,6 +472,47 @@ void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
     toc(kResidual, tk);
 }
 
+// Row kernels of the transfers (A-021), with the coarsening factor FX a compile-time constant so that the loop along the row
+// vectorises (A-020: the generic loops, with a divide and modulo by the factor per element, did not). Fine cell I FX + p of a row
+// belongs to coarse cell I.
+// acc[I] += the FX fine values of coarse cell I (in order p = 0 .. FX-1: the same sums as the generic loop, bitwise).
+template <int FX, class T>
+static inline void restrictRow(T* acc, const T* E, int cnx) {
+    for (int I = 0; I < cnx; ++I) {
+        T s = acc[I];
+        for (int p = 0; p < FX; ++p) s += E[I * FX + p];
+        acc[I] = s;
+    }
+}
+template <class T>
+static inline void restrictRowAny(T* acc, const T* E, int cnx, int fx) {
+    for (int I = 0; I < cnx; ++I) {
+        T s = acc[I];
+        for (int p = 0; p < fx; ++p) s += E[I * fx + p];
+        acc[I] = s;
+    }
+}
+// P[I FX + p] += linear interpolation in x of t (a coarse row, t[-1] and t[cnx] its ghosts): fine cell p of coarse cell I sits at
+// ox = (p + 1/2) / FX - 1/2 coarse cells from its centre, so it takes 1 - |ox| of t[I] and |ox| of the neighbour on that side.
+template <int FX, class T>
+static inline void prolongRow(T* P, const T* t, int cnx) {
+    for (int I = 0; I < cnx; ++I)
+        for (int p = 0; p < FX; ++p) {
+            const double ox = (p + 0.5) / FX - 0.5;
+            const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
+            P[I * FX + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+        }
+}
+template <class T>
+static inline void prolongRowAny(T* P, const T* t, int cnx, int fx) {
+    for (int I = 0; I < cnx; ++I)
+        for (int p = 0; p < fx; ++p) {
+            const double ox = (p + 0.5) / fx - 0.5;
+            const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
+            P[I * fx + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+        }
+}
+
 // Level l's residual -> level l+1's rhs (cell averages); level l+1's phi = 0. Into an agglomerated level: the residual blocks
 // of the merge group are gathered on its leader (the same grid, no averaging).
 template <class T>
@@ -506,20 +547,24 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
         }
         return;
     }
-    const int fx = F.fx, fz = F.fz;
+    const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
     const T w = T(1.0 / (fx * fz));
     std::fill(C.phi.begin(), C.phi.end(), T(0));
+    std::vector<T> acc(static_cast<size_t>(cnx));
     for (int K = 0; K < C.nz; ++K)
         for (int j = 0; j < Ny_; ++j) {
-            T* Rc = C.rhs.data() + C.at(0, j, K);
-            for (int I = 0; I < C.nx; ++I) {
-                T s = 0;
-                for (int q = 0; q < fz; ++q) {
-                    const T* E = F.res.data() + F.at(I * fx, j, K * fz + q);
-                    for (int p = 0; p < fx; ++p) s += E[p];
+            std::fill(acc.begin(), acc.end(), T(0));
+            for (int q = 0; q < fz; ++q) {
+                const T* E = F.res.data() + F.at(0, j, K * fz + q);
+                switch (fx) {
+                    case 1: restrictRow<1>(acc.data(), E, cnx); break;
+                    case 2: restrictRow<2>(acc.data(), E, cnx); break;
+                    case 3: restrictRow<3>(acc.data(), E, cnx); break;
+                    default: restrictRowAny(acc.data(), E, cnx, fx);
                 }
-                Rc[I] = w * s;
             }
+            T* Rc = C.rhs.data() + C.at(0, j, K);
+            for (int I = 0; I < cnx; ++I) Rc[I] = w * acc[size_t(I)];
         }
 }
 
@@ -559,7 +604,9 @@ void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
         return;
     }
     ghosts(C, C.phi);
-    const int fx = F.fx, fz = F.fz;
+    const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
+    std::vector<T> row(static_cast<size_t>(cnx) + 2);
+    T* t = row.data() + 1;   // t[-1 .. cnx]: the coarse row blended in z, x ghosts included
     for (int k = 0; k < F.nz; ++k) {
         const int K = k / fz, q = k % fz;
         const double oz = (q + 0.5) / fz - 0.5;   // offset from the coarse centre, in coarse cells: |oz| < 1/2
@@ -568,13 +615,13 @@ void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
         for (int j = 0; j < Ny_; ++j) {
             const T* C1 = C.phi.data() + C.at(0, j, K);
             const T* C2 = C.phi.data() + C.at(0, j, K2);
+            for (int I = -1; I <= cnx; ++I) t[I] = wz1 * C1[I] + wz2 * C2[I];
             T* P = F.phi.data() + F.at(0, j, k);
-            for (int i = 0; i < F.nx; ++i) {
-                const int I = i / fx, p = i % fx;
-                const double ox = (p + 0.5) / fx - 0.5;
-                const int I2 = ox < 0 ? I - 1 : I + 1;
-                const T wx2 = T(std::fabs(ox)), wx1 = T(1.0 - std::fabs(ox));
-                P[i] += wz1 * (wx1 * C1[I] + wx2 * C1[I2]) + wz2 * (wx1 * C2[I] + wx2 * C2[I2]);
+            switch (fx) {
+                case 1: prolongRow<1>(P, t, cnx); break;
+                case 2: prolongRow<2>(P, t, cnx); break;
+                case 3: prolongRow<3>(P, t, cnx); break;
+                default: prolongRowAny(P, t, cnx, fx);
             }
         }
     }
