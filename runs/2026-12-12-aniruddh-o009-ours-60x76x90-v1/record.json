@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "slug": "o009-ours-60x76x90-v1",
+  "question": "O-009/O-014: refined 60x76x90 run, same build (397a509) and same 3000-unit window as t017-z2-w24: no worse on any quantity?",
+  "created_utc": "2026-12-12T03:21:08Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "397a509",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "results/o014-rerun.sh (refined part): mpirun -n 4 --map-by core --bind-to core channel395 -grid results/o009/grid-60x76x90.dat --set time.cfl=1.0 -init restart:results/o009/s1/restart.bin -steps 18923 -stats 1183 -every 12",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "mpi_ranks": "4"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.04979277947397873,
+          "urms+": 0.09047219982418245,
+          "vrms+": 0.04268663722255038,
+          "wrms+": 0.05777153928519518,
+          "uv+": 0.014961377840956656,
+          "urms+_peak": 2.630721521413421,
+          "urms+_peak_y+": 12.856947699504426,
+          "y_range_compared": [
+            0.0036874,
+            0.96319
+          ],
+          "u_tau": 0.007994842114,
+          "Re_tau": 399.7421057,
+          "Re_tau_rel_err": 0.012005330886076011,
+          "note": "",
+          "file": "/home/bespoke/bespoke-solvers/results/o009/s2-v1/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 397a509e62 (60x76x90, 4 ranks, dt adaptive CFL 1, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.007994842114   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.007994749279   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=2246.424077, t1=5334.427487, samples=1478, steps=17740",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 24.68809971044361,
+          "sigma": {
+            "U+": 0.0021302448263276906,
+            "urms+": 0.009424078692920968,
+            "vrms+": 0.0024526582432001193,
+            "wrms+": 0.00795227387392818,
+            "uv+": 0.0058662735763240536
+          }
+        }
+      }
+    }
+  }
+}
