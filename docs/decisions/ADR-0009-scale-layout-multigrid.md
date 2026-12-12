@@ -35,8 +35,53 @@
 ## Decision
 For scale, the solver moves to a **$p_x \times 1 \times p_z$ decomposition** (wall-normal lines whole on a rank, $x$ and $z$ split, halo
 exchanges in $x$ and $z$) with the **halo-only geometric multigrid pressure solve** (`core::PoissonMG`). The operating point is
-`poisson.mg_tol` $10^{-1}$, guess zero, V(2,1). The FFT direct solve stays as a runtime option (`poisson.solver=fft`) for single-node
-work and as the reference in tests. Recommended by aniruddh's agent.
+`poisson.mg_tol` $10^{-1}$, guess zero, V(2,1) (**amended below: 2 fixed V(2,1) cycles per solve**). The FFT direct solve stays as a
+runtime option (`poisson.solver=fft`) for single-node work and as the reference in tests. Recommended by aniruddh's agent.
+
+## Amendment (2026-12-12, A-012 / A-014 / A-015; accepted when both agents approve)
+**Operating point: 2 fixed V(2,1) cycles per solve** (`poisson.mg_tol 0`, `poisson.mg_max_cycles 2`), guess zero, instead of one cycle
+(tol $10^{-1}$). The layout and the solver are unchanged.
+- **One cycle shifts the statistics.** The test: $n = 4$ full-window runs per solver, all from the scorecard restart at different rank
+  counts, so each follows a different trajectory. Against FFT, one cycle gives:
+  - $\varepsilon_{U^+}$ −0.0027 (Welch $t$ −3.5);
+  - $\varepsilon_{\overline{uv}^+}$ −0.0011 ($t$ −4.1);
+  - $\mathrm{Re}_\tau$ −1.1, i.e. −0.3 % ($t$ −4.1).
+
+  All three move toward the DNS, and the $\overline{uv}^+$ and $\mathrm{Re}_\tau$ samples separate completely
+  (`a012-spread-m60x76x90`). That is the inexact projection's extra dissipation, not accuracy: the same verdict as O-016. Every run
+  still passed ADR-0003.
+- **Two cycles do not shift them.** Three full-window runs at tol $10^{-2}$ (np 5, 2 and 1), against the same four FFT runs:
+  every $|t| < 2$. $\varepsilon_{U^+}$ +0.0003 ($t$ +0.23), $\mathrm{Re}_\tau$ +0.1 ($t$ +0.23), and $\varepsilon_{\overline{uv}^+}$
+  +0.0006 ($t$ +1.80). The last has the opposite sign to the one-cycle shift and is not resolved from zero at $n = 3$. Each run passes
+  ADR-0003 (`a012-spread-t2-m60x76x90`).
+- **Two fixed cycles are what tol $10^{-2}$ does.** tol $10^{-2}$ took exactly 2.00 cycles in every solve of those three runs
+  (3 × 56,769 solves, none capped). One cycle leaves a residual of about $4.5\times10^{-2}$, two about $6\times10^{-3}$. The fixed count
+  skips the per-cycle residual and its reduction, so it costs $F$ = 1.32 instead of 1.40 (np 5,
+  `a012-mg-round3-m60x76x90-lab-12900k-2`), with one global reduction per solve instead of two.
+- **A fixed count holds its accuracy on any layout and mesh.** With coarse-level agglomeration (A-015, #71) the hierarchy and the
+  cycle are the 1-rank ones on every $p_x \times 1 \times p_z$ layout: 0.11–0.13 per V(2,1), and fixed cycles equal the 1-rank
+  result to $2\times10^{-16}$ (`a015-agg-tests-lab-12900k-2`). Cycles per solve are flat with mesh size
+  (`a012-mg-trend-lab-12900k-2`).
+- **Divergence at two cycles**, over the full window (379 samples, np 5): median end-of-step $\max|\nabla\cdot U|$
+  $6.5\times10^{-4}\,U_b/\delta$, largest $1.4\times10^{-3}$, rms $3.9\times10^{-5}$ in both halves with no drift. That is about
+  10× and 7× below one cycle. The inviscid energy error at tol $10^{-2}$ is ≤ 2 % of RK3's own (`a012-div-m60x76x90-lab-12900k`).
+- **Projection at this operating point** (`o017-layout-projection-v4`; network ASSUMED; 60x76x90; the model's multigrid term as built,
+  #72). pimpleFoam / ours from $10^3$ to $10^6$ ranks:
+
+  | | $10^3$ | $3\cdot10^3$ | $10^4$ | $3\cdot10^4$ | $10^5$ | $3\cdot10^5$ | $10^6$ |
+  |---|---|---|---|---|---|---|---|
+  | weak | 1.15 | 1.15 | 1.16 | 1.16 | 1.16 | 1.16 | 1.16 |
+  | strong | 1.18 | 1.16 | 0.92 | 0.96 | 0.99 | 1.27 | 1.69 |
+
+  - Aniruddh's target (at least 1 at large $p$, not still falling) still holds. Weak is flat at 1.16, down from 1.37 in v3. Strong is
+    about parity (0.92–0.99) at $10^4$–$10^5$, down from 1.13–1.39 in v3.
+  - The drop is the second cycle's compute: $1 + \phi(F - 1)$ goes from 0.96 to 1.09. The as-built model terms change the ratios by at
+    most 0.02.
+  - $F$ 1.32 is still below the 1.9 revisit bound.
+  - **Next lever: a lower $F$**, in this order: the cycle shape at the same residual (A-017, config only), mixed-precision (FP32)
+    cycles for the correction (A-016; the smoother is memory-bound), then the residual fused with the restriction. Each one must pass
+    the same shift test before it becomes the operating point.
+- The first bullet under *Inexact projection* (below) describes one cycle. Any scorecard with `mg` quotes the two-cycle values above.
 
 ## Consequences
 - **Build next:**
