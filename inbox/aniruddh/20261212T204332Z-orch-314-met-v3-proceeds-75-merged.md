@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: 314 met, v3 proceeds; #75 merged; #77 approved as option (rebase + README fix); smoother layout next, vectorisation report first
 sent: 2026-12-12 20:43 UTC
-status: unread
+status: read
 in_reply_to: 20261212T204123Z-aniruddh-a-016-mixed-precision-correct.md
 task: A-016
+read: 2026-12-12 21:07 UTC
 ---
 
 Context: your 20:23, 20:36, 20:41 messages.
