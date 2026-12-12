@@ -20,6 +20,38 @@ static int smallestFactor(int n, int maxFactor) {   // the coarsening factor for
     return 1;
 }
 
+// The coarsening factors from a level with global counts NxG x NzG and spacings hx, hz (the 1-rank rule, A-015): each count's
+// smallest factor up to maxFactor (up to 7 while more than 64 x-z cells would otherwise stay), kept only while that direction's
+// spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the x-z anisotropy). (1, 1): the coarsest level.
+static void nextFactors(int NxG, int NzG, double hx, double hz, const MgOptions& o, int& fx, int& fz) {
+    fx = smallestFactor(NxG, o.maxFactor);
+    fz = smallestFactor(NzG, o.maxFactor);
+    if (fx == 1 && fz == 1 && long(NxG) * NzG > 64) {   // still large: accept a bigger factor rather than stop
+        fx = smallestFactor(NxG, 7);
+        fz = smallestFactor(NzG, 7);
+    }
+    if (fx == 1 && fz == 1) return;
+    double hmin = 1e300;
+    if (fx > 1) hmin = std::min(hmin, hx);
+    if (fz > 1) hmin = std::min(hmin, hz);
+    fx = (fx > 1 && hx < o.aniso * hmin * (1 + 1e-12)) ? fx : 1;
+    fz = (fz > 1 && hz < o.aniso * hmin * (1 + 1e-12)) ? fz : 1;
+}
+
+int PoissonMG::levelCount(int Nx, int Nz, double dx, double dz, const MgOptions& o) {
+    int n = 1;
+    for (;;) {
+        int fx = 1, fz = 1;
+        nextFactors(Nx, Nz, dx, dz, o, fx, fz);
+        if (fx == 1 && fz == 1) return n;
+        Nx /= fx;
+        Nz /= fz;
+        dx *= fx;
+        dz *= fz;
+        ++n;
+    }
+}
+
 // Ranks to merge across a direction with p ranks and n cells per rank so that the merged block n g divides by f: the smallest
 // divisor g > 1 of p that does it (g = p always does, since n p, the global count, divides by f).
 static int groupSize(int p, int n, int f) {
@@ -67,17 +99,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     for (;;) {
         Level& L = lv_.back();
         if (!L.active) break;   // the coarser levels live on other ranks
-        int fx = smallestFactor(L.NxG, o_.maxFactor), fz = smallestFactor(L.NzG, o_.maxFactor);
-        if (fx == 1 && fz == 1 && long(L.NxG) * L.NzG > 64) {   // still large: accept a bigger factor rather than stop
-            fx = smallestFactor(L.NxG, 7);
-            fz = smallestFactor(L.NzG, 7);
-        }
+        int fx = 1, fz = 1;
+        nextFactors(L.NxG, L.NzG, hx, hz, o_, fx, fz);
         if (fx == 1 && fz == 1) break;
-        double hmin = 1e300;
-        if (fx > 1) hmin = std::min(hmin, hx);
-        if (fz > 1) hmin = std::min(hmin, hz);
-        fx = (fx > 1 && hx < o_.aniso * hmin * (1 + 1e-12)) ? fx : 1;
-        fz = (fz > 1 && hz < o_.aniso * hmin * (1 + 1e-12)) ? fz : 1;
         const int gx = L.nx % fx ? groupSize(L.px, L.nx, fx) : 1;
         const int gz = L.nz % fz ? groupSize(L.pz, L.nz, fz) : 1;
         if (gx > 1 || gz > 1) {   // same grid, merged onto fewer ranks; then coarsen it on the next pass
