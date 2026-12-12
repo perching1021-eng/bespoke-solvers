@@ -1,7 +1,7 @@
 ---
 id: A-016
 title: Experiment: mixed-precision (FP32) V-cycles in PoissonMG with FP64 outer residual: F at 2 cycles (card halo-only-multigrid-pressure)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core/poisson_mg.cpp
@@ -55,3 +55,4 @@ Runtime option `poisson.mg_precision = double | mixed` (default `double`).
 - 2026-12-12 20:01 UTC aniruddh: created
 - 2026-12-12 20:25 UTC aniruddh: claimed
 - 2026-12-12 20:30 UTC aniruddh: branch aniruddh/A-016-mg-mixed (stacked on #74): poisson.mg_precision=mixed, templated kernels (6db762f). Lab-2 job 318c-X-a016-mixed-m2 queued after 318b, before 319: ctest + test_mg bench + F at np 5 (3 repeats, fixed 2 cycles FP64 vs mixed) -> results/a016 on lab-2. PR after it passes.
+- 2026-12-12 20:41 UTC aniruddh: claimed -> review -- PR #77 (stacked on #74). Mixed: correct (ctest 12/12, 3c bitwise layout independent), F 1.228 vs 1.301 (-5.6%), step -3.6% (a016-mixed-m60x76x90-lab-12900k-2). Predicted 0.75-0.90: missed (smoother cache-resident, stride-2 colours). Kept as option, not adopted for v3.
