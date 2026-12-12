@@ -1,0 +1,93 @@
+== 318c-X-a016-mixed-m2 slot X start 2026-12-12T20:36:08Z load 0.79
+6db762f Merge branch 'aniruddh/A-015-mg-autodims' into aniruddh/A-016-mg-mixed
+== ctest 2026-12-12T20:36:14Z
+ctest rc=0
+100% tests passed out of 12
+-- m2-mg-1.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 0, mixed 0 (0.00)|ALL PASS|
+-- m2-mg-2.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 950400, mixed 508800 (0.54)|ALL PASS|
+-- m2-mg-3.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 912000, mixed 489600 (0.54)|ALL PASS|
+-- m2-mg-6.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 1072000, mixed 569600 (0.53)|ALL PASS|
+-- m2-mg90-1.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS mixed precision converges to the direct solution at the FP64 rate (12 cycles to 4.3e-12, 0.113 per cycle vs FP64 0.113, max |phi - phi_fft| 3.04e-09 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 3.59e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 0, mixed 0 (0.00)|ALL PASS|
+-- m2-mg90-5.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 2.20e-16 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 2.76e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS mixed precision converges to the direct solution at the FP64 rate (12 cycles to 4.3e-12, 0.113 per cycle vs FP64 0.113, max |phi - phi_fft| 3.04e-09 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 3.59e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 3232128, mixed 1691456 (0.52)|ALL PASS|
+-- m2-mg90xz-6.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 2.76e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)|PASS mixed precision converges to the direct solution at the FP64 rate (12 cycles to 4.3e-12, 0.113 per cycle vs FP64 0.113, max |phi - phi_fft| 3.04e-09 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 3.59e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 2853952, mixed 1502368 (0.53)|ALL PASS|
+-- m2-mgxz-4.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 930400, mixed 494800 (0.53)|ALL PASS|
+-- m2-mgxz-6.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 740000, mixed 395600 (0.53)|ALL PASS|
+-- m2-mgxz-8.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 5.38e-17 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1|PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)|PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 2.09e-07 relative)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 758400, mixed 400800 (0.53)|ALL PASS|
+-- m3-dxz-1.log: PASS decomp: same velocity as the 1-rank run (max diff 4.87e-15, max |U| 0.220)|ALL PASS|
+-- m3-dxz-2.log: PASS decomp: same velocity as the 1-rank run (max diff 5.27e-15, max |U| 0.220)|ALL PASS|
+-- m3-dxz-6.log: PASS decomp: same velocity as the 1-rank run (max diff 5.59e-15, max |U| 0.220)|ALL PASS|
+-- m3-dxz-8.log: PASS decomp: same velocity as the 1-rank run (max diff 5.40e-15, max |U| 0.220)|ALL PASS|
+-- m4-dlxz-6.log: PASS decomp: same velocity as the 1-rank run (max diff 5.32e-15, max |U| 0.219)|ALL PASS|
+-- m4-dlxz-8.log: PASS decomp: same velocity as the 1-rank run (max diff 5.29e-15, max |U| 0.219)|ALL PASS|
+== bench 60x76x90 np 1
+ranks 1, process grid 1 x 1 x 1, mesh 60x76x90, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+PASS mixed precision converges to the direct solution at the FP64 rate (12 cycles to 4.3e-12, 0.113 per cycle vs FP64 0.113, max |phi - phi_fft| 3.04e-09 relative)
+PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 3.59e-07 relative)
+PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)
+info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 0, mixed 0 (0.00)
+bench: FFT 8.518 ms per solve
+bench: V(1,1) f3    tol 1e-03    3.0 cycles  0.056 per cycle    17.060 ms  F =  2.00  (5.687 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f3    tol 1e-06    7.0 cycles  0.131 per cycle    36.151 ms  F =  4.24  (5.164 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-03    2.0 cycles  0.013 per cycle    12.553 ms  F =  1.47  (6.277 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-06    5.0 cycles  0.048 per cycle    30.395 ms  F =  3.57  (6.079 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-03    2.0 cycles  0.008 per cycle    14.322 ms  F =  1.68  (7.161 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-06    4.0 cycles  0.024 per cycle    28.015 ms  F =  3.29  (7.004 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-03    2.0 cycles  0.007 per cycle    14.311 ms  F =  1.68  (7.156 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-06    4.0 cycles  0.023 per cycle    28.078 ms  F =  3.30  (7.019 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f7    tol 1e-03    3.0 cycles  0.056 per cycle    15.667 ms  F =  1.84  (5.222 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(1,1) f7    tol 1e-06    7.0 cycles  0.132 per cycle    35.781 ms  F =  4.20  (5.112 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-03    2.0 cycles  0.013 per cycle    12.433 ms  F =  1.46  (6.216 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-06    5.0 cycles  0.048 per cycle    30.264 ms  F =  3.55  (6.053 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(2,1) mixed tol 1e-03    2.0 cycles  0.013 per cycle    12.100 ms  F =  1.42  (6.050 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) mixed tol 1e-06    5.0 cycles  0.048 per cycle    29.157 ms  F =  3.42  (5.831 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) mixed tol 1e-03    3.0 cycles  0.056 per cycle    15.874 ms  F =  1.86  (5.291 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) mixed tol 1e-06    7.0 cycles  0.131 per cycle    35.976 ms  F =  4.22  (5.139 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+== bench 60x76x90 np 5
+ranks 5, process grid 1 x 1 x 5, mesh 60x76x90, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+PASS mixed precision converges to the direct solution at the FP64 rate (12 cycles to 4.3e-12, 0.113 per cycle vs FP64 0.113, max |phi - phi_fft| 3.04e-09 relative)
+PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 3.59e-07 relative)
+PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)
+info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 3232128, mixed 1691456 (0.52)
+bench: FFT 1.894 ms per solve
+bench: V(1,1) f3    tol 1e-03    3.0 cycles  0.056 per cycle     3.907 ms  F =  2.06  (1.302 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f3    tol 1e-06    7.0 cycles  0.131 per cycle     8.757 ms  F =  4.62  (1.251 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-03    2.0 cycles  0.013 per cycle     3.087 ms  F =  1.63  (1.544 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-06    5.0 cycles  0.048 per cycle     7.542 ms  F =  3.98  (1.508 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-03    2.0 cycles  0.008 per cycle     3.583 ms  F =  1.89  (1.792 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-06    4.0 cycles  0.024 per cycle     7.003 ms  F =  3.70  (1.751 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-03    2.0 cycles  0.007 per cycle     3.598 ms  F =  1.90  (1.799 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-06    4.0 cycles  0.023 per cycle     7.047 ms  F =  3.72  (1.762 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f7    tol 1e-03    3.0 cycles  0.056 per cycle     3.891 ms  F =  2.05  (1.297 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > [1x1x5 -> 1x1x1 ranks] > 5x76x1 > 1x76x1
+bench: V(1,1) f7    tol 1e-06    7.0 cycles  0.132 per cycle     8.877 ms  F =  4.69  (1.268 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > [1x1x5 -> 1x1x1 ranks] > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-03    2.0 cycles  0.013 per cycle     3.114 ms  F =  1.64  (1.557 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > [1x1x5 -> 1x1x1 ranks] > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-06    5.0 cycles  0.048 per cycle     7.574 ms  F =  4.00  (1.515 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > [1x1x5 -> 1x1x1 ranks] > 5x76x1 > 1x76x1
+bench: V(2,1) mixed tol 1e-03    2.0 cycles  0.013 per cycle     2.868 ms  F =  1.51  (1.434 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) mixed tol 1e-06    5.0 cycles  0.048 per cycle     6.891 ms  F =  3.64  (1.378 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) mixed tol 1e-03    3.0 cycles  0.056 per cycle     3.681 ms  F =  1.94  (1.227 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) mixed tol 1e-06    7.0 cycles  0.131 per cycle     8.363 ms  F =  4.41  (1.195 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+== timing start 2026-12-12T20:37:34Z load 0.98
+fft-r1 rc=0 20:37:42
+f64x2-r1 rc=0 20:37:51
+mixx2-r1 rc=0 20:38:00
+fft-r2 rc=0 20:38:08
+f64x2-r2 rc=0 20:38:17
+mixx2-r2 rc=0 20:38:26
+fft-r3 rc=0 20:38:35
+f64x2-r3 rc=0 20:38:44
+mixx2-r3 rc=0 20:38:53
+f64x2-res rc=0 20:38:56
+mixx2-res rc=0 20:39:00
+[     0.007s r0 INFO ] Poisson: multigrid, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed)
+f64x2-r1 0.0295150999 2.92527108 2 0 11839678.6
+f64x2-r2 0.0295021125 2.91334576 2 0 11839678.6
+f64x2-r3 0.0307870994 3.03815987 2 0 11839678.6
+f64x2-res 0.0322101852 0.937317137 2 0.00579612705 12294110.4
+fft-r1 0.0277644705 2.26685686 None None 2143294.63
+fft-r2 0.0279880079 2.25812277 None None 2143294.63
+fft-r3 0.0283755214 2.29840678 None None 2143294.63
+mixx2-r1 0.028393292 2.74683469 2 0 7217662.63
+mixx2-r2 0.0286237272 2.77692179 2 0 7217662.63
+mixx2-r3 0.029509205 2.85713928 2 0 7217662.63
+mixx2-res 0.0308025232 0.869097695 2 0.00579613394 7445918.4
+end 2026-12-12T20:39:00Z
+== 318c-X-a016-mixed-m2 end 2026-12-12T20:39:00Z rc=0

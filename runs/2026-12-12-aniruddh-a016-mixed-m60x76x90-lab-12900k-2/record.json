@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "a016-mixed-m60x76x90-lab-12900k-2",
+ "kind": "performance",
+ "question": "A-016: PoissonMG with FP32 correction cycles from the FP64 residual (poisson.mg_precision=mixed): correct (ctest, test_mg 3c)? F at 2 fixed V(2,1) cycles vs FP64 in real runs?",
+ "created_utc": "2026-12-12T20:55:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "6db762f",
+  "branch": "aniruddh/A-016-mg-mixed",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 318c-X (job-318c-m2.sh): build + ctest; test_mg 60x76x90 1,1,{1,5} bench; mpirun -n 5 --bind-to core --map-by core channel395 -grid 60x76x90 --set time.cfl=1.0 --set run.dims=1,5 -init restart:(o009 s1) -steps 300 -warmup 20 [fft | --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_max_cycles=2 --set poisson.mg_tol=0 [--set poisson.mg_precision=mixed]]; 3 interleaved repeats; residual runs at mg_tol 1e-14, 100 steps",
+ "parser": "summ.py (summary.md); grep of job-318c.log",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "ctest": "12/12 passed",
+  "test3c": {
+   "mixed_factor": 0.113,
+   "fp64_factor": 0.113,
+   "fixed2_mixed_vs_fp64_rel": 3.59e-07,
+   "layout_independence_rel": 0.0,
+   "halo_bytes_ratio_np5": 0.52
+  },
+  "F": {
+   "fp64": 1.301,
+   "mixed": 1.228
+  },
+  "F_range": {
+   "fp64": [
+    1.29,
+    1.322
+   ],
+   "mixed": [
+    1.212,
+    1.243
+   ]
+  },
+  "ms_per_step": {
+   "fft": 28.04,
+   "fp64": 29.93,
+   "mixed": 28.84
+  },
+  "relative_residual": {
+   "fp64": 0.0058,
+   "mixed": 0.0058
+  },
+  "halo_bytes_per_step": {
+   "fft": 2143295,
+   "fp64": 11839679,
+   "mixed": 7217663
+  },
+  "bench_v21_tol1e-3_ms": {
+   "np1": {
+    "fp64": 12.553,
+    "mixed": 12.1
+   },
+   "np5": {
+    "fp64": 3.087,
+    "mixed": 2.868
+   }
+  },
+  "predicted_F": "0.75-0.90 (card, if memory-bound)",
+  "verdict": "kept as an option, not adopted for v3: F -5.6 %, step -3.6 %"
+ }
+}
