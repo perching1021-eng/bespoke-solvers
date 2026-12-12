@@ -74,6 +74,12 @@ Measured on the 12900K desktops, 60x76x90:
   over the full window, and passes ADR-0003 (record `a012-acc2-m60x76x90-lab-12900k`; final build, ctest 12/12). An older, weaker V(1,1)
   build passes too, even at a fixed single cycle (`a012-acc-m60x76x90-lab-12900k`). The projection is incremental: the next stage's
   projection removes what an inexact solve leaves.
+- **Divergence:** the velocity is therefore not divergence-free to round-off at the end of a step.
+  - Over the full window $\max|\nabla\cdot U| \approx 6\times10^{-3}\,U_b/\delta$ (median), largest $1.1\times10^{-2}$; rms
+    $2.9\times10^{-4}\,U_b/\delta$, with no drift and no accumulation (`a012-div-m60x76x90-lab-12900k`). FFT is at round-off.
+  - In the inviscid test the added energy error is dissipative and scales as $\Delta t^2$ (ADR-0009, Consequences).
+- **Layout:** A-013 (#66) extends it to $p_x \times 1 \times p_z$. The direct solution is reproduced to $\le 1.8\times10^{-8}$ on
+  2x1x2, 2x1x3 and 4x1x2, at one cycle per solve (`a013-mgxz-lab-12900k-2`). Coarse-level agglomeration is not built yet.
 - **Cost:** $F$ = 0.79 (np 1) and **0.85** (np 5, used below), against the FFT direct solve (`a012-mg-round3-m60x76x90-lab-12900k-2`).
   CaNS-EIGEN's 4–14x does not apply: it solves to a tight tolerance from scratch.
 - **Mesh dependence:** cycles per solve are flat from 40x50x60 to 240x76x360 (`a012-mg-trend-lab-12900k-2`).
