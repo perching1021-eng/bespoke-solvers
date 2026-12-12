@@ -11,8 +11,12 @@ using core::VecField;
 
 Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
     : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P), Rold_(d.n), Rnew_(d.n), phi_(d.n), div_(d.n) {
-    if (d.dims[0] != 1) {
-        if (d.rank == 0) std::fprintf(stderr, "Channel: needs an x-pencil decomposition (1 rank across x)\n");
+    if (d.dims[0] != 1 && P.poissonSolver != PoissonSolver::Mg) {   // the FFT solve's transposes need whole x lines
+        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)\n");
+        MPI_Abort(d.comm, 1);
+    }
+    if (d.dims[1] != 1 && P.poissonSolver == PoissonSolver::Mg) {   // the multigrid smoother solves whole y lines
+        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=mg needs 1 rank across y (a px x 1 x pz grid)\n");
         MPI_Abort(d.comm, 1);
     }
     dx_ = uniformSpacing(g.ax[0], d);

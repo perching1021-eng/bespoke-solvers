@@ -1,6 +1,7 @@
 // A-012: the multigrid pressure solver (core/poisson_mg.hpp) against the direct FFT solver on the same operator.
 //
-//   mpirun -n 3 ./build/test_mg case/grid.dat 1,1,3 [bench]    (rank grid 1 x 1 x pz; Nz % pz == 0)
+//   mpirun -n 6 ./build/test_mg case/grid.dat 2,1,3 [bench]    (rank grid px x 1 x pz; Nx % px == 0, Nz % pz == 0; A-013)
+// The FFT reference runs on its own x-pencil grid when px > 1; the two solutions are compared by global index.
 // bench: also times cold solves to 1e-3 and 1e-6 for several cycle types (information only).
 #include <chrono>
 #include <cmath>
@@ -30,17 +31,31 @@ static double noise(int gi, int gj, int gk) {   // deterministic, the same on an
     return double(h >> 11) / double(1ull << 53) * 2.0 - 1.0;
 }
 
-static double maxAbsDiff(const Field& x, const Field& y, const Decomp& d) {
+// The interior of f (decomposition d) as the global array, on every rank (test sizes only).
+static std::vector<double> toGlobal(const Field& f, const Decomp& d) {
+    std::vector<double> g(size_t(d.gn[0]) * d.gn[1] * d.gn[2], 0.0);
+    for (int k = 0; k < d.n[2]; ++k)
+        for (int j = 0; j < d.n[1]; ++j)
+            for (int i = 0; i < d.n[0]; ++i)
+                g[size_t(d.off[0] + i + long(d.gn[0]) * (d.off[1] + j + long(d.gn[1]) * (d.off[2] + k)))] = f(i, j, k);
+    MPI_Allreduce(MPI_IN_PLACE, g.data(), int(g.size()), MPI_DOUBLE, MPI_SUM, d.comm);
+    return g;
+}
+
+// max |x - g| over the interior of x (decomposition d), g global.
+static double maxAbsDiff(const Field& x, const Decomp& d, const std::vector<double>& g) {
     double e = 0;
     for (int k = 0; k < d.n[2]; ++k)
         for (int j = 0; j < d.n[1]; ++j)
-            for (int i = 0; i < d.n[0]; ++i) e = std::max(e, std::fabs(x(i, j, k) - y(i, j, k)));
+            for (int i = 0; i < d.n[0]; ++i)
+                e = std::max(e, std::fabs(x(i, j, k) -
+                                          g[size_t(d.off[0] + i + long(d.gn[0]) * (d.off[1] + j + long(d.gn[1]) * (d.off[2] + k)))]));
     return gMax(e, d);
 }
 
 static int run(int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: test_mg grid.dat 1,1,pz\n");
+        std::fprintf(stderr, "usage: test_mg grid.dat px,1,pz [bench]\n");
         MPI_Abort(MPI_COMM_WORLD, 2);
     }
     std::array<int, 3> dreq{1, 1, 0};
@@ -50,7 +65,9 @@ static int run(int argc, char** argv) {
     std::vector<double> a, b, c;
     chan::pressureCoeffsY(g.ax[1], a, b, c);
     const double dx = chan::uniformSpacing(g.ax[0], d), dz = chan::uniformSpacing(g.ax[2], d);
-    PoissonFFT fft(d, dx, dz, a, b, c);
+    // The direct solver needs whole x lines: with px > 1 it runs on its own x-pencil grid (dF).
+    const Decomp dF = d.dims[0] == 1 ? d : makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, 0, 0});
+    PoissonFFT fft(dF, dx, dz, a, b, c);
     MgOptions o;
     o.tol = 1e-11;
     o.maxCycles = 80;
@@ -61,14 +78,17 @@ static int run(int argc, char** argv) {
                     d.dims[2], d.gn[0], d.gn[1], d.gn[2], mg.describe().c_str());
 
     // r = L(random field): compatible by construction, like the divergence of a velocity field.
-    Field pt(d.n), r(d.n), pf(d.n), pm(d.n), Lp(d.n);
+    Field pt(d.n), r(d.n), pm(d.n), Lp(d.n), ptF(dF.n), rF(dF.n), pf(dF.n);
     pt.setInterior([&](int i, int j, int k) { return noise(d.off[0] + i, d.off[1] + j, d.off[2] + k); });
     exchange({&pt}, d);
     chan::applyPressureLaplacian(pt, r, g, d);
-    fft.solve(r, pf);
+    ptF.setInterior([&](int i, int j, int k) { return noise(dF.off[0] + i, dF.off[1] + j, dF.off[2] + k); });
+    exchange({&ptF}, dF);
+    chan::applyPressureLaplacian(ptF, rF, g, dF);
+    fft.solve(rF, pf);
+    const std::vector<double> gpf = toGlobal(pf, dF);
     double scale = 0;
-    for (double v : pf.v) scale = std::max(scale, std::fabs(v));
-    scale = gMax(scale, d);
+    for (double v : gpf) scale = std::max(scale, std::fabs(v));
 
     // 1. Converged multigrid = the direct solution (same constant: x-z mean of the last y row is 0).
     long r0 = stats.allreduces, h0 = stats.haloCalls, a0 = stats.alltoalls;
@@ -76,7 +96,7 @@ static int run(int argc, char** argv) {
     const long cyc = mg.cycles(), red = stats.allreduces - r0, halos = stats.haloCalls - h0, a2a = stats.alltoalls - a0;
     const double rho = std::pow(mg.lastResidual(), 1.0 / double(cyc));   // mean residual reduction per V-cycle
     char buf[200];
-    const double err = maxAbsDiff(pm, pf, d) / scale;
+    const double err = maxAbsDiff(pm, d, gpf) / scale;
     std::snprintf(buf, sizeof buf, " (%ld cycles to %.1e, max |phi_mg - phi_fft| %.2e relative)", cyc, mg.lastResidual(), err);
     report(d, "multigrid converges to the direct solution", mg.capped() == 0 && err < 1e-6, buf);
     exchange({&pm}, d);
@@ -95,7 +115,7 @@ static int run(int argc, char** argv) {
     report(d, "V(2,1) convergence factor below 0.6", rho < 0.6, buf);   // 0.1-0.15 when z coarsens by 2/3; 0.53 with z blocks of 5
     std::snprintf(buf, sizeof buf, " (%ld all-to-alls, %ld reductions = cycles + 0 extra, %ld halo exchanges)", a2a, red,
                   halos);
-    const long gathers = d.dims[2] > 1 ? cyc : 0;   // the coarsest level's all-gather is counted with the reductions
+    const long gathers = d.size > 1 ? cyc : 0;   // the coarsest level's all-gather is counted with the reductions
     report(d, "communication: no all-to-alls, one reduction per cycle", a2a == 0 && red == cyc + gathers, buf);
 
     // 2. Warm start: the same rhs again needs one cycle.
@@ -117,8 +137,8 @@ static int run(int argc, char** argv) {
         const long rr0 = stats.allreduces;
         mf.solve(r, p4);
         mf.solve(r, p4);
-        const long nred = stats.allreduces - rr0 - (d.dims[2] > 1 ? 8 : 0);
-        const double e4 = maxAbsDiff(p4, pf, d) / scale;
+        const long nred = stats.allreduces - rr0 - (d.size > 1 ? 8 : 0);
+        const double e4 = maxAbsDiff(p4, d, gpf) / scale;
         std::snprintf(buf, sizeof buf, " (cycles %ld, reductions %ld, max error %.2e relative ~ %.3f^4)", mf.cycles(), nred, e4,
                       std::pow(e4, 0.25));
         report(d, "fixed 4 cycles: 2 solves x 4 cycles, 1 reduction per solve, error < 0.7^4", mf.cycles() == 8 && nred == 2 &&
@@ -131,7 +151,7 @@ static int run(int argc, char** argv) {
         t.tol = 1e-6;
         t.warm = true;
         PoissonMG mt(d, dx, dz, a, b, c, t);
-        Field q(d.n);
+        Field q(d.n), qF(dF.n);
         const int reps = 20;
         auto timeIt = [&](auto&& f) {
             MPI_Barrier(d.comm);
@@ -139,7 +159,7 @@ static int run(int argc, char** argv) {
             for (int n = 0; n < reps; ++n) f();
             return gMax(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / reps, d);
         };
-        const double tf = timeIt([&] { fft.solve(r, q); });
+        const double tf = timeIt([&] { fft.solve(rF, qF); });
         const double tm = timeIt([&] { mt.solve(r, q); });   // the first solve is cold, the others warm (same rhs: 1 cycle)
         Field z(d.n);
         MgOptions t2 = t;
@@ -157,11 +177,11 @@ static int run(int argc, char** argv) {
         struct Cfg { const char* name; int pre, post, gamma; double aniso; int maxFactor; };
         const Cfg cfgs[] = {{"V(1,1) f3", 1, 1, 1, 2.0, 3}, {"V(2,1) f3", 2, 1, 1, 2.0, 3}, {"V(2,2) f3", 2, 2, 1, 2.0, 3},
                             {"V(3,1) f3", 3, 1, 1, 2.0, 3}, {"V(1,1) f7", 1, 1, 1, 2.0, 7}, {"V(2,1) f7", 2, 1, 1, 2.0, 7}};
-        Field q(d.n);
+        Field q(d.n), qF(dF.n);
         const int reps = 10;
         MPI_Barrier(d.comm);
         auto t0 = std::chrono::steady_clock::now();
-        for (int n = 0; n < reps; ++n) fft.solve(r, q);
+        for (int n = 0; n < reps; ++n) fft.solve(rF, qF);
         const double tf = gMax(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / reps, d);
         if (d.rank == 0) std::printf("bench: FFT %.3f ms per solve\n", 1e3 * tf);
         for (const Cfg& k : cfgs)

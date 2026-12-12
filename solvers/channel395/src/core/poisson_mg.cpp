@@ -24,35 +24,33 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
                      std::vector<double> c, const MgOptions& o)
     : d_(d), a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), o_(o) {
     Ny_ = d.gn[1];
+    px_ = d.dims[0];
     pz_ = d.dims[2];
-    if (d.dims[0] != 1 || d.dims[1] != 1) fail(d, "needs a 1 x 1 x pz process grid (run.dims=1,PZ)");
+    if (d.dims[1] != 1) fail(d, "needs y whole on every rank: a px x 1 x pz process grid");
+    if (d.gn[0] % px_ != 0) fail(d, "needs Nx divisible by the number of ranks across x");
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
     if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
         o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2)
         fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
                 "mg_max_factor >= 2)");
-    int keepZ[3] = {0, 0, 1};
-    MPI_Cart_sub(d.comm, keepZ, &commZ_);
-    MPI_Comm_rank(commZ_, &rz_);
-    if (rz_ != d.coords[2]) fail(d, "unexpected rank order in the z sub-communicator");
-    lo_ = (rz_ + pz_ - 1) % pz_;
-    hi_ = (rz_ + 1) % pz_;
 
     // The hierarchy: coarsen x and/or z by their smallest factor while a direction's spacing is within aniso x the smallest
     // coarsenable spacing (semi-coarsening for the x-z anisotropy); y is never coarsened (the smoother solves y lines exactly).
     double hx = dx, hz = dz;
     Level L0;
-    L0.nx = d.gn[0];
+    L0.nx = d.n[0];
     L0.nz = d.n[2];
+    L0.NxG = d.gn[0];
     L0.NzG = d.gn[2];
+    L0.ioff = d.off[0];
     L0.koff = d.off[2];
     lv_.push_back(L0);
     std::vector<double> hxs{hx}, hzs{hz};
     for (;;) {
         Level& L = lv_.back();
         int fx = smallestFactor(L.nx, o_.maxFactor), fz = smallestFactor(L.nz, o_.maxFactor);
-        if (fx == 1 && fz == 1 && long(L.nx) * L.NzG > 64) {   // still large: accept a bigger factor rather than stop
+        if (fx == 1 && fz == 1 && long(L.NxG) * L.NzG > 64) {   // still large: accept a bigger factor rather than stop
             fx = smallestFactor(L.nx, 7);
             fz = smallestFactor(L.nz, 7);
         }
@@ -65,7 +63,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
         Level C;
         C.nx = L.nx / L.fx;
         C.nz = L.nz / L.fz;
+        C.NxG = L.NxG / L.fx;
         C.NzG = L.NzG / L.fz;
+        C.ioff = L.ioff / L.fx;
         C.koff = L.koff / L.fz;
         hx *= L.fx;
         hz *= L.fz;
@@ -75,7 +75,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     }
     for (size_t l = 0; l < lv_.size(); ++l) {
         Level& L = lv_[l];
-        L.cx = L.nx > 1 ? 1.0 / (hxs[l] * hxs[l]) : 0.0;
+        L.cx = L.NxG > 1 ? 1.0 / (hxs[l] * hxs[l]) : 0.0;
         L.cz = L.NzG > 1 ? 1.0 / (hzs[l] * hzs[l]) : 0.0;
         L.sx = L.nx + 2;
         L.sp = L.sx * Ny_;
@@ -100,10 +100,23 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     }
     // Coarsest grid: gathered on every rank and solved by Fourier in x, z + a tridiagonal solve in y per mode pair.
     const Level& C = lv_.back();
-    Nxc_ = C.nx;
+    Nxc_ = C.NxG;
     Nzc_ = C.NzG;
-    if (long(Nxc_) * Nzc_ > 4096) fail(d, "coarsest grid too large (x or z has a large prime factor; raise mg_max_factor)");
+    if (long(Nxc_) * Nzc_ > 4096)
+        fail(d, "coarsest grid too large (x or z has a large prime factor, or too many ranks without agglomeration; raise "
+                "mg_max_factor or use fewer ranks)");
     gath_.assign(size_t(Nxc_) * Ny_ * Nzc_, 0.0);
+    blocks_.assign(size_t(d.size) * size_t(C.nx) * Ny_ * size_t(C.nz), 0.0);
+    cio_.resize(size_t(d.size));
+    cko_.resize(size_t(d.size));
+    for (int r = 0; r < d.size; ++r) {   // every rank's coarsest block, at its global offset (all blocks have the same size)
+        int co[3];
+        MPI_Cart_coords(d.comm, r, 3, co);
+        cio_[size_t(r)] = co[0] * C.nx;
+        cko_[size_t(r)] = co[2] * C.nz;
+    }
+    xs_.assign(2 * size_t(Ny_) * size_t(L0.nz), 0.0);
+    xr_.assign(2 * size_t(Ny_) * size_t(L0.nz), 0.0);
     cosx_.resize(size_t(Nxc_) * Nxc_);
     sinx_.resize(size_t(Nxc_) * Nxc_);
     cosz_.resize(size_t(Nzc_) * Nzc_);
@@ -131,29 +144,58 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     cpc_.resize(size_t(Ny_));
 }
 
-PoissonMG::~PoissonMG() {
-    if (commZ_ != MPI_COMM_NULL) MPI_Comm_free(&commZ_);
-}
+PoissonMG::~PoissonMG() = default;
 
 std::string PoissonMG::describe() const {
     std::string s;
     for (size_t l = 0; l < lv_.size(); ++l) {
         char b[64];
-        std::snprintf(b, sizeof b, "%s%dx%dx%d", l ? " > " : "", lv_[l].nx, Ny_, lv_[l].NzG);
+        std::snprintf(b, sizeof b, "%s%dx%dx%d", l ? " > " : "", lv_[l].NxG, Ny_, lv_[l].NzG);
         s += b;
     }
     return s;
 }
 
-// Ghosts of f on level L: x periodic (local copy), then whole z planes (x ghosts included, so corners are right).
+// Ghosts of f on level L: x first (periodic local copy with px == 1, else one packed face per side), then whole z planes
+// (x ghosts included, so corners are right).
 void PoissonMG::ghosts(Level& L, std::vector<double>& f) {
     const int nx = L.nx;
-    for (int k = 0; k < L.nz; ++k)
-        for (int j = 0; j < Ny_; ++j) {
-            double* r = f.data() + L.at(0, j, k);
-            r[-1] = r[nx - 1];
-            r[nx] = r[0];
-        }
+    bool comm = false;
+    double t0 = 0;
+    if (px_ == 1) {
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                double* r = f.data() + L.at(0, j, k);
+                r[-1] = r[nx - 1];
+                r[nx] = r[0];
+            }
+    } else {
+        const long m = long(Ny_) * L.nz;   // values per x face
+        double *sLo = xs_.data(), *sHi = xs_.data() + m, *rLo = xr_.data(), *rHi = xr_.data() + m;
+        long q = 0;
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j, ++q) {
+                const double* r = f.data() + L.at(0, j, k);
+                sLo[q] = r[0];
+                sHi[q] = r[nx - 1];
+            }
+        t0 = MPI_Wtime();
+        MPI_Sendrecv(sHi, int(m), MPI_DOUBLE, d_.nbr[0][1], 23, rLo, int(m), MPI_DOUBLE, d_.nbr[0][0], 23, d_.comm,
+                     MPI_STATUS_IGNORE);
+        MPI_Sendrecv(sLo, int(m), MPI_DOUBLE, d_.nbr[0][0], 24, rHi, int(m), MPI_DOUBLE, d_.nbr[0][1], 24, d_.comm,
+                     MPI_STATUS_IGNORE);
+        commSeconds_ += MPI_Wtime() - t0;
+        q = 0;
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j, ++q) {
+                double* r = f.data() + L.at(0, j, k);
+                r[-1] = rLo[q];
+                r[nx] = rHi[q];
+            }
+        comm = true;
+        stats.haloMsgs += 2;
+        stats.haloBytes += 2 * m * long(sizeof(double));
+    }
     double* lowGhost = f.data() + L.at(-1, 0, -1);
     double* first = f.data() + L.at(-1, 0, 0);
     double* lastP = f.data() + L.at(-1, 0, L.nz - 1);
@@ -161,18 +203,21 @@ void PoissonMG::ghosts(Level& L, std::vector<double>& f) {
     if (pz_ == 1) {
         std::copy(lastP, lastP + L.sp, lowGhost);
         std::copy(first, first + L.sp, highGhost);
-        return;
+    } else {
+        t0 = MPI_Wtime();
+        MPI_Sendrecv(lastP, int(L.sp), MPI_DOUBLE, d_.nbr[2][1], 21, lowGhost, int(L.sp), MPI_DOUBLE, d_.nbr[2][0], 21, d_.comm,
+                     MPI_STATUS_IGNORE);
+        MPI_Sendrecv(first, int(L.sp), MPI_DOUBLE, d_.nbr[2][0], 22, highGhost, int(L.sp), MPI_DOUBLE, d_.nbr[2][1], 22, d_.comm,
+                     MPI_STATUS_IGNORE);
+        commSeconds_ += MPI_Wtime() - t0;
+        comm = true;
+        stats.haloMsgs += 2;
+        stats.haloBytes += 2 * L.sp * long(sizeof(double));
     }
-    const double t0 = MPI_Wtime();
-    MPI_Sendrecv(lastP, int(L.sp), MPI_DOUBLE, hi_, 21, lowGhost, int(L.sp), MPI_DOUBLE, lo_, 21, commZ_, MPI_STATUS_IGNORE);
-    MPI_Sendrecv(first, int(L.sp), MPI_DOUBLE, lo_, 22, highGhost, int(L.sp), MPI_DOUBLE, hi_, 22, commZ_, MPI_STATUS_IGNORE);
-    commSeconds_ += MPI_Wtime() - t0;
-    stats.haloCalls++;
-    stats.haloMsgs += 2;
-    stats.haloBytes += 2 * L.sp * long(sizeof(double));
+    if (comm) stats.haloCalls++;
 }
 
-// One colour of y-line Gauss-Seidel: every line (i, k) with (i + global k) % 2 == colour is solved exactly in y with its
+// One colour of y-line Gauss-Seidel: every line (i, k) with (global i + global k) % 2 == colour is solved exactly in y with its
 // x and z neighbours (all of the other colour, or ghosts copied before the sweep) on the right-hand side.
 void PoissonMG::smooth(Level& L, int colour) {
     ghosts(L, L.phi);
@@ -183,7 +228,7 @@ void PoissonMG::smooth(Level& L, int colour) {
     const double* inv = L.inv.data();
     const double* cp = L.cp.data();
     for (int k = 0; k < L.nz; ++k) {
-        const int i0 = (colour + L.koff + k) & 1;
+        const int i0 = (colour + L.ioff + L.koff + k) & 1;
         if (i0 >= nx) continue;
         double* P = L.phi.data() + L.at(0, 0, k);
         const double* R = L.rhs.data() + L.at(0, 0, k);
@@ -278,19 +323,27 @@ void PoissonMG::prolongFrom(int l) {
 void PoissonMG::coarseSolve() {
     using cd = std::complex<double>;
     Level& C = lv_.back();
-    const int nx = Nxc_, Nz = Nzc_, nzl = C.nz;
-    const long blk = long(nx) * Ny_ * nzl;
+    const int nx = Nxc_, Nz = Nzc_, nxl = C.nx, nzl = C.nz;
+    const long blk = long(nxl) * Ny_ * nzl;
     std::vector<double> mine(static_cast<size_t>(blk));
     for (int k = 0; k < nzl; ++k)
         for (int j = 0; j < Ny_; ++j)
-            for (int i = 0; i < nx; ++i) mine[size_t(i + long(nx) * (j + long(Ny_) * k))] = C.rhs[size_t(C.at(i, j, k))];
-    if (pz_ > 1) {
+            for (int i = 0; i < nxl; ++i) mine[size_t(i + long(nxl) * (j + long(Ny_) * k))] = C.rhs[size_t(C.at(i, j, k))];
+    if (d_.size > 1) {
         const double t0 = MPI_Wtime();
-        MPI_Allgather(mine.data(), int(blk), MPI_DOUBLE, gath_.data(), int(blk), MPI_DOUBLE, commZ_);
+        MPI_Allgather(mine.data(), int(blk), MPI_DOUBLE, blocks_.data(), int(blk), MPI_DOUBLE, d_.comm);
         commSeconds_ += MPI_Wtime() - t0;
         stats.allreduces++;   // a small global collective: latency-bound like an all-reduce
     } else {
-        gath_ = mine;
+        std::copy(mine.begin(), mine.end(), blocks_.begin());
+    }
+    for (int r = 0; r < d_.size; ++r) {   // rank r's block -> its place in the global coarsest grid
+        const double* B = blocks_.data() + size_t(r) * size_t(blk);
+        const int i0 = cio_[size_t(r)], k0 = cko_[size_t(r)];
+        for (int k = 0; k < nzl; ++k)
+            for (int j = 0; j < Ny_; ++j)
+                for (int i = 0; i < nxl; ++i)
+                    gath_[size_t(i0 + i + long(nx) * (j + long(Ny_) * (k0 + k)))] = B[size_t(i + long(nxl) * (j + long(Ny_) * k))];
     }
     auto ex = [&](int m, int i) { return cd(cosx_[size_t(m) * nx + i], sinx_[size_t(m) * nx + i]); };   // exp(+2 pi I m i / nx)
     auto ez = [&](int m, int k) { return cd(cosz_[size_t(m) * Nz + k], sinz_[size_t(m) * Nz + k]); };
@@ -328,7 +381,7 @@ void PoissonMG::coarseSolve() {
             }
             for (int j = Ny_ - 2; j >= 0; --j) cB_[at(mx, j, mz)] -= cpc_[size_t(j)] * cB_[at(mx, j + 1, mz)];
         }
-    // inverse: z (this rank's block only), then x; real part, normalised
+    // inverse: z (this rank's z block only), then x (this rank's x block); real part, normalised
     const double norm = 1.0 / (double(nx) * Nz);
     for (int k = 0; k < nzl; ++k) {
         const int kg = C.koff + k;
@@ -342,9 +395,10 @@ void PoissonMG::coarseSolve() {
     for (int k = 0; k < nzl; ++k)
         for (int j = 0; j < Ny_; ++j) {
             double* P = C.phi.data() + C.at(0, j, k);
-            for (int i = 0; i < nx; ++i) {
+            for (int i = 0; i < nxl; ++i) {
+                const int ig = C.ioff + i;
                 cd s = 0;
-                for (int mx = 0; mx < nx; ++mx) s += cA_[at(mx, j, k)] * ex(mx, i);
+                for (int mx = 0; mx < nx; ++mx) s += cA_[at(mx, j, k)] * ex(mx, ig);
                 P[i] = norm * s.real();
             }
         }
@@ -428,7 +482,7 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
             break;
         }
     }
-    const double shift = red[2] / (double(nx) * L.NzG);
+    const double shift = red[2] / (double(L.NxG) * L.NzG);
     for (int k = 0; k < nz; ++k)
         for (int j = 0; j < Ny_; ++j) {
             double* P = L.phi.data() + L.at(0, j, k);
