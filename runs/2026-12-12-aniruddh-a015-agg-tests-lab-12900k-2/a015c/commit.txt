@@ -1,0 +1,1 @@
+0ab9151 test(mg,m3): tighter thresholds now that the hierarchy is layout-independent: convergence factor < 0.2, mg layouts vs FFT to 1e-10 (A-015)

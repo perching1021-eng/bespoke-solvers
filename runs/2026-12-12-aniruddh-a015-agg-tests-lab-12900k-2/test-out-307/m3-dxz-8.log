@@ -1,0 +1,9 @@
+decomp: ranks 8, process grid 4 x 1 x 2, mesh 40 x 50 x 30
+LES (WALE) off, poisson.solver mg (tol 1e-12)
+step  5  t 1.5  CFL 0.774  max|div| 3.86e-15  bulk 0.133500  force 7.7366e-06
+step 10  t 3.0  CFL 0.737  max|div| 2.50e-15  bulk 0.133500  force 8.0421e-06
+step 15  t 4.5  CFL 0.750  max|div| 8.33e-16  bulk 0.133500  force 8.1914e-06
+step 20  t 6.0  CFL 0.736  max|div| 1.19e-15  bulk 0.133500  force 8.2986e-06
+PASS decomp: still divergence-free after 20 steps (1.2e-15)
+PASS decomp: same velocity as the 1-rank run (max diff 5.40e-15, max |U| 0.220)
+ALL PASS

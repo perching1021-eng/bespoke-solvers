@@ -1,0 +1,27 @@
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/aniruddhs/bespoke-solvers/results/build-a015
+[  2%] Built target case_grid
+[  5%] Building CXX object CMakeFiles/ch395_core.dir/src/core/report.cpp.o
+[ 35%] Built target chan_solver
+[ 40%] Built target test_procgrid
+[ 45%] Built target test_m1
+[ 47%] Building CXX object CMakeFiles/test_mg.dir/tests/test_mg.cpp.o
+[ 52%] Built target test_m2
+[ 60%] Building CXX object CMakeFiles/test_m3.dir/tests/test_m3.cpp.o
+[ 60%] Built target test_m4
+[ 62%] Linking CXX static library libch395_core.a
+[ 75%] Built target ch395_core
+[ 80%] Linking CXX executable ch395
+[ 80%] Linking CXX executable test_config
+[ 85%] Building CXX object CMakeFiles/channel395.dir/src/case/main.cpp.o
+[ 85%] Linking CXX executable test_core_mpi
+[ 87%] Built target test_config
+[ 90%] Built target ch395
+[ 92%] Built target test_core_mpi
+[ 95%] Linking CXX executable test_mg
+[ 95%] Built target test_mg
+[ 97%] Linking CXX executable test_m3
+[ 97%] Built target test_m3
+[100%] Linking CXX executable channel395
+[100%] Built target channel395

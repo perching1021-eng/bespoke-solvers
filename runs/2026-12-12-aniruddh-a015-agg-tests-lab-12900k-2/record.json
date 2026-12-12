@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "slug": "a015-agg-tests-lab-12900k-2",
+ "kind": "validation",
+ "question": "A-015: PoissonMG with a hierarchy from the global counts + coarse-level agglomeration: is the multigrid the 1-rank one on every px x 1 x pz layout (levels, fixed-cycle result, convergence factor), and do the layout tests pass?",
+ "created_utc": "2026-12-12T19:55:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "0ab9151",
+  "branch": "aniruddh/A-015-mg-agglomeration",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue jobs 306-X (c39b5eb) and 307-X (0ab9151): cmake Release + warnings as errors; ctest (12 tests, incl. run_tests.sh m2-mg*, m3-dxz-*, m4-dlxz-*, oversubscribed)",
+ "parser": "grep of ctest's per-test logs (test-out-307/)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "ctest": "12/12 passed (both builds)",
+  "convergence_factor_per_V21": {
+   "40x50x30": 0.132,
+   "60x76x90": 0.113,
+   "layouts": "every tested layout (1,2,3,6 in z; 2x1x2, 2x1x3, 4x1x2; 1x1x5, 2x1x3 on 60x76x90)",
+   "before_A015": {
+    "m2-mgxz-4": 0.569,
+    "m2-mgxz-8": 0.388,
+    "m2-mg-6": 0.527
+   }
+  },
+  "fixed_cycle_layout_independence_max_rel": {
+   "V": 2.2e-16,
+   "W": 5.4e-17
+  },
+  "decomp_mg_vs_1rank_fft_max_diff": {
+   "m3-dxz-1": 4.87e-15,
+   "m3-dxz-2": 5.27e-15,
+   "m3-dxz-6": 5.59e-15,
+   "m3-dxz-8": 5.4e-15,
+   "m4-dlxz-6": 5.32e-15,
+   "m4-dlxz-8": 5.29e-15,
+   "max_U": 0.22
+  }
+ }
+}

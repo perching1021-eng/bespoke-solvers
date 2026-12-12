@@ -1,0 +1,11 @@
+ranks 4, process grid 2 x 1 x 2, mesh 40x50x30, levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+PASS multigrid converges to the direct solution (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative)
+PASS multigrid solution satisfies L phi = r (max residual 3.19e-12 relative)
+PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 13 reductions = cycles + 0 extra, 312 halo exchanges)
+PASS warm start from the previous solution: 1 cycle (1)
+PASS fixed 4 cycles: 2 solves x 4 cycles, 1 reduction per solve, error < 0.7^4 (cycles 8, reductions 2, max error 5.29e-04 relative ~ 0.152^4)
+PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.07e-16 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+time per solve: FFT 0.275 ms; multigrid to 1e-6 cold 2.744 ms (5.0 cycles, F = 9.99), warm same rhs 0.669 ms
+ALL PASS
