@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 03:25 UTC (aniruddh)_
+_Updated: 2026-12-12 04:25 UTC (aniruddh; session stopped by the human)_
 
 ## Now
 - **Scorecard v1** (`results/eval/scorecard-v1/`; manifest, card.txt, card.json) uses same-build evidence (main 397a509,
@@ -9,8 +9,10 @@ _Updated: 2026-12-12 03:25 UTC (aniruddh)_
   - perf FAIL: x4 np1 spread 5.1 %;
   - replication 1/2;
   - verdict NOT CLAIMABLE. Never quote the ratio score.py prints.
-- **Running:** PID 985987, `results/o014ref2/run.sh`, log `results/o014ref2/run.log`. It tests whether 60×76×90 passes B.3b against
-  90×114×135: stage 1 from laminar (18000 steps), then 200 + 3000 units. About 2 h from 03:22 UTC. The plan was logged first.
+- **Running (left going at session stop):** PID 985987, `results/o014ref2/run.sh`, log `results/o014ref2/run.log`. It tests whether
+  60×76×90 passes B.3b against 90×114×135. Stage 1 (18000 steps from laminar) finished rc=0 at 04:14 UTC; stage 2 is 27396 steps
+  (stats from step 1713, every 17), ETA ≈ 05:35 UTC at ~173 ms/step. No waiter is attached any more: next session, check
+  `kill -0 985987` and the log tail first. If the machine is needed, `kill 985987` is safe (nothing else depends on it).
 - **When it finishes:**
   - make the record with `results/mkrec.py --profiles results/o014ref2/s2`, slug `o014-ours-90x114x135`;
   - compare it against `o009-ours-60x76x90-v1` with `score.py`'s refinement gate. A scratch manifest is enough: accuracy = a
@@ -41,3 +43,4 @@ _Updated: 2026-12-12 03:25 UTC (aniruddh)_
 - ESCALATE open:
   - the second machine;
   - the performance governor for the final perf series.
+
