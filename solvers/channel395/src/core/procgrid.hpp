@@ -22,6 +22,10 @@
 
 namespace core {
 
+// The defaults must equal the solver's measured traffic and bench/eval/spec.json (codes.ours.geometry, network):
+// tests/comm_plan_test.py (ctest solver_comm_plan) checks all three. The latency term charges an all-to-all P - 1 messages
+// (pairwise exchange); MPI libraries switch to Bruck-type algorithms (about log2 P rounds) for small messages, so at large P
+// the latency term is pessimistic, and more so for the larger sub-communicator.
 struct GridModel {
     double alpha = 2e-6;               // s per message (and per all-to-all partner)
     double beta = 48.0 / 12.5e9;       // s per byte per rank (ranks per node / node bandwidth)

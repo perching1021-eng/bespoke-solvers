@@ -133,3 +133,10 @@ add_test(NAME solver_outputs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURC
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_outputs PROPERTIES TIMEOUT 900 ENVIRONMENT
   "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+
+# Communication plan (A-003 follow-up): the solver's measured per-step traffic, the projection's plan (bench/eval/spec.json,
+# bench/model/geometry.py) and the run.dims=auto chooser's GridModel agree exactly (tests/comm_plan_test.py).
+add_test(NAME solver_comm_plan COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/comm_plan_test.py
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(solver_comm_plan PROPERTIES TIMEOUT 600 ENVIRONMENT
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
