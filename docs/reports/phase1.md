@@ -161,7 +161,7 @@ laptop's memory bandwidth, not communication.
   - a single slow repeat can still push the spread over the 5 % gate;
   - records `t008-noise-ours-x4` and `t008-noise-of-x4`.
 
-**The lab desktop's efficiency is capped by power.** Its package power limit is 60 W (RAPL PL1 = PL2, `bench/machines/aniruddh-lab-12900k.md`), so per-core clocks fall as more cores are busy. That depresses strong-scaling efficiency there for both codes. The ratio of the two codes at equal np stays fair. Every desktop timing record carries `clocks.txt`, the clock log of its window, and ran with the whole machine idle.
+**The lab desktop is limited by its cooling.** Ubuntu's `thermald` moves the package power limit every few seconds (56–80 W seen) to hold about 95 °C under load (`bench/machines/aniruddh-lab-12900k.md`). So per-core clocks fall as more cores are busy and as the package heats, which depresses strong-scaling efficiency there for both codes. The ratio of the two codes at equal np is fair only as far as both heat the package alike. Every desktop timing record ran with the whole machine idle and carries `clocks.txt`, the clock and temperature log of its window.
 
 **Communication per step and rank** (4 ranks; `o004-mpi-profile`; start-up cancelled):
 
