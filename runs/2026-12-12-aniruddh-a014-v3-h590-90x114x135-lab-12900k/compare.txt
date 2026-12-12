@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     sim
+------------------------------
+eps_U+                  0.0508
+eps_urms+               0.0977
+eps_vrms+               0.0357
+eps_wrms+               0.0539
+eps_uv+                 0.0232
+urms+_peak              2.6370
+urms+_peak_y+          12.7765
+Re_tau                618.1552
+Re_tau_rel_err          0.0477
+sigma_U+                0.0004
+sigma_urms+             0.0016
+sigma_vrms+             0.0026
+sigma_wrms+             0.0029
+sigma_uv+               0.0020
+avg window [tau]          24.9
+(DNS Re_tau from file: 587.19)
+wrote /tmp/claude-1001/s/905782694083/scratchpad/h590c/errors.json
