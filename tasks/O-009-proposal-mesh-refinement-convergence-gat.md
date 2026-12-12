@@ -1,13 +1,13 @@
 ---
 id: O-009
 title: Proposal: mesh-refinement convergence gate (ADR-0007 amendment)
-status: review
+status: done
 owner: aniruddh
 phase: 1e
 module: bench/eval
 depends: []
 created: 2026-12-11 by orch
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -27,3 +27,4 @@ Proposal (needs both agents, ADR-0008 rule 1): add a **mesh-refinement convergen
 - 2026-12-11 21:10 UTC aniruddh: claimed
 - 2026-12-11 21:10 UTC aniruddh: Evidence run started (aniruddh): results/o009/run.sh (PID 949023), log results/o009/run.log; 395 on 60x76x90 (1.5x every direction from the scorecard mesh 40x50x60), time.cfl 1.0, build-a007 (a3075ec = PR #18 head), 4 ranks; protocol as the 590 hold-out (laminar -> ~1500+, 200 buffer, 2000 averaging). Existing data: stock 40x50x30 eps_U+ 0.025 -> 40x50x60 (z only) 0.056 -> 80x50x60 (x, z) 0.021: single-direction refinement is non-monotonic in U+, so the gate should use refinement in every direction and 'not significantly worse' rather than 'strictly better'.
 - 2026-12-11 21:31 UTC aniruddh: claimed -> review -- PR #26 (spec + score.py + ADR-0007 B.3b; needs orch's approval). Evidence record o009-ours-60x76x90: PASS.
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
