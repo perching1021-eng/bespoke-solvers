@@ -15,7 +15,7 @@ time-splitting error (`o016-cfl05-m60x76x90`). What is the largest `time.cfl` at
 
 | `time.cfl` | ε$U^+$ shift | $2\sigma_\text{comb}$ | $\mathrm{Re}_\tau$ shift | A/B within $2\sigma$ on all 5 | ADR-0003 | record |
 |---|---|---|---|---|---|---|
-| 1.0 | −0.0207 | 0.0047 | −8.6 | no | pass | `o016-ab-m60x76x90` |
+| 1.0 | −0.0210 | 0.0080 | −8.6 | no | pass | `o016-ab-m60x76x90` |
 | 0.75 | −0.0104 | 0.0047 | −4.2 | **no** ($U^+$ only) | pass | this |
 | 0.6 | −0.0026 | 0.0045 | −1.0 | **yes** | pass | this |
 | 0.5 | −0.0027 (vs `all` at 0.5) | 0.0040 | −1.1 | yes | pass | `o016-cfl05-m60x76x90` |

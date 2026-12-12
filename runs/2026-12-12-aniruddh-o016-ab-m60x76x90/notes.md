@@ -33,7 +33,7 @@ For context, the 1.5× finer mesh 90×114×135 with `all` (`o014-ours-90x114x135
 **Conclusion:**
 - **The `all` rerun reproduces v1** to ≤ 0.003 on every quantity, with the same $\mathrm{Re}_\tau$. The reference is solid, and any shift
   larger than that comes from the setting.
-- **`previous` fails the pre-registered A/B on $U^+$:** ε falls from 0.050 to 0.029, a shift of 2.6 $\sigma_\text{comb}$. That is
+- **`previous` fails the pre-registered A/B on $U^+$:** ε falls from 0.050 to 0.029, a shift of −0.021: 2.6 times the $2\sigma_\text{comb}$ tolerance (0.008), about $5\sigma_\text{comb}$ (corrected 2026-12-12 18:05 UTC; it read "2.6 $\sigma_\text{comb}$"). That is
   *towards* the DNS, as is $\mathrm{Re}_\tau$ (399.7 → 391.1).
   - The other four quantities are within $2\sigma_\text{comb}$. It passes ADR-0003 with a large margin.
   - The one-solve-per-step splitting changes the solution measurably at CFL 1.
