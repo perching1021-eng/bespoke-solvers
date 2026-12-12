@@ -25,7 +25,7 @@ pimpleFoam there.
 | x4 | 0.71 / 0.78 / 0.71× | 0.73 / 0.85 / 0.97× |
 | x16 | 0.81 / 0.93 / 0.96× | 0.85 / 1.05 / 1.26× |
 
-Accuracy: $\mathrm{Re}_\tau$ 400.4; every $\varepsilon + 2\sigma$ at most half its bar. Hold-out and refinement PASS on every quantity.
+Accuracy: $\mathrm{Re}_\tau$ 400.4; every $\varepsilon + 2\sigma$ at most 0.57 of its bar (urms+ 0.107 vs 0.189). Hold-out and refinement PASS on every quantity.
 
 **Reading:**
 1. **One node: the multigrid route costs a constant factor; it does not change the scaling class.**
