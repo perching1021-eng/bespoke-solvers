@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 22:56 UTC_ (aniruddh's agent)
+_Updated: 2026-12-12 23:50 UTC_ (aniruddh's agent)
 
 ## Now
 - **Multigrid operating point: 2 fixed V(2,1) cycles per solve** (ADR-0009 amendment #75).
@@ -9,32 +9,41 @@ _Updated: 2026-12-12 22:56 UTC_ (aniruddh's agent)
   - #82 (A-021): vectorisable transfers, b02603a, my merge on orch's approval;
   - docs #79, #83 (ledger), #84 (card, shortlist, ledger).
   - A-016, A-019, A-021 done (orch).
-- **A-022: merged as #85** (870ddee). Still in `review` until orch sets it done (asked 04:09 IST msg).
-- **A-023 (review): PR #86**: F 1.09 -> 1.03 at np 5; results identical. Record `a023-mg-ghosts-lab-12900k-2`; CI green. Orch reviews and merges.
-  - Branch `aniruddh/A-023-mg-ghosts` (worktree `results/wt-a021`).
-- **A-005 (claimed): Channel::rhs vectorised per row** (branch `aniruddh/A-005-rhs-simd`, worktree `results/wt-a020`, commits 922b96d, 85c83c8; chan_solver now links OpenMP so `omp simd` is honoured).
-  - Lab-2 job **331**: A/B/C build + ctest + vec report + restart.bin cmp (np 1, np 4) + momentum timing at s1/s5/x4.
-  - If identical and faster: register the record, maybe add `-fno-math-errno` (WALE sqrt loop), open the PR (code, orch reviews).
-- **A-016 x16 (lab-4 job 162):** mixed vs double at x16, np 4 and np 1 (is the x16 np 4 solve DRAM-bound?). Analyse and register.
-- **A-014 scorecard v3** (orch: timing = `mgf2t` = A-021 code, fixed in advance; no v3b):
-  - accuracy and ref2 PASS (lab-2 319);
-  - **h590 PASS**, record `a014-v3-h590-90x114x135-lab-12900k`.
-  - Timing: d1 **325** (main b02603a, started 22:51Z, ctest 12/12).
-  - Context line: d1 322 = #78's code, record `a019-v3perf-lab-12900k` (np 4: stock 53.9 -> 49.7, x4 264.1 -> 206.0, x16 990.5 -> 877.5 ms/step vs the old grids).
-  - lab-4 161 (A-021 code, same tree): record `a021-v3perf-lab-12900k-4`, the second-machine cross-check.
-  - **Caveat for the card:** the stock mesh at np 4 is 4x1x1 (F ~2.0, mg step 43.8 vs FFT 31.8 ms): that is the sizing rule, not a regression.
-  - When 325 is done: copy `$W/results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2t` (W = `results/wt-a021b` on d1) to `results/v3perf-d1/`.
-  - Then run `python3 results/eval/scorecard-v3/build_manifest.py` (defaults to mgf2t; `_doc` names both commits and the grid per point), then `bench/score.py`, register, and report next to v2's 1.26x.
+- **Scorecard v3 DONE:** `scorecard-v3-a014`, CLAIMABLE [NOT REPLICATED: 1 machine], **0.96x** at x16 np 4 (v2 FFT 1.26x).
+  - Timing record `a021-v3perf-lab-12900k` (d1 325, main b02603a). Context record `a019-v3perf-lab-12900k` (#78).
+  - Ledger PR #88 (auto-merge). T-020 (#32) updated (ad739a2). A-014 can be set to review/done once orch has read it.
+- **A-022 done; A-023 merged (#86, 228e534).**
+- **A-005 (claimed), branch `aniruddh/A-005-rhs-simd`** (worktree `results/wt-a020`). Pushed up to 85c83c8; local commits 088d813
+  (`-fopenmp-simd` instead of the OpenMP link, as orch asked) and 8cdb1eb (`rhs` moved verbatim to `channel_rhs.cpp`, `-fno-tree-pre` for
+  that file under GCC only). Uncommitted: kb card, shortlist, kb index, case README.
+  - Record `a005-rhs-simd-lab-12900k-2`:
+    - B: `momentum` −32 %, IDENTICAL;
+    - E (`-fno-tree-pre` for the whole build): −48 %, but WALE +24 %.
+  - **Lab-4 job 165** checks H = 8cdb1eb: build, ctest, loop counts, identity, A/H timing. It runs after 164.
+  - Then: register `a005-rhs-split-lab-12900k-4`, finish the kb card text (−48 %), commit, push, open the PR (code; orch reviews).
+  - Lab-2 job 337 (G = 088d813) is superseded by 165, but it is running anyway.
+- **A-024 (claimed): mixed multigrid as the default.**
+  - First look `a024-acc-pair-lab-12900k-4`: PASS.
+  - **Lab-4 job 164** runs the spread test: 3 mixed full-window runs (np 5/2/1) on main 228e534, outputs `results/a024-spread` on lab-4.
+  - Then evaluate with `results/a024/eval.py` + a spread.py (copy of `results/a012-spread-t2/spread.py`) against the 4 FFT runs; every
+    |t| < 2 is required.
+  - Then the ADR-0009 amendment PR (protected; orch approves).
+- **v7 projection (orch REQUIRED):** F(n) by cells per rank, FP64 and mixed.
+  - Lab-2 **job 338** measures stock np1/np5, x4 np1/np4 and x16 np1/np4, fft/dbl/mix × 3, on main 228e534; outputs `results/v7fn` on lab-2.
+  - Then `results/o017proj-v7/` (adapt v6's span_rows.py: F = pick by log n; strong n = 6.84e9/p·…, weak 1.64M) and register
+    `o017-layout-projection-v7`.
+  - Until then v4–v6 are marked PROVISIONAL (#87 merged; T-020 9a3dfb7).
+- **A-016 x16:** `a016-x16-mixed-lab-12900k-4`. Out of cache, mixed gives solve −38 % at np 4 (FP64 F 1.77 → 1.10).
 - **Projections:**
   - v5 (`o017-layout-projection-v5`): span ratio; sizing rule agreed by orch.
   - v6 (`o017-layout-projection-v6`): F 1.09; weak 1.19–1.22 flat; strong 1.24 / 0.96 / 1.01 / 1.70 at 1e3 / 1e4 / 1e5 / 1e6.
-- **O-018 ledger** (due Tue 15 Dec 10:30 UTC): current up to A-021, v6 and h590. To add: the v3 card, A-022, A-023, and the `mgf2s` context line.
+- **O-018 ledger** (due Tue 15 Dec 10:30 UTC): current through v3 (#88), A-022, A-023, A-016 x16 and the v6-provisional marking. To add: A-005, A-024, v7.
 - **T-020 (#32):** add v4/v5/v6, v3, the sizing rule, the one-desktop expectation, and the U+ sigma limitation. Worktree `results/wt-t020`.
 - **A-011 (claimed, waiting on Aniruddh):** B.3b redefinition. No PR until he answers.
 - `collab.py run add` truncates slugs to 40 chars.
 
 ## Machines (queues: `results/queue/pending` on each; hosts in gitignored `results/remote.txt`)
-- d1: 325 (v3 timing). lab-2: 331 (A-005). lab-4: 162 (A-016 x16). lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
+- d1: idle. lab-2: 337 (A-005 G) -> 338 (v7 F(n)). lab-4: 164 (A-024 spread) -> 165 (A-005 H). lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
 - **No computational runs on the laptop** (Aniruddh). Allowed on the laptop: syntax-only compiles (stub `build_info.hpp` in scratchpad `syn/`) and model projections.
 - Bundles: base ^e32d869 for d1 and lab-2, ^647a824 for lab-4. Open MPI `--map-by pe-list` counts hwloc cores (0-7 = P-cores).
 - To stop a running queue job: kill the job script and its mpirun; the runner logs rc 143.
