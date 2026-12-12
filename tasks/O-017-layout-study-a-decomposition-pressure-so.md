@@ -1,8 +1,8 @@
 ---
 id: O-017
 title: Layout study: a decomposition + pressure-solve strategy that projects asymptotically >= pimpleFoam (subsumes proposed A-012)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: bench/model
 depends: []
@@ -52,3 +52,4 @@ The note and the records exist, and orch has approved the recommendation (and th
 
 ## Notes log
 - 2026-12-12 13:33 UTC orch: created
+- 2026-12-12 13:36 UTC aniruddh: claimed
