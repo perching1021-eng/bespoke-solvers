@@ -42,7 +42,8 @@
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
 //   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
 //              halo exchanges only (core/poisson_mg.hpp); it needs a px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0
-//              (run.px and run.dims; auto: the cheapest halo time on the alpha/beta model, core::rankMgGrids)
+//              (run.px and run.dims; auto: the cheapest halo time on the alpha/beta model, core::rankMgGrids, among the grids whose
+//              multigrid span is within 5 % of the best: PoissonMG::spanRatio)
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
@@ -224,10 +225,24 @@ int run(Env& env) {
                 if (ranked.empty())
                     ch395::core::fatal(env, "poisson.solver=mg: no px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0 for " +
                                                 std::to_string(env.size) + " ranks");
-                px = ranked[0].px;
-                pz = ranked[0].pz;
-                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step (%zu valid grids)", px, pz,
-                         1e3 * ranked[0].total(), ranked.size());
+                // Agglomeration puts coarse levels on fewer ranks: take the cheapest halo among the grids whose critical-path
+                // span (PoissonMG::spanRatio) is within 5 % of the best (a019: 1 x 1 x 2 on 60x76x90 runs every level below the
+                // finest on one rank).
+                double best = 1e300;
+                std::vector<double> span(ranked.size());
+                for (size_t q = 0; q < ranked.size(); ++q) {
+                    span[q] = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], ranked[q].px,
+                                                         ranked[q].pz, P.mg);
+                    best = std::min(best, span[q]);
+                }
+                size_t pick = 0;
+                while (span[pick] > 1.05 * best) ++pick;
+                px = ranked[pick].px;
+                pz = ranked[pick].pz;
+                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
+                         "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
+                         ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                env.metrics["mg_span_ratio"] = span[pick];
             } else {
                 if (px == 0) px = 1;
                 if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
