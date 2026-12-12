@@ -1,7 +1,7 @@
 ---
 id: A-021
 title: Multigrid transfers vectorisable: prolongation by z-blended row + per-factor x phases, restriction along the row (from A-020's split: prolong 17-24 %, restrict 12 %)
-status: review
+status: done
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/core
@@ -43,3 +43,4 @@ $F$ at np 5 falls beyond the repeat spread, with tests green. Otherwise rejected
 - 2026-12-12 22:05 UTC aniruddh: claimed -> review -- PR open (includes #81). Record a021-mg-transfers-lab-12900k-2: F 0.99 (np 1), 1.09 (np 5); residual identical.
 - 2026-12-12 22:09 UTC aniruddh: Projection v6 (record o017-layout-projection-v6): weak sized 1.19-1.22 flat (v5 1.13-1.16); strong +6 % in the compute-bound range. Timing series with the A-021 build: lab-4 161 running, d1 325 after 322.
 - 2026-12-12 22:18 UTC aniruddh: PR #82 merged (b02603a) on orch's approval after main was merged in (diff-of-diffs 0). Card/shortlist/ledger: #84. v3 timing: d1 325 now builds main b02603a (solvers tree == 5ed565b, which lab-4 161 is timing).
+- 2026-12-12 22:31 UTC orch: review -> done -- orch sign-off: #82 merged (vectorised transfers; F 1.30->1.09 at np 5, record a021-mg-transfers-lab-12900k-2); projection v6
