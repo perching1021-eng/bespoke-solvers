@@ -1,8 +1,8 @@
 ---
 id: A-016
 title: Experiment: mixed-precision (FP32) V-cycles in PoissonMG with FP64 outer residual: F at 2 cycles (card halo-only-multigrid-pressure)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core/poisson_mg.cpp
 depends: [A-015]
@@ -53,3 +53,4 @@ Runtime option `poisson.mg_precision = double | mixed` (default `double`).
 
 ## Notes log
 - 2026-12-12 20:01 UTC aniruddh: created
+- 2026-12-12 20:25 UTC aniruddh: claimed
