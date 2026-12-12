@@ -1,0 +1,73 @@
+spec v1 sha256:97270f69751e
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0512   0.0010    0.0531   0.1150  PASS
+  urms+      0.0964   0.0055    0.1073   0.1888  PASS
+  vrms+      0.0413   0.0039    0.0491   0.1961  PASS
+  wrms+      0.0576   0.0044    0.0663   0.1447  PASS
+  uv+        0.0166   0.0044    0.0254   0.0823  PASS
+  Re_tau: ours 400.4, OF 345.1, |err| 5.4 <= 53.9  PASS
+  averaging window: 24.45184082189234 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590 (bar = the absolute 395 bar):
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0508   0.0004    0.0516   0.1150  PASS
+  urms+      0.0977   0.0016    0.1009   0.1888  PASS
+  vrms+      0.0357   0.0026    0.0410   0.1961  PASS
+  wrms+      0.0539   0.0029    0.0597   0.1447  PASS
+  uv+        0.0232   0.0020    0.0272   0.0823  PASS
+  chan180: missing (optional)
+  config diff main vs holdout_chan590: 12 keys differ, disallowed: none  PASS
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  smallest refinement factor over x, y, z: 1.5 (>= 1.5)  PASS
+  config diff scorecard run vs refined run: 11 keys differ, disallowed: none  PASS
+  q         eps_base   eps_ref    change  k*s_comb  not worse?
+  U+          0.0512    0.0178   -0.0334    0.0027  PASS
+  urms+       0.0964    0.0706   -0.0258    0.0232  PASS
+  vrms+       0.0413    0.0314   -0.0099    0.0096  PASS
+  wrms+       0.0576    0.0432   -0.0144    0.0111  PASS
+  uv+         0.0166    0.0117   -0.0048    0.0121  PASS
+  refined run against the bar:
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0178   0.0010    0.0197   0.1150  PASS
+  urms+      0.0706   0.0102    0.0910   0.1888  PASS
+  vrms+      0.0314   0.0028    0.0370   0.1961  PASS
+  wrms+      0.0432   0.0034    0.0501   0.1447  PASS
+  uv+        0.0117   0.0041    0.0199   0.0823  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=stock machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.09772     0.07109     0.172       0.2     0.63  ok
+       2     0.05964     0.04171     0.172       0.2     0.60  ok
+       4     0.04634     0.02925     0.172       0.2     0.54  ok
+  size=x4 machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.4025      0.3297     0.172       0.2     0.71  ok
+       2      0.2493      0.2246     0.172       0.2     0.78  ok
+       4      0.2007      0.1656     0.172       0.2     0.71  ok
+  size=x16 machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1       1.695       1.605     0.172       0.2     0.81  ok
+       2       1.119        1.21     0.172       0.2     0.93  ok
+       4      0.8664      0.9632     0.172       0.2     0.96  ok
+  headline (x16, max common np) speedup per machine: aniruddh-lab-12900k: 0.96x
+  replication: PASS (min_machines 1): NOT REPLICATED, 1 machine only
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: record perf-of-stock np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x4 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: no records with --mpicount profiles
+  ours: record perf-ours-stock-m60x76x90-mgf2t np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x4-m60x76x90-mgf2t np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x16-m60x76x90-mgf2t np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy PASS | holdout PASS | refinement PASS | perf+replication PASS
+  CLAIMABLE [NOT REPLICATED: 1 machine; quote it as single-machine]: measured speedup (headline size) = aniruddh-lab-12900k: 0.96x

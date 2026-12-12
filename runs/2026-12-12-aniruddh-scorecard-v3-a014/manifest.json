@@ -1,0 +1,51 @@
+{
+ "_doc": "Scorecard v3 (A-014): ours with poisson.solver=mg, 2 fixed V(2,1) cycles per solve (ADR-0009 as amended in #75), on the 60x76x90 box mesh. accuracy = 60x76x90 from the o009 s1 restart over o009's window (lab-2 job 319, build 9ac6742, np 3) vs o007-of-consistent (accuracy build 9ac6742000); hold-out = 590 on 90x114x135 from v2's stage-1 restart (d1 job 321, build 9ac6742, np 5); refinement = 90x114x135 from v2's stage-1 restart (lab-2 job 319, np 5). perf = aniruddh-lab-12900k (d1): ours from job 325, main at b02603a (PR #82, A-021's vectorisable transfers) (timing build b02603a172; run.dims auto with #78's span-aware choice, which avoids grids that agglomerate large multigrid levels; the multigrid is layout independent, so the grid changes no arithmetic). Grid per point: stock np1 1x1x1 (span 1.00); stock np2 2x1x1 (span 1.01); stock np4 4x1x1 (span 1.09); x4 np1 1x1x1 (span 1.00); x4 np2 2x1x1 (span 1.00); x4 np4 4x1x1 (span 1.02); x16 np1 1x1x1 (span 1.00); x16 np2 1x1x2 (span 1.02); x16 np4 2x1x2 (span 1.02). pimpleFoam reused from v2 (jobs 130/137, same machine and procedure). dt.ours = results.dt of the accuracy run (0.172113464); dt.openfoam stock 0.2. comm/latency left out on purpose: the spec's ours geometry is the FFT layout; the mg projection is o017-layout-projection-v4 (span v5, A-021's F v6).",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/v3f2-m2/acc/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/v3f2-h590/s2/run.json"
+ },
+ "refinement": {
+  "file": "ref2/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/v3f2-m2/ref2/run.json"
+ },
+ "dt": {
+  "ours": 0.172113464,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/v3perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/v3perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/v3perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main2/results/bench/perf-aniruddh-lab-12900k/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main/results/bench/perf-aniruddh-lab-12900k/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main/results/bench/perf-aniruddh-lab-12900k/of-x16/record/record.json"
+   ]
+  }
+ }
+}

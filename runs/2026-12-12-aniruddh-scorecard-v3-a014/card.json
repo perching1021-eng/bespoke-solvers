@@ -1,0 +1,38 @@
+{
+  "spec_sha": "97270f69751e",
+  "accuracy": "PASS",
+  "holdout": "PASS",
+  "refinement": "PASS",
+  "perf": "PASS",
+  "overall": "PASS",
+  "claimable": true,
+  "replicated": false,
+  "machines": [
+    "aniruddh-lab-12900k"
+  ],
+  "speedups": {
+    "stock": {
+      "aniruddh-lab-12900k": {
+        "1": 0.6260257757542429,
+        "2": 0.6018751267052942,
+        "4": 0.5431597484933305
+      }
+    },
+    "x4": {
+      "aniruddh-lab-12900k": {
+        "1": 0.7050879272427806,
+        "2": 0.7753090716705113,
+        "4": 0.7101058774869935
+      }
+    },
+    "x16": {
+      "aniruddh-lab-12900k": {
+        "1": 0.8147754964765979,
+        "2": 0.9303988601112063,
+        "4": 0.9566721405687982
+      }
+    }
+  },
+  "reasons": [],
+  "projection": {}
+}
