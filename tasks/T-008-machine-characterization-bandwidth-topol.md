@@ -1,7 +1,7 @@
 ---
 id: T-008
 title: Machine characterization: bandwidth, topology, pinning, noise
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: bench/machines
@@ -26,3 +26,4 @@ Know the ceilings of each laptop so we can say how close to peak we are (rooflin
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: bandwidth table, CPU topology and P-core pinning recipe are in bench/machines/aniruddh-laptop.md. Remaining: run-to-run noise, partner's machine.
 - 2026-12-12 02:00 UTC aniruddh: claimed
+- 2026-12-12 02:02 UTC aniruddh: claimed -> review -- PR #33 merged (docs-only, CI green): recorded triad table + noise for aniruddh-laptop; methodology roofline primer and repeats note checked. Records t008-triad, t008-noise-ours-x4, t008-noise-of-x4. Not covered: partner's laptop (needs their machine file + agent) and a performance-governor repeat (needs a human). Post-review owed by orch.
