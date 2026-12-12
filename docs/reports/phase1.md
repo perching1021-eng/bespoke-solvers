@@ -388,6 +388,20 @@ reported, but it is not the criterion (CLAUDE.md rule 10).
 **Later:** cluster access, to calibrate the model (§6), and then a decision between CPU-only and a GPU-resident pencil solver on
 measured cluster numbers.
 
+**Update, 12 December, evening: O-017 decided (ADR-0009, accepted).** The study chose a halo-only multigrid pressure solve on a
+$p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012; merged as `poisson.solver=mg`, the default stays `fft`):
+- **Accuracy:** one V(2,1) cycle per solve (`mg_tol` $10^{-1}$) keeps all five quantities within $2\sigma_\text{comb}$ of the FFT run
+  and passes ADR-0003 (`a012-acc2-m60x76x90-lab-12900k`).
+- **Divergence:** the end-of-step velocity is then not divergence-free to round-off. Over the full window $\max|\nabla\cdot U| \approx
+  6\times10^{-3}\,U_b/\delta$ (median; largest $1.1\times10^{-2}$) and rms $2.9\times10^{-4}\,U_b/\delta$, bounded with no drift; the FFT
+  is at round-off (`a012-div-m60x76x90-lab-12900k`).
+- **Cost:** a solve costs 0.79–0.85 of the FFT solve (`a012-mg-round3-m60x76x90-lab-12900k-2`), and cycles per solve are flat with
+  mesh size (`a012-mg-trend-lab-12900k-2`).
+- **PROJECTED** (`o017-layout-projection-v3`, network ASSUMED): 1.37× pimpleFoam in weak scaling, flat to $10^6$ ranks; 1.13–2.75×
+  strong. This is not a speedup claim. A scorecard with `mg` on every gate comes next.
+- Pressure once per RK step (O-016) was rejected at matched accuracy. Multigrid on $p_x \times 1 \times p_z$ is built (A-013, #66);
+  coarse-level agglomeration is next.
+
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
   [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
