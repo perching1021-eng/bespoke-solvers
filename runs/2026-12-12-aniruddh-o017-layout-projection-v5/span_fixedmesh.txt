@@ -1,0 +1,7 @@
+strong fixed mesh p~    1000: best span 1.000, p' 900, grid 60x1x15 (128x768 x-z cells/rank)
+strong fixed mesh p~    3000: best span 1.000, p' 2700, grid 60x1x45 (128x256 x-z cells/rank)
+strong fixed mesh p~   10000: best span 1.000, p' 10800, grid 120x1x90 (64x128 x-z cells/rank)
+strong fixed mesh p~   30000: best span 1.001, p' 21600, grid 120x1x180 (64x64 x-z cells/rank)
+strong fixed mesh p~  100000: best span 1.003, p' 86400, grid 240x1x360 (32x32 x-z cells/rank)
+strong fixed mesh p~  300000: best span 1.015, p' 345600, grid 480x1x720 (16x16 x-z cells/rank)
+strong fixed mesh p~ 1000000: best span 1.069, p' 1382400, grid 960x1x1440 (8x8 x-z cells/rank)

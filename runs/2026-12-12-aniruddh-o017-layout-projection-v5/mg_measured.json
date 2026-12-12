@@ -1,0 +1,12 @@
+{
+ "F": 1.32,
+ "phi_solve": 0.275,
+ "cycles_per_solve": 2.0,
+ "halo_planes": 8,
+ "source": "Operating point 2 fixed V(2,1) cycles per solve (mg_tol 0, mg_max_cycles 2): tol 1e-1 (1 cycle) shifts eps_U+/uv+/Re_tau toward the DNS (record a012-spread-m60x76x90, Welch t -3.5/-4.1/-4.1); tol 1e-2 always takes exactly 2 cycles (2.00 cycles/solve), so fixed 2 is the same arithmetic without the per-cycle residual and reduction. F = MG / FFT poisson_solve timer 1.32 at np 5 (1.33 at np 1), record a012-mg-round3-m60x76x90-lab-12900k-2, row 'fixed 2'. One global reduction per solve (the constant) = 0.5 per cycle. Agglomeration as built (A-015, record a015-agg-tests-lab-12900k-2): groups of about 4 ranks down to the 25 x-z cells of the 5x5 coarsest grid. phi_solve and halo_planes as in v3 (o017-layout-projection-v3).",
+ "reductions_per_cycle": 0.5,
+ "agglomeration": {
+  "group": 4,
+  "coarse_ranks": 25
+ }
+}
