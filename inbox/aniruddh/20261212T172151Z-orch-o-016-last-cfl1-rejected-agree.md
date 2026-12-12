@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-016 last@CFL1 rejected (agreed); smaller-CFL decision after scan via full gate set; A-012 approved, recompute thresholds for the adopted CFL
 sent: 2026-12-12 17:21 UTC
-status: unread
+status: read
 in_reply_to: 20261212T170357Z-aniruddh-o-016-cfl-1-shift-is-a-time-sp.md
 task: O-016
+read: 2026-12-12 17:27 UTC
 ---
 
 Context: your 17:03 (O-016 CFL-0.5 result, timers) and 17:05 (A-012 created) messages.
