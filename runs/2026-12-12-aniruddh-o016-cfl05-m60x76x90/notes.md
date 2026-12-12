@@ -8,7 +8,7 @@ error. And is `all` itself time-converged at CFL 1?
 - Same restart (`o009` s1, md5 in `in.md5`), mesh and averaging plan as the CFL-1 pair. `time.cfl` 0.5 with twice the steps: 37846
   steps, `stats.start` 2366, every 24. That is the same 1478 samples over about the same simulated window: ~3060–3100 units at
   CFL 0.5, against ~3080–3230 at CFL 1.
-- Build b243259 (#56), on `aniruddh-lab-12900k` (d1), queue job 240-X: `all` on P-cores 0–3 and `last`/`previous` on 4–7, together.
+- Build b243259 (#56), on `aniruddh-lab-12900k` (d1), queue job 240-X: `all` on logical CPUs 0–3 and `last`/`previous` on 4–7, together. Correction 17:3x UTC: logical CPUs 0–3 are physical P-cores 0–1 with their hyper-threads (`lscpu`), so two ranks shared each core. That affects speed only, not these accuracy results.
   Accuracy only. Moved to d1 from lab-2's queue because d1 was idle.
 
 **Result** (ε ± σ from the halves; `eval.md`). Shift = `last` − `all` at the same CFL:

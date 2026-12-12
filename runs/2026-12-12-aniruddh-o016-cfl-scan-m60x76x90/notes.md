@@ -8,7 +8,7 @@ time-splitting error (`o016-cfl05-m60x76x90`). What is the largest `time.cfl` at
 - Same restart (`o009` s1, md5 in `in.md5`), mesh and averaging plan as `o016-ab-m60x76x90` and `o016-cfl05-m60x76x90`.
   `last`/`previous` at `time.cfl` 0.75 (25231 steps, `stats.start` 1577, every 16) and 0.6 (31538, 1972, every 20): 1478 samples
   each over about the same simulated window (24.9 and 24.5 turnovers).
-- Build b243259 (#56), on `aniruddh-lab-12900k` (d1), queue job 250-X: the two runs together, 4 ranks each on P-cores 0–3 and 4–7.
+- Build b243259 (#56), on `aniruddh-lab-12900k` (d1), queue job 250-X: the two runs together, 4 ranks each on logical CPUs 0–3 and 4–7, i.e. two ranks per physical P-core (hyper-thread pairs, `lscpu`). That affects speed only, not these accuracy results.
   Accuracy only. Clocks and temperatures in `clocks/`.
 
 **Result** (ε ± σ from the halves; `eval.md`). Shift = `last` − `all`:
