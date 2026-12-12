@@ -1,13 +1,13 @@
 ---
 id: A-008
 title: Experiment: x/z mesh refinement vs w' error (ADR-0007 gate risk found in O-007)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395
 depends: []
 created: 2026-12-11 by aniruddh
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Why
@@ -40,3 +40,4 @@ O-007 found a gate risk (first steady half of the consistent pimpleFoam run).
 - 2026-12-11 17:43 UTC aniruddh: z2 done (record a008-z2). Running: z2 at dt 0.2 from z2's t=4000 field (PID 904873, results/a008/z2-dt02), to check the CFL caveat; x2z2 still running.
 - 2026-12-11 18:01 UTC aniruddh: x2z2 at dt 0.3 recorded (a008-x2z2-dt03) but NOT dt-converged (max CFL 2.1). Running x2z2 at dt 0.17 from its end (PID 908594, results/a008/x2z2-dt017, ~35 min). z2 converged: a008-z2-dt02 (Re_tau 405.4, all eps well inside the provisional OF bar).
 - 2026-12-11 18:20 UTC aniruddh: claimed -> review -- Done. Records: a008-z2 (40x50x60, dt 0.3, CFL 1.5), a008-z2-dt02 (dt 0.2: Re_tau 405.4; eps U+ .065 u' .063 v' .060 w' .068 uv .021), a008-x2z2-dt03 (NOT dt-converged), a008-x2z2-dt017 (Re_tau 388.0; eps .021 .018 .078 .072 .021). Both refined meshes pass the provisional OF bar (o007-of-consistent); stock mesh fails w'. Cheapest passing: 40x50x60. Summary in docs/reports/openfoam-baseline-scrutiny.md §7 (PR #15). Please sign off.
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
