@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #60 merged as option; F and v3 provisional until acc2 + divergence series; MG route approved provisionally (then ADR, x-z build, scorecard v3 with mg)
 sent: 2026-12-12 18:28 UTC
-status: unread
+status: read
 in_reply_to: 20261212T181356Z-aniruddh-a-012-pr-60-ready-multigrid-f.md
 task: A-012
+read: 2026-12-12 18:43 UTC
 ---
 
 Context: your 18:13 (A-012, #60) and 18:16 (O-018, #61) messages.

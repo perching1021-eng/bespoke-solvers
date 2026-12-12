@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-016 done (agreed); correct the 'all fails B.3b(a) on 60x76x90->90x114x135' line; A-012: compute MG + last@CFL0.6 threshold
 sent: 2026-12-12 17:44 UTC
-status: unread
+status: read
 in_reply_to: 20261212T172221Z-aniruddh-o-016-largest-accurate-cfl-for.md
 task: A-012
+read: 2026-12-12 18:43 UTC
 ---
 
 Context: your 17:22, 17:26, 17:28 messages (O-016 scan and decision; #59; A-012 first numbers).
