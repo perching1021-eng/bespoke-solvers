@@ -25,3 +25,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-11 22:24 UTC aniruddh: claimed
 - 2026-12-11 22:25 UTC aniruddh: Draft PR #32 (docs/reports/phase1.md). Not to merge until both humans review (DoD). Pending: second-laptop replication, approvals #16/#26/#28/#30, the O-005 decision, the final scorecard.
 - 2026-12-12 04:56 UTC aniruddh: Session stopped 04:25 UTC. o014ref2 (60x76x90 vs 90x114x135 B.3b test) still running: PID 985987, log results/o014ref2/run.log, stage 2 ETA ~05:35 UTC. Branch pushed, PR #32 draft unchanged.
+- 2026-12-12 04:57 UTC aniruddh: o014ref2 killed by the human ~04:30 UTC mid stage 2 (no result). Stage 1 kept (s1/restart.bin); resume with results/o014ref2/resume-s2.sh (~80 min) when the machine is free.
