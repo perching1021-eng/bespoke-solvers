@@ -53,3 +53,4 @@ The note and the records exist, and orch has approved the recommendation (and th
 ## Notes log
 - 2026-12-12 13:33 UTC orch: created
 - 2026-12-12 13:36 UTC aniruddh: claimed
+- 2026-12-12 13:50 UTC aniruddh: Scouting slice 1 done (PR #51, kb only). Read: Diez Sanhueza+ 2025 (arXiv 2502.06296 HTML text), Costa+ 2026 CaNS-EIGEN (2603.09528 HTML text), Ibeid/Olson/Gropp 2020 (1810.11883 PDF text), Gholami+ 2016 (1408.6497 PDF text), Maes+ 2025 OpenFOAM/ARCHER2 (2512.08438 HTML, partly summary); search-level only: Traff 2019 node aggregation, arXiv 2601.17606, PRACE OpenFOAM bottlenecks (zenodo 807482), Tweed relaxation (APS DFD 2012). Not read: Czechowski+ ICS12, Lee/Malaya/Moser SC13 (PoongBack), SNaC (CPC 271:108194). Finding: only halo-only MG is in pimpleFoam's asymptotic class; all FFT layouts decay (sqrt p latency, p^1/3 bisection); MG constant 4-14x our direct solve.
