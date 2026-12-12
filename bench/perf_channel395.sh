@@ -21,7 +21,7 @@
 #   OURS_SET   extra keys for our solver only, e.g. "--set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=1e-1"
 #              (scorecard v3, A-014): the timed runs must use the accuracy run's keys
 #   VARIANT    a tag for a non-default OURS_SET (e.g. mg): appended to the output folder and to our slugs (perf-ours-<size>-m<MESH>-<VARIANT>),
-#              so records of different solver settings never mix
+#              so records of different solver settings never mix; required when OURS_SET is set (the script refuses otherwise)
 #   RECORD=1   push every record to coord (collab.py run add)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
@@ -45,6 +45,10 @@ main() {
   IFS=x read -r NX NY NZ <<< "$MESH"
   [[ "$MESH" =~ ^[0-9]+x[0-9]+x[0-9]+$ ]] || { echo "MESH must be NXxNYxNZ, e.g. 60x76x90 (got '$MESH')"; return 2; }
   [ "$MESH" = 40x50x60 ] || MSUF="-m$MESH"
+  if [ -n "${OURS_SET:-}" ] && [ -z "${VARIANT:-}" ]; then   # else the timings would land under the default slugs (orch, #70)
+    echo "OURS_SET is set but VARIANT is empty: refusing (set VARIANT=<tag>, e.g. mg, so these records get their own folder and slugs)"
+    return 2
+  fi
   local load
   load=$(cut -d' ' -f1 /proc/loadavg)
   if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
