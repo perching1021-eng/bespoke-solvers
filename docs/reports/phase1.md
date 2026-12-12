@@ -13,6 +13,27 @@
 > CLAIMABLE scorecard (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
+**Two headlines.**
+- **Measured, single machine: 1.26×.** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
+  1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
+  (`scorecard-v2-o014`, §4.1).
+- **PROJECTED, network ASSUMED: at target scale, ours as built is slower than pimpleFoam.**
+  - Projected speedup at $10^3$ / $10^4$ / $10^5$ cores: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak).
+  - Why: the 12 all-to-alls per step move the whole field. Ours is network-bandwidth-bound from $10^4$ ranks in strong scaling, and
+    at every scale in weak scaling. pimpleFoam stays compute-bound (§5).
+  - **Sensitivity to the network assumption.** With twice the assumed node bandwidth (25 instead of 12.5 GB/s), the projection is
+    0.97× / 0.59× / 0.40× (strong) and 0.90× / 0.79× / 0.63× (weak) (`scorecard-v2-sens-bw2x`). The deficit narrows but stays: it
+    is not an artefact of the assumption.
+
+**Why the measured speedup is modest.**
+- Per cell and time step, ours is 6.7× (1 core) to 9.9× (4 cores) cheaper than pimpleFoam at x16 (`scorecard-v2-o014`).
+- But the scorecard mesh has 6.84× pimpleFoam's cells per box (60×76×90 against 40×50×30), and our time step is 1.15× smaller
+  (0.174 against 0.2). So on 1 core ours comes out at about 0.85×; the 1.26× on 4 cores comes from pimpleFoam scaling worse on this
+  desktop.
+- The cheaper 40×50×60 mesh passes the accuracy bar (7.41× at x16 on 4 cores on the same desktop, `crosscheck-x16-o014`), but it
+  fails refinement gate B.3b. The next mesh that passes costs about 5.3× more (cells × time step).
+- **Limitation:** gate B.3b applies to our solver only. pimpleFoam's stock mesh was not put through it.
+
 1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (60×76×90 per box) it meets
    the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24.7-turnover
    window (`o009-ours-60x76x90-v1`). Its errors are 0.21–0.51 of pimpleFoam's. It also meets the bar on a held-out
@@ -24,30 +45,27 @@
      pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
    - **60×76×90 passes the same gate** against 90×114×135 (`o014-ours-90x114x135`): every quantity improves or holds, and the $u'^+$
      error stops growing. So 40×50×60 is not mesh-converged and 60×76×90 is, to the gate's tolerance. It became the scorecard mesh
-     (decided 12 December), at 5.5–5.9× our cost per turnover on 40×50×60 (lab desktop, x16 records).
+     (decided 12 December), at about 5.3× our cost per turnover on 40×50×60 by cells × time step (5.5–5.9× measured at x16 on the
+     lab desktop).
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
    - its largest accurate time step is the stock 0.2.
-3. **Performance: scorecard v2 is CLAIMABLE [NOT REPLICATED: 1 machine]** (`scorecard-v2-o014`, §4.1). It is measured on one lab
-   desktop (i9-12900K), both codes at three problem sizes on 1–4 cores.
-   - **Single-machine headline:** at the largest size (x16) on 4 cores, ours costs **1.26×** less per eddy turnover than pimpleFoam.
-   - **The advantage is narrow.** On 1 core, and at the two smaller sizes, ours costs *more* per turnover (0.66–0.97×); x16 on 2 cores
-     is 1.05×.
-   - **Why.** Per cell and step ours is 6.7× cheaper (x16, 1 core). But the refinement gate requires 6.8× pimpleFoam's cells per box,
-     and the CFL-limited time step is smaller (0.174 vs 0.2).
+3. **Performance** (scorecard v2, §4.1). Both codes run at three problem sizes on 1–4 cores of the lab desktop.
+   - The 1.26× headline is the only clear win. On 1 core, and at the two smaller sizes, ours costs *more* per turnover (0.66–0.97×).
+     x16 on 2 cores is 1.05×.
    - **The build cross-check passes.** The laptop and the desktop agree within 6 % on the old 40×50×60 configuration
      (`crosscheck-x16-o014`). That configuration is not claimable, because it fails the refinement gate.
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
-5. **Scale (PROJECTED, ASSUMED network; scorecard v2 §4).**
-   - pimpleFoam stays compute-bound at $10^3$–$10^5$ cores.
-   - Ours, as built, becomes network-bandwidth-bound: the 12 all-to-alls per step dominate.
-   - **Projected cost ratio at $10^3$ / $10^4$ / $10^5$ cores:** 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak). That
-     is, as built, **ours would be slower than pimpleFoam on a cluster.**
-   - This sets the Phase-2 agenda: cut bytes per cell (grid autotuning, FP32 transposes, node-aware placement, fewer pressure solves,
-     a wall-normal solve without transposes).
-6. **The ask.** Phase 2 needs cluster access (O-002). The measurements we need are listed in §6.
+5. **Scale** (the second headline; §5). The projected deficit sets the next agenda: cut the all-to-all traffic (Aniruddh's choice,
+   12 December; §7). The candidates are:
+   - fewer pressure solves per step;
+   - FP32 transposes;
+   - a wall-normal solve without transposes;
+   - grid autotuning and node-aware placement.
+6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
+   The measurements it would take are listed in §6.
 
 ## 2. The problem and the baseline
 **The case.** LES of turbulent channel flow at $\mathrm{Re}_\tau = 395$, the openfoam.com v2606 tutorial `periodicPlaneChannel`
@@ -197,11 +215,12 @@ pimpleFoam's 0.2:
 
 - **Headline (single machine): 1.26× at x16 on 4 cores.** It is the only clear win. On 1 core and at the smaller sizes ours costs
   more per turnover.
-- **Why it is narrow:**
-  - per cell and step ours is 6.7× cheaper (x16, 1 core: 0.25 µs against 1.67 µs);
-  - but the converged mesh has 6.8× pimpleFoam's cells per box, and our step is smaller;
-  - pimpleFoam scales worse on this desktop (efficiency 0.42 from 1 to 4 cores at x16, ours 0.62), which is where our margin comes
-    from. On a desktop that is memory bandwidth and clocks (see the next two items), not the network.
+- **Why it is narrow** (also in §1):
+  - Per cell and step, ours is 6.7× cheaper at x16 on 1 core (0.25 µs against 1.67 µs) and 9.9× on 4 cores.
+  - But the converged mesh has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller, so 1 core gives about 0.85×.
+  - pimpleFoam scales worse on this desktop: efficiency from 1 to 4 cores at x16 is 0.42, ours 0.62. That is where the 1.26× comes
+    from. On one desktop the likely causes are memory bandwidth and clocks (thermal context below), not the network.
+  - Gate B.3b applies to our solver only; pimpleFoam's stock mesh was not put through it (limitation).
 - **Thermal context.** The desktop is cooling-limited: thermald moves the power limit, and the package runs at about 90–97 °C under
   load. Every record carries `clocks.txt`. Over the series the two codes ran at the same P-core clocks (4.26–4.39 GHz). In the final
   stock window pimpleFoam ran hotter (max 100 °C, 4.16 GHz) than ours (90 °C, 4.38 GHz), but its medians match two earlier attempts
@@ -261,6 +280,12 @@ series, communication from the 16 `o014-comm` records on 60×76×90. Each code g
 |---|---|---|---|
 | strong | 0.77× | 0.44× | 0.31× |
 | weak | 0.70× | 0.59× | 0.45× |
+| strong, node bandwidth doubled to 25 GB/s | 0.97× | 0.59× | 0.40× |
+| weak, node bandwidth doubled to 25 GB/s | 0.90× | 0.79× | 0.63× |
+
+The doubled-bandwidth rows are a sensitivity check, computed by `bench/score.py` with a scratch copy of the spec
+(`scorecard-v2-sens-bw2x`; the spec itself is unchanged). With twice the bandwidth ours is compute-bound up to $10^4$ ranks, but still
+bandwidth-bound at $10^5$ and slower everywhere.
 
 **As built, ours is projected to be slower than pimpleFoam on a cluster** (PROJECTED, network ASSUMED; the measured headline is the
 single-machine 1.26× of §4.1).
@@ -333,10 +358,21 @@ margin is stricter than parity: a code exactly as accurate as the baseline fails
 5. **Node-aware placement:** keep the $y$ communicator inside a node.
 6. **Pressure once per RK step:** 8 of 12 all-to-alls per step.
 
-**Proposal for Phase 2:**
-1. Get cluster access and calibrate the model (§6).
-2. Implement the top communication levers on the cluster, each through the scorecard.
-3. Then decide between CPU-only and a GPU-resident pencil solver, on measured cluster numbers.
+**Next: cut the all-to-all traffic** (Aniruddh's choice, 12 December; cluster access is not being pursued for now).
+1. **Projection first, no code.** `bench/model` projects each option, and their combinations, for ours at $10^3$–$10^5$ ranks, strong
+   and weak. The options:
+   - pressure once per RK step, 12 → 4 all-to-alls (O-016);
+   - FP32 transpose payloads, half the bytes (O-015);
+   - a distributed PCR solve in $y$ that drops the $y$-transposes when $p_y > 1$ (A-004).
+2. **Then build** in order of projected gain per effort.
+3. **Then gate.** Each change is adopted only through its task's adoption rule, and a scorecard v3 re-runs accuracy, hold-out and
+   refinement with the adopted settings.
+
+Their effect is **PROJECTED only**, and no numbers are given here until that projection table exists. Desktop wall time will be
+reported, but it is not the criterion (CLAUDE.md rule 10).
+
+**Later:** cluster access, to calibrate the model (§6), and then a decision between CPU-only and a GPU-resident pencil solver on
+measured cluster numbers.
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
