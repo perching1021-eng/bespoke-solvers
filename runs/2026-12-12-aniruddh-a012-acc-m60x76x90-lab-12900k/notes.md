@@ -16,8 +16,8 @@ setting within $2\sigma_\text{comb}$ of the FFT run `o009-ours-60x76x90-v1` on a
   | `mg-fix1` | fixed 1 cycle per solve (`mg_tol 0`, `mg_max_cycles 1`) | 2 | E-cores 12, 14 |
 
   `bindings.txt` has the bindings. Accuracy only: the step times are not comparable.
-- **Build dd1cf9d** (branch `aniruddh/A-012-mg-prototype`). This is the round-2 algorithm: V(1,1), coarsening by up to 7, and the
-  coarsest grid 1x76xk solved by Thomas. Its cycle is **weaker** than the final c8fda9c (V(2,1), exact coarsest solve).
+- **Build dd1cf9d** (branch `aniruddh/A-012-mg-prototype`). This is the round-2 algorithm: V(1,1), coarsening by the smallest prime factor (up to
+  7), and the coarsest grid (1x76x3 here) gathered and solved exactly. Its cycle is **weaker** than the final c8fda9c (V(2,1), factor 2 or 3).
 - Evaluated with `eval.py` (in this record; a copy of `results/o016/eval.py` writing `results/a012/eval.md`). It runs
   `cases/channel395/validate/compare.py --halves` and compares with v1 and with the scorecard-v2 bar.
 
