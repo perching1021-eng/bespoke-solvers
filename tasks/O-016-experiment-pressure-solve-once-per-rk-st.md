@@ -41,3 +41,4 @@ Adopted if accuracy holds as above AND the projected gain at $10^4$ ranks is ≥
 ## Notes log
 - 2026-12-12 12:15 UTC orch: created
 - 2026-12-12 12:23 UTC aniruddh: claimed
+- 2026-12-12 12:36 UTC aniruddh: Step 1 done: records o016-projection-a2a-options (table), -requirement-ge1, -asymptote. Gain at 1e4 strong: O-016 +34 % strict / +73 % ASSUMED, O-015 +21 %, A-004 <= +20 %. Nothing on 60x76x90 reaches 1; every scenario decays with p (x-pencil layout). Proposed y-pencil layout + bench/model option to orch.
