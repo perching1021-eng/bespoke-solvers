@@ -2,7 +2,7 @@
 
 **What:** the timing series of scorecard v3 (A-014). Queue job 318 on `aniruddh-lab-12900k-2`, build 9ac6742 (A-015 agglomeration; `run.dims auto` from
 #74's alpha/beta halo model, which ignores agglomeration). The command was `bench/perf_channel395.sh` with `MESH=60x76x90 DIMS=auto OURS_ONLY=1
-VARIANT=mgf2` and `poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2`. The series are stock 60x76x45, x4 120x76x180 and
+VARIANT=mgf2` and `poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2`. The series are stock 60x76x90, x4 120x76x180 and
 x16 240x76x360, at np 1/2/4, 5 repeats each. P-cores were pinned (`bindings.txt`). `perf.txt` is the job log. Each `ours-*/record/` is the harness record,
 and each `ours-*/runs/*/run.json` is one run.
 
