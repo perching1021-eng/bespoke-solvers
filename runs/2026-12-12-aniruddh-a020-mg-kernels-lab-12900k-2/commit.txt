@@ -1,0 +1,1 @@
+41e799c solver(core,case): PoissonMG per-kernel wall-time split (MgOptions::timers, poisson.mg_timers): ghosts, smooth, residual, restrict, prolong, coarse, other; run.json mg_k_<kernel>_s (A-020)

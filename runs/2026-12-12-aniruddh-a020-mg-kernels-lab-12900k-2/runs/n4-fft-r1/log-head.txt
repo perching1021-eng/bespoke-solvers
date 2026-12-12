@@ -1,0 +1,12 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a020/n4-fft-r1
+[     0.000s r0 INFO ] process grid auto: 1 x 4 x 1, model 1.98e+04 us/step (latency 66 + bandwidth 1.97e+04); MPI default 1 x 2 x 2: valid, 2.41e+04 us/step
+[     0.006s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.006s r0 INFO ] channel395: mesh 60x76x90, ranks 4 (process grid 1x4x1), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/o016/in/restart.bin
+[     0.013s r0 INFO ] initial: bulk 0.133500  max|div| 5.83e-16  rms|div| 1.57e-16  CFL 0.975
+[     0.013s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     1.597s r0 INFO ]    12050    2052.94  1.010  0.1335000  6.4050e-05  0.008003  0.008010  5.55e-16  1.57e-16    31.67
+[     3.185s r0 INFO ]    12100    2062.01  1.024  0.1335000  6.4242e-05  0.008015  0.008024  6.38e-16  1.57e-16    31.75
+[     4.768s r0 INFO ]    12150    2070.76  0.991  0.1335000  6.4827e-05  0.008052  0.008095  5.97e-16  1.57e-16    31.66
+[     6.350s r0 INFO ]    12200    2079.63  0.978  0.1335000  6.5714e-05  0.008106  0.008119  7.77e-16  1.57e-16    31.64
+[     7.933s r0 INFO ]    12250    2088.50  0.973  0.1335000  6.5632e-05  0.008101  0.008089  6.38e-16  1.56e-16    31.66
+[     9.523s r0 INFO ]    12300    2096.99  1.028  0.1335000  6.5293e-05  0.008080  0.008064  7.49e-16  1.56e-16    31.81

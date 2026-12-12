@@ -1,0 +1,176 @@
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:519:39: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:495:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:519:39: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:495:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:314:10: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:310:10: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:306:10: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:312:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:320:12: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:329:40: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:389:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:407:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:529:6: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:621:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:621:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:609:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:609:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:594:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:594:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:622:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:644:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:644:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:656:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:646:37: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:621:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:621:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:609:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:609:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:594:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:594:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:622:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:644:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:644:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:656:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:443:32: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:443:32: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:186:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:186:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:186:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:97:72: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:97:72: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:97:72: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:116:11: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:122:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:125:18: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:149:14: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:153:16: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:155:14: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:159:58: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:146:14: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:172:14: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:226:10: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:383:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized: loop vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:370:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:389:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:407:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:465:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:443:32: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:443:32: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:443:32: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:437:32: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:431:28: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:557:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:529:6: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:795:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:795:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:795:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:731:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:731:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:740:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:740:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:740:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:726:28: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:726:28: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:717:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:717:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:717:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:282:23: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:744:12: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:767:24: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:801:5: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a020/solvers/channel395/src/core/poisson_mg.cpp:805:21: optimized: basic block part vectorized using 16 byte vectors

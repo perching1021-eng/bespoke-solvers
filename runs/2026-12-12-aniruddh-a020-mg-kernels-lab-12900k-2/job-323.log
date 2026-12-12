@@ -1,0 +1,84 @@
+== 323-X-a020-timers-m2 slot X start 2026-12-12T21:39:53Z load 0.97
+41e799c solver(core,case): PoissonMG per-kernel wall-time split (MgOptions::timers, poisson.mg_timers): ghosts, smooth, residual, restrict, prolong, coarse, other; run.json mg_k_<kernel>_s (A-020)
+== ctest 2026-12-12T21:39:58Z
+ctest rc=0
+100% tests passed out of 12
+-- m2-mg-1.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 1.4e-04 s, kernels 0.004038 s vs solve 0.004038 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 3.4% smooth 42.8% residual 10.9% restrict 9.1% prolong 25.3% coarse 3.6% other 4.9% (comm 0.0%)|ALL PASS|
+-- m2-mg-2.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 1.2e-04 s, kernels 0.003971 s vs solve 0.003971 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 6.8% smooth 30.0% residual 6.5% restrict 18.5% prolong 31.4% coarse 3.6% other 3.1% (comm 9.8%)|ALL PASS|
+-- m2-mg-3.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 7.9e-05 s, kernels 0.002539 s vs solve 0.002539 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 18.8% smooth 31.1% residual 6.2% restrict 11.7% prolong 23.2% coarse 5.8% other 3.1% (comm 21.7%)|ALL PASS|
+-- m2-mg-6.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 7.2e-05 s, kernels 0.002851 s vs solve 0.002851 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 19.5% smooth 23.0% residual 4.2% restrict 19.3% prolong 25.8% coarse 5.7% other 2.5% (comm 26.2%)|ALL PASS|
+-- m2-mg90-1.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 2.3e-04 s, kernels 0.035151 s vs solve 0.035151 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 6.2% smooth 40.9% residual 10.1% restrict 11.2% prolong 24.1% coarse 0.6% other 6.8% (comm 0.0%)|ALL PASS|
+-- m2-mg90-5.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 2.4e-04 s, kernels 0.010684 s vs solve 0.010684 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 18.1% smooth 30.5% residual 9.7% restrict 10.6% prolong 16.9% coarse 2.2% other 12.0% (comm 17.1%)|ALL PASS|
+-- m2-mg90xz-6.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 2.4e-04 s, kernels 0.011940 s vs solve 0.011940 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 18.1% smooth 26.6% residual 9.0% restrict 14.2% prolong 17.9% coarse 2.0% other 12.1% (comm 16.6%)|ALL PASS|
+-- m2-mgxz-4.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 1.1e-04 s, kernels 0.003944 s vs solve 0.003944 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 24.3% smooth 27.3% residual 4.1% restrict 16.2% prolong 20.9% coarse 4.5% other 2.8% (comm 22.3%)|ALL PASS|
+-- m2-mgxz-6.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 1.0e-04 s, kernels 0.004371 s vs solve 0.004371 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 56.9% smooth 15.7% residual 2.3% restrict 7.0% prolong 10.5% coarse 4.2% other 3.5% (comm 60.1%)|ALL PASS|
+-- m2-mgxz-8.log: PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 9.7e-05 s, kernels 0.004155 s vs solve 0.004155 s)|info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 45.6% smooth 19.7% residual 2.3% restrict 11.5% prolong 14.2% coarse 4.3% other 2.3% (comm 45.1%)|ALL PASS|
+vec report rc 1 cc1plus: error: ignoring possibly conflicting option ‘-fopt-info-vec-missed=/home/aniruddhs/bespoke-solvers/results/a020/vec-missed.txt’ [-Werror]
+cc1plus: all warnings being treated as errors
+
+  303 /home/aniruddhs/bespoke-solvers/results/a020/vec-optimized.txt
+wc: /home/aniruddhs/bespoke-solvers/results/a020/vec-missed.txt: No such file or directory
+  303 total
+== timing start 2026-12-12T21:40:54Z load 0.94
+n5-fft-r1 rc=0 21:41:02
+n5-mg-r1 rc=0 21:41:11
+n5-mgt-r1 rc=0 21:41:20
+n5-mxt-r1 rc=0 21:41:29
+n1-fft-r1 rc=0 21:41:58
+n1-mgt-r1 rc=0 21:42:31
+n4-fft-r1 rc=0 21:42:40
+n4-mgt-r1 rc=0 21:42:55
+n5-fft-r2 rc=0 21:43:03
+n5-mg-r2 rc=0 21:43:12
+n5-mgt-r2 rc=0 21:43:21
+n5-mxt-r2 rc=0 21:43:30
+n1-fft-r2 rc=0 21:44:00
+n1-mgt-r2 rc=0 21:44:32
+n4-fft-r2 rc=0 21:44:42
+n4-mgt-r2 rc=0 21:44:56
+n5-fft-r3 rc=0 21:45:05
+n5-mg-r3 rc=0 21:45:14
+n5-mgt-r3 rc=0 21:45:23
+n5-mxt-r3 rc=0 21:45:32
+n1-fft-r3 rc=0 21:46:02
+n1-mgt-r3 rc=0 21:46:34
+n4-fft-r3 rc=0 21:46:44
+n4-mgt-r3 rc=0 21:46:58
+x4n4-mgt-r1 rc=0 21:47:18
+x4n4-mgt-r2 rc=0 21:47:38
+[     0.000s r0 INFO ] process grid (multigrid) auto: 4 x 1 x 1, modelled halo 37.3 ms/step, multigrid span 1.09 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.40)
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 1
+[     0.008s r0 INFO ] Poisson: multigrid, levels 60x76x90 > 60x76x45 > [4x1x1 -> 2x1x1 ranks] > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP64
+[     0.008s r0 INFO ] channel395: mesh 60x76x90, ranks 4 (process grid 4x1x1), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/o016/in/restart.bin
+[     0.000s r0 INFO ] process grid (multigrid) auto: 4 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.58)
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 1
+[     0.023s r0 INFO ] Poisson: multigrid, levels 120x76x180 > 120x76x90 > 60x76x45 > [4x1x1 -> 2x1x1 ranks] > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP64
+[     0.023s r0 INFO ] channel395: mesh 120x76x180, ranks 4 (process grid 4x1x1), dt adaptive (CFL 1), LES WALE, init laminar
+n1-fft-r1 1x1x1 0.098583112 7.63685595 None 
+n1-fft-r2 1x1x1 0.0983888377 7.59826728 None 
+n1-fft-r3 1x1x1 0.0985665213 7.65667352 None 
+n1-mgt-r1 1x1x1 0.106907446 10.0764895 10.7952905 coarse=0.071 ghosts=0.675 other=0.670 prolong=2.560 residual=1.122 restrict=1.260 smooth=4.436
+n1-mgt-r2 1x1x1 0.106807962 10.0341755 10.7499842 coarse=0.071 ghosts=0.670 other=0.669 prolong=2.565 residual=1.089 restrict=1.243 smooth=4.443
+n1-mgt-r3 1x1x1 0.106963234 10.089872 10.8085835 coarse=0.070 ghosts=0.673 other=0.673 prolong=2.563 residual=1.127 restrict=1.265 smooth=4.438
+n4-fft-r1 1x4x1 0.0319051011 2.58053915 None 
+n4-fft-r2 1x4x1 0.031907008 2.57472342 None 
+n4-fft-r3 1x4x1 0.0318345301 2.55068102 None 
+n4-mgt-r1 4x1x1 0.0470207358 6.04546958 6.4785109 coarse=0.074 ghosts=0.870 other=0.410 prolong=1.231 residual=0.454 restrict=1.397 smooth=2.042
+n4-mgt-r2 4x1x1 0.0469243344 6.0139797 6.43906374 coarse=0.073 ghosts=0.880 other=0.405 prolong=1.234 residual=0.433 restrict=1.395 smooth=2.019
+n4-mgt-r3 4x1x1 0.0469592866 6.03374723 6.45995703 coarse=0.073 ghosts=0.892 other=0.410 prolong=1.233 residual=0.440 restrict=1.392 smooth=2.020
+n5-fft-r1 1x1x5 0.0277272268 2.27432685 None 
+n5-fft-r2 1x1x5 0.0277896096 2.2647352 None 
+n5-fft-r3 1x1x5 0.0278124043 2.2700122 None 
+n5-mg-r1 1x1x5 0.0295460352 2.92069222 None 
+n5-mg-r2 1x1x5 0.0296005932 2.92352004 None 
+n5-mg-r3 1x1x5 0.0296998784 2.9201004 None 
+n5-mgt-r1 1x1x5 0.029595814 2.93970019 3.15108452 coarse=0.072 ghosts=0.619 other=0.245 prolong=0.537 residual=0.354 restrict=0.365 smooth=0.959
+n5-mgt-r2 1x1x5 0.0305906509 3.02559785 3.23658829 coarse=0.076 ghosts=0.619 other=0.261 prolong=0.557 residual=0.355 restrict=0.372 smooth=0.996
+n5-mgt-r3 1x1x5 0.0306997882 3.04204547 3.2517457 coarse=0.075 ghosts=0.606 other=0.269 prolong=0.557 residual=0.360 restrict=0.368 smooth=1.016
+n5-mxt-r1 1x1x5 0.0285152981 2.78394529 2.97685729 coarse=0.073 ghosts=0.430 other=0.568 prolong=0.634 residual=0.311 restrict=0.272 smooth=0.688
+n5-mxt-r2 1x1x5 0.0299579906 2.92670411 3.11289657 coarse=0.075 ghosts=0.489 other=0.571 prolong=0.662 residual=0.316 restrict=0.289 smooth=0.711
+n5-mxt-r3 1x1x5 0.0298405216 2.93093276 3.10490656 coarse=0.076 ghosts=0.492 other=0.558 prolong=0.666 residual=0.316 restrict=0.278 smooth=0.720
+x4n4-mgt-r1 4x1x1 0.200918151 6.88287263 8.62991886 coarse=0.025 ghosts=1.394 other=0.755 prolong=1.127 residual=0.911 restrict=1.304 smooth=3.113
+x4n4-mgt-r2 4x1x1 0.200760012 6.87459836 8.59848157 coarse=0.025 ghosts=1.379 other=0.752 prolong=1.127 residual=0.908 restrict=1.296 smooth=3.111
+end 2026-12-12T21:47:39Z
+== 323-X-a020-timers-m2 end 2026-12-12T21:47:39Z rc=0
