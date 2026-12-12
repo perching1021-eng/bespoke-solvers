@@ -1,7 +1,7 @@
 ---
 id: A-012
 title: Experiment: multigrid pressure-solve prototype, measure cost factor F vs the FFT direct solve at matched accuracy (card halo-only-multigrid-pressure; decides O-017)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -63,3 +63,4 @@ away from the walls. The $y$-line smoother handles the strong $y$ coupling, but 
 - 2026-12-12 17:05 UTC aniruddh: created
 - 2026-12-12 17:05 UTC aniruddh: claimed
 - 2026-12-12 17:24 UTC aniruddh: 17:3xZ: branch aniruddh/A-012-mg-prototype (3 commits): core/poisson_mg.{hpp,cpp} (y-line red-black GS, x/z semi-coarsening by 2/3/5/7 with an anisotropy rule, bilinear up / average down, coarsest gathered + DFT/Thomas direct), poisson.solver=fft|mg + mg_* keys, timer poisson_solve, tests/test_mg.cpp. Lab-2 job 260: converges to the FFT solution (residual 1e-12), 0 all-to-alls, V(1,1) factor 0.33-0.36 on 60x76x90 (np 1, 5), F cold to 1e-6 = 4.5-4.9. Job 270 (old build): 300-step runs np1: F 2.2 at tol 1e-2, 3.3 at 1e-3. Job 271 queued: cycle-type bench + fixed-cycle runs. Next: matched-accuracy full-window runs at the loosest tol.
+- 2026-12-12 18:13 UTC aniruddh: claimed -> review -- PR #60; records a012-mg-round3-m60x76x90-lab-12900k-2, a012-acc-m60x76x90-lab-12900k, a012-mg-trend-lab-12900k-2, o017-layout-projection-v3; d1 job 291 (final-build ctest + accuracy) pending
