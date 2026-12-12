@@ -1,0 +1,16 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=results/o016/ab-extrap-check
+[     0.000s r0 INFO ] process grid auto: 1 x 4 x 1, model 1.98e+04 us/step (latency 66 + bandwidth 1.97e+04); MPI default 1 x 2 x 2: valid, 2.41e+04 us/step
+[     0.007s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.007s r0 INFO ] channel395: mesh 60x76x90, ranks 4 (process grid 1x4x1), dt adaptive (CFL 1), LES WALE, init restart:results/o009/s1/restart.bin
+[     0.051s r0 INFO ] initial: bulk 0.133500  max|div| 5.83e-16  CFL 0.975
+[     0.051s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  ms/step
+[     1.676s r0 INFO ]    12050    2051.07  0.945  0.1335000  6.4070e-05  0.008004  0.008019  1.15e-14    32.50
+[     3.271s r0 INFO ]    12100    2058.53  0.993  0.1335000  6.4407e-05  0.008025  0.008031  6.88e-15    31.91
+[     4.933s r0 INFO ]    12150    2063.47  1.347  0.1335000  6.4581e-05  0.008036  0.008038  9.33e-15    33.24
+[     6.569s r0 INFO ]    12200    2069.22  0.981  0.1335000  6.4987e-05  0.008061  0.008097  7.77e-16    32.71
+[     8.226s r0 INFO ]    12250    2075.61  0.939  0.1335000  6.5953e-05  0.008121  0.008130  4.88e-15    33.14
+[     9.864s r0 INFO ]    12300    2081.29  0.991  0.1335000  6.6355e-05  0.008146  0.008163  2.78e-15    32.77
+[    11.581s r0 INFO ]    12350    2088.44  1.596  0.1335000  6.6118e-05  0.008131  0.008111  9.33e-15    34.32
+[    14.129s r0 INFO ]    12400    2094.90  0.909  0.1335000  6.5523e-05  0.008095  0.008080  7.33e-15    50.98
+[    14.135s r0 INFO ] time per step 35.241 ms over 395 measured steps (max over ranks); per step, rank 0: 6.0 halo exchanges, 30.2 messages, 1294.6 kB; 4.0 all-to-alls (1240.3 kB); 4.1 global reductions (incl. logging)
+[    14.137s r0 INFO ] done in 14.137 s; wrote results/o016/ab-extrap-check/run.json

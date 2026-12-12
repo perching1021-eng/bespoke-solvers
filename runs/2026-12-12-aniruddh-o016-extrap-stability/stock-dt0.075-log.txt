@@ -1,0 +1,14 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=1 threads/rank=2 config=(none) out=results/o016/stab-extrapolated-dt0.075
+[     0.000s r0 INFO ] process grid auto: 1 x 1 x 1, model 0 us/step (latency 0 + bandwidth 0); MPI default 1 x 1 x 1: valid, 0 us/step
+[     0.003s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.003s r0 INFO ] channel395: mesh 40x50x30, ranks 1 (process grid 1x1x1), dt 0.075, LES WALE, init laminar
+[     0.007s r0 INFO ] initial: bulk 0.133500  max|div| 3.33e-15  CFL 0.233
+[     0.007s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  ms/step
+[     0.260s r0 INFO ]       20       1.50  0.236  0.1335000  7.6464e-06  0.002765  0.002782  3.89e-16    12.66
+[     0.510s r0 INFO ]       40       3.00  0.227  0.1335000  7.7937e-06  0.002792  0.002799  3.89e-16    12.52
+[     0.765s r0 INFO ]       60       4.50  0.225  0.1335000  7.8588e-06  0.002803  0.002807  3.61e-16    12.71
+[     1.015s r0 INFO ]       80       6.00  0.223  0.1335000  7.8943e-06  0.002810  0.002812  3.33e-16    12.51
+[     1.265s r0 INFO ]      100       7.50  0.217  0.1335000  7.9189e-06  0.002814  0.002816  3.33e-16    12.52
+[     1.516s r0 INFO ]      120       9.00  0.214  0.1335000  7.9396e-06  0.002818  0.002819  3.33e-16    12.55
+[     1.517s r0 INFO ] time per step 12.592 ms over 115 measured steps (max over ranks); per step, rank 0: 6.1 halo exchanges, 24.4 messages, 831.4 kB; 4.0 all-to-alls (0.0 kB); 3.2 global reductions (incl. logging)
+[     1.518s r0 INFO ] done in 1.518 s; wrote results/o016/stab-extrapolated-dt0.075/run.json

@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "slug": "o016-extrap-stability",
+ "kind": "validation",
+ "question": "O-016: stability of time.pressure_stages=last with time.pressure_guess=extrapolated: stock 40x50x30 at fixed dt 0.075/0.15/0.3 (120 steps, np 1) and 60x76x90 at time.cfl 1 (400 steps from the o009 s1 restart, np 4)",
+ "created_utc": "2026-12-12T18:45:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-laptop",
+ "git": {
+  "describe": "e441de98e5-dirty (O-016 working tree, merged as #56)",
+  "branch": "aniruddh/O-016-pressure-once",
+  "dirty": true
+ },
+ "host": {
+  "hostname": "aniruddh-laptop"
+ },
+ "command": "channel395 --set time.pressure_stages=last --set time.pressure_guess=extrapolated [-grid stock --set time.dt=D -init laminar -steps 120 | -grid 60x76x90 --set time.cfl=1.0 -init restart:o009 s1 -steps 400]",
+ "parser": "log.txt",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "stock_dt0.3": "NaN from step 40 (CFL 1.85 at step 20)",
+  "stock_dt0.15": "stable 120 steps",
+  "stock_dt0.075": "stable 120 steps",
+  "m60x76x90_cfl1": {
+   "cfl_overshoot_max": 1.596,
+   "dt_50step_mean_first": 0.1492,
+   "dt_50step_mean_range_after": [
+    0.0988,
+    0.143
+   ],
+   "dt_mean_all_reference": 0.174
+  }
+ }
+}
