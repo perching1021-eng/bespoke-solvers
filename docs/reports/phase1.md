@@ -1,4 +1,4 @@
-# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-12)
+# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-13)
 
 > **Draft for review by both humans** (T-020's definition of done). The evidence is complete as of 12 December:
 > - **Scorecard v2** (`scorecard-v2-o014`, §4.1): every gate passes on the scorecard mesh (60×76×90), and the verdict is
@@ -9,6 +9,10 @@
 >
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35, #45, #48).
 >
+> **Update, 13 December:** the scale route was chosen and built: a halo-only multigrid pressure solve (ADR-0009, §7). Its projection
+> no longer decays with the core count. Scorecard v3 re-runs every gate with it. Accuracy, refinement and the hold-out pass; the
+> timing series is running.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedups are quoted only from scorecard v2, the one
 > CLAIMABLE scorecard (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
 
@@ -17,8 +21,13 @@
 - **Measured, single machine: 1.26×.** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
-- **PROJECTED, network ASSUMED: at target scale, ours as built is slower than pimpleFoam.**
-  - Projected speedup at $10^3$ / $10^4$ / $10^5$ cores: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak).
+- **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
+  the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
+  - Multigrid, runs sized so that its hierarchy divides (`o017-layout-projection-v6`):
+    - weak scaling: 1.19× / 1.22× / 1.22× at $10^3$ / $10^5$ / $10^6$ cores;
+    - strong scaling: 1.24× / 0.96× / 1.01× / 1.70× at $10^3$ / $10^4$ / $10^5$ / $10^6$.
+    - These are projections, not speedup claims. They rest on a multigrid cost measured on one desktop.
+  - FFT, as in scorecard v2: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak) at $10^3$ / $10^4$ / $10^5$ cores.
   - Why: the 12 all-to-alls per step move the whole field. Ours is network-bandwidth-bound from $10^4$ ranks in strong scaling, and
     at every scale in weak scaling. pimpleFoam stays compute-bound (§5).
   - **Sensitivity to the network assumption.** With twice the assumed node bandwidth (25 instead of 12.5 GB/s), the projection is
@@ -32,7 +41,9 @@
   desktop.
 - The cheaper 40×50×60 mesh passes the accuracy bar (7.41× at x16 on 4 cores on the same desktop, `crosscheck-x16-o014`), but it
   fails refinement gate B.3b. The next mesh that passes costs about 5.3× more (cells × time step).
-- **Limitation:** gate B.3b applies to our solver only. pimpleFoam's stock mesh was not put through it.
+- **Gate B.3b on pimpleFoam (answered since).** pimpleFoam passes B.3b on both of its refinement pairs (A-011: `a011-of-60x76x45`, `a011-of-40x50x60`, `a011-of-60x76x90`).
+  Its run-to-run spread in $U^+$ is larger than the window-halves σ suggests (`a011-of-60x76x90-np6`), which matters for reading
+  small $U^+$ differences (§7).
 
 1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (60×76×90 per box) it meets
    the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24.7-turnover
@@ -58,12 +69,10 @@
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
-5. **Scale** (the second headline; §5). The projected deficit sets the next agenda: cut the all-to-all traffic (Aniruddh's choice,
-   12 December; §7). The candidates are:
-   - fewer pressure solves per step;
-   - FP32 transposes;
-   - a wall-normal solve without transposes;
-   - grid autotuning and node-aware placement.
+5. **Scale** (the second headline; §5 and §7). Cutting the all-to-all traffic was tried first and could not close the gap: no
+   combination of the cuts reaches 1 at scale. The layout study (O-017) then chose a halo-only multigrid pressure solve with no
+   all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve now costs 1.09× the FFT solve on
+   5 cores of a desktop.
 6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
    The measurements it would take are listed in §6.
 
@@ -402,6 +411,55 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
 - Pressure once per RK step (O-016) was rejected at matched accuracy. Multigrid on $p_x \times 1 \times p_z$ is built (A-013, #66);
   coarse-level agglomeration is next.
 
+**Update, 13 December: the multigrid operating point, its cost, and scorecard v3.**
+- **One cycle per solve borrows accuracy, so the operating point is 2 fixed V(2,1) cycles** (ADR-0009 amendment, #75).
+  - Over 4 + 4 full-window runs, one cycle per solve moves $\mathrm{Re}_\tau$ by −1.1 and $\varepsilon_{\overline{uv}^+}$ by −0.0011
+    toward the DNS (Welch $t$ −4.1; `a012-spread-m60x76x90`). Each run alone passed. Two cycles do not move them (every $|t| < 2$,
+    `a012-spread-t2-m60x76x90`).
+  - At 2 cycles the end-of-step divergence is 10× lower: median $\max|\nabla\cdot U| \approx 6.5\times10^{-4}\,U_b/\delta$.
+- **Cost of the solve, $F$ = multigrid ÷ FFT solve time** (60×76×90, 5 cores of a lab desktop). Each lever below has a run record:
+
+  | change | $F$ at 5 cores | verdict | record |
+  |---|---|---|---|
+  | 2 fixed cycles, as built | 1.32 | baseline | `a012-mg-round3-m60x76x90-lab-12900k-2` |
+  | cycle shapes (A-017) | no shape reaches the residual at a lower $F$ | rejected | `a017-shapes-m60x76x90-lab-12900k-2` |
+  | FP32 cycles, FP64 residual (A-016) | 1.23 (−5.6 %) | kept as an option | `a016-mixed-m60x76x90-lab-12900k-2` |
+  | smoother data layout (A-018) | 0–13 % on one pass | rejected | `a018-smooth-layout-bench-lab-12900k` |
+  | per-kernel timers (A-020) | found the grid transfers at 29 % of the solve; the interpolation loop did not vectorise | diagnostic | `a020-mg-kernels-lab-12900k-2` |
+  | **vectorisable transfers (A-021)** | **1.09** (0.99 on 1 core); the time step is level with FFT's | adopted | `a021-mg-transfers-lab-12900k-2` |
+
+  What is left at 5 cores: smoothing 36 %, ghost exchange 23 %, residual 13 %. The ghost exchange is next (A-023, running).
+- **Process grid** (A-019). Coarse multigrid levels that do not divide among the ranks are gathered onto fewer ranks (agglomeration).
+  On a badly chosen grid the critical path of the hierarchy grows, and the solve stopped scaling on the desktop
+  (`a019-v3oldgrids-lab-12900k`).
+  - The solver now scores each grid by that critical path and chooses accordingly: at 4 cores the solve per step fell by 21–48 %
+    (`a019-v3perf-lab-12900k-4`, against d1's old grids).
+  - At $10^5$–$10^6$ ranks, a naive rank count costs 10–20 % (`o017-layout-projection-v5`). Hence a **sizing rule**: choose the mesh
+    and the rank count so that each rank's $x$-$z$ block coarsens at least 3 times before agglomerating (blocks of $2^a$ cells per
+    side). The solver warns at start-up when a run breaks it (A-022).
+- **PROJECTED with these measured inputs** (network ASSUMED; `o017-layout-projection-v6`, sized runs):
+
+  | cost ratio, pimpleFoam ÷ ours | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
+  |---|---|---|---|---|
+  | weak | 1.19 | 1.21 | 1.22 | 1.22 |
+  | strong | 1.24 | 0.96 | 1.01 | 1.70 |
+
+  - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
+  - Strong scaling dips to parity at $10^4$–$10^5$, where the strong problem's blocks get small. There a lower $F$ still pays.
+  - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
+- **Scorecard v3** (A-014): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Each part so far passes in a dry run
+  of `bench/score.py`; this is not yet a scorecard:
+  - accuracy: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of scorecard v2's FFT run, $\mathrm{Re}_\tau$ 400.4
+    (`a014-v3-acc-60x76x90-lab-12900k-2`);
+  - refinement against 90×114×135: B.3b passes, and every error falls (`a014-v3-ref2-90x114x135-lab-12900k-2`);
+  - $\mathrm{Re}_\tau$ 590 hold-out: every quantity far inside its bar, $\mathrm{Re}_\tau$ 618.2 against v2's 616.5
+    (`a014-v3-h590-90x114x135-lab-12900k`);
+  - timing: on the scorecard desktop, with the A-021 code; running. Its verdict and the measured ratio replace this line when they exist.
+- **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
+  runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
+  difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
+  itself evidence of a solver difference. An ensemble of runs would measure the spread properly.
+
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
   [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
@@ -419,3 +477,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   - process-grid sweep: `a003-sweep-lab-12900k`;
   - bandwidth and noise: `t008-*-lab-12900k`.
 - Machine file: `bench/machines/aniruddh-lab-12900k.md`.
+- Multigrid (13 December): the operating point `a012-spread-m60x76x90` and `a012-spread-t2-m60x76x90`; the levers `a016-*`, `a017-*`,
+  `a018-*`, `a019-*`, `a020-mg-kernels-lab-12900k-2` and `a021-mg-transfers-lab-12900k-2`; the projections
+  `o017-layout-projection-v4`, `-v5` and `-v6`; scorecard v3 so far `a014-v3-*`. The ledger `performance-ledger.md` has one row per
+  change.
