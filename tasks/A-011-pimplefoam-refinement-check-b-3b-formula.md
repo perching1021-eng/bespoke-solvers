@@ -1,0 +1,32 @@
+---
+id: A-011
+title: pimpleFoam refinement check (B.3b formula) at 40x50x60 vs 60x76x90, plus stock 40x50x30 vs 60x76x45
+status: open
+owner: 
+phase: 1f
+module: cases/channel395/openfoam
+depends: []
+created: 2026-12-12 by aniruddh
+updated: 2026-12-12
+---
+
+## Goal
+Aniruddh (2026-12-12, interactive): check whether pimpleFoam itself passes refinement gate B.3b at the mesh where ours fails it.
+- Run pimpleFoam (stock numerics) on **40×50×60** and on the 1.5×-refined **60×76×90**, the same cell counts as ours' B.3b pair
+  (`t017-z2-w24` vs `o009-ours-60x76x90-v1`). The wall-normal grading is OpenFOAM's own (simpleGrading 10.7028 per half).
+- Apply B.3b's formula to OpenFOAM's pair: $\varepsilon_\text{ref} - \varepsilon_\text{base} \le k\sqrt{\sigma_\text{ref}^2 + \sigma_\text{base}^2}$ per quantity.
+- Also, cheaply: OpenFOAM's stock mesh 40×50×30 (`o007-of-consistent`) against 60×76×45, which answers the limitation in T-020 (B.3b
+  applied to ours only).
+
+## Method
+`run_accuracy.sh` gains `MESH=NXxNYxNZ` (cells per box; NY even, split over the two graded halves). The stock turbulent initial field is
+mapped onto the new mesh with `mapFields -consistent`. The protocol is otherwise that of `o007-of-consistent`: T_HALF 1500, the first
+third discarded, two halves, `to_profile.py`, `compare.py --halves`.
+
+**Δt policy:** constant Courant number, like ours' CFL policy in its B.3b pair. Δt = 0.2 × (40 / NX): 0.2 at NX 40, 0.1333 at NX 60.
+
+## Result goes to
+T-020 §4 (refinement consistency) and the limitation paragraph.
+
+## Notes log
+- 2026-12-12 12:30 UTC aniruddh: created
