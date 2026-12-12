@@ -7,7 +7,7 @@ verdict should sit on the threshold.
 **Setup:** the same as `t017-z2-cfl10`, except for the window length and the build.
 - Same spin-up restart `results/t017/z2-s1/restart.bin`, same mesh `results/a008/grid-z2.dat`, `time.cfl=1.0`, statistics every 7
   steps from step 0.
-- 11030 steps, about 2990 time units. The window was fixed at 3000 units before the run (log line DECISION, 02:3x UTC).
+- 11030 steps, about 2990 time units. The window was fixed at 3000 units before the run (the DECISION log line was written at 02:34 UTC, before the launch at 02:35).
 - Built from main 397a509 (`results/build-acc20`, Release, GCC 16.2.1). That build includes A-007 and A-002 as merged.
 - 2 ranks × 6 threads, `nice 5`. Timings are not measurements.
 - Compared with `compare.py --halves` against MKM 395. pimpleFoam is the same `o007-of-consistent` profile as before.
