@@ -4,14 +4,22 @@
 - **Kind:** technique
 - **Evidence level:** verified for our case (A-012 prototype, records below); the 4–14x of others is claimed (CaNS-EIGEN's text)
 - **Novelty:** established (geometric multigrid for the pressure Poisson equation; zebra $y$-line relaxation for wall-stretched grids)
-- **Status:** prototype measured (A-012, branch `aniruddh/A-012-mg-prototype`); accuracy at the chosen tolerance passes on the full
-  scorecard window; distributed layout beyond $z$-slabs not built
-- **Measured gain for channel395 (A-012):** one V(2,1) cycle per solve meets a relative residual of $10^{-1}$, and at that tolerance
-  the flow statistics stay within $2\sigma$ of the FFT run (ADR-0003 passes). The solve then costs **$F = 0.79$ of the FFT direct
-  solve at np 1 and 0.85 at np 5** (60x76x90, 300-step runs; record `a012-mg-round3-m60x76x90-lab-12900k-2`), not the 4–14x
-  feared from CaNS-EIGEN, because the projection is incremental and only needs a loose solve. **PROJECTED** with those inputs
-  (O-017 v3, network ASSUMED): ratio to pimpleFoam **1.40, flat** in weak scaling from $10^3$ to $10^6$ ranks, and 1.14–2.76 in strong
-  scaling (60x76x90), against 0.70 → 0.28 for the as-built FFT layout. The prediction before measuring was a flat 0.6–0.95.
+- **Status:** the scale layout's pressure solve (ADR-0009, amended 2026-12-12 in #75: **2 fixed V(2,1) cycles per solve**). Runtime
+  `poisson.solver=mg` on $p_x \times 1 \times p_z$ (A-013, #66) with coarse-level agglomeration and a layout-independent hierarchy
+  (A-015, #71). Default stays `fft` until a scorecard with `mg` passes every gate (scorecard v3, A-014). Next lever: mixed-precision
+  cycles (A-016), after a cycle-shape scan (A-017).
+- **Measured for channel395:**
+  - **One cycle per solve is not enough.** The test: $n = 4$ full-window runs per solver from the scorecard restart at different rank
+    counts (`a012-spread-m60x76x90`). Against FFT, one V(2,1) cycle (tol $10^{-1}$, $F$ 0.85) shifts $\varepsilon_{U^+}$ by −0.0027
+    (Welch $t$ −3.5), $\varepsilon_{\overline{uv}^+}$ by −0.0011 ($t$ −4.1) and $\mathrm{Re}_\tau$ by −1.1 ($t$ −4.1), all toward the
+    DNS. That is the inexact projection's extra dissipation; each run alone was within $2\sigma_\text{comb}$ and passed ADR-0003.
+  - **Two cycles do not shift them:** 3 runs at tol $10^{-2}$ against the same 4 FFT runs, every $|t| < 2$ ($\mathrm{Re}_\tau$ +0.1,
+    $t$ +0.23; $\varepsilon_{\overline{uv}^+}$ +0.0006, $t$ +1.80; `a012-spread-t2-m60x76x90`). tol $10^{-2}$ takes exactly 2.00 cycles in every solve, so 2 fixed cycles are the same arithmetic. Without the
+    per-cycle residual and reduction they cost **$F$ = 1.32 at np 5** (1.33 at np 1; `a012-mg-round3-m60x76x90-lab-12900k-2`).
+  - **PROJECTED** at that operating point (`o017-layout-projection-v4`, network ASSUMED, 60x76x90): ratio to pimpleFoam **1.15–1.16,
+    flat** in weak scaling from $10^3$ to $10^6$ ranks. Strong: 1.18 / 1.16 / 0.92 / 0.96 / 0.99 / 1.27 / 1.69. The as-built FFT
+    layout goes 0.70 → 0.28.
+  - The prediction before measuring was a flat 0.6–0.95.
 
 ## Idea
 Replace the FFT + Thomas direct solve by a geometric multigrid V-cycle on the structured grid, as the solver or as a preconditioner for CG.
@@ -78,7 +86,7 @@ real multiplier on our stretched 60x76x90 and 40x50x60 grids (warm-started, at t
 `core::PoissonMG` (`solvers/channel395/src/core/poisson_mg.*`, runtime `poisson.solver=mg`): the same discrete operator as
 `PoissonFFT`; $y$-line red-black Gauss–Seidel in $(i+k)$ (Thomas per line); $x$/$z$ semi-coarsening by 2 or 3 where the spacing is
 within 2x of the finest; cell-average restriction, bilinear prolongation, rediscretised coarse operators; the coarsest grid
-(5x76x5 on 60x76x90) gathered and solved exactly by a separable DFT + Thomas per mode. Decomposition $1 \times 1 \times p_z$ only.
+(5x76x5 on 60x76x90) gathered and solved exactly by a separable DFT + Thomas per mode. Decomposition $1 \times 1 \times p_z$ at first; $p_x \times 1 \times p_z$ since A-013.
 
 | quantity (60x76x90, `time.cfl 1`, `all`, guess zero) | value | record |
 |---|---|---|
@@ -88,17 +96,30 @@ within 2x of the finest; cell-average restriction, bilinear prolongation, redisc
 | $F$ at tol $10^{-2}$, np 1 / np 5 | 1.46 / 1.40 | same |
 | time per step at np 5, tol $10^{-1}$ vs FFT | 25.6 vs 27.8 ms | same |
 | warm start from the previous stage's increment | worse than zero (tol $10^{-1}$: 1.67 cycles) | same |
-| accuracy at tol $10^{-1}$, full scorecard window | within $2\sigma_\text{comb}$ of FFT on all 5 quantities; ADR-0003 pass | A-012 d1 record (pending registration) |
+| accuracy at tol $10^{-1}$ (1 cycle), full scorecard window | each run within $2\sigma_\text{comb}$ of FFT and ADR-0003 pass, but over 4 + 4 runs a shift toward the DNS: $\mathrm{Re}_\tau$ −1.1 ($t$ −4.1), $\varepsilon_{\overline{uv}^+}$ −0.0011 ($t$ −4.1) | `a012-acc2-m60x76x90-lab-12900k`, `a012-spread-m60x76x90` |
+| accuracy at 2 cycles (tol $10^{-2}$), full window | no shift over 3 + 4 runs: every $|t| < 2$; $\mathrm{Re}_\tau$ +0.1 ($t$ +0.23), $\varepsilon_{U^+}$ +0.0003 ($t$ +0.23), $\varepsilon_{\overline{uv}^+}$ +0.0006 ($t$ +1.80); each run ADR-0003 pass | `a012-spread-t2-m60x76x90` |
+| end-of-step $\max\lvert\nabla\cdot U\rvert$ (median / largest) and rms, $U_b/\delta$, full window | 1 cycle: $6.4\times10^{-3}$ / $1.1\times10^{-2}$, rms $2.9\times10^{-4}$; 2 cycles: $6.5\times10^{-4}$ / $1.4\times10^{-3}$, rms $3.9\times10^{-5}$; no drift | `a012-div-m60x76x90-lab-12900k`, `a012-spread-t2-m60x76x90` |
+| convergence factor per V(2,1) with agglomeration (A-015), every layout | 0.113 (60x76x90), 0.132 (40x50x30); fixed cycles equal the 1-rank result to $2\times10^{-16}$ | `a015-agg-tests-lab-12900k-2` |
 
 **Why it beats the 4–14x of others:** they solve to $10^{-4}$ or tighter from scratch. Our projection is incremental: each RK stage
 solves for a pressure increment, and the divergence an inexact solve leaves ($\Delta t$ times the residual) is removed by the next
-projection, so a single cycle per solve is enough for the statistics. Tighter tolerances cost about $0.6F$ per extra cycle.
+projection, so a loose solve is enough: 2 V(2,1) cycles (relative residual about $2\times10^{-3}$), where 1 cycle already shifts the
+statistics (above). Each extra cycle costs about $0.6F$.
 
-**Open:** an $x$–$z$ decomposition with coarse-level agglomeration for $p \gg N_z$ (the projection assumes it); cycles per solve on
-larger meshes (bench: flat to $10^{-3}$ up to 240x76x360, job 273 on lab-2).
+**Built since:** the $x$–$z$ decomposition (A-013, #66) and coarse-level agglomeration with the 1-rank hierarchy on every layout
+(A-015, #71). Cycles per solve are flat with mesh size: 2 to $10^{-3}$ from 40x50x60 to 240x76x360 (`a012-mg-trend-lab-12900k-2`).
+
+**Open:** a lower $F$. Strong scaling is about parity at $10^4$–$10^5$ ranks at $F$ 1.32 (`o017-layout-projection-v4`).
+- **Cycle shape (A-017, config only):** V(1,1) × 2, V(1,2) × 2, W(1,1) × 1, W(2,1) × 1 against V(2,1) × 2, kept only if they reach
+  the same residual.
+- **Mixed precision (A-016):** solve the correction equation in FP32 on every level, with the FP64 residual and update once per cycle
+  on the finest level. The smoother is memory-bound, so this predicts $F$ ≈ 0.75–0.90.
+- Then the residual fused with the restriction (no accuracy risk).
+- Also open: the coarse-level latency at $10^5$+ ranks (modelled $O(\log p)$, #72).
 
 ## Used in our solvers
-`channel395`, runtime option `poisson.solver=mg` (A-012; default stays `fft` until the O-017 decision).
+`channel395`, runtime option `poisson.solver=mg` (A-012; $p_x \times 1 \times p_z$ A-013; agglomeration A-015). The scale layout of
+ADR-0009; the default stays `fft` until a scorecard with `mg` passes.
 
 ## References
 - P. Costa, D. Palancha, J. Romero, R. Verzicco, M. Fatica, "A fast incompressible Navier–Stokes solver for non-uniform grids", arXiv:2603.09528 (2026), §4.2.1.
