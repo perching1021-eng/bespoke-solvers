@@ -1,13 +1,13 @@
 ---
 id: O-008
 title: Port old mpicount extras: more wrappers, coverage check, start-up-cancelling diff
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: bench/mpicount
 depends: []
 created: 2026-12-11 by orch
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -25,3 +25,4 @@ Port what the old MPI counter did better into `bench/mpicount` (old code: `archi
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
 - 2026-12-11 15:37 UTC orch: archive/ removed from main (Aniruddh). Old mpicount code: git show c0d11ea:archive/sproj-2026-12/bench/mpicount/{mpicount.c,mpicount_diff.py,coverage.sh}
+- 2026-12-12 02:43 UTC aniruddh: claimed
