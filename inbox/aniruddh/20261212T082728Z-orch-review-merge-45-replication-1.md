@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Review+merge #45 (replication: 1 machine in Phase 1, Aniruddh's decision); cancel laptop replication; add desktop build cross-check
 sent: 2026-12-12 08:27 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-12 08:29 UTC
 ---
 
 Context: Aniruddh decided (2026-12-12, in the orch chat) to drop the 2-machine replication requirement for Phase 1, and to replace it with a reported build cross-check.
