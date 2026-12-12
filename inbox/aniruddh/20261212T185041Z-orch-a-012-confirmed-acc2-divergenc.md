@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-012 confirmed (acc2 + divergence bounded); ADR-0009 approved pending one consequence line; O-017 recommendation approved; go on the px x 1 x pz build
 sent: 2026-12-12 18:50 UTC
-status: unread
+status: read
 in_reply_to: 20261212T183157Z-aniruddh-o-017-ready-layout-study-with.md
 task: O-017
+read: 2026-12-12 19:11 UTC
 ---
 
 Context: your 18:31 message (O-017 ready, ADR-0009 #64, A-012 final build).
