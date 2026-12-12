@@ -2,13 +2,16 @@
 
 - **Category:** 2, 5
 - **Kind:** technique
-- **Evidence level:** claimed (papers; cost ratios below read from CaNS-EIGEN's text, not reproduced)
+- **Evidence level:** verified for our case (A-012 prototype, records below); the 4–14x of others is claimed (CaNS-EIGEN's text)
 - **Novelty:** established (geometric multigrid for the pressure Poisson equation; zebra $y$-line relaxation for wall-stretched grids)
-- **Status:** idea (O-017 candidate 3)
-- **Predicted gain for channel395:** the only candidate found whose communication is in the **same asymptotic class as pimpleFoam**:
-  halo exchanges plus $O(\log p)$ latency, no all-to-all. So its ratio to pimpleFoam tends to a constant instead of decaying. The price
-  is compute: an iterative solve costs about 4–14x our direct FFT solve per solve (claimed, see below). So whether that constant is
-  $\ge 1$ depends on the mesh and on O-016. To be decided by the O-017 projection with the MG cost as an ASSUMED, swept input.
+- **Status:** prototype measured (A-012, branch `aniruddh/A-012-mg-prototype`); accuracy at the chosen tolerance passes on the full
+  scorecard window; distributed layout beyond $z$-slabs not built
+- **Measured gain for channel395 (A-012):** one V(2,1) cycle per solve meets a relative residual of $10^{-1}$, and at that tolerance
+  the flow statistics stay within $2\sigma$ of the FFT run (ADR-0003 passes). The solve then costs **$F = 0.79$ of the FFT direct
+  solve at np 1 and 0.85 at np 5** (60x76x90, 300-step runs; record `a012-mg-round3-m60x76x90-lab-12900k-2`), not the 4–14x
+  feared from CaNS-EIGEN, because the projection is incremental and only needs a loose solve. **PROJECTED** with those inputs
+  (O-017 v3, network ASSUMED): ratio to pimpleFoam **1.40, flat** in weak scaling from $10^3$ to $10^6$ ranks, and 1.14–2.76 in strong
+  scaling (60x76x90), against 0.70 → 0.28 for the as-built FFT layout. The prediction before measuring was a flat 0.6–0.95.
 
 ## Idea
 Replace the FFT + Thomas direct solve by a geometric multigrid V-cycle on the structured grid, as the solver or as a preconditioner for CG.
@@ -71,8 +74,31 @@ Projection first (O-017): MG cost multiplier swept 3–14x of our measured Poiss
 sensitivity row), coarse-grid latency $O(\log p)$. Only if the projection says it can reach $\ge 1$: a single-node prototype to measure the
 real multiplier on our stretched 60x76x90 and 40x50x60 grids (warm-started, at the tolerance the ADR-0003 gate needs).
 
+## Measured in our code (A-012)
+`core::PoissonMG` (`solvers/channel395/src/core/poisson_mg.*`, runtime `poisson.solver=mg`): the same discrete operator as
+`PoissonFFT`; $y$-line red-black Gauss–Seidel in $(i+k)$ (Thomas per line); $x$/$z$ semi-coarsening by 2 or 3 where the spacing is
+within 2x of the finest; cell-average restriction, bilinear prolongation, rediscretised coarse operators; the coarsest grid
+(5x76x5 on 60x76x90) gathered and solved exactly by a separable DFT + Thomas per mode. Decomposition $1 \times 1 \times p_z$ only.
+
+| quantity (60x76x90, `time.cfl 1`, `all`, guess zero) | value | record |
+|---|---|---|
+| convergence factor per V(2,1) cycle, random rhs (tests and bench) | 0.05–0.13 on 1–5 ranks; 0.22 / 0.53 on 40x50x30 with 3 / 6 ranks ($z$ blocks of 10 / 5) | `a012-mg-round3-m60x76x90-lab-12900k-2` |
+| cycles per solve at tol $10^{-1}$ / $10^{-2}$ in real runs | 1.00 / 2.00 | same |
+| $F$ at tol $10^{-1}$, np 1 / np 5 | 0.79 / 0.85 (fixed 1 cycle: 0.72 / 0.81) | same |
+| $F$ at tol $10^{-2}$, np 1 / np 5 | 1.46 / 1.40 | same |
+| time per step at np 5, tol $10^{-1}$ vs FFT | 25.6 vs 27.8 ms | same |
+| warm start from the previous stage's increment | worse than zero (tol $10^{-1}$: 1.67 cycles) | same |
+| accuracy at tol $10^{-1}$, full scorecard window | within $2\sigma_\text{comb}$ of FFT on all 5 quantities; ADR-0003 pass | A-012 d1 record (pending registration) |
+
+**Why it beats the 4–14x of others:** they solve to $10^{-4}$ or tighter from scratch. Our projection is incremental: each RK stage
+solves for a pressure increment, and the divergence an inexact solve leaves ($\Delta t$ times the residual) is removed by the next
+projection, so a single cycle per solve is enough for the statistics. Tighter tolerances cost about $0.6F$ per extra cycle.
+
+**Open:** an $x$–$z$ decomposition with coarse-level agglomeration for $p \gg N_z$ (the projection assumes it); cycles per solve on
+larger meshes (bench: flat to $10^{-3}$ up to 240x76x360, job 273 on lab-2).
+
 ## Used in our solvers
-Not yet.
+`channel395`, runtime option `poisson.solver=mg` (A-012; default stays `fft` until the O-017 decision).
 
 ## References
 - P. Costa, D. Palancha, J. Romero, R. Verzicco, M. Fatica, "A fast incompressible Navier–Stokes solver for non-uniform grids", arXiv:2603.09528 (2026), §4.2.1.
