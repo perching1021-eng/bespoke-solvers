@@ -1,8 +1,8 @@
 ---
 id: O-016
 title: Experiment: pressure solve once per RK step (Le & Moin), time.pressure_stages=all|last (card pressure-once-per-rk-step)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -40,3 +40,4 @@ Adopted if accuracy holds as above AND the projected gain at $10^4$ ranks is ≥
 
 ## Notes log
 - 2026-12-12 12:15 UTC orch: created
+- 2026-12-12 12:23 UTC aniruddh: claimed
