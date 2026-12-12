@@ -1,0 +1,3 @@
+usage: score.py [-h] [--spec SPEC] [--manifest MANIFEST] [--json JSON]
+                [--self-test]
+score.py: error: unrecognized arguments: --out /home/bespoke/bespoke-solvers/results/eval/scorecard-v1
