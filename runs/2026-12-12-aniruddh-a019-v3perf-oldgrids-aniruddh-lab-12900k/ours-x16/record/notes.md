@@ -1,7 +1,0 @@
-# Run: perf-ours-x16-m60x76x90-mgf2
-
-**Question:** T-018: our solver's time per step at x16 (60x76x90 per box, run.dims auto, time.cfl 1.0, FFTW measure+wisdom, --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2), aniruddh-lab-12900k-2
-**Setup diff vs previous comparable run:** (code commit, config, machine, pinning)
-**Result:** the key numbers (median, spread).
-**Conclusion:** what we now believe, and how confident we are.
-**Next:**
