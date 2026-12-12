@@ -1,0 +1,39 @@
+== 162-X-a016-x16-m4 slot X start 2026-12-12T22:44:45Z load 0.99
+5ed565b Merge branch 'aniruddh/A-020-mg-kernel-timers' into aniruddh/A-021-mg-transfers
+== start 2026-12-12T22:44:45Z load 0.99
+n4-fft-r1 rc=0 22:45:25
+n4-dbl-r1 rc=0 22:46:16
+n4-mix-r1 rc=0 22:46:57
+n1-dbl-r1 rc=0 22:48:39
+n1-mix-r1 rc=0 22:50:13
+n4-fft-r2 rc=0 22:50:53
+n4-dbl-r2 rc=0 22:51:44
+n4-mix-r2 rc=0 22:52:26
+n1-dbl-r2 rc=0 22:54:08
+n1-mix-r2 rc=0 22:55:42
+n4-fft-r3 rc=0 22:56:22
+n4-dbl-r3 rc=0 22:57:13
+n4-mix-r3 rc=0 22:57:54
+n1-dbl-r3 rc=0 22:59:36
+n1-mix-r3 rc=0 23:01:10
+n4-dbl-t rc=0 23:02:01
+n4-mix-t rc=0 23:02:42
+n1-dbl-r1 1x1x1 step 1697.8 solve 553.2 momentum 855.0 ms 0
+n1-dbl-r2 1x1x1 step 1696.7 solve 550.2 momentum 856.4 ms 0
+n1-dbl-r3 1x1x1 step 1697.1 solve 550.5 momentum 856.5 ms 0
+n1-mix-r1 1x1x1 step 1555.3 solve 415.2 momentum 856.3 ms 0
+n1-mix-r2 1x1x1 step 1552.6 solve 414.0 momentum 854.8 ms 0
+n1-mix-r3 1x1x1 step 1554.5 solve 414.2 momentum 856.6 ms 0
+n4-dbl-r1 2x1x2 step 840.3 solve 434.7 momentum 261.7 ms 0
+n4-dbl-r2 2x1x2 step 845.6 solve 440.0 momentum 261.8 ms 0
+n4-dbl-r3 2x1x2 step 845.1 solve 439.6 momentum 261.8 ms 0
+n4-dbl-t 2x1x2 step 844.1 solve 438.2 momentum 261.9 ms 0
+n4-fft-r1 1x1x4 step 651.4 solve 247.2 momentum 265.5 ms None
+n4-fft-r2 1x1x4 step 654.2 solve 250.1 momentum 265.3 ms None
+n4-fft-r3 1x1x4 step 651.5 solve 247.8 momentum 265.5 ms None
+n4-mix-r1 2x1x2 step 677.5 solve 272.3 momentum 261.4 ms 0
+n4-mix-r2 2x1x2 step 694.1 solve 288.4 momentum 261.6 ms 0
+n4-mix-r3 2x1x2 step 674.7 solve 269.1 momentum 261.9 ms 0
+n4-mix-t 2x1x2 step 676.2 solve 270.5 momentum 262.0 ms 0
+end 2026-12-12T23:02:43Z
+== 162-X-a016-x16-m4 end 2026-12-12T23:02:43Z rc=0
