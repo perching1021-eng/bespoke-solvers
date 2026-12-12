@@ -1,4 +1,27 @@
-_Updated: 2026-12-12 12:25 UTC (aniruddh)_
+_Updated: 2026-12-12 12:45 UTC (aniruddh)_
+
+## Aniruddh's directions (2026-12-12, interactive; logged DECISION; memory)
+- **Target:** the projection must be at least **asymptotically better** than pimpleFoam: at least 1 at the large-p end and not still
+  falling. Below 1 asymptotically is unacceptable; small p may be below 1.
+- **The accuracy bar is OpenFOAM, not refinement gate B.3b.** The spec is untouched; any B.3b change goes as a SPEC-CHANGE PR to orch.
+- **Run pimpleFoam's own B.3b check (A-011)**, superseding the earlier "no OF refinement check".
+
+## Running now (desktop queue; watcher b4zjxd4sf on the laptop)
+- A-011, PR #50 (`run_accuracy.sh MESH=`; worktree `results/wt-ofref` at a66d907 on both machines):
+  - 150-P: 60x76x90, dt 0.125, 0.56 s/step, ETA about 18:10Z;
+  - 151-E: 40x50x60, dt 0.2, ETA about 13:50Z;
+  - 152-E: 60x76x45 (against stock o007-of-consistent), queued after 150.
+  - Outputs on the desktop in `results/a011/a011-of-<mesh>/`: errors.json, compare.txt, courant.txt, logs. Copy them back, redact, add
+    notes, register as `a011-of-<mesh>`.
+  - Then apply B.3b's formula: eps_ref - eps_base <= k sqrt(sig_ref^2 + sig_base^2), with k and the margin from spec.json's accuracy
+    section, as score.py does. Pairs: 40x50x60 vs 60x76x90, and o007-of-consistent vs 60x76x45.
+
+## O-016 (claimed): step 1 done
+Records `o016-projection-a2a-options`, `-requirement-ge1`, `-asymptote` (scripts in `results/o016proj/`).
+- On 60x76x90 nothing reaches 1x.
+- On 40x50x60, O-016+ and O-015 give at least 1.75x up to 1e5.
+- Every scenario decays with p, because of the x-pencil layout. A y-pencil layout plus a bench/model option (A-012?) was proposed to orch;
+  waiting for its answer.
 
 ## Now
 - **O-014 evidence is complete. Scorecard v2 = CLAIMABLE [NOT REPLICATED: 1 machine]**, record `scorecard-v2-o014`.
