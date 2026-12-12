@@ -27,8 +27,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     if (d.dims[0] != 1 || d.dims[1] != 1) fail(d, "needs a 1 x 1 x pz process grid (run.dims=1,PZ)");
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
-    if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0))
-        fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0)");
+    if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
+        o_.gamma < 1 || o_.gamma > 2)
+        fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2)");
     int keepZ[3] = {0, 0, 1};
     MPI_Cart_sub(d.comm, keepZ, &commZ_);
     MPI_Comm_rank(commZ_, &rz_);
@@ -36,7 +37,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     lo_ = (rz_ + pz_ - 1) % pz_;
     hi_ = (rz_ + 1) % pz_;
 
-    // The hierarchy: coarsen x and/or z by their smallest factor while a direction's spacing is within 2x of the smallest
+    // The hierarchy: coarsen x and/or z by their smallest factor while a direction's spacing is within aniso x the smallest
     // coarsenable spacing (semi-coarsening for the x-z anisotropy); y is never coarsened (the smoother solves y lines exactly).
     double hx = dx, hz = dz;
     Level L0;
@@ -53,8 +54,8 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
         double hmin = 1e300;
         if (fx > 1) hmin = std::min(hmin, hx);
         if (fz > 1) hmin = std::min(hmin, hz);
-        L.fx = (fx > 1 && hx < 2.0 * hmin) ? fx : 1;
-        L.fz = (fz > 1 && hz < 2.0 * hmin) ? fz : 1;
+        L.fx = (fx > 1 && hx < o_.aniso * hmin * (1 + 1e-12)) ? fx : 1;
+        L.fz = (fz > 1 && hz < o_.aniso * hmin * (1 + 1e-12)) ? fz : 1;
         Level C;
         C.nx = L.nx / L.fx;
         C.nz = L.nz / L.fz;
@@ -352,7 +353,7 @@ void PoissonMG::vcycle(int l) {
     }
     residual(L);
     restrictTo(l);
-    vcycle(l + 1);
+    for (int g = 0; g < o_.gamma; ++g) vcycle(l + 1);
     prolongFrom(l + 1);
     for (int s = 0; s < o_.post; ++s) {
         smooth(L, 1);

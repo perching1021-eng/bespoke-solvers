@@ -45,6 +45,7 @@
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 1, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
 //   (no alias) poisson.mg_guess previous: previous | zero, the first iterate of each solve
+//   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -185,6 +186,11 @@ int run(Env& env) {
         if (mg == "previous") P.mg.warm = true;
         else if (mg == "zero") P.mg.warm = false;
         else ch395::core::fatal(env, "poisson.mg_guess: expected previous or zero (got '" + mg + "')");
+        const std::string cy = cfg.get<std::string>("poisson.mg_cycle", "v");
+        if (cy == "v") P.mg.gamma = 1;
+        else if (cy == "w") P.mg.gamma = 2;
+        else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
+        P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
         if (P.poissonSolver == chan::PoissonSolver::Mg && o.dims == "auto") {   // multigrid runs on 1 x 1 x pz only
             o.dims = "1," + std::to_string(env.size);
             o.py = 1;
@@ -249,9 +255,9 @@ int run(Env& env) {
                  planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
         env.metrics["fft_plan_s"] = planMax;
     } else {
-        log.info("Poisson: multigrid, levels %s; tol %g, max %d cycles, sweeps %d + %d, %s start",
-                 c.poissonMG()->describe().c_str(), P.mg.tol, P.mg.maxCycles, P.mg.pre, P.mg.post,
-                 P.mg.warm ? "warm" : "cold");
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start",
+                 c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
+                 P.mg.maxCycles, P.mg.aniso, P.mg.warm ? "warm" : "cold");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";

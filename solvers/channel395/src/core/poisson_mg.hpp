@@ -5,8 +5,8 @@
 // The method is built for this anisotropy:
 //   - smoother: y-line Gauss-Seidel, red-black in (i + k) (each line is one tridiagonal solve over the whole of y, so the
 //     stiff, graded y direction is solved exactly and never coarsened);
-//   - coarsening in x and z only, by 2, 3, 5 or 7, coarsening a direction only while its spacing is within 2x of the
-//     smallest coarsenable spacing (dx = 3 dz on 60x76x90: z is coarsened alone first);
+//   - coarsening in x and z only, by 2, 3, 5 or 7, coarsening a direction only while its spacing is within MgOptions::aniso
+//     (2) times the smallest coarsenable spacing (dx = 3 dz on 60x76x90: z is coarsened alone first);
 //   - transfers: cell averages down, bilinear (in x, z) interpolation up; the coarse operators are rediscretised;
 //   - the coarsest grid is gathered on every rank and solved directly (Fourier in x, z + tridiagonal in y).
 // The constant in phi is fixed like PoissonFFT's: the mean over x and z of the last y row is 0.
@@ -28,6 +28,8 @@ struct MgOptions {
     int maxCycles = 30;        // with tol > 0: the cap (exceeding it is counted, not fatal); with tol == 0: the cycle count
     int pre = 1, post = 1;     // smoothing sweeps before / after the coarse correction (a sweep = red lines then black)
     bool warm = true;          // start from the previous solve's phi (else from 0)
+    double aniso = 2.0;        // coarsen a direction only while its spacing is < aniso x the smallest coarsenable spacing
+    int gamma = 1;             // coarse-grid visits per level: 1 = V-cycle, 2 = W-cycle
 };
 
 class PoissonMG {
