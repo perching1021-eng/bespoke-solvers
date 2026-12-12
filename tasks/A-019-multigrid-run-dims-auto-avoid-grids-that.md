@@ -30,3 +30,4 @@ updated: 2026-12-12
 - 2026-12-12 21:06 UTC aniruddh: created
 - 2026-12-12 21:06 UTC aniruddh: claimed
 - 2026-12-12 21:08 UTC aniruddh: claimed -> review -- PR #78 (cf8555a + f904bed cherry-picked onto main). Lab verification queued: lab-4 160, d1 322.
+- 2026-12-12 22:00 UTC aniruddh: #78 merged by orch (242875c). Verified: lab-4 job 160 (-Werror, ctest 12/12, re-timing) record a019-v3perf-lab-12900k-4: np-4 poisson_solve 28.4->21.4 (stock), 163->85 (x4), 567->447 ms (x16) vs old grids. Orch's follow-up (spanRatio at projected grids) = record o017-layout-projection-v5. Ready for orch to set done.
