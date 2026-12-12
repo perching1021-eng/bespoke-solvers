@@ -128,6 +128,9 @@ $$
   $\alpha$, latency-bound collectives pay $\alpha\lceil\log_2 P\rceil$, all-to-all pays $\alpha(P-1)$ (plus optional per-byte $\beta$).
   Exposure $= \Delta T_\text{step} / \text{injected per step}$. The injection is a busy-wait at the call site, so it
   cannot model overlap of a slow wire perfectly. Treat it as a sensitivity measure, not a network emulator.
-- **Projection:** `python3 bench/model/project.py --code ours --record <rec1> --record <rec2>` (score.py runs it too).
+- **Projection:** score.py §4 runs `bench/model/geometry.py` when the spec gives a code's `geometry` and the manifest's `comm`
+  records are labelled by size. It takes the subdomain geometry, the code's exchange plan, and the same physical problem for both
+  codes (T-019, `docs/reports/scaling-model.md`). Otherwise it runs the power-law `bench/model/project.py`
+  (`--code ours --record <rec1> --record <rec2>`).
   Every network number it uses is ASSUMED until task O-002 replaces it.
 - **Null test:** score OpenFOAM against itself (O-005). Anything other than about 1.0× and PASS means the harness is broken.
