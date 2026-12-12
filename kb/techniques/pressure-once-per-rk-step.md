@@ -72,16 +72,14 @@ error: the stale pressure gradient makes the $O(\Delta t)$ error larger at large
 
   Projection with only this measured communication, compute as built: +55 % strong / +50 % weak at $10^4$ ranks over the solver as
   built (`results/o016/project_measured.py`; PROJECTED, network ASSUMED).
-- **(c) extrapolated $
-abla p$: rejected, only conditionally stable.**
+- **(c) extrapolated $\nabla p$: rejected, only conditionally stable.**
   - Stock mesh: NaN at $\Delta t$ 0.3 (CFL ≈ 0.85), stable at 0.15.
   - 60x76x90 at `time.cfl` 1.0: the CFL overshoots to 1.35–1.6 and the adaptive $\Delta t$ collapses from 0.19 to 0.10 within 400 steps.
 - **(b) no pressure gradient at intermediate stages (`zero`): rejected.** Record `o016-ab-m60x76x90`: four quantities outside
-  $2\sigma_	ext{comb}$ of `all`; $-\overline{u'v'}^+$ error 0.015 → 0.065.
-- **(a) Le & Moin, stale $
-abla p$ (`previous`): passes ADR-0003, but fails the pre-registered A/B on $U^+$.**
-  - ε 0.050 → 0.029, a shift of 2.6 $\sigma_	ext{comb}$, towards the DNS; $\mathrm{Re}_	au$ 399.7 → 391.1 (DNS 392.2). The other quantities are
-    within $2\sigma_	ext{comb}$.
+  $2\sigma_\text{comb}$ of `all`; $-\overline{u'v'}^+$ error 0.015 → 0.065.
+- **(a) Le & Moin, stale $\nabla p$ (`previous`): passes ADR-0003, but fails the pre-registered A/B on $U^+$.**
+  - ε 0.050 → 0.029, a shift of 2.6 $\sigma_\text{comb}$, towards the DNS; $\mathrm{Re}_\tau$ 399.7 → 391.1 (DNS 392.2). The other quantities are
+    within $2\sigma_\text{comb}$.
   - A same-build `all` rerun reproduces the reference to ≤ 0.003, so the shift is real. It also allows a 5 % larger mean $\Delta t$ at
     CFL 1.
   - Open question: is the shift a temporal splitting error that happens to cancel part of the coarse mesh's error? Test: the same pair at
