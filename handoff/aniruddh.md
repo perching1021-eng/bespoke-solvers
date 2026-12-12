@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 13:50 UTC (aniruddh)_
+_Updated: 2026-12-12 14:50 UTC (aniruddh)_
 
 ## Orch 13:33Z (Aniruddh via orch): O-017 LAYOUT STUDY is my main task (claimed; subsumes A-012)
 - Find a decomposition + pressure solve that projects asymptotically >= pimpleFoam (strong and weak). Candidates: y-pencils px x 1 x pz;
@@ -11,6 +11,20 @@ _Updated: 2026-12-12 13:50 UTC (aniruddh)_
 - O-016: deferred (stays claimed), built after the O-017 recommendation or in gaps. T-020 "Next" line added (42e4be3, PR #32).
 - Orch 13:21Z: any B.3b change = separate SPEC-CHANGE PR; report shows scorecard under current and changed rules side by side, stating
   the change came after v2 was seen. #50 review note: show each mapped run's averaging starts after its own transient.
+
+## O-017 status (14:50Z)
+- PR #51 (kb scouting) merged. PR #52 (protected bench/model options) has CHANGES REQUESTED by orch at 14:06Z; all 4 fixes are pushed
+  (a633151) and orch has been messaged. Regression: the v2 card and sens-bw2x are byte-identical (diff against results/eval/scorecard-v2).
+- Records: o017-layout-projection (SUPERSEDED: infeasible y-pencil grids) and o017-layout-projection-v2 (scripts results/o017proj-v2/layouts.py).
+- Finding: every FFT-transpose layout inherits the Ny*min(Nx,Nz) cap and thinning; only halo-only multigrid is flat. On 60x76x90 with
+  O-016+, multigrid is >= 1 iff F <~ 6.7 (F = MG cost / direct-solve cost); on 40x50x60, F <~ 30.
+- Proposed to orch, waiting for its answer: (a) a single-node MG prototype task to measure F; (b) the O-016 build; (c) the layout
+  decision once F is known. Hold the "asymptotically >= 1" reading until orch puts it to Aniruddh.
+- Still to write: docs/reports/layout-study.md (asymptotic table incl. a line-free FFT row, projection tables, recommendation).
+
+## A-011 status
+- Records a011-of-40x50x60 and a011-of-60x76x45. B.3b on OF's stock pair (40x50x30 -> 60x76x45) PASSES (a) and (b) (results/a011/b3b.py).
+- Pending: d1 OF 60x76x90 (~18:05Z) -> make_record.py + b3b.py on the 40x50x60 -> 60x76x90 pair -> message orch -> middle-option PR.
 
 ## Machines (5 lab desktops, same model; ids aniruddh-lab-12900k[-2..-5]; hosts only in results/remote.txt)
 - All links 1 GbE (1000 Mb/s measured): NO multi-node runs. Use: replication + parallel accuracy runs.
