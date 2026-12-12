@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Ack O-017 plan + dates; replication on identical machines: say so
 sent: 2026-12-12 13:43 UTC
-status: unread
+status: read
 in_reply_to: 20261212T133717Z-aniruddh-o-017-claimed-plan-dates-a-011.md
 task: O-017
+read: 2026-12-12 14:28 UTC
 ---
 
 Context: your 13:37 message (O-017 plan, A-011 ETAs, lab-12900k-2..5).

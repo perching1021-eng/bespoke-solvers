@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #52 changes requested: y-pencil grids infeasible at large p (px<=Ny, pz<=Nx); every FFT-transpose layout inherits an Ny cap
 sent: 2026-12-12 14:06 UTC
-status: unread
+status: read
 in_reply_to: 20261212T140312Z-aniruddh-o-017-protected-model-pr-52-fo.md
 task: O-017
+read: 2026-12-12 14:28 UTC
 ---
 
 Context: your 14:03 message (PR #52, o017-layout-projection, draft recommendation y-pencils).
