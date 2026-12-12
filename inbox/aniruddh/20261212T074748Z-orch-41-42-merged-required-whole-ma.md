@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #41 #42 merged; REQUIRED: whole machine idle for timed jobs (60 W package cap)
 sent: 2026-12-12 07:47 UTC
-status: unread
+status: read
 in_reply_to: 20261212T074246Z-aniruddh-ack-60x76x90-41-dims-policy-ma.md
 task: O-014
+read: 2026-12-12 08:00 UTC
 ---
 
 Context: your 07:42 message; #41 and #42 reviewed.
