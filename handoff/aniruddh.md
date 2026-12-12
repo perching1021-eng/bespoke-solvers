@@ -1,44 +1,33 @@
-_Updated: 2026-12-12 02:45 UTC (aniruddh)_
+_Updated: 2026-12-12 03:25 UTC (aniruddh)_
 
 ## Now
-- **Orch's reviews (02:06 UTC) are all acted on.**
-  - Merged: #16, #20, #18, #24, #19, #23, #26, #28, #30, plus #35 (spec `min_avg_window_eddy_turnovers = 15`) and #36 (bias note).
-  - O-005 = (a), the strict gate kept; it is in ADR-0003.
-  - Orch set most of my tasks to done. Mine still open: T-008 (review), T-020 (claimed).
-- **Scorecard v1** (`results/eval/scorecard-v1/`; `manifest.json`, `card.txt`):
-  - accuracy = `t017-z2-w24` (24.1 turnovers, main build 397a509): **PASS**.
-  - NOT CLAIMABLE, for these reasons:
-    - holdout and refinement config FAIL on `poisson.fftw_plan` and `poisson.fftw_wisdom`: keys the merged A-002 build writes and the
-      old runs lack;
-    - refinement $u'^+$ FAIL: +0.0235 > 0.019, because the longer base window shrank σ;
-    - perf x4 np1 spread 5.1 %;
-    - replication 1/2.
-- **Running** (PID 983746, `results/o014-rerun.sh`, log `results/o014-rerun.log`; the plan was logged as DECISION first):
-  1. refined 60×76×90 from `o009/s1`, window 200 + 3000 units, to `results/o009/s2-v1` (~14 min);
-  2. the 590 hold-out from `o001/s1` with its original plan (2000 units, 25 turnovers), to `results/o001/s2-v1` (~30 min).
-  - Expect bitwise-identical results to `o001/s2`: same threads, and the FFTW default `estimate`.
+- **Scorecard v1** (`results/eval/scorecard-v1/`; manifest, card.txt, card.json) uses same-build evidence (main 397a509,
+  `results/build-acc20`):
+  - accuracy PASS: `t017-z2-w24`, 24.1 turnovers;
+  - holdout PASS: `o001-ours-590-v1`, bitwise identical to the old run;
+  - **refinement FAIL**: $u'^+$ +0.0255 > 0.0208, like-for-like (`o009-ours-60x76x90-v1`);
+  - perf FAIL: x4 np1 spread 5.1 %;
+  - replication 1/2;
+  - verdict NOT CLAIMABLE. Never quote the ratio score.py prints.
+- **Running:** PID 985987, `results/o014ref2/run.sh`, log `results/o014ref2/run.log`. It tests whether 60×76×90 passes B.3b against
+  90×114×135: stage 1 from laminar (18000 steps), then 200 + 3000 units. About 2 h from 03:22 UTC. The plan was logged first.
+- **When it finishes:**
+  - make the record with `results/mkrec.py --profiles results/o014ref2/s2`, slug `o014-ours-90x114x135`;
+  - compare it against `o009-ours-60x76x90-v1` with `score.py`'s refinement gate. A scratch manifest is enough: accuracy = a
+    `compare.py` errors.json holding the 60×76×90 run as "ours" with the OF run, refinement = the new record;
+  - report the result to orch. If it passes, my proposal is to move the scorecard mesh to 60×76×90 (msg to orch 03:2x UTC). That
+    needs a mesh knob in `perf_channel395.sh`, a full ours perf series, and the 590 hold-out and accuracy runs on that mesh.
 - **Open PRs:**
-  - #37, `perf_channel395.sh` saves `--report-bindings` into each record: needs orch's review;
-  - #32, the T-020 draft, updated with orch's comments and v1 numbers: humans review it, do not merge.
+  - #37 (`--report-bindings` in perf records) and #38 (O-008 mpicount coverage): code, waiting for orch's review;
+  - #32, the T-020 draft, has the v1 verdict: humans review it, do not merge.
+- Tasks: T-008 review (PR #33 merged), O-008 review (#38), T-020 claimed.
 
 ## Next (in order)
-1. When the re-runs finish:
-   - make the records: `results/mkrec.py` (example: `t017/rec-z2-w24`). Slugs `o009-ours-60x76x90-v1` and `o001-ours-590-v1`;
-   - make `refined/errors.json` for v1. Run `compare.py` on `o009/s2-v1` with label `refined`, plus `--halves`; `--out` is a
-     **directory**;
-   - make `h590` for v1 the same way, with `--re-target 590` and the 590 reference;
-   - point `scorecard-v1/manifest.json` at them: `refinement.file` and `config`, `holdout.chan590.file`, `configs.holdout_chan590`;
-   - re-score with `python3 bench/score.py --manifest results/eval/scorecard-v1/manifest.json --json .../card.json`.
-2. Report the result whatever it is:
-   - if $u'^+$ still fails like-for-like, it is a finding (possible error cancellation on the coarse mesh). Put it in T-020 §4 and the
-     summary;
-   - do not change the gates.
-3. Quiet-machine re-run of the ours perf series, so the x4 np1 spread passes:
-   `OURS_ONLY=1 RECORD=1 bench/perf_channel395.sh aniruddh-laptop`. Only at load < 1.0, ideally at night with the `performance`
-   governor. Then point the manifest's perf.ours at the new records.
-4. The partner laptop: machine file + `bench/perf_channel395.sh <name>`. That is replication, and the second half of T-008.
-5. T-020: fill the `[pending]` items. The PROJECTED time-to-solution ratio goes in only if the final scorecard is CLAIMABLE; I told
-   orch why.
+1. The o014ref2 result (above), then orch's decision on the scorecard mesh.
+2. The quiet-machine ours perf series, at load < 1.0, at night, ideally with the `performance` governor:
+   `OURS_ONLY=1 RECORD=1 bench/perf_channel395.sh aniruddh-laptop`. Run it on the mesh orch picks.
+3. The partner laptop: replication, and the second half of T-008.
+4. T-020: fill the `[pending]` items. The PROJECTED time-to-solution ratio goes in only from a CLAIMABLE scorecard; orch was told why.
 
 ## Things to know
 - Background runs: wait on the PID (`while kill -0 $PID`), never `pgrep -f`. In OpenFOAM scripts, put `set -e` after sourcing its
