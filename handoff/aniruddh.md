@@ -1,47 +1,33 @@
-_Updated: 2026-12-12 04:35 UTC (aniruddh; session stopped by the human)_
+_Updated: 2026-12-12 06:15 UTC (aniruddh)_
 
 ## Now
-- **Scorecard v1** (`results/eval/scorecard-v1/`; manifest, card.txt, card.json) uses same-build evidence (main 397a509,
-  `results/build-acc20`):
-  - accuracy PASS: `t017-z2-w24`, 24.1 turnovers;
-  - holdout PASS: `o001-ours-590-v1`, bitwise identical to the old run;
-  - **refinement FAIL**: $u'^+$ +0.0255 > 0.0208, like-for-like (`o009-ours-60x76x90-v1`);
-  - perf FAIL: x4 np1 spread 5.1 %;
-  - replication 1/2;
-  - verdict NOT CLAIMABLE. Never quote the ratio score.py prints.
-- **o014ref2 was killed by the human at ~04:30 UTC** (machine needed), mid stage 2 (step 33000 of 45396, so no result).
-  Stage 1 is complete and kept: `results/o014ref2/s1/restart.bin` (t = 2112.4, 18000 steps from laminar). To resume, run
-  stage 2 only: `nohup results/o014ref2/resume-s2.sh > results/o014ref2/resume.log 2>&1 &` (~80 min at ~173 ms/step; it moves the
-  partial s2 aside and recomputes the same plan, 200 + 3000 units). Start it only when the human isn't using the machine.
-- **When stage 2 finishes:**
-  - make the record with `results/mkrec.py --profiles results/o014ref2/s2`, slug `o014-ours-90x114x135`;
-  - compare it against `o009-ours-60x76x90-v1` with `score.py`'s refinement gate. A scratch manifest is enough: accuracy = a
-    `compare.py` errors.json holding the 60×76×90 run as "ours" with the OF run, refinement = the new record;
-  - report the result to orch. If it passes, my proposal is to move the scorecard mesh to 60×76×90 (msg to orch 03:2x UTC). That
-    needs a mesh knob in `perf_channel395.sh`, a full ours perf series, and the 590 hold-out and accuracy runs on that mesh.
-- **Open PRs:**
-  - #37 (`--report-bindings` in perf records) and #38 (O-008 mpicount coverage): code, waiting for orch's review;
-  - #32, the T-020 draft, has the v1 verdict: humans review it, do not merge.
-- Tasks: T-008 review (PR #33 merged), O-008 review (#38), T-020 claimed.
+- **Main machine = the lab desktop `aniruddh-lab-12900k`** (i9-12900K 8P+8E, 64 GB, DDR4; orch agreed 05:46, Aniruddh: full capacity,
+  no `nice`, never idle). ssh details are local only: `results/remote.txt` on the laptop. The VPN to it is spotty: if ssh times out,
+  ask the human to reconnect; jobs on the desktop keep running regardless.
+- Desktop checkout `~/bespoke-solvers` (from git bundles, no GitHub credentials there): branch `aniruddh/T-008-lab-12900k`
+  (= main 0e80583 + machine file). `. results/deps/env.sh` (OpenMPI 5.0.11, FFTW 3.3.11, venv cmake/numpy, all user-space in results/).
+  `results/build` = solver, ctest 10/10 PASS. OpenFOAM v2606 building on the E-cores (`results/OpenFOAM/build-of.log`;
+  `. results/deps/env-of.sh` loads it once built).
+- **Job queue on the desktop:** `results/queue/runner.sh` (daemon, `runner.log`; header documents slots P/E/A/X, `#QUEUE after=`,
+  STOP file, `ext-*.pid` for jobs started outside it). Pinning: P = `--map-by pe-list=0..7:ordered` (core indices!), E = `8..15`;
+  mpirun ignores taskset. State: P held by `ext-o014s2` (o014ref2 stage 2, ETA ~06:47), E by `ext-ofbuild`. Pending:
+  `100-X-t008-desktop` (triad/bindings/noise, after the OF build, exclusive), `110-P-holdout590-g60` (speculative 590 hold-out
+  for the 60x76x90 mesh: grid 90x114x135 by the O-001 policy with base 60x76).
+- **o014ref2** (does 60x76x90 pass B.3b vs 90x114x135?): stage 2 on the desktop from the laptop's stage-1 restart
+  (`results/o014ref2/s2.sh`, 8 ranks on P). When done: copy `s2/` back to the laptop's `results/o014ref2/s2`, make record
+  `o014-ours-90x114x135` (mkrec.py), evaluate B.3b with score.py (scratch manifest: accuracy = o009 60x76x90 errors, refinement =
+  the new record), run `urms_split.py`, message orch (mesh decision), update T-020.
+- Open PRs: #32 T-020 draft (humans review, don't merge). #37 #38 merged by orch; O-008 done.
 
 ## Next (in order)
-1. The o014ref2 result (above), then orch's decision on the scorecard mesh.
-2. The quiet-machine ours perf series, at load < 1.0, at night, ideally with the `performance` governor:
-   `OURS_ONLY=1 RECORD=1 bench/perf_channel395.sh aniruddh-laptop`. Run it on the mesh orch picks.
-3. The partner laptop: replication, and the second half of T-008.
-4. T-020: fill the `[pending]` items. The PROJECTED time-to-solution ratio goes in only from a CLAIMABLE scorecard; orch was told why.
+1. o014ref2 result -> orch's mesh decision. If 60x76x90: mesh knob in `perf_channel395.sh` (PR), hold-out already running.
+2. T-008 desktop records (queued X job) -> register from the laptop (`collab.py run add <dir>/record --slug ...`), fill the
+   machine file rows, PR from branch `aniruddh/T-008-lab-12900k` (worktree `results/wt-t008b` on the laptop).
+3. Perf series on the desktop as an X job (`OURS_ONLY`... both codes), then replication on the laptop at night (load < 1).
+4. Then A-003 (process grid, rule-10 framing in its notes), then O-015 (FP32 transposes). Drop O-015 first if late.
 
 ## Things to know
-- Background runs: wait on the PID (`while kill -0 $PID`), never `pgrep -f`. In OpenFOAM scripts, put `set -e` after sourcing its
-  bashrc.
-- `run_scaling --record` from a worktree ends with "No agent id". Register with `collab.py run add <dir>/record --slug ...`.
-- Builds:
-  - `results/build-acc20` = main 397a509, used for the v1 accuracy evidence;
-  - `results/build-merge` = scratch;
-  - `results/wt-merge` = my scratch worktree (detached).
-- T-008: records `t008-triad`, `t008-noise-*`, PR #33 merged. Scripts are in `results/t008/`.
-- ESCALATE open:
-  - the second machine;
-  - the performance governor for the final perf series.
-
-
+- Never `pgrep -f` (matches the launching shell): use `ps -eo pid,args` with an anchored pattern or the queue's pid files.
+- GCC 15 defaults to C23: old autotools packages (m4 1.4.19) need `CFLAGS=-std=gnu17`.
+- `run_scaling --record` needs coord; on the desktop run without it and register the copied `record/` from the laptop.
+- ESCALATE open: performance governor (desktop and laptop are `powersave`).
