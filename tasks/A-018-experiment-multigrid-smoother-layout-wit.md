@@ -1,8 +1,8 @@
 ---
 id: A-018
 title: Experiment: multigrid smoother layout with y slowest (long vectorisable colour loops); step 1 micro-benchmark, step 2 port PoissonMG
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: []
@@ -30,3 +30,4 @@ prediction, record `a016-mixed-m60x76x90-lab-12900k-2`).
 
 ## Notes log
 - 2026-12-12 20:42 UTC aniruddh: created
+- 2026-12-12 20:43 UTC aniruddh: claimed
