@@ -50,6 +50,7 @@
 //              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
 //   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
 //              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
+//   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -198,6 +199,9 @@ int run(Env& env) {
         else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
         P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
         P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
+        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "double");
+        if (pr == "mixed") P.mg.mixed = true;
+        else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
     }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
@@ -290,10 +294,12 @@ int run(Env& env) {
                  planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
         env.metrics["fft_plan_s"] = planMax;
     } else {
-        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start",
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
-                 P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"));
+                 P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
+                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
+        env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
