@@ -1,15 +1,15 @@
 {
- "_doc": "perf records of aniruddh-lab-12900k; merge the lists of every machine into one manifest. dt.ours = results.dt of the accuracy run",
+ "_doc": "perf records of aniruddh-lab-12900k-2; merge the lists of every machine into one manifest. dt.ours = results.dt of the accuracy run",
  "perf": {
   "ours": {
    "stock": [
-    "results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2/ours-stock/record/record.json"
+    "results/bench/perf-aniruddh-lab-12900k-2-m60x76x90-mgf2/ours-stock/record/record.json"
    ],
    "x4": [
-    "results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2/ours-x4/record/record.json"
+    "results/bench/perf-aniruddh-lab-12900k-2-m60x76x90-mgf2/ours-x4/record/record.json"
    ],
    "x16": [
-    "results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2/ours-x16/record/record.json"
+    "results/bench/perf-aniruddh-lab-12900k-2-m60x76x90-mgf2/ours-x16/record/record.json"
    ]
   },
   "openfoam": {}

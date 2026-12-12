@@ -1,6 +1,6 @@
-# Run: a019-v3perf-oldgrids-aniruddh-lab-12900k (scorecard v3 timing on #74's auto grids: superseded, kept as A-019's evidence)
+# Run: a019-v3perf-oldgrids-aniruddh-lab-12900k-2 (scorecard v3 timing on #74's auto grids: superseded, kept as A-019's evidence)
 
-**What:** the timing series of scorecard v3 (A-014). Queue job 320 on `aniruddh-lab-12900k`, build 9ac6742 (A-015 agglomeration; `run.dims auto` from
+**What:** the timing series of scorecard v3 (A-014). Queue job 318 on `aniruddh-lab-12900k-2`, build 9ac6742 (A-015 agglomeration; `run.dims auto` from
 #74's alpha/beta halo model, which ignores agglomeration). The command was `bench/perf_channel395.sh` with `MESH=60x76x90 DIMS=auto OURS_ONLY=1
 VARIANT=mgf2` and `poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2`. The series are stock 60x76x45, x4 120x76x180 and
 x16 240x76x360, at np 1/2/4, 5 repeats each. P-cores were pinned (`bindings.txt`). `perf.txt` is the job log. Each `ours-*/record/` is the harness record,
@@ -13,15 +13,15 @@ and each `ours-*/runs/*/run.json` is one run.
 
 | series | np | grid | agglomerations | ms/step | poisson_solve ms/step | mg_comm ms/step | repeats |
 |---|---|---|---|---|---|---|---|
-| stock | 1 | 1x1x1 | 0 | 106.5 | 35.8 | 0.0 | 5 |
-| stock | 2 | 1x1x2 | 1 | 75.3 | 37.1 | 2.3 | 5 |
-| stock | 4 | 2x1x2 | 2 | 53.9 | 28.4 | 3.0 | 5 |
-| x4 | 1 | 1x1x1 | 0 | 435.7 | 151.9 | 0.0 | 5 |
-| x4 | 2 | 1x1x2 | 1 | 284.2 | 128.7 | 6.0 | 5 |
-| x4 | 4 | 1x1x4 | 2 | 264.1 | 163.0 | 13.3 | 5 |
-| x16 | 1 | 1x1x1 | 0 | 1825.2 | 685.3 | 0.0 | 5 |
-| x16 | 2 | 1x1x2 | 1 | 1166.0 | 531.5 | 9.7 | 5 |
-| x16 | 4 | 1x1x4 | 2 | 990.5 | 566.7 | 28.5 | 5 |
+| stock | 1 | 1x1x1 | 0 | 106.7 | 35.8 | 0.0 | 5 |
+| stock | 2 | 1x1x2 | 1 | 75.0 | 37.1 | 2.3 | 5 |
+| stock | 4 | 2x1x2 | 2 | 51.3 | 26.8 | 2.9 | 5 |
+| x4 | 1 | 1x1x1 | 0 | 437.6 | 152.9 | 0.0 | 5 |
+| x4 | 2 | 1x1x2 | 1 | 285.4 | 129.4 | 6.5 | 5 |
+| x4 | 4 | 1x1x4 | 2 | 256.4 | 158.9 | 14.1 | 5 |
+| x16 | 1 | 1x1x1 | 0 | 1828.6 | 686.5 | 0.0 | 5 |
+| x16 | 2 | 1x1x2 | 1 | 1168.1 | 532.8 | 10.4 | 5 |
+| x16 | 4 | 1x1x4 | 2 | 966.3 | 561.3 | 29.6 | 5 |
 
 - **The mg solve does not scale with ranks on these grids.** np 1 → 4 changes `poisson_solve` by 0.75–0.79× (stock), 1.04–1.07× (x4) and 0.82–0.83× (x16).
   The whole step speeds up 2.0–2.1×, 1.65–1.71× and 1.84–1.89×.
