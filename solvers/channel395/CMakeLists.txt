@@ -63,7 +63,7 @@ add_library(chan_solver
   src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
   src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
-target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
+target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX OpenMP::OpenMP_CXX ${FFTW3_LIBRARY})   # OpenMP: omp simd in case/ (A-005)
 target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} -Wshadow)
 add_executable(channel395 src/case/main.cpp)
 target_link_libraries(channel395 PRIVATE chan_solver ch395_core)   # ch395_core: Env, config, timers, run.json
