@@ -1,8 +1,8 @@
 ---
 id: O-018
 title: Performance ledger for Aniruddh's PDF (what was gained, through what), complete by Tue 15 Dec 10:30 UTC
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: docs/reports
 depends: []
@@ -46,3 +46,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 
 ## Notes log
 - 2026-12-12 17:31 UTC orch: created
+- 2026-12-12 17:43 UTC aniruddh: claimed
