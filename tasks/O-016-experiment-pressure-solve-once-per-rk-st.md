@@ -1,0 +1,42 @@
+---
+id: O-016
+title: Experiment: pressure solve once per RK step (Le & Moin), time.pressure_stages=all|last (card pressure-once-per-rk-step)
+status: open
+owner: 
+phase: 1d
+module: solvers/channel395/src/case
+depends: []
+created: 2026-12-12 by orch
+updated: 2026-12-12
+---
+
+## Goal
+Experiment for card `kb/techniques/pressure-once-per-rk-step.md` (Le & Moin 1991): solve the Poisson equation and project only at the
+final RK3 stage, using the previous step's pressure gradient at stages 1–2. Queued by **Aniruddh's decision 2026-12-12 (option a: cut the
+all-to-all traffic)**, after scorecard v2 projected ours at 0.31–0.77x (strong) / 0.45–0.70x (weak) at $10^3$–$10^5$ ranks, bandwidth-bound
+by the 12 all-to-alls per step (record `scorecard-v2-o014`, PROJECTED, network ASSUMED). This removes 8 of the 12 all-to-alls.
+
+## The one change
+Runtime key `time.pressure_stages = all|last` (default **all**). With `last`, stages 1–2 skip `project` and add $-\Delta t\,\alpha_k\nabla p^{n}$
+explicitly. Compare the card's variants (a) stale $\nabla p$ and (c) extrapolated $2p^n - p^{n-1}$; (b) only if cheap. Keep the flow-rate
+forcing exact at the end of the step. Rule 10: runtime config, portable code.
+
+## Projection first (before building)
+`bench/model` with the all-to-all count 12 → 4 per step (and, separately, the combinations with O-015's halved bytes and A-004's removed
+y-transposes), ours at $10^3$–$10^5$ ranks, strong and weak, PROJECTED. Build only if the projected gain at $10^4$ ranks is ≥ 10 %.
+
+## Accuracy check (the real risk)
+Scorecard mesh 60x76x90, same spin-up restart and window as `o009-ours-60x76x90-v1`, same $\Delta t$ policy (time.cfl 1.0): every
+ε_q within 2σ_comb of the `all` run AND the ADR-0003 gate passes. If adopted for a scorecard, the hold-out (590) and the refinement
+run (90x114x135) must be re-run with the same setting: a scorecard mixes no settings. `solver_golden` stays on `all`; add one short
+test that `last` keeps the end-of-step divergence at round-off.
+
+## Measurement
+`--mpicount`: all-to-alls per step must drop 12 → 4 exactly. Desktop time: `poisson`/`transpose` timers (reported; not the adoption
+criterion, rule 10). Then the projection with the measured counts.
+
+## Adopted / rejected
+Adopted if accuracy holds as above AND the projected gain at $10^4$ ranks is ≥ 10 %. Update the card's Status and the shortlist.
+
+## Notes log
+- 2026-12-12 12:15 UTC orch: created
