@@ -10,7 +10,7 @@
     "re_tau_slack_rel": 0.01,
     "uncertainty_k": 2.0,
     "require_halves": true,
-    "min_avg_window_eddy_turnovers": null
+    "min_avg_window_eddy_turnovers": 15
   },
 
   "holdout": {
