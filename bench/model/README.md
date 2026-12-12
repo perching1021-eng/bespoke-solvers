@@ -24,6 +24,18 @@ exchange plan changes, that check shows it: update `geometry.halo` in the spec.
 - `geometry.calibrate(geom, entries, sizes, load)` then `geometry.project(cal, spec, code, x_lat)`;
 - `project.calib_from_record(rec)` then `project.project(calibs, spec, code, x_lat)`.
 
+**Layout options (O-017, 2026-12-12).** `codes.<code>.geometry` may also set the following. All are optional: without them the model
+is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for byte.
+- `decomp: "y-pencil"`: $p_x \times 1 \times p_z$, with sub-communicators `x` and `z`.
+- `alltoall.calls_per_step`: explicit calls per sub-communicator.
+- `node_local`: that sub-communicator stays inside a node when it is small enough. Its bytes are charged at `network.intra_node_Bps`
+  and its latency at `network.alpha_intra_s`.
+- `pressure: {"model": "mg", ...}`: a halo-only multigrid pressure solve, given as a cost factor over the direct solve, V-cycles,
+  levels and reductions.
+- `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
+
+Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
+
 **Self-tests:** `python3 bench/model/geometry.py --self-test` and `python3 bench/model/project.py --self-test`.
 
 **Next:** validate both models against cluster runs (O-002), then add overlap and topology if the cluster data asks for them.

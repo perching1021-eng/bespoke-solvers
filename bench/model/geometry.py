@@ -33,6 +33,17 @@ spec codes.<code>.geometry:
              {"model": "per_face"}
                  bytes per face cell per step and messages per neighbour, least-squares fitted on the records
   alltoall   {"per_step": 12, "comms": ["z", "y"]}: calls split evenly over the pencil sub-communicators; omit if none
+             optional "calls_per_step": {"x": 12, "z": 6}: explicit calls per sub-communicator (overrides the even split)
+  O-017 options (all optional; absent = the as-built model, unchanged):
+  decomp     "y-pencil": px x 1 x pz (wall-normal lines local), px <= Nx, pz <= Nz; sub-communicators x (size px), z (size pz)
+  node_local "x" | "y" | "z": that sub-communicator is placed inside a node when its size <= ranks_per_node; its all-to-all bytes are
+             charged at network.intra_node_Bps shared by the node's ranks, its latency at network.alpha_intra_s (both ASSUMED)
+  pressure   {"model": "mg", "solves_per_step": S, "cost_factor": F, "poisson_frac": phi, "iters": I, "iters_per_decade": d,
+              "halo_planes": H}: halo-only multigrid pressure solve instead of FFT transposes (use with no alltoall). Compute
+             c_cell n (1 + phi (F - 1)); per solve I_eff = I + d max(0, log10(p / 1e3)) V-cycles, each H one-scalar plane exchanges
+             on every level (bytes x 4/3 over levels), levels = ceil(log2(n)/3) local + ceil(log2(p)/3) global, 2 reductions per cycle
+  network.bisection {"m0_nodes": m0, "exp": e}: an all-to-all over a communicator spanning m = min(P, p / ranks_per_node) nodes gets
+             its bytes charged x max(1, (m / m0)^e) (bisection-limited; ASSUMED). Halos and node-local comms are not affected.
 Calibration records come from the manifest 'comm' entry as {size: path | {"long": path, "short": path}}. A long/short pair
 cancels start-up: (long - short) / (steps_long - steps_short). Each record was made on the default grid for its np: our
 solver uses MPI_Dims_create with x = 1, and run_baseline.sh uses simple 1 x py x pz. Both give 1 x (np/pz) x pz, where pz is
@@ -94,7 +105,15 @@ def halo(N, P, h, cal=None):
 def a2a_partners(geom, P):
     """Sub-communicator sizes of the all-to-alls for process grid P = (px, py, pz)."""
     px, py, pz = P
-    return [{"z": pz * px, "y": py}[c] for c in geom["alltoall"]["comms"]]
+    return [{"x": px, "z": pz * px if geom["decomp"] == "x-pencil" else pz, "y": py}[c] for c in geom["alltoall"]["comms"]]
+
+
+def a2a_calls(geom):
+    """All-to-all calls per step and sub-communicator: explicit calls_per_step, or per_step split evenly over comms."""
+    a = geom["alltoall"]
+    if "calls_per_step" in a:
+        return {c: float(a["calls_per_step"][c]) for c in a["comms"]}
+    return {c: a["per_step"] / len(a["comms"]) for c in a["comms"]}
 
 
 # ------------------------------------------------------------------ calibration
@@ -178,20 +197,42 @@ def step(cal, geom, p, k, net, x_lat, P):
     N = (bx * math.sqrt(k), by, bz * math.sqrt(k))
     n = N[0] * N[1] * N[2] / p
     c = law.pick(cal["cs"], n)
-    beta = net["ranks_per_node"] / net["node_bandwidth_Bps"]
+    R = net["ranks_per_node"]
+    beta = R / net["node_bandwidth_Bps"]
     hb, _, hm, _ = halo(N, P, geom["halo"], cal)
     lat = hm * net["alpha_p2p_s"] + c["k0"] * net["alpha_coll_s"] * math.ceil(math.log2(p))
     bw_b = hb
+    t_intra = 0.0
+    bw_net_eff = 0.0
     if geom.get("alltoall"):
         parts = a2a_partners(geom, P)
-        calls = geom["alltoall"]["per_step"] / len(parts)
-        for Pa in parts:
-            if Pa > 1:
-                lat += calls * (Pa - 1) * net["alpha_p2p_s"]
-                bw_b += calls * 8.0 * n * cal["a2a_f"] * (Pa - 1) / Pa
+        calls = a2a_calls(geom)
+        for comm, Pa in zip(geom["alltoall"]["comms"], parts):
+            if Pa <= 1:
+                continue
+            b = calls[comm] * 8.0 * n * cal["a2a_f"] * (Pa - 1) / Pa
+            if geom.get("node_local") == comm and Pa <= R:
+                t_intra += calls[comm] * (Pa - 1) * net["alpha_intra_s"] + b * R / net["intra_node_Bps"]
+            else:
+                lat += calls[comm] * (Pa - 1) * net["alpha_p2p_s"]
+                bis = net.get("bisection")
+                fac = max(1.0, (min(Pa, p / R) / bis["m0_nodes"]) ** bis["exp"]) if bis else 1.0
+                bw_net_eff += b * (fac - 1.0)
+            bw_b += b if not (geom.get("node_local") == comm and Pa <= R) else 0.0
     comp = c["c_cell"] * n
-    T = comp + x_lat * lat + bw_b * beta
-    return {"p": p, "n_per_rank": n, "N": N, "grid": P, "T": T, "t_comp": comp, "t_lat": x_lat * lat, "t_bw": bw_b * beta,
+    pr = geom.get("pressure")
+    if pr and pr["model"] == "mg":
+        comp *= 1.0 + pr["poisson_frac"] * (pr["cost_factor"] - 1.0)
+        face, _, nbr, selfdir = faces(N, P)
+        fb = sum(face[d] for d in "xyz" if not selfdir[d])
+        nn = sum(nbr[d] for d in "xyz" if not selfdir[d])
+        cyc = pr["solves_per_step"] * (pr["iters"] + pr.get("iters_per_decade", 0.0) * max(0.0, math.log10(p / 1e3)))
+        levels = math.ceil(math.log2(max(n, 2.0)) / 3) + math.ceil(math.log2(p) / 3)
+        lat += cyc * (pr["halo_planes"] * nn * levels * net["alpha_p2p_s"] + 2 * net["alpha_coll_s"] * math.ceil(math.log2(p)))
+        bw_b += cyc * pr["halo_planes"] * 8.0 * fb * 4.0 / 3.0
+    T = comp + x_lat * lat + (bw_b + bw_net_eff) * beta + t_intra
+    return {"p": p, "n_per_rank": n, "N": N, "grid": P, "T": T, "t_comp": comp, "t_lat": x_lat * lat,
+            "t_bw": (bw_b + bw_net_eff) * beta + t_intra, "t_intra": t_intra,
             "bytes": bw_b, "halo_bytes": hb, "halo_over_n": sum(v for d, v in faces(N, P)[0].items() if not faces(N, P)[3][d]) / n,
             "calib": c["slug"]}
 
@@ -200,6 +241,16 @@ def best_grid(cal, geom, p, k, net, x_lat):
     bx, by, bz = geom["box_cells"]
     Nx, Ny, Nz = bx * math.sqrt(k), by, bz * math.sqrt(k)
     out = []
+    if geom["decomp"] == "y-pencil":
+        R = net["ranks_per_node"]
+        pxs = sorted({c for c in PY_CANDS + [R // 2, R, 2 * R, 4 * R] + [round(Nx ** (i / 40)) for i in range(41)] if 1 <= c <= Nx})
+        for px in pxs:
+            pz = p / px
+            if 1 <= pz <= Nz:
+                out.append(step(cal, geom, p, k, net, x_lat, (px, 1, pz)))
+        if not out:
+            raise ValueError(f"no valid process grid for p={p} on {Nx:.0f} x {Ny} x {Nz:.0f}")
+        return min(out, key=lambda r: r["T"])
     pxs = [1] if geom["decomp"] == "x-pencil" else sorted({max(1, round(Nx ** (i / 40))) for i in range(41)})
     for px in pxs:
         for py in PY_CANDS:
@@ -301,6 +352,47 @@ def self_test():
     assert abs(pr["strong"][0]["n_per_rank"] * 1000 / sp["projection"]["strong_cells"] - 2.0) < 1e-9
     pf = project(cal, sp, "openfoam")
     assert abs(pf["strong"][0]["n_per_rank"] * 1000 / sp["projection"]["strong_cells"] - 1.0) < 1e-9
+    # 6. O-017 y-pencils (px x 1 x pz): weak halo per cell stays flat, and the rank cap is Nx*Nz, so 1e6 ranks is valid where
+    #    x-pencils have no grid; 6 calls per solve split 4 (x) / 2 (z)
+    yp = dict(ours, decomp="y-pencil", alltoall={"per_step": 18, "comms": ["x", "z"], "calls_per_step": {"x": 12, "z": 6}})
+    sp6 = json.loads(json.dumps(sp))
+    sp6["codes"]["ours"]["geometry"] = yp
+    sp6["projection"]["ranks"] = [1000, 100000]
+    py6 = project(cal_o, sp6, "ours")
+    assert all(r["grid"][1] == 1 for r in py6["weak"] + py6["strong"]), py6["weak"]
+    assert py6["weak"][-1]["halo_over_n"] < 1.1 * py6["weak"][0]["halo_over_n"], [r["halo_over_n"] for r in py6["weak"]]
+    sp6["projection"]["ranks"] = [10 ** 6]
+    sp6["projection"]["strong_cells"] = 1e9
+    assert project(cal_o, sp6, "ours")["strong"][0]["grid"][1] == 1
+    sp6["codes"]["ours"]["geometry"] = ours
+    try:
+        project(cal_o, sp6, "ours")
+        raise AssertionError("x-pencils accepted 1e6 ranks on 1e9 cells")
+    except ValueError:
+        pass
+    # 7. node-local x-comm: a fast on-node copy makes the best grid keep px <= ranks per node, and that comm leaves the network bytes
+    net7 = dict(spec["network"], intra_node_Bps=1e12, alpha_intra_s=1e-7)
+    g7 = dict(yp, node_local="x")
+    r7 = best_grid(cal_o, g7, 10 ** 5, 4 * 10 ** 5, net7, 1.0)
+    assert r7["grid"][0] <= net7["ranks_per_node"] and r7["t_intra"] > 0, r7
+    r7b = step(cal_o, yp, 10 ** 5, 4 * 10 ** 5, net7, 1.0, r7["grid"])
+    assert r7b["bytes"] > r7["bytes"] and r7["T"] < r7b["T"], (r7, r7b)
+    # 8. bisection-limited all-to-all: charges more beyond m0 nodes, never less; no effect when every comm is node-local or absent
+    net8 = dict(spec["network"], bisection={"m0_nodes": 16, "exp": 1 / 3})
+    g8 = dict(ours)
+    a, b = step(cal_o, g8, 10 ** 5, 4 * 10 ** 5, spec["network"], 1.0, (1, 50, 2000)), step(cal_o, g8, 10 ** 5, 4 * 10 ** 5, net8, 1.0, (1, 50, 2000))
+    assert b["T"] > a["T"] and abs(b["bytes"] - a["bytes"]) < 1e-9, (a, b)
+    # 9. halo-only multigrid (no all-to-all): compute x (1 + phi (F - 1)); weak cost grows only through log p latency
+    mg = {k: v for k, v in yp.items() if k != "alltoall"}
+    mg["pressure"] = {"model": "mg", "solves_per_step": 1, "cost_factor": 5.0, "poisson_frac": 0.2, "iters": 4, "halo_planes": 6}
+    r9 = step(cal_o, mg, 10 ** 3, 4 * 10 ** 3, spec["network"], 1.0, (10, 1, 100))
+    c9 = law.pick(cal_o["cs"], r9["n_per_rank"])["c_cell"] * r9["n_per_rank"]
+    assert abs(r9["t_comp"] / c9 - 1.8) < 1e-9, r9
+    sp9 = json.loads(json.dumps(sp))
+    sp9["codes"]["ours"]["geometry"] = mg
+    sp9["projection"]["ranks"] = [1000, 10 ** 6]
+    w9 = project(cal_o, sp9, "ours")["weak"]
+    assert w9[1]["T"] < 1.5 * w9[0]["T"], [r["T"] for r in w9]
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
