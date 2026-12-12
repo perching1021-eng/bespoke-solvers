@@ -1,0 +1,39 @@
+== 322-X-a019-v3perf-d1 slot X start 2026-12-12T22:10:56Z load 0.73
+f904bed solver(core,case): run.dims auto for mg avoids grids that agglomerate large levels: PoissonMG::spanRatio (critical-path work over the hierarchy); pick the cheapest halo within 5 % of the best span (A-015 item d, #74)
+== ctest 2026-12-12T22:11:01Z
+ctest rc=0
+100% tests passed out of 12
+== perf start 2026-12-12T22:12:34Z load 0.67
+perf rc=0
+== perf_channel395 aniruddh-lab-12900k mesh 60x76x90 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2, sizes [stock x4 x16] np 1,2,4 x5  start 2026-12-12T22:12:34Z load 0.67 governor powersave
+-- ours stock 22:12:39 load 1.18
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.106362      0.4    1.000   1.00
+2x1          0.063647      0.6    1.671   0.84
+4x1          0.049676      0.7    2.141   0.54
+-- ours x4 22:20:18 load 3.65
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.435918      0.1    1.000   1.00
+2x1          0.262548      0.2    1.660   0.83
+4x1          0.206023      0.5    2.116   0.53
+-- ours x16 22:30:13 load 3.25
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          1.823779      0.1    1.000   1.00
+2x1          1.166455      0.1    1.563   0.78
+4x1          0.877523      0.3    2.078   0.52
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/manifest-perf.json
+== done 2026-12-12T22:49:42Z load 4.00 3.12 2.51
+ours-stock np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)|Poisson: multigrid, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-stock np2-t1-r0: process grid (multigrid) auto: 2 x 1 x 1, modelled halo 37.3 ms/step, multigrid span 1.01 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.38)|Poisson: multigrid, levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-stock np4-t1-r0: process grid (multigrid) auto: 4 x 1 x 1, modelled halo 37.3 ms/step, multigrid span 1.09 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.40)|Poisson: multigrid, levels 60x76x90 > 60x76x45 > [4x1x1 -> 2x1x1 ranks] > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x16 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)|Poisson: multigrid, levels 240x76x360 > 240x76x180 > 120x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x16 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled halo 98.7 ms/step, multigrid span 1.02 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.02)|Poisson: multigrid, levels 240x76x360 > 240x76x180 > 120x76x90 > [1x1x2 -> 1x1x1 ranks] > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x16 np4-t1-r0: process grid (multigrid) auto: 2 x 1 x 2, modelled halo 124 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)|Poisson: multigrid, levels 240x76x360 > 240x76x180 > 120x76x90 > [2x1x2 -> 2x1x1 ranks] > 60x76x45 > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x4 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)|Poisson: multigrid, levels 120x76x180 > 120x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x4 np2-t1-r0: process grid (multigrid) auto: 2 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.00 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.09)|Poisson: multigrid, levels 120x76x180 > 120x76x90 > 60x76x45 > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+ours-x4 np4-t1-r0: process grid (multigrid) auto: 4 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.58)|Poisson: multigrid, levels 120x76x180 > 120x76x90 > 60x76x45 > [4x1x1 -> 2x1x1 ranks] > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start|
+end 2026-12-12T22:49:42Z
+== 322-X-a019-v3perf-d1 end 2026-12-12T22:49:42Z rc=0

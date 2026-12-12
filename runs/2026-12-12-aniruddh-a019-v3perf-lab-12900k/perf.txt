@@ -1,0 +1,21 @@
+== perf_channel395 aniruddh-lab-12900k mesh 60x76x90 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2, sizes [stock x4 x16] np 1,2,4 x5  start 2026-12-12T22:12:34Z load 0.67 governor powersave
+-- ours stock 22:12:39 load 1.18
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.106362      0.4    1.000   1.00
+2x1          0.063647      0.6    1.671   0.84
+4x1          0.049676      0.7    2.141   0.54
+-- ours x4 22:20:18 load 3.65
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.435918      0.1    1.000   1.00
+2x1          0.262548      0.2    1.660   0.83
+4x1          0.206023      0.5    2.116   0.53
+-- ours x16 22:30:13 load 3.25
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          1.823779      0.1    1.000   1.00
+2x1          1.166455      0.1    1.563   0.78
+4x1          0.877523      0.3    2.078   0.52
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2s/manifest-perf.json
+== done 2026-12-12T22:49:42Z load 4.00 3.12 2.51
