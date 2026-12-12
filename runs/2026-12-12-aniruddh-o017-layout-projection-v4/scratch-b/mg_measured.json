@@ -1,0 +1,1 @@
+{"F": 1.4, "phi_solve": 0.275, "cycles_per_solve": 2.0, "halo_planes": 8, "source": "scratch b: v4 inputs (tol 1e-2) without the as-built terms (2 reductions, no agglomeration)", "reductions_per_cycle": 2, "agglomeration": null}

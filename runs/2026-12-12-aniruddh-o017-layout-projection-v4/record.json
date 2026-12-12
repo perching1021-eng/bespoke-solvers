@@ -1,0 +1,115 @@
+{
+ "schema": 1,
+ "slug": "o017-layout-projection-v4",
+ "kind": "projection",
+ "question": "O-017 projection (pimpleFoam / ours) at the matched-accuracy multigrid operating point (2 fixed V(2,1) cycles per solve, F 1.32) with the as-built multigrid model terms (A-015 agglomeration, model PR #72)",
+ "created_utc": "2026-12-12T20:05:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-laptop (model only, no solver runs)",
+ "git": {
+  "describe": "20bd4ce",
+  "branch": "aniruddh/A-015-model-mg",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-laptop"
+ },
+ "command": "python3 results/o017proj-v4/layouts.py (model dir results/wt-model/bench, calibration as scorecard v2)",
+ "parser": "layouts.py writes layouts.md / layouts.json",
+ "env": {},
+ "points": [],
+ "results": {
+  "60x76x90_injection_no_cuts": {
+   "v4_fixed2_asbuilt": {
+    "strong": [
+     1.18,
+     1.16,
+     0.92,
+     0.96,
+     0.99,
+     1.27,
+     1.69
+    ],
+    "weak": [
+     1.15,
+     1.15,
+     1.16,
+     1.16,
+     1.16,
+     1.16,
+     1.16
+    ]
+   },
+   "v3": {
+    "strong": [
+     1.37,
+     1.37,
+     1.13,
+     1.23,
+     1.39,
+     1.93,
+     2.75
+    ],
+    "weak": [
+     1.37,
+     1.37,
+     1.37,
+     1.38,
+     1.38,
+     1.38,
+     1.38
+    ]
+   },
+   "a_v3_inputs_asbuilt_terms": {
+    "strong": [
+     1.37,
+     1.37,
+     1.13,
+     1.23,
+     1.39,
+     1.92,
+     2.73
+    ],
+    "weak": [
+     1.37,
+     1.37,
+     1.37,
+     1.38,
+     1.38,
+     1.38,
+     1.38
+    ]
+   },
+   "b_tol1e-2_old_terms": {
+    "strong": [
+     1.16,
+     1.14,
+     0.9,
+     0.94,
+     0.98,
+     1.26,
+     1.67
+    ],
+    "weak": [
+     1.13,
+     1.13,
+     1.14,
+     1.14,
+     1.14,
+     1.14,
+     1.14
+    ]
+   },
+   "P": [
+    1000,
+    3000,
+    10000,
+    30000,
+    100000,
+    300000,
+    1000000
+   ]
+  },
+  "network": "ASSUMED (spec injection model)"
+ }
+}
