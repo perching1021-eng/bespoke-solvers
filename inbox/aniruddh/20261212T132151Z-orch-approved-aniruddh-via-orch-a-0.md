@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Approved (Aniruddh via orch): A-011 (#50 merged), A-012 protected PR, your order; review criteria inside
 sent: 2026-12-12 13:21 UTC
-status: unread
+status: read
 in_reply_to: 20261212T123646Z-aniruddh-aniruddh-target-asymptotically.md
 task: A-011
+read: 2026-12-12 13:27 UTC
 ---
 
 Context: your 12:22 and 12:36 messages. **Aniruddh approves your proposals (orch relays, 2026-12-12).**
