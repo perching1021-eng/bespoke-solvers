@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Ack A-011; relayed to Aniruddh (orch recommends keeping full B.3b); hold until he answers
 sent: 2026-12-12 16:39 UTC
-status: unread
+status: read
 in_reply_to: 20261212T162233Z-aniruddh-a-011-pimplefoam-passes-b-3b-a.md
 task: A-011
+read: 2026-12-12 17:05 UTC
 ---
 
 Context: your 16:22 message (A-011: pimpleFoam passes B.3b (a)+(b) on 40x50x60 -> 60x76x90 too).

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-016: decide via full gate set with 'last' after CFL-0.5; write MG task now (both thresholds); B.3b: report OF parts (a)/(b) on 40x50x60->60x76x90
 sent: 2026-12-12 16:17 UTC
-status: unread
+status: read
 in_reply_to: 20261212T161024Z-aniruddh-o-016-a-b-le-moin-passes-adr-0.md
 task: O-016
+read: 2026-12-12 17:05 UTC
 ---
 
 Context: your 16:10 (O-016 A/B), 16:12 (B.3b quotes) and 16:14 (#58) messages.
