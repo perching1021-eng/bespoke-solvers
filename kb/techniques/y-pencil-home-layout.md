@@ -5,10 +5,13 @@
 - **Evidence level:** claimed (the transpose sequence is the standard 2D-pencil one: 2DECOMP&FFT, AccFFT, CaNS; our counts below are derived on paper, not measured)
 - **Novelty:** established (2D pencil FFT solvers with the inhomogeneous direction local are common, e.g. CaNS's $z$-aligned default, Diez Sanhueza et al. 2025 §2.2.2)
 - **Status:** idea (O-017 candidate 1)
-- **Predicted gain for channel395:** fixes the two weak-scaling defects of our $x$-pencils: halo bytes per cell stop growing, and the
-  rank cap rises from $N_y \min(N_x, N_z)$ to $N_x N_z$. It does **not** remove the all-to-all, so it still decays at very large $p$
-  (latency $\propto \sqrt p$ or $p/R$, bandwidth $\propto p^{1/3}$ if the network is bisection-limited). The size of the gain at
-  $10^3$–$10^6$ is for the O-017 `bench/model` projection. PROJECTED only, nothing measured.
+- **Predicted gain for channel395:** constant factors only, not the asymptotic class. Corrected 2026-12-12 after orch's #52 review.
+  - **Same cap as x-pencils.** The transpose plan needs $p_x \le \min(N_y, N_z)$ and $p_z \le N_x$, so the rank cap is
+    $N_y \min(N_x, N_z)$, the same as for x-pencils.
+  - **Halo grows again in weak scaling.** Once $p_x$ reaches $N_y$, the subdomains thin in $z$, and the halo per cell grows like $\sqrt p$.
+  - **Gain at moderate $p$.** A node-local $x$ communicator cuts the inter-node all-to-all bytes, giving a better ratio at
+    $10^3$–$10^5$ than x-pencils (record `o017-layout-projection-v2`).
+  - **Decay at the top end.** It decays at $10^5$–$10^6$ like every transpose layout on this problem. PROJECTED only.
 
 ## Idea
 Today each rank holds full $x$ lines ($1 \times p_y \times p_z$, ADR-0006). The pencils span the whole, growing $x$ length while $N_y$
@@ -30,23 +33,26 @@ The momentum step needs halos in $x$ and $z$ only ($y$ is local, walls at both e
 local, but our step is not viscous-limited (shortlist, O-012 note: $\nu \Delta t / \Delta y_1^2 \approx 0.07$), so that buys nothing here.
 
 ## When it applies (preconditions)
-One inhomogeneous direction with a direct (Thomas) solve, and two periodic FFT directions; true for channel395. The node-local trick
-needs $p_x \le R$ and $N_x / p_x \ge 1$; in the ADR-0007 C.7 weak family $N_x \propto \sqrt p$, so this holds to very large $p$.
+One inhomogeneous direction with a direct (Thomas) solve, and two periodic FFT directions; true for channel395. The transpose plan needs
+$p_x \le \min(N_y, N_z)$ and $p_z \le N_x$. The node-local trick needs $p_x \le R$ as well.
 
 ## Expected gain and why
 Per rank and step, with $n$ cells per rank, $S$ pressure solves per step (3 now, 1 with O-016) and pairwise `Alltoallv`:
 
-| term | $x$-pencil (as built) | $y$-pencil, $p_x = R$ node-local | $y$-pencil, $p_x = p_z = \sqrt p$ |
-|---|---|---|---|
-| halo bytes per cell, weak | $\propto p^{1/4}$ | constant | constant |
-| inter-node all-to-all bytes per solve | $4 \cdot 8n$ (2 if one comm is node-local) | $2 \cdot 8n$ | $6 \cdot 8n$ |
-| inter-node partners per call | $p_z \ge p/N_y$ | $p/R$ | $\sqrt p$ |
-| bisection-limited bandwidth term | $\propto n\,p^{1/3}$ | $\propto n\,p^{1/3}$ | $\propto n\,p^{1/6}$ (comms span $\sqrt p$ ranks) |
-| rank cap | $N_y \min(N_x, N_z)$ | $N_x N_z$ | $N_x N_z$ |
+| term | $x$-pencil (as built) | $y$-pencil ($p_x \le \min(N_y, N_z)$, $p_z \le N_x$), $x$-comm node-local if $p_x \le R$ |
+|---|---|---|
+| halo bytes per cell, weak | grows ($p_y \le N_y$, pencils span the growing $x$) | flat until $p_x = N_y$, then $\propto \sqrt p$ (thins in $z$) |
+| inter-node all-to-all bytes per solve | $4 \cdot 8n$ (2 if the $y$-comm is node-local) | $2 \cdot 8n$ |
+| inter-node partners per call | $p_z \ge p/N_y$ | $p_z \ge p/\min(N_y, R)$ |
+| bisection-limited bandwidth term | $\propto n\,p^{1/3}$ | $\propto n\,p^{1/3}$ |
+| rank cap | $N_y \min(N_x, N_z)$ | $N_y \min(N_x, N_z)$ (the same) |
 
-So the layout removes the halo growth and the rank cap. It halves the inter-node bytes compared with an $x$-pencil whose two
-communicators both cross nodes. But **the all-to-all keeps it in the decaying class**. Asymptotically the ratio to a halo-only solver
-like pimpleFoam's falls like $p^{-1/2}$ (latency) or $p^{-1/3}$ (bisection), as in Ibeid, Olson & Gropp (2020), eqs. (11)–(12).
+The layout keeps one communicator node-local and halves the inter-node bytes compared with x-pencils whose two communicators both cross
+nodes, so it projects better at $10^3$–$10^5$. It does **not** escape the $N_y$-tied cap or the thinning. That is general on this problem
+(orch, #52 review): any transpose-based FFT pressure solve must hold full $x$- and $z$-lines on some rank at some point, with a split
+involving the 76-cell $y$. **Every FFT-transpose layout** therefore inherits a rank cap of $N_y \min(N_x, N_z)$ and $z$- or $y$-thinning,
+on top of the all-to-all scaling of Ibeid, Olson & Gropp (2020, eqs. (11)–(12)). Only line-free methods can be asymptotically flat here:
+a halo-only multigrid ([halo-only-multigrid-pressure](halo-only-multigrid-pressure.md)), or a distributed FFT that never assembles full lines.
 
 ## Costs and risks
 A rewrite of the decomposition, halo plan and Poisson transposes: about 5–10 agent-days, Phase 2. Numerically identical (a direct

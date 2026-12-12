@@ -35,7 +35,8 @@ spec codes.<code>.geometry:
   alltoall   {"per_step": 12, "comms": ["z", "y"]}: calls split evenly over the pencil sub-communicators; omit if none
              optional "calls_per_step": {"x": 12, "z": 6}: explicit calls per sub-communicator (overrides the even split)
   O-017 options (all optional; absent = the as-built model, unchanged):
-  decomp     "y-pencil": px x 1 x pz (wall-normal lines local), px <= Nx, pz <= Nz; sub-communicators x (size px), z (size pz)
+  decomp     "y-pencil": px x 1 x pz (wall-normal lines local), px <= Nx, pz <= Nz; sub-communicators x (size px), z (size pz).
+             With all-to-alls, the transpose plan also needs px <= min(Ny, Nz) and pz <= Nx (the same N_y-tied cap as x-pencils)
   node_local "x" | "y" | "z": that sub-communicator is placed inside a node when its size <= ranks_per_node; its all-to-all bytes are
              charged at network.intra_node_Bps shared by the node's ranks, its latency at network.alpha_intra_s (both ASSUMED)
   pressure   {"model": "mg", "solves_per_step": S, "cost_factor": F, "poisson_frac": phi, "iters": I, "iters_per_decade": d,
@@ -246,8 +247,13 @@ def best_grid(cal, geom, p, k, net, x_lat):
         pxs = sorted({c for c in PY_CANDS + [R // 2, R, 2 * R, 4 * R] + [round(Nx ** (i / 40)) for i in range(41)] if 1 <= c <= Nx})
         for px in pxs:
             pz = p / px
-            if 1 <= pz <= Nz:
-                out.append(step(cal, geom, p, k, net, x_lat, (px, 1, pz)))
+            if not 1 <= pz <= Nz:
+                continue
+            # the transpose plan (y -> x-pencils splits y by px, x -> z-pencils splits x by pz, z -> y-pencils splits z by px) needs
+            # px <= min(Ny, Nz) and pz <= Nx; a halo-only pressure solve (no alltoall) has only the home-grid limits
+            if geom.get("alltoall") and (px > min(Ny, Nz) or pz > Nx):
+                continue
+            out.append(step(cal, geom, p, k, net, x_lat, (px, 1, pz)))
         if not out:
             raise ValueError(f"no valid process grid for p={p} on {Nx:.0f} x {Ny} x {Nz:.0f}")
         return min(out, key=lambda r: r["T"])
@@ -352,24 +358,30 @@ def self_test():
     assert abs(pr["strong"][0]["n_per_rank"] * 1000 / sp["projection"]["strong_cells"] - 2.0) < 1e-9
     pf = project(cal, sp, "openfoam")
     assert abs(pf["strong"][0]["n_per_rank"] * 1000 / sp["projection"]["strong_cells"] - 1.0) < 1e-9
-    # 6. O-017 y-pencils (px x 1 x pz): weak halo per cell stays flat, and the rank cap is Nx*Nz, so 1e6 ranks is valid where
-    #    x-pencils have no grid; 6 calls per solve split 4 (x) / 2 (z)
+    # 6. O-017 y-pencils (px x 1 x pz), 6 calls per solve split 4 (x) / 2 (z). The transpose plan needs px <= min(Ny, Nz) and
+    #    pz <= Nx: every chosen grid obeys it; 1e6 ranks on 1e9 cells has no valid grid (the same N_y-tied cap as x-pencils); in weak
+    #    scaling px stops at N_y, so the subdomains thin in z and the halo per cell grows. Without all-to-alls (multigrid) the cap is Nx*Nz.
     yp = dict(ours, decomp="y-pencil", alltoall={"per_step": 18, "comms": ["x", "z"], "calls_per_step": {"x": 12, "z": 6}})
     sp6 = json.loads(json.dumps(sp))
     sp6["codes"]["ours"]["geometry"] = yp
-    sp6["projection"]["ranks"] = [1000, 100000]
+    sp6["projection"]["ranks"] = [1000, 10 ** 5, 10 ** 6]
+    sp6["projection"]["strong_cells"] = 4 * 10 ** 6 * 40 * 50 * 30      # strong problem as big as the weak one: grid checks pass
     py6 = project(cal_o, sp6, "ours")
-    assert all(r["grid"][1] == 1 for r in py6["weak"] + py6["strong"]), py6["weak"]
-    assert py6["weak"][-1]["halo_over_n"] < 1.1 * py6["weak"][0]["halo_over_n"], [r["halo_over_n"] for r in py6["weak"]]
+    for r in py6["weak"] + py6["strong"]:
+        (gx, gy, gz), (Nx6, Ny6, Nz6) = r["grid"], r["N"]
+        assert gy == 1 and gx <= min(Ny6, Nz6) and gz <= Nx6 + 1e-9, (r["grid"], r["N"])
+    assert py6["weak"][-1]["halo_over_n"] > 2 * py6["weak"][0]["halo_over_n"], [r["halo_over_n"] for r in py6["weak"]]
     sp6["projection"]["ranks"] = [10 ** 6]
     sp6["projection"]["strong_cells"] = 1e9
+    for g6 in (yp, ours):
+        sp6["codes"]["ours"]["geometry"] = g6
+        try:
+            project(cal_o, sp6, "ours")
+            raise AssertionError(f"{g6['decomp']} accepted 1e6 ranks on 1e9 cells")
+        except ValueError:
+            pass
+    sp6["codes"]["ours"]["geometry"] = {k: v for k, v in yp.items() if k != "alltoall"}
     assert project(cal_o, sp6, "ours")["strong"][0]["grid"][1] == 1
-    sp6["codes"]["ours"]["geometry"] = ours
-    try:
-        project(cal_o, sp6, "ours")
-        raise AssertionError("x-pencils accepted 1e6 ranks on 1e9 cells")
-    except ValueError:
-        pass
     # 7. node-local x-comm: a fast on-node copy makes the best grid keep px <= ranks per node, and that comm leaves the network bytes
     net7 = dict(spec["network"], intra_node_Bps=1e12, alpha_intra_s=1e-7)
     g7 = dict(yp, node_local="x")

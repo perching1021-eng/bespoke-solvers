@@ -49,13 +49,16 @@ grow, $N_y$ fixed). pimpleFoam is modelled flat (compute-bound, halo + $\log p$ 
 | Card | Novelty | Asymptotic class (weak) | Why | Status |
 |---|---|---|---|---|
 | as built ($x$-pencils) | — | decays like $1/p$ (latency), $p^{1/4}$ halo growth | $z$-comm $\ge p/N_y$ partners, pencils span the growing $x$ | baseline |
-| [y-pencil-home-layout](techniques/y-pencil-home-layout.md) | established | decays like $p^{-1/2}$ (latency) or $p^{-1/3}$ (bisection) | halo flat, rank cap $N_x N_z$; all-to-all remains (2 inter-node per solve if $p_x \le R$) | O-017 candidate 1 |
+| [y-pencil-home-layout](techniques/y-pencil-home-layout.md) | established | decays (later than x-pencils): the same $N_y \min(N_x, N_z)$ cap, $z$-thinning once $p_x = N_y$, all-to-all $p^{1/3}$ under bisection | node-local $x$-comm halves inter-node bytes: better at $10^3$–$10^5$ only (record `o017-layout-projection-v2`) | O-017 candidate 1 (corrected after the #52 review) |
 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | as the $y$-pencil row, with smaller communicators ($p_y \le$ about 19–38) | drops the $y$-transposes only; the periodic-direction transposes remain in our weak family | O-017 candidate 2 (A-004) |
 | [halo-only-multigrid-pressure](techniques/halo-only-multigrid-pressure.md) | established | **flat** ($O(\log p)$ latency, no all-to-all) | the same class as pimpleFoam; the constant is 4–14x our direct solve (CaNS-EIGEN, claimed) | O-017 candidate 3 |
+| line-free distributed FFT (binary exchange, never holds full lines) | established (Gupta & Kumar 1993 lineage; not carded yet) | latency $O(\log p)$, bytes $O(n \log p)$ per rank; still a global exchange, so bisection-limited | the only FFT variant without the $N_y$-tied cap; bytes $\times \log_2 p$ against the transposes | O-017 row (orch #52); not projected yet |
 | [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | does not change the class; cuts inter-node bytes and messages by constant factors | applies on top of any FFT layout | O-017 candidate 4 |
 | [bisection-limited-alltoall](techniques/bisection-limited-alltoall.md) | established | anti-pattern in projections | makes every FFT row decay faster beyond a full-bisection island | O-017 network scenario |
 
-**Reading.** Only a halo-only pressure solve is in pimpleFoam's asymptotic class. Every all-to-all layout eventually decays relative to a
+**Reading (corrected after orch's #52 review).** Any transpose-based FFT solve must hold full $x$- and $z$-lines with a split of the 76-cell $y$,
+so every FFT-transpose layout inherits an $N_y$-tied rank cap and thinning on this problem. Only line-free methods can be flat. Only a
+halo-only pressure solve is in pimpleFoam's asymptotic class. Every all-to-all layout eventually decays relative to a
 flat bar, so for those rows "asymptotically $\ge 1$" has to be read at the largest $p$ projected ($10^6$), together with the remaining
 slope. The study note (`docs/reports/layout-study.md`) will propose a quantitative reading for orch. One more caveat: on 60x76x90, even the flat row
 projects to roughly 0.6–0.95 (our compute-bound advantage there is only about 1.3 with O-016). So the mesh (A-011 and any B.3b
