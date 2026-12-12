@@ -92,7 +92,7 @@ static int run(int argc, char** argv) {
     std::snprintf(buf, sizeof buf, " (max residual %.2e relative)", res);
     report(d, "multigrid solution satisfies L phi = r", res < 1e-9, buf);
     std::snprintf(buf, sizeof buf, " (%.3f per cycle)", rho);
-    report(d, "V(1,1) convergence factor below 0.7", rho < 0.7, buf);
+    report(d, "V(2,1) convergence factor below 0.5", rho < 0.5, buf);
     std::snprintf(buf, sizeof buf, " (%ld all-to-alls, %ld reductions = cycles + 0 extra, %ld halo exchanges)", a2a, red,
                   halos);
     const long gathers = d.dims[2] > 1 ? cyc : 0;   // the coarsest level's all-gather is counted with the reductions
@@ -154,10 +154,9 @@ static int run(int argc, char** argv) {
 
     // 5. bench: cold solves (zero start) to 1e-3 and 1e-6 for several cycle types; F = time / FFT time.
     if (argc > 3 && std::string(argv[3]) == "bench") {
-        struct Cfg { const char* name; int pre, post, gamma; double aniso; };
-        const Cfg cfgs[] = {{"V(1,1) a2", 1, 1, 1, 2.0}, {"V(2,1) a2", 2, 1, 1, 2.0}, {"V(2,2) a2", 2, 2, 1, 2.0},
-                            {"V(1,1) a1.5", 1, 1, 1, 1.5}, {"V(1,1) a3", 1, 1, 1, 3.0}, {"V(2,2) a1.5", 2, 2, 1, 1.5},
-                            {"W(1,1) a2", 1, 1, 2, 2.0}, {"W(2,2) a2", 2, 2, 2, 2.0}};
+        struct Cfg { const char* name; int pre, post, gamma; double aniso; int maxFactor; };
+        const Cfg cfgs[] = {{"V(1,1) f3", 1, 1, 1, 2.0, 3}, {"V(2,1) f3", 2, 1, 1, 2.0, 3}, {"V(2,2) f3", 2, 2, 1, 2.0, 3},
+                            {"V(3,1) f3", 3, 1, 1, 2.0, 3}, {"V(1,1) f7", 1, 1, 1, 2.0, 7}, {"V(2,1) f7", 2, 1, 1, 2.0, 7}};
         Field q(d.n);
         const int reps = 10;
         MPI_Barrier(d.comm);
@@ -172,6 +171,7 @@ static int run(int argc, char** argv) {
                 b0.post = k.post;
                 b0.gamma = k.gamma;
                 b0.aniso = k.aniso;
+                b0.maxFactor = k.maxFactor;
                 b0.tol = tol;
                 b0.maxCycles = 200;
                 b0.warm = false;

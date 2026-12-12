@@ -1,6 +1,7 @@
 #include "poisson_mg.hpp"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <initializer_list>
 #include "comm.hpp"
@@ -12,10 +13,10 @@ static void fail(const Decomp& d, const char* msg) {
     MPI_Abort(d.comm, 1);
 }
 
-static int smallestFactor(int n) {   // the coarsening factor for a count n (1: cannot coarsen)
+static int smallestFactor(int n, int maxFactor) {   // the coarsening factor for a count n (1: cannot coarsen)
     if (n <= 1) return 1;
     for (int f : {2, 3, 5, 7})
-        if (n % f == 0) return f;
+        if (f <= maxFactor && n % f == 0) return f;
     return 1;
 }
 
@@ -28,8 +29,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
     if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
-        o_.gamma < 1 || o_.gamma > 2)
-        fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2)");
+        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2)
+        fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
+                "mg_max_factor >= 2)");
     int keepZ[3] = {0, 0, 1};
     MPI_Cart_sub(d.comm, keepZ, &commZ_);
     MPI_Comm_rank(commZ_, &rz_);
@@ -49,7 +51,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     std::vector<double> hxs{hx}, hzs{hz};
     for (;;) {
         Level& L = lv_.back();
-        const int fx = smallestFactor(L.nx), fz = smallestFactor(L.nz);
+        const int fx = smallestFactor(L.nx, o_.maxFactor), fz = smallestFactor(L.nz, o_.maxFactor);
         if (fx == 1 && fz == 1) break;
         double hmin = 1e300;
         if (fx > 1) hmin = std::min(hmin, hx);
@@ -96,7 +98,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     const Level& C = lv_.back();
     Nxc_ = C.nx;
     Nzc_ = C.NzG;
-    if (long(Nxc_) * Nzc_ > 4096) fail(d, "coarsest grid too large (x or z has a prime factor above 7)");
+    if (long(Nxc_) * Nzc_ > 4096) fail(d, "coarsest grid too large (x or z has a large prime factor; raise mg_max_factor)");
     gath_.assign(size_t(Nxc_) * Ny_ * Nzc_, 0.0);
     cosx_.resize(size_t(Nxc_) * Nxc_);
     sinx_.resize(size_t(Nxc_) * Nxc_);
@@ -120,8 +122,8 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
             const double sx = std::sin(M_PI * mx / Nxc_), sz = std::sin(M_PI * mz / Nzc_);
             lam_[size_t(mx) + size_t(Nxc_) * mz] = -4.0 * (C.cx * sx * sx + C.cz * sz * sz);
         }
-    fr_.resize(size_t(Ny_));
-    fi_.resize(size_t(Ny_));
+    cA_.resize(size_t(Nxc_) * Ny_ * Nzc_);
+    cB_.resize(size_t(Nxc_) * Ny_ * Nzc_);
     cpc_.resize(size_t(Ny_));
 }
 
@@ -266,9 +268,11 @@ void PoissonMG::prolongFrom(int l) {
     }
 }
 
-// The coarsest level: gather its rhs on every rank, then for each Fourier mode pair (mx, mz) one tridiagonal solve in y.
-// Mode (0, 0) is singular: its last y value is set to 0, as in PoissonFFT.
+// The coarsest level: gather its rhs on every rank, then a separable DFT (x, then z), one tridiagonal solve in y per mode
+// pair (mx, mz), and the inverse DFT for this rank's z block. Mode (0, 0) is singular: its last y value is set to 0, as in
+// PoissonFFT. Cost O(Ny Nxc Nzc (Nxc + Nzc)) per solve (5x76x5 on 60x76x90).
 void PoissonMG::coarseSolve() {
+    using cd = std::complex<double>;
     Level& C = lv_.back();
     const int nx = Nxc_, Nz = Nzc_, nzl = C.nz;
     const long blk = long(nx) * Ny_ * nzl;
@@ -284,59 +288,60 @@ void PoissonMG::coarseSolve() {
     } else {
         gath_ = mine;
     }
-    for (int k = 0; k < nzl; ++k)
+    auto ex = [&](int m, int i) { return cd(cosx_[size_t(m) * nx + i], sinx_[size_t(m) * nx + i]); };   // exp(+2 pi I m i / nx)
+    auto ez = [&](int m, int k) { return cd(cosz_[size_t(m) * Nz + k], sinz_[size_t(m) * Nz + k]); };
+    auto at = [&](int m, int j, int k) { return size_t(m + long(nx) * (j + long(Ny_) * k)); };
+    // forward: x, then z
+    for (int k = 0; k < Nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            const double* r = gath_.data() + at(0, j, k);
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int i = 0; i < nx; ++i) s += r[i] * std::conj(ex(mx, i));
+                cA_[at(mx, j, k)] = s;
+            }
+        }
+    for (int mz = 0; mz < Nz; ++mz)
         for (int j = 0; j < Ny_; ++j)
-            for (int i = 0; i < nx; ++i) C.phi[size_t(C.at(i, j, k))] = 0.0;
-    const double norm = 1.0 / (double(nx) * Nz);
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int k = 0; k < Nz; ++k) s += cA_[at(mx, j, k)] * std::conj(ez(mz, k));
+                cB_[at(mx, j, mz)] = s;
+            }
+    // tridiagonal solve in y per mode pair (real matrix, complex right-hand side)
     for (int mz = 0; mz < Nz; ++mz)
         for (int mx = 0; mx < nx; ++mx) {
             const double lam = lam_[size_t(mx) + size_t(nx) * mz];
             const bool singular = (mx == 0 && mz == 0);
-            // forward transform: F_j = sum_{i,k} r(i,j,k) exp(-2 pi I (mx i / nx + mz k / Nz))
-            for (int j = 0; j < Ny_; ++j) {
-                double sr = 0, si = 0;
-                for (int k = 0; k < Nz; ++k) {
-                    const double czk = cosz_[size_t(mz) * Nz + k], szk = sinz_[size_t(mz) * Nz + k];
-                    const double* r = gath_.data() + long(nx) * (j + long(Ny_) * k);
-                    for (int i = 0; i < nx; ++i) {
-                        const double cxi = cosx_[size_t(mx) * nx + i], sxi = sinx_[size_t(mx) * nx + i];
-                        const double c = cxi * czk - sxi * szk, s = sxi * czk + cxi * szk;   // cos, sin of the sum
-                        sr += r[i] * c;
-                        si -= r[i] * s;
-                    }
-                }
-                fr_[size_t(j)] = sr;
-                fi_[size_t(j)] = si;
-            }
-            // tridiagonal solve in y (real matrix, complex right-hand side)
             double m = b_[0] + lam;
             cpc_[0] = c_[0] / m;
-            fr_[0] /= m;
-            fi_[0] /= m;
+            cB_[at(mx, 0, mz)] /= m;
             for (int j = 1; j < Ny_; ++j) {
-                if (singular && j == Ny_ - 1) { fr_[size_t(j)] = 0.0; fi_[size_t(j)] = 0.0; break; }
+                if (singular && j == Ny_ - 1) { cB_[at(mx, j, mz)] = 0.0; break; }
                 m = b_[size_t(j)] + lam - a_[size_t(j)] * cpc_[size_t(j) - 1];
                 cpc_[size_t(j)] = c_[size_t(j)] / m;
-                fr_[size_t(j)] = (fr_[size_t(j)] - a_[size_t(j)] * fr_[size_t(j) - 1]) / m;
-                fi_[size_t(j)] = (fi_[size_t(j)] - a_[size_t(j)] * fi_[size_t(j) - 1]) / m;
+                cB_[at(mx, j, mz)] = (cB_[at(mx, j, mz)] - a_[size_t(j)] * cB_[at(mx, j - 1, mz)]) / m;
             }
-            for (int j = Ny_ - 2; j >= 0; --j) {
-                fr_[size_t(j)] -= cpc_[size_t(j)] * fr_[size_t(j) + 1];
-                fi_[size_t(j)] -= cpc_[size_t(j)] * fi_[size_t(j) + 1];
+            for (int j = Ny_ - 2; j >= 0; --j) cB_[at(mx, j, mz)] -= cpc_[size_t(j)] * cB_[at(mx, j + 1, mz)];
+        }
+    // inverse: z (this rank's block only), then x; real part, normalised
+    const double norm = 1.0 / (double(nx) * Nz);
+    for (int k = 0; k < nzl; ++k) {
+        const int kg = C.koff + k;
+        for (int j = 0; j < Ny_; ++j)
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int mz = 0; mz < Nz; ++mz) s += cB_[at(mx, j, mz)] * ez(mz, kg);
+                cA_[at(mx, j, k)] = s;
             }
-            // inverse transform, this rank's z block only: phi += Re(F_j exp(+2 pi I (...))) / (nx Nz)
-            for (int k = 0; k < nzl; ++k) {
-                const int kg = C.koff + k;
-                const double czk = cosz_[size_t(mz) * Nz + kg], szk = sinz_[size_t(mz) * Nz + kg];
-                for (int j = 0; j < Ny_; ++j) {
-                    double* P = C.phi.data() + C.at(0, j, k);
-                    const double fr = fr_[size_t(j)] * norm, fi = fi_[size_t(j)] * norm;
-                    for (int i = 0; i < nx; ++i) {
-                        const double cxi = cosx_[size_t(mx) * nx + i], sxi = sinx_[size_t(mx) * nx + i];
-                        const double c = cxi * czk - sxi * szk, s = sxi * czk + cxi * szk;
-                        P[i] += fr * c - fi * s;
-                    }
-                }
+    }
+    for (int k = 0; k < nzl; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            double* P = C.phi.data() + C.at(0, j, k);
+            for (int i = 0; i < nx; ++i) {
+                cd s = 0;
+                for (int mx = 0; mx < nx; ++mx) s += cA_[at(mx, j, k)] * ex(mx, i);
+                P[i] = norm * s.real();
             }
         }
 }

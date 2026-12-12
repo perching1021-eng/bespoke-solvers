@@ -5,10 +5,11 @@
 // The method is built for this anisotropy:
 //   - smoother: y-line Gauss-Seidel, red-black in (i + k) (each line is one tridiagonal solve over the whole of y, so the
 //     stiff, graded y direction is solved exactly and never coarsened);
-//   - coarsening in x and z only, by 2, 3, 5 or 7, coarsening a direction only while its spacing is within MgOptions::aniso
+//   - coarsening in x and z only, by 2 or 3 (MgOptions::maxFactor), coarsening a direction only while its spacing is within MgOptions::aniso
 //     (2) times the smallest coarsenable spacing (dx = 3 dz on 60x76x90: z is coarsened alone first);
 //   - transfers: cell averages down, bilinear (in x, z) interpolation up; the coarse operators are rediscretised;
-//   - the coarsest grid is gathered on every rank and solved directly (Fourier in x, z + tridiagonal in y).
+//   - the coarsest grid (5x76x5 on 60x76x90) is gathered on every rank and solved directly (separable DFT in x, z + tridiagonal
+//     in y).
 // The constant in phi is fixed like PoissonFFT's: the mean over x and z of the last y row is 0.
 //
 // Decomposition: the X layout of PoissonFFT with y whole, i.e. a 1 x 1 x pz rank grid (blocks of z), and Nz % pz == 0 so
@@ -16,6 +17,7 @@
 // (2 per smoothing sweep, 1 per residual, 1 per interpolation) on each level, and one small all-gather on the coarsest
 // level; plus one all-reduce per cycle when the tolerance is checked (none with a fixed cycle count, then one per solve).
 #pragma once
+#include <complex>
 #include <string>
 #include <vector>
 #include "decomp.hpp"
@@ -26,10 +28,11 @@ namespace core {
 struct MgOptions {
     double tol = 1e-6;         // stop when ||r - L phi||_2 / ||r||_2 <= tol; 0: always run maxCycles cycles (fewer reductions)
     int maxCycles = 30;        // with tol > 0: the cap (exceeding it is counted, not fatal); with tol == 0: the cycle count
-    int pre = 1, post = 1;     // smoothing sweeps before / after the coarse correction (a sweep = red lines then black)
+    int pre = 2, post = 1;     // smoothing sweeps before / after the coarse correction (a sweep = red lines then black)
     bool warm = false;         // start from the previous solve's phi times solve()'s guessScale (else from 0)
     double aniso = 2.0;        // coarsen a direction only while its spacing is < aniso x the smallest coarsenable spacing
     int gamma = 1;             // coarse-grid visits per level: 1 = V-cycle, 2 = W-cycle
+    int maxFactor = 3;         // coarsen by 2 or 3 only (5, 7 allowed above that): big jumps leave modes neither grid handles
 };
 
 class PoissonMG {
@@ -78,7 +81,8 @@ private:
     std::vector<Level> lv_;
     // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank): rhs, cos/sin tables, eigenvalues of the x-z part
     int Nxc_ = 0, Nzc_ = 0;
-    std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, fr_, fi_, cpc_;
+    std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
+    std::vector<std::complex<double>> cA_, cB_;
     long solves_ = 0, cycles_ = 0, capped_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
 };

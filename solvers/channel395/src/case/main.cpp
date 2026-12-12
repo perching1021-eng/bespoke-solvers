@@ -43,10 +43,11 @@
 //              picks 1,NP)
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
-//   (no alias) poisson.mg_pre 1, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
+//   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
 //   (no alias) poisson.mg_guess zero: zero | previous | scaled, the first iterate of each solve: 0 (the previous pressure),
 //              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
-//   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's
+//   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
+//              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -193,6 +194,7 @@ int run(Env& env) {
         else if (cy == "w") P.mg.gamma = 2;
         else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
         P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
+        P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
         if (P.poissonSolver == chan::PoissonSolver::Mg && o.dims == "auto") {   // multigrid runs on 1 x 1 x pz only
             o.dims = "1," + std::to_string(env.size);
             o.py = 1;
