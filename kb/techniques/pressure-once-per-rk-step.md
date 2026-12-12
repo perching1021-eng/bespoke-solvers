@@ -4,7 +4,9 @@
 - **Kind:** technique
 - **Evidence level:** claimed (papers; full texts not read, secondary descriptions only)
 - **Novelty:** established (Le & Moin 1991, used in several RK3 fractional-step codes)
-- **Status:** experiment O-016 (PR #56): built and measured; **not adopted yet** (accuracy A/B fails as pre-registered, see Results)
+- **Status:** experiment O-016 (PR #56): built and measured. **Not adopted at matched accuracy.** `last`'s shift at CFL 1 is a time-splitting
+  error. It matches `all` only at CFL ≲ 0.6, where it costs 12–30 % more per simulated time on a desktop and is within ±12 % at
+  $10^3$–$10^5$ ranks (see Results). Orch's full gate set at CFL 1 (590, 90x114x135) is still running, 2026-12-12.
 - **Predicted gain for channel395:** two of the three Poisson solves per step are removed, with their 8 all-to-alls.
   - On the laptop at 2 ranks, `poisson` is 32 % of a step (run record `runs/2026-12-11-aniruddh-o006-halves-new-scheme`), so the
     saving is about 21 %.
@@ -82,13 +84,37 @@ error: the stale pressure gradient makes the $O(\Delta t)$ error larger at large
     within $2\sigma_\text{comb}$.
   - A same-build `all` rerun reproduces the reference to ≤ 0.003, so the shift is real. It also allows a 5 % larger mean $\Delta t$ at
     CFL 1.
-  - Open question: is the shift a temporal splitting error that happens to cancel part of the coarse mesh's error? Test: the same pair at
-    `time.cfl` 0.5 (job 240-X on lab-2).
+  - The shift is a temporal splitting error that cancels part of the coarse mesh's error (next items).
+- **The CFL-1 shift is a time-splitting error** (record `o016-cfl05-m60x76x90`). At `time.cfl` 0.5:
+  - `all` hardly moves ($U^+$ 0.050 → 0.048, $\mathrm{Re}_\tau$ 399.7 → 399.1): it is time-converged at CFL 1;
+  - the `last` − `all` shift falls about 8× ($U^+$ −0.021 → −0.003, $\mathrm{Re}_\tau$ −8.6 → −1.1).
+- **Largest accurate CFL ≈ 0.6** (record `o016-cfl-scan-m60x76x90`; shift against `all` at CFL 1):
+
+  | `time.cfl` | ε$U^+$ shift | $2\sigma_\text{comb}$ | $\mathrm{Re}_\tau$ shift | A/B |
+  |---|---|---|---|---|
+  | 1.0 | −0.0207 | 0.0047 | −8.6 | fail |
+  | 0.75 | −0.0104 | 0.0047 | −4.2 | fail (4.4σ) |
+  | 0.6 | −0.0026 | 0.0045 | −1.0 | pass |
+
+  The shift goes roughly as $c^{2.5\text{–}3}$ down to 0.6, then sits in the noise.
+- **Compute, measured** (records `o016-timers-{all,last}-{stock,x4,x16}-m60x76x90-lab-12900k-2`, idle lab desktop, np 1/2/4):
+  - the `poisson` timer falls by exactly 3×;
+  - the step falls by 22–33 %: last/all = 0.78 / 0.75 / 0.71 on stock and 0.75 / 0.70 / 0.67 on x16 (np 1 / 2 / 4).
+- **Cost at matched accuracy** (`last` at CFL 0.6 against `all` at CFL 1, per unit of simulated time):
+  - **desktop (measured):** (0.67–0.78)/0.6 = **1.12–1.30**, i.e. slower;
+  - **target scale (PROJECTED, network ASSUMED):** the O-016+ projection × 0.6, against `all`:
+    - strong $10^3$/$10^4$/$10^5$: 0.73/0.46/0.34 against 0.77/0.44/0.31;
+    - weak: 0.71/0.60/0.47 against 0.70/0.59/0.45 (× pimpleFoam).
+  - **A wash (±12 %).** The saved solves are paid back in steps.
+- **Lesson:** a projection-method splitting can only be judged at matched accuracy, here a matched time-step error. The per-step saving
+  measured as predicted; the accuracy cost decided the result. Secondary sources' "comparable accuracy" held only at a reduced CFL.
+- Where it still pays: whenever something else already caps $\Delta t$ at CFL ≲ 0.6 (a stiffer SGS model, viscous stability on a finer
+  mesh). Then `last` costs no extra steps and is a pure 22–33 % (desktop) to 50–70 % (projected at scale) per-step gain.
 - Secondary sources reported "comparable accuracy" for this splitting. On our LES at CFL 1 the change is measurable.
 
 ## Used in our solvers
 `time.pressure_stages = all | last` and `time.pressure_guess = previous | extrapolated | zero` (O-016, PR #56). The default stays
-`all`; `Channel::step` projects at every stage unless `last` is set.
+`all`; `Channel::step` projects at every stage unless `last` is set. Use `last` only with `time.cfl` ≤ 0.6 (above that it fails the A/B).
 
 ## References
 - H. Le and P. Moin (1991), "An improvement of fractional step methods for the incompressible Navier–Stokes equations",
