@@ -24,6 +24,31 @@ GridCost gridCost(int Nx, int Ny, int Nz, int py, int pz, const GridModel& m) {
     return c;
 }
 
+GridCost mgGridCost(int Nx, int Ny, int Nz, int px, int pz, const MgHaloPlan& h, const GridModel& m) {
+    const double sx = double(Nx) / px, sy = Ny, sz = double(Nz) / pz;
+    const double nbrX = px > 1 ? 2.0 : 0.0, nbrZ = pz > 1 ? 2.0 : 0.0;   // periodic in x and z
+    // Explicit terms: x faces (y and z extent, y ghosts on planes with edges), then z planes with the x and y ghosts.
+    const double bytesX = 8.0 * nbrX * (m.edgePlanes * (sy + 2) * sz + m.facePlanes * sy * sz);
+    const double bytesZ = 8.0 * nbrZ * (m.edgePlanes * (sx + 2) * (sy + 2) + m.facePlanes * sx * sy);
+    // Multigrid: one scalar plane per exchange, x faces Ny nz and z faces Ny (nx + 2) on the finest level, x 4/3 over the levels.
+    const double mgBytes = 8.0 * h.exchanges * 4.0 / 3.0 * (nbrX * sy * sz + nbrZ * (sx + 2) * sy);
+    GridCost c;
+    c.px = px;
+    c.py = 1;
+    c.pz = pz;
+    c.latency = m.alpha * (m.exchanges + h.exchanges * h.levels) * (nbrX + nbrZ);
+    c.bandwidth = m.beta * (bytesX + bytesZ + mgBytes);
+    return c;
+}
+
+std::vector<GridCost> rankMgGrids(int np, int Nx, int Ny, int Nz, const MgHaloPlan& h, const GridModel& m) {
+    std::vector<GridCost> out;
+    for (int px = 1; px <= np; ++px)
+        if (np % px == 0 && Nx % px == 0 && Nz % (np / px) == 0) out.push_back(mgGridCost(Nx, Ny, Nz, px, np / px, h, m));
+    std::stable_sort(out.begin(), out.end(), [](const GridCost& a, const GridCost& b) { return a.total() < b.total(); });
+    return out;
+}
+
 bool gridValid(int Nx, int Ny, int Nz, int py, int pz) {
     return py >= 1 && pz >= 1 && py <= std::min(Ny, Nz) && pz <= std::min(Nx, Nz);
 }

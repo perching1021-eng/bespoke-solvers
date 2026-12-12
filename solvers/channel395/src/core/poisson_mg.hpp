@@ -63,6 +63,9 @@ public:
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
     std::string describe() const;                       // the level hierarchy, for the log
+    // Levels of the hierarchy for an Nx x Nz (x-z) mesh with spacings dx, dz, on any layout (agglomerations not counted); for
+    // the process-grid model (core::rankMgGrids) before a decomposition exists.
+    static int levelCount(int Nx, int Nz, double dx, double dz, const MgOptions& o);
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }

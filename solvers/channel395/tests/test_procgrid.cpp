@@ -1,5 +1,6 @@
-// Unit tests of the process-grid chooser (core/procgrid.hpp, A-003). Serial; no MPI communication.
+// Unit tests of the process-grid chooser (core/procgrid.hpp, A-003; the multigrid grid, A-015). Serial; no MPI communication.
 #include "check.hpp"
+#include "core/poisson_mg.hpp"
 #include "core/procgrid.hpp"
 
 using namespace core;
@@ -46,6 +47,29 @@ int main(int argc, char** argv) {
     // Halo and all-to-all bytes per rank of a y-slab (pz = 1) have no z part.
     const GridCost slab = gridCost(40, 50, 30, 4, 1, GridModel{});
     CHECK(slab.latency > 0 && slab.bandwidth > 0);
+
+    // Multigrid grids px x 1 x pz (A-015): valid when Nx % px == 0 and Nz % pz == 0; on the alpha/beta model.
+    CHECK(PoissonMG::levelCount(60, 90, 3.0, 1.0, MgOptions{}) == 5);   // 60x90 > 60x45 > 30x15 > 15x5 > 5x5 (dx = 3 dz)
+    CHECK(PoissonMG::levelCount(40, 30, 1.0, 1.0, MgOptions{}) == 4);   // 40x30 > 20x15 > 10x5 > 5x5
+    CHECK(PoissonMG::levelCount(7, 1, 1.0, 1.0, MgOptions{}) == 1);     // nothing to coarsen
+    const auto mg4 = rankMgGrids(4, 60, 76, 90);   // 4x1x1 and 2x1x2 (1x1x4: 90 % 4 != 0)
+    CHECK(mg4.size() == 2);
+    CHECK(mg4.size() == 2 && mg4[0].px == 2 && mg4[0].pz == 2);   // the default network: the bytes decide (fewest halo cells)
+    GridModel msgOnly;
+    msgOnly.beta = 0;
+    const auto mm = rankMgGrids(4, 60, 76, 90, MgHaloPlan{}, msgOnly);
+    CHECK(mm.size() == 2 && mm[0].px == 4 && mm[0].pz == 1);   // messages only: one split direction (2 neighbours, not 4)
+    CHECK(rankMgGrids(1, 60, 76, 90).size() == 1 && rankMgGrids(1, 60, 76, 90)[0].total() == 0.0);   // one rank: no halo
+    CHECK(rankMgGrids(7, 60, 76, 90).empty());   // 7 divides neither 60 nor 90
+    {   // more multigrid exchanges cost more latency, and the latency scales with alpha
+        MgHaloPlan h2;
+        h2.exchanges *= 2;
+        const GridCost c1 = mgGridCost(240, 76, 360, 8, 8), c2 = mgGridCost(240, 76, 360, 8, 8, h2);
+        CHECK(c2.latency > c1.latency && c2.bandwidth > c1.bandwidth);
+        GridModel a2;
+        a2.alpha *= 2;
+        CHECK_NEAR(mgGridCost(240, 76, 360, 8, 8, MgHaloPlan{}, a2).latency, 2 * c1.latency, 1e-15);
+    }
 
     if (g_failures == 0) std::printf("test_procgrid: all checks passed\n");
     MPI_Finalize();
