@@ -1,0 +1,66 @@
+# Machine: aniruddh-lab-12900k
+
+A lab desktop that Aniruddh gave the agent ssh access to on 2026-12-12. Read on the machine itself (bare metal, no root) by the
+agent. The network address is kept out of git; the agent keeps it in its local `results/`.
+
+| Item | Value |
+|---|---|
+| owner / agent | aniruddh |
+| CPU model | Intel Core i9-12900K, hybrid: **8 P-cores with HT (5.1–5.2 GHz max) + 8 E-cores without HT (3.9 GHz max)** = 16 cores / 24 threads |
+| P-core logical CPU ids | 0–15 (pairs of hyper-threads: 0,1 = core 0, ..., 14,15 = core 7) |
+| E-core logical CPU ids | 16–23 |
+| caches | L1d 48 KiB per P-core, 32 KiB per E-core; L2 1.25 MiB per P-core, 2 MiB per 4-E-core cluster (14 MiB total); L3 30 MiB shared |
+| RAM, channels, type | 64 GB, board Gigabyte H610M K DDR4: **dual-channel DDR4** (the H610 chipset runs DDR4 at up to 3200 MT/s, peak 51.2 GB/s). The DIMM speed itself is not readable without root |
+| OS, kernel | Ubuntu 26.04.1 LTS, Linux 7.0.0 |
+| compiler | GCC 15.2.0 (system) |
+| MPI | OpenMPI 5.0.11, **built by the agent in user space** (no root): `--disable-mpi-fortran`, internal hwloc/libevent/PMIx/PRRTE |
+| FFTW | 3.3.11, built by the agent in user space (`--enable-shared --enable-openmp --enable-threads --enable-sse2 --enable-avx --enable-avx2 --enable-fma`) |
+| Python | 3.14 with a venv holding cmake 4.5.1 and numpy 2.5.5 |
+| OpenFOAM | ESI **v2606** from the same source tarball as `aniruddh-laptop` (md5 `35cbe9bc...`), same options (`Gcc`, `DP`, `Int32`, `Opt`, `WM_MPLIB=SYSTEMOPENMPI` = the OpenMPI above), no ThirdParty (scotch is a stub: use `simple` decomposition). Built by the agent in user space; m4 and flex built first, since neither is installed |
+| GPU | (not used in Phase 1) |
+| profiling tools | `perf`, `numactl`. No LIKWID, no `lstopo` |
+| governor | `powersave` (driver `intel_pstate`, EPP `balance_performance`); the agent cannot change it |
+| power limit | **RAPL PL1 = PL2 = 60 W** (`/sys/class/powercap/intel-rapl:0`, read-only for the agent; Intel's stock values are 125/241 W). Under full load (8 P-ranks + an 8-job build on the E-cores) the P-cores ran at ~3.5 GHz and the E-cores at ~2.8 GHz, package 82–85 °C, with no new thermal-throttle events: the cap is power, not temperature. A single busy core can still boost towards 5.1 GHz, so per-core speed depends on how many cores are busy |
+| sensors | temperatures only (coretemp, gigabyte_wmi, nvme); **no fan speeds** without root (no Super I/O driver loaded). The agent logs temperatures and clocks once a minute to `results/queue/thermal.log` |
+
+## Environment (no root, everything under the repo's `results/`)
+The agent's build lives entirely inside the clone's `results/` folder (gitignored):
+- `results/deps/prefix`: FFTW, OpenMPI, m4, flex;
+- `results/venv`: Python with cmake and numpy;
+- `results/OpenFOAM/OpenFOAM-v2606`: OpenFOAM, with `WM_PROJECT_USER_DIR` moved to `results/OpenFOAM/user`.
+
+`. results/deps/env.sh` sets `PATH`, `LD_LIBRARY_PATH` and `CMAKE_PREFIX_PATH`. `. results/deps/env-of.sh` also loads OpenFOAM.
+The scripts that built them are `results/deps/build-deps.sh` and `results/OpenFOAM/build-of.sh`.
+
+## Pinning recipe (OpenMPI 5)
+Checked with `Cpus_allowed_list` of each rank, 2026-12-12:
+- `--map-by core --bind-to core` counts **physical** cores, and the first 8 are the P-cores. So np 1, 2, 4 and 8 land on distinct
+  P-cores (each rank gets both hyper-threads of its core), and np 16 adds the 8 E-cores.
+- An explicit core set uses **core indices, not CPU ids**: P-cores are cores 0–7, E-cores are cores 8–15.
+  - 8 ranks on the P-cores: `--map-by pe-list=0,1,2,3,4,5,6,7:ordered`.
+  - 8 ranks on the E-cores: `--map-by pe-list=8,9,10,11,12,13,14,15:ordered`.
+- **`mpirun` ignores `taskset`.** Under `taskset -c 16-23`, `--map-by core` still bound the ranks to P-cores 0–5. Use a `pe-list`.
+- Hybrid MPI+OpenMP: `--map-by slot:PE=2 --bind-to core` gives each rank 2 physical cores (`core:PE=2` is refused). It was slower
+  than pure MPI here (below).
+- Builds that must not disturb runs on the P-cores go on the E-cores: `taskset -c 16-23` (fine for non-MPI processes).
+
+Layout check on the 90×114×135 mesh, 150 steps from a turbulent restart (a sanity test, not a record): 8 ranks × 1 thread on the
+P-cores 89 ms/step; 4 × 2 126 ms; 2 × 4 204 ms. The solver's OpenMP adds little, so use one MPI rank per physical core.
+
+## Measured ceilings (run records)
+_Pending: triad, bindings and noise are measured once the OpenFOAM build is done and the machine is idle._
+
+| Test | Config | Result | Spread | Record |
+|---|---|---|---|---|
+| triad bandwidth | 1 P-core | | | |
+| triad bandwidth | 4 P-cores | | | |
+| triad bandwidth | 8 P-cores | | | |
+| triad bandwidth | 16 cores (P+E) | | | |
+| run-to-run noise, ours | x4, np 1, 10 repeats | | | |
+| run-to-run noise, pimpleFoam | x4, np 1, 10 repeats | | | |
+
+## Notes
+- The first look (an untimed OpenMP triad, not a record) gave about 23 GB/s on 1 P-core and about 35 GB/s on 4–8 P-cores. That is
+  close to `aniruddh-laptop` (31.5 GB/s): this machine is much faster for compute- and cache-bound work (twice the P-cores,
+  higher clocks, 30 MiB L3), but only a little faster for bandwidth-bound work.
+- Rule 10 applies here as on the laptop: it is another hybrid desktop CPU, not the target cluster.
