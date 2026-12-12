@@ -10,11 +10,12 @@
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35, #45, #48).
 >
 > **Update, 13 December:** the scale route was chosen and built: a halo-only multigrid pressure solve (ADR-0009, §7). Its projection
-> no longer decays with the core count. Scorecard v3 re-runs every gate with it. Accuracy, refinement and the hold-out pass; the
-> timing series is running.
+> no longer decays with the core count. Scorecard v3 re-runs every gate with it: **CLAIMABLE [NOT REPLICATED: 1 machine], 0.96× at
+> x16 on 4 cores** (`scorecard-v3-a014`). On one desktop the FP64 multigrid costs more than the FFT solve it replaces, because out of
+> cache it is memory-bandwidth-bound. So v2's 1.26× becomes 0.96× there. The multigrid was chosen for $10^3$–$10^6$ cores, not one node.
 >
-> Every number links to a run record (`collab.py run show <name>`) or a report. Speedups are quoted only from scorecard v2, the one
-> CLAIMABLE scorecard (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
+> Every number links to a run record (`collab.py run show <name>`) or a report. Speedups are quoted only from scorecards v2 and v3, the
+> CLAIMABLE scorecards (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
@@ -453,14 +454,31 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
   - Strong scaling dips to parity at $10^4$–$10^5$, where the strong problem's blocks get small. There a lower $F$ still pays.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
-- **Scorecard v3** (A-014): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Each part so far passes in a dry run
-  of `bench/score.py`; this is not yet a scorecard:
+- **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. **CLAIMABLE
+  [NOT REPLICATED: 1 machine]; headline x16 np 4: 0.96×** (v2, FFT: 1.26×). Its gates:
   - accuracy: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of scorecard v2's FFT run, $\mathrm{Re}_\tau$ 400.4
     (`a014-v3-acc-60x76x90-lab-12900k-2`);
   - refinement against 90×114×135: B.3b passes, and every error falls (`a014-v3-ref2-90x114x135-lab-12900k-2`);
   - $\mathrm{Re}_\tau$ 590 hold-out: every quantity far inside its bar, $\mathrm{Re}_\tau$ 618.2 against v2's 616.5
     (`a014-v3-h590-90x114x135-lab-12900k`);
-  - timing: on the scorecard desktop, with the A-021 code; running. Its verdict and the measured ratio replace this line when they exist.
+  - timing on the scorecard desktop, A-021's code as pre-registered (`a021-v3perf-lab-12900k`):
+
+    | size | np 1 | np 2 | np 4 |
+    |---|---|---|---|
+    | stock | 0.63× | 0.60× | 0.54× |
+    | x4 | 0.71× | 0.78× | 0.71× |
+    | x16 | 0.81× | 0.93× | **0.96×** |
+
+  - **Why below v2 on one desktop:**
+    - Out of cache the FP64 multigrid is memory-bandwidth-bound. At x16 on 4 cores its solve costs 1.77× the FFT solve
+      (`a016-x16-mixed-lab-12900k-4`), and that one factor accounts for 1.26× → 0.96×.
+    - The stock mesh at 4 cores (rows of 15 cells) is the sizing rule at desktop scale: multigrid needs its block sizes chosen with the
+      mesh.
+  - **Measured since v3's build, not in the card:**
+    - ghost exchange (A-023): solve −4.9 %;
+    - vectorised momentum kernel (A-005): `momentum` −32 to −48 %;
+    - FP32 multigrid cycles (A-024): solve −38 % at x16 on 4 cores; accuracy spread test running.
+    - Together they target that gap. A new claim needs a new pre-registered scorecard.
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
@@ -485,5 +503,5 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
 - Machine file: `bench/machines/aniruddh-lab-12900k.md`.
 - Multigrid (13 December): the operating point `a012-spread-m60x76x90` and `a012-spread-t2-m60x76x90`; the levers `a016-*`, `a017-*`,
   `a018-*`, `a019-*`, `a020-mg-kernels-lab-12900k-2` and `a021-mg-transfers-lab-12900k-2`; the projections
-  `o017-layout-projection-v4`, `-v5` and `-v6`; scorecard v3 so far `a014-v3-*`. The ledger `performance-ledger.md` has one row per
+  `o017-layout-projection-v4`, `-v5` and `-v6`; scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`, timing `a021-v3perf-lab-12900k`). The ledger `performance-ledger.md` has one row per
   change.
