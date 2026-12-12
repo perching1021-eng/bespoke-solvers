@@ -1,0 +1,40 @@
+---
+id: A-021
+title: Multigrid transfers vectorisable: prolongation by z-blended row + per-factor x phases, restriction along the row (from A-020's split: prolong 17-24 %, restrict 12 %)
+status: open
+owner: 
+phase: pp1d
+module: solvers/channel395/src/core
+depends: [A-020]
+created: 2026-12-12 by aniruddh
+updated: 2026-12-12
+---
+
+## Goal
+Lower the multigrid's $F$ by making the grid transfers vectorisable (card halo-only-multigrid-pressure; evidence `a020-mg-kernels-lab-12900k-2`).
+- **Prolongation** is 17–24 % of the solve at 2 fixed V(2,1) cycles, about twice a residual pass. Its inner loop does not vectorise: an integer divide and modulo by the factor per element, and the weights computed in double per element.
+- **Restriction** is 11–12 %. Its sums run over the factor (trip count 1–3) instead of along the row.
+
+## The one change
+- **Prolongation:** blend the two coarse rows in $z$ into one temporary row, then interpolate in $x$ with the factor as a compile-time constant (1, 2, 3; other factors keep a generic loop). The weights are the same; values change by round-off only.
+- **Restriction:** accumulate along the row per $x$ phase, again specialised on the factor. Same summation order, so bitwise identical.
+
+## Prediction (Amdahl on A-020's shares; FFT solve 27.3 / 8.13 ms/step)
+- Prolongation falls to about one residual pass.
+- Restriction falls by about 40 %.
+- $F$ 1.32 → **~1.08** at np 1, 1.33 → **~1.20** at np 5 (60x76x90).
+
+## Measurement
+- Lab job: `-Werror` build, ctest.
+- `-fopt-info-vec-optimized` report: do the new loops vectorise?
+- Same runs as A-020 (job 323, timers on): n1, n5, n4 auto, 3 interleaved repeats, FFT in the same job.
+- n5 without timers, for $F$ as quoted elsewhere.
+
+## Accuracy
+The test suite: FFT equality to 1e-11, convergence factor, layout independence to 1e-12, mixed precision. 2 fixed cycles differ from the previous build by round-off. A full-window run is needed only if the per-cycle factor changes.
+
+## Adopted if
+$F$ at np 5 falls beyond the repeat spread, with tests green. Otherwise rejected, with the record.
+
+## Notes log
+- 2026-12-12 21:52 UTC aniruddh: created
