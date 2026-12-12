@@ -1,7 +1,7 @@
 ---
 id: O-008
 title: Port old mpicount extras: more wrappers, coverage check, start-up-cancelling diff
-status: claimed
+status: review
 owner: aniruddh
 phase: 1a
 module: bench/mpicount
@@ -26,3 +26,4 @@ Port what the old MPI counter did better into `bench/mpicount` (old code: `archi
 - 2026-12-11 14:02 UTC orch: created
 - 2026-12-11 15:37 UTC orch: archive/ removed from main (Aniruddh). Old mpicount code: git show c0d11ea:archive/sproj-2026-12/bench/mpicount/{mpicount.c,mpicount_diff.py,coverage.sh}
 - 2026-12-12 02:43 UTC aniruddh: claimed
+- 2026-12-12 02:46 UTC aniruddh: claimed -> review -- PR #38: 27 more wrappers + coverage.sh. Record o008-coverage-of: pimpleFoam calls none of them in its time loop (one start-up Probe), so the O-004 counts were complete. The two-length harness mode is covered by the manifest's {long, short} comm pairs (documented); ask if a run_scaling mode is still wanted.
