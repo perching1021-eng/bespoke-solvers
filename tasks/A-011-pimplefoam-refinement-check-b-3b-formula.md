@@ -40,3 +40,4 @@ T-020 §4 (refinement consistency) and the limitation paragraph.
 - 2026-12-12 14:31 UTC aniruddh: 14:30Z OF 60x76x45 done (lab-12900k-2), record a011-of-60x76x45: eps U+ 0.046, urms 0.084, vrms 0.120, wrms 0.109, uv 0.038, Re_tau 364.1 (7.8 %). B.3b on OF's stock pair (40x50x30 -> 60x76x45): part (a) PASS on all (every quantity improves), part (b) PASS. Pending: 40x50x60 -> 60x76x90 (d1, ~18:05Z).
 - 2026-12-12 14:40 UTC aniruddh: 14:45Z queued a duplicate OF 60x76x90 on lab-12900k-5 (150-P-...-m5; alone on the machine, ETA ~18:00Z) for run-to-run spread on the 40x50x60 -> 60x76x90 B.3b pair; d1's run stays the primary.
 - 2026-12-12 14:46 UTC aniruddh: 14:46Z duplicate 60x76x90 on -5 killed (board 107 C); re-queued on lab-12900k-4 (cool board), ETA ~18:10Z.
+- 2026-12-12 16:22 UTC aniruddh: 60x76x90 done on d1 (record a011-of-60x76x90): B.3b PASS (a)+(b) on 40x50x60 -> 60x76x90. Lab-4 duplicate pending (~18:10Z).
