@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetch MKM channel profiles into data/ with provenance.  Usage: ./fetch_mkm.sh [395|590|180]
-# 395 URL given by Aniruddh. The 590/180 paths FOLLOW THE SAME PATTERN BUT ARE UNVERIFIED (task O-001).
+# 395 URL given by Aniruddh. The 590/180 paths follow the same pattern; verified 2026-12-11 (HTTP 200, headers Re_tau 587.19, 178.12; O-001).
 set -euo pipefail
 RE="${1:-395}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

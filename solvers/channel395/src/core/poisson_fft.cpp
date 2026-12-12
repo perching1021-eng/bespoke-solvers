@@ -1,6 +1,9 @@
 #include "poisson_fft.hpp"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <sstream>
 
 namespace core {
 
@@ -9,8 +12,58 @@ static void fail(const Decomp& d, const char* msg) {
     MPI_Abort(d.comm, 1);
 }
 
+bool fftwFlags(const std::string& plan, unsigned& flags) {   // note FFTW_MEASURE == 0
+    if (plan == "estimate") flags = FFTW_ESTIMATE;
+    else if (plan == "measure") flags = FFTW_MEASURE;
+    else if (plan == "patient") flags = FFTW_PATIENT;
+    else if (plan == "exhaustive") flags = FFTW_EXHAUSTIVE;
+    else return false;
+    return true;
+}
+
+// Rank 0 reads the wisdom file (if it exists) and broadcasts it; every rank imports it. Returns the bytes read.
+static long importWisdom(const Decomp& d, const std::string& file) {
+    std::string w;
+    if (d.rank == 0) {
+        std::ifstream in(file, std::ios::binary);
+        if (in) { std::ostringstream ss; ss << in.rdbuf(); w = ss.str(); }
+    }
+    long n = long(w.size());
+    MPI_Bcast(&n, 1, MPI_LONG, 0, d.comm);
+    if (n == 0) return 0;
+    w.resize(size_t(n));
+    MPI_Bcast(&w[0], int(n), MPI_CHAR, 0, d.comm);
+    if (!fftw_import_wisdom_from_string(w.c_str())) fail(d, "could not import the FFTW wisdom file");
+    return n;
+}
+
+// Gathers every rank's wisdom on rank 0, which merges it and writes the file. Returns the bytes written (rank 0).
+static long exportWisdom(const Decomp& d, const std::string& file) {
+    char* mine = fftw_export_wisdom_to_string();
+    const int n = mine ? int(std::strlen(mine)) : 0;
+    std::vector<int> counts(size_t(d.size)), offs(size_t(d.size));
+    MPI_Gather(&n, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, d.comm);
+    std::vector<char> all;
+    if (d.rank == 0) {
+        long tot = 0;
+        for (int r = 0; r < d.size; ++r) { offs[size_t(r)] = int(tot); tot += counts[size_t(r)]; }
+        all.resize(size_t(tot) + 1);
+    }
+    MPI_Gatherv(mine, n, MPI_CHAR, all.data(), counts.data(), offs.data(), MPI_CHAR, 0, d.comm);
+    if (mine) fftw_free(mine);
+    if (d.rank != 0) return 0;
+    for (int r = 1; r < d.size; ++r) {   // rank 0's own wisdom is already in FFTW
+        std::string w(all.data() + offs[size_t(r)], size_t(counts[size_t(r)]));
+        if (!w.empty()) fftw_import_wisdom_from_string(w.c_str());
+    }
+    if (!fftw_export_wisdom_to_filename(file.c_str())) return 0;
+    std::ifstream in(file, std::ios::binary | std::ios::ate);
+    return in ? long(in.tellg()) : 0;
+}
+
 PoissonFFT::PoissonFFT(const Decomp& d, double dx, double dz,
-                       std::vector<double> a, std::vector<double> b, std::vector<double> c)
+                       std::vector<double> a, std::vector<double> b, std::vector<double> c,
+                       const FftOptions& fft)
     : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)) {
     for (int k = 0; k < 3; ++k) N_[k] = d.gn[k];
     const int Nx = N_[0], Ny = N_[1], Nz = N_[2];
@@ -75,10 +128,13 @@ PoissonFFT::PoissonFFT(const Decomp& d, double dx, double dz,
     for (int m = 0; m < Nx; ++m) { double s = std::sin(M_PI * m / Nx); lamX_[m] = -4.0 * s * s / (dx * dx); }
     for (int m = 0; m < Nz; ++m) { double s = std::sin(M_PI * m / Nz); lamZ_[m] = -4.0 * s * s / (dz * dz); }
 
-    // FFTW plans. FFTW_ESTIMATE, not FFTW_MEASURE: MEASURE picks the algorithm by timing it, so two
-    // processes can get different plans and different round-off, which breaks bitwise restarts
-    // (A-001). If timing shows MEASURE is clearly faster, use it with saved wisdom instead (A-002).
-    const unsigned flags = FFTW_ESTIMATE;
+    // FFTW plans (FftOptions above). The default, estimate, is deterministic: MEASURE picks the algorithm by
+    // timing it, so two processes can get different plans and different round-off, which breaks bitwise
+    // restarts (A-001) unless the plans come from saved wisdom (A-002).
+    unsigned flags = FFTW_ESTIMATE;
+    if (!fftwFlags(fft.plan, flags)) fail(d, "unknown poisson.fftw_plan (estimate | measure | patient | exhaustive)");
+    const double t0 = MPI_Wtime();
+    if (!fft.wisdom.empty()) wisdomRead_ = importWisdom(d, fft.wisdom);
     const fftw_r2r_kind fwd = FFTW_R2HC, bwd = FFTW_HC2R;
     const int nxLines = bx_.n[1] * bx_.n[2];          // x lines in X: contiguous
     planXf_ = fftw_plan_many_r2r(1, &N_[0], nxLines, bufX_.data(), nullptr, 1, Nx,
@@ -91,6 +147,8 @@ PoissonFFT::PoissonFFT(const Decomp& d, double dx, double dz,
     planZb_ = fftw_plan_many_r2r(1, &N_[2], nzLines, bufZ_.data(), nullptr, nzLines, 1,
                                  bufZ_.data(), nullptr, nzLines, 1, &bwd, flags);
     if (!planXf_ || !planXb_ || !planZf_ || !planZb_) fail(d, "FFTW planning failed");
+    planSeconds_ = MPI_Wtime() - t0;
+    if (!fft.wisdom.empty() && wisdomRead_ == 0 && flags != FFTW_ESTIMATE) wisdomWritten_ = exportWisdom(d, fft.wisdom);
 }
 
 PoissonFFT::~PoissonFFT() {

@@ -44,9 +44,50 @@ setting is not in the dictionaries, so the solver default applies, and the defau
 
 `spec/` is the reference for everything above; cite it, not this table, when they disagree.
 
+## Hold-out cases and resolution policy (O-001)
+ADR-0007 scores the same solver, with nothing retuned, at $\mathrm{Re}_\tau = 590$ (required) and 180 (optional) against the same
+absolute bar. Their grids and flow rates are **derived** from the 395 run by a fixed rule, `grid_policy.py`, never tuned
+(`python3 grid_policy.py --self-test` checks that the 395 grids follow from it):
+
+- **Box:** $L_x \times L_y \times L_z = 4\delta \times 2\delta \times 2\delta$ at every $\mathrm{Re}_\tau$ (the tutorial's box).
+- **Wall units** use the nominal $\mathrm{Re}_\tau$ (180, 395, 590), like `compare.py`, `spec.json` and `score.py` (ADR-0003).
+- **$x$, $z$:** the 395 grid's $\Delta x^+$ and $\Delta z^+$ are kept: $n = \mathrm{Re}_\tau L/\Delta^+$, rounded to the nearest
+  $2^a3^b5^c$ (FFT sizes).
+- **$y$:** two halves with blockMesh's geometric grading. The last/first ratio is $R = 10.7028$ at every $\mathrm{Re}_\tau$
+  (`grid.y_ratio` is not an allowed hold-out key). The 395 grid's first-cell height in wall units is kept, so with $R$ fixed the
+  centre cell's $\Delta y^+$ is kept too. Cells per half = the nearest integer to the exact solution.
+- **Flow rate:** $U_b = U_b^+\,\mathrm{Re}_\tau^\mathrm{DNS}\,\nu/\delta$ with $\nu = 2\times10^{-5}$, where $U_b^+$ integrates the DNS
+  mean profile. The hold-outs therefore run at the DNS's own bulk Reynolds number ($2\delta U_b/\nu$ = 5585 and 21907; MKM give ≈ 5600
+  and ≈ 21950).
+
+Grids, with the policy taken from each candidate 395 grid (first cell $\Delta y^+ \approx 3.8$, centre $\Delta y^+ \approx 41$):
+
+| 395 grid it comes from | $\mathrm{Re}_\tau$ 180 | 395 | 590 | $\Delta x^+$, $\Delta z^+$ |
+|---|---|---|---|---|
+| stock 40×50×30 | 18×22×15 (5.9k) | 40×50×30 (60k) | 60×76×45 (205k) | 39.5, 26.3 |
+| 2× $z$, 40×50×60 (A-008) | 18×22×27 (10.7k) | 40×50×60 (120k) | 60×76×90 (410k) | 39.5, 13.2 |
+
+| $\mathrm{Re}_\tau$ | DNS $\mathrm{Re}_\tau$ | $U_b^+$ | `case.Ubulk` | data |
+|---|---|---|---|---|
+| 180 | 178.12 | 15.679 | 0.05585 | `reference/data-180/` |
+| 395 | 392.24 | 17.545 | **0.1335** (the tutorial's; the DNS's would be 0.13764) | `reference/data/` |
+| 590 | 587.19 | 18.654 | 0.21907 | `reference/data-590/` |
+
+A hold-out uses the row of the 395 grid that is scored. Its config differs from the 395 run only in `grid.nx/ny/nz`, `case.Ubulk`,
+`case.re_tau_target` and the `time.*`, `stats.*`, `io.*`, `run.*` keys, all in `spec.json`'s `allowed_config_keys`. So the spec
+needs no change. The time step is the same rule: `time.cfl = 1.0` (A-007). Example: `python3 grid_policy.py --re 590 --nz395 60`
+prints the `make_grid.py` and `--set` lines.
+
+**The 395 case runs below the DNS's flow rate.** The tutorial's $U_b = 0.1335$ gives $2\delta U_b/\nu = 13350$, 3.0 % below the 395
+DNS's 13764. Interpolating $\mathrm{Re}_\tau(\mathrm{Re}_b)$ log-log between the DNS points (local exponent 0.868), a perfect
+simulation of this case would reach $\mathrm{Re}_\tau \approx 382$, not 392. That is an estimate from three DNS points, not a
+measurement. The gate is unaffected because both codes run the same case. When reading $\mathrm{Re}_\tau$ errors, though, our
+≈ 390 is ≈ 2 % *above* the expected value, and pimpleFoam's 345 is ≈ 10 % below it.
+
 ## Contents
 | Path | What |
 |---|---|
 | [openfoam/](openfoam/README.md) | scripts to extract the spec and run baseline benchmarks |
-| [reference/](reference/README.md) | Moser–Kim–Mansour DNS profiles (fetch script + provenance) |
+| [reference/](reference/README.md) | Moser–Kim–Mansour DNS profiles at 395 and the hold-outs 590, 180 (fetch script + provenance) |
+| `grid_policy.py` | the resolution policy: grid and `case.Ubulk` for any $\mathrm{Re}_\tau$, derived from the 395 grid (O-001) |
 | [validate/](validate/README.md) | `compare.py`: any profile CSV vs DNS → error metrics and plots |

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Usage: run_baseline.sh NP STEPS [TAG]   -- one benchmark run of the stock case.
+# Env SIZE = stock (default) | x4 | x16 | AxB: the domain replicated A x B times in x and z (bench/eval/spec.json performance.sizes),
+# starting from the stock turbulent field tiled the same way (tile_case.py, T-018).
 set -euo pipefail
 NP="${1:?NP}"; STEPS="${2:?STEPS}"; TAG="${3:-run}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +15,13 @@ MPIRUN="${MPIRUN:-mpirun}"; MPIRUN_FLAGS="${MPIRUN_FLAGS:---bind-to core --map-b
 CASE="$HERE/runs/${TAG}-np${NP}"
 rm -rf "$CASE"; mkdir -p "$CASE"; cp -r "$TUT/." "$CASE/"; cd "$CASE"
 [ -d 0 ] || { [ -d 0.orig ] && cp -r 0.orig 0; }
+SIZE="${SIZE:-stock}"
+case "$SIZE" in
+  stock) AX=1 AZ=1 ;; x4) AX=2 AZ=2 ;; x16) AX=4 AZ=4 ;;
+  [1-9]*x[1-9]*) AX=${SIZE%x*} AZ=${SIZE#*x} ;;
+  *) echo "run_baseline: unknown SIZE '$SIZE' (stock, x4, x16 or AxB)" >&2; exit 2 ;;
+esac
+[ "$AX$AZ" = 11 ] || python3 "$HERE/tile_case.py" . --ax "$AX" --az "$AZ" > log.tile_case
 APP="$(foamDictionary -entry application -value system/controlDict)"
 DT="$(foamDictionary -entry deltaT -value system/controlDict)"
 START="$(foamDictionary -entry startTime -value system/controlDict)"
@@ -25,7 +34,8 @@ blockMesh > log.blockMesh 2>&1
 # 0/ fields are renumbered too. The stock 'renumberMesh -overwrite -constant' leaves 0/ in blockMesh order and pimpleFoam
 # then starts from a cell-scrambled field (T-002; check with check_initial_order.py).
 renumberMesh -overwrite > log.renumberMesh 2>&1
-echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT case=$CASE"
+CELLS="$(awk '/nCells:/{print $2; exit}' log.blockMesh)"
+echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT cells=$CELLS size=$SIZE case=$CASE"
 if [ "$NP" -gt 1 ]; then
   foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict >/dev/null
   # default: simple pencils (1 x py x pz), the same subdomains as our solver (scotch is a stub without ThirdParty)
@@ -40,5 +50,7 @@ if [ "$NP" -gt 1 ]; then
   # shellcheck disable=SC2086
   $MPIRUN -np "$NP" $MPIRUN_FLAGS "$APP" -parallel 2>&1 | tee "log.$APP"
 else
-  "$APP" 2>&1 | tee "log.$APP"
+  # serial, but pinned like the parallel runs: an unpinned process may land on an E-core of a hybrid CPU (T-018)
+  # shellcheck disable=SC2086
+  $MPIRUN -np 1 $MPIRUN_FLAGS "$APP" 2>&1 | tee "log.$APP"
 fi

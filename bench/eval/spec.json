@@ -23,6 +23,13 @@
                             "grid.nx", "grid.ny", "grid.nz", "time.*", "run.*", "stats.*", "io.*"]
   },
 
+  "refinement": {
+    "_doc": "ADR-0007 gate B.3b (O-009): our solver on a mesh refined by >= min_factor in EVERY direction, with only allowed_config_keys changed from the scorecard run, must not be significantly worse on any accuracy quantity (eps_ref - eps_base <= k*sqrt(sigma_ref^2 + sigma_base^2)) and must pass the bar itself.",
+    "required": true,
+    "min_factor": 1.5,
+    "allowed_config_keys": ["grid.nx", "grid.ny", "grid.nz", "time.steps", "run.*", "stats.*", "io.*"]
+  },
+
   "performance": {
     "_doc": "Sizes replicate the domain in the periodic directions (x, z): cells per rank grow while the physics is unchanged. The headline is at a size that does not fit in cache.",
     "sizes": {"stock": [1, 1], "x4": [2, 2], "x16": [4, 4]},

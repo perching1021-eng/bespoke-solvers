@@ -1,0 +1,4 @@
+source: https://torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan180/profiles
+fetched_utc: 2026-12-11T18:52:05Z
+28bdb31547eb355ef438391d7f3f31be01870c4a5133e3efec2493723304990c  chan180.means
+dbfa3fefe057a208b88b17faf938024339e1ef0b5916c8027451cc56baeb0dee  chan180.reystress

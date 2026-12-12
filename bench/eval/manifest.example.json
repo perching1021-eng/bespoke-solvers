@@ -4,6 +4,7 @@
   "holdout": {
     "chan590": {"file": "results/val590/errors.json", "ours": "ours"}
   },
+  "refinement": {"file": "results/val395-refined/errors.json", "refined": "refined", "config": "results/ours395-refined/run.json"},
   "configs": {
     "main": "results/ours395/run.json",
     "holdout_chan590": "results/ours590/run.json"

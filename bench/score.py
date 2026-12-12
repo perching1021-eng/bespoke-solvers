@@ -14,6 +14,7 @@ The manifest lists the evidence (template: bench/eval/manifest.example.json):
              ({size: path | {long, short}}) and with spec codes.<code>.geometry, the geometry model is used
              (bench/model/geometry.py: subdomain geometry, the same physical problem for both codes); a list uses project.py
   dt         optional time-step override per code
+  refinement errors.json with our run on a mesh refined in every direction (+ its run.json): ADR-0007 gate B.3b (O-009)
 
 Gates (all must pass for CLAIMABLE): accuracy with statistical margin, required hold-outs, no
 retuning, record quality (repeats, noise), replication on >= 2 machines. Projections to large p are
@@ -151,6 +152,63 @@ def gate_holdout(card, spec, man, base, bars):
         card.why("holdout", INC, "no configs to check for retuning")
         states.append(INC)
     return worst(*states) if states else INC
+
+
+def gate_refinement(card, spec, man, base, bars):
+    """ADR-0007 gate B.3b (O-009): our solver on a mesh refined by >= min_factor in EVERY direction, with nothing else changed, must
+    (a) not be significantly worse than the scorecard run on any quantity: eps_ref - eps_base <= k * sqrt(sigma_ref^2 + sigma_base^2),
+    and (b) pass the same bar itself. Guards against a coarse mesh that passes by cancelling errors. "Not worse" rather than
+    "strictly better": per-quantity LES errors are not monotone under refinement, and the halves' sigma limits what can be resolved."""
+    rs = spec.get("refinement")
+    if not rs:
+        return PASS
+    card.h("2b. Refinement consistency (ours, mesh refined in every direction)")
+    m, acc = man.get("refinement"), man.get("accuracy")
+    if not m or not acc or bars is None:
+        st = INC if rs.get("required", True) else PASS
+        card.p("  missing" + ("" if m else " (no 'refinement' entry in the manifest)"))
+        card.why("refinement", st, "no refined-mesh evidence" if not m else "needs the accuracy gate first")
+        return st
+    b = load(acc["file"], base)["runs"][acc.get("ours", "ours")]
+    r = load(m["file"], base)["runs"][m.get("refined", "refined")]
+    k = spec["accuracy"]["uncertainty_k"]
+    states = []
+    cfg = man.get("configs", {})
+    if "main" not in cfg or "config" not in m:
+        card.p("  config check: needs configs.main and refinement.config (run.json)")
+        card.why("refinement", INC, "no run.json configs to check the refinement")
+        states.append(INC)
+    else:
+        cb, cr = load(cfg["main"], base).get("config", {}), load(m["config"], base).get("config", {})
+        try:
+            num = lambda v: float(str(v).split()[0])          # run.json values may carry a note: "40  (grid file)"
+            f = min(num(cr[f"grid.{d}"]) / num(cb[f"grid.{d}"]) for d in ("nx", "ny", "nz"))
+        except (KeyError, ValueError, IndexError, ZeroDivisionError):
+            f = None
+        f_st = PASS if f is not None and f >= rs["min_factor"] else FAIL
+        card.p(f"  smallest refinement factor over x, y, z: {f if f is None else round(f, 3)} (>= {rs['min_factor']})  {f_st}")
+        card.why("refinement", f_st, f"refinement factor {f} < {rs['min_factor']} in some direction")
+        diff = sorted(x for x in set(cb) | set(cr) if cb.get(x) != cr.get(x))
+        bad = [x for x in diff if not any(fnmatch.fnmatch(x, pat) for pat in rs["allowed_config_keys"])]
+        c_st = FAIL if bad else PASS
+        card.p(f"  config diff scorecard run vs refined run: {len(diff)} keys differ, disallowed: {bad or 'none'}  {c_st}")
+        card.why("refinement", c_st, f"refined run changed more than the grid: {bad}")
+        states += [f_st, c_st]
+    sb, sr = b.get("sigma") or {}, r.get("sigma") or {}
+    card.p(f"  {'q':<8} {'eps_base':>9} {'eps_ref':>9} {'change':>9} {'k*s_comb':>9}  not worse?")
+    for q in spec["accuracy"]["quantities"]:
+        if sb.get(q) is None or sr.get(q) is None:
+            states.append(INC)
+            card.why("refinement", INC, f"{q}: no sigma for the base or the refined run")
+            continue
+        d, tol = r[q] - b[q], k * math.hypot(sb[q], sr[q])
+        st = PASS if d <= tol else FAIL
+        states.append(st)
+        card.why("refinement", st, f"{q}: error grows under refinement by {d:.4f} > {tol:.4f}")
+        card.p(f"  {q:<8} {b[q]:>9.4f} {r[q]:>9.4f} {d:>+9.4f} {tol:>9.4f}  {st}")
+    card.p("  refined run against the bar:")
+    states.append(margin_check(card, "refinement", r, bars, spec["accuracy"]))
+    return worst(*states)
 
 
 def pt_stats(rec, np_):
@@ -308,18 +366,19 @@ def score(spec, man, base):
     card.p(f"spec v{spec['spec_version']} sha256:{sh}" + (f"  (PROVISIONAL: unset {nulls})" if nulls else ""))
     a_st, bars = gate_accuracy(card, spec, man, base)
     h_st = gate_holdout(card, spec, man, base, bars)
+    r_st = gate_refinement(card, spec, man, base, bars)
     p_st, speedups = gate_perf(card, spec, man, base)
     proj = comm_and_projection(card, spec, man, base)
-    overall = worst(a_st, h_st, p_st)
+    overall = worst(a_st, h_st, r_st, p_st)
     card.h("VERDICT")
     head = speedups.get(spec["performance"]["headline_size"], {})
     hs = ", ".join(f"{m}: {v[max(v)]:.2f}x" for m, v in head.items() if v and v[max(v)]) or "n/a"
-    card.p(f"  accuracy {a_st} | holdout {h_st} | perf+replication {p_st}")
+    card.p(f"  accuracy {a_st} | holdout {h_st} | refinement {r_st} | perf+replication {p_st}")
     card.p(("  CLAIMABLE: measured speedup (headline size) = " + hs) if overall == PASS
            else f"  NOT CLAIMABLE ({overall}); measured speedup so far = {hs} (do not quote)")
     for r in card.reasons:
         card.p("   - " + r)
-    card.data = {"spec_sha": sh, "accuracy": a_st, "holdout": h_st, "perf": p_st, "overall": overall,
+    card.data = {"spec_sha": sh, "accuracy": a_st, "holdout": h_st, "refinement": r_st, "perf": p_st, "overall": overall,
                  "claimable": overall == PASS, "speedups": speedups, "reasons": card.reasons,
                  "projection": proj}
     return card
@@ -350,7 +409,15 @@ def self_test():
 
         errs("acc.json", 0.04, 0.002)
         errs("h590.json", 0.055, 0.002)
-        (td / "cfg_main.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1"}}))
+
+        def refined(name, eps, sigma):
+            (td / name).write_text(json.dumps({"runs": {"refined": {**{k: eps for k in q}, "Re_tau": 395.0,
+                                                                     "sigma": {k: sigma for k in q}}}}))
+        refined("ref.json", 0.043, 0.002)          # +0.003 <= 2 * hypot(0.002, 0.002) = 0.0057: not significantly worse
+        g = {"grid.nx": "40  (grid file)", "grid.ny": "50  (grid file)", "grid.nz": "60  (grid file)"}   # as run.json writes them
+        (td / "cfg_ref.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1", "grid.nx": "60",
+                                                                "grid.ny": "76", "grid.nz": "90"}}))
+        (td / "cfg_main.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1", **g}}))
         (td / "cfg_590.json").write_text(json.dumps({"config": {"case.nu": "1.3e-5", "sgs.cs": "0.1"}}))
         (td / "cfg_590_bad.json").write_text(json.dumps({"config": {"case.nu": "1.3e-5", "sgs.cs": "0.12"}}))
         for m in ("lapA", "lapB"):
@@ -359,6 +426,7 @@ def self_test():
         man = {"accuracy": {"file": str(td / "acc.json")},
                "holdout": {"chan590": {"file": str(td / "h590.json")}},
                "configs": {"main": str(td / "cfg_main.json"), "holdout_chan590": str(td / "cfg_590.json")},
+               "refinement": {"file": str(td / "ref.json"), "config": str(td / "cfg_ref.json")},
                "perf": {"ours": {"x16": [str(td / "o_lapA.json"), str(td / "o_lapB.json")]},
                         "openfoam": {"x16": [str(td / "f_lapA.json"), str(td / "f_lapB.json")]}}}
         c = score(spec, man, td)
@@ -369,6 +437,24 @@ def self_test():
         man["configs"]["holdout_chan590"] = str(td / "cfg_590_bad.json")
         assert not score(spec, man, td).data["claimable"]
         man["configs"]["holdout_chan590"] = str(td / "cfg_590.json")
+        # refinement (gate 10): significantly worse on the refined mesh -> fail; refined in only some directions -> fail;
+        # a changed model constant on the refined run -> fail; no refined evidence -> incomplete
+        if spec.get("refinement"):
+            refined("ref.json", 0.047, 0.002)      # +0.007 > 0.0057
+            assert score(spec, man, td).data["refinement"] == FAIL
+            refined("ref.json", 0.043, 0.002)
+            (td / "cfg_ref_z.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1", **g, "grid.nz": "90"}}))
+            man["refinement"]["config"] = str(td / "cfg_ref_z.json")
+            assert score(spec, man, td).data["refinement"] == FAIL
+            (td / "cfg_ref_cs.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.12", "grid.nx": "60",
+                                                                        "grid.ny": "76", "grid.nz": "90"}}))
+            man["refinement"]["config"] = str(td / "cfg_ref_cs.json")
+            assert score(spec, man, td).data["refinement"] == FAIL
+            man["refinement"]["config"] = str(td / "cfg_ref.json")
+            r = man.pop("refinement")
+            assert score(spec, man, td).data["refinement"] == INC
+            man["refinement"] = r
+            assert score(spec, man, td).data["claimable"]
         # passing only by noise: eps below bar but eps + 2 sigma above it -> fail
         errs("acc.json", 0.055, 0.004)
         assert score(spec, man, td).data["accuracy"] == FAIL

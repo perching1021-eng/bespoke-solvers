@@ -28,7 +28,9 @@ Secondary (diagnostic) metrics:
 2. **Machine state:** on AC power; performance governor if available (`cpupower frequency-set -g performance`); close heavy apps (browser, IDE indexing). Note thermal throttling if you see it (`watch -n1 "grep MHz /proc/cpuinfo"`).
 3. **Pinning:** always pin. OpenMPI: `mpirun --bind-to core --map-by core --report-bindings`. With MPI+OpenMP: `OMP_PLACES=cores OMP_PROC_BIND=close`. See §3 for hybrid CPUs.
 4. **Warm-up:** exclude the first $k$ steps (default 5) from per-step timings (page faults, cache warm-up, FFT planning).
-5. **Repeats:** at least 5 per point. Report the **median**, plus min and spread $= (\max-\min)/\text{median}$. If the spread exceeds the effect you are measuring, the result is noise.
+5. **Repeats:** at least 5 per point. Report the **median**, plus min and spread $= (\max-\min)/\text{median}$. If the spread exceeds the effect you are measuring, the result is noise. On an idle laptop the median of 10 repeats was stable to about
+   1 %, but one repeat in 10 was 5 % slow (T-008, records `t008-noise-ours-x4` and `t008-noise-of-x4`). So a failed spread can be a
+   single outlier, not a slower code.
 6. **Same inputs:** identical grid, $\Delta t$ policy, number of steps and output settings in both codes. Turn off field writing for pure performance runs (or measure I/O separately).
 7. **Harness:** use `bench/run_scaling.py`, which captures all of the above into a run record.
 
@@ -56,6 +58,12 @@ So they are **memory-bound**: speedups come from moving fewer bytes (fusing loop
 temporaries, compact data types, no indirect addressing, cache blocking), not from fewer flops.
 For each hot kernel, estimate $Q$ per cell by hand, then compare $Q\cdot N/T$ to $B$.
 "We reach 70% of $B$" is a strong statement. "It got faster" is not.
+**Checked on a real machine (T-008, `bench/machines/aniruddh-laptop.md`):**
+- The development laptop measures $B = 31.5$ GB/s on 4 P-cores and 23.4 GB/s on one (record `t008-triad`).
+- Its nominal double-precision peak is about 140 Gflop/s per P-core: 4.4 GHz × 2 FMA units × 4 doubles × 2 flops. That figure
+  comes from the specification, not a measurement.
+- So the ridge point is above 10 flop/byte, and the primer's 0.1–0.5 flop/byte kernels sit 20 to 100 times below it.
+- For a cluster node, measure $B$ on a full node: its bandwidth per core can be smaller than the laptop's.
 Reference: Williams, Waterman & Patterson, "Roofline", *Commun. ACM* 52(4), 2009.
 
 ## 5. Communication and projection to large core counts (T-019)
