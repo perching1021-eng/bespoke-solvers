@@ -37,3 +37,4 @@ amendment, needing orch's approval in its own PR.
 ## Notes log
 - 2026-12-12 23:05 UTC aniruddh: created
 - 2026-12-12 23:05 UTC aniruddh: claimed
+- 2026-12-12 23:05 UTC aniruddh: lab-4 job 163 queued 23:10Z (mix + dbl accuracy pair, v3 window, np 3 each, build 5ed565b); outputs results/a016acc on lab-4
