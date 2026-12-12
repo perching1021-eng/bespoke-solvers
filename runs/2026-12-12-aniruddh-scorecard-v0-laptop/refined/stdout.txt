@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                 refined
+------------------------------
+eps_U+                  0.0519
+eps_urms+               0.0885
+eps_vrms+               0.0405
+eps_wrms+               0.0620
+eps_uv+                 0.0153
+urms+_peak              2.6277
+urms+_peak_y+          12.8831
+Re_tau                400.5559
+Re_tau_rel_err          0.0141
+sigma_U+                0.0007
+sigma_urms+             0.0084
+sigma_vrms+             0.0045
+sigma_wrms+             0.0072
+sigma_uv+               0.0058
+avg window [tau]          16.4
+(DNS Re_tau from file: 392.24)
+wrote results/eval/scorecard-v0/refined/errors.json

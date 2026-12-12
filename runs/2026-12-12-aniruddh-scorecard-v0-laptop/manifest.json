@@ -1,0 +1,91 @@
+{
+ "_doc": "Scorecard v0 (T-018/O-014): accuracy = t017-z2-cfl10 (40x50x60, time.cfl 1.0) vs o007-of-consistent; hold-out = o001-ours-590. perf: merge results/bench/perf-<machine>/manifest-perf.json of every machine. dt.ours = results.dt of t017-z2-cfl10 (mean adaptive dt); dt.openfoam from its log (stock 0.2, A-009).",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "../../o001/rec-590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "../../t017/z2/run.json",
+  "holdout_chan590": "../../o001/s2/run.json"
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/wt-t018/results/bench/perf-aniruddh-laptop/of-x16/record/record.json"
+   ]
+  }
+ },
+ "dt": {
+  "ours": 0.272524753,
+  "openfoam": 0.2
+ },
+ "refinement": {
+  "file": "refined/errors.json",
+  "refined": "refined",
+  "config": "../../o009/s2/run.json"
+ },
+ "comm": {
+  "ours": {
+   "stock": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-stock-long/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-stock-short/record/record.json"
+   },
+   "x4": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-x4-long/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-x4-short/record/record.json"
+   },
+   "x16": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-x16-long/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-x16-short/record/record.json"
+   }
+  },
+  "openfoam": {
+   "stock": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-stock-long-v2/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-stock-short/record/record.json"
+   },
+   "x4": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x4-long-v2/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x4-short/record/record.json"
+   },
+   "x16": {
+    "long": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x16-long-v2/record/record.json",
+    "short": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-x16-short/record/record.json"
+   }
+  }
+ },
+ "latency": {
+  "ours": {
+   "base": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-stock-long/record/record.json",
+   "injected": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/ours-stock-inj20-long/record/record.json"
+  },
+  "openfoam": {
+   "base": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-stock-long-v2/record/record.json",
+   "injected": "/home/bespoke/bespoke-solvers/results/wt-t018/results/o004/of-stock-inj20-long-v2/record/record.json"
+  }
+ }
+}

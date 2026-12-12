@@ -1,0 +1,74 @@
+spec v1 sha256:4389b6268a26  (PROVISIONAL: unset ['min_avg_window_eddy_turnovers'])
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0561   0.0023    0.0607   0.1150  PASS
+  urms+      0.0655   0.0123    0.0902   0.1888  PASS
+  vrms+      0.0676   0.0048    0.0772   0.1961  PASS
+  wrms+      0.0718   0.0071    0.0860   0.1447  PASS
+  uv+        0.0208   0.0099    0.0406   0.0823  PASS
+  Re_tau: ours 401.9, OF 345.1, |err| 6.9 <= 53.9  PASS
+  averaging window: 16.109031377950874 eddy turnovers; minimum UNSET in spec (T-004)
+
+== 2. Hold-out cases (no retuning) ==
+  chan590 (bar = the absolute 395 bar):
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0713   0.0005    0.0722   0.1150  PASS
+  urms+      0.0962   0.0058    0.1079   0.1888  PASS
+  vrms+      0.0421   0.0018    0.0456   0.1961  PASS
+  wrms+      0.0680   0.0066    0.0812   0.1447  PASS
+  uv+        0.0302   0.0039    0.0381   0.0823  PASS
+  chan180: missing (optional)
+  config diff main vs holdout_chan590: 11 keys differ, disallowed: none  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=stock machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.03189     0.09657     0.273       0.2     4.13  ok
+       2     0.01746     0.06253     0.273       0.2     4.88  ok
+       4     0.01051     0.04707     0.273       0.2     6.10  ok
+  size=x4 machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.1327      0.4379     0.273       0.2     4.50  ours: spread 5.1%
+       2     0.07985      0.3154     0.273       0.2     5.38  ok
+       4     0.05361      0.2515     0.273       0.2     6.39  ok
+  size=x16 machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.5501       1.931     0.273       0.2     4.78  ok
+       2      0.3366       1.474     0.273       0.2     5.97  ok
+       4       0.243       1.247     0.273       0.2     6.99  ok
+  headline (x16, max common np) speedup per machine: aniruddh-laptop: 6.99x
+  replication: INCOMPLETE
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam @ np=4 (2.4e+05 cells/rank): per step 2510.3 msgs / 3.28e+07 B p2p, 439.7 collectives, 0.1 all-to-alls; MPI time 0.0334s of 1.25s
+    latency exposure (measured, injected delay): 1.00
+  strong        p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000       1e+06       5.401      5.06    0.0182     0.327   1.00  compute
+            10000       1e+05      0.4803     0.396    0.0218    0.0629   1.12  compute
+           100000       1e+04     0.06464    0.0276    0.0235    0.0135   0.84  compute
+  weak          p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000     2.4e+05       1.358      1.21    0.0182     0.126   1.00  compute
+            10000     2.4e+05       1.363      1.21    0.0235     0.126   1.00  compute
+           100000     2.4e+05       1.367      1.21    0.0275     0.126   0.99  compute
+  ours @ np=4 (4.8e+05 cells/rank): per step 50.6 msgs / 6e+06 B p2p, 4.4 collectives, 12.1 all-to-alls; MPI time 0.0213s of 0.241s
+    latency exposure (measured, injected delay): 1.04
+  strong        p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000       1e+06      0.6774     0.458   0.00104     0.219   1.00  compute
+            10000       1e+05     0.06886    0.0401   0.00279     0.026   0.98  compute
+           100000       1e+04     0.01508    0.0031   0.00823   0.00375   0.45  latency
+  weak          p  cells/rank   T_step[s]   compute   latency    bandw.    eff  dominant
+             1000     4.8e+05      0.3328      0.22   0.00104     0.112   1.00  compute
+            10000     4.8e+05      0.3345      0.22   0.00281     0.112   0.99  compute
+           100000     4.8e+05        0.34      0.22   0.00828     0.112   0.98  compute
+  PROJECTED speedup (cost per unit simulated time):
+    strong: p=1e+03: 12.17x, p=1e+04: 10.65x, p=1e+05: 6.55x
+    weak: p=1e+03: 6.23x, p=1e+04: 6.22x, p=1e+05: 6.14x
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy INCOMPLETE | holdout PASS | perf+replication FAIL
+  NOT CLAIMABLE (FAIL); measured speedup so far = aniruddh-laptop: 6.99x (do not quote)
+   - [accuracy] spec.accuracy.min_avg_window_eddy_turnovers is unset
+   - [perf] x4/aniruddh-laptop/np1: ours: spread 5.1%
+   - [replication] measured on 1 machine(s), need 2

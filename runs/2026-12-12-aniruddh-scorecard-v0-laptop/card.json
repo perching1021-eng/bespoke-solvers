@@ -1,0 +1,37 @@
+{
+  "spec_sha": "f868a7f28a13",
+  "accuracy": "INCOMPLETE",
+  "holdout": "PASS",
+  "perf": "FAIL",
+  "overall": "FAIL",
+  "claimable": false,
+  "speedups": {
+    "stock": {
+      "aniruddh-laptop": {
+        "1": 4.125663959858493,
+        "2": 4.880246378927038,
+        "4": 6.102641031155258
+      }
+    },
+    "x4": {
+      "aniruddh-laptop": {
+        "1": 4.495373705124405,
+        "2": 5.382035973551466,
+        "4": 6.393129949827501
+      }
+    },
+    "x16": {
+      "aniruddh-laptop": {
+        "1": 4.782099155954927,
+        "2": 5.967613885477499,
+        "4": 6.994381118636902
+      }
+    }
+  },
+  "reasons": [
+    "[accuracy] spec.accuracy.min_avg_window_eddy_turnovers is unset",
+    "[perf] x4/aniruddh-laptop/np1: ours: spread 5.1%",
+    "[replication] measured on 1 machine(s), need 2"
+  ],
+  "projection": {}
+}
