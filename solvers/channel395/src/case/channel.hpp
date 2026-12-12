@@ -73,6 +73,7 @@ public:
     // Diagnostics; each costs one global reduction.
     double bulk();                     // volume average of u
     double maxDiv();                   // max |div U| over all cells
+    void divNorms(double& mx, double& rms);   // max and volume-weighted rms of |div U| over all cells
     double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
     double kineticEnergy();
     double momentumX();

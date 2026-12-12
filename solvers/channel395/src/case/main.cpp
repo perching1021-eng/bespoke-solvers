@@ -324,8 +324,10 @@ int run(Env& env) {
         return 2;
     }
     {
-        const double b = c.bulk(), dv = c.maxDiv(), cf = c.cfl();
-        log.info("initial: bulk %.6f  max|div| %.2e  CFL %.3f", b, dv, cf);
+        const double b = c.bulk(), cf = c.cfl();
+        double dv, dr;
+        c.divNorms(dv, dr);
+        log.info("initial: bulk %.6f  max|div| %.2e  rms|div| %.2e  CFL %.3f", b, dv, dr, cf);
     }
 
     // Statistics window (stats.start, steps], split in two halves by sample count (ADR-0007). With adaptive dt the
@@ -352,8 +354,8 @@ int run(Env& env) {
     double tSample = c.time(), dtLo = 1e300, dtHi = 0;
     double tLast = MPI_Wtime();
     int rc = 0;
-    log.info("%8s %10s %6s %10s %11s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
-             "max|div|", "ms/step");
+    log.info("%8s %10s %6s %10s %11s %9s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
+             "max|div|", "rms|div|", "ms/step");
     for (long n = 1; n <= o.steps; ++n) {
         if (n == o.warmup + 1) {   // measured part starts here
             T.reset();
@@ -390,13 +392,15 @@ int run(Env& env) {
         bool stop = false;
         if (n % o.log == 0 || n == o.steps) {
             T.start(tRed);
-            const double cf = c.cfl(), b = c.bulk(), dv = c.maxDiv();
+            const double cf = c.cfl(), b = c.bulk();
+            double dv, dr;
+            c.divNorms(dv, dr);
             c.fillGhosts();
             const double tw = c.wallShear();
             T.stop(tRed);
             const double now = MPI_Wtime();
-            log.info("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %8.2f", c.steps(), c.time(), cf, b,
-                     fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv,
+            log.info("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %9.2e %8.2f", c.steps(), c.time(), cf, b,
+                     fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv, dr,
                      1e3 * (now - tLast) / nLog);
             tLast = now;
             fLog = 0;
