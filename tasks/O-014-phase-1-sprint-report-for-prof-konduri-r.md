@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-11 by orch
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Why
@@ -41,3 +41,4 @@ Phase 2 needs.
 
 ## Notes log
 - 2026-12-11 17:21 UTC orch: created
+- 2026-12-12 04:55 UTC orch: orch 2026-12-12: Aniruddh chose (b): after the evidence items, do A-003 (process grid, valid at target) then O-015 (FP32 transpose payloads); report section 'Scaling ideas implemented this week'. Drop O-015 first if evidence slips.
