@@ -88,7 +88,8 @@
 ## 3. What we built (ADR-0006; design `docs/design/channel395-v0.md`)
 - **Discretisation:** a staggered second-order finite-volume grid, graded in $y$, and an energy-conserving convection form.
 - **Time integration:** RK3 with a pressure projection at every stage. The step is CFL-adaptive at a maximum CFL of 1.0 (A-006,
-  A-007).
+  A-007). That step is time-converged: halving it to CFL 0.5 moves no ADR-0003 error beyond the noise ($U^+$ 0.050 → 0.048,
+  $\mathrm{Re}_\tau$ 399.7 → 399.1 on 60×76×90; record `o016-cfl05-m60x76x90`).
 - **Pressure solve:** FFT in $x$ and $z$, tridiagonal in $y$, on x-pencils ($1 \times p_y \times p_z$), with 4 all-to-all transposes
   per solve.
 - **SGS model:** WALE, as in the baseline. The flow rate is held constant, as in `meanVelocityForce`.
@@ -320,6 +321,13 @@ its projection plus a correctness check; laptop or desktop timing is only a sani
     - the transposes take 11–28 % of a step.
 
     The timing series used `run.dims=mpi`.
+- **One pressure solve per time step instead of three** (O-016, PRs #56, #58; Le & Moin 1991). *Built* as a runtime option
+  (`time.pressure_stages=last`). Rejected as the default at matched accuracy.
+  - *Measured:* all-to-alls per step 12 → 4 (`o016-mpicount-*`); step time −22 to −33 % on an idle desktop (`o016-timers-*`).
+  - *But:* at CFL 1 it shifts $U^+$ by a time-splitting error (4.4σ). It matches the three-solve scheme only at CFL ≲ 0.6
+    (`o016-cfl-scan-m60x76x90`).
+  - *Net, per simulated time:* 12–30 % slower on the desktop; within ±12 % at $10^3$–$10^5$ ranks (PROJECTED). It pays only where
+    something else already caps the step at CFL ≲ 0.6.
 - **FP32 payloads in the pressure transposes** (O-015): not started. It was to start after the scorecard evidence, which is now in,
   so it is the next experiment. It halves the transpose bytes, which are about 90 B of our 130–270 B per cell per step (T-019, 40×50×60).
 
