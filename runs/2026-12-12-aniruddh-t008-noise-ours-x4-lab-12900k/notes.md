@@ -7,7 +7,7 @@ is the same test as `t008-noise-ours-x4` on `aniruddh-laptop`.
 - 10 repeats of the T-018 ours x4 np 1 command: 80×50×120, the T-017 40×50×60 recipe at x4, FFTW measure with wisdom, 125 steps,
   5 warm-up steps excluded. Pinned to P-core 0.
 - Build: main 434e608, Release, `-march=native`.
-- Governor `powersave`, whole machine idle (queue slot X), RAPL 60 W cap. The clocks are in `clocks.txt`. The hostname is replaced by
+- Governor `powersave`, whole machine idle (queue slot X), thermald-managed power limit (cooling-limited; corrected 08:50 UTC). The clocks are in `clocks.txt`. The hostname is replaced by
   the machine id.
 - **Disclosure:** the 1-minute load was 6.97 at the start. It came from this job's own 16-rank triad, which had just finished; no other
   process ran (exclusive slot). As on the laptop, the start condition was not met as written.

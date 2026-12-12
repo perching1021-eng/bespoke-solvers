@@ -7,3 +7,5 @@
 2026-12-12T08:33:49Z 0.48 40 40 34 55 39 49 52 800 801 26833
 2026-12-12T08:34:49Z 1.80 70 70 34 55 71 57 50 3151 3007 26833
 2026-12-12T08:35:49Z 4.62 75 75 34 55 73 63 49 4342 3517 26869
+# CORRECTION (2026-12-12 08:50 UTC): the power line above is wrong. The limit is not a fixed 60 W: thermald --adaptive moves
+# PL1 every few seconds (56-80 W seen, PL2 90 W) to hold the package near 90-97 C under load. See bench/machines/aniruddh-lab-12900k.md.

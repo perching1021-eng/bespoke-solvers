@@ -8,7 +8,7 @@ the same test as `t008-noise-of-x4` on `aniruddh-laptop`.
   steps excluded. Pinned to P-core 0.
 - OpenFOAM v2606 built by the agent on this machine (`results/OpenFOAM/build-of.sh`, GCC 15.2, `-O3` from WM defaults, rc 0 on
   2026-12-12).
-- Repo main 434e608. Governor `powersave`, whole machine idle (queue slot X), RAPL 60 W cap. The clocks are in `clocks.txt`. The
+- Repo main 434e608. Governor `powersave`, whole machine idle (queue slot X), thermald-managed power limit (cooling-limited; corrected 08:50 UTC). The clocks are in `clocks.txt`. The
   hostname is replaced by the machine id.
 - **Disclosure:** the 1-minute load was 1.59 at the start, left over from this job's own previous series. No other process ran.
 
