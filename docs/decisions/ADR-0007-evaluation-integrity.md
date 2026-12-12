@@ -41,7 +41,8 @@ thing that turns evidence into a verdict, and it prints the spec hash so results
 
    **Phase 1 amendment (Aniruddh, 2026-12-12; O-014).** One machine suffices (`spec.json` `replication.min_machines = 1`).
    Reason: the machines available (Aniruddh's laptop, i5-12450H, and the lab desktop, i9-12900K) are the same Intel generation
-   with similar memory bandwidth, so a second machine mostly re-tests the install. Neither machine says anything about a cluster;
+   with similar memory bandwidth (STREAM triad: 31.5 GB/s on the laptop's 4 P-cores, `t008-triad`; 33.8 GB/s on the desktop's
+   8 P-cores, `t008-triad-lab-12900k`), so a second machine mostly re-tests the install. Neither machine says anything about a cluster;
    that is what D and O-002 are for. The amendment was made before the scorecard-mesh (60x76x90) timing existed, not to rescue a result.
    - A single-machine result prints as `CLAIMABLE [NOT REPLICATED ...]` and must be quoted as single-machine.
    - If two or more machines are measured, they must still agree within 25% (a disagreement is evidence, not noise to ignore).
