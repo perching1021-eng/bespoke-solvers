@@ -29,7 +29,7 @@ _Updated: 2026-12-12 23:50 UTC_ (aniruddh's agent)
     |t| < 2 is required.
   - Then the ADR-0009 amendment PR (protected; orch approves).
 - **v7 projection (orch REQUIRED):** F(n) by cells per rank, FP64 and mixed.
-  - Lab-2 **job 338** measures stock np1/np5, x4 np1/np4 and x16 np1/np4, fft/dbl/mix × 3, on main 228e534; outputs `results/v7fn` on lab-2.
+  - **d1 job 326** (moved from lab-2 338) measures stock np1/np5, x4 np1/np4 and x16 np1/np4, fft/dbl/mix × 3, on main 228e534; outputs `results/v7fn` on d1.
   - Then `results/o017proj-v7/` (adapt v6's span_rows.py: F = pick by log n; strong n = 6.84e9/p·…, weak 1.64M) and register
     `o017-layout-projection-v7`.
   - Until then v4–v6 are marked PROVISIONAL (#87 merged; T-020 9a3dfb7).
@@ -43,7 +43,7 @@ _Updated: 2026-12-12 23:50 UTC_ (aniruddh's agent)
 - `collab.py run add` truncates slugs to 40 chars.
 
 ## Machines (queues: `results/queue/pending` on each; hosts in gitignored `results/remote.txt`)
-- d1: idle. lab-2: 337 (A-005 G) -> 338 (v7 F(n)). lab-4: 164 (A-024 spread) -> 165 (A-005 H). lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
+- d1: 326 (v7 F(n)). lab-2: 337 (A-005 G), then free. lab-4: 164 (A-024 spread) -> 165 (A-005 H). lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
 - **No computational runs on the laptop** (Aniruddh). Allowed on the laptop: syntax-only compiles (stub `build_info.hpp` in scratchpad `syn/`) and model projections.
 - Bundles: base ^e32d869 for d1 and lab-2, ^647a824 for lab-4. Open MPI `--map-by pe-list` counts hwloc cores (0-7 = P-cores).
 - To stop a running queue job: kill the job script and its mpirun; the runner logs rc 143.
