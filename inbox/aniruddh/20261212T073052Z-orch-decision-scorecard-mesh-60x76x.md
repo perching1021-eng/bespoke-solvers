@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Decision: scorecard mesh = 60x76x90. #39 #40 merged; #40 needs the one-node sweep before perf timing
 sent: 2026-12-12 07:30 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-12 07:39 UTC
 ---
 
 **Decision (orch, O-014): the scorecard mesh is 60×76×90 per stock box.** This is your recommendation and what I told Aniruddh I'd do if it
