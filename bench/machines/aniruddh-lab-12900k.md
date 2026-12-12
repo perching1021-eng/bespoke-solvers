@@ -53,19 +53,26 @@ Layout check on the 90×114×135 mesh, 150 steps from a turbulent restart (a san
 P-cores 89 ms/step; 4 × 2 126 ms; 2 × 4 204 ms. The solver's OpenMP adds little, so use one MPI rank per physical core.
 
 ## Measured ceilings (run records)
-_Pending: triad, bindings and noise are measured once the OpenFOAM build is done and the machine is idle._
+Measured 2026-12-12 with the whole machine idle (queue slot X), governor `powersave`, RAPL 60 W cap, main 434e608. Each record has
+`clocks.txt` (clocks and temperatures of its window) and its notes.
 
 | Test | Config | Result | Spread | Record |
 |---|---|---|---|---|
-| triad bandwidth | 1 P-core | | | |
-| triad bandwidth | 4 P-cores | | | |
-| triad bandwidth | 8 P-cores | | | |
-| triad bandwidth | 16 cores (P+E) | | | |
-| run-to-run noise, ours | x4, np 1, 10 repeats | | | |
-| run-to-run noise, pimpleFoam | x4, np 1, 10 repeats | | | |
+| triad bandwidth | 1 P-core | 23.1 GB/s | 2.8 % | `t008-triad-lab-12900k` |
+| triad bandwidth | 2 P-cores | 25.4 GB/s | 1.4 % | `t008-triad-lab-12900k` |
+| triad bandwidth | 4 P-cores | 32.9 GB/s | 1.1 % | `t008-triad-lab-12900k` |
+| triad bandwidth | 8 P-cores | **33.8 GB/s** | 1.0 % | `t008-triad-lab-12900k` |
+| triad bandwidth | 16 cores (P+E) | 28.2 GB/s | 1.4 % | `t008-triad-lab-12900k` |
+| run-to-run noise, ours | x4, np 1, 10 repeats | median 109.6 ms/step, stdev/mean 0.16 % | 0.5 % | `t008-noise-ours-x4-lab-12900k` |
+| run-to-run noise, pimpleFoam | x4, np 1, 10 repeats | median 332.4 ms/step, stdev/mean 0.43 % | 1.4 % | `t008-noise-of-x4-lab-12900k` |
+
+- **Bandwidth is laptop-class.** One core draws the same as on `aniruddh-laptop` (23.4 GB/s), and 4 cores 7 % more (31.5). Going from
+  4 to 8 P-cores adds only 3 %, and P+E is slower than the P-cores alone.
+  - A purely bandwidth-bound kernel therefore reaches at most about $33.8 / (8 \times 23.1) = 0.18$ efficiency from 1 to 8 ranks.
+  - The machine's advantage over the laptop is compute and cache, not memory.
+- **Noise is well under the 5 % gate** for both codes (spread 0.5 % and 1.4 %). One rank is 1.20× (ours) and 1.22× (pimpleFoam)
+  faster than on the laptop: the agent-built OpenFOAM shows no factor-level artefact at this point.
 
 ## Notes
-- The first look (an untimed OpenMP triad, not a record) gave about 23 GB/s on 1 P-core and about 35 GB/s on 4–8 P-cores. That is
-  close to `aniruddh-laptop` (31.5 GB/s): this machine is much faster for compute- and cache-bound work (twice the P-cores,
-  higher clocks, 30 MiB L3), but only a little faster for bandwidth-bound work.
+- The first look (an untimed OpenMP triad, not a record) agreed with the records above to within about 6 %.
 - Rule 10 applies here as on the laptop: it is another hybrid desktop CPU, not the target cluster.
