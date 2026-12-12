@@ -1,0 +1,92 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _481094fdf3-20260618 OPENFOAM=2606 version=v2606
+Arch   : "LSB;label=32;scalar=64"
+Exec   : blockMesh
+Date   : Dec 12 2026
+Time   : 18:04:05
+Host   : aniruddh-lab-12900k
+PID    : 2329984
+I/O    : uncollated
+Case   : ~/bespoke-solvers/results/wt-ofref/cases/channel395/openfoam/runs/a011-of-60x76x90
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Creating block mesh from "system/blockMeshDict"
+Creating block edges
+No non-planar block faces defined
+Creating topology blocks
+
+Creating topology patches - from boundary section
+
+Creating block mesh topology
+
+Check topology
+
+	Basic statistics
+		Number of internal faces : 1
+		Number of boundary faces : 10
+		Number of defined boundary faces : 10
+		Number of undefined boundary faces : 0
+	Checking patch -> block consistency
+
+Creating block offsets
+Creating merge list (topological search)...
+
+Creating polyMesh from blockMesh
+Creating patches
+Creating cells
+Creating points with scale (1 1 1)
+    Block 0 cell size :
+        i : 0.0666667 .. 0.0666667
+        j : 0.00635529 .. 0.0680194
+        k : 0.0222222 .. 0.0222222
+
+    Block 1 cell size :
+        i : 0.0666667 .. 0.0666667
+        j : 0.0680194 .. 0.00635529
+        k : 0.0222222 .. 0.0222222
+
+No patch pairs to merge
+
+Detected cyclic patches; ordering boundary faces
+
+Writing polyMesh with 0 cellZones
+----------------
+Mesh Information
+----------------
+  boundingBox: (0 0 0) (4 2 2)
+  nPoints: 427427
+  nCells: 410400
+  nFaces: 1248000
+  nInternalFaces: 1214400
+----------------
+Patches
+----------------
+  patch 0 (start: 1214400 size: 5400) name: bottomWall
+  patch 1 (start: 1219800 size: 5400) name: topWall
+  patch 2 (start: 1225200 size: 2280) name: sides1_half0
+  patch 3 (start: 1227480 size: 2280) name: sides1_half1
+  patch 4 (start: 1229760 size: 2280) name: sides2_half0
+  patch 5 (start: 1232040 size: 2280) name: sides2_half1
+  patch 6 (start: 1234320 size: 3420) name: inout1_half0
+  patch 7 (start: 1237740 size: 3420) name: inout1_half1
+  patch 8 (start: 1241160 size: 3420) name: inout2_half0
+  patch 9 (start: 1244580 size: 3420) name: inout2_half1
+
+End
+

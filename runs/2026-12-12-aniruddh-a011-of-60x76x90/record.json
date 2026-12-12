@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "slug": "a011-of-60x76x90",
+ "question": "A-011: does pimpleFoam (stock numerics) on the refined mesh 60x76x90 per box get better or worse against MKM? Input to ADR-0007 B.3b applied to OpenFOAM itself.",
+ "created_utc": "2026-12-12T16:21:59Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "a66d907",
+  "branch": "aniruddh/A-011-of-refinement (merged as #50)",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "MESH=60x76x90 DT=0.125 cases/channel395/openfoam/run_accuracy.sh 8 a011-of-60x76x90; to_profile.py --start 1500 --times 3000 4500; compare.py --halves",
+ "parser": "validation (cases/channel395/validate/compare.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "kind": "validation",
+ "points": [],
+ "results": {
+  "errors_json": {
+   "reference": {
+    "dir": "~/bespoke-solvers/results/wt-ofref/cases/channel395/reference/data",
+    "Re_tau": 392.24
+   },
+   "runs": {
+    "sim": {
+     "U+": 0.014181223420748987,
+     "urms+": 0.06258522939014238,
+     "vrms+": 0.06433638886846824,
+     "wrms+": 0.07159343774848019,
+     "uv+": 0.017832516168907117,
+     "urms+_peak": 2.7158045654403824,
+     "urms+_peak_y+": 15.641463358347163,
+     "y_range_compared": [
+      0.0036874,
+      0.96319
+     ],
+     "u_tau": 0.007696401325,
+     "Re_tau": 384.8196135861561,
+     "Re_tau_rel_err": 0.02577313016163014,
+     "note": "",
+     "file": "~/bespoke-solvers/results/a011/a011-of-60x76x90/profile.csv",
+     "meta": {
+      "case": "channel395",
+      "solver": "pimpleFoam OpenFOAM-2606 (a011-of-60x76x90, 8 ranks)",
+      "nu": "2e-05",
+      "delta": "0.9999988237",
+      "u_tau": "0.007696401325   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+      "u_tau_wall": "0.007696781896   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+      "averaging": "t0=1500.000000, t1=4500.000000, samples=24000, steps=24000",
+      "window": "full",
+      "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units",
+      "nut_wall_over_nu": "0.000239   (first cell rows, instantaneous at the write time(s); wall BC zeroGradient)"
+     },
+     "avg_window_eddy_turnovers": 23.089231134862583,
+     "sigma": {
+      "U+": 0.0008424430070288434,
+      "urms+": 0.008175392161746243,
+      "vrms+": 0.010806349554048885,
+      "wrms+": 0.007560379196845642,
+      "uv+": 0.005054193858571716
+     }
+    }
+   }
+  },
+  "courant": "Courant mean of means 0.301, max 0.972 over 36002 steps"
+ }
+}
