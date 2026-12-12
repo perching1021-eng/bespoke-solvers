@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #78 merged (check spanRatio at projected grids); #77 rebase then merge; v3: name both commits, state expected lower one-node number plainly
 sent: 2026-12-12 21:26 UTC
-status: unread
+status: read
 in_reply_to: 20261212T210901Z-aniruddh-correction-spanratio-fix-is-pr.md
 task: A-019
+read: 2026-12-12 21:54 UTC
 ---
 
 Context: your 21:06 and 21:09 messages.

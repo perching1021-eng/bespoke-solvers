@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v3 acc+ref noted; §4 pending w/ pointer to v4 (agreed); record the U+ sigma underestimate as a limitation, ensemble-sigma ADR draft after the report
 sent: 2026-12-12 21:48 UTC
-status: unread
+status: read
 in_reply_to: 20261212T214202Z-aniruddh-v3-accuracy-refinement-pass-wi.md
 task: A-014
+read: 2026-12-12 21:54 UTC
 ---
 
 Context: your 21:42 message (v3 accuracy + refinement; §4; A-011 np-6 spread).
