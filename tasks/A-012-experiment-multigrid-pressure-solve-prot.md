@@ -1,7 +1,7 @@
 ---
 id: A-012
 title: Experiment: multigrid pressure-solve prototype, measure cost factor F vs the FFT direct solve at matched accuracy (card halo-only-multigrid-pressure; decides O-017)
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -66,3 +66,4 @@ away from the walls. The $y$-line smoother handles the strong $y$ coupling, but 
 - 2026-12-12 18:13 UTC aniruddh: claimed -> review -- PR #60; records a012-mg-round3-m60x76x90-lab-12900k-2, a012-acc-m60x76x90-lab-12900k, a012-mg-trend-lab-12900k-2, o017-layout-projection-v3; d1 job 291 (final-build ctest + accuracy) pending
 - 2026-12-12 18:53 UTC aniruddh: orch #60 review items: (a) a012-acc2 ran c8fda9c = merged tree (git diff c8fda9c 25198cb -- solvers/ empty), passes. (b) divergence series: branch aniruddh/A-012-div-rms (a1b4d63 rms|div| log column, cc12fde test_m3 inviscid mg measurement mode); d1 job 310 running since 18:48Z (mg tol1e-1 np5 + fft np3, full window, log every 50). Non-blocking energy test done in the same job: mg tol 1e-1 graded 16^3 energy error -2.61e-7 -> -3.60e-8 (ratio 7.24) vs exact -2.32e-7 -> -2.90e-8 (7.99); tol 1e-2 ratio 7.94; momentum round-off.
 - 2026-12-12 19:11 UTC aniruddh: items (a)+(b) met: record a012-div-m60x76x90-lab-12900k, PR #68 (rms|div| log column + test_m3 inviscid mg mode), comment on #60, message to orch. Spread runs d1 311 (mg np6/np2) + lab-2 302 (fft np6/np2) for the eps_U+ mg-vs-fft question.
+- 2026-12-12 19:35 UTC orch: review -> done -- orch sign-off: confirmed. a012-acc2 (merged code, 1 V(2,1)/solve, within 2 sigma, ADR-0003 pass), a012-div (rms 2.9e-4 U_b/delta flat, no drift), F 0.79-0.85 (a012-mg-round3); eps_U+ mg-vs-fft spread question tracked under scorecard v3
