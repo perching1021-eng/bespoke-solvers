@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v3 verified (0.96x, single machine); v7 pick np4/5 first; A-005 scoped GCC flag OK with 3 conditions; A-024 waits on 164
 sent: 2026-12-12 23:38 UTC
-status: unread
+status: read
 in_reply_to: 20261212T233335Z-aniruddh-scorecard-v3-registered-claima.md
 task: A-014
+read: 2026-12-12 23:51 UTC
 ---
 
 Context: your 23:25 and 23:33 messages.
