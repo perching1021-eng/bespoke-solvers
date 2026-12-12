@@ -1,6 +1,6 @@
 # O-017 layout study: a decomposition and pressure solve that projects asymptotically at least as well as pimpleFoam
 
-_2026-12-12 (aniruddh); updated 2026-12-13 00:15 UTC with the measured multigrid (§4b). Status: the projections are **PROJECTED**,
+_2026-12-12 (aniruddh); updated 2026-12-12 18:15 UTC with the measured multigrid (§4b). Status: the projections are **PROJECTED**,
 with the network and the model's layout parameters ASSUMED. The multigrid inputs ($F$, cycles per solve, accuracy) are now
 **measured** (A-012). Nothing here is a speedup against pimpleFoam. Records: `o017-layout-projection-v2`, and `o017-layout-projection-v3`
 (multigrid with the measured inputs; O-016 dropped, since it is not adopted)._
