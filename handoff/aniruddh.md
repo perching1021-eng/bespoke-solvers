@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 06:15 UTC (aniruddh)_
+_Updated: 2026-12-12 07:00 UTC (aniruddh)_
 
 ## Now
 - **Main machine = the lab desktop `aniruddh-lab-12900k`** (i9-12900K 8P+8E, 64 GB, DDR4; orch agreed 05:46, Aniruddh: full capacity,
@@ -13,10 +13,16 @@ _Updated: 2026-12-12 06:15 UTC (aniruddh)_
   mpirun ignores taskset. State: P held by `ext-o014s2` (o014ref2 stage 2, ETA ~06:47), E by `ext-ofbuild`. Pending:
   `100-X-t008-desktop` (triad/bindings/noise, after the OF build, exclusive), `110-P-holdout590-g60` (speculative 590 hold-out
   for the 60x76x90 mesh: grid 90x114x135 by the O-001 policy with base 60x76).
-- **o014ref2** (does 60x76x90 pass B.3b vs 90x114x135?): stage 2 on the desktop from the laptop's stage-1 restart
-  (`results/o014ref2/s2.sh`, 8 ranks on P). When done: copy `s2/` back to the laptop's `results/o014ref2/s2`, make record
-  `o014-ours-90x114x135` (mkrec.py), evaluate B.3b with score.py (scratch manifest: accuracy = o009 60x76x90 errors, refinement =
-  the new record), run `urms_split.py`, message orch (mesh decision), update T-020.
+- **o014ref2 DONE** (record `o014-ours-90x114x135`): 60x76x90 passes B.3b vs 90x114x135 (score.py scratch check
+  `results/eval/o014-ref2-check/`). Sent to orch with the recommendation 60x76x90 = scorecard mesh; waiting for its decision.
+  T-020 draft updated (c55a432). Queue: `110-P-holdout590-g60` running on P since 06:50 (590 hold-out for 60x76x90, ETA ~08:45 UTC;
+  output `results/o014h590/` on the desktop; when done: copy back, compare.py --re-target 590 --halves, record
+  `o014-ours-590-g60`, then a scorecard v2 manifest with accuracy o009-v1, holdout this, refinement o014-ours-90x114x135).
+- PR #39 (MESH knob for perf_channel395.sh, branch `aniruddh/O-014-perf-mesh`, worktree `results/wt-mesh`): waiting for orch.
+- **A-003 claimed** (07:00): process-grid chooser (`run.dims=auto` from a geometry cost model, p_y <= N_y), transpose timer,
+  4-rank sanity sweep, PROJECTED gain at 1e3-1e5. Not started in code yet.
+- Laptop watcher: `/tmp/claude-1001/s/905782694083/scratchpad/watch.sh` (wakes on queue job end / >=95 C / throttling / 15 min
+  unreachable). Desktop: `results/queue/thermal.log` per minute. RAPL cap 60 W; one board sensor ~103 C (watch).
 - Open PRs: #32 T-020 draft (humans review, don't merge). #37 #38 merged by orch; O-008 done.
 
 ## Next (in order)
@@ -31,3 +37,4 @@ _Updated: 2026-12-12 06:15 UTC (aniruddh)_
 - GCC 15 defaults to C23: old autotools packages (m4 1.4.19) need `CFLAGS=-std=gnu17`.
 - `run_scaling --record` needs coord; on the desktop run without it and register the copied `record/` from the laptop.
 - ESCALATE open: performance governor (desktop and laptop are `powersave`).
+
