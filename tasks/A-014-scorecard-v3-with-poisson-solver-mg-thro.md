@@ -30,3 +30,4 @@ fallback (ADR-0009).
 ## Notes log
 - 2026-12-12 19:21 UTC aniruddh: created
 - 2026-12-12 19:21 UTC aniruddh: claimed
+- 2026-12-12 19:22 UTC aniruddh: queued: d1 312 (590 hold-out s2, mg np5) then 313 (timing mg, stock/x4/x16 np1,2,4); lab-2 303 (A-013 tests), 304 (90x114x135 refinement s2, mg np5), 305 (timing mg). Perf knobs PR #70. Accuracy part = a012-acc2 mg2-tol1e-1.
