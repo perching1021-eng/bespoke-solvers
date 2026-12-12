@@ -22,8 +22,10 @@ board-sensor STOP rule). Timed jobs use slot X: the whole machine idle.
 
 ## Board temperature: excluded from long loaded runs
 Under one sustained 8-rank OpenFOAM run (package 76 °C, the package-throttle counter +1941) the board sensor `gigabyte_wmi` temp5
-rose from 99 to 107 °C within 4 minutes, past the queue's 105 °C STOP rule. The same load keeps temp5 at 96–98 °C on
-`aniruddh-lab-12900k` and -2 and about 52–54 °C on -4. The run was killed and the queue stopped (log `FAILED (machine)`, 2026-12-12
+rose from 99 to 107 °C within 4 minutes, past the queue's 105 °C STOP rule. The same load levels off at 96–98 °C on
+`aniruddh-lab-12900k`, -2 and -4 (-4: 45 °C at the start of its 8-rank run, 92 °C after 4 minutes, 98 °C from 8 minutes on; corrected
+15:05 UTC, an earlier note gave -4's start-of-run reading as its loaded value). So the board sensor runs within ~7 °C of the STOP rule
+on every machine of this model under sustained 8-rank load, and -3 and -5 cross it. The run was killed and the queue stopped (log `FAILED (machine)`, 2026-12-12
 14:46 UTC; `ESCALATE:` for a human to check its airflow and fans). Until then this machine takes only short or low-rank jobs: the
 T-008 checks below and the short timing series stayed at temp5 ≤ 70 °C.
 
