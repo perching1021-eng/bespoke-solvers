@@ -1,0 +1,13 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=5 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a017-shapes/fft-r1
+[     0.006s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.006s r0 INFO ] channel395: mesh 60x76x90, ranks 5 (process grid 1x1x5), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/o016/in/restart.bin
+[     0.012s r0 INFO ] initial: bulk 0.133500  max|div| 5.83e-16  rms|div| 1.57e-16  CFL 0.975
+[     0.012s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     1.389s r0 INFO ]    12050    2052.94  1.010  0.1335000  6.4050e-05  0.008003  0.008010  6.25e-16  1.57e-16    27.53
+[     2.773s r0 INFO ]    12100    2062.01  1.024  0.1335000  6.4242e-05  0.008015  0.008024  6.52e-16  1.57e-16    27.67
+[     4.148s r0 INFO ]    12150    2070.76  0.991  0.1335000  6.4827e-05  0.008052  0.008095  5.83e-16  1.57e-16    27.51
+[     5.525s r0 INFO ]    12200    2079.63  0.978  0.1335000  6.5714e-05  0.008106  0.008119  6.66e-16  1.57e-16    27.53
+[     6.900s r0 INFO ]    12250    2088.50  0.973  0.1335000  6.5632e-05  0.008101  0.008089  6.66e-16  1.56e-16    27.51
+[     8.276s r0 INFO ]    12300    2096.99  1.028  0.1335000  6.5293e-05  0.008080  0.008064  6.45e-16  1.56e-16    27.52
+[     8.330s r0 INFO ] time per step 27.740 ms over 280 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 40.2 messages, 2143.3 kB; 12.0 all-to-alls (3151.9 kB); 4.1 global reductions (incl. logging)
+[     8.331s r0 INFO ] done in 8.331 s; wrote /home/aniruddhs/bespoke-solvers/results/a017-shapes/fft-r1/run.json
