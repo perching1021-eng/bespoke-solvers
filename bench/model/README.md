@@ -31,7 +31,10 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
 - `node_local`: that sub-communicator stays inside a node when it is small enough. Its bytes are charged at `network.intra_node_Bps`
   and its latency at `network.alpha_intra_s`.
 - `pressure: {"model": "mg", ...}`: a halo-only multigrid pressure solve, given as a cost factor over the direct solve, V-cycles,
-  levels and reductions.
+  levels and reductions. Two optional keys describe `PoissonMG` as built (A-015). Absent, the earlier model is unchanged.
+  - `reductions_per_cycle`: default 2; the build does 1.
+  - `agglomeration: {"group": g, "coarse_ranks": c}`: per cycle, $\lceil \log(p/c) / \log g \rceil$ agglomerations, each a gather and a
+    scatter of $\lceil\log_2 g\rceil\,\alpha_\text{p2p}$, plus the coarsest grid's all-gather over $\min(p, c)$ ranks.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
