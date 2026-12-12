@@ -1,0 +1,1 @@
+7fbd701 solver(core): PoissonMG coarsens by 2 or 3 only (mg_max_factor) with an exact separable-DFT coarsest solve (5x76x5 on 60x76x90); default V(2,1) (bench: fastest to 1e-3) (A-012)

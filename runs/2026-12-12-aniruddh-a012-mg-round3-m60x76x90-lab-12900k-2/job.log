@@ -1,0 +1,74 @@
+== 272-X-a012-mg-guess-m2 slot X start 2026-12-12T17:32:28Z load 0.98
+7fbd701 solver(core): PoissonMG coarsens by 2 or 3 only (mg_max_factor) with an exact separable-DFT coarsest solve (5x76x5 on 60x76x90); default V(2,1) (bench: fastest to 1e-3) (A-012)
+PASS  m2-mg-1      ranks=1  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg-2      ranks=2  (13 cycles to 2.9e-12, max |phi_mg - phi_fft| 3.82e-10 relative) (max residual 2.13e-12 relative)
+PASS  m2-mg-3      ranks=3  (17 cycles to 5.3e-12, max |phi_mg - phi_fft| 2.79e-09 relative) (max residual 2.85e-12 relative)
+FAIL  m2-mg-6      ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/a012-guess/out/m2-mg-6.log)
+PASS  m2-mg90-1    ranks=1  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS  m2-mg90-5    ranks=5  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS multigrid converges to the direct solution (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative)
+PASS V(2,1) convergence factor below 0.5 (0.132 per cycle)
+PASS multigrid converges to the direct solution (13 cycles to 2.9e-12, max |phi_mg - phi_fft| 3.82e-10 relative)
+PASS V(2,1) convergence factor below 0.5 (0.130 per cycle)
+PASS multigrid converges to the direct solution (17 cycles to 5.3e-12, max |phi_mg - phi_fft| 2.79e-09 relative)
+PASS V(2,1) convergence factor below 0.5 (0.217 per cycle)
+PASS multigrid converges to the direct solution (40 cycles to 7.4e-12, max |phi_mg - phi_fft| 3.45e-09 relative)
+FAIL V(2,1) convergence factor below 0.5 (0.527 per cycle)
+PASS multigrid converges to the direct solution (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative)
+PASS V(2,1) convergence factor below 0.5 (0.113 per cycle)
+PASS multigrid converges to the direct solution (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative)
+PASS V(2,1) convergence factor below 0.5 (0.113 per cycle)
+== bench 60x76x90 np 1
+ranks 1, process grid 1 x 1 x 1, mesh 60x76x90, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: FFT 8.303 ms per solve
+bench: V(1,1) f3    tol 1e-03    3.0 cycles  0.056 per cycle    16.240 ms  F =  1.96  (5.413 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f3    tol 1e-06    7.0 cycles  0.131 per cycle    36.820 ms  F =  4.43  (5.260 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-03    2.0 cycles  0.013 per cycle    12.850 ms  F =  1.55  (6.425 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-06    5.0 cycles  0.048 per cycle    31.089 ms  F =  3.74  (6.218 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-03    2.0 cycles  0.008 per cycle    14.723 ms  F =  1.77  (7.362 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-06    4.0 cycles  0.024 per cycle    28.740 ms  F =  3.46  (7.185 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-03    2.0 cycles  0.007 per cycle    14.703 ms  F =  1.77  (7.351 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-06    4.0 cycles  0.023 per cycle    28.751 ms  F =  3.46  (7.188 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f7    tol 1e-03    3.0 cycles  0.056 per cycle    15.978 ms  F =  1.92  (5.326 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(1,1) f7    tol 1e-06    7.0 cycles  0.132 per cycle    36.730 ms  F =  4.42  (5.247 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-03    2.0 cycles  0.013 per cycle    12.757 ms  F =  1.54  (6.379 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+bench: V(2,1) f7    tol 1e-06    5.0 cycles  0.048 per cycle    31.015 ms  F =  3.74  (6.203 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x1 > 1x76x1
+== bench 60x76x90 np 5
+ranks 5, process grid 1 x 1 x 5, mesh 60x76x90, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: FFT 1.866 ms per solve
+bench: V(1,1) f3    tol 1e-03    3.0 cycles  0.056 per cycle     3.881 ms  F =  2.08  (1.294 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f3    tol 1e-06    7.0 cycles  0.131 per cycle     8.783 ms  F =  4.71  (1.255 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-03    2.0 cycles  0.013 per cycle     3.084 ms  F =  1.65  (1.542 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,1) f3    tol 1e-06    5.0 cycles  0.048 per cycle     7.522 ms  F =  4.03  (1.504 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-03    2.0 cycles  0.008 per cycle     3.558 ms  F =  1.91  (1.779 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(2,2) f3    tol 1e-06    4.0 cycles  0.024 per cycle     6.994 ms  F =  3.75  (1.749 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-03    2.0 cycles  0.007 per cycle     3.548 ms  F =  1.90  (1.774 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(3,1) f3    tol 1e-06    4.0 cycles  0.023 per cycle     7.009 ms  F =  3.76  (1.752 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+bench: V(1,1) f7    tol 1e-03    3.0 cycles  0.056 per cycle     3.877 ms  F =  2.08  (1.292 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5 > 1x76x5
+bench: V(1,1) f7    tol 1e-06    7.0 cycles  0.131 per cycle     8.847 ms  F =  4.74  (1.264 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5 > 1x76x5
+bench: V(2,1) f7    tol 1e-03    2.0 cycles  0.013 per cycle     3.111 ms  F =  1.67  (1.555 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5 > 1x76x5
+bench: V(2,1) f7    tol 1e-06    5.0 cycles  0.048 per cycle     7.583 ms  F =  4.06  (1.517 ms per cycle)  60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5 > 1x76x5
+fft-np5 rc=0
+mg-zero-1e-1-np5 rc=0
+mg-zero-1e-2-np5 rc=0
+mg-zero-fix1-np5 rc=0
+mg-zero-fix2-np5 rc=0
+mg-zero-fix3-np5 rc=0
+mg-scaled-1e-1-np5 rc=0
+mg-scaled-1e-2-np5 rc=0
+mg-scaled-fix1-np5 rc=0
+mg-scaled-fix2-np5 rc=0
+mg-scaled-fix3-np5 rc=0
+fft-np1 rc=0
+mg-zero-1e-1-np1 rc=0
+mg-zero-1e-2-np1 rc=0
+mg-zero-fix1-np1 rc=0
+mg-zero-fix2-np1 rc=0
+mg-zero-fix3-np1 rc=0
+mg-scaled-1e-1-np1 rc=0
+mg-scaled-1e-2-np1 rc=0
+mg-scaled-fix1-np1 rc=0
+mg-scaled-fix2-np1 rc=0
+mg-scaled-fix3-np1 rc=0
+end 2026-12-12T17:40:12Z
+== 272-X-a012-mg-guess-m2 end 2026-12-12T17:40:12Z rc=0

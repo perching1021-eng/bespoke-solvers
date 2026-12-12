@@ -1,0 +1,13 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=1 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a012-guess/mg-zero-fix2-np1
+[     0.017s r0 INFO ] Poisson: multigrid, levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start
+[     0.017s r0 INFO ] channel395: mesh 60x76x90, ranks 1 (process grid 1x1x1), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/o016/in/restart.bin
+[     0.024s r0 INFO ] initial: bulk 0.133500  max|div| 5.83e-16  CFL 0.975
+[     0.024s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  ms/step
+[     5.349s r0 INFO ]    12050    2052.94  1.010  0.1335000  6.4050e-05  0.008003  0.008009  1.36e-04   106.50
+[    10.691s r0 INFO ]    12100    2062.01  1.024  0.1335000  6.4241e-05  0.008015  0.008024  9.21e-05   106.84
+[    16.025s r0 INFO ]    12150    2070.77  0.991  0.1335000  6.4826e-05  0.008051  0.008095  7.03e-05   106.68
+[    21.353s r0 INFO ]    12200    2079.63  0.978  0.1335000  6.5712e-05  0.008106  0.008118  9.68e-05   106.56
+[    26.681s r0 INFO ]    12250    2088.50  0.973  0.1335000  6.5629e-05  0.008101  0.008089  9.52e-05   106.55
+[    32.012s r0 INFO ]    12300    2096.99  1.028  0.1335000  6.5289e-05  0.008080  0.008064  6.06e-05   106.61
+[    32.069s r0 INFO ] time per step 106.848 ms over 280 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 40.2 messages, 4080.7 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[    32.076s r0 INFO ] done in 32.076 s; wrote /home/aniruddhs/bespoke-solvers/results/a012-guess/mg-zero-fix2-np1/run.json

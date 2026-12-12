@@ -1,0 +1,298 @@
+{
+ "schema": 1,
+ "slug": "a012-mg-round3-m60x76x90-lab-12900k-2",
+ "kind": "benchmark",
+ "question": "A-012: cost factor F of the multigrid Poisson solve (V(2,1), exact coarsest solve) against the FFT direct solve in 300-step runs at 60x76x90, np 1 and 5, per tolerance and initial guess; tests on 1-6 ranks",
+ "created_utc": "2026-12-12T18:00:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "7fbd701",
+  "branch": "aniruddh/A-012-mg-prototype",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 272-X-a012-mg-guess-m2: mpirun -n NP --bind-to core --map-by core channel395 -grid grid-60x76x90.dat --set time.cfl=1.0 --set run.dims=1,NP -init restart:(o009 s1) -steps 300 -warmup 20 [--set poisson.solver=mg --set poisson.mg_guess=zero|scaled --set poisson.mg_tol=T | --set poisson.mg_tol=0 --set poisson.mg_max_cycles=N]",
+ "parser": "runjson (results/a012-summ.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "runs": [
+   {
+    "name": "fft-np1",
+    "np": 1,
+    "time_per_step_s": 0.0984678825,
+    "poisson_solve_s": 7.58361539,
+    "step_s": 27.5709581,
+    "mg_cycles_per_solve": null,
+    "mg_last_residual": null,
+    "alltoalls_per_step": 12,
+    "allreduces_per_step": 4.08571429,
+    "F": 1.0
+   },
+   {
+    "name": "fft-np5",
+    "np": 5,
+    "time_per_step_s": 0.0278177,
+    "poisson_solve_s": 2.26720001,
+    "step_s": 7.78885798,
+    "mg_cycles_per_solve": null,
+    "mg_last_residual": null,
+    "alltoalls_per_step": 12,
+    "allreduces_per_step": 4.08571429,
+    "F": 1.0
+   },
+   {
+    "name": "mg-scaled-1e-1-np1",
+    "np": 1,
+    "time_per_step_s": 0.104456444,
+    "poisson_solve_s": 9.37682076,
+    "step_s": 29.2477647,
+    "mg_cycles_per_solve": 1.66555556,
+    "mg_last_residual": 0.0331763912,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 9.08571429,
+    "F": 1.236
+   },
+   {
+    "name": "mg-scaled-1e-1-np5",
+    "np": 5,
+    "time_per_step_s": 0.030205759,
+    "poisson_solve_s": 2.92941131,
+    "step_s": 8.45754246,
+    "mg_cycles_per_solve": 1.66555556,
+    "mg_last_residual": 0.0331763912,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 14.0857143,
+    "F": 1.292
+   },
+   {
+    "name": "mg-scaled-1e-2-np1",
+    "np": 1,
+    "time_per_step_s": 0.122548454,
+    "poisson_solve_s": 14.4356005,
+    "step_s": 34.3135248,
+    "mg_cycles_per_solve": 2.66555556,
+    "mg_last_residual": 0.00422768168,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 12.0857143,
+    "F": 1.904
+   },
+   {
+    "name": "mg-scaled-1e-2-np5",
+    "np": 5,
+    "time_per_step_s": 0.0354369297,
+    "poisson_solve_s": 4.29460038,
+    "step_s": 9.92228426,
+    "mg_cycles_per_solve": 2.66555556,
+    "mg_last_residual": 0.00422768168,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 20.0857143,
+    "F": 1.894
+   },
+   {
+    "name": "mg-scaled-fix1-np1",
+    "np": 1,
+    "time_per_step_s": 0.0901943684,
+    "poisson_solve_s": 5.40676244,
+    "step_s": 25.2543831,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 0.713
+   },
+   {
+    "name": "mg-scaled-fix1-np5",
+    "np": 5,
+    "time_per_step_s": 0.0260819079,
+    "poisson_solve_s": 1.89307019,
+    "step_s": 7.302882,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 10.0857143,
+    "F": 0.835
+   },
+   {
+    "name": "mg-scaled-fix2-np1",
+    "np": 1,
+    "time_per_step_s": 0.106880179,
+    "poisson_solve_s": 10.0804729,
+    "step_s": 29.9264126,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 1.329
+   },
+   {
+    "name": "mg-scaled-fix2-np5",
+    "np": 5,
+    "time_per_step_s": 0.0310397209,
+    "poisson_solve_s": 3.12353821,
+    "step_s": 8.69106489,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 13.0857143,
+    "F": 1.378
+   },
+   {
+    "name": "mg-scaled-fix3-np1",
+    "np": 1,
+    "time_per_step_s": 0.123699281,
+    "poisson_solve_s": 14.7267982,
+    "step_s": 34.6357528,
+    "mg_cycles_per_solve": 3,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 1.942
+   },
+   {
+    "name": "mg-scaled-fix3-np5",
+    "np": 5,
+    "time_per_step_s": 0.0356836902,
+    "poisson_solve_s": 4.37293365,
+    "step_s": 9.99135912,
+    "mg_cycles_per_solve": 3,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 16.0857143,
+    "F": 1.929
+   },
+   {
+    "name": "mg-zero-1e-1-np1",
+    "np": 1,
+    "time_per_step_s": 0.0922473713,
+    "poisson_solve_s": 5.96269562,
+    "step_s": 25.8292217,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0.045401218,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 0.786
+   },
+   {
+    "name": "mg-zero-1e-1-np5",
+    "np": 5,
+    "time_per_step_s": 0.0255992541,
+    "poisson_solve_s": 1.93569392,
+    "step_s": 7.16772766,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0.045401218,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 10.0857143,
+    "F": 0.854
+   },
+   {
+    "name": "mg-zero-1e-2-np1",
+    "np": 1,
+    "time_per_step_s": 0.110519013,
+    "poisson_solve_s": 11.0776684,
+    "step_s": 30.9452854,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0.0058711973,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 10.0857143,
+    "F": 1.461
+   },
+   {
+    "name": "mg-zero-1e-2-np5",
+    "np": 5,
+    "time_per_step_s": 0.030438129,
+    "poisson_solve_s": 3.16468715,
+    "step_s": 8.52261053,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0.0058711973,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 16.0857143,
+    "F": 1.396
+   },
+   {
+    "name": "mg-zero-fix1-np1",
+    "np": 1,
+    "time_per_step_s": 0.090096788,
+    "poisson_solve_s": 5.43468516,
+    "step_s": 25.2270528,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 0.717
+   },
+   {
+    "name": "mg-zero-fix1-np5",
+    "np": 5,
+    "time_per_step_s": 0.0250671936,
+    "poisson_solve_s": 1.83573987,
+    "step_s": 7.01875348,
+    "mg_cycles_per_solve": 1,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 10.0857143,
+    "F": 0.81
+   },
+   {
+    "name": "mg-zero-fix2-np1",
+    "np": 1,
+    "time_per_step_s": 0.106848183,
+    "poisson_solve_s": 10.0655584,
+    "step_s": 29.9174411,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 1.327
+   },
+   {
+    "name": "mg-zero-fix2-np5",
+    "np": 5,
+    "time_per_step_s": 0.0296630047,
+    "poisson_solve_s": 3.00036653,
+    "step_s": 8.3055868,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 13.0857143,
+    "F": 1.323
+   },
+   {
+    "name": "mg-zero-fix3-np1",
+    "np": 1,
+    "time_per_step_s": 0.12317261,
+    "poisson_solve_s": 14.6760203,
+    "step_s": 34.4882871,
+    "mg_cycles_per_solve": 3,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 7.08571429,
+    "F": 1.935
+   },
+   {
+    "name": "mg-zero-fix3-np5",
+    "np": 5,
+    "time_per_step_s": 0.0349648151,
+    "poisson_solve_s": 4.27257857,
+    "step_s": 9.79007087,
+    "mg_cycles_per_solve": 3,
+    "mg_last_residual": 0,
+    "alltoalls_per_step": 0,
+    "allreduces_per_step": 16.0857143,
+    "F": 1.885
+   }
+  ],
+  "headline": {
+   "F_np1_tol1e-1_zero": 0.786,
+   "F_np5_tol1e-1_zero": 0.854,
+   "phi_solve_fft_np1": 0.2751
+  }
+ }
+}
