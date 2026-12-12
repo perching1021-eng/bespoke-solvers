@@ -41,3 +41,4 @@ T-020 §4 (refinement consistency) and the limitation paragraph.
 - 2026-12-12 14:40 UTC aniruddh: 14:45Z queued a duplicate OF 60x76x90 on lab-12900k-5 (150-P-...-m5; alone on the machine, ETA ~18:00Z) for run-to-run spread on the 40x50x60 -> 60x76x90 B.3b pair; d1's run stays the primary.
 - 2026-12-12 14:46 UTC aniruddh: 14:46Z duplicate 60x76x90 on -5 killed (board 107 C); re-queued on lab-12900k-4 (cool board), ETA ~18:10Z.
 - 2026-12-12 16:22 UTC aniruddh: 60x76x90 done on d1 (record a011-of-60x76x90): B.3b PASS (a)+(b) on 40x50x60 -> 60x76x90. Lab-4 duplicate pending (~18:10Z).
+- 2026-12-12 17:56 UTC aniruddh: 18:00Z: lab-4 duplicate (np 8) bitwise identical to d1's run (profiles cmp-equal): deterministic, no spread. Spread run queued: lab-4 job 151-P, np 6 (decomposition 1x3x2), ETA ~22:00Z, record a011-of-60x76x90-np6.
