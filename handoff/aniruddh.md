@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 04:25 UTC (aniruddh; session stopped by the human)_
+_Updated: 2026-12-12 04:35 UTC (aniruddh; session stopped by the human)_
 
 ## Now
 - **Scorecard v1** (`results/eval/scorecard-v1/`; manifest, card.txt, card.json) uses same-build evidence (main 397a509,
@@ -9,11 +9,11 @@ _Updated: 2026-12-12 04:25 UTC (aniruddh; session stopped by the human)_
   - perf FAIL: x4 np1 spread 5.1 %;
   - replication 1/2;
   - verdict NOT CLAIMABLE. Never quote the ratio score.py prints.
-- **Running (left going at session stop):** PID 985987, `results/o014ref2/run.sh`, log `results/o014ref2/run.log`. It tests whether
-  60×76×90 passes B.3b against 90×114×135. Stage 1 (18000 steps from laminar) finished rc=0 at 04:14 UTC; stage 2 is 27396 steps
-  (stats from step 1713, every 17), ETA ≈ 05:35 UTC at ~173 ms/step. No waiter is attached any more: next session, check
-  `kill -0 985987` and the log tail first. If the machine is needed, `kill 985987` is safe (nothing else depends on it).
-- **When it finishes:**
+- **o014ref2 was killed by the human at ~04:30 UTC** (machine needed), mid stage 2 (step 33000 of 45396, so no result).
+  Stage 1 is complete and kept: `results/o014ref2/s1/restart.bin` (t = 2112.4, 18000 steps from laminar). To resume, run
+  stage 2 only: `nohup results/o014ref2/resume-s2.sh > results/o014ref2/resume.log 2>&1 &` (~80 min at ~173 ms/step; it moves the
+  partial s2 aside and recomputes the same plan, 200 + 3000 units). Start it only when the human isn't using the machine.
+- **When stage 2 finishes:**
   - make the record with `results/mkrec.py --profiles results/o014ref2/s2`, slug `o014-ours-90x114x135`;
   - compare it against `o009-ours-60x76x90-v1` with `score.py`'s refinement gate. A scratch manifest is enough: accuracy = a
     `compare.py` errors.json holding the 60×76×90 run as "ours" with the OF run, refinement = the new record;
@@ -43,4 +43,5 @@ _Updated: 2026-12-12 04:25 UTC (aniruddh; session stopped by the human)_
 - ESCALATE open:
   - the second machine;
   - the performance governor for the final perf series.
+
 
