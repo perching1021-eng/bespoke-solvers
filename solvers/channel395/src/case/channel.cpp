@@ -51,7 +51,7 @@ Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
 
     std::vector<double> a, b, c;
     pressureCoeffsY(Y, a, b, c);
-    poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c);
+    poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c, P_.fft);
     nuGhosts();
 }
 

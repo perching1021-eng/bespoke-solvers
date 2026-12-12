@@ -83,7 +83,8 @@ There are still two `core` namespaces (`ch395::core` infrastructure, `core` plum
 **Fixed after the salvage (A-001, from the T-015/T-016 review):** (1) convection now uses the symmetry-preserving interpolation
 ([design](../../docs/design/channel395-v0.md) §3). The old distance weights conserved energy only on uniform grids, and M3's ratio-8 test ran
 only on a uniform grid; it now also runs on the case's grading. (2) Restarts are bitwise reproducible: `p`'s ghosts are exchanged after reading,
-and FFTW plans with `FFTW_ESTIMATE`. The Status table and milestone rows below come from the old scheme.
+and FFTW plans with `FFTW_ESTIMATE` (the default of `poisson.fftw_plan`; `measure` or `patient` with a `poisson.fftw_wisdom` file
+stays bitwise, A-002). The Status table and milestone rows below come from the old scheme.
 
 ## Milestones (previous attempt, all 2026-12-11; development time logged per milestone)
 | # | what | validated by | time |

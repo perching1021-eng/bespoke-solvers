@@ -27,6 +27,7 @@ struct Params {
     double G = 0.0;                    // Gradient: constant body force in x
     bool les = false;                  // WALE eddy viscosity (§7)
     double Ck = 0.094, Cw = 0.325;     // WALE coefficients (OpenFOAM defaults)
+    core::FftOptions fft;              // FFTW plan flag + wisdom file (poisson.fftw_plan, poisson.fftw_wisdom; A-002)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -43,6 +44,7 @@ public:
     core::Field nu;                    // effective viscosity, ghosts included
 
     void step();                       // one RK3 time step (§4)
+    const core::PoissonFFT& poisson() const { return *poisson_; }
     void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
     void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
     void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
