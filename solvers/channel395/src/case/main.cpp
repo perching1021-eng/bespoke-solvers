@@ -9,6 +9,8 @@
 // solver: "-dt 0.1" means "--set time.dt=0.1".
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
+//            run.px             0 (auto)        ranks across x, poisson.solver=mg only (A-013): the grid is px x 1 x pz; with
+//                                               run.dims auto and run.px 0 it is chosen by the fewest halo cells
 //   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
 //                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
@@ -39,8 +41,8 @@
 //              deterministic, the others need poisson.fftw_wisdom for bitwise reproducible runs; A-002)
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
 //   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
-//              halo exchanges only (core/poisson_mg.hpp); it needs a 1 x 1 x pz grid with Nz % pz == 0 (run.dims auto
-//              picks 1,NP)
+//              halo exchanges only (core/poisson_mg.hpp); it needs a px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0
+//              (run.px and run.dims; auto picks the fewest halo cells)
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
@@ -87,13 +89,31 @@ const std::map<std::string, std::string> kAliases = {
 
 struct Opts {
     std::string grid, init, dims;
-    int py = 0, pz = 0;
+    int px = 0, py = 0, pz = 0;   // px: ranks across x, multigrid only (A-013; 0 = auto)
     core::GridModel gridModel;
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
     long cflEvery = 1;   // A-007: max CFL drifts 15-20 % in 10 steps; a check is ~1 % of a step (a007-cfl-every-cost)
 };
+
+// A-013: multigrid's process grid px x 1 x pz for np ranks: Nx % px == 0, Nz % pz == 0, fewest halo cells per rank
+// (Ny (2 nz [px > 1] + 2 nx [pz > 1]) with nx = Nx / px, nz = Nz / pz), ties to the smaller px. False if none exists.
+static bool mgGrid(int np, int Nx, int Nz, int& px, int& pz) {
+    long best = -1;
+    for (int a = 1; a <= np; ++a) {
+        if (np % a) continue;
+        const int b = np / a;
+        if (Nx % a || Nz % b) continue;
+        const long h = (a > 1 ? 2L * (Nz / b) : 0L) + (b > 1 ? 2L * (Nx / a) : 0L);
+        if (best < 0 || h < best) {
+            best = h;
+            px = a;
+            pz = b;
+        }
+    }
+    return best >= 0;
+}
 
 std::string fmt(const char* f, double x) {
     char b[64];
@@ -148,6 +168,7 @@ int run(Env& env) {
     } else if (o.dims != "auto" && std::sscanf(o.dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) {
         ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
     }
+    o.px = int(cfg.get<long>("run.px", 0));
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
     P.dt = cfg.get<double>("time.dt", P.dt);
@@ -195,11 +216,6 @@ int run(Env& env) {
         else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
         P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
         P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
-        if (P.poissonSolver == chan::PoissonSolver::Mg && o.dims == "auto") {   // multigrid runs on 1 x 1 x pz only
-            o.dims = "1," + std::to_string(env.size);
-            o.py = 1;
-            o.pz = env.size;
-        }
     }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
@@ -214,6 +230,28 @@ int run(Env& env) {
     recordGrid(cfg, g);
     {   // process grid (A-003): resolve auto / mpi / PY,PZ, then refuse grids the Poisson solver cannot run
         const auto gn = chan::sizes(g);
+        if (P.poissonSolver == chan::PoissonSolver::Mg) {   // A-013: px x 1 x pz (y whole), Nx % px == 0, Nz % pz == 0
+            int px = o.px, pz = 0;
+            if ((o.dims == "auto" || o.dims == "mpi") && px == 0) {
+                if (!mgGrid(env.size, gn[0], gn[2], px, pz))
+                    ch395::core::fatal(env, "poisson.solver=mg: no px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0 for " +
+                                                std::to_string(env.size) + " ranks");
+            } else {
+                if (px == 0) px = 1;
+                if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
+                    ch395::core::fatal(env, "poisson.solver=mg needs y whole: run.dims=1,PZ (got " + o.dims + ")");
+                pz = (o.dims == "auto" || o.dims == "mpi" || o.pz == 0) ? env.size / std::max(px, 1) : o.pz;
+                if (px < 1 || long(px) * pz != env.size || gn[0] % px || gn[2] % pz)
+                    ch395::core::fatal(env, "poisson.solver=mg: grid " + std::to_string(px) + " x 1 x " + std::to_string(pz) +
+                                                " needs px x pz = ranks, Nx % px == 0 and Nz % pz == 0");
+            }
+            o.px = px;
+            o.py = 1;
+            o.pz = pz;
+            log.info("process grid (multigrid): %d x 1 x %d", px, pz);
+        } else {
+        if (o.px > 1) ch395::core::fatal(env, "run.px > 1 needs poisson.solver=mg (the FFT solve needs whole x lines)");
+        o.px = 1;
         int mpiDims[3] = {1, 0, 0};
         MPI_Dims_create(env.size, 3, mpiDims);
         const bool mpiOk = core::gridValid(gn[0], gn[1], gn[2], mpiDims[1], mpiDims[2]);
@@ -248,9 +286,10 @@ int run(Env& env) {
             o.py = dims[1];
             o.pz = dims[2];
         }
+        }
         env.info["process_grid_mode"] = o.dims;
     }
-    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
+    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz});
     chan::Channel c(d, g, P);
     if (const core::PoissonFFT* pf = c.poissonFFT()) {
         double planMax = pf->planSeconds();   // once at start-up

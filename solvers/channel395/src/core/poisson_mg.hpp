@@ -12,10 +12,14 @@
 //     in y).
 // The constant in phi is fixed like PoissonFFT's: the mean over x and z of the last y row is 0.
 //
-// Decomposition: the X layout of PoissonFFT with y whole, i.e. a 1 x 1 x pz rank grid (blocks of z), and Nz % pz == 0 so
-// that every level coarsens identically on every rank. Communication per V-cycle: one-plane halo exchanges in z
-// (2 per smoothing sweep, 1 per residual, 1 per interpolation) on each level, and one small all-gather on the coarsest
-// level; plus one all-reduce per cycle when the tolerance is checked (none with a fixed cycle count, then one per solve).
+// Decomposition: y whole on every rank, x and z split, i.e. a px x 1 x pz rank grid (A-013; px = 1 is the A-012 layout), with
+// Nx % px == 0 and Nz % pz == 0. A level is coarsened in a direction only while the local count divides by the factor, so every
+// level coarsens identically on every rank; coarsening stops when the local block cannot shrink further, and that level is the
+// coarsest. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
+// planes, x ghosts included, so corners are right) for each smoothing sweep (2), residual (1) and interpolation (1) on each
+// level; one all-gather of the coarsest level over all ranks; plus one all-reduce per cycle when the tolerance is checked
+// (none with a fixed cycle count, then one per solve). Coarse-level agglomeration (needed when px x pz is large) is not built:
+// the gathered coarsest grid has px x pz blocks.
 #pragma once
 #include <complex>
 #include <string>
@@ -38,7 +42,7 @@ struct MgOptions {
 
 class PoissonMG {
 public:
-    // d: 1 x 1 x pz decomposition; dx, dz, a, b, c as for PoissonFFT.
+    // d: px x 1 x pz decomposition (Nx % px == 0, Nz % pz == 0); dx, dz, a, b, c as for PoissonFFT.
     PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> a, std::vector<double> b, std::vector<double> c,
               const MgOptions& o = {});
     ~PoissonMG();
@@ -59,7 +63,8 @@ public:
 
 private:
     struct Level {
-        int nx = 0, nz = 0, NzG = 0, koff = 0;   // local x (= global), local z, global z, first global z index
+        int nx = 0, nz = 0, NxG = 0, NzG = 0;    // local x, local z, global x, global z
+        int ioff = 0, koff = 0;                  // first global x and z index of this rank's block
         int fx = 1, fz = 1;                      // coarsening factors to the next level
         double cx = 0, cz = 0;                   // 1/dx^2, 1/dz^2 (0 when that global count is 1)
         long sx = 0, sp = 0;                     // strides: row (nx + 2), plane (sx * Ny)
@@ -75,13 +80,16 @@ private:
     void vcycle(int l);
 
     const Decomp& d_;
-    int Ny_, pz_, rz_, lo_, hi_;
-    MPI_Comm commZ_ = MPI_COMM_NULL;
+    int Ny_, px_, pz_;
+    std::vector<double> xs_, xr_;   // packed x faces (send, receive), both sides
     std::vector<double> a_, b_, c_;
     MgOptions o_;
     std::vector<Level> lv_;
-    // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank): rhs, cos/sin tables, eigenvalues of the x-z part
+    // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank): rhs, cos/sin tables, eigenvalues of the x-z part;
+    // gathered blocks arrive in rank order, at global offsets (cio_, cko_) per rank
     int Nxc_ = 0, Nzc_ = 0;
+    std::vector<int> cio_, cko_;
+    std::vector<double> blocks_;
     std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
     std::vector<std::complex<double>> cA_, cB_;
     long solves_ = 0, cycles_ = 0, capped_ = 0;
