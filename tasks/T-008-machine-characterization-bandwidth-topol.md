@@ -1,13 +1,13 @@
 ---
 id: T-008
 title: Machine characterization: bandwidth, topology, pinning, noise
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1a
 module: bench/machines
 depends: [T-001]
 created: 2026-12-11 by bootstrap
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -25,3 +25,4 @@ Know the ceilings of each laptop so we can say how close to peak we are (rooflin
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: bandwidth table, CPU topology and P-core pinning recipe are in bench/machines/aniruddh-laptop.md. Remaining: run-to-run noise, partner's machine.
+- 2026-12-12 02:00 UTC aniruddh: claimed
