@@ -1,0 +1,7 @@
+== 319-X-v3f2-acc-ref2-m2 slot X start 2026-12-12T20:40:29Z load 0.95
+9ac6742 Merge remote-tracking branch 'origin/main' into aniruddh/A-015-mg-agglomeration
+== start 2026-12-12T20:40:33Z load 1.83
+acc: 5300.771332669734 30923 0.15741927514197626 [  1298.027s r0 INFO ] done in 1298.027 s; wrote /home/aniruddhs/bespoke-solvers/results/v3f2-m2/acc/run.json
+ref2: 5355.7287766533436 45396 0.12584219961292084 [  3459.689s r0 INFO ] done in 3459.688 s; wrote /home/aniruddhs/bespoke-solvers/results/v3f2-m2/ref2/run.json
+end 2026-12-12T21:39:18Z
+== 319-X-v3f2-acc-ref2-m2 end 2026-12-12T21:39:18Z rc=0
