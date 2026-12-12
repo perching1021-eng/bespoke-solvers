@@ -69,10 +69,9 @@ _Updated: 2026-12-12 13:50 UTC (aniruddh)_
 - **Thermal and board-sensor rules** as before: thermald holds ~95 °C under load; if gigabyte_wmi temp5 > 105 °C twice, the monitor
   touches STOP. Then log ESCALATE and keep the queue paused.
 
-## Next (in order)
-1. T-020: answer the humans' review on PR #32. Possibly add a figure for §4.1 (speedup vs np per size).
-2. O-015 (FP32 transpose payloads): the scorecard evidence is in, so it is the next experiment. Judge it by the projection (bytes),
-   with a correctness check; desktop timing is only a sanity check. Claim the task first.
-3. Possible follow-ups:
-   - ours' measured latency exposure is 1.60 on the desktop (laptop 1.04), not investigated; does the injection shim's sleep overshoot?
-   - A-004 (PCR instead of y-transposes) and A-010 (lagged Iallreduce) also target the projected deficit at scale.
+## Next (in order; orch 13:33Z)
+1. O-017: /scout the candidates (kb/techniques cards, verified sources), then the paper asymptotic table, then the bench/model PR.
+2. In between, when A-011 jobs end: evaluate B.3b (pairs above), register records, then the middle-option SPEC-CHANGE PR.
+3. When the T-008 records from -2/-4/-5 are in: machine files PR; replication evidence for the next scorecard.
+4. O-016 build after the O-017 recommendation (or in gaps). T-020 (PR #32) waits for the humans' review.
+5. Follow-ups: ours' latency exposure 1.60 on the desktop (laptop 1.04) not investigated; A-010 (lagged Iallreduce).
