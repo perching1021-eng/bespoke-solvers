@@ -1,7 +1,7 @@
 ---
 id: A-015
 title: PoissonMG coarse-level agglomeration: layout-independent hierarchy (ADR-0009 step 2 complete)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -40,3 +40,4 @@ A-013 (#66). Stacked on its branch until it merges.
 - 2026-12-12 19:25 UTC aniruddh: created
 - 2026-12-12 19:25 UTC aniruddh: claimed
 - 2026-12-12 19:40 UTC aniruddh: 9f5f3a6 + main merge c39b5eb pushed (branch aniruddh/A-015-mg-agglomeration). W-cycle bug (gamma^2 coarse visits through an agg level) fixed before any run. test_mg 3b: 2 fixed V/W cycles vs 1-rank on MPI_COMM_SELF, 1e-12. Tests: lab-2 job 306 (results/a015).
+- 2026-12-12 19:51 UTC aniruddh: claimed -> review -- PR #71 (code: agglomeration + layout-independence test; record a015-agg-tests-lab-12900k-2) and PR #72 (bench/model as-built mg terms, protected)
