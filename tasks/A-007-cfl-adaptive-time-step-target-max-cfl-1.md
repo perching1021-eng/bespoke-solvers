@@ -1,13 +1,13 @@
 ---
 id: A-007
 title: CFL-adaptive time step (target max CFL ~1.2) + time-weighted statistics
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: [A-006]
 created: 2026-12-11 by aniruddh
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -37,3 +37,4 @@ does.
 - 2026-12-11 17:29 UTC aniruddh: created
 - 2026-12-11 18:24 UTC aniruddh: claimed
 - 2026-12-11 18:50 UTC aniruddh: claimed -> review -- PR #18. target time.cfl 1.0 (= dt 0.3 accuracy, a007-cfl1-0); 1.2 fails U+ (a007-cfl1-2); cfl_every 1 (~1 % cost, a007-cfl-every-cost)
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
