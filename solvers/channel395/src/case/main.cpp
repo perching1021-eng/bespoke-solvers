@@ -38,6 +38,13 @@
 //   (no alias) poisson.fftw_plan estimate: estimate | measure | patient | exhaustive (FFTW planning; estimate is
 //              deterministic, the others need poisson.fftw_wisdom for bitwise reproducible runs; A-002)
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
+//   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
+//              halo exchanges only (core/poisson_mg.hpp); it needs a 1 x 1 x pz grid with Nz % pz == 0 (run.dims auto
+//              picks 1,NP)
+//   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
+//   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
+//   (no alias) poisson.mg_pre 1, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
+//   (no alias) poisson.mg_guess previous: previous | zero, the first iterate of each solve
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -165,6 +172,25 @@ int run(Env& env) {
     }
     P.fft.plan = cfg.get<std::string>("poisson.fftw_plan", P.fft.plan);
     P.fft.wisdom = cfg.get<std::string>("poisson.fftw_wisdom", "");
+    {   // A-012
+        const std::string ps = cfg.get<std::string>("poisson.solver", "fft");
+        if (ps == "fft") P.poissonSolver = chan::PoissonSolver::Fft;
+        else if (ps == "mg") P.poissonSolver = chan::PoissonSolver::Mg;
+        else ch395::core::fatal(env, "poisson.solver: expected fft or mg (got '" + ps + "')");
+        P.mg.tol = cfg.get<double>("poisson.mg_tol", P.mg.tol);
+        P.mg.maxCycles = int(cfg.get<long>("poisson.mg_max_cycles", P.mg.maxCycles));
+        P.mg.pre = int(cfg.get<long>("poisson.mg_pre", P.mg.pre));
+        P.mg.post = int(cfg.get<long>("poisson.mg_post", P.mg.post));
+        const std::string mg = cfg.get<std::string>("poisson.mg_guess", "previous");
+        if (mg == "previous") P.mg.warm = true;
+        else if (mg == "zero") P.mg.warm = false;
+        else ch395::core::fatal(env, "poisson.mg_guess: expected previous or zero (got '" + mg + "')");
+        if (P.poissonSolver == chan::PoissonSolver::Mg && o.dims == "auto") {   // multigrid runs on 1 x 1 x pz only
+            o.dims = "1," + std::to_string(env.size);
+            o.py = 1;
+            o.pz = env.size;
+        }
+    }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -216,11 +242,19 @@ int run(Env& env) {
     }
     Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
     chan::Channel c(d, g, P);
-    double planMax = c.poisson().planSeconds();   // once at start-up
-    MPI_Allreduce(MPI_IN_PLACE, &planMax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
-    log.info("FFTW plans: %s in %.3f s (max over ranks); wisdom %s: %ld bytes read, %ld written", P.fft.plan.c_str(), planMax,
-             P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), c.poisson().wisdomRead(), c.poisson().wisdomWritten());
-    env.metrics["fft_plan_s"] = planMax;
+    if (const core::PoissonFFT* pf = c.poissonFFT()) {
+        double planMax = pf->planSeconds();   // once at start-up
+        MPI_Allreduce(MPI_IN_PLACE, &planMax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
+        log.info("FFTW plans: %s in %.3f s (max over ranks); wisdom %s: %ld bytes read, %ld written", P.fft.plan.c_str(),
+                 planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
+        env.metrics["fft_plan_s"] = planMax;
+    } else {
+        log.info("Poisson: multigrid, levels %s; tol %g, max %d cycles, sweeps %d + %d, %s start",
+                 c.poissonMG()->describe().c_str(), P.mg.tol, P.mg.maxCycles, P.mg.pre, P.mg.post,
+                 P.mg.warm ? "warm" : "cold");
+        env.info["poisson_mg_levels"] = c.poissonMG()->describe();
+    }
+    env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =
@@ -298,7 +332,8 @@ int run(Env& env) {
     auto& T = env.timers;
     const int tStep = T.id("step"), tMomentum = T.id("momentum"), tSgs = T.id("sgs"), tPoisson = T.id("poisson"),
               tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction"),
-              tTranspose = T.id("transpose");   // part of poisson
+              tTranspose = T.id("transpose"),   // part of poisson
+              tPsolve = T.id("poisson_solve");  // part of poisson: the solver alone (A-012)
     core::CommStats c0 = core::stats;
     double tLoop = 0, fLog = 0;
     long nLog = 0, done = 0;
@@ -381,6 +416,7 @@ int run(Env& env) {
     T.add(tMomentum, ct.rhs + ct.other, measured);
     T.add(tPoisson, ct.solve, measured);
     T.add(tTranspose, ct.transpose, measured);
+    T.add(tPsolve, ct.psolve, measured);
     T.add(tHalo, ct.halo, measured);
     if (P.les) T.add(tSgs, ct.nut, measured);
     double tmax = tLoop;
@@ -403,6 +439,13 @@ int run(Env& env) {
     M["halo_bytes_per_step"] = (s.haloBytes - c0.haloBytes) / ns;
     M["alltoalls_per_step"] = (s.alltoalls - c0.alltoalls) / ns;
     M["projections_per_step"] = double(ct.projections) / ns;   // Poisson solves (O-016: 3 with all, 1 with last)
+    if (const core::PoissonMG* mg = c.poissonMG()) {   // A-012 (rank 0; all ranks iterate alike)
+        M["mg_cycles_per_solve"] = mg->solves() ? double(mg->cycles()) / double(mg->solves()) : 0.0;
+        M["mg_solves"] = double(mg->solves());
+        M["mg_capped_solves"] = double(mg->capped());
+        M["mg_last_residual"] = mg->lastResidual();
+        M["mg_comm_s"] = mg->commSeconds();
+    }
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
     M["stats_samples"] = double(st.samples());

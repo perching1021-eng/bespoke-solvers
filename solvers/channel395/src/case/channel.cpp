@@ -51,7 +51,8 @@ Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
 
     std::vector<double> a, b, c;
     pressureCoeffsY(Y, a, b, c);
-    poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c, P_.fft);
+    if (P_.poissonSolver == PoissonSolver::Mg) mg_ = std::make_unique<core::PoissonMG>(d, dx_, dz_, a, b, c, P_.mg);
+    else poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c, P_.fft);
     nuGhosts();
 }
 
@@ -194,7 +195,10 @@ void Channel::project(double adt) {
                                  (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
             }
         }
-    poisson_->solve(div_, phi_);
+    const double ts = MPI_Wtime();
+    if (mg_) mg_->solve(div_, phi_);
+    else poisson_->solve(div_, phi_);
+    timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);
     Field &uu = U[0], &vv = U[1], &ww = U[2];
     for (int k = 0; k < n2; ++k)
@@ -327,10 +331,10 @@ void Channel::step() {
         timers.other += MPI_Wtime() - t1;
         if (!last || s == 2) {
             t1 = MPI_Wtime();
-            const double tr0 = poisson_->transposeSeconds();
+            const double tr0 = poisson_ ? poisson_->transposeSeconds() : 0.0;
             project(last ? dt : a * dt);
             timers.solve += MPI_Wtime() - t1;
-            timers.transpose += poisson_->transposeSeconds() - tr0;
+            if (poisson_) timers.transpose += poisson_->transposeSeconds() - tr0;
             ++timers.projections;
         }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0

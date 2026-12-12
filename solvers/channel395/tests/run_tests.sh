@@ -16,6 +16,8 @@ python3 tools/make_grid.py --nx 4 --ny 32 --nz 4 --ratio 2 -o $out/grid_lam32.da
 python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 1 -o $out/grid_uni16.dat >/dev/null
 # The case's own y grading (10.7028): energy conservation must hold on graded grids too (A-001).
 python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 10.7028 -o $out/grid_gr16.dat >/dev/null
+# The scorecard mesh (A-012: multigrid vs FFT on its anisotropy, dx = 3 dz).
+python3 tools/make_grid.py --nx 60 --ny 76 --nz 90 -o $out/grid_60x76x90.dat >/dev/null
 G=${GRID:-case/grid.dat}
 
 # label         ranks  command and arguments (OUT = the output folder)
@@ -37,6 +39,12 @@ runs=(
   "m2-6b        6 test_m2 $G 1,2,3"
   "m2-8         8 test_m2 $G 1,4,2"
   "m2-8b        8 test_m2 $G 1,2,4"
+  "m2-mg-1      1 test_mg $G 1,1,1"
+  "m2-mg-2      2 test_mg $G 1,1,2"
+  "m2-mg-3      3 test_mg $G 1,1,3"
+  "m2-mg-6      6 test_mg $G 1,1,6"
+  "m2-mg90-1    1 test_mg OUT/grid_60x76x90.dat 1,1,1"
+  "m2-mg90-5    5 test_mg OUT/grid_60x76x90.dat 1,1,5"
   "m3-proj-1    1 test_m3 proj $G 1,1,1"
   "m3-proj-4    4 test_m3 proj $G 1,2,2"
   "m3-proj-8    8 test_m3 proj $G 1,4,2"
