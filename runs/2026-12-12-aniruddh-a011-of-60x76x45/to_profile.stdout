@@ -1,0 +1,3 @@
+wrote ~/bespoke-solvers/results/a011/a011-of-60x76x45/profile_h1.csv: t 1500-3000, 12000 steps, u_tau 0.007270 (wall, viscous: 0.007271, rel. gap +1.2e-04), Re_tau 363.48, nut_1/nu 9.1e-05
+wrote ~/bespoke-solvers/results/a011/a011-of-60x76x45/profile_h2.csv: t 3000-4500, 12000 steps, u_tau 0.007296 (wall, viscous: 0.007296, rel. gap +1.2e-04), Re_tau 364.78, nut_1/nu 0.00011
+wrote ~/bespoke-solvers/results/a011/a011-of-60x76x45/profile.csv: t 1500-4500, 24000 steps, u_tau 0.007283 (wall, viscous: 0.007283, rel. gap +1.2e-04), Re_tau 364.13, nut_1/nu 9.9e-05

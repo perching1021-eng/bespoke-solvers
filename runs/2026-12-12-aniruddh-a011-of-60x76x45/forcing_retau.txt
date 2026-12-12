@@ -1,0 +1,15 @@
+t    0.0-  300.0 ( 7198 samples): Re_tau  370.5
+t  300.0-  600.0 ( 7200 samples): Re_tau  363.4
+t  600.0-  900.0 ( 7200 samples): Re_tau  363.1
+t  900.0- 1200.0 ( 7200 samples): Re_tau  367.4
+t 1200.0- 1500.0 ( 7200 samples): Re_tau  362.7
+t 1500.0- 1800.0 ( 7200 samples): Re_tau  362.4
+t 1800.0- 2100.0 ( 7200 samples): Re_tau  362.2
+t 2100.0- 2400.0 ( 7200 samples): Re_tau  367.9
+t 2400.0- 2700.0 ( 7200 samples): Re_tau  363.1
+t 2700.0- 3000.0 ( 7200 samples): Re_tau  362.0
+t 3000.0- 3300.0 ( 7200 samples): Re_tau  366.4
+t 3300.0- 3600.0 ( 7200 samples): Re_tau  363.2
+t 3600.0- 3900.0 ( 7200 samples): Re_tau  363.2
+t 3900.0- 4200.0 ( 7200 samples): Re_tau  367.5
+t 4200.0- 4500.0 ( 7200 samples): Re_tau  363.8

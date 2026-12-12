@@ -1,0 +1,49 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _481094fdf3-20260618 OPENFOAM=2606 version=v2606
+Arch   : "LSB;label=32;scalar=64"
+Exec   : mapFields ~/bespoke-solvers/results/wt-ofref/cases/channel395/openfoam/runs/a011-of-60x76x45.mapsrc -consistent -sourceTime 0
+Date   : Dec 12 2026
+Time   : 18:51:50
+Host   : aniruddh-lab-12900k-2
+PID    : 379112
+I/O    : uncollated
+Case   : ~/bespoke-solvers/results/wt-ofref/cases/channel395/openfoam/runs/a011-of-60x76x45
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Source: "~/bespoke-solvers/results/wt-ofref/cases/channel395/openfoam/runs" "a011-of-60x76x45.mapsrc"
+Target: "~/bespoke-solvers/results/wt-ofref/cases/channel395/openfoam/runs" "a011-of-60x76x45"
+
+Create databases as time
+
+Source time: 0
+Target time: 0
+Create meshes
+
+Source mesh size: 60000	Target mesh size: 205200
+
+
+Consistently creating and mapping fields for time 0
+
+    interpolating k
+    interpolating nuTilda
+    interpolating nut
+    interpolating p
+    interpolating U
+    interpolating B
+
+End
+
