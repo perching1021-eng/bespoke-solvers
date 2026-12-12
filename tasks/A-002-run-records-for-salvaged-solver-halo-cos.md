@@ -1,13 +1,13 @@
 ---
 id: A-002
 title: Run records for salvaged solver: halo cost (T-013) and Poisson timing vs N (T-014)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: bench
 depends: [A-001]
 created: 2026-12-11 by aniruddh
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -33,3 +33,4 @@ Turn the salvaged solver measurements that T-013 and T-014 require into run reco
 - 2026-12-11 19:03 UTC aniruddh: Code part PR #20 (poisson.fftw_plan + poisson.fftw_wisdom, ctest solver_fftw_plan). Remaining: quiet-machine timing (estimate vs measure; halo cost; Poisson timing vs N) -> run records. Set OMP_NUM_THREADS so ranks x threads <= 12 cores.
 - 2026-12-11 19:58 UTC aniruddh: Timing series running (machine idle, load 0.4; governor powersave, no sudo): results/a002/bench.sh, PID 933300, log results/a002/bench.log. PR #20 build d0c9731; P-cores 0-3 (pe-list = core ids, verified with --report-bindings), 1 thread/rank; grids 40x50x30, 80x50x60, 80x100x120, 160x100x120; np 1,2,4; FFTW estimate vs measure+wisdom; 5 repeats. Records not pushed yet (no --record): I check the spread first.
 - 2026-12-11 20:17 UTC aniruddh: claimed -> review -- Code: PR #20 (poisson.fftw_plan/fftw_wisdom). Timing: 8 run records a002-g*-{estimate,measure} (load 0.4, P-cores, 5 repeats). FFTW measure+wisdom: step -0..6 % (median ~2 %), Poisson -0..15 %, planning 0.1-0.7 s; the recipe uses measure+wisdom. Halo 1-3.5 % of a step. Poisson ns/cell/step 74-104 (1 rank), 24-60 (4 ranks).
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
