@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "slug": "a003-grid-stock-np8-mpi-lab-12900k",
+  "question": "A-003: time per step of process grid mpi at stock (60x76x90 per box), np 8, aniruddh-lab-12900k",
+  "created_utc": "2026-12-12T08:48:14Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-12900k",
+  "git": {
+    "describe": "434e608289",
+    "branch": "HEAD",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "aniruddh-lab-12900k",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "os": "Linux 7.0.0-44-generic"
+  },
+  "command": "mpirun -n {np} --map-by core --bind-to core /home/aniruddhs/bespoke-solvers/results/build-a003-main/channel395 -grid /home/aniruddhs/bespoke-solvers/results/a003/sweep/stock.dat -init laminar --set time.cfl=1.0 --set run.dims=mpi -steps 200 -save 1000000000 -stats 1000000000 -log 1000000000 -warmup 5 -out {out}",
+  "parser": "runjson",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 8,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 4.60516248,
+          "steps": 200,
+          "time_per_step_s": 0.0229405608,
+          "dt": 0.257462389,
+          "cells": 410400,
+          "timers": {
+            "halo": 0.119002489,
+            "io": 0.0195090924,
+            "momentum": 1.97895542,
+            "poisson": 1.97188274,
+            "reduction": 0.0396029222,
+            "sgs": 0.250904706,
+            "stats": 0,
+            "step": 4.43722367,
+            "transpose": 0.662149214
+          },
+          "timers_max": {
+            "halo": 0.126358634,
+            "io": 0.055645293,
+            "momentum": 1.99935949,
+            "poisson": 2.01967662,
+            "reduction": 0.039823908,
+            "sgs": 0.258745378,
+            "stats": 0,
+            "step": 4.47332898,
+            "transpose": 0.677147392
+          },
+          "git_binary": "434e608289",
+          "external_wall_s": 4.706837389967404
+        },
+        {
+          "wall_s": 4.57417905,
+          "steps": 200,
+          "time_per_step_s": 0.022806713,
+          "dt": 0.257462389,
+          "cells": 410400,
+          "timers": {
+            "halo": 0.120514942,
+            "io": 0.0126715524,
+            "momentum": 1.98331337,
+            "poisson": 1.97208417,
+            "reduction": 0.038289098,
+            "sgs": 0.251287594,
+            "stats": 0,
+            "step": 4.43468437,
+            "transpose": 0.66583684
+          },
+          "timers_max": {
+            "halo": 0.124694776,
+            "io": 0.025240658,
+            "momentum": 2.00337583,
+            "poisson": 2.03553104,
+            "reduction": 0.038587459,
+            "sgs": 0.256913988,
+            "stats": 0,
+            "step": 4.44725568,
+            "transpose": 0.689763303
+          },
+          "git_binary": "434e608289",
+          "external_wall_s": 4.699866289971396
+        },
+        {
+          "wall_s": 4.60933891,
+          "steps": 200,
+          "time_per_step_s": 0.0229426739,
+          "dt": 0.257462389,
+          "cells": 410400,
+          "timers": {
+            "halo": 0.119239816,
+            "io": 0.0190610995,
+            "momentum": 1.97809569,
+            "poisson": 1.97700298,
+            "reduction": 0.0383323735,
+            "sgs": 0.250838396,
+            "stats": 0,
+            "step": 4.43840059,
+            "transpose": 0.670110484
+          },
+          "timers_max": {
+            "halo": 0.124927273,
+            "io": 0.054434245,
+            "momentum": 1.99896677,
+            "poisson": 2.04171303,
+            "reduction": 0.038577029,
+            "sgs": 0.256406215,
+            "stats": 0,
+            "step": 4.47377007,
+            "transpose": 0.694472827
+          },
+          "git_binary": "434e608289",
+          "external_wall_s": 4.728366142953746
+        },
+        {
+          "wall_s": 4.59022111,
+          "steps": 200,
+          "time_per_step_s": 0.0229042675,
+          "dt": 0.257462389,
+          "cells": 410400,
+          "timers": {
+            "halo": 0.119820584,
+            "io": 0.0207640181,
+            "momentum": 1.9755426,
+            "poisson": 1.98592808,
+            "reduction": 0.039509019,
+            "sgs": 0.250053917,
+            "stats": 0,
+            "step": 4.45246711,
+            "transpose": 0.675070378
+          },
+          "timers_max": {
+            "halo": 0.1241686,
+            "io": 0.026144483,
+            "momentum": 1.99580668,
+            "poisson": 2.03471086,
+            "reduction": 0.039758551,
+            "sgs": 0.254383597,
+            "stats": 0,
+            "step": 4.46627832,
+            "transpose": 0.701363425
+          },
+          "git_binary": "434e608289",
+          "external_wall_s": 4.720581103989389
+        },
+        {
+          "wall_s": 4.61119556,
+          "steps": 200,
+          "time_per_step_s": 0.0229826855,
+          "dt": 0.257462389,
+          "cells": 410400,
+          "timers": {
+            "halo": 0.119985644,
+            "io": 0.0196002169,
+            "momentum": 1.98451453,
+            "poisson": 1.97450751,
+            "reduction": 0.0387990528,
+            "sgs": 0.251128613,
+            "stats": 0,
+            "step": 4.44618781,
+            "transpose": 0.665933175
+          },
+          "timers_max": {
+            "halo": 0.125798305,
+            "io": 0.054990191,
+            "momentum": 2.00441887,
+            "poisson": 2.02109078,
+            "reduction": 0.039105475,
+            "sgs": 0.253571268,
+            "stats": 0,
+            "step": 4.48157086,
+            "transpose": 0.68831806
+          },
+          "git_binary": "434e608289",
+          "external_wall_s": 4.75212299299892
+        }
+      ],
+      "median_wall_s": 4.60516248,
+      "min_wall_s": 4.57417905,
+      "spread_pct": 0.803804646649513,
+      "median_time_per_step_s": 0.0229405608,
+      "median_run": {
+        "time_per_step_s": 0.0229405608,
+        "steps": 200,
+        "dt": 0.257462389,
+        "cells": 410400,
+        "mpi": null
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "8x1": 1.0
+    },
+    "strong_efficiency": {
+      "8x1": 1.0
+    },
+    "basis": "median_time_per_step_s"
+  }
+}
