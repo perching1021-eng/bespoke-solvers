@@ -66,7 +66,12 @@ find_library(FFTW3_LIBRARY fftw3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
   src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
-  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
+  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/channel_rhs.cpp src/case/stats.cpp)
+# GCC only: its PRE pass keeps the third `omp simd` loop of Channel::rhs scalar; off for that one file, all three vectorise (A-005:
+# momentum -48 % instead of -32 %, results bitwise unchanged). Off for the whole solver it slows WALE by ~24 %, so it is scoped to the file.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  set_source_files_properties(src/case/channel_rhs.cpp PROPERTIES COMPILE_OPTIONS -fno-tree-pre)
+endif()
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
 target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} ${CH395_OMP_SIMD} -Wshadow)
