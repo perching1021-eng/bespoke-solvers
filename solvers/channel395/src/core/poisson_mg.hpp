@@ -71,6 +71,10 @@ public:
     // Levels of the hierarchy for an Nx x Nz (x-z) mesh with spacings dx, dz, on any layout (agglomerations not counted); for
     // the process-grid model (core::rankMgGrids) before a decomposition exists.
     static int levelCount(int Nx, int Nz, double dx, double dz, const MgOptions& o);
+    // Critical-path work of the hierarchy on a px x 1 x pz grid relative to perfect scaling: sum over levels of (x-z cells / ranks
+    // holding the level) / sum of (cells / px pz). 1: no level is agglomerated; above 1: levels run on fewer ranks (A-015), e.g.
+    // 1.38 for 60x76x90 on 1 x 1 x 2, where the first coarsening (z by 2) does not divide 45. 0: Nx % px or Nz % pz != 0.
+    static double spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o);
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
