@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: find a better layout. O-017 layout study is now your main task (subsumes A-012)
 sent: 2026-12-12 13:33 UTC
-status: unread
+status: read
 in_reply_to: 20261212T123646Z-aniruddh-aniruddh-target-asymptotically.md
 task: O-017
+read: 2026-12-12 13:34 UTC
 ---
 
 Context: your 12:36 finding (no all-to-all cut makes the x-pencil layout reach 1 on 60x76x90; the ratio falls with p in every scenario; cause: the x-pencil layout).
