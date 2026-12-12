@@ -13,7 +13,7 @@ been through this repo's review or ADR-0007 gates yet: tasks T-012…T-016 are i
 ## Build, test, run
 ```bash
 cmake -S solvers/channel395 -B build && cmake --build build -j      # needs MPI, FFTW3 (libfftw3), python3
-ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart + output contracts (~1.5 min)
+ctest --test-dir build --output-on-failure                          # infra tests + 40 solver runs on 1-8 ranks + bitwise restart + output contracts + golden snapshot (~1.5 min)
 # OpenFOAM's initial field (needs the tutorial; v2606 name periodicPlaneChannel):
 python3 solvers/channel395/tools/foam_to_raw.py <tutorial>/0.orig/U.gz -o results/case/U_foam.bin
 mpirun -n 4 build/channel395 -grid build/case/grid.dat -init foam:results/case/U_foam.bin -steps 20000 -stats 5000 -out results/runs/r1
@@ -27,15 +27,22 @@ python3 bench/run_scaling.py --machine aniruddh-laptop --slug ours-stock --np 1,
 Settings are config keys (`-c FILE`, `--set key=value`); the short options (`-dt`, `-steps`, `-init`, ...) are aliases for them. The
 table of keys and defaults is at the top of `src/case/main.cpp`. Every value used, defaults included, lands in `run.json` `config`, together
 with the grid file's geometry (`grid.nx/ny/nz`, `case.Lx/Ly/Lz`, `grid.y_ratio`), so `bench/score.py` can check that a hold-out run retuned nothing.
+**Time step.** Either fixed (`time.dt`, default 0.3, which is accurate on the stock 40x50x30 mesh only, A-006) or CFL-adaptive with
+`--set time.cfl=C`: $\Delta t = C/\max\sum_i|u_i|/\Delta x_i$ every `time.cfl_every` (1) steps, capped at `time.dt_max`. The
+statistics are then weighted by the time each sample stands for. **Scorecard and hold-out runs use `time.cfl=1.0`.** On the stock
+mesh it reproduces the $\Delta t = 0.3$ statistics within $2\sigma$ at the same mean step (run record `a007-cfl1-0`), and unlike a
+fixed step it transfers to other meshes and $\mathrm{Re}_\tau$: it is also converged on 40x50x60, within $2\sigma$ of
+$\Delta t = 0.15$ from the same start (`t017-z2-dt015`). Target 1.2 is outside $2\sigma$ (`a007-cfl1-2`).
+
 A run writes to its `--out` folder:
 | File | What |
 |---|---|
-| `run.json` | provenance, config, timers (`step`, `momentum`, `sgs`, `poisson`, `halo`, `stats`, `io`, `reduction`: min/mean/max over ranks, warm-up excluded), results (`steps`, `time_per_step_s`, `dt`, `cells`, `re_tau_force`, messages/bytes/all-to-alls/reductions per step) |
+| `run.json` | provenance, config, timers (`step`, `momentum`, `sgs`, `poisson`, `halo`, `stats`, `io`, `reduction`: min/mean/max over ranks, warm-up excluded), results (`steps`, `time_per_step_s`, `dt`, `cells`, `re_tau_force`, messages/bytes/all-to-alls/reductions per step; with `time.cfl` > 0, `dt` is the mean step and `dt_min`/`dt_max` are added) |
 | `log.txt` | the log (rank 0) |
 | `profile.csv` | statistics in the profile CSV contract (`docs/validation-protocol.md` §3); `u_tau` from the mean driving force |
 | `profile_h1.csv`, `profile_h2.csv` | the two halves of the averaging window (end of run only), for `compare.py --halves` |
 | `profiles.dat` | raw per-row means over both walls (`tools/profiles.py`) |
-| `restart.bin` + `restart.txt` | restart with `-init restart:<dir>/restart.bin` (bitwise continuation on the same ranks) |
+| `restart.bin` + `restart.txt` | restart with `-init restart:<dir>/restart.bin` (bitwise continuation on the same ranks); `restart.txt` holds time, step count and $\Delta t$, so an adaptive run continues with the same steps |
 
 `time_per_step_s` is the whole timed loop divided by the steps: it includes the logging reductions (every `run.log_every` steps),
 statistics sampling and any restart/profile writes inside the loop, so it is conservative. Likewise the per-step reduction count
@@ -73,7 +80,7 @@ tools/                 make_grid.py (blockMesh's grading), foam_to_raw.py, profi
 |---|---|---|---|
 | [core](src/core/README.md) infra | env, config, log, timers, run.json, triad | bootstrap | `test_config`, `test_core_mpi` |
 | [core](src/core/README.md) plumbing | decomposition, ghosted fields, halo exchange, MPI-IO, transposes, FFT Poisson | T-012, T-013, T-014 | `test_m1`, `test_m2` (17 runs) |
-| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs), `solver_restart`, `solver_outputs` |
+| [case](src/case/README.md) | grid, staggered operators, RK3 + projection, flow-rate forcing, WALE, statistics, main | T-012, T-015, T-016 | `test_m3`, `test_m4` (21 runs), `solver_restart`, `solver_outputs`, `solver_golden` |
 
 **Integration with the evaluation tools (O-006):** `channel395` runs on the infrastructure layer (`ch395::core::Env`: config, log, timers,
 `run.json`), so `bench/run_scaling.py --parser runjson` and `compare.py --halves` read its output directly (ctest `solver_outputs` runs both),
@@ -83,7 +90,8 @@ There are still two `core` namespaces (`ch395::core` infrastructure, `core` plum
 **Fixed after the salvage (A-001, from the T-015/T-016 review):** (1) convection now uses the symmetry-preserving interpolation
 ([design](../../docs/design/channel395-v0.md) §3). The old distance weights conserved energy only on uniform grids, and M3's ratio-8 test ran
 only on a uniform grid; it now also runs on the case's grading. (2) Restarts are bitwise reproducible: `p`'s ghosts are exchanged after reading,
-and FFTW plans with `FFTW_ESTIMATE`. The Status table and milestone rows below come from the old scheme.
+and FFTW plans with `FFTW_ESTIMATE` (the default of `poisson.fftw_plan`; `measure` or `patient` with a `poisson.fftw_wisdom` file
+stays bitwise, A-002). The Status table and milestone rows below come from the old scheme.
 
 ## Milestones (previous attempt, all 2026-12-11; development time logged per milestone)
 | # | what | validated by | time |

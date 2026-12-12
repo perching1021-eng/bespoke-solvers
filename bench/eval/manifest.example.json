@@ -4,6 +4,7 @@
   "holdout": {
     "chan590": {"file": "results/val590/errors.json", "ours": "ours"}
   },
+  "refinement": {"file": "results/val395-refined/errors.json", "refined": "refined", "config": "results/ours395-refined/run.json"},
   "configs": {
     "main": "results/ours395/run.json",
     "holdout_chan590": "results/ours590/run.json"
@@ -13,6 +14,13 @@
                  "x16":   ["results/bench/A-ours-x16/record/record.json",   "results/bench/P-ours-x16/record/record.json"]},
     "openfoam": {"stock": ["results/bench/A-of-stock/record/record.json",   "results/bench/P-of-stock/record/record.json"],
                  "x16":   ["results/bench/A-of-x16/record/record.json",     "results/bench/P-of-x16/record/record.json"]}
+  },
+  "comm": {
+    "_doc": "mpicount records for the projection, by size (geometry model, bench/model/geometry.py); a {long, short} pair cancels start-up. A plain list uses the power-law model.",
+    "ours":     {"stock": {"long": "results/o004/ours-stock-long/record/record.json", "short": "results/o004/ours-stock-short/record/record.json"},
+                 "x16":   {"long": "results/o004/ours-x16-long/record/record.json",   "short": "results/o004/ours-x16-short/record/record.json"}},
+    "openfoam": {"stock": {"long": "results/o004/of-stock-long/record/record.json",   "short": "results/o004/of-stock-short/record/record.json"},
+                 "x16":   {"long": "results/o004/of-x16-long/record/record.json",     "short": "results/o004/of-x16-short/record/record.json"}}
   },
   "latency": {
     "ours":     {"base": "results/bench/A-ours-x16/record/record.json", "injected": "results/bench/A-ours-x16-inj20/record/record.json"},

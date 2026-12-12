@@ -1,0 +1,4 @@
+source: https://torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan590/profiles
+fetched_utc: 2026-12-11T18:52:03Z
+1dfe3ffc6de411c8c137add2e7276d7f8f96f5506266fe1d484d456a66bd5972  chan590.means
+b721acac981f8e095e54213ceb623a59a84e3085e1027917c09722a9084bb112  chan590.reystress

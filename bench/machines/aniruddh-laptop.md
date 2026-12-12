@@ -25,15 +25,30 @@ Re-checked on 2026-12-11 as the agent's Linux user `bespoke` (T-001): `cmake` Re
 - Report 8-rank runs (P+E) separately: they are slower than 4 P-cores for memory-bound codes.
 
 ## Measured ceilings (on mains, quiet machine)
-| Test | Config | Result | Record |
-|---|---|---|---|
-| triad bandwidth | 1 P-core | 23.6 GB/s (31.5 incl. write-allocate) | previous attempt's journal, line 83 (`git show c0d11ea:archive/sproj-2026-12/journal.md`). Its raw output was never committed, so there is no run record (re-measure: T-008) |
-| triad bandwidth | 4 P-cores | **33.3 GB/s** (44.4): the useful machine limit | same |
-| triad bandwidth | 8 cores (P+E) | 25.5 GB/s: lower than 4P (the equal split waits for the E-cores) | same |
-| triad bandwidth | 1 E-core | 20.4 GB/s | same |
-| run-to-run noise | — | not measured yet (T-008) | |
+Measured 2026-12-11/12 (T-008), governor `powersave`, `mpirun --bind-to core --map-by core` (ranks 0–3 land on P-cores 0–3).
+Triad is `build/ch395 --mode triad`, 128 MB per array per rank, bytes counted the STREAM way ($3 \times 8$ B per element, no
+write-allocate). Median of 5 runs. Details: the record's `notes.md`.
 
-Bandwidth saturates at about 2 cores. Expect on-laptop strong scaling of memory-bound codes to flatten early for that reason, not because of communication.
+| Test | Config | Result | Spread | Record |
+|---|---|---|---|---|
+| triad bandwidth | 1 P-core | 23.4 GB/s | 2.7 % | `t008-triad` |
+| triad bandwidth | 2 P-cores | 24.9 GB/s | 1.2 % | `t008-triad` |
+| triad bandwidth | 3 P-cores | 29.6 GB/s | 1.7 % | `t008-triad` |
+| triad bandwidth | 4 P-cores | **31.5 GB/s**: the useful machine limit | 1.4 % | `t008-triad` |
+| triad bandwidth | 8 cores (P+E) | 24.6 GB/s: lower than 4 P (the equal split waits for the E-cores) | 3.3 % | `t008-triad` |
+| triad bandwidth | 1 E-core | 20.4 GB/s | — | previous attempt's journal only (`git show c0d11ea:archive/sproj-2026-12/journal.md`, line 83), no record |
+| run-to-run noise, ours | x4, np 1, 10 repeats | median 131.2 ms/step, stdev 0.6 %, spread 2.0 % (the start load was 1.79, left over from the triad run just before; see the record's notes) | — | `t008-noise-ours-x4` |
+| run-to-run noise, pimpleFoam | x4, np 1, 10 repeats | median 0.406 s/step, stdev 1.8 % (0.7 % without the first repeat), spread 6.5 % (2.5 %) | — | `t008-noise-of-x4` |
+
+- **One P-core already draws 74 % of the 4-core bandwidth**, and two draw 79 %. On this laptop, strong scaling of memory-bound
+  codes flattens for that reason, not because of communication. For purely bandwidth-bound work, the efficiency from 1 to 4 ranks is
+  capped near $31.5 / (4 \times 23.4) = 0.34$.
+- The previous attempt's unrecorded values (23.6 / 33.3 / 25.5 GB/s at 1 / 4 / 8) agree to within 5 %.
+- **Noise:** on an idle machine the median of 5 or more repeats is stable to about 1 %, but a single repeat can be 5 % off. In the
+  pimpleFoam series, the first repeat was 5 % slow, for a reason not identified. That one repeat pushes the spread over the spec's
+  5 % gate while the median moves by 0.03 %. Use at least 5 repeats, as the methodology requires. When a spread fails, look for a
+  single slow outlier before suspecting the code.
+- Both noise series ran under `powersave`. Repeat them with the `performance` governor, which needs the human.
 
 ## Profiling (checked 2026-12-11)
 - **`perf`** counts user-space events of your own processes (`kernel.perf_event_paranoid = 2`). The PMU is hybrid, so each event

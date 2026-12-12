@@ -20,19 +20,20 @@ void Stats::split(double t) {
     cur_ = 1;
 }
 
-void Stats::addForce(double f, double t) {
+void Stats::addForce(double f, double t, double wt) {
     Window& w = w_[cur_];
-    w.forceSum += f;
+    w.forceSum += wt * f;
+    w.wForce += wt;
     ++w.nForce;
     w.t1 = t;
 }
 
 double Stats::meanForce() const {
-    const long n = w_[0].nForce + w_[1].nForce;
-    return n ? (w_[0].forceSum + w_[1].forceSum) / n : 0.0;
+    const double n = w_[0].wForce + w_[1].wForce;
+    return n > 0 ? (w_[0].forceSum + w_[1].forceSum) / n : 0.0;
 }
 
-void Stats::sample(Channel& c) {
+void Stats::sample(Channel& c, double wt) {
     c.fillGhosts();
     Window& win = w_[cur_];
     const core::Field &u = c.U[0], &v = c.U[1], &w = c.U[2];
@@ -44,19 +45,20 @@ void Stats::sample(Channel& c) {
                 const double uc = 0.5 * (u(i, j, k) + u(i + 1, j, k));
                 const double vc = 0.5 * (v(i, j, k) + v(i, j + 1, k));
                 const double wc = 0.5 * (w(i, j, k) + w(i, j, k + 1));
-                s[U] += uc;
-                s[V] += vc;
-                s[W] += wc;
-                s[UU] += uc * uc;
-                s[VV] += vc * vc;
-                s[WW] += wc * wc;
-                s[UV] += uc * vc;
-                s[UW] += uc * wc;
-                s[VW] += vc * wc;
-                s[NUT] += c.nu(i, j, k) - nu0;
+                s[U] += wt * uc;
+                s[V] += wt * vc;
+                s[W] += wt * wc;
+                s[UU] += wt * (uc * uc);
+                s[VV] += wt * (vc * vc);
+                s[WW] += wt * (wc * wc);
+                s[UV] += wt * (uc * vc);
+                s[UW] += wt * (uc * wc);
+                s[VW] += wt * (vc * wc);
+                s[NUT] += wt * (c.nu(i, j, k) - nu0);
             }
         }
-    win.wallSum += c.wallShear();
+    win.wallSum += wt * c.wallShear();
+    win.wSample += wt;
     ++win.nSample;
 }
 
@@ -74,9 +76,9 @@ void Stats::writeCsv(const std::string& path, const double* all, const Window& w
     const Axis& ay = g_.ax[1];
     const int Ny = ay.N;
     const double h = 0.5 * ay.length, y0 = ay.node[0], y1 = ay.node[Ny];
-    const double n = double(d_.gn[0]) * d_.gn[2] * std::max<long>(w.nSample, 1);
-    const double fMean = w.nForce ? w.forceSum / w.nForce : 0.0;
-    const double tauW = w.nSample ? w.wallSum / w.nSample : 0.0;
+    const double n = double(d_.gn[0]) * d_.gn[2] * (w.wSample > 0 ? w.wSample : 1.0);
+    const double fMean = w.wForce > 0 ? w.forceSum / w.wForce : 0.0;
+    const double tauW = w.wSample > 0 ? w.wallSum / w.wSample : 0.0;
     std::fprintf(f, "# case: channel395\n# solver: %s\n", solver.c_str());
     std::fprintf(f, "# nu: %.10g\n# delta: %.10g\n", c.params().nu, h);
     if (fMean > 0)
@@ -124,6 +126,8 @@ bool Stats::write(const std::string& dir, const Channel& c, const std::string& s
     full.nForce = w_[0].nForce + w_[1].nForce;
     full.wallSum = w_[0].wallSum + w_[1].wallSum;
     full.forceSum = w_[0].forceSum + w_[1].forceSum;
+    full.wSample = w_[0].wSample + w_[1].wSample;
+    full.wForce = w_[0].wForce + w_[1].wForce;
     full.t0 = w_[0].t0;
     full.t1 = cur_ == 1 ? w_[1].t1 : w_[0].t1;
     std::vector<double> sum(stride);
@@ -135,9 +139,9 @@ bool Stats::write(const std::string& dir, const Channel& c, const std::string& s
     if (!f) {
         std::fprintf(stderr, "Stats: cannot write %s\n", dat.c_str());
     } else {
-        const double nPlane = double(d_.gn[0]) * d_.gn[2] * std::max<long>(full.nSample, 1);
-        const double fMean = full.nForce ? full.forceSum / full.nForce : 0.0;
-        const double tauW = full.nSample ? full.wallSum / full.nSample : 0.0;
+        const double nPlane = double(d_.gn[0]) * d_.gn[2] * (full.wSample > 0 ? full.wSample : 1.0);
+        const double fMean = full.wForce > 0 ? full.forceSum / full.wForce : 0.0;
+        const double tauW = full.wSample > 0 ? full.wallSum / full.wSample : 0.0;
         const double h = 0.5 * g_.ax[1].length;
         std::fprintf(f, "# channel395 statistics: time average over t = %.3f .. %.3f, %ld samples (%ld steps)\n",
                      full.t0, full.t1, full.nSample, full.nForce);

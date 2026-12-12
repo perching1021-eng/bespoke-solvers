@@ -7,6 +7,7 @@
 |---|---|
 | `extract_spec.sh` | copies the stock tutorial, builds the mesh, and snapshots every dictionary plus mesh stats into `spec/` (commit that) |
 | `run_baseline.sh NP STEPS [TAG]` | fresh copy of the tutorial into `runs/<TAG>-np<NP>/` (gitignored), `endTime` = `STEPS·deltaT`, no field writes, `renumberMesh` **with** the fields (see below), decomposes and runs `pimpleFoam` with pinning; the solver log goes to stdout for the harness |
+| `tile_case.py CASE --ax A --az B` | the benchmark sizes (T-018): scales `blockMeshDict` in $x$ and $z$ and tiles the stock turbulent `0/` fields $A\times B$ in blockMesh order, so x4 and x16 start from developed flow (pimpleFoam's pressure iterations depend on it). `run_baseline.sh` calls it when `SIZE` is set. `--self-test` checks the index mapping |
 | `check_initial_order.py CASE` | is `0/U` in the mesh's cell order? (needs `0/Cy` from `postProcess -func writeCellCentres -time 0`) |
 | `spec/` | snapshot of the v2606 tutorial dictionaries, `Allrun` and `checkMesh` summary (T-002): the source for the case-facts table in `../README.md` |
 | `run_accuracy.sh NP TAG [stock-ic]` | long accuracy run (O-007, T-004): the stock case to $t = 3\,T_{half}$ (default 4500), fields written at $T_{half}$, $2T_{half}$, $3T_{half}$ with `fieldAverage` restarting at each write, so the last two writes are the two halves of the averaging window (ADR-0007). Consistent initial field by default; `stock-ic` reproduces the stock scrambled start. Env `DT`, `T_HALF`, `FOAM_SET` (dictionary edits for sensitivity variants, kept in `log.foamSet`) |
@@ -18,7 +19,7 @@ Benchmark through the harness (it parses `ExecutionTime` per step and drops warm
 python3 bench/run_scaling.py --parser openfoam --np 1,2,4 --repeats 5 --machine <machine> \
   --cmd "cases/channel395/openfoam/run_baseline.sh {np} 200 bench" --slug of-stock-strong --record
 ```
-Environment knobs: `CH395_TUTORIAL` (tutorial path; default finds `periodicPlaneChannel` (v2606 name) or `channel395`), `MPIRUN` (default `mpirun`),
+Environment knobs: `SIZE` (`stock`, `x4`, `x16` or `AxB`: domain replicated in $x$ and $z$, `bench/eval/spec.json` `performance.sizes`), `CH395_TUTORIAL` (tutorial path; default finds `periodicPlaneChannel` (v2606 name) or `channel395`), `MPIRUN` (default `mpirun`),
 `MPIRUN_FLAGS` (default `--bind-to core --map-by core`; on the hybrid laptop pin to P-cores with `--map-by pe-list=0,1,2,3:ordered`),
 `DECOMP_METHOD` (default `simple` = pencils $1\times p_y\times p_z$, the same subdomains as our solver; `scotch` needs OpenFOAM's ThirdParty build).
 
