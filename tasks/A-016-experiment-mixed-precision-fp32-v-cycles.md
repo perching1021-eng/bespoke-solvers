@@ -54,3 +54,4 @@ Runtime option `poisson.mg_precision = double | mixed` (default `double`).
 ## Notes log
 - 2026-12-12 20:01 UTC aniruddh: created
 - 2026-12-12 20:25 UTC aniruddh: claimed
+- 2026-12-12 20:30 UTC aniruddh: branch aniruddh/A-016-mg-mixed (stacked on #74): poisson.mg_precision=mixed, templated kernels (6db762f). Lab-2 job 318c-X-a016-mixed-m2 queued after 318b, before 319: ctest + test_mg bench + F at np 5 (3 repeats, fixed 2 cycles FP64 vs mixed) -> results/a016 on lab-2. PR after it passes.
