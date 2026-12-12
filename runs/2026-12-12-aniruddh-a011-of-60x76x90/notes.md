@@ -63,3 +63,10 @@ parts (a) and (b), on both pairs tested. Our solver fails part (a) on 40x50x60 â
 A second run of this mesh on `aniruddh-lab-12900k-4` (same script, ETA ~18:10 UTC) will give the run-to-run spread.
 
 Caveat: the Courant maximum 0.972 is the largest over all 36 002 steps, mapped start included; the mean of means is 0.301, as stock.
+
+## Reproducibility (added 2026-12-12 18:00 UTC)
+A duplicate of this run on `aniruddh-lab-12900k-4` (lab-4; queue job 150-P, same worktree build a66d907, np 8 with the same `simple`
+decomposition, P-cores 0â€“7, finished 17:55 UTC) gives **bitwise-identical** `profile.csv`, `profile_h1.csv` and `profile_h2.csv`
+(`cmp`), so the same $\varepsilon$ table and $\mathrm{Re}_\tau$ 384.82. pimpleFoam is deterministic for a fixed build and decomposition across
+these two machines. It therefore says nothing about the chaotic run-to-run spread. For that, lab-4 job 151-P repeats the run with np 6
+(decomposition (1 3 2) instead of (1 4 2): different round-off, a different trajectory); its record will be `a011-of-60x76x90-np6`.
