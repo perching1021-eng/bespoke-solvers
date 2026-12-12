@@ -23,6 +23,10 @@
 // level, among the ranks holding it; a gather (down) and a scatter (up) in each merge group at each agglomeration; one
 // all-gather of the coarsest level over the ranks holding it; plus one all-reduce per cycle when the tolerance is checked (none
 // with a fixed cycle count, then one per solve).
+//
+// Mixed precision (MgOptions::mixed, A-016): each cycle solves for a correction in FP32 on every level (half the bytes of the
+// smoother and of every halo message), from the FP64 residual of the FP64 solution on the finest level; the correction is added in
+// FP64. The first cycle from a zero guess takes the rhs itself. The coarsest solve stays in FP64 (it is tiny).
 #pragma once
 #include <complex>
 #include <string>
@@ -41,6 +45,7 @@ struct MgOptions {
     int gamma = 1;             // coarse-grid visits per level: 1 = V-cycle, 2 = W-cycle
     int maxFactor = 3;         // coarsen by 2 or 3 (big jumps leave modes neither grid handles); 5 or 7 only while the coarsest
                                // grid would otherwise keep more than 64 x-z cells
+    bool mixed = false;        // FP32 cycles on the correction, FP64 residual and update on the finest level (A-016)
 };
 
 class PoissonMG {
@@ -75,13 +80,12 @@ public:
     }
 
 private:
-    struct Level {
+    struct Geom {
         int nx = 0, nz = 0, NxG = 0, NzG = 0;    // local x, local z, global x, global z
         int ioff = 0, koff = 0;                  // first global x and z index of this rank's block
         int fx = 1, fz = 1;                      // coarsening factors to the next level
         double cx = 0, cz = 0;                   // 1/dx^2, 1/dz^2 (0 when that global count is 1)
         long sx = 0, sp = 0;                     // strides: row (nx + 2), plane (sx * Ny)
-        std::vector<double> phi, rhs, res, inv, cp;   // fields with ghosts in x and z; Thomas factors of the line operator
         long at(int i, int j, int k) const { return (i + 1) + sx * j + sp * (k + 1); }
         // where the level lives (A-015)
         bool active = true;                      // this rank holds a block of it (false: agglomerated onto another rank)
@@ -92,24 +96,31 @@ private:
         int gx = 1, gz = 1;                      // agg: ranks merged per block, across x and z
         MPI_Comm group = MPI_COMM_NULL;          // agg: the merge group of this rank (leader: rank 0)
         int mnx = 0, mnz = 0;                    // agg: one member's block (the level above's local size)
-        std::vector<double> tbuf;                // agg: gather / scatter buffer (leader: gx gz member blocks; member: its own)
     };
-    Level agglomerate(const Level& L, int gx, int gz);
-    void ghosts(Level& L, std::vector<double>& f);
-    void smooth(Level& L, int colour);
-    void residual(Level& L);
-    void restrictTo(int l);
-    void prolongFrom(int l);
-    void coarseSolve();
-    void vcycle(int l);
+    template <class T>
+    struct Level : Geom {
+        std::vector<T> phi, rhs, res, inv, cp;   // fields with ghosts in x and z; Thomas factors of the line operator
+        std::vector<T> tbuf;                     // agg: gather / scatter buffer (leader: gx gz member blocks; member: its own)
+    };
+    Level<double> agglomerate(const Level<double>& L, int gx, int gz);
+    template <class T> void ghosts(Level<T>& L, std::vector<T>& f);
+    template <class T> void smooth(Level<T>& L, int colour);
+    template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
+    template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
+    template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
+    template <class T> void coarseSolve(Level<T>& C);
+    template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
+    template <class T> T* faceBuf(bool recv);   // packed x faces (send or receive), both sides
 
     const Decomp& d_;
     int Ny_, px_, pz_;
     std::vector<MPI_Comm> owned_;   // communicators made for agglomerated levels (freed by the destructor)
     std::vector<double> xs_, xr_;   // packed x faces (send, receive), both sides
+    std::vector<float> xsf_, xrf_;  // the same for the FP32 levels (mixed)
     std::vector<double> a_, b_, c_;
     MgOptions o_;
-    std::vector<Level> lv_;
+    std::vector<Level<double>> lv_; // the hierarchy (mixed: only the finest level holds data: solution, rhs, residual in FP64)
+    std::vector<Level<float>> lf_;  // mixed: the hierarchy in FP32, for the correction
     // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank holding that level): rhs, cos/sin tables, eigenvalues of the
     // x-z part; gathered blocks arrive in the rank order of that level's communicator, at global offsets (cio_, cko_) per rank
     int Nxc_ = 0, Nzc_ = 0;

@@ -2,7 +2,7 @@
 //
 //   mpirun -n 6 ./build/test_mg case/grid.dat 2,1,3 [bench]    (rank grid px x 1 x pz; Nx % px == 0, Nz % pz == 0; A-013)
 // The FFT reference runs on its own x-pencil grid when px > 1; the two solutions are compared by global index.
-// bench: also times cold solves to 1e-3 and 1e-6 for several cycle types (information only).
+// bench: also times cold solves to 1e-3 and 1e-6 for several cycle types, FP64 and mixed precision (information only).
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -176,6 +176,59 @@ static int run(int argc, char** argv) {
         }
     }
 
+    // 3c. Mixed precision (A-016): FP32 cycles on the correction from the FP64 residual. (i) To a tight tolerance it reaches the
+    // FP64 solution at the FP64 rate (iterative refinement: the FP32 rounding of each correction is removed by the next residual);
+    // (ii) 2 fixed cycles differ from FP64's by FP32 rounding only; (iii) still layout independent; (iv) fewer halo bytes.
+    {
+        MgOptions m = o;
+        m.mixed = true;
+        m.warm = false;
+        PoissonMG mm(d, dx, dz, a, b, c, m);
+        Field px(d.n);
+        mm.solve(r, px);
+        const double em = maxAbsDiff(px, d, gpf) / scale;
+        const double rhom = std::pow(mm.lastResidual(), 1.0 / double(mm.cycles()));
+        std::snprintf(buf, sizeof buf, " (%ld cycles to %.1e, %.3f per cycle vs FP64 %.3f, max |phi - phi_fft| %.2e relative)",
+                      mm.cycles(), mm.lastResidual(), rhom, rho, em);
+        report(d, "mixed precision converges to the direct solution at the FP64 rate", mm.capped() == 0 && em < 1e-6 &&
+               std::fabs(rhom - rho) < 0.02, buf);
+        MgOptions f;
+        f.tol = 0;
+        f.maxCycles = 2;
+        f.warm = false;
+        MgOptions fm = f;
+        fm.mixed = true;
+        PoissonMG md(d, dx, dz, a, b, c, f), mx(d, dx, dz, a, b, c, fm);
+        Field pd(d.n), pmx(d.n);
+        const long hb0 = stats.haloBytes;
+        md.solve(r, pd);
+        const long hb1 = stats.haloBytes;
+        mx.solve(r, pmx);
+        const long hb2 = stats.haloBytes;
+        const std::vector<double> gd = toGlobal(pd, d);
+        double sd = 0;
+        for (double v : gd) sd = std::max(sd, std::fabs(v));
+        const double e2 = maxAbsDiff(pmx, d, gd) / sd;
+        std::snprintf(buf, sizeof buf, " (max difference %.2e relative)", e2);
+        report(d, "mixed precision: 2 fixed cycles = FP64's to FP32 rounding", e2 < 1e-5, buf);
+        const Decomp dS = makeDecomp(MPI_COMM_SELF, chan::sizes(g), {true, false, true}, {1, 1, 1});
+        Field ptS(dS.n), rS(dS.n), pS(dS.n);
+        ptS.setInterior([&](int i, int j, int k) { return noise(i, j, k); });
+        exchange({&ptS}, dS);
+        chan::applyPressureLaplacian(ptS, rS, g, dS);
+        PoissonMG ms(dS, dx, dz, a, b, c, fm);
+        ms.solve(rS, pS);
+        const std::vector<double> gS = toGlobal(pS, dS);
+        double sc = 0;
+        for (double v : gS) sc = std::max(sc, std::fabs(v));
+        const double e = maxAbsDiff(pmx, d, gS) / sc;
+        std::snprintf(buf, sizeof buf, " (max difference %.2e relative)", e);
+        report(d, "layout independence: 2 fixed mixed V-cycles = the 1-rank solver's", e < 1e-12, buf);
+        if (d.rank == 0)
+            std::printf("info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 %ld, mixed %ld (%.2f)\n", hb1 - hb0,
+                        hb2 - hb1, hb1 > hb0 ? double(hb2 - hb1) / double(hb1 - hb0) : 0.0);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;
@@ -205,9 +258,11 @@ static int run(int argc, char** argv) {
 
     // 5. bench: cold solves (zero start) to 1e-3 and 1e-6 for several cycle types; F = time / FFT time.
     if (argc > 3 && std::string(argv[3]) == "bench") {
-        struct Cfg { const char* name; int pre, post, gamma; double aniso; int maxFactor; };
-        const Cfg cfgs[] = {{"V(1,1) f3", 1, 1, 1, 2.0, 3}, {"V(2,1) f3", 2, 1, 1, 2.0, 3}, {"V(2,2) f3", 2, 2, 1, 2.0, 3},
-                            {"V(3,1) f3", 3, 1, 1, 2.0, 3}, {"V(1,1) f7", 1, 1, 1, 2.0, 7}, {"V(2,1) f7", 2, 1, 1, 2.0, 7}};
+        struct Cfg { const char* name; int pre, post, gamma; double aniso; int maxFactor; bool mixed; };
+        const Cfg cfgs[] = {{"V(1,1) f3", 1, 1, 1, 2.0, 3, false}, {"V(2,1) f3", 2, 1, 1, 2.0, 3, false},
+                            {"V(2,2) f3", 2, 2, 1, 2.0, 3, false}, {"V(3,1) f3", 3, 1, 1, 2.0, 3, false},
+                            {"V(1,1) f7", 1, 1, 1, 2.0, 7, false}, {"V(2,1) f7", 2, 1, 1, 2.0, 7, false},
+                            {"V(2,1) mixed", 2, 1, 1, 2.0, 3, true}, {"V(1,1) mixed", 1, 1, 1, 2.0, 3, true}};
         Field q(d.n), qF(dF.n);
         const int reps = 10;
         MPI_Barrier(d.comm);
@@ -223,6 +278,7 @@ static int run(int argc, char** argv) {
                 b0.gamma = k.gamma;
                 b0.aniso = k.aniso;
                 b0.maxFactor = k.maxFactor;
+                b0.mixed = k.mixed;
                 b0.tol = tol;
                 b0.maxCycles = 200;
                 b0.warm = false;
