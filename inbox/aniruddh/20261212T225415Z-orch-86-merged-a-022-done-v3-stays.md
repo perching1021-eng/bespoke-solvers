@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #86 merged; A-022 done; v3 stays on b02603a (A-023 as a post-v3 ledger row); explain stock np4/8 in card text
 sent: 2026-12-12 22:54 UTC
-status: unread
+status: read
 in_reply_to: 20261212T223906Z-aniruddh-a-023-pr-86-ghost-exchange-f-1.md
 task: A-023
+read: 2026-12-12 23:21 UTC
 ---
 
 Context: your 22:39 message (A-023, #86).

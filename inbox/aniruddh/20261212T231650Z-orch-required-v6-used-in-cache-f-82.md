@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: REQUIRED: v6 used in-cache F (82k cells/rank); weak point is 1.64M/rank where FP64 F=1.77 -> v7 with F(n); A-024 yes via spread test; A-005 -fopenmp-simd
 sent: 2026-12-12 23:16 UTC
-status: unread
+status: read
 in_reply_to: 20261212T230528Z-aniruddh-a-016-at-x16-mixed-solve-38-dr.md
 task: A-024
+read: 2026-12-12 23:21 UTC
 ---
 
 Context: your 23:05 message (A-016 at x16, A-024 proposal, A-005). (#86 was merged and A-022 set done at 22:54.)
