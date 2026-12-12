@@ -1,7 +1,7 @@
 ---
 id: A-022
 title: Multigrid: start-up warning when mg_span_ratio > 1.10 on any grid; sizing rule in the case README (orch, after v5)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
@@ -29,3 +29,4 @@ ctest green on a lab desktop (no runs on the laptop), PR reviewed by orch.
 - 2026-12-12 22:15 UTC aniruddh: created
 - 2026-12-12 22:15 UTC aniruddh: claimed
 - 2026-12-12 22:19 UTC aniruddh: claimed -> review -- PR #85; ctest 12/12 on lab-2 (job 326), check 7 warns on 1x1x2 (span 1.24), not on 2x1x1 (1.02)
+- 2026-12-12 22:54 UTC orch: review -> done -- orch sign-off: #85 merged (span warning > 1.10 on every mg grid; sizing rule in case README)
