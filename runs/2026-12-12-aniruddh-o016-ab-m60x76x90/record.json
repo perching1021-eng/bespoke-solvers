@@ -1,0 +1,142 @@
+{
+ "schema": 1,
+ "slug": "o016-ab-m60x76x90",
+ "kind": "validation",
+ "question": "O-016: does time.pressure_stages=last (guess previous | zero) keep every eps_q within 2 sigma_comb of the 'all' run o009-ours-60x76x90-v1 and pass ADR-0003, same restart, window and dt policy?",
+ "created_utc": "2026-12-12T16:07:06Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "b243259",
+  "branch": "aniruddh/O-016-pressure-once",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 225-X-o016-ab-m2: mpirun -n 4 --map-by pe-list=...:ordered channel395 -grid grid-60x76x90.dat --set time.cfl=1.0 --set time.pressure_stages=MODE --set time.pressure_guess=GUESS -init restart:(o009 s1 restart) -steps 18923 -stats 1183 -every 12",
+ "parser": "validation (cases/channel395/validate/compare.py, via eval.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1",
+  "mpi_ranks": "4"
+ },
+ "points": [],
+ "results": {
+  "errors": {
+   "ab-previous": {
+    "U+": 0.028828721672282794,
+    "urms+": 0.07489180805667127,
+    "vrms+": 0.04845150338790116,
+    "wrms+": 0.06566530761905501,
+    "uv+": 0.013456840875232782,
+    "urms+_peak": 2.6849527407611924,
+    "urms+_peak_y+": 12.579182977102581,
+    "y_range_compared": [
+     0.0036874,
+     0.96319
+    ],
+    "u_tau": 0.00782211954,
+    "Re_tau": 391.105977,
+    "Re_tau_rel_err": 0.009858286075949378,
+    "note": "",
+    "file": "/home/bespoke/bespoke-solvers/results/o016/m2/ab-previous/profile.csv",
+    "meta": {
+     "case": "channel395",
+     "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 1, WALE)",
+     "nu": "2e-05",
+     "delta": "1",
+     "u_tau": "0.00782211954   (mean driving force f: u_tau^2 = f delta)",
+     "u_tau_wall": "0.007822008956   (nu dU/dy from the first cell centre; viscous part only)",
+     "averaging": "t0=2264.846319, t1=5496.827181, samples=1478, steps=17740",
+     "window": "full",
+     "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+    },
+    "avg_window_eddy_turnovers": 25.28094065355624,
+    "sigma": {
+     "U+": 0.003406772804907947,
+     "urms+": 0.008568290505979547,
+     "vrms+": 0.004911123762428046,
+     "wrms+": 0.01067782692560279,
+     "uv+": 0.005669497109013684
+    }
+   },
+   "ab-zero": {
+    "U+": 0.021656697963022935,
+    "urms+": 0.04506350283929821,
+    "vrms+": 0.05629829330835388,
+    "wrms+": 0.077377023473359,
+    "uv+": 0.06454551034197788,
+    "urms+_peak": 2.807902424209188,
+    "urms+_peak_y+": 12.464691497652185,
+    "y_range_compared": [
+     0.0036874,
+     0.96319
+    ],
+    "u_tau": 0.007750925247,
+    "Re_tau": 387.54626234999995,
+    "Re_tau_rel_err": 0.018870221898734305,
+    "note": "",
+    "file": "/home/bespoke/bespoke-solvers/results/o016/m2/ab-zero/profile.csv",
+    "meta": {
+     "case": "channel395",
+     "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 1, WALE)",
+     "nu": "2e-05",
+     "delta": "1",
+     "u_tau": "0.007750925247   (mean driving force f: u_tau^2 = f delta)",
+     "u_tau_wall": "0.007751309698   (nu dU/dy from the first cell centre; viscous part only)",
+     "averaging": "t0=2259.504066, t1=5499.127368, samples=1478, steps=17740",
+     "window": "full",
+     "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+    },
+    "avg_window_eddy_turnovers": 25.11007804224131,
+    "sigma": {
+     "U+": 0.0003275583475975726,
+     "urms+": 0.005443302484579867,
+     "vrms+": 0.006623692653173029,
+     "wrms+": 0.004532711377636652,
+     "uv+": 0.0031479594523217817
+    }
+   },
+   "ab-all": {
+    "U+": 0.0495094790588554,
+    "urms+": 0.09340408472469472,
+    "vrms+": 0.04243948038201261,
+    "wrms+": 0.058432616619185467,
+    "uv+": 0.015922296078557465,
+    "urms+_peak": 2.6289923414447336,
+    "urms+_peak_y+": 12.856277454147625,
+    "y_range_compared": [
+     0.0036874,
+     0.96319
+    ],
+    "u_tau": 0.007994425335,
+    "Re_tau": 399.7212667499999,
+    "Re_tau_rel_err": 0.011952574050632726,
+    "note": "",
+    "file": "/home/bespoke/bespoke-solvers/results/o016/m2/ab-all/profile.csv",
+    "meta": {
+     "case": "channel395",
+     "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 1, WALE)",
+     "nu": "2e-05",
+     "delta": "1",
+     "u_tau": "0.007994425335   (mean driving force f: u_tau^2 = f delta)",
+     "u_tau_wall": "0.007994336672   (nu dU/dy from the first cell centre; viscous part only)",
+     "averaging": "t0=2246.424077, t1=5328.966960, samples=1478, steps=17740",
+     "window": "full",
+     "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+    },
+    "avg_window_eddy_turnovers": 24.643158920079134,
+    "sigma": {
+     "U+": 0.0016319587089296777,
+     "urms+": 0.006402936391505194,
+     "vrms+": 0.001981846202645656,
+     "wrms+": 0.006369810618347993,
+     "uv+": 0.0030624943410846837
+    }
+   }
+  },
+  "reference_all": "o009-ours-60x76x90-v1"
+ }
+}
