@@ -27,3 +27,4 @@ updated: 2026-12-12
 ## Notes log
 - 2026-12-12 20:06 UTC aniruddh: created
 - 2026-12-12 20:06 UTC aniruddh: claimed
+- 2026-12-12 20:06 UTC aniruddh: queued lab-2 job 318b-X-a017-shapes-m2 (after 318 v3 timing, before 319); outputs results/a017-shapes on lab-2; ~10 min
