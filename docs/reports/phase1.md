@@ -4,8 +4,9 @@
 > - the evidence on the scorecard mesh. 60×76×90 passes the refinement check against a 1.5× finer mesh (§4), and it is the
 >   scorecard mesh since 12 December (orch decision). Its 590 hold-out (running), timing series and communication records are
 >   still to come;
-> - the second machine's runs (replication). Since 12 December the main machine is a lab desktop (i9-12900K), and the laptop is
->   the second machine;
+> - the build cross-check. Since 12 December the scorecard machine is a lab desktop (i9-12900K), and one machine suffices in
+>   Phase 1, with the result labelled NOT REPLICATED (ADR-0007 C.6 amendment, Aniruddh's decision). The desktop also re-times our
+>   T-018 configuration at x16, which the laptop measured on 11 December, to catch a build or machine artefact;
 > - the final scorecard.
 >
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35).
@@ -29,7 +30,8 @@
    - its largest accurate time step is the stock 0.2.
 3. **Laptop performance.** Both codes are measured at three problem sizes on 1–4 cores. Per-code costs are in §4. The speedup is
    **not yet claimable** for three reasons:
-   - the second laptop has not run the benchmark yet;
+   - the second laptop has not run the benchmark yet. This item is now dropped: since 12 December one machine suffices in Phase 1,
+     with the label NOT REPLICATED and a build cross-check (ADR-0007 C.6 amendment);
    - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate. A 10-repeat re-measurement on an idle machine
      gives 2.0 % (`t008-noise-ours-x4`), so the point needs a quiet re-run, not a code change;
    - the refinement gate fails on $u'^+$ (item 1).
@@ -145,8 +147,10 @@ $\varepsilon + 2\sigma \le$ bar.
 | ×4 | 61.7 / 74.2 / 99.6 | 277.2 / 399.2 / 636.8 |
 | ×16 | 255.5 / 312.7 / 451.5 | 1221.9 / 1866.1 / 3157.9 |
 
-**Records:** `perf-{ours,of}-{stock,x4,x16}-aniruddh-laptop`. **[pending]** the second laptop's records, and agreement within 25 %
-(ADR-0007 gate 6).
+**Records:** `perf-{ours,of}-{stock,x4,x16}-aniruddh-laptop`. **[pending]** the scorecard machine's (lab desktop) records on the
+60×76×90 mesh, and the build cross-check: the desktop re-times the x16 point of this table. In Phase 1 one machine suffices, labelled
+NOT REPLICATED (ADR-0007 C.6 amendment, 12 December). The laptop (i5-12450H) and the desktop (i9-12900K) are the same Intel
+generation (Alder Lake), so neither says anything about a cluster: that is what the projection (§5) is for.
 
 **Laptop scaling is not a cluster result.** Both codes are memory-bandwidth-bound on a laptop, so efficiency at 4 ranks reflects the
 laptop's memory bandwidth, not communication.
@@ -225,7 +229,7 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
 - a check that nothing was retuned;
 - refinement consistency;
 - noise and repeat rules;
-- two-machine replication;
+- two-machine replication (in Phase 1: one machine, labelled NOT REPLICATED, plus a build cross-check; ADR-0007 C.6 amendment);
 - cost per unit simulated time.
 
 A null test (pimpleFoam scored against itself, `o005-null-test`) shows that the harness is sound. It also shows that the accuracy
