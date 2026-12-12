@@ -1,8 +1,9 @@
 # Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-12)
 
 > **Draft for review by both humans** (T-020's definition of done). Items marked **[pending]** close before Wed 16 December:
-> - the choice of scorecard mesh. 60×76×90 passes the refinement check against a 1.5× finer mesh (§4), so it is the recommended
->   mesh; its 590 hold-out (running) and its timing series are still to come;
+> - the evidence on the scorecard mesh. 60×76×90 passes the refinement check against a 1.5× finer mesh (§4), and it is the
+>   scorecard mesh since 12 December (orch decision). Its 590 hold-out (running), timing series and communication records are
+>   still to come;
 > - the second machine's runs (replication). Since 12 December the main machine is a lab desktop (i9-12900K), and the laptop is
 >   the second machine;
 > - the final scorecard.
@@ -22,7 +23,7 @@
      pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
    - **The next mesh, 60×76×90, passes the same gate** against 90×114×135 (`o014-ours-90x114x135`): every quantity improves or
      holds, and the $u'^+$ error stops growing. So 40×50×60 is not mesh-converged and 60×76×90 is, to the gate's tolerance. It is
-     the recommended scorecard mesh, at roughly 5× our cost per turnover. **[pending]** its 590 hold-out and timing series.
+     the scorecard mesh (decided 12 December), at roughly 5× our cost per turnover. **[pending]** its 590 hold-out and timing series.
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
    - its largest accurate time step is the stock 0.2.
