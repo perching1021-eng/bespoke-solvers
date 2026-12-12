@@ -1,8 +1,8 @@
 ---
 id: A-020
 title: Multigrid per-kernel timer split (poisson.mg_timers): where the solve's time goes at 2 fixed V(2,1) cycles; pick the next F lever from it
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/core
 depends: [A-016]
@@ -34,3 +34,4 @@ A record with the split and a ranked list of levers, each with its predicted $F$
 
 ## Notes log
 - 2026-12-12 21:17 UTC aniruddh: created
+- 2026-12-12 21:17 UTC aniruddh: claimed
