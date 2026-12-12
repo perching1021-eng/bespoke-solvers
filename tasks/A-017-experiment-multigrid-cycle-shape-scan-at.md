@@ -1,7 +1,7 @@
 ---
 id: A-017
 title: Experiment: multigrid cycle-shape scan at 2-cycle accuracy (config only): F and residual for V(1,1)x2, V(1,2)x2, W(1,1)x1, W(2,1)x1 vs V(2,1)x2
-status: claimed
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -28,3 +28,4 @@ updated: 2026-12-12
 - 2026-12-12 20:06 UTC aniruddh: created
 - 2026-12-12 20:06 UTC aniruddh: claimed
 - 2026-12-12 20:06 UTC aniruddh: queued lab-2 job 318b-X-a017-shapes-m2 (after 318 v3 timing, before 319); outputs results/a017-shapes on lab-2; ~10 min
+- 2026-12-12 20:36 UTC aniruddh: claimed -> done -- rejected: no shape beats V(2,1)x2 at equal residual (a017-shapes-m60x76x90-lab-12900k-2). Card/shortlist update follows with A-016's result.
