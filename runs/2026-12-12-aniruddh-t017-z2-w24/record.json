@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "slug": "t017-z2-w24",
+  "question": "T-017/O-014: scorecard accuracy run on 40x50x60, time.cfl 1.0, ~24-turnover window (>= 20, orch's condition on min window 15)",
+  "created_utc": "2026-12-12T02:39:01Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "397a509",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "nice -n 5 mpirun --bind-to none -n 2 /home/bespoke/bespoke-solvers/results/build-acc20/channel395 -grid /home/bespoke/bespoke-solvers/results/a008/grid-z2.dat --set time.cfl=1.0 -init restart:/home/bespoke/bespoke-solvers/results/t017/z2-s1/restart.bin -steps 11030 -stats 0 -every 7 -log 250 -save 11030 -out /home/bespoke/bespoke-solvers/results/t017/z2-w24 > /home/bespoke/bespoke-solvers/results/t017/z2-w24.stdout 2>&1 ",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "6",
+    "mpi_ranks": "2"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.05804520890413972,
+          "urms+": 0.0649604272620297,
+          "vrms+": 0.06832035595826706,
+          "wrms+": 0.07061374867500857,
+          "uv+": 0.02010134733871389,
+          "urms+_peak": 2.7714574721649154,
+          "urms+_peak_y+": 10.488878528955379,
+          "y_range_compared": [
+            0.0048153,
+            0.93868
+          ],
+          "u_tau": 0.008054430288,
+          "Re_tau": 402.7215144,
+          "Re_tau_rel_err": 0.01954813772151896,
+          "note": "",
+          "file": "/home/bespoke/bespoke-solvers/results/t017/z2-w24/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 397a509e62 (40x50x60, 2 ranks, dt adaptive CFL 1, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.008054430288   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.008054353518   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=4762.688126, t1=7751.165555, samples=1575, steps=11030",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 24.070483119141965,
+          "sigma": {
+            "U+": 0.0007055038884513068,
+            "urms+": 0.0044213620712417485,
+            "vrms+": 0.005798714181409816,
+            "wrms+": 0.005427940982488161,
+            "uv+": 0.008080932952696488
+          }
+        }
+      }
+    }
+  }
+}
