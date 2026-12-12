@@ -110,79 +110,97 @@ void Channel::rhs(VecField& R) {
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_;
     const double G = (P_.forcing == Forcing::Gradient) ? P_.G : 0.0;
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    const long s1 = u.s1, s2 = u.s2;   // every field here has the same shape and ghosts
 
-    // nu at cell edges: average of the 4 surrounding centres (linear weights in y).
-    auto nuXY = [&](int i, int jf, int k) {   // edge at x-face i, y-face jf
-        return 0.5 * (wlo(jf) * (nu(i - 1, jf - 1, k) + nu(i, jf - 1, k)) +
-                      whi(jf) * (nu(i - 1, jf, k) + nu(i, jf, k)));
-    };
-    auto nuXZ = [&](int i, int j, int kf) {   // edge at x-face i, z-face kf
-        return 0.25 * (nu(i - 1, j, kf - 1) + nu(i, j, kf - 1) + nu(i - 1, j, kf) + nu(i, j, kf));
-    };
-    auto nuYZ = [&](int i, int jf, int kf) {  // edge at y-face jf, z-face kf
-        return 0.5 * (wlo(jf) * (nu(i, jf - 1, kf - 1) + nu(i, jf - 1, kf)) +
-                      whi(jf) * (nu(i, jf, kf - 1) + nu(i, jf, kf)));
-    };
-    // Shear stresses at the edges (each used by two momentum equations).
-    auto tauXY = [&](int i, int jf, int k) {
-        return nuXY(i, jf, k) * ((u(i, jf, k) - u(i, jf - 1, k)) / h(jf) + (v(i, jf, k) - v(i - 1, jf, k)) / dx);
-    };
-    auto tauXZ = [&](int i, int j, int kf) {
-        return nuXZ(i, j, kf) * ((u(i, j, kf) - u(i, j, kf - 1)) / dz + (w(i, j, kf) - w(i - 1, j, kf)) / dx);
-    };
-    auto tauYZ = [&](int i, int jf, int kf) {
-        return nuYZ(i, jf, kf) * ((v(i, jf, kf) - v(i, jf, kf - 1)) / dz + (w(i, jf, kf) - w(i, jf - 1, kf)) / h(jf));
-    };
-
-    for (int k = 0; k < d_.n[2]; ++k)
-        for (int j = 0; j < d_.n[1]; ++j)
-            for (int i = 0; i < d_.n[0]; ++i) {
-                // ---------- u at (x-face i, centre j, centre k)
-                {
-                    const double ua = 0.5 * (u(i, j, k) + u(i + 1, j, k)), ub = 0.5 * (u(i - 1, j, k) + u(i, j, k));
-                    const double cx = (ua * ua - ub * ub) / dx;
-                    const double cy = (0.5 * (v(i - 1, j + 1, k) + v(i, j + 1, k)) * 0.5 * (u(i, j, k) + u(i, j + 1, k)) -
-                                       0.5 * (v(i - 1, j, k) + v(i, j, k)) * 0.5 * (u(i, j - 1, k) + u(i, j, k))) / dy(j);
-                    const double cz = (0.5 * (w(i - 1, j, k + 1) + w(i, j, k + 1)) * 0.5 * (u(i, j, k) + u(i, j, k + 1)) -
-                                       0.5 * (w(i - 1, j, k) + w(i, j, k)) * 0.5 * (u(i, j, k - 1) + u(i, j, k))) / dz;
-                    const double txxA = 2 * nu(i, j, k) * (u(i + 1, j, k) - u(i, j, k)) / dx;
-                    const double txxB = 2 * nu(i - 1, j, k) * (u(i, j, k) - u(i - 1, j, k)) / dx;
-                    const double visc = (txxA - txxB) / dx + (tauXY(i, j + 1, k) - tauXY(i, j, k)) / dy(j) +
-                                        (tauXZ(i, j, k + 1) - tauXZ(i, j, k)) / dz;
-                    R[0](i, j, k) = -(cx + cy + cz) + visc + G;
-                }
-                // ---------- v at (centre i, y-face j, centre k); wall faces stay 0
-                if (j >= j0v_) {
-                    const double qa = dy(j - 1) / (2 * h(j)), qb = dy(j) / (2 * h(j));   // flux average
-                    const double cx = ((qa * u(i + 1, j - 1, k) + qb * u(i + 1, j, k)) * 0.5 * (v(i, j, k) + v(i + 1, j, k)) -
-                                       (qa * u(i, j - 1, k) + qb * u(i, j, k)) * 0.5 * (v(i - 1, j, k) + v(i, j, k))) / dx;
-                    const double va = 0.5 * (v(i, j, k) + v(i, j + 1, k)), vb = 0.5 * (v(i, j - 1, k) + v(i, j, k));
-                    const double cy = (va * va - vb * vb) / h(j);
-                    const double cz = ((qa * w(i, j - 1, k + 1) + qb * w(i, j, k + 1)) * 0.5 * (v(i, j, k) + v(i, j, k + 1)) -
-                                       (qa * w(i, j - 1, k) + qb * w(i, j, k)) * 0.5 * (v(i, j, k - 1) + v(i, j, k))) / dz;
-                    const double tyyA = 2 * nu(i, j, k) * (v(i, j + 1, k) - v(i, j, k)) / dy(j);
-                    const double tyyB = 2 * nu(i, j - 1, k) * (v(i, j, k) - v(i, j - 1, k)) / dy(j - 1);
-                    const double visc = (tauXY(i + 1, j, k) - tauXY(i, j, k)) / dx + (tyyA - tyyB) / h(j) +
-                                        (tauYZ(i, j, k + 1) - tauYZ(i, j, k)) / dz;
-                    R[1](i, j, k) = -(cx + cy + cz) + visc;
-                } else {
-                    R[1](i, j, k) = 0.0;
-                }
-                // ---------- w at (centre i, centre j, z-face k)
-                {
-                    const double cx = (0.5 * (u(i + 1, j, k - 1) + u(i + 1, j, k)) * 0.5 * (w(i, j, k) + w(i + 1, j, k)) -
-                                       0.5 * (u(i, j, k - 1) + u(i, j, k)) * 0.5 * (w(i - 1, j, k) + w(i, j, k))) / dx;
-                    const double cy = (0.5 * (v(i, j + 1, k - 1) + v(i, j + 1, k)) * 0.5 * (w(i, j, k) + w(i, j + 1, k)) -
-                                       0.5 * (v(i, j, k - 1) + v(i, j, k)) * 0.5 * (w(i, j - 1, k) + w(i, j, k))) / dy(j);
-                    const double wa = 0.5 * (w(i, j, k) + w(i, j, k + 1)), wb = 0.5 * (w(i, j, k - 1) + w(i, j, k));
-                    const double cz = (wa * wa - wb * wb) / dz;
-                    const double tzzA = 2 * nu(i, j, k) * (w(i, j, k + 1) - w(i, j, k)) / dz;
-                    const double tzzB = 2 * nu(i, j, k - 1) * (w(i, j, k) - w(i, j, k - 1)) / dz;
-                    const double visc = (tauXZ(i + 1, j, k) - tauXZ(i, j, k)) / dx + (tauYZ(i, j + 1, k) - tauYZ(i, j, k)) / dy(j) +
-                                        (tzzA - tzzB) / dz;
-                    R[2](i, j, k) = -(cx + cy + cz) + visc;
-                }
+    // A-005: one row (j, k) at a time, through raw row pointers, with u, v and w in separate i loops under `omp simd` (before,
+    // one loop computed all three and did not vectorise). The expressions are those of the original loop, term for term, so
+    // the results do not change. Offsets (a, b, c) are relative to the row: f(i + a, j + b, k + c) = F[i + a + b s1 + c s2].
+    for (int k = 0; k < n2; ++k)
+        for (int j = 0; j < n1; ++j) {
+            const long o = u.idx(0, j, k);
+            const double* __restrict pu = u.v.data() + o;
+            const double* __restrict pv = v.v.data() + o;
+            const double* __restrict pw = w.v.data() + o;
+            const double* __restrict pn = nu.v.data() + o;
+            double* __restrict r0 = R[0].v.data() + o;
+            double* __restrict r1 = R[1].v.data() + o;
+            double* __restrict r2 = R[2].v.data() + o;
+            auto at = [&](const double* f, int i, int a, int b, int c) { return f[i + a + b * s1 + c * s2]; };
+            // nu at cell edges: average of the 4 surrounding centres (linear weights in y); b, c: the edge's face offsets
+            auto nuXY = [&](int i, int b) {   // edge at x-face i, y-face j + b, centre k
+                return 0.5 * (wlo(j + b) * (at(pn, i, -1, b - 1, 0) + at(pn, i, 0, b - 1, 0)) +
+                              whi(j + b) * (at(pn, i, -1, b, 0) + at(pn, i, 0, b, 0)));
+            };
+            auto nuXZ = [&](int i, int c) {   // edge at x-face i, centre j, z-face k + c
+                return 0.25 * (at(pn, i, -1, 0, c - 1) + at(pn, i, 0, 0, c - 1) + at(pn, i, -1, 0, c) + at(pn, i, 0, 0, c));
+            };
+            auto nuYZ = [&](int i, int b, int c) {   // edge at centre i, y-face j + b, z-face k + c
+                return 0.5 * (wlo(j + b) * (at(pn, i, 0, b - 1, c - 1) + at(pn, i, 0, b - 1, c)) +
+                              whi(j + b) * (at(pn, i, 0, b, c - 1) + at(pn, i, 0, b, c)));
+            };
+            // Shear stresses at the edges (each used by two momentum equations).
+            auto tauXY = [&](int i, int b, int c) {   // x-face i, y-face j + b, centre k + c
+                (void)c;
+                return nuXY(i, b) * ((at(pu, i, 0, b, 0) - at(pu, i, 0, b - 1, 0)) / h(j + b) +
+                                     (at(pv, i, 0, b, 0) - at(pv, i, -1, b, 0)) / dx);
+            };
+            auto tauXZ = [&](int i, int c) {   // x-face i, centre j, z-face k + c
+                return nuXZ(i, c) * ((at(pu, i, 0, 0, c) - at(pu, i, 0, 0, c - 1)) / dz + (at(pw, i, 0, 0, c) - at(pw, i, -1, 0, c)) / dx);
+            };
+            auto tauYZ = [&](int i, int b, int c) {   // centre i, y-face j + b, z-face k + c
+                return nuYZ(i, b, c) * ((at(pv, i, 0, b, c) - at(pv, i, 0, b, c - 1)) / dz +
+                                        (at(pw, i, 0, b, c) - at(pw, i, 0, b - 1, c)) / h(j + b));
+            };
+            const double dyj = dy(j), dyjm = dy(j - 1), hj = h(j);
+            // ---------- u at (x-face i, centre j, centre k)
+#pragma omp simd
+            for (int i = 0; i < n0; ++i) {
+                const double ua = 0.5 * (at(pu, i, 0, 0, 0) + at(pu, i, 1, 0, 0)), ub = 0.5 * (at(pu, i, -1, 0, 0) + at(pu, i, 0, 0, 0));
+                const double cx = (ua * ua - ub * ub) / dx;
+                const double cy = (0.5 * (at(pv, i, -1, 1, 0) + at(pv, i, 0, 1, 0)) * 0.5 * (at(pu, i, 0, 0, 0) + at(pu, i, 0, 1, 0)) -
+                                   0.5 * (at(pv, i, -1, 0, 0) + at(pv, i, 0, 0, 0)) * 0.5 * (at(pu, i, 0, -1, 0) + at(pu, i, 0, 0, 0))) / dyj;
+                const double cz = (0.5 * (at(pw, i, -1, 0, 1) + at(pw, i, 0, 0, 1)) * 0.5 * (at(pu, i, 0, 0, 0) + at(pu, i, 0, 0, 1)) -
+                                   0.5 * (at(pw, i, -1, 0, 0) + at(pw, i, 0, 0, 0)) * 0.5 * (at(pu, i, 0, 0, -1) + at(pu, i, 0, 0, 0))) / dz;
+                const double txxA = 2 * at(pn, i, 0, 0, 0) * (at(pu, i, 1, 0, 0) - at(pu, i, 0, 0, 0)) / dx;
+                const double txxB = 2 * at(pn, i, -1, 0, 0) * (at(pu, i, 0, 0, 0) - at(pu, i, -1, 0, 0)) / dx;
+                const double visc = (txxA - txxB) / dx + (tauXY(i, 1, 0) - tauXY(i, 0, 0)) / dyj + (tauXZ(i, 1) - tauXZ(i, 0)) / dz;
+                r0[i] = -(cx + cy + cz) + visc + G;
             }
+            // ---------- v at (centre i, y-face j, centre k); wall faces stay 0
+            if (j >= j0v_) {
+                const double qa = dyjm / (2 * hj), qb = dyj / (2 * hj);   // flux average
+#pragma omp simd
+                for (int i = 0; i < n0; ++i) {
+                    const double cx = ((qa * at(pu, i, 1, -1, 0) + qb * at(pu, i, 1, 0, 0)) * 0.5 * (at(pv, i, 0, 0, 0) + at(pv, i, 1, 0, 0)) -
+                                       (qa * at(pu, i, 0, -1, 0) + qb * at(pu, i, 0, 0, 0)) * 0.5 * (at(pv, i, -1, 0, 0) + at(pv, i, 0, 0, 0))) / dx;
+                    const double va = 0.5 * (at(pv, i, 0, 0, 0) + at(pv, i, 0, 1, 0)), vb = 0.5 * (at(pv, i, 0, -1, 0) + at(pv, i, 0, 0, 0));
+                    const double cy = (va * va - vb * vb) / hj;
+                    const double cz = ((qa * at(pw, i, 0, -1, 1) + qb * at(pw, i, 0, 0, 1)) * 0.5 * (at(pv, i, 0, 0, 0) + at(pv, i, 0, 0, 1)) -
+                                       (qa * at(pw, i, 0, -1, 0) + qb * at(pw, i, 0, 0, 0)) * 0.5 * (at(pv, i, 0, 0, -1) + at(pv, i, 0, 0, 0))) / dz;
+                    const double tyyA = 2 * at(pn, i, 0, 0, 0) * (at(pv, i, 0, 1, 0) - at(pv, i, 0, 0, 0)) / dyj;
+                    const double tyyB = 2 * at(pn, i, 0, -1, 0) * (at(pv, i, 0, 0, 0) - at(pv, i, 0, -1, 0)) / dyjm;
+                    const double visc = (tauXY(i + 1, 0, 0) - tauXY(i, 0, 0)) / dx + (tyyA - tyyB) / hj + (tauYZ(i, 0, 1) - tauYZ(i, 0, 0)) / dz;
+                    r1[i] = -(cx + cy + cz) + visc;
+                }
+            } else {
+                for (int i = 0; i < n0; ++i) r1[i] = 0.0;
+            }
+            // ---------- w at (centre i, centre j, z-face k)
+#pragma omp simd
+            for (int i = 0; i < n0; ++i) {
+                const double cx = (0.5 * (at(pu, i, 1, 0, -1) + at(pu, i, 1, 0, 0)) * 0.5 * (at(pw, i, 0, 0, 0) + at(pw, i, 1, 0, 0)) -
+                                   0.5 * (at(pu, i, 0, 0, -1) + at(pu, i, 0, 0, 0)) * 0.5 * (at(pw, i, -1, 0, 0) + at(pw, i, 0, 0, 0))) / dx;
+                const double cy = (0.5 * (at(pv, i, 0, 1, -1) + at(pv, i, 0, 1, 0)) * 0.5 * (at(pw, i, 0, 0, 0) + at(pw, i, 0, 1, 0)) -
+                                   0.5 * (at(pv, i, 0, 0, -1) + at(pv, i, 0, 0, 0)) * 0.5 * (at(pw, i, 0, -1, 0) + at(pw, i, 0, 0, 0))) / dyj;
+                const double wa = 0.5 * (at(pw, i, 0, 0, 0) + at(pw, i, 0, 0, 1)), wb = 0.5 * (at(pw, i, 0, 0, -1) + at(pw, i, 0, 0, 0));
+                const double cz = (wa * wa - wb * wb) / dz;
+                const double tzzA = 2 * at(pn, i, 0, 0, 0) * (at(pw, i, 0, 0, 1) - at(pw, i, 0, 0, 0)) / dz;
+                const double tzzB = 2 * at(pn, i, 0, 0, -1) * (at(pw, i, 0, 0, 0) - at(pw, i, 0, 0, -1)) / dz;
+                const double visc = (tauXZ(i + 1, 0) - tauXZ(i, 0)) / dx + (tauYZ(i, 1, 0) - tauYZ(i, 0, 0)) / dyj + (tzzA - tzzB) / dz;
+                r2[i] = -(cx + cy + cz) + visc;
+            }
+        }
 }
 
 // §4 steps 3-4: L phi = div(U)/adt, U -= adt * G phi, p += phi.
