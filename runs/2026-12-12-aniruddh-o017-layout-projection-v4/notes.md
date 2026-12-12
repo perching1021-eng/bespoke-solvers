@@ -32,7 +32,7 @@ project to now, with the multigrid term as built (A-015 agglomeration, #71; mode
     0.02. The case is compute-bound (suffix `c` in `layouts.md`).
   - Model limits (orch's review of #72): the gather/scatter **bytes** onto the group leaders are neglected (only their latency is
     counted). `reductions_per_cycle` 0.5 is exact at 2 fixed cycles: with `mg_tol 0` the solve does no residual norm, only the one
-    3-to-1-value sum for the mean shift (`PoissonMG::solve`, the `else if (c >= o_.maxCycles)` branch). The model's default of 1
+    single-value sum for the mean shift (`PoissonMG::solve`, the `else if (c >= o_.maxCycles)` branch). The model's default of 1
     per cycle would be pessimistic here.
   - Two cycles per solve instead of one lower every ratio by the compute factor $(1 + \phi(F-1))$: 0.959 → 1.09 at $F$ 1.32.
 - **Weak:** 1.15–1.16 and flat from $10^3$ to $10^6$, above pimpleFoam.
