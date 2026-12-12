@@ -24,6 +24,7 @@ before the PDF._
 | **v2, d1, 2026-12-12 12:03 UTC (`scorecard-v2-o014`)** | **60×76×90 / 40×50×30** | **CLAIMABLE [NOT REPLICATED: 1 machine; quote as single-machine]** | **x16, np 4, 1.26× (d1)** | `scorecard-v2-o014/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
 | build cross-check (`crosscheck-x16-o014`), laptop vs d1 | 40×50×60 / 40×50×30 | NOT CLAIMABLE (INCOMPLETE, perf-only by design); replication line PASS (2 machines, disagreement 6 %, limit 25 %) | not quotable (40×50×60 fails B.3b) | `crosscheck-x16-o014/card.txt` §3 | INCOMPLETE / INCOMPLETE / INCOMPLETE / PASS |
 | v2, node bandwidth ×2, scratch spec (`scorecard-v2-sens-bw2x`) | as v2 | as v2 (measured part identical; only §4 changes) | as v2 | `card-bw2x.txt` §3 | as v2 |
+| **v3, multigrid throughout, d1, 2026-12-12 23:40 UTC (`scorecard-v3-a014`)** | **60×76×90 / 40×50×30** | **CLAIMABLE [NOT REPLICATED: 1 machine; quote as single-machine]** | **x16, np 4, 0.96× (d1)**: ours 4 % slower | `scorecard-v3-a014/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -34,6 +35,24 @@ accuracy run), pimpleFoam at 0.2:
 | x4 | 0.73× | 0.85× | 0.97× |
 | x16 | 0.85× | 1.05× | **1.26×** |
 
+**Scorecard v3 per point** (CLAIMABLE, single machine d1; `scorecard-v3-a014/card.txt` §3). Multigrid FP64 at the ADR-0009 operating point,
+main b02603a as pre-registered (timing `a021-v3perf-lab-12900k`), ours at $\Delta t$ 0.172, pimpleFoam as v2:
+
+| size | np 1 | np 2 | np 4 |
+|---|---|---|---|
+| stock | 0.63× | 0.60× | 0.54× |
+| x4 | 0.71× | 0.78× | 0.71× |
+| x16 | 0.81× | 0.93× | **0.96×** |
+
+- **Why v3 is below v2 on one desktop:** the FP64 multigrid is DRAM-bound out of cache. At x16 np 4 its `poisson_solve` is 441.6 ms/step,
+  against FFT's ~248 ($F$ 1.77; `a016-x16-mixed-lab-12900k-4`). That one factor accounts for 1.26× → 0.96×. Multigrid was chosen for the
+  projection at $10^3$–$10^6$ ranks (no all-to-all), not for one node.
+- **Stock np 4** runs on 4x1x1 ($x$ rows of 15 cells, span 1.09): the sizing rule at desktop scale. At np 8 only 4x1x2 is valid (span 1.55).
+  Multigrid needs its block sizes chosen with the mesh. The pre-registered configuration was not changed.
+- **Measured after v3's build, not in the card:** A-023 (solve −4.9 % at np 5), A-005 (`momentum` −32 %, in review), A-024 (FP32
+  multigrid cycles: x16 np 4 solve −38 %; accuracy spread test running). They target the 1.26 → 0.96 gap. Any new claim needs a new
+  pre-registered card.
+
 Notes on the scorecards:
 - **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
   08:31 UTC), set before any 60×76×90 timing existed. It is the reason v2 can say CLAIMABLE on one machine.
@@ -43,13 +62,13 @@ Notes on the scorecards:
   (6.7×), and 9.9× less at np 4. But 60×76×90 has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller (0.174 against 0.2).
 - **Limitation, now answered:** B.3b was applied to ours only. A-011 has since run it on pimpleFoam, which passes (§5).
 - **Pending:** a B.3b redefinition (keep only part (b)) is a draft SPEC-CHANGE, not in the spec (logs 12:45 and 16:22 UTC). It waits for Aniruddh.
-- **Scorecard v3 (A-014), in progress.** It uses multigrid throughout (ADR-0009 step 3, 2 fixed V(2,1) cycles). That supersedes the FFT
-  replication series of 14:40 UTC, so its numbers are dropped. Done so far, both PASS in a `score.py` dry run (not a scorecard):
+- **Scorecard v3 (A-014), done** (`scorecard-v3-a014`, table above). It uses multigrid throughout (ADR-0009 step 3, 2 fixed V(2,1) cycles). That supersedes the FFT
+  replication series of 14:40 UTC, so its numbers are dropped. Its gates:
   - accuracy on 60×76×90: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of v2's FFT run, $\mathrm{Re}_\tau$ 400.4 (`a014-v3-acc-60x76x90-lab-12900k-2`);
   - refinement against 90×114×135: B.3b (a) and (b) PASS, and every error falls (`a014-v3-ref2-90x114x135-lab-12900k-2`);
   - hold-out at $\mathrm{Re}_\tau$ 590: every quantity far inside its bar (the largest, $u'^+$, at 0.101 of 0.189), $\mathrm{Re}_\tau$ 618.2 against v2's 616.5
     (`a014-v3-h590-90x114x135-lab-12900k`).
-  Still running: the timing series on d1 (the machine of v2's pimpleFoam timings).
+  Timing: d1 job 325 on main b02603a (`a021-v3perf-lab-12900k`); context: #78's code on d1, `a019-v3perf-lab-12900k`.
 
 ## 2. Changes implemented (since the salvaged solver, 2026-12-11)
 Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure solve per stage (12 all-to-alls per step), WALE, fixed $\Delta t$.
@@ -146,4 +165,3 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 ## Gaps before the PDF
 - **v7 projection** with a size-dependent $F(n)$ (orch, 23:16 UTC): v4–v6 used $F$ from 82k cells per rank, in cache. The measured series (stock, x4, x16 at np 1 and np 4/5, FP64 and mixed) is queued (lab-2 job 338). Until then v4–v6 are provisional.
 - Register or drop: A-001's "before" ratio (salvaged scheme), the A-003 "~3×" projection, the OpenMP layout test, the flow-rate estimate.
-- Scorecard v3 (A-014): d1's timing series, then the card. A-019's same-machine re-timing (d1). A-020 and A-021 are in review.
