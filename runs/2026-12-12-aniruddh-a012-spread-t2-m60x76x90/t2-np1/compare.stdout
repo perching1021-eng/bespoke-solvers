@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                  t2-np1
+------------------------------
+eps_U+                  0.0474
+eps_urms+               0.0981
+eps_vrms+               0.0428
+eps_wrms+               0.0565
+eps_uv+                 0.0154
+urms+_peak              2.6194
+urms+_peak_y+          12.8287
+Re_tau                398.8631
+Re_tau_rel_err          0.0098
+sigma_U+                0.0004
+sigma_urms+             0.0043
+sigma_vrms+             0.0054
+sigma_wrms+             0.0072
+sigma_uv+               0.0093
+avg window [tau]          24.6
+(DNS Re_tau from file: 392.24)
+wrote /home/bespoke/bespoke-solvers/results/a012-spread-t2/t2-np1/errors.json/errors.json

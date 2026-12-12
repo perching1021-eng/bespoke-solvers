@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "a012-spread-t2-m60x76x90",
+ "kind": "validation",
+ "question": "Does poisson.solver=mg at 2 V(2,1) cycles per solve (tol 1e-2 = 2 fixed cycles) shift the statistics against fft, as 1 cycle does? n=3 full-window mg runs (np 5/2/1) vs the 4 fft runs of a012-spread-m60x76x90; Welch's t",
+ "created_utc": "2026-12-12T20:35:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "cc12fde",
+  "branch": "aniruddh/A-012-div-rms",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 314-X (job-314-d1.sh): mpirun -n {5,2,1} channel395 -grid 60x76x90 --set time.cfl=1.0 --set run.dims=1,{5,2,1} --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=1e-2 -init restart:(o009 s1) -steps 18923 -stats 1183 -every 12 -log 50 (the three at once)",
+ "parser": "eval.py (errors.json per run, eval.md); spread.py (spread.md); div_series.py (div.md)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "mg_cycles_per_solve": {
+   "np5": 2.0,
+   "np2": 2.0,
+   "np1": 2.0
+  },
+  "capped_solves": 0,
+  "welch_2cycles_vs_fft": {
+   "U+": [
+    0.0003,
+    0.23
+   ],
+   "urms+": [
+    0.0045,
+    0.9
+   ],
+   "vrms+": [
+    -0.0007,
+    -0.26
+   ],
+   "wrms+": [
+    -0.0015,
+    -0.56
+   ],
+   "uv+": [
+    0.0006,
+    1.8
+   ],
+   "Re_tau": [
+    0.0951,
+    0.23
+   ]
+  },
+  "Re_tau": {
+   "np5": 399.9,
+   "np2": 400.0,
+   "np1": 398.9
+  },
+  "adr0003": "PASS (each run)",
+  "div_median_max": {
+   "np5": 0.000646,
+   "np2": 0.000929,
+   "np1": 0.000634
+  },
+  "div_rms": {
+   "np5": 3.9e-05,
+   "np2": 4.4e-05,
+   "np1": 4e-05
+  }
+ }
+}

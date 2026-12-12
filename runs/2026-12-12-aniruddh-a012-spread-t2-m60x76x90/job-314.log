@@ -1,0 +1,10 @@
+== 314-X-a012-spread-t2-d1 slot X start 2026-12-12T19:35:06Z load 0.92
+cc12fde test(m3): inviscid run with poisson.solver=mg at a given tolerance, as a measurement (A-012 follow-up: energy error of the inexact projection)
+== t2-np5 start 2026-12-12T19:35:08Z load 0.92
+== t2-np2 start 2026-12-12T19:35:08Z load 0.92
+== t2-np1 start 2026-12-12T19:35:08Z load 0.92
+t2-np5 rc=0 5311.3123923285611 30923 0.17428770882994915 2026-12-12T19:48:42Z
+t2-np2 rc=0 5319.6337619522683 30923 0.19391994176845442 2026-12-12T19:59:55Z
+t2-np1 rc=0 5335.2554152595376 30923 0.18036115936436056 2026-12-12T20:17:22Z
+end 2026-12-12T20:18:27Z
+== 314-X-a012-spread-t2-d1 end 2026-12-12T20:18:27Z rc=0
