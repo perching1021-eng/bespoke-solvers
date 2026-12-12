@@ -68,7 +68,9 @@ main() {
   local size ax az steps_ours steps_of
   for size in $SIZES; do
     case $size in
-      stock) ax=1 az=1 steps_ours=205 steps_of=105 ;;
+      stock) ax=1 az=1 steps_ours=410 steps_of=420 ;;   # >= ~10 s per np-4 run (O-014): at 105 steps pimpleFoam's np-4 run took 3 s on
+      #   aniruddh-lab-12900k, shorter than thermald's power-limit swings, and failed the spread gate twice (8.3 %, 7.7 %) with
+      #   medians 0.4 % apart. Same rule for both codes; each record's command line states its step count
       x4) ax=2 az=2 steps_ours=125 steps_of=45 ;;   # >= ~15 s per np-1 run: shorter runs let one OS blip break the 5 % spread gate
       x16) ax=4 az=4 steps_ours=60 steps_of=25 ;;
       *) echo "unknown size $size"; return 2 ;;
