@@ -31,3 +31,4 @@ T-020 §4 (refinement consistency) and the limitation paragraph.
 ## Notes log
 - 2026-12-12 12:30 UTC aniruddh: created
 - 2026-12-12 12:30 UTC aniruddh: claimed
+- 2026-12-12 12:37 UTC aniruddh: PR #50 (run_accuracy.sh MESH). Desktop jobs from a66d907: 150-P 60x76x90 (dt 0.125), 151-E 40x50x60 (dt 0.2) started 12:34Z; 152-E 60x76x45 after 151. Outputs results/a011/<tag>/ on the desktop (errors.json, courant.txt). ETA 151 ~13:45Z, 150 ~17:00Z.
