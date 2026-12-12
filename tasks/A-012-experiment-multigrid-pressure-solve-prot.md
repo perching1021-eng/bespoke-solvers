@@ -1,8 +1,8 @@
 ---
 id: A-012
 title: Experiment: multigrid pressure-solve prototype, measure cost factor F vs the FFT direct solve at matched accuracy (card halo-only-multigrid-pressure; decides O-017)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: [O-017]
@@ -61,3 +61,4 @@ away from the walls. The $y$-line smoother handles the strong $y$ coupling, but 
 
 ## Notes log
 - 2026-12-12 17:05 UTC aniruddh: created
+- 2026-12-12 17:05 UTC aniruddh: claimed
