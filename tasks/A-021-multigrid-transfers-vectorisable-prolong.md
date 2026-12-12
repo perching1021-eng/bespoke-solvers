@@ -1,8 +1,8 @@
 ---
 id: A-021
 title: Multigrid transfers vectorisable: prolongation by z-blended row + per-factor x phases, restriction along the row (from A-020's split: prolong 17-24 %, restrict 12 %)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/core
 depends: [A-020]
@@ -38,3 +38,4 @@ $F$ at np 5 falls beyond the repeat spread, with tests green. Otherwise rejected
 
 ## Notes log
 - 2026-12-12 21:52 UTC aniruddh: created
+- 2026-12-12 21:52 UTC aniruddh: claimed
