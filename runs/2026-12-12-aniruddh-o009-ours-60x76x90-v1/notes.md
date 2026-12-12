@@ -22,9 +22,23 @@ in every direction (60×76×90) no worse than 40×50×60 on any quantity (ADR-00
 $\mathrm{Re}_\tau$: 399.7 refined against 402.7 base. The $u'^+$ peak is 2.63 at $y^+ = 12.9$ refined, against 2.77 at $y^+ = 10.5$ base.
 The refined run passes the accuracy bar itself on every quantity.
 
+**Where the $u'^+$ error lives** (`urms_split.py`, output in `urms_split.txt`): the norm is compare.py's relative L2, weighted in
+$y/\delta$.
+
+| band | 40×50×60: share of $\varepsilon^2$ / mean error | 60×76×90: share / mean error |
+|---|---|---|
+| $y^+ < 5$ | 2 % / +0.15 | 0 % / +0.05 |
+| 5–30 | 6 % / +0.02 | 8 % / −0.12 |
+| 30–100 | 10 % / −0.07 | 22 % / −0.15 |
+| > 100 | **81 %** / −0.10 | **71 %** / −0.13 |
+
 **Conclusion:**
 - The $u'^+$ flag of the first v1 scorecard is confirmed like-for-like. Refining makes the streamwise fluctuation error *larger*
-  (0.065 → 0.091) while every other quantity improves.
-- The peak moves to about the right height but drops in magnitude. So the coarse mesh's smaller $u'^+$ error is partly
-  cancellation: a peak that is too high, at the wrong $y^+$, which a profile norm partly forgives.
+  (0.065 → 0.091), while every other quantity improves.
+- The error is mostly in the **outer layer** ($y^+ > 100$), where both meshes under-predict $u'$. Refining lowers $u'$ further at
+  every height above $y^+ \approx 5$ instead of moving it towards the DNS.
+- Near the wall the coarse mesh over-predicts, but that band carries little weight in the norm. So this is not mainly a
+  peak-cancellation effect. It is a non-monotone convergence of the outer-layer $u'$, which is what gate B.3b guards against.
+- Possible causes, all untested: the WALE length scale $\Delta = (\Delta x\,\Delta y\,\Delta z)^{1/3}$ on anisotropic cells (card
+  `anisotropic-les-length-scale`), the outer-layer resolution in $y$ (fixed stretching ratio), or the second-order convection scheme.
 - Gate B.3b FAILs, as designed. Confidence: medium-high. The difference is 1.2 × the tolerance, with 1-dof $\sigma$ from the halves.
