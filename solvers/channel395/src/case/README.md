@@ -11,15 +11,25 @@ the constant-flow-rate forcing, the WALE eddy viscosity, running statistics, and
 |---|---|
 | `grid.hpp/.cpp` | the mesh from `tools/make_grid.py` (blockMesh's grading, full precision); weights and delta coefficients |
 | `pressure.hpp/.cpp` | the $y$ coefficients $a_j, b_j, c_j$ of $L = DG$; `applyPressureLaplacian` (an independent stencil version the tests check the FFT solver against) |
-| `channel.hpp/.cpp` | `chan::Channel`: storage (which face each array holds), `fillGhosts` (wall conditions), `rhs` (convection + full viscous stress), `step` (RK3 substeps), `project`, `updateNut` (WALE), `cfl` (one global max), `setDt` (between steps only: RK3 stage 1 uses no history) |
+| `channel.hpp/.cpp` | `chan::Channel`: storage (which face each array holds), `fillGhosts` (wall conditions), `rhs` (convection + full viscous stress), `step` (RK3 substeps; `Params::pressureStages` `All` projects after every stage, `Last` only after the third, O-016), `project`, `updateNut` (WALE), `cfl` (one global max), `setDt` (between steps only: RK3 stage 1 uses no history) |
 | `stats.hpp/.cpp` | per-row sums over $x$, $z$, time, kept separately for the two halves of the averaging window (`begin`, `split`); `sample(c, wt)` and `addForce(f, t, wt)` take a weight (1 with fixed $\Delta t$; the time the sample stands for with adaptive $\Delta t$, so a varying step does not bias the means); one `MPI_Reduce` per write. `write` produces `profiles.dat` (raw, both walls) and the profile CSV contract: `profile.csv` (full window) and, at the end of a run, `profile_h1.csv`/`profile_h2.csv`. CSV moments are centred per row, then folded onto the lower wall ($U$, $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$, $\nu_t$ symmetric; $\langle u'v'\rangle$ antisymmetric, lower-wall sign); `u_tau` $=\sqrt{\bar f\,\delta}$ from the mean driving force |
-| `main.cpp` | runs on `ch395::core::Env`: config keys (aliases `-dt`, `-steps`, ...; table at the top of the file), grid geometry recorded into the config, initial field (laminar + noise, OpenFOAM's field, restart), log, timers, restart files (`restart.txt`: time, step count, $\Delta t$), the CFL-adaptive step (`time.cfl`, `time.cfl_every`, `time.dt_max`; A-007), the process grid (`run.dims` = `auto` (default): the cheapest valid grid by `core/procgrid.hpp`'s model, with `run.grid_alpha_s` and `run.grid_beta_s_per_byte`; `mpi`: `MPI_Dims_create`; `PY,PZ`: explicit; any grid the Poisson solver cannot run is refused with a message; A-003. The log line `process grid auto:` gives the model cost of the choice and of MPI's default; `run.json` has `info.process_grid_mode`, `metrics.grid_model_s`, `metrics.grid_model_mpi_default_s`), `run.json` results |
+| `main.cpp` | runs on `ch395::core::Env`: config keys (aliases `-dt`, `-steps`, ...; table at the top of the file), grid geometry recorded into the config, initial field (laminar + noise, OpenFOAM's field, restart), log, timers, restart files (`restart.txt`: time, step count, $\Delta t$), the CFL-adaptive step (`time.cfl`, `time.cfl_every`, `time.dt_max`; A-007), the pressure stages (`time.pressure_stages` = `all` (default) | `last`, `time.pressure_guess` = `previous` | `extrapolated` | `zero`; O-016; `run.json` `metrics.projections_per_step`), the process grid (`run.dims` = `auto` (default): the cheapest valid grid by `core/procgrid.hpp`'s model, with `run.grid_alpha_s` and `run.grid_beta_s_per_byte`; `mpi`: `MPI_Dims_create`; `PY,PZ`: explicit; any grid the Poisson solver cannot run is refused with a message; A-003. The log line `process grid auto:` gives the model cost of the choice and of MPI's default; `run.json` has `info.process_grid_mode`, `metrics.grid_model_s`, `metrics.grid_model_mpi_default_s`), `run.json` results |
 
 ## Algorithm
 [`docs/design/channel395-v0.md`](../../../../docs/design/channel395-v0.md): §2 staggering and walls, §3 operators, §4 RK3 + projection, §7 WALE.
 
+`time.pressure_stages=last` (O-016; card [`pressure-once-per-rk-step`](../../../../kb/techniques/pressure-once-per-rk-step.md), Le & Moin 1991):
+stages 1–2 skip the projection and every stage applies the guess's gradient $-a_s\Delta t\,\nabla p_g$ explicitly ($a_s = \gamma_s + \zeta_s$,
+$\sum_s a_s = 1$). After stage 3 one projection with $\Delta t$ (not $a_3\Delta t$) removes the whole step's divergence, and
+$p^{n+1} = p_g + \phi$ is the pressure over the step. A projection's velocity does not depend on the $\Delta t$ it is given, but $\phi$
+scales as $1/\Delta t$, so $a_3\Delta t$ would make the pressure 3× too large. Guesses: `previous` $p_g = p^n$; `extrapolated`
+$p_g = p^n + r(p^n - p^{n-1})$, $r = (\Delta t^n + \Delta t)/(\Delta t^{n-1} + \Delta t^n)$ (the first step of a run uses $p^n$, so a restart is
+not bitwise a continued run); `zero` $p_g = 0$ (non-incremental). One Poisson solve per step instead of three: 4 all-to-alls instead
+of 12. **`extrapolated` is only conditionally stable:** on the stock mesh it blows up at $\Delta t$ 0.3 (CFL ≈ 0.85) and is stable at 0.15
+(CFL ≈ 0.45) (`results/o016/stab-*`). `previous` and `zero` are stable at 0.3.
+
 ## Performance notes
-Per step (3 RK stages): ~10 halo exchanges, 12 all-to-alls (pressure solves), **3 global reductions** (flow rate, once per stage),
+Per step (3 RK stages): ~10 halo exchanges, 12 all-to-alls (pressure solves; 4 with `time.pressure_stages=last`), **3 global reductions** (flow rate, once per stage),
 plus one global max per `time.cfl_every` steps with adaptive $\Delta t$. The CFL sweep and its reduction cost 87 µs, ~1 % of a step on
 the laptop (run record `a007-cfl-every-cost`); the sweep could fuse into `rhs`, which reads the same velocities.
 On the laptop the convection/stress kernel (`rhs`) takes 40–50% of the step and the pressure solve 25–45%. Measurements: `docs/reports/salvaged-2026-12-11.md`.
@@ -27,6 +37,9 @@ On the laptop the convection/stress kernel (`rhs`) takes 40–50% of the step an
 ## Tests
 `tests/test_m3.cpp` (projection, laminar steady state and convergence order, inviscid conservation on a uniform **and** a graded grid
 with the case's grading 10.7, layout independence) and
+`test_m3 last` (O-016): `time.pressure_stages=last` with each guess, 20 steps on 1 and 4 ranks: one projection per step,
+$\max|\nabla\cdot U| < 10^{-12}$ and the bulk velocity held after **every** step, CFL below 1.2 (stable; `extrapolated` runs at
+$\Delta t$ 0.15, see Algorithm), and the same velocity on 4 ranks as on 1. The golden and restart tests stay on the default `all`.
 `tests/test_m4.cpp` (WALE vs the textbook formula on a linear field; $\nu_t = 0$ in plane shear; LES layout independence).
 `tests/outputs_test.py` (ctest `solver_outputs`, O-006): `run.json` keys and timers; `profile.csv` equals an independent centre-and-fold of
 `profiles.dat`; the half windows partition the full window (counts, times, weighted means); 1 and 4 ranks give the same profiles; and

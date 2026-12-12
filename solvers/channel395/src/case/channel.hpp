@@ -17,6 +17,10 @@
 namespace chan {
 
 enum class Forcing { None, FlowRate, Gradient };
+// O-016 (card pressure-once-per-rk-step, Le & Moin 1991): project after every RK3 stage (All), or only after the last (Last).
+// With Last, stages 1-2 use the guess's pressure gradient explicitly and the one projection removes the whole step's divergence.
+enum class PressureStages { All, Last };
+enum class PressureGuess { Previous, Extrapolated, Zero };   // Last only: p^n (Le & Moin), linear extrapolation in time, or none
 
 struct Params {
     double nu = 2e-5;                  // molecular viscosity
@@ -28,12 +32,15 @@ struct Params {
     bool les = false;                  // WALE eddy viscosity (§7)
     double Ck = 0.094, Cw = 0.325;     // WALE coefficients (OpenFOAM defaults)
     core::FftOptions fft;              // FFTW plan flag + wisdom file (poisson.fftw_plan, poisson.fftw_wisdom; A-002)
+    PressureStages pressureStages = PressureStages::All;   // time.pressure_stages (O-016)
+    PressureGuess pressureGuess = PressureGuess::Previous; // time.pressure_guess (O-016; used with Last only)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
 struct Timers {
     double rhs = 0, solve = 0, halo = 0, nut = 0, other = 0;
     double transpose = 0;   // part of solve: the Poisson solver's 4 all-to-all transposes
+    long projections = 0;   // Poisson solves inside step() (3 per step with PressureStages::All, 1 with Last)
 };
 
 class Channel {
@@ -94,6 +101,10 @@ private:
     core::VecField Rold_, Rnew_;
     core::Field phi_, div_;
     std::unique_ptr<core::PoissonFFT> poisson_;
+    void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
+    core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
+    bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)
+    double dtA_ = 0, dtB_ = 0;         // Extrapolated: dt of the steps that produced p^n and p^{n-1}
     double force_ = 0, t_ = 0;
     long nstep_ = 0;
 };

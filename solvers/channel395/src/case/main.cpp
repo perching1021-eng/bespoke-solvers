@@ -30,6 +30,11 @@
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
 //              fixed dt 0.3 statistics on the stock mesh (a007-cfl1-0); 1.2 does not (a007-cfl1-2)
+//   (no alias) time.pressure_stages all: all | last. last (O-016, Le & Moin 1991) projects only after the third RK3 stage,
+//              stages 1-2 use the guess's pressure gradient explicitly: 1 Poisson solve (4 all-to-alls) per step instead of 3
+//   (no alias) time.pressure_guess previous: previous | extrapolated | zero, the pressure the stages of a last step use:
+//              p^n, p^n + r (p^n - p^(n-1)) (the first step of a run uses p^n, so a restart is not bitwise a continued run),
+//              or 0. Ignored with all
 //   (no alias) poisson.fftw_plan estimate: estimate | measure | patient | exhaustive (FFTW planning; estimate is
 //              deterministic, the others need poisson.fftw_wisdom for bitwise reproducible runs; A-002)
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
@@ -147,6 +152,17 @@ int run(Env& env) {
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
+    {   // O-016
+        const std::string ps = cfg.get<std::string>("time.pressure_stages", "all");
+        const std::string pg = cfg.get<std::string>("time.pressure_guess", "previous");
+        if (ps == "all") P.pressureStages = chan::PressureStages::All;
+        else if (ps == "last") P.pressureStages = chan::PressureStages::Last;
+        else ch395::core::fatal(env, "time.pressure_stages: expected all or last (got '" + ps + "')");
+        if (pg == "previous") P.pressureGuess = chan::PressureGuess::Previous;
+        else if (pg == "extrapolated") P.pressureGuess = chan::PressureGuess::Extrapolated;
+        else if (pg == "zero") P.pressureGuess = chan::PressureGuess::Zero;
+        else ch395::core::fatal(env, "time.pressure_guess: expected previous, extrapolated or zero (got '" + pg + "')");
+    }
     P.fft.plan = cfg.get<std::string>("poisson.fftw_plan", P.fft.plan);
     P.fft.wisdom = cfg.get<std::string>("poisson.fftw_wisdom", "");
     o.init = cfg.get<std::string>("run.init", "laminar");
@@ -386,6 +402,7 @@ int run(Env& env) {
     M["halo_msgs_per_step"] = (s.haloMsgs - c0.haloMsgs) / ns;
     M["halo_bytes_per_step"] = (s.haloBytes - c0.haloBytes) / ns;
     M["alltoalls_per_step"] = (s.alltoalls - c0.alltoalls) / ns;
+    M["projections_per_step"] = double(ct.projections) / ns;   // Poisson solves (O-016: 3 with all, 1 with last)
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
     M["stats_samples"] = double(st.samples());
