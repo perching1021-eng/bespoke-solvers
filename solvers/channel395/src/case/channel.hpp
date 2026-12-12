@@ -20,13 +20,14 @@ enum class Forcing { None, FlowRate, Gradient };
 
 struct Params {
     double nu = 2e-5;                  // molecular viscosity
-    double dt = 0.3;  // A-006: same accuracy as 0.2 on the stock 40x50x30 mesh only (max CFL ~1.2;
-                      // a006-dt0-3); not on 40x50x60 (a008-z2)
+    double dt = 0.3;  // A-006: same accuracy as 0.2 on 40x50x30 (a006-dt0-3) and as 0.15 on 40x50x60
+                      // (t017-z2-dt015); not on 80x50x60 (CFL ~2). Use time.cfl for other meshes (A-007)
     Forcing forcing = Forcing::FlowRate;
     double Ubar = 0.1335;              // FlowRate: bulk velocity to hold (§4 step 5)
     double G = 0.0;                    // Gradient: constant body force in x
     bool les = false;                  // WALE eddy viscosity (§7)
     double Ck = 0.094, Cw = 0.325;     // WALE coefficients (OpenFOAM defaults)
+    core::FftOptions fft;              // FFTW plan flag + wisdom file (poisson.fftw_plan, poisson.fftw_wisdom; A-002)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -43,6 +44,7 @@ public:
     core::Field nu;                    // effective viscosity, ghosts included
 
     void step();                       // one RK3 time step (§4)
+    const core::PoissonFFT& poisson() const { return *poisson_; }
     void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
     void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
     void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
@@ -65,6 +67,7 @@ public:
     long steps() const { return nstep_; }
     void setClock(double t, long n) { t_ = t; nstep_ = n; }   // for restarts
     const Params& params() const { return P_; }
+    void setDt(double dt) { P_.dt = dt; }   // between steps only (RK3 stage 1 uses no history, A-007)
     Timers timers;
 
     // Local y geometry (j = -1..n1; beyond a wall: mirror images, §2).

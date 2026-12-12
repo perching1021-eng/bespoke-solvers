@@ -6,8 +6,13 @@
 - **In the repo:** `data/chan395.means`, `data/chan395.reystress` and `data/SHA256SUMS`, fetched 2026-12-11 by the previous attempt from
   the URL above and salvaged here (checksums verified). Header: $\mathrm{Re}_\tau = 392.24$, 257 points, normalisation $u_\tau$, $h$.
   `./fetch_mkm.sh` re-downloads them (and writes `PROVENANCE.txt`). The UT Austin host refused connections from the laptop.
-- **Hold-outs (ADR-0007, O-001):** `./fetch_mkm.sh 590` → `data-590/`, `./fetch_mkm.sh 180` → `data-180/` (URL pattern unverified).
-  Compare with `compare.py --ref ../reference/data-590 --re-target 590 ...`.
+- **Hold-outs (ADR-0007, O-001):** `data-590/` and `data-180/`, fetched 2026-12-11 by `./fetch_mkm.sh 590` and `./fetch_mkm.sh 180`
+  from the same AGARD path (`.../PCH10/chan590/profiles/`, `.../chan180/profiles/`; the pattern is verified). Each folder has
+  `PROVENANCE.txt` (URL, time, checksums), `SHA256SUMS`, and `chan395.*` links to its files, because `compare.py` looks for those
+  names. Headers: $\mathrm{Re}_\tau$ = 587.19 (129 points) and 178.12 (65 points), normalisation $u_\tau$, $h$, same columns as
+  below. `compare.py --self-test-real --ref data-590 --re-target 590` (and 180) pass. Compare with
+  `compare.py --ref ../reference/data-590 --re-target 590 ...`. Grids and flow rates for these cases: `../grid_policy.py`
+  (`../README.md`, hold-out section).
 
 ## Column mapping (verified 2026-12-11 against the headers; `compare.py --self-test-real` passes and reads the names directly)
 | File | Columns |

@@ -73,8 +73,9 @@ these placeholders with numbers once the baseline error table exists.
 
 Under ADR-0007 the test is $\varepsilon_q + k\sigma_q \le \text{bar}_q$ ($k=2$), with $\sigma_q$ from the half-window
 split (`compare.py --halves LABEL h1.csv h2.csv`). The same absolute bar must hold on the hold-out cases
-($\mathrm{Re}_\tau = 590$ required, 180 optional) with nothing retuned. The solver should therefore also write the
-two half-window profiles.
+($\mathrm{Re}_\tau = 590$ required, 180 optional) with nothing retuned. Their grids and flow rates come from the fixed resolution
+policy in `cases/channel395/grid_policy.py` (O-001; `cases/channel395/README.md`, hold-out section). The solver should therefore also
+write the two half-window profiles.
 
 **Statistical convergence:** split the averaging window into two halves. The difference
 between the half-window profiles is the statistical uncertainty, and it must be well below

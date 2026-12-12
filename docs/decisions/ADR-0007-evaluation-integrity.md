@@ -20,6 +20,19 @@ thing that turns evidence into a verdict, and it prints the spec hash so results
 1. *Statistical margin:* pass only if $\varepsilon_q + k\sigma_q \le \text{bar}_q$, with $k=2$. $\sigma_q$ comes from averaging the two halves of the window separately (`compare.py --halves`). Without $\sigma$ the gate is INCOMPLETE, never PASS.
 2. *Minimum averaging window* in eddy-turnover times (set in T-004 from a convergence study).
 3. *Hold-out cases:* the same solver, with **only** viscosity, grid counts, domain and run/IO settings changed (allowed keys are in the spec; checked automatically by diffing `run.json` configs), must meet the same absolute bar at $\mathrm{Re}_\tau = 590$ (required) and 180 (optional), against MKM DNS. Tuning a model constant for 395 then shows up as a hold-out failure.
+3b. *Refinement consistency* (amendment, O-009, 2026-12-12). Our solver is also run on a mesh refined by at least 1.5x in **every**
+   direction, with nothing else changed: only the keys in `spec.json` `refinement.allowed_config_keys` may differ, checked by diffing
+   `run.json` configs. That run must:
+   - not be significantly worse on any quantity: $\varepsilon_q^\text{ref} - \varepsilon_q \le k\sqrt{\sigma_q^2 + (\sigma_q^\text{ref})^2}$;
+   - pass the bar itself.
+
+   This guards against a coarse mesh that passes by cancelling errors, and it is the testable form of the criterion Aniruddh agreed
+   on 2026-12-11 (A16 of the previous attempt): "closer to the DNS as the mesh is refined".
+   - It says "not worse" rather than "strictly better" because per-quantity LES errors are not monotone under refinement. Refining
+     only $z$ (40x50x30 → 40x50x60) raised $\varepsilon_{U^+}$ from 0.025 to 0.056 while it fixed $w'$; adding $x$ (80x50x60)
+     brought it back to 0.021 (`a008-*`, `t017-*`).
+   - The halves' $\sigma$ also limits what a single refined run can resolve.
+   - Refining in every direction avoids rewarding a lucky aspect ratio.
 4. *Cost normalisation:* the speedup is cost per unit **simulated** time (ADR-0005), so a smaller $\Delta t$ or a finer grid is paid for automatically.
 
 **C. Performance gates (against noise and single-machine artefacts).**
@@ -34,6 +47,7 @@ thing that turns evidence into a verdict, and it prints the spec hash so results
 
 ## Consequences
 - More runs per claim (two machines, halves, a hold-out, an injected-latency run). The fast inner loop (unit tests, per-step timing, golden regression O-003) is unaffected. These gates only apply when *claiming* a result.
+- The refinement gate (B.3b) costs one more long accuracy run per configuration that is claimed, about 3.4x the cells of the scorecard mesh.
 - The hold-out needs DNS data at 590 and 180 (O-001) and a mesh policy that is stated in wall units, not tuned per case.
 - Agents will see projected scaling early. That pushes designs away from collective-heavy or latency-exposed patterns before they are built in.
 - What would make us revisit this: cluster access (replace the assumed network numbers), or a gate that blocks a genuinely better design (raise it with both humans, then change the spec by PR).

@@ -2,9 +2,12 @@
 
 - **Category:** 3
 - **Kind:** technique
-- **Evidence level:** verified (A-006 sweep, run records `a006-dt0-3`, `-4`, `-5`); CaNS source read
+- **Evidence level:** verified (A-006 sweep, run records `a006-dt0-3`, `-4`, `-5`; A-007 `a007-cfl1-0`, `a007-cfl1-2`,
+  `a007-cfl-every-cost`); CaNS source read
 - **Novelty:** established (standard in FFT/finite-difference DNS codes, e.g. CaNS)
-- **Status:** tried (A-006). $\Delta t = 0.3$ adopted as the standard step; CFL-adaptive $\Delta t$ is next
+- **Status:** adopted (A-007). `time.cfl = 1.0`, re-checked every step, is the rule for scorecard and hold-out runs. The fixed
+  $\Delta t = 0.3$ (A-006) is mesh-dependent: accurate on 40x50x30 and 40x50x60, not on 80x50x60 (max CFL 2.1, `a008-x2z2-dt03` vs
+  `-dt017`). `time.cfl = 1.0` is converged on 40x50x30 and 40x50x60 (`a007-cfl1-0`, `t017-z2-dt015`)
 - **Predicted gain for channel395:** fewer steps per eddy turnover. Every phase of a step scales together, so the gain is the same at
   every scale and on every machine (CLAUDE.md rule 10).
   - Going from $\Delta t = 0.2$ to $0.4$ saves 50 % of time-to-solution.
@@ -73,9 +76,33 @@ Restarted from the developed field. WALE, 40 x 50 x 30, ~15.5 eddy turnovers per
 | 0.5 | 1.86 | 383.4 (383.0, 383.9) | $U^+$ and $v'^+$ (0.152 → 0.175) outside |
 
 The time error stays below the statistical spread up to a max CFL of ~1.2 and grows quickly after that. All runs were stable.
+A fixed step does not transfer in general: on 80x50x60, $\Delta t = 0.3$ (max CFL 2.1) is outside $2\sigma$ of $\Delta t = 0.17$
+(`a008-x2z2-dt03` vs `-dt017`). On 40x50x60, $\Delta t = 0.3$ (max CFL 0.93–1.51, mean 1.11) stays within $2\sigma$ of $\Delta t = 0.15$
+(`t017-z2-dt015`). An earlier comparison with $\Delta t = 0.2$ on that mesh looked like a failure, but 0.2 turned out to be the outlier
+of the series (below).
+
+## Measured (A-007, CFL-adaptive)
+$\Delta t = C/\max\sum_i|u_i|/\Delta x_i$, the same start and window as A-006, judged against `a006-dt0-3`.
+
+| target $C$ | check every | mean $\Delta t$ (min–max) | $\mathrm{Re}_\tau$ (h1, h2) | profile errors vs $\Delta t = 0.3$ |
+|---|---|---|---|---|
+| 1.0 | 1 step | 0.295 (0.194–0.370) | 389.9 (389.4, 390.4) | all five within $2\sigma$ |
+| 1.2 | 1 step | 0.356 (0.240–0.468) | 388.7 (390.1, 387.4) | $\varepsilon_{U^+}$ outside (0.029 → 0.023) |
+
+- **The target is the time-mean, not the peak.** At fixed $\Delta t = 0.3$ the max CFL fluctuates (mean 1.01, range 0.87–1.23).
+  An adaptive step pins it at $C$ all the time, so $C = 1.2$ is closer to a fixed 0.36 than to 0.3.
+- **Check every step.** The max CFL drifts 15–20 % within 10 steps, so a 10-step check at $C = 1.2$ reached 1.45. One check (a sweep plus
+  one global max) costs 87 µs, ~1 % of a step on the laptop (`a007-cfl-every-cost`).
+- **40x50x60** (the likely scorecard mesh; same start for every run, `t017-z2-dt015`): fixed $\Delta t$ 0.15 / 0.2 and `time.cfl` 0.8 /
+  1.0 (mean $\Delta t$ 0.219 / 0.272) give $\mathrm{Re}_\tau$ 403.0, 405.4, 404.1, 402.0, with 8-batch uncertainties of 0.8–1.4: no
+  trend with $\Delta t$. Against $\Delta t = 0.15$, `time.cfl` 0.8 and 1.0 are within $2\sigma$ for all five quantities, and fixed
+  0.2 is *outside* on $U^+$. That is a false alarm of the two-halves $\sigma$, which has one degree of freedom.
+- On the stock mesh the gain over a well-chosen fixed step is zero (mean $\Delta t$ 0.295 vs 0.3). The gain is transfer: the same
+  rule is accurate on other meshes and at the hold-outs without a per-case $\Delta t$ sweep.
 
 ## Used in our solvers
-`solvers/channel395`: fixed $\Delta t$ (`time.dt`), standard 0.3 since A-006. CFL-adaptive $\Delta t$ is not implemented yet.
+`solvers/channel395`: fixed $\Delta t$ (`time.dt`, 0.3 since A-006) or CFL-adaptive (`time.cfl`, `time.cfl_every`, `time.dt_max`;
+A-007), with time-weighted statistics and $\Delta t$ in `restart.txt` (bitwise continuation).
 
 ## References
 - CaNS: Costa, P. (2018), "A FFT-based finite-difference solver for massively-parallel direct numerical simulations of turbulent flows",
