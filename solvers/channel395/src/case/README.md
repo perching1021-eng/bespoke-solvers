@@ -36,7 +36,8 @@ On the laptop the convection/stress kernel (`rhs`) takes 40–50% of the step an
 
 ## Tests
 `tests/test_m3.cpp` (projection, laminar steady state and convergence order, inviscid conservation on a uniform **and** a graded grid
-with the case's grading 10.7, layout independence) and
+with the case's grading 10.7, layout independence; `test_m3 inviscid <grid> <dims> <mg_tol>` is a measurement, not in ctest: the same run with
+`poisson.solver=mg` at that tolerance, momentum still checked, the energy error and the end-of-run $\max|\nabla\cdot U|$ reported) and
 `test_m3 last` (O-016): `time.pressure_stages=last` with each guess, 20 steps on 1 and 4 ranks: one projection per step,
 $\max|\nabla\cdot U| < 10^{-12}$ and the bulk velocity held after **every** step, CFL below 1.2 (stable; `extrapolated` runs at
 $\Delta t$ 0.15, see Algorithm), and the same velocity on 4 ranks as on 1. The golden and restart tests stay on the default `all`.

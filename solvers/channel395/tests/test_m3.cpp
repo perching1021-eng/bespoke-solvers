@@ -2,7 +2,8 @@
 //
 //   test_m3 proj     <grid> <dims>                    projection makes div U = 0
 //   test_m3 laminar  <grid16> <grid32> <dims>         steady laminar channel, 2nd order, forcing
-//   test_m3 inviscid <grid> <dims>                    momentum exact, energy error ~ dt^3
+//   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
+//                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
 //   test_m3 decomp   <grid> <dims> <outdir> <label> [les]   20 steps; same result on every layout
 //                    (label 1, or les1 with WALE on, is the 1-rank reference)
 //   test_m3 last     <grid> <dims> <outdir> <label> <guess>  O-016: time.pressure_stages=last with guess previous |
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -176,16 +178,20 @@ static void testLaminar(const char* g16, const char* g32, const char* dims) {
 
 // ---------------------------------------------------------------- inviscid
 static void inviscidRun(const char* grid, const char* dims, double dt, double tEnd, double& dE, double& E0,
-                        double& dP, double& Pscale) {
+                        double& dP, double& Pscale, double mgTol) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
     chan::Params P;
     P.nu = 0.0;
     P.dt = dt;
     P.forcing = chan::Forcing::None;
+    if (mgTol >= 0) {
+        P.poissonSolver = chan::PoissonSolver::Mg;
+        P.mg.tol = mgTol;
+    }
     Channel c(d, g, P);
     randomField(c, d, 1.0);
-    c.project(1.0);
+    for (int it = 0; it < (mgTol >= 0 ? 20 : 1); ++it) c.project(1.0);   // an exactly solenoidal start for mg too
     E0 = c.kineticEnergy();
     const double P0 = c.momentumX();
     double s = 0;
@@ -197,20 +203,28 @@ static void inviscidRun(const char* grid, const char* dims, double dt, double tE
     while (c.time() < tEnd - 1e-12) c.step();
     dE = c.kineticEnergy() - E0;
     dP = c.momentumX() - P0;
+    const double dv = c.maxDiv();
     if (d.rank == 0)
-        std::printf("inviscid %s: dt %.4g, CFL %.2f, %ld steps, energy change %.3e (relative %.2e), momentum change %.2e\n",
-                    grid, dt, cfl0, c.steps(), dE, dE / E0, dP);
+        std::printf("inviscid %s: dt %.4g, CFL %.2f, %ld steps, energy change %.3e (relative %.2e), momentum change %.2e, "
+                    "max|div| at the end %.2e\n",
+                    grid, dt, cfl0, c.steps(), dE, dE / E0, dP, dv);
 }
 
-static void testInviscid(const char* grid, const char* dims) {
+static void testInviscid(const char* grid, const char* dims, double mgTol) {
     Decomp d0 = decompFor(chan::readGrid(grid, MPI_COMM_WORLD), dims);
-    banner(d0, "inviscid");
+    banner(d0, mgTol >= 0 ? "inviscid, poisson.solver=mg" : "inviscid");
     double dE1, E0, dP1, Ps, dE2, dP2;
-    inviscidRun(grid, dims, 0.004, 0.4, dE1, E0, dP1, Ps);
-    inviscidRun(grid, dims, 0.002, 0.4, dE2, E0, dP2, Ps);
+    inviscidRun(grid, dims, 0.004, 0.4, dE1, E0, dP1, Ps, mgTol);
+    inviscidRun(grid, dims, 0.002, 0.4, dE2, E0, dP2, Ps, mgTol);
     report(d0, "inviscid: x-momentum conserved to round-off",
            std::fabs(dP1) < 1e-12 * Ps && std::fabs(dP2) < 1e-12 * Ps, fmt(" (%.1e, %.1e of sum|u|V)", dP1 / Ps, dP2 / Ps));
     const double ratio = dE1 / dE2;
+    if (mgTol >= 0) {   // a measurement, not a check: what the inexact projection adds to RK3's energy error
+        if (d0.rank == 0)
+            std::printf("MEASURE inviscid with mg tol %.1e: halving dt: energy error %.2e -> %.2e, ratio %.2f (exact projection: "
+                        "ratio 8, RK3 alone)\n", mgTol, dE1 / E0, dE2 / E0, ratio);
+        return;
+    }
     report(d0, "inviscid: energy error shrinks like dt^3 (RK3), i.e. space conserves energy",
            ratio > 6.0 && ratio < 10.0, fmt(" (halving dt: energy error %.2e -> %.2e, ratio %.2f)", dE1 / E0, dE2 / E0, ratio));
 }
@@ -301,7 +315,7 @@ static int run(int argc, char** argv) {
     const std::string cmd = argv[1];
     if (cmd == "proj" && argc >= 4) testProj(argv[2], argv[3]);
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
-    else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3]);
+    else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
     else if (cmd == "decomp" && argc >= 6)
         testDecomp(argv[2], argv[3], argv[4], argv[5], argc >= 7 && std::string(argv[6]) == "les");
     else if (cmd == "last" && argc >= 7)
