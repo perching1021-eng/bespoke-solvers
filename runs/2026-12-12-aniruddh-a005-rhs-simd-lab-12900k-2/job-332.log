@@ -1,0 +1,21 @@
+== 332-X-a005-vecmiss-m2 slot X start 2026-12-12T22:59:01Z load 0.76
+vec-all B rc 0 
+-- B: rhs (lines 109-206) and updateNut (246-294) loop verdicts
+channel.cpp:109:6: missed: not vectorized: vectorization is not profitable.
+channel.cpp:119:23: missed: couldn't vectorize loop
+channel.cpp:120:27: missed: couldn't vectorize loop
+channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+channel.cpp:252:23: missed: couldn't vectorize loop
+channel.cpp:253:27: missed: couldn't vectorize loop
+channel.cpp:256:31: missed: couldn't vectorize loop
+vec-all C rc 0 
+-- C: rhs (lines 109-206) and updateNut (246-294) loop verdicts
+channel.cpp:109:6: missed: not vectorized: vectorization is not profitable.
+channel.cpp:119:23: missed: couldn't vectorize loop
+channel.cpp:120:27: missed: couldn't vectorize loop
+channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+channel.cpp:252:23: missed: couldn't vectorize loop
+channel.cpp:253:27: missed: couldn't vectorize loop
+channel.cpp:256:31: missed: couldn't vectorize loop
+end 2026-12-12T22:59:04Z
+== 332-X-a005-vecmiss-m2 end 2026-12-12T22:59:04Z rc=0

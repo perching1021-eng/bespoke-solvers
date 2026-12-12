@@ -1,0 +1,1 @@
+85c83c8 build(channel395): chan_solver links OpenMP so its omp simd pragmas take effect (A-005)

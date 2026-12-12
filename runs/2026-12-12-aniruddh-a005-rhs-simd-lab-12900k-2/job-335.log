@@ -1,0 +1,21 @@
+== 335-X-a005-vecflags-m2 slot X start 2026-12-12T23:14:22Z load 0.95
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+none                                     rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-pre                            rc 0 rhs vectorized loops ['3'] bad-loop-form 0
+-fno-predictive-commoning                rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-loop-distribution              rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-loop-distribute-patterns       rc 0 rhs vectorized loops ['3'] bad-loop-form 0
+-fno-unswitch-loops                      rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-split-loops                         rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-loop-im                        rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-ipa-cp-clone                        rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-gcse                                rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-ch                             rc 0 rhs vectorized loops ['0'] bad-loop-form 0
+-fno-tree-sink                           rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-code-hoisting                       rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-dominator-opts                 rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-vrp                            rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-tree-forwprop                       rc 0 rhs vectorized loops ['2'] bad-loop-form 0
+-fno-thread-jumps                        rc 0 rhs vectorized loops ['3'] bad-loop-form 0
+end 2026-12-12T23:14:40Z
+== 335-X-a005-vecflags-m2 end 2026-12-12T23:14:40Z rc=0

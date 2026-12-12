@@ -1,0 +1,146 @@
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/comm.hpp:36:68: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:129:85: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:129:85: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:231:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:231:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:231:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:214:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/comm.hpp:29:62: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:302:18: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:384:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:367:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:367:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:367:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:367:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:346:35: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:112:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:114:17: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:18:8: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:373:14: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:375:12: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/comm.hpp:29:62: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:426:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:426:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:426:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:426:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:437:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:454:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:454:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:445:31: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:445:31: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:445:31: optimized: loop vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:442:22: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:461:12: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:465:33: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:466:30: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:466:30: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/vector.tcc:895:31: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_uninitialized.h:469:7: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_uninitialized.h:469:7: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_uninitialized.h:469:7: optimized:  loop versioned for vectorization because of possible aliasing
+/usr/include/c++/15/bits/stl_uninitialized.h:469:7: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_algobase.h:924:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_algobase.h:924:22: optimized: loop vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:121:13: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:49:23: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:49:23: optimized:  loop versioned for vectorization because of possible aliasing
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:49:23: optimized: loop vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_uninitialized.h:469:7: optimized: loop vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:46:8: optimized: basic block part vectorized using 32 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:46:8: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:13:38: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:28:8: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:28:8: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:28:8: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.hpp:28:8: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:11: optimized: basic block part vectorized using 8 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:25:18: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/tuple:203:9: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/../core/field.hpp:23:5: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp:13:102: optimized: basic block part vectorized using 32 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:106:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/include/c++/15/bits/stl_vector.h:405:25: optimized: basic block part vectorized using 16 byte vectors

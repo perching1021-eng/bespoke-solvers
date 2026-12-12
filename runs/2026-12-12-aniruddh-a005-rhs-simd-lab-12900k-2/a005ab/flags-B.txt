@@ -1,0 +1,1 @@
+/usr/bin/c++ -I/home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src -isystem /home/aniruddhs/bespoke-solvers/results/deps/prefix/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -Werror -march=native -Wshadow -fopenmp -o /dev/null -c /home/aniruddhs/bespoke-solvers/results/wt-a005/solvers/channel395/src/case/channel.cpp

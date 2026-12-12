@@ -1,0 +1,78 @@
+== 334-X-a005d-m2 slot X start 2026-12-12T23:02:22Z load 0.09
+943e20b solver(case): Channel::rhs computes w before v, so GCC vectorises the w loop too (A-005; same expressions)
+== ctest D 2026-12-12T23:02:27Z
+ctest D rc=0
+100% tests passed out of 12
+vec-all D rc 0 
+-- D: rhs verdicts
+channel.cpp:120:27: missed: couldn't vectorize loop
+channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+channel.cpp:129:85: optimized: loop vectorized using 16 byte vectors
+channel.cpp:129:85: optimized: loop vectorized using 32 byte vectors
+channel.cpp:129:85: optimized: loop vectorized using 16 byte vectors
+channel.cpp:129:98: missed: couldn't vectorize loop
+channel.cpp:109:6: note: vectorized 2 loops in function.
+== identity 2026-12-12T23:03:19Z
+id-n1-A rc=0
+id-n1-D rc=0
+identity np1 A vs D: restart.bin IDENTICAL
+id-n4-A rc=0
+id-n4-D rc=0
+identity np4 A vs D: restart.bin IDENTICAL
+== timing start 2026-12-12T23:04:24Z load 0.72
+s1-A-r1 rc=0 23:04:53
+s5-A-r1 rc=0 23:05:02
+x4-A-r1 rc=0 23:05:35
+s1-B-r1 rc=0 23:06:00
+s5-B-r1 rc=0 23:06:07
+x4-B-r1 rc=0 23:06:35
+s1-D-r1 rc=0 23:07:00
+s5-D-r1 rc=0 23:07:07
+x4-D-r1 rc=0 23:07:35
+s1-A-r2 rc=0 23:08:05
+s5-A-r2 rc=0 23:08:14
+x4-A-r2 rc=0 23:08:47
+s1-B-r2 rc=0 23:09:12
+s5-B-r2 rc=0 23:09:19
+x4-B-r2 rc=0 23:09:47
+s1-D-r2 rc=0 23:10:12
+s5-D-r2 rc=0 23:10:19
+x4-D-r2 rc=0 23:10:47
+s1-A-r3 rc=0 23:11:17
+s5-A-r3 rc=0 23:11:25
+x4-A-r3 rc=0 23:11:59
+s1-B-r3 rc=0 23:12:23
+s5-B-r3 rc=0 23:12:31
+x4-B-r3 rc=0 23:12:59
+s1-D-r3 rc=0 23:13:23
+s5-D-r3 rc=0 23:13:31
+x4-D-r3 rc=0 23:13:59
+s1-A-r1 step 98.52 momentum 52.49 sgs 7.73 poisson 34.83 ms
+s1-A-r2 step 98.46 momentum 52.56 sgs 7.69 poisson 34.74 ms
+s1-A-r3 step 98.51 momentum 52.48 sgs 7.76 poisson 34.80 ms
+s1-B-r1 step 81.58 momentum 35.57 sgs 7.69 poisson 34.83 ms
+s1-B-r2 step 81.33 momentum 35.46 sgs 7.65 poisson 34.75 ms
+s1-B-r3 step 81.43 momentum 35.57 sgs 7.67 poisson 34.73 ms
+s1-D-r1 step 81.43 momentum 35.40 sgs 7.67 poisson 34.88 ms
+s1-D-r2 step 81.66 momentum 35.60 sgs 7.70 poisson 34.90 ms
+s1-D-r3 step 81.44 momentum 35.52 sgs 7.68 poisson 34.76 ms
+s5-A-r1 step 27.76 momentum 12.32 sgs 1.62 poisson 12.17 ms
+s5-A-r2 step 27.82 momentum 12.34 sgs 1.62 poisson 12.13 ms
+s5-A-r3 step 27.93 momentum 12.37 sgs 1.67 poisson 12.22 ms
+s5-B-r1 step 24.22 momentum 8.72 sgs 1.62 poisson 12.14 ms
+s5-B-r2 step 24.18 momentum 8.69 sgs 1.61 poisson 12.14 ms
+s5-B-r3 step 24.04 momentum 8.71 sgs 1.61 poisson 12.15 ms
+s5-D-r1 step 24.26 momentum 8.74 sgs 1.61 poisson 12.18 ms
+s5-D-r2 step 24.30 momentum 8.76 sgs 1.63 poisson 12.14 ms
+s5-D-r3 step 24.21 momentum 8.70 sgs 1.61 poisson 12.19 ms
+x4-A-r1 step 415.70 momentum 212.55 sgs 30.58 poisson 158.97 ms
+x4-A-r2 step 415.68 momentum 212.55 sgs 30.50 poisson 159.07 ms
+x4-A-r3 step 415.58 momentum 212.42 sgs 30.47 poisson 159.10 ms
+x4-B-r1 step 346.71 momentum 143.49 sgs 30.64 poisson 158.99 ms
+x4-B-r2 step 346.39 momentum 143.35 sgs 30.60 poisson 158.86 ms
+x4-B-r3 step 347.23 momentum 143.39 sgs 30.56 poisson 159.74 ms
+x4-D-r1 step 346.86 momentum 143.55 sgs 30.57 poisson 159.15 ms
+x4-D-r2 step 346.69 momentum 143.59 sgs 30.59 poisson 158.89 ms
+x4-D-r3 step 346.41 momentum 143.50 sgs 30.72 poisson 158.56 ms
+end 2026-12-12T23:13:59Z
+== 334-X-a005d-m2 end 2026-12-12T23:13:59Z rc=0

@@ -1,0 +1,1 @@
+943e20b solver(case): Channel::rhs computes w before v, so GCC vectorises the w loop too (A-005; same expressions)

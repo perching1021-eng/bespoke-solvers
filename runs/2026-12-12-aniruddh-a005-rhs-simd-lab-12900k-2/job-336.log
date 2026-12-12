@@ -1,0 +1,96 @@
+== 336-X-a005ef-m2 slot X start 2026-12-12T23:15:43Z load 0.45
+85c83c8 build(channel395): chan_solver links OpenMP so its omp simd pragmas take effect (A-005)
+== ctest E
+ctest E rc=0
+100% tests passed out of 12
+E rhs: ['3'] loops vectorized; updateNut: ['0']
+== ctest F
+ctest F rc=8
+92% tests passed, 1 tests failed out of 12
+F rhs: ['3'] loops vectorized; updateNut: ['0']
+== identity 2026-12-12T23:17:36Z
+id-n1-A rc=0
+id-n1-E rc=0
+id-n1-F rc=0
+identity np1 A vs E: restart.bin IDENTICAL
+identity np1 A vs F: restart.bin IDENTICAL
+id-n4-A rc=0
+id-n4-E rc=0
+id-n4-F rc=0
+identity np4 A vs E: restart.bin IDENTICAL
+identity np4 A vs F: restart.bin IDENTICAL
+== timing start 2026-12-12T23:18:31Z load 0.99
+s1-A-r1 rc=0 23:19:00
+s5-A-r1 rc=0 23:19:09
+x4-A-r1 rc=0 23:19:43
+s1-B-r1 rc=0 23:20:07
+s5-B-r1 rc=0 23:20:15
+x4-B-r1 rc=0 23:20:43
+s1-E-r1 rc=0 23:21:05
+s5-E-r1 rc=0 23:21:12
+x4-E-r1 rc=0 23:21:38
+s1-F-r1 rc=0 23:22:03
+s5-F-r1 rc=0 23:22:10
+x4-F-r1 rc=0 23:22:38
+s1-A-r2 rc=0 23:23:08
+s5-A-r2 rc=0 23:23:16
+x4-A-r2 rc=0 23:23:50
+s1-B-r2 rc=0 23:24:15
+s5-B-r2 rc=0 23:24:22
+x4-B-r2 rc=0 23:24:50
+s1-E-r2 rc=0 23:25:13
+s5-E-r2 rc=0 23:25:20
+x4-E-r2 rc=0 23:25:46
+s1-F-r2 rc=0 23:26:10
+s5-F-r2 rc=0 23:26:18
+x4-F-r2 rc=0 23:26:46
+s1-A-r3 rc=0 23:27:15
+s5-A-r3 rc=0 23:27:24
+x4-A-r3 rc=0 23:27:57
+s1-B-r3 rc=0 23:28:22
+s5-B-r3 rc=0 23:28:29
+x4-B-r3 rc=0 23:28:57
+s1-E-r3 rc=0 23:29:20
+s5-E-r3 rc=0 23:29:27
+x4-E-r3 rc=0 23:29:53
+s1-F-r3 rc=0 23:30:18
+s5-F-r3 rc=0 23:30:25
+x4-F-r3 rc=0 23:30:53
+s1-A-r1 step 98.44 momentum 52.53 sgs 7.67 poisson 34.78 ms
+s1-A-r2 step 98.54 momentum 52.53 sgs 7.69 poisson 34.86 ms
+s1-A-r3 step 98.56 momentum 52.54 sgs 7.67 poisson 34.86 ms
+s1-B-r1 step 81.62 momentum 35.52 sgs 7.66 poisson 34.94 ms
+s1-B-r2 step 81.36 momentum 35.47 sgs 7.72 poisson 34.68 ms
+s1-B-r3 step 81.41 momentum 35.46 sgs 7.67 poisson 34.82 ms
+s1-E-r1 step 74.78 momentum 27.22 sgs 9.52 poisson 34.57 ms
+s1-E-r2 step 74.99 momentum 27.26 sgs 9.51 poisson 34.74 ms
+s1-E-r3 step 74.95 momentum 27.31 sgs 9.50 poisson 34.68 ms
+s1-F-r1 step 81.55 momentum 35.55 sgs 7.68 poisson 34.85 ms
+s1-F-r2 step 81.59 momentum 35.52 sgs 7.71 poisson 34.87 ms
+s1-F-r3 step 82.00 momentum 35.68 sgs 7.71 poisson 35.10 ms
+s5-A-r1 step 27.89 momentum 12.35 sgs 1.61 poisson 12.21 ms
+s5-A-r2 step 27.95 momentum 12.43 sgs 1.63 poisson 12.19 ms
+s5-A-r3 step 27.61 momentum 12.32 sgs 1.62 poisson 12.08 ms
+s5-B-r1 step 24.36 momentum 8.79 sgs 1.62 poisson 12.26 ms
+s5-B-r2 step 24.23 momentum 8.69 sgs 1.63 poisson 12.18 ms
+s5-B-r3 step 24.17 momentum 8.71 sgs 1.62 poisson 12.18 ms
+s5-E-r1 step 22.92 momentum 7.03 sgs 1.99 poisson 12.12 ms
+s5-E-r2 step 22.94 momentum 7.03 sgs 2.00 poisson 12.10 ms
+s5-E-r3 step 22.87 momentum 7.03 sgs 1.99 poisson 12.09 ms
+s5-F-r1 step 24.17 momentum 8.71 sgs 1.62 poisson 12.18 ms
+s5-F-r2 step 24.14 momentum 8.71 sgs 1.61 poisson 12.12 ms
+s5-F-r3 step 24.09 momentum 8.71 sgs 1.63 poisson 12.16 ms
+x4-A-r1 step 415.75 momentum 212.35 sgs 30.59 poisson 159.22 ms
+x4-A-r2 step 415.78 momentum 212.40 sgs 30.72 poisson 159.08 ms
+x4-A-r3 step 415.59 momentum 212.20 sgs 30.54 poisson 159.27 ms
+x4-B-r1 step 346.89 momentum 143.39 sgs 30.62 poisson 159.31 ms
+x4-B-r2 step 346.60 momentum 143.44 sgs 30.54 poisson 159.04 ms
+x4-B-r3 step 346.32 momentum 143.30 sgs 30.58 poisson 158.92 ms
+x4-E-r1 step 321.70 momentum 111.35 sgs 37.90 poisson 158.89 ms
+x4-E-r2 step 321.77 momentum 111.55 sgs 37.99 poisson 158.64 ms
+x4-E-r3 step 321.47 momentum 111.38 sgs 37.96 poisson 158.59 ms
+x4-F-r1 step 346.31 momentum 143.49 sgs 30.58 poisson 158.66 ms
+x4-F-r2 step 347.05 momentum 143.50 sgs 30.49 poisson 159.48 ms
+x4-F-r3 step 346.49 momentum 143.56 sgs 30.60 poisson 158.78 ms
+end 2026-12-12T23:30:53Z
+== 336-X-a005ef-m2 end 2026-12-12T23:30:53Z rc=0

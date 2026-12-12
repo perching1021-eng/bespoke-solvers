@@ -1,0 +1,47 @@
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/aniruddhs/bespoke-solvers/results/build-a005
+[  2%] Built target case_grid
+[  5%] Building CXX object CMakeFiles/ch395_core.dir/src/core/report.cpp.o
+[ 12%] Building CXX object CMakeFiles/chan_solver.dir/src/core/comm.cpp.o
+[ 12%] Building CXX object CMakeFiles/chan_solver.dir/src/core/fieldio.cpp.o
+[ 12%] Building CXX object CMakeFiles/chan_solver.dir/src/core/decomp.cpp.o
+[ 15%] Building CXX object CMakeFiles/chan_solver.dir/src/core/transpose.cpp.o
+[ 17%] Building CXX object CMakeFiles/chan_solver.dir/src/core/poisson_fft.cpp.o
+[ 20%] Building CXX object CMakeFiles/chan_solver.dir/src/core/poisson_mg.cpp.o
+[ 22%] Building CXX object CMakeFiles/chan_solver.dir/src/case/grid.cpp.o
+[ 25%] Building CXX object CMakeFiles/chan_solver.dir/src/case/pressure.cpp.o
+[ 27%] Building CXX object CMakeFiles/chan_solver.dir/src/core/procgrid.cpp.o
+[ 30%] Building CXX object CMakeFiles/chan_solver.dir/src/case/channel.cpp.o
+[ 32%] Building CXX object CMakeFiles/chan_solver.dir/src/case/stats.cpp.o
+[ 35%] Linking CXX static library libch395_core.a
+[ 47%] Built target ch395_core
+[ 55%] Linking CXX executable test_core_mpi
+[ 55%] Linking CXX executable test_config
+[ 55%] Linking CXX executable ch395
+[ 57%] Built target ch395
+[ 60%] Built target test_core_mpi
+[ 62%] Built target test_config
+[ 65%] Linking CXX static library libchan_solver.a
+[ 65%] Built target chan_solver
+[ 67%] Building CXX object CMakeFiles/test_mg.dir/tests/test_mg.cpp.o
+[ 72%] Building CXX object CMakeFiles/test_m1.dir/tests/test_m1.cpp.o
+[ 72%] Building CXX object CMakeFiles/test_m4.dir/tests/test_m4.cpp.o
+[ 77%] Building CXX object CMakeFiles/test_m3.dir/tests/test_m3.cpp.o
+[ 77%] Building CXX object CMakeFiles/test_procgrid.dir/tests/test_procgrid.cpp.o
+[ 82%] Building CXX object CMakeFiles/test_m2.dir/tests/test_m2.cpp.o
+[ 82%] Building CXX object CMakeFiles/channel395.dir/src/case/main.cpp.o
+[ 85%] Linking CXX executable test_procgrid
+[ 85%] Built target test_procgrid
+[ 87%] Linking CXX executable test_m2
+[ 87%] Built target test_m2
+[ 90%] Linking CXX executable test_m4
+[ 92%] Linking CXX executable test_m1
+[ 92%] Built target test_m4
+[ 92%] Built target test_m1
+[ 95%] Linking CXX executable test_m3
+[ 97%] Linking CXX executable test_mg
+[ 97%] Built target test_m3
+[ 97%] Built target test_mg
+[100%] Linking CXX executable channel395
+[100%] Built target channel395

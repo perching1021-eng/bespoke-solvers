@@ -1,0 +1,20 @@
+== 333-X-a005-vectdump-m2 slot X start 2026-12-12T23:00:21Z load 0.38
+dump rc 0 
+total 13220
+drwxrwxr-x  2 aniruddhs aniruddhs     4096 Dec 13 04:30 .
+drwxrwxr-x 36 aniruddhs aniruddhs     4096 Dec 13 04:30 ..
+-rw-rw-r--  1 aniruddhs aniruddhs    65144 Dec 13 04:30 channel.o
+-rw-rw-r--  1 aniruddhs aniruddhs 13459741 Dec 13 04:30 vect.txt
+-- functions: 18
+;; Function chan::Channel::rhs (_ZN4chan7Channel3rhsERN4core8VecFieldE, funcdef_no=4094, decl_uid=96785, cgraph_uid=2022, symbol_order=2021) | Analyzing loop at src/case/channel.cpp:119
+    src/case/channel.cpp:119:23: missed:  not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+;; Function chan::Channel::rhs (_ZN4chan7Channel3rhsERN4core8VecFieldE, funcdef_no=4094, decl_uid=96785, cgraph_uid=2022, symbol_order=2021) | Analyzing loop at src/case/channel.cpp:120
+    src/case/channel.cpp:120:27: missed:  not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+;; Function chan::Channel::rhs (_ZN4chan7Channel3rhsERN4core8VecFieldE, funcdef_no=4094, decl_uid=96785, cgraph_uid=2022, symbol_order=2021) | Analyzing loop at src/case/channel.cpp:129
+    src/case/channel.cpp:129:85: note:  LOOP VECTORIZED
+;; Function chan::Channel::rhs (_ZN4chan7Channel3rhsERN4core8VecFieldE, funcdef_no=4094, decl_uid=96785, cgraph_uid=2022, symbol_order=2021) | Analyzing loop at src/case/channel.cpp:129
+    src/case/channel.cpp:129:85: note:  LOOP VECTORIZED
+;; Function chan::Channel::rhs (_ZN4chan7Channel3rhsERN4core8VecFieldE, funcdef_no=4094, decl_uid=96785, cgraph_uid=2022, symbol_order=2021) | Analyzing loop at src/case/channel.cpp:129
+    src/case/channel.cpp:129:98: missed:   not vectorized: latch block not empty.
+end 2026-12-12T23:00:23Z
+== 333-X-a005-vectdump-m2 end 2026-12-12T23:00:23Z rc=0
