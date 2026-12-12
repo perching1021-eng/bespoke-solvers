@@ -35,3 +35,4 @@ F falls by more than the repeat spread at np 4/5/8, results identical, ctest gre
 ## Notes log
 - 2026-12-12 22:24 UTC aniruddh: created
 - 2026-12-12 22:24 UTC aniruddh: claimed
+- 2026-12-12 22:24 UTC aniruddh: Code 2170063 on aniruddh/A-023-mg-ghosts (worktree results/wt-a021). Lab-2 job 327 queued 22:55Z (A/B vs build-a021, outputs results/a023 on lab-2).
