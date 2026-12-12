@@ -45,7 +45,9 @@ $\Delta t$ 0.15, see Algorithm), and the same velocity on 4 ranks as on 1. The g
 `profiles.dat`; the half windows partition the full window (counts, times, weighted means); 1 and 4 ranks give the same profiles; and
 `bench/run_scaling.py --parser runjson` and `compare.py --halves` run on the output.
 `tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks, with fixed and with
-adaptive $\Delta t$ (A-007; the adaptive case also checks that $\Delta t$ moved). `outputs_test.py` check 6: with adaptive $\Delta t$ the
+adaptive $\Delta t$ (A-007; the adaptive case also checks that $\Delta t$ moved), each also with `time.pressure_stages=last` and the
+`previous` guess (O-016; and `last` must give a different field than `all`). The `extrapolated` guess is not covered: a restart starts it
+from $p^n$ by design. `outputs_test.py` check 6: with adaptive $\Delta t$ the
 full window is the *time*-weighted mean of the halves (a sample-weighted combination misses by 4e-5). That needs `p`'s ghosts
 exchanged after reading a restart file, and deterministic FFTW plans (`FFTW_ESTIMATE`). Both were added in A-001.
 `tests/fftw_plan_test.sh` (ctest `solver_fftw_plan`, A-002), on 4 ranks: `poisson.fftw_plan=measure` with a new
