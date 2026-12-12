@@ -1,0 +1,109 @@
+{
+ "schema": 1,
+ "slug": "a012-mg-trend-lab-12900k-2",
+ "kind": "benchmark",
+ "question": "A-012: V(2,1) cycles per solve and cost factor F vs the FFT solve against mesh size (40x50x60 to 240x76x360), np 1 and 5, cold random-rhs solves (test_mg bench)",
+ "created_utc": "2026-12-12T18:25:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "7fbd701",
+  "branch": "aniruddh/A-012-mg-prototype",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 273-X-a012-mg-trend-m2 (job.sh): mpirun -n NP --bind-to core --map-by core test_mg GRID 1,1,NP bench",
+ "parser": "test_mg bench lines (summary.md)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "rows": [
+   {
+    "mesh": "40x50x60",
+    "np": 1,
+    "fft_ms": 2.025,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.97,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.048,
+    "F_1e-6": 4.83
+   },
+   {
+    "mesh": "40x50x60",
+    "np": 5,
+    "fft_ms": 0.428,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 2.7,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.048,
+    "F_1e-6": 6.64
+   },
+   {
+    "mesh": "60x76x90",
+    "np": 1,
+    "fft_ms": 8.161,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.54,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.048,
+    "F_1e-6": 3.73
+   },
+   {
+    "mesh": "60x76x90",
+    "np": 5,
+    "fft_ms": 1.869,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.69,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.048,
+    "F_1e-6": 4.08
+   },
+   {
+    "mesh": "120x76x180",
+    "np": 1,
+    "fft_ms": 42.817,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.27,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.046,
+    "F_1e-6": 3.08
+   },
+   {
+    "mesh": "120x76x180",
+    "np": 5,
+    "fft_ms": 14.439,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.48,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.046,
+    "F_1e-6": 3.49
+   },
+   {
+    "mesh": "240x76x360",
+    "np": 1,
+    "fft_ms": 207.157,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.2,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.046,
+    "F_1e-6": 2.91
+   },
+   {
+    "mesh": "240x76x360",
+    "np": 5,
+    "fft_ms": 76.485,
+    "cycles_1e-3": 2.0,
+    "F_1e-3": 1.91,
+    "cycles_1e-6": 5.0,
+    "factor_per_cycle": 0.046,
+    "F_1e-6": 4.55
+   }
+  ]
+ }
+}
