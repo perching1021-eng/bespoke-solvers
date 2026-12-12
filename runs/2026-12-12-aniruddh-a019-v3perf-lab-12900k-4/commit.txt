@@ -1,0 +1,1 @@
+f904bed solver(core,case): run.dims auto for mg avoids grids that agglomerate large levels: PoissonMG::spanRatio (critical-path work over the hierarchy); pick the cheapest halo within 5 % of the best span (A-015 item d, #74)
