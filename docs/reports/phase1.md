@@ -16,7 +16,8 @@
    (`t017-z2-w24`). It also meets the bar on a held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned.
    - **But it fails the refinement-consistency gate on $u'^+$.** On a mesh 1.5× finer in every direction, the streamwise
      fluctuation error *grows* beyond $2\sigma$, while every other quantity improves.
-   - So 40×50×60 passes $u'^+$ partly by cancellation, which is exactly what that gate exists to catch (§4).
+   - The error sits mostly in the outer layer, where $u'$ is under-predicted, and refinement makes that worse. So the 40×50×60
+     pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
    - **[pending]** whether the next mesh, 60×76×90, is consistent (run in progress).
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
@@ -99,8 +100,13 @@ $\varepsilon + 2\sigma \le$ bar.
     | $w'^+$ | 0.071 | 0.058 | −0.013 | 0.019 |
     | $-\overline{u'v'}^+$ | 0.020 | 0.015 | −0.005 | 0.020 |
 
-  - The $u'^+$ peak moves from 2.77 at $y^+ = 10.5$ to 2.63 at $y^+ = 12.9$: closer to the right height, lower in magnitude. The coarse
-    mesh's smaller error is partly a cancellation.
+  - **Where the error lives:** 70–80 % of the $u'^+$ error norm comes from the outer layer, $y^+ > 100$. There both meshes under-predict
+    $u'$ (by 0.10 and 0.13 on average), and refinement lowers $u'$ at every height above $y^+ \approx 5$ instead of moving it towards the
+    DNS. The near-wall peak (2.77 at $y^+$ 10.5, then 2.63 at 12.9; DNS 2.74 at 14.2) carries little weight in the norm.
+  - So this is a non-monotone convergence of the outer-layer $u'$, not mainly a peak effect. Candidate causes, none tested:
+    - the WALE length scale on anisotropic cells (`anisotropic-les-length-scale` on the shortlist);
+    - the outer-layer resolution in $y$;
+    - the second-order convection scheme.
   - The refined run itself passes the bar on every quantity.
   - Under the 16-turnover base the difference had been hidden by noise.
   - **[pending]** whether 60×76×90 is itself consistent against 90×114×135 (running). If it is, the scorecard moves to that mesh, at a
