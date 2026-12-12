@@ -1,0 +1,10 @@
+== mpirun -n 1 --bind-to core --map-by core --report-bindings
+[aniruddh-lab-12900k:2274226] Rank 0 bound to package[0][core:L0]
+== mpirun -n 2 --bind-to core --map-by core --report-bindings
+[aniruddh-lab-12900k:2274230] Rank 0 bound to package[0][core:L0]
+[aniruddh-lab-12900k:2274230] Rank 1 bound to package[0][core:L1]
+== mpirun -n 4 --bind-to core --map-by core --report-bindings
+[aniruddh-lab-12900k:2274235] Rank 0 bound to package[0][core:L0]
+[aniruddh-lab-12900k:2274235] Rank 1 bound to package[0][core:L1]
+[aniruddh-lab-12900k:2274235] Rank 2 bound to package[0][core:L2]
+[aniruddh-lab-12900k:2274235] Rank 3 bound to package[0][core:L3]
