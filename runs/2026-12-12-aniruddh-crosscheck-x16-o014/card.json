@@ -1,0 +1,35 @@
+{
+  "spec_sha": "97270f69751e",
+  "accuracy": "INCOMPLETE",
+  "holdout": "INCOMPLETE",
+  "refinement": "INCOMPLETE",
+  "perf": "PASS",
+  "overall": "INCOMPLETE",
+  "claimable": false,
+  "replicated": true,
+  "machines": [
+    "aniruddh-lab-12900k",
+    "aniruddh-laptop"
+  ],
+  "speedups": {
+    "x16": {
+      "aniruddh-laptop": {
+        "1": 4.7543055581869345,
+        "2": 5.932930066811567,
+        "4": 6.953729720765872
+      },
+      "aniruddh-lab-12900k": {
+        "1": 4.702191505136764,
+        "2": 5.968086123343969,
+        "4": 7.4123102631380435
+      }
+    }
+  },
+  "reasons": [
+    "[accuracy] no accuracy evidence",
+    "[holdout] chan590 missing",
+    "[holdout] no configs to check for retuning",
+    "[refinement] no refined-mesh evidence"
+  ],
+  "projection": {}
+}

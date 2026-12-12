@@ -1,0 +1,43 @@
+spec v1 sha256:97270f69751e
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  missing in manifest
+
+== 2. Hold-out cases (no retuning) ==
+  chan590: missing (required)
+  chan180: missing (optional)
+  config check: no run.json configs in manifest
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  missing (no 'refinement' entry in the manifest)
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=x16 machine=aniruddh-laptop
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.5501       1.931     0.271       0.2     4.75  ok
+       2      0.3366       1.474     0.271       0.2     5.93  ok
+       4       0.243       1.247     0.271       0.2     6.95  ok
+  size=x16 machine=aniruddh-lab-12900k
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.4623       1.605     0.271       0.2     4.70  ok
+       2      0.2747        1.21     0.271       0.2     5.97  ok
+       4       0.176      0.9632     0.271       0.2     7.41  ok
+  headline (x16, max common np) speedup per machine: aniruddh-laptop: 6.95x, aniruddh-lab-12900k: 7.41x
+  replication: PASS (2 machines, disagreement 6%, limit 25%)
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: no records with --mpicount profiles
+  ours: record perf-ours-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy INCOMPLETE | holdout INCOMPLETE | refinement INCOMPLETE | perf+replication PASS
+  NOT CLAIMABLE (INCOMPLETE); measured speedup so far = aniruddh-laptop: 6.95x, aniruddh-lab-12900k: 7.41x (do not quote)
+   - [accuracy] no accuracy evidence
+   - [holdout] chan590 missing
+   - [holdout] no configs to check for retuning
+   - [refinement] no refined-mesh evidence
