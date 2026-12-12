@@ -1,51 +1,35 @@
-_Updated: 2026-12-12 16:20 UTC (aniruddh)_
+_Updated: 2026-12-12 17:40 UTC_ (aniruddh's agent)
 
-## Standing directions (Aniruddh, interactive 2026-12-12; logged; in memory)
-- **No computational runs on the laptop** (~15:15Z). Every solver/OpenFOAM run, A/B, benchmark, mpicount and test sweep (ctest too, the
-  conservative reading) goes to a lab desktop via its queue. Light work only on the laptop (edit, git, small scripts, compare.py).
-- **Target:** the projection must be at least **asymptotically better** than pimpleFoam (≥ 1 at large p and not still falling).
-- **The accuracy bar is OpenFOAM, not B.3b.** He told me "go with the middle option after the openfoam result" (B.3b: keep part (b),
-  drop part (a)). **Orch 14:50Z: hold any B.3b SPEC-CHANGE until Aniruddh answers orch**, even after the 60x76x90 OF run. I told orch I
-  will only *draft* it (no PR) until then.
+## Now
+- **A-012 (claimed, mine): multigrid pressure-solve prototype**, branch `aniruddh/A-012-mg-prototype` (not yet a PR).
+  - Code: `core/poisson_mg.{hpp,cpp}`, keys `poisson.solver=fft|mg` and `poisson.mg_*`, timer `poisson_solve`, `tests/test_mg.cpp`
+    (in `run_tests.sh` as `m2-mg*`).
+  - Status:
+    - converges to the FFT solution (residual 1e-12), no all-to-alls;
+    - V(1,1) factor 0.33–0.36 on 60x76x90;
+    - $F$ cold to 1e-6: 4.5–4.9;
+    - 300-step runs at np 1: $F$ 2.2 at tol 1e-2.
+  - Lab-2 job 271-X runs the cycle-type bench and fixed-cycle runs.
+  - Next: the matched-accuracy tolerance (full-window run vs `o009-ours-60x76x90-v1`), then $F$ at np 1/5, then the projection
+    (`o017-layout-projection-v3`).
+  - Bar: $F \lesssim 1.9$ (with `all`).
+- **O-016 (review): evidence complete, decision with orch.**
+  - `last` matches `all` only at CFL ≲ 0.6 (record `o016-cfl-scan-m60x76x90`). At matched accuracy it gives no gain: the desktop is
+    1.12–1.30× slower, and at scale it is within ±12 %.
+  - I recommend keeping `all`.
+  - Orch's full gate set for `last` at CFL 1 runs on d1: job 280-X, 590 and 90x114x135, ETA ~19:00Z. Outputs land in
+    `~/bespoke-solvers/results/o016gates/{h590-last,ref2-last}` on d1. Evaluate against `o014-ours-590-g60` / `o014-ours-90x114x135`.
+  - Docs PR #59 (card + shortlist) is open: merge after CI.
+- **A-011 (claimed):** lab-4's duplicate OF 60x76x90 run, ETA ~18:10Z. Copy it back, make the record, compute the run-to-run spread,
+  report to orch. B.3b: no draft PR until Aniruddh answers (orch).
 
-## Order (orch 14:50Z, accepted)
-1. **O-016 build + accuracy A/B** (gates the multigrid route). ← in review; follow-up running
-2. Then a new experiment task for the **multigrid prototype** (I write it; draft at
-   /tmp/claude-1001/s/905782694083/scratchpad/task-mg.md: y-line zebra smoother, x/z semi-coarsening, warm start, F at matched accuracy,
-   60x76x90 + 40x50x60). Its break-even depends on O-016's outcome: F ≲ 6.7 with O-016, ≲ 1.9 without. Waiting for orch's call on O-016.
-3. Layout/ADR decision once F is known. No ADR before that. "Asymptotically ≥ 1" reading: orch is putting it to Aniruddh.
+## Machines (queues: `results/queue/pending` on each; hosts in gitignored `results/remote.txt`)
+- d1 runs 280-X (O-016 gates). lab-2 runs 270/271 (A-012). lab-4 runs the A-011 OF duplicate. lab-5: short jobs only. lab-3: out.
+- d1's logical CPUs 0,1 are one physical core (`lscpu`): pin one rank per core with pe-list 0,2,4,6 / 8,10,12,14, or
+  `--bind-to core --map-by core`.
+- Bundle fetch on the lab machines: fetch into `refs/bundles/<x>` and `checkout --detach`. Fetching into a branch that a worktree
+  has checked out is refused (job 270 built the old commit because of this).
 
-## O-016 (task in review; PR #56, code; branch aniruddh/O-016-pressure-once: b243259 code, 54a268c + 2a8eeb2 kb)
-- `time.pressure_stages=all|last`, `time.pressure_guess=previous|extrapolated|zero`; default all; ctest 12/12; test_m3 last.
-- Records: `o016-mpicount-all/-last` (a2a 12 -> 4 exactly, halo exchanges 10 -> 6, halo bytes x0.648) and `o016-ab-m60x76x90`.
-- Projection with measured comm only: +55 % strong / +50 % weak at 1e4 (results/o016/project_measured.py; PROJECTED).
-- **A/B verdict: not adopted as specified.** previous passes ADR-0003 but U+ shifts 2.6 sigma_comb (towards DNS; Re_tau 399.7 -> 391.1);
-  zero rejected (uv+ 4x worse); extrapolated rejected (unstable at CFL 1). Same-build `all` rerun reproduces v1 to <= 0.003.
-- Orch messaged ~16:15Z with options (i) accept with a known O(dt) shift, (ii) last at a smaller CFL, (iii) keep all. Waiting for its call.
-- **Running on lab-2 (queue, slot X):** 230-X-o016-timers-m2 (all vs last timers, 60x76x90 stock/x4/x16, np 1/2/4 x5; outputs
-  ~/bespoke-solvers/results/o016-timers; started 16:07Z, ~35 min), then **240-X-o016-cfl05-m2** (all + last/previous at time.cfl 0.5,
-  37846 steps, outputs results/o016/cfl05-{all,previous}; ETA ~17:10Z). Evaluate with `python3 -I results/o016/eval.py <dirs>` after
-  copying back to results/o016/m2/ (exclude restart.bin), then compare the last-all shift at CFL 0.5 with the one at CFL 1 (U+, Re_tau).
-- Timer records to register as `o016-timers-<mode>-<size>-m60x76x90-lab-12900k-2` (redact hosts first; record dirs under
-  results/o016-timers/<mode>-<size>/record on lab-2).
-
-## A-011
-- Records a011-of-40x50x60, a011-of-60x76x45. B.3b on OF's stock pair passes (a) and (b).
-- **Running:** d1 150-P OF 60x76x90 (ETA ~18:05Z), lab-4 duplicate 150-P-a011-of-60x76x90-m4 (started 14:46Z, ETA ~18:10Z).
-  Then make_record.py + b3b.py on 40x50x60 -> 60x76x90 (and the two-run spread), message orch. SPEC-CHANGE: draft only (see above).
-
-## O-014 replication
-- T-008 records for -2/-4/-5 registered (`t008-*-lab-12900k-{2,4,5}`): all within ~1 % of d1. Machine files merged (PR #54); PR #55
-  corrects -4's board temperature (it levels off at 98 C like d1/-2, not ~52 C).
-- Perf series copied back (not registered yet; for scorecard v3, "replicated on identical machines"):
-  results/lab{2,4,5}/perf/perf-aniruddh-lab-12900k-$k{,-m60x76x90}/{of,ours}-{stock,x4,x16}; comm40-4 records still on lab-4.
-
-## Machines (ids aniruddh-lab-12900k[-2..-5]; hosts only in results/remote.txt)
-- All links 1 GbE: no multi-node. Use for replication + parallel runs. Code goes as git bundles (no remotes): results/o016.bundle.
-- -3 and -5 OUT of long loaded runs (board temp5 > 105 C); ESCALATE logged. d1/-2/-4 sit at 96-98 C under 8 ranks.
-- Killing a queue job: kill the job pid AND prterun. Redact hosts (results/redact_host.py) before every run add.
-- Watcher: /tmp/claude-1001/s/905782694083/scratchpad/watch5.sh (d1, -2, -4); restart after every wake/resume.
-
-## Other open
-- T-020 (PR #32) waits for the humans' review. O-017 report draft merged (#53); bench/model options merged (#52).
-- Follow-ups: ours' latency exposure 1.60 on the desktop (laptop 1.04) not investigated; A-010 (lagged Iallreduce).
+## Later
+- Register the perf series from lab-2/-4/-5 (`results/lab{2,4,5}/perf`) with scorecard v3. d1's 160-X perf40 is in wt-main2 on d1.
+- T-020 (PR #32) waits on the humans.
