@@ -1,8 +1,10 @@
 # Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-12)
 
 > **Draft for review by both humans** (T-020's definition of done). Items marked **[pending]** close before Wed 16 December:
-> - the second laptop's runs (replication);
-> - whether 60×76×90 passes the refinement check against a 1.5× finer mesh (running), and with it the choice of scorecard mesh;
+> - the choice of scorecard mesh. 60×76×90 passes the refinement check against a 1.5× finer mesh (§4), so it is the recommended
+>   mesh; its 590 hold-out (running) and its timing series are still to come;
+> - the second machine's runs (replication). Since 12 December the main machine is a lab desktop (i9-12900K), and the laptop is
+>   the second machine;
 > - the final scorecard.
 >
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35).
@@ -18,7 +20,9 @@
      fluctuation error *grows* beyond $2\sigma$, while every other quantity improves.
    - The error sits mostly in the outer layer, where $u'$ is under-predicted, and refinement makes that worse. So the 40×50×60
      pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
-   - **[pending]** whether the next mesh, 60×76×90, is consistent (run in progress).
+   - **The next mesh, 60×76×90, passes the same gate** against 90×114×135 (`o014-ours-90x114x135`): every quantity improves or
+     holds, and the $u'^+$ error stops growing. So 40×50×60 is not mesh-converged and 60×76×90 is, to the gate's tolerance. It is
+     the recommended scorecard mesh, at roughly 5× our cost per turnover. **[pending]** its 590 hold-out and timing series.
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
    - its largest accurate time step is the stock 0.2.
@@ -109,8 +113,26 @@ $\varepsilon + 2\sigma \le$ bar.
     - the second-order convection scheme.
   - The refined run itself passes the bar on every quantity.
   - Under the 16-turnover base the difference had been hidden by noise.
-  - **[pending]** whether 60×76×90 is itself consistent against 90×114×135 (running). If it is, the scorecard moves to that mesh, at a
-    higher cost per turnover. If it is not, the convergence of $u'$ under refinement is a Phase-2 item (scheme or SGS model).
+  - **One level finer, it converges** (`o014-ours-90x114x135`, plan fixed before the run): 60×76×90 against 90×114×135 passes on every
+    quantity, and the refined run passes the bar.
+
+    | q | 60×76×90 | 90×114×135 | change | $2\sigma_\text{comb}$ |
+    |---|---|---|---|---|
+    | $U^+$ | 0.050 | 0.021 | −0.029 | 0.005 |
+    | $u'^+$ | 0.091 | 0.085 | −0.005 | 0.022 |
+    | $v'^+$ | 0.043 | 0.030 | −0.013 | 0.010 |
+    | $w'^+$ | 0.058 | 0.044 | −0.014 | 0.019 |
+    | $-\overline{u'v'}^+$ | 0.015 | 0.011 | −0.004 | 0.016 |
+
+    - The outer-layer under-prediction of $u'$ stays at about −0.12 to −0.13 instead of growing, and the near-wall peak moves to the
+      DNS location (2.60 at $y^+$ 14.3; DNS 2.74 at 14.2). $\mathrm{Re}_\tau$ is 388.5 (DNS 392.24).
+    - Reading of the three meshes: at 40×50×60 a near-wall over-prediction ($+0.15$ for $y^+ < 5$) partly offsets the outer-layer
+      under-prediction, which makes its $u'^+$ error look smaller than it is. 40×50×60 is therefore not converged, and 60×76×90 is,
+      to the gate's tolerance.
+    - The remaining $u'^+$ error (about 9 %, mostly outer layer) is within the bar. It is a model or numerics property, not a
+      resolution one: the candidate causes above are Phase-2 items.
+    - Provenance: the spin-up ran on the laptop and the statistics on the lab desktop. The solver source is identical (no commits under
+      `solvers/` between the two builds), and the record says so.
 - **Hold-out with the same build** (`o001-ours-590-v1`): bitwise identical to `o001-ours-590`.
 
 **Speed** ([v0-performance.md](v0-performance.md), T-018). Both codes run at three sizes (the stock box replicated 1×, 4×, 16×), on
