@@ -4,8 +4,9 @@
 //   test_m3 laminar  <grid16> <grid32> <dims>         steady laminar channel, 2nd order, forcing
 //   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
-//   test_m3 decomp   <grid> <dims> <outdir> <label> [les]   20 steps; same result on every layout
-//                    (label 1, or les1 with WALE on, is the 1-rank reference)
+//   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg]   20 steps; same result on every layout
+//                    (label 1, or les1 with WALE on, is the 1-rank reference). With mg: poisson.solver=mg solved to 1e-12 on a
+//                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-8 of max |U|
 //   test_m3 last     <grid> <dims> <outdir> <label> <guess>  O-016: time.pressure_stages=last with guess previous |
 //                    extrapolated | zero: 20 steps, one projection per step, div U at round-off after every step, bulk held,
 //                    and the same result on every layout (label last-<guess>-1 is the 1-rank reference)
@@ -231,7 +232,7 @@ static void testInviscid(const char* grid, const char* dims, double mgTol) {
 
 // ---------------------------------------------------------------- decomp
 static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les,
-                       const char* lastGuess = nullptr) {
+                       const char* lastGuess = nullptr, bool mg = false) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
     banner(d, lastGuess ? "last" : "decomp");
@@ -247,7 +248,12 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         if (P.pressureGuess == chan::PressureGuess::Extrapolated) P.dt = 0.15;
         if (d.rank == 0) std::printf("time.pressure_stages last, time.pressure_guess %s, dt %.2f\n", lastGuess, P.dt);
     }
-    if (d.rank == 0) std::printf("LES (WALE) %s\n", les ? "on" : "off");
+    if (mg) {   // A-013: the explicit terms on a grid with x split (FFT needs px = 1); a tight solve, so only the layout differs
+        P.poissonSolver = chan::PoissonSolver::Mg;
+        P.mg.tol = 1e-12;
+        P.mg.maxCycles = 60;
+    }
+    if (d.rank == 0) std::printf("LES (WALE) %s, poisson.solver %s\n", les ? "on" : "off", mg ? "mg (tol 1e-12)" : "fft");
     Channel c(d, g, P);
     c.U[0].setInterior([&](int i, int j, int k) {
         double y = c.yc(j);
@@ -274,7 +280,8 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
                             cfl, div, b, c.force());
         }
     }
-    report(d, "decomp: still divergence-free after 20 steps", c.maxDiv() < 1e-12);
+    const double divEnd = c.maxDiv();
+    report(d, "decomp: still divergence-free after 20 steps", divEnd < (mg ? 1e-9 : 1e-12), fmt(" (%.1e)", divEnd));
     if (lastGuess) {
         report(d, "last: one projection per step", c.timers.projections == 20, fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
         report(d, "last: div U at round-off after every step", divMax < 1e-12, fmt(" (max %.2e)", divMax));
@@ -303,7 +310,7 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         }
         if (fa) std::fclose(fa);
         if (fb) std::fclose(fb);
-        const bool ok = maxd >= 0 && maxd < 1e-10 * maxv;
+        const bool ok = maxd >= 0 && maxd < (mg ? 1e-8 : 1e-10) * maxv;
         std::printf("%s decomp: same velocity as the 1-rank run (max diff %.2e, max |U| %.3f)\n", ok ? "PASS" : "FAIL",
                     maxd, maxv);
         if (!ok) ++nfail;
@@ -316,8 +323,14 @@ static int run(int argc, char** argv) {
     if (cmd == "proj" && argc >= 4) testProj(argv[2], argv[3]);
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
-    else if (cmd == "decomp" && argc >= 6)
-        testDecomp(argv[2], argv[3], argv[4], argv[5], argc >= 7 && std::string(argv[6]) == "les");
+    else if (cmd == "decomp" && argc >= 6) {
+        bool les = false, mg = false;
+        for (int a = 6; a < argc; ++a) {
+            les = les || std::string(argv[a]) == "les";
+            mg = mg || std::string(argv[a]) == "mg";
+        }
+        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg);
+    }
     else if (cmd == "last" && argc >= 7)
         testDecomp(argv[2], argv[3], argv[4], argv[5], false, argv[6]);
     else {

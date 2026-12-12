@@ -41,6 +41,9 @@ with the case's grading 10.7, layout independence; `test_m3 inviscid <grid> <dim
 `test_m3 last` (O-016): `time.pressure_stages=last` with each guess, 20 steps on 1 and 4 ranks: one projection per step,
 $\max|\nabla\cdot U| < 10^{-12}$ and the bulk velocity held after **every** step, CFL below 1.2 (stable; `extrapolated` runs at
 $\Delta t$ 0.15, see Algorithm), and the same velocity on 4 ranks as on 1. The golden and restart tests stay on the default `all`.
+`test_m3 decomp ... mg` (A-013): the same 20 steps with `poisson.solver=mg` solved to $10^{-12}$ on $p_x \times 1 \times p_z$ grids
+(1x1x1, 2x1x1, 2x1x3, 4x1x2, with and without WALE; ctest m3-dxz-*, m4-dlxz-*). Each is compared with the 1-rank FFT run to $10^{-8}$ of
+$\max|U|$. This checks the explicit terms with $x$ split.
 `tests/test_m4.cpp` (WALE vs the textbook formula on a linear field; $\nu_t = 0$ in plane shear; LES layout independence).
 `tests/outputs_test.py` (ctest `solver_outputs`, O-006): `run.json` keys and timers; `profile.csv` equals an independent centre-and-fold of
 `profiles.dat`; the half windows partition the full window (counts, times, weighted means); 1 and 4 ranks give the same profiles; and

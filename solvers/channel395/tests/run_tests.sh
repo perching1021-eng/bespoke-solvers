@@ -78,6 +78,12 @@ runs=(
   "m4-dles-4    4 test_m3 decomp $G 1,2,2 OUT les4 les"
   "m4-dles-6    6 test_m3 decomp $G 1,3,2 OUT les6 les"
   "m4-dles-8    8 test_m3 decomp $G 1,2,4 OUT les8 les"
+  "m3-dxz-1     1 test_m3 decomp $G 1,1,1 OUT xz1 mg"
+  "m3-dxz-2     2 test_m3 decomp $G 2,1,1 OUT xz2 mg"
+  "m3-dxz-6     6 test_m3 decomp $G 2,1,3 OUT xz6 mg"
+  "m3-dxz-8     8 test_m3 decomp $G 4,1,2 OUT xz8 mg"
+  "m4-dlxz-6    6 test_m3 decomp $G 2,1,3 OUT lesxz6 les mg"
+  "m4-dlxz-8    8 test_m3 decomp $G 4,1,2 OUT lesxz8 les mg"
 )
 fail=0
 for r in "${runs[@]}"; do
