@@ -1,6 +1,6 @@
 # Module: case (channel395 only)
 
-**Status:** implemented (salvaged 2026-12-11, previous attempt) · **Tasks:** T-012, T-015 (done), T-016 (blocked on O-006), A-001, O-006 · **ADR:** ADR-0006 (open, T-011)
+**Status:** implemented (salvaged 2026-12-11, previous attempt) · **Tasks:** T-012, T-015 (done), T-016 (blocked on O-006), A-001, O-006, A-006, A-007 · **ADR:** ADR-0006 (open, T-011)
 
 ## Purpose
 Everything specific to the channel395 case: the graded grid, the staggered discrete operators, low-storage RK3 + projection,
@@ -11,15 +11,17 @@ the constant-flow-rate forcing, the WALE eddy viscosity, running statistics, and
 |---|---|
 | `grid.hpp/.cpp` | the mesh from `tools/make_grid.py` (blockMesh's grading, full precision); weights and delta coefficients |
 | `pressure.hpp/.cpp` | the $y$ coefficients $a_j, b_j, c_j$ of $L = DG$; `applyPressureLaplacian` (an independent stencil version the tests check the FFT solver against) |
-| `channel.hpp/.cpp` | `chan::Channel`: storage (which face each array holds), `fillGhosts` (wall conditions), `rhs` (convection + full viscous stress), `step` (RK3 substeps), `project`, `updateNut` (WALE) |
-| `stats.hpp/.cpp` | per-row sums over $x$, $z$, time, kept separately for the two halves of the averaging window (`begin`, `split`); one `MPI_Reduce` per write. `write` produces `profiles.dat` (raw, both walls) and the profile CSV contract: `profile.csv` (full window) and, at the end of a run, `profile_h1.csv`/`profile_h2.csv`. CSV moments are centred per row, then folded onto the lower wall ($U$, $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$, $\nu_t$ symmetric; $\langle u'v'\rangle$ antisymmetric, lower-wall sign); `u_tau` $=\sqrt{\bar f\,\delta}$ from the mean driving force |
-| `main.cpp` | runs on `ch395::core::Env`: config keys (aliases `-dt`, `-steps`, ...; table at the top of the file), grid geometry recorded into the config, initial field (laminar + noise, OpenFOAM's field, restart), log, timers, restart files, `run.json` results |
+| `channel.hpp/.cpp` | `chan::Channel`: storage (which face each array holds), `fillGhosts` (wall conditions), `rhs` (convection + full viscous stress), `step` (RK3 substeps), `project`, `updateNut` (WALE), `cfl` (one global max), `setDt` (between steps only: RK3 stage 1 uses no history) |
+| `stats.hpp/.cpp` | per-row sums over $x$, $z$, time, kept separately for the two halves of the averaging window (`begin`, `split`); `sample(c, wt)` and `addForce(f, t, wt)` take a weight (1 with fixed $\Delta t$; the time the sample stands for with adaptive $\Delta t$, so a varying step does not bias the means); one `MPI_Reduce` per write. `write` produces `profiles.dat` (raw, both walls) and the profile CSV contract: `profile.csv` (full window) and, at the end of a run, `profile_h1.csv`/`profile_h2.csv`. CSV moments are centred per row, then folded onto the lower wall ($U$, $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$, $\nu_t$ symmetric; $\langle u'v'\rangle$ antisymmetric, lower-wall sign); `u_tau` $=\sqrt{\bar f\,\delta}$ from the mean driving force |
+| `main.cpp` | runs on `ch395::core::Env`: config keys (aliases `-dt`, `-steps`, ...; table at the top of the file), grid geometry recorded into the config, initial field (laminar + noise, OpenFOAM's field, restart), log, timers, restart files (`restart.txt`: time, step count, $\Delta t$), the CFL-adaptive step (`time.cfl`, `time.cfl_every`, `time.dt_max`; A-007), `run.json` results |
 
 ## Algorithm
 [`docs/design/channel395-v0.md`](../../../../docs/design/channel395-v0.md): §2 staggering and walls, §3 operators, §4 RK3 + projection, §7 WALE.
 
 ## Performance notes
-Per step (3 RK stages): ~10 halo exchanges, 12 all-to-alls (pressure solves), **3 global reductions** (flow rate, once per stage).
+Per step (3 RK stages): ~10 halo exchanges, 12 all-to-alls (pressure solves), **3 global reductions** (flow rate, once per stage),
+plus one global max per `time.cfl_every` steps with adaptive $\Delta t$. The CFL sweep and its reduction cost 87 µs, ~1 % of a step on
+the laptop (run record `a007-cfl-every-cost`); the sweep could fuse into `rhs`, which reads the same velocities.
 On the laptop the convection/stress kernel (`rhs`) takes 40–50% of the step and the pressure solve 25–45%. Measurements: `docs/reports/salvaged-2026-12-11.md`.
 
 ## Tests
@@ -29,8 +31,12 @@ with the case's grading 10.7, layout independence) and
 `tests/outputs_test.py` (ctest `solver_outputs`, O-006): `run.json` keys and timers; `profile.csv` equals an independent centre-and-fold of
 `profiles.dat`; the half windows partition the full window (counts, times, weighted means); 1 and 4 ranks give the same profiles; and
 `bench/run_scaling.py --parser runjson` and `compare.py --halves` run on the output.
-`tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks. That needs `p`'s ghosts
+`tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks, with fixed and with
+adaptive $\Delta t$ (A-007; the adaptive case also checks that $\Delta t$ moved). `outputs_test.py` check 6: with adaptive $\Delta t$ the
+full window is the *time*-weighted mean of the halves (a sample-weighted combination misses by 4e-5). That needs `p`'s ghosts
 exchanged after reading a restart file, and deterministic FFTW plans (`FFTW_ESTIMATE`). Both were added in A-001.
+`tests/fftw_plan_test.sh` (ctest `solver_fftw_plan`, A-002), on 4 ranks: `poisson.fftw_plan=measure` with a new
+`poisson.fftw_wisdom` file writes it; two runs that read it are bitwise identical; an unknown plan name stops the run.
 Layout tests can't catch a formula that is wrong identically on every layout: only reference values can (M4 found a real bug that way).
 `tests/golden_test.py` (ctest `solver_golden`, O-003): the fast "did the answer change?" check for optimisation PRs. 60 steps from the
 deterministic noisy laminar start (stock grid, $\Delta t$ 0.3, WALE) on 1 and 4 ranks; every `profile.csv` column and $u_\tau$ must match
@@ -40,6 +46,8 @@ run record that passes ADR-0003), then `python3 tests/golden_test.py --bless --b
 
 ## Open questions
 - Half windows are split by sample count over the *planned* window (`stats.start`, `time.steps`] and written only at the end of a run.
+  With adaptive $\Delta t$ the two halves then differ in simulated time by ~1–2 % (`a007-cfl1-0`: 988 vs 1001 units); a split by time
+  would need the end time in advance, and runs are defined in steps.
   A run stopped early (instability) writes `profile.csv` but no halves. Statistics are not part of the restart file, so each run is its own window.
 - The phase timers come from `chan::Timers` inside `Channel::step` (`momentum` = convection/stress + RK update, `poisson` = the whole projection
   incl. transposes, `halo`, `sgs`); there is no separate `transpose` timer yet.

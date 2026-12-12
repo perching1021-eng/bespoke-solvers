@@ -105,7 +105,7 @@ foreach(m m1 m2 m3 m4)
     "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
 endforeach()
 
-# Bitwise restart (A-001): 20 steps == 10 + restart + 10 on 1 and 4 ranks (tests/restart_test.sh).
+# Bitwise restart (A-001, A-007): 20 steps == 10 + restart + 10 on 1 and 4 ranks, fixed and adaptive dt (tests/restart_test.sh).
 add_test(NAME solver_restart COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/restart_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
@@ -115,6 +115,12 @@ set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
 add_test(NAME solver_golden COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden_test.py
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+
+# FFTW planning options (A-002): measure + wisdom round trip, bitwise with wisdom, unknown plan rejected (tests/fftw_plan_test.sh).
+add_test(NAME solver_fftw_plan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/fftw_plan_test.sh
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(solver_fftw_plan PROPERTIES TIMEOUT 900 ENVIRONMENT
   "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # Output contracts (O-006): run.json for bench/run_scaling.py, profile CSV + half windows for compare.py (tests/outputs_test.py).
