@@ -1,4 +1,35 @@
-_Updated: 2026-12-12 12:45 UTC (aniruddh)_
+_Updated: 2026-12-12 13:50 UTC (aniruddh)_
+
+## Orch 13:33Z (Aniruddh via orch): O-017 LAYOUT STUDY is my main task (claimed; subsumes A-012)
+- Find a decomposition + pressure solve that projects asymptotically >= pimpleFoam (strong and weak). Candidates: y-pencils px x 1 x pz;
+  3D blocks + distributed tridiagonal in y (A-004); halo-only multigrid pressure, warm-started; node-aware hybrids; whatever /scout finds.
+- Method: /scout first; asymptotic table on paper; ONE protected bench/model PR (as-built rows reproduce v2 + sens-bw2x exactly); project
+  1e3-1e6, strong+weak, 60x76x90 and 40x50x60, with/without O-016/O-015; two network scenarios (injection; bisection-limited a2a ~p^-1/3).
+  Deliverable docs/reports/layout-study.md + ADR (supersedes ADR-0006 x-pencils) as a separate PR if the layout changes.
+- My dates sent to orch (13:45Z msg): scouting + paper table Sun ~06:00Z; model PR Sun ~14:00Z; study note + ADR PR Mon ~10:00Z.
+- ASSUMPTION sent: halo-only MG iteration growth from pimpleFoam GAMG counts in our logs (np 1-16) + a literature law, with sensitivity.
+- O-016: deferred (stays claimed), built after the O-017 recommendation or in gaps. T-020 "Next" line added (42e4be3, PR #32).
+- Orch 13:21Z: any B.3b change = separate SPEC-CHANGE PR; report shows scorecard under current and changed rules side by side, stating
+  the change came after v2 was seen. #50 review note: show each mapped run's averaging starts after its own transient.
+
+## Machines (5 lab desktops, same model; ids aniruddh-lab-12900k[-2..-5]; hosts only in results/remote.txt)
+- All links 1 GbE (1000 Mb/s measured): NO multi-node runs. Use: replication + parallel accuracy runs.
+- Each has results/queue (runner.sh, monitor.sh), worktrees wt-main3 (2e221aa) and wt-ofref (a66d907). -3 has no gcc/git/pip.
+- **-3 is OUT:** board sensor temp5 hit 107 C under one 8-rank OF run (others 52-98 C). Queue STOPped, run killed, FAILED + ESCALATE logged.
+- Killing a queue job: runner does not setsid; kill the job pid AND prterun (OpenMPI 5), never `pkill -f run_accuracy.sh` over ssh (kills
+  your own ssh shell).
+- results/redact_host.py now maps admin-55/56/59/66/69 and 10.81.30.x to the machine ids. Run it before every `run add`.
+- Watcher: /tmp/claude-1001/s/905782694083/scratchpad/watch5.sh (d1, -2, -4, -5). Restart after every wake/resume.
+- Machine files: branch aniruddh/O-014-lab-machines-2-5 (2e221aa), no PR yet; add T-008 ceilings (records t008-*-lab-12900k-$k,
+  outputs results/t008-$k on each machine) then PR (docs only, author merges after CI).
+
+## Running now (UTC)
+- d1: 150-P OF 60x76x90 (ETA ~18:05Z), 151-E OF 40x50x60 (ETA ~13:55Z); then 160-X ours 40x50x60 perf (stock/x4/x16, wt-main2).
+- -2: 152-P OF 60x76x45 (ETA ~14:30Z); then 200-X T-008, 210-X perf (OF, ours 60x76x90, ours 40x50x60).
+- -4, -5: 200-X T-008 done 13:33Z; 210-X perf running (~70 min).
+- A-011 outputs: results/a011/a011-of-<mesh>/ on each machine (errors.json, compare.txt, courant.txt, logs). Copy back, redact, notes,
+  register a011-of-<mesh>; B.3b formula on pairs 40x50x60 vs 60x76x90 and o007-of-consistent vs 60x76x45; then the middle-option
+  SPEC-CHANGE PR (keep part (b) only; disclose A-011 and that it followed our u'+ failure).
 
 ## Aniruddh's directions (2026-12-12, interactive; logged DECISION; memory)
 - **Target:** the projection must be at least **asymptotically better** than pimpleFoam: at least 1 at the large-p end and not still
@@ -11,23 +42,6 @@ _Updated: 2026-12-12 12:45 UTC (aniruddh)_
   - With it, 40x50x60 passes (its 60x76x90 refinement passes the bar), so a 40x50x60 scorecard needs desktop perf for ours at
     stock/x4 (x16 exists, job 135) and 40x50x60 comm records.
   - Disclose the A-011 outcome, and that the change came after our u'+ failure.
-
-## Running now (desktop queue; watcher b4zjxd4sf on the laptop)
-- A-011, PR #50 (`run_accuracy.sh MESH=`; worktree `results/wt-ofref` at a66d907 on both machines):
-  - 150-P: 60x76x90, dt 0.125, 0.56 s/step, ETA about 18:10Z;
-  - 151-E: 40x50x60, dt 0.2, ETA about 13:50Z;
-  - 152-E: 60x76x45 (against stock o007-of-consistent), queued after 150.
-  - Outputs on the desktop in `results/a011/a011-of-<mesh>/`: errors.json, compare.txt, courant.txt, logs. Copy them back, redact, add
-    notes, register as `a011-of-<mesh>`.
-  - Then apply B.3b's formula: eps_ref - eps_base <= k sqrt(sig_ref^2 + sig_base^2), with k and the margin from spec.json's accuracy
-    section, as score.py does. Pairs: 40x50x60 vs 60x76x90, and o007-of-consistent vs 60x76x45.
-
-## O-016 (claimed): step 1 done
-Records `o016-projection-a2a-options`, `-requirement-ge1`, `-asymptote` (scripts in `results/o016proj/`).
-- On 60x76x90 nothing reaches 1x.
-- On 40x50x60, O-016+ and O-015 give at least 1.75x up to 1e5.
-- Every scenario decays with p, because of the x-pencil layout. A y-pencil layout plus a bench/model option (A-012?) was proposed to orch;
-  waiting for its answer.
 
 ## Now
 - **O-014 evidence is complete. Scorecard v2 = CLAIMABLE [NOT REPLICATED: 1 machine]**, record `scorecard-v2-o014`.
@@ -47,7 +61,7 @@ Records `o016-projection-a2a-options`, `-requirement-ge1`, `-asymptote` (scripts
 - **Desktop** (`aniruddh-lab-12900k`; ssh details only in the laptop's `results/remote.txt`):
   - the queue is empty and idle on purpose; `monitor.sh` (thermal log plus the board-sensor STOP rule) and `runner.sh` keep running;
   - worktrees `results/wt-main` (434e608) and `results/wt-main2` (647a824, branch `main49` from a bundle).
-- **Laptop watcher** `/tmp/claude-1001/s/905782694083/scratchpad/watch.sh`: not running (no job queued). **Restart it whenever a job is
+- **Laptop watcher:** see Machines above (watch5.sh). **Restart it whenever a job is
   queued, and after every resume.**
 - **Process lesson (FAILED logged):** the desktop sat idle for 89 min because the watcher was not restarted after a context reset.
   Always queue the next job (`#QUEUE after=`) before the current one ends.
