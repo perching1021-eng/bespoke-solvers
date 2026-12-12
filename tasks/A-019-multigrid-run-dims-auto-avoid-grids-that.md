@@ -1,8 +1,8 @@
 ---
 id: A-019
 title: Multigrid run.dims auto: avoid grids that agglomerate large levels (PoissonMG::spanRatio); re-time scorecard v3 (A-014)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/case
 depends: []
@@ -28,3 +28,4 @@ updated: 2026-12-12
 
 ## Notes log
 - 2026-12-12 21:06 UTC aniruddh: created
+- 2026-12-12 21:06 UTC aniruddh: claimed
