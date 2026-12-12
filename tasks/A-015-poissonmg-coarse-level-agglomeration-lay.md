@@ -1,8 +1,8 @@
 ---
 id: A-015
 title: PoissonMG coarse-level agglomeration: layout-independent hierarchy (ADR-0009 step 2 complete)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: [A-013]
@@ -38,3 +38,4 @@ A-013 (#66). Stacked on its branch until it merges.
 
 ## Notes log
 - 2026-12-12 19:25 UTC aniruddh: created
+- 2026-12-12 19:25 UTC aniruddh: claimed
