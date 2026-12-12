@@ -1,8 +1,8 @@
 ---
 id: A-024
 title: Multigrid mixed precision as the default? x16: solve -38 % at np 4 (DRAM-bound); accuracy vs DNS first (lab-4 163), then ADR-0009 amendment
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -36,3 +36,4 @@ amendment, needing orch's approval in its own PR.
 
 ## Notes log
 - 2026-12-12 23:05 UTC aniruddh: created
+- 2026-12-12 23:05 UTC aniruddh: claimed
