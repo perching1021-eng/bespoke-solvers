@@ -135,7 +135,11 @@ def self_test():
     # code A: many collectives per step (Krylov-like); code B: few collectives, pencil transposes
     A = [calib_from_record(synthetic_record("A", 8, 6e4, 1e-2, m0=40, b0=4e5, k0=200))]
     B = [calib_from_record(synthetic_record("B", 8, 6e4, 2e-3, m0=4, b0=4e5, k0=3, c0=4, d0=4e5))]
-    pa, pb = project(A, spec, "openfoam"), project(B, spec, "ours")
+    # the test is about the mechanics (collectives vs halo), so it fixes its own code laws instead of reading the
+    # spec's: there, ours has sqrt(p) all-to-all partners, a different question
+    spec = {**spec, "codes": {"A": {"halo_exponent": 0.667, "alltoall_partners": "none"},
+                              "B": {"halo_exponent": 0.5, "alltoall_partners": "none"}}}
+    pa, pb = project(A, spec, "A"), project(B, spec, "B")
     # collective-heavy code must lose weak-scaling efficiency faster than the low-collective one
     assert pa["weak"][-1]["efficiency"] < pb["weak"][-1]["efficiency"]
     assert pa["weak"][-1]["t_lat"] > pa["weak"][0]["t_lat"]
@@ -147,6 +151,9 @@ def self_test():
     inj["points"][0]["median_time_per_step_s"] = 1e-2 + 5e-4
     le = latency_exposure(base, inj)
     assert abs(le["exposure"] - 0.5) < 1e-9, le
+    # all-to-all latency grows with the partner law: sqrt(p) partners cost more at 1e5 ranks than none
+    spec["codes"]["Bs"] = {"halo_exponent": 0.5, "alltoall_partners": "sqrt"}
+    assert project(B, spec, "Bs")["weak"][-1]["t_lat"] > pb["weak"][-1]["t_lat"]
     print(fmt_table(pa))
     print("project.py self-test: passed")
 
