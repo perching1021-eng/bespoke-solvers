@@ -1,0 +1,1 @@
+2170063 solver(core,case): PoissonMG ghost exchange: both neighbours at once, none before the first smoothing of a zero-filled level; per-level ghost split under poisson.mg_timers (A-023)

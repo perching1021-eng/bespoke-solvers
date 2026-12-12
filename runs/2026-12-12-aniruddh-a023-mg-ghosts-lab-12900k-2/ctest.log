@@ -1,0 +1,53 @@
+Test project /home/aniruddhs/bespoke-solvers/results/build-a023
+      Start  1: test_config_np1
+ 1/12 Test  #1: test_config_np1 ..................   Passed    0.08 sec
+      Start  2: test_core_mpi_np2
+ 2/12 Test  #2: test_core_mpi_np2 ................   Passed    0.09 sec
+      Start  3: test_procgrid
+ 3/12 Test  #3: test_procgrid ....................   Passed    0.02 sec
+      Start  4: solver_m1
+ 4/12 Test  #4: solver_m1 ........................   Passed    1.34 sec
+      Start  5: solver_m2
+ 5/12 Test  #5: solver_m2 ........................***Failed    6.39 sec
+PASS  m2-1         ranks=1  (max error 3.13e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-2y        ranks=2  (max error 1.53e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-2z        ranks=2  (max error 1.54e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-4         ranks=4  (max error 1.48e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-3y        ranks=3  (max error 1.72e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-6         ranks=6  (max error 1.57e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-6b        ranks=6  (max error 1.49e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-8         ranks=8  (max error 1.54e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-8b        ranks=8  (max error 1.50e-14 relative) (max residual 5.32e-16 relative)
+FAIL  m2-mg-1      ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg-1.log)
+FAIL  m2-mg-2      ranks=2  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg-2.log)
+FAIL  m2-mg-3      ranks=3  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg-3.log)
+FAIL  m2-mg-6      ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg-6.log)
+FAIL  m2-mg90-1    ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg90-1.log)
+FAIL  m2-mg90-5    ranks=5  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg90-5.log)
+FAIL  m2-mgxz-4    ranks=4  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mgxz-4.log)
+FAIL  m2-mgxz-6    ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mgxz-6.log)
+FAIL  m2-mgxz-8    ranks=8  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mgxz-8.log)
+FAIL  m2-mg90xz-6  ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a023/test-out/m2-mg90xz-6.log)
+
+      Start  6: solver_m3
+ 6/12 Test  #6: solver_m3 ........................   Passed   10.76 sec
+      Start  7: solver_m4
+ 7/12 Test  #7: solver_m4 ........................   Passed    2.98 sec
+      Start  8: solver_restart
+ 8/12 Test  #8: solver_restart ...................   Passed    5.95 sec
+      Start  9: solver_golden
+ 9/12 Test  #9: solver_golden ....................   Passed    1.27 sec
+      Start 10: solver_fftw_plan
+10/12 Test #10: solver_fftw_plan .................   Passed    0.73 sec
+      Start 11: solver_outputs
+11/12 Test #11: solver_outputs ...................   Passed    2.42 sec
+      Start 12: solver_comm_plan
+12/12 Test #12: solver_comm_plan .................   Passed    0.76 sec
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) =  32.81 sec
+
+The following tests FAILED:
+	  5 - solver_m2 (Failed)
+Errors while running CTest

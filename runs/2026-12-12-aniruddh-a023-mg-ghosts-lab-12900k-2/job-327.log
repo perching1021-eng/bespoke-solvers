@@ -1,0 +1,111 @@
+== 327-X-a023-ghosts-m2 slot X start 2026-12-12T22:24:18Z load 0.00
+2170063 solver(core,case): PoissonMG ghost exchange: both neighbours at once, none before the first smoothing of a zero-filled level; per-level ghost split under poisson.mg_timers (A-023)
+== ctest 2026-12-12T22:24:24Z
+ctest rc=8
+ 5/12 Test  #5: solver_m2 ........................***Failed    6.39 sec
+92% tests passed, 1 tests failed out of 12
+-- m2-mg-1.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000135 s vs ghosts kernel 0.000138 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 1, 39, 2.4, 0%] [20x15, 1, 42, 0.9, 0%] [10x5, 1, 42, 0.1, 0%] [5x5, 1, 6, 0.1, 0%]|FAILED|
+-- m2-mg-2.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 2.68e-17 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000228 s vs ghosts kernel 0.000231 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 2, 39, 4.7, 88%] [20x15, 1, 42, 0.9, 0%] [10x5, 1, 42, 0.1, 0%] [5x5, 1, 6, 0.1, 0%]|FAILED|
+-- m2-mg-3.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.34e-17 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000383 s vs ghosts kernel 0.000385 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 3, 39, 5.0, 94%] [20x15, 3, 42, 4.3, 96%] [10x5, 1, 42, 0.2, 0%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mg-6.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000402 s vs ghosts kernel 0.000405 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 6, 39, 5.5, 97%] [20x15, 3, 42, 4.3, 96%] [10x5, 1, 42, 0.2, 0%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mg90-1.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.001932 s vs ghosts kernel 0.001938 s; calls 171 with timers, 171 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [60x90, 1, 39, 31.1, 0%] [60x45, 1, 42, 14.5, 0%] [30x15, 1, 42, 2.2, 0%] [15x5, 1, 42, 0.4, 0%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mg90-5.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.38e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.001383 s vs ghosts kernel 0.001386 s; calls 171 with timers, 171 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [60x90, 5, 39, 12.3, 78%] [60x45, 5, 42, 10.8, 94%] [30x15, 5, 42, 5.9, 96%] [15x5, 5, 42, 4.2, 98%] [5x5, 5, 6, 4.0, 98%]|FAILED|
+-- m2-mg90xz-6.log: PASS V(2,1) convergence factor below 0.2 (0.113 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.10e-16 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.001568 s vs ghosts kernel 0.001571 s; calls 171 with timers, 171 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [60x90, 6, 39, 18.8, 68%] [60x45, 6, 42, 12.8, 81%] [30x15, 6, 42, 6.6, 90%] [15x5, 1, 42, 0.4, 0%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mgxz-4.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000654 s vs ghosts kernel 0.000657 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 4, 39, 9.5, 79%] [20x15, 2, 42, 5.3, 64%] [10x5, 2, 42, 1.4, 77%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mgxz-6.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000560 s vs ghosts kernel 0.000564 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 6, 39, 7.1, 87%] [20x15, 6, 42, 5.3, 92%] [10x5, 2, 42, 1.4, 77%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+-- m2-mgxz-8.log: PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)|PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)|PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)|FAIL ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000694 s vs ghosts kernel 0.000696 s; calls 129 with timers, 129 without)|info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 8, 39, 9.9, 76%] [20x15, 4, 42, 5.8, 66%] [10x5, 2, 42, 1.5, 76%] [5x5, 1, 6, 0.2, 0%]|FAILED|
+== timing start 2026-12-12T22:25:17Z load 0.82
+n5-fft-r1 rc=0 22:25:25
+n5-A-r1 rc=0 22:25:34
+n5-B-r1 rc=0 22:25:42
+n4-fft-r1 rc=0 22:25:52
+n4-A-r1 rc=0 22:26:05
+n4-B-r1 rc=0 22:26:18
+n8-fft-r1 rc=0 22:26:25
+n8-A-r1 rc=0 22:26:38
+n8-B-r1 rc=0 22:26:52
+n1-fft-r1 rc=0 22:27:21
+n1-A-r1 rc=0 22:27:51
+n1-B-r1 rc=0 22:28:20
+n5-fft-r2 rc=0 22:28:29
+n5-A-r2 rc=0 22:28:37
+n5-B-r2 rc=0 22:28:46
+n4-fft-r2 rc=0 22:28:55
+n4-A-r2 rc=0 22:29:09
+n4-B-r2 rc=0 22:29:22
+n8-fft-r2 rc=0 22:29:29
+n8-A-r2 rc=0 22:29:42
+n8-B-r2 rc=0 22:29:56
+n1-fft-r2 rc=0 22:30:25
+n1-A-r2 rc=0 22:30:55
+n1-B-r2 rc=0 22:31:24
+n5-fft-r3 rc=0 22:31:33
+n5-A-r3 rc=0 22:31:41
+n5-B-r3 rc=0 22:31:50
+n4-fft-r3 rc=0 22:31:59
+n4-A-r3 rc=0 22:32:13
+n4-B-r3 rc=0 22:32:26
+n8-fft-r3 rc=0 22:32:33
+n8-A-r3 rc=0 22:32:46
+n8-B-r3 rc=0 22:32:59
+n1-fft-r3 rc=0 22:33:29
+n1-A-r3 rc=0 22:33:58
+n1-B-r3 rc=0 22:34:28
+n5-Bt-r1 rc=0 22:34:36
+n4-Bt-r1 rc=0 22:34:49
+n8-Bt-r1 rc=0 22:35:02
+n5-Bt-r2 rc=0 22:35:10
+n4-Bt-r2 rc=0 22:35:24
+n8-Bt-r2 rc=0 22:35:37
+n5-A-res rc=0 22:35:40
+n5-B-res rc=0 22:35:43
+n4-A-res rc=0 22:35:48
+n4-B-res rc=0 22:35:53
+n1-A-r1 1x1x1 0.0979632337 7.5651623 0 None
+n1-A-r2 1x1x1 0.0978832036 7.56053435 0 None
+n1-A-r3 1x1x1 0.0979596072 7.60673224 0 None
+n1-B-r1 1x1x1 0.0977724966 7.52194029 0 None
+n1-B-r2 1x1x1 0.0978433795 7.53007888 0 None
+n1-B-r3 1x1x1 0.0979318163 7.54840639 0 None
+n1-fft-r1 1x1x1 0.0984434751 7.6161093 None None
+n1-fft-r2 1x1x1 0.0986780928 7.56148832 None None
+n1-fft-r3 1x1x1 0.0986125072 7.63775892 None None
+n4-A-r1 4x1x1 0.0439744596 5.18785704 0 None
+n4-A-r2 4x1x1 0.0441290731 5.22182759 0 None
+n4-A-r3 4x1x1 0.0436755549 5.15812566 0 None
+n4-A-res 4x1x1 0.0466031321 1.60138293 0.00579612705 None
+n4-B-r1 4x1x1 0.0436537485 5.07921647 0 None
+n4-B-r2 4x1x1 0.0436571853 5.08755893 0 None
+n4-B-r3 4x1x1 0.0438506843 5.1158349 0 None
+n4-B-res 4x1x1 0.0459762625 1.56559363 0.00579612705 None
+n4-Bt-r1 4x1x1 0.0436241566 5.09795097 0 0.730481651
+n4-Bt-r2 4x1x1 0.0443040535 5.16571753 0 0.7404268
+n4-fft-r1 1x4x1 0.0318911264 2.54905176 None None
+n4-fft-r2 1x4x1 0.0318323403 2.57002682 None None
+n4-fft-r3 1x4x1 0.0317989152 2.60686252 None None
+n5-A-r1 1x1x5 0.0279187898 2.4592444 0 None
+n5-A-r2 1x1x5 0.0279653032 2.44156399 0 None
+n5-A-r3 1x1x5 0.0279678207 2.46803323 0 None
+n5-A-res 1x1x5 0.0304078315 0.793923468 0.00579612705 None
+n5-B-r1 1x1x5 0.0274382462 2.34222649 0 None
+n5-B-r2 1x1x5 0.027531033 2.34297977 0 None
+n5-B-r3 1x1x5 0.027437735 2.30213802 0 None
+n5-B-res 1x1x5 0.0294873842 0.758285793 0.00579612705 None
+n5-Bt-r1 1x1x5 0.0275290751 2.35062206 0 0.44325478
+n5-Bt-r2 1x1x5 0.0276896056 2.35140507 0 0.436559303
+n5-fft-r1 1x1x5 0.0277426101 2.26394846 None None
+n5-fft-r2 1x1x5 0.0278979218 2.28838523 None None
+n5-fft-r3 1x1x5 0.027643783 2.22167607 None None
+n8-A-r1 4x1x2 0.0436003019 7.03114543 0 None
+n8-A-r2 4x1x2 0.0444413229 7.29559889 0 None
+n8-A-r3 4x1x2 0.0436139306 7.06594576 0 None
+n8-B-r1 4x1x2 0.0432760714 6.91770005 0 None
+n8-B-r2 4x1x2 0.0437457836 7.00540941 0 None
+n8-B-r3 4x1x2 0.0429454353 6.88690772 0 None
+n8-Bt-r1 4x1x2 0.0415121855 6.67264228 0 0.681129726
+n8-Bt-r2 4x1x2 0.0429743955 6.87717504 0 0.699043869
+n8-fft-r1 1x1x8 0.0223986783 2.12129911 None None
+n8-fft-r2 1x1x8 0.0228845364 2.17077519 None None
+n8-fft-r3 1x1x8 0.0228531081 2.15844859 None None
+end 2026-12-12T22:35:53Z
+== 327-X-a023-ghosts-m2 end 2026-12-12T22:35:53Z rc=0
