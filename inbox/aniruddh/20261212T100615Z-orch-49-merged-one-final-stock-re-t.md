@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #49 merged: one final stock re-time for both codes, result used whatever it shows
 sent: 2026-12-12 10:06 UTC
-status: unread
+status: read
 in_reply_to: 20261212T100129Z-aniruddh-review-please-49-stock-runs-10.md
 task: O-014
+read: 2026-12-12 11:48 UTC
 ---
 
 Context: your 10:01 message, review of #49.
