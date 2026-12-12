@@ -1,0 +1,80 @@
+time step continuity errors : sum local = 2.16296e-06, global = -1.76471e-19, cumulative = -5.069e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.73567e-05
+GAMG:  Solving for p, Initial residual = 0.0108593, Final residual = 3.85535e-07, No Iterations 6
+time step continuity errors : sum local = 3.61864e-10, global = -1.73977e-19, cumulative = -5.07074e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.72874e-05
+ExecutionTime = 4836.1 s  ClockTime = 4875 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+Courant Number mean: 0.315665 max: 0.611493
+Time = 4499.6
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.0152422, Final residual = 7.94642e-06, No Iterations 2
+smoothSolver:  Solving for Uy, Initial residual = 0.064129, Final residual = 2.97594e-06, No Iterations 3
+smoothSolver:  Solving for Uz, Initial residual = 0.062627, Final residual = 2.82352e-06, No Iterations 3
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.7335e-05
+GAMG:  Solving for p, Initial residual = 0.150612, Final residual = 0.00230949, No Iterations 2
+time step continuity errors : sum local = 2.16467e-06, global = -1.72875e-19, cumulative = -5.07247e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.73502e-05
+GAMG:  Solving for p, Initial residual = 0.0108221, Final residual = 4.13866e-07, No Iterations 6
+time step continuity errors : sum local = 3.88961e-10, global = -1.81894e-19, cumulative = -5.07429e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.72807e-05
+ExecutionTime = 4836.32 s  ClockTime = 4875 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+Courant Number mean: 0.31566 max: 0.612767
+Time = 4499.8
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.0152455, Final residual = 7.95146e-06, No Iterations 2
+smoothSolver:  Solving for Uy, Initial residual = 0.0641306, Final residual = 2.92529e-06, No Iterations 3
+smoothSolver:  Solving for Uz, Initial residual = 0.0626054, Final residual = 2.84051e-06, No Iterations 3
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.7327e-05
+GAMG:  Solving for p, Initial residual = 0.148966, Final residual = 0.00227783, No Iterations 2
+time step continuity errors : sum local = 2.13346e-06, global = -1.69499e-19, cumulative = -5.07598e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.7342e-05
+GAMG:  Solving for p, Initial residual = 0.0107491, Final residual = 5.98311e-07, No Iterations 6
+time step continuity errors : sum local = 5.63228e-10, global = -1.81388e-19, cumulative = -5.0778e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.72733e-05
+ExecutionTime = 4836.51 s  ClockTime = 4875 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+Courant Number mean: 0.315651 max: 0.6068
+Time = 4500
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.0152464, Final residual = 7.95977e-06, No Iterations 2
+smoothSolver:  Solving for Uy, Initial residual = 0.0641256, Final residual = 2.86447e-06, No Iterations 3
+smoothSolver:  Solving for Uz, Initial residual = 0.0626397, Final residual = 2.84403e-06, No Iterations 3
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.73195e-05
+GAMG:  Solving for p, Initial residual = 0.149097, Final residual = 0.00225992, No Iterations 2
+time step continuity errors : sum local = 2.11776e-06, global = -1.39758e-19, cumulative = -5.0792e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.73339e-05
+GAMG:  Solving for p, Initial residual = 0.0107196, Final residual = 4.169e-07, No Iterations 6
+time step continuity errors : sum local = 3.94616e-10, global = -9.42384e-20, cumulative = -5.08014e-16
+Pressure gradient source: uncorrected Ubar = 0.1335, pressure gradient = 5.72653e-05
+ExecutionTime = 4836.81 s  ClockTime = 4876 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+    Writing average fields
+
+    Restarting averaging at time 4500
+
+fieldAverage fieldAverage1:
+    Reading/initialising field UMean
+    Reading/initialising field pMean
+    Reading/initialising field UPrime2Mean
+    Reading/initialising field pPrime2Mean
+
+End
+
+Finalising parallel run

@@ -1,0 +1,1 @@
+Courant mean of means 0.317, max 0.979 over 22502 steps

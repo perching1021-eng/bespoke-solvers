@@ -1,0 +1,21 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     sim
+------------------------------
+eps_U+                  0.0158
+eps_urms+               0.0654
+eps_vrms+               0.1008
+eps_wrms+               0.0835
+eps_uv+                 0.0316
+urms+_peak              2.9816
+urms+_peak_y+          14.4839
+Re_tau                377.7031
+Re_tau_rel_err          0.0438
+sigma_U+                0.0013
+sigma_urms+             0.0046
+sigma_vrms+             0.0082
+sigma_wrms+             0.0118
+sigma_uv+               0.0053
+avg window [tau]          22.7
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote ~/bespoke-solvers/results/a011/a011-of-40x50x60/errors.json/errors.json
