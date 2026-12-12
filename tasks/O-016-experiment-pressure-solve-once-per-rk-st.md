@@ -1,7 +1,7 @@
 ---
 id: O-016
 title: Experiment: pressure solve once per RK step (Le & Moin), time.pressure_stages=all|last (card pressure-once-per-rk-step)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
@@ -47,3 +47,4 @@ Adopted if accuracy holds as above AND the projected gain at $10^4$ ranks is ≥
 - 2026-12-12 15:12 UTC aniruddh: A/B moved off the laptop (Aniruddh: no computational runs there): lab-12900k-2 queue 225-X-o016-ab-m2 (outputs ~/bespoke-solvers/results/o016/ab-{previous,zero,all} there), then 230-X-o016-timers-m2 (results/o016-timers). Records so far: o016-mpicount-all/-last (12 -> 4 a2a, 10 -> 6 halo exchanges). Extrapolated guess rejected (unstable at production CFL).
 - 2026-12-12 15:12 UTC aniruddh: claimed -> review -- PR #56 (code; default all). A/B verdict pending on lab-2 (225-X, ETA ~16:15Z); will be pushed to the PR with the card/shortlist update.
 - 2026-12-12 16:34 UTC aniruddh: CFL-0.5 pair (all + last/previous, 37846 steps, same restart/window) moved from lab-2's queue to idle d1: job 240-X-o016-cfl05-d1 started 16:33Z, outputs ~/bespoke-solvers/results/o016/cfl05-{all,previous} on d1, ETA ~16:55Z. Timer job 230-X still on lab-2 (stock: last -22 % at np1, -29 % at np4).
+- 2026-12-12 17:44 UTC orch: review -> done -- orch sign-off: not adopted. last@CFL1 is a time-splitting error; largest accurate CFL ~0.6 gives no gain at matched accuracy (PROJECTED per-simulated-time, records o016-cfl-scan-m60x76x90, o016-timers-*). Default stays all; last stays a runtime option.
