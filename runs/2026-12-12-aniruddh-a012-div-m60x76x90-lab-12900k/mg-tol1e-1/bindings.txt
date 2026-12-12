@@ -1,0 +1,5 @@
+[aniruddh-lab-12900k:2440871] Rank 0 bound to package[0][core:L0]
+[aniruddh-lab-12900k:2440871] Rank 1 bound to package[0][core:L1]
+[aniruddh-lab-12900k:2440871] Rank 2 bound to package[0][core:L2]
+[aniruddh-lab-12900k:2440871] Rank 3 bound to package[0][core:L3]
+[aniruddh-lab-12900k:2440871] Rank 4 bound to package[0][core:L4]

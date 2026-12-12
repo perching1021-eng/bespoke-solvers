@@ -1,0 +1,107 @@
+{
+ "schema": 1,
+ "slug": "a012-div-m60x76x90-lab-12900k",
+ "kind": "validation",
+ "question": "A-012 follow-up (orch #60 review item b): end-of-step max and volume-weighted rms of |div U| (x delta/U_b) over the full scorecard window, mg tol 1e-1 vs fft; plus the inviscid energy error with mg tol 1e-1 / 1e-2",
+ "created_utc": "2026-12-12T19:25:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "cc12fde",
+  "branch": "aniruddh/A-012-div-rms",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 310-X-a012-div-d1 (job.sh): ctest; test_m3 inviscid grid 1,1,{1,4} {1e-1,1e-2}; mpirun channel395 -grid 60x76x90 --set time.cfl=1.0 [mg: --set run.dims=1,5 --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=1e-1 | fft: --set poisson.solver=fft] -init restart:(o009 s1) -steps 18923 -stats 1183 -every 12 -log 50",
+ "parser": "div_series.py (series.csv, div_summary.md); eval.py (eval.md); test_m3 output",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "ctest": "12/12 passed",
+  "divergence_nd": {
+   "mg-tol1e-1": {
+    "points": 379,
+    "max_of_max": 0.011,
+    "median_max": 0.00635,
+    "rms_mean_half1": 0.00029,
+    "rms_mean_half2": 0.000289,
+    "rms_block8_std_over_mean": 0.029,
+    "rms_lsq_drift_over_window": 0.021,
+    "rms_lsq_drift_1sigma": 0.03,
+    "rms_lag1_autocorr_50steps": -0.01
+   },
+   "fft": {
+    "points": 379,
+    "max_of_max": 6.65e-15,
+    "median_max": 4.58e-15,
+    "rms_mean_half1": 1.17e-15,
+    "rms_mean_half2": 1.17e-15
+   }
+  },
+  "mg_end_state_bitwise_equal_to": "a012-acc2-m60x76x90-lab-12900k mg2-tol1e-1 (t 5310.710682762875, step 30923)",
+  "accuracy": {
+   "mg-tol1e-1": {
+    "U+": 0.0461,
+    "urms+": 0.0826,
+    "vrms+": 0.0369,
+    "wrms+": 0.0603,
+    "uv+": 0.014,
+    "Re_tau": 398.3,
+    "ab_vs_v1": "within 2 sigma_comb",
+    "adr0003": "pass"
+   },
+   "fft": {
+    "U+": 0.0497,
+    "urms+": 0.0902,
+    "vrms+": 0.048,
+    "wrms+": 0.0614,
+    "uv+": 0.0155,
+    "Re_tau": 399.8,
+    "ab_vs_v1": "within 2 sigma_comb",
+    "adr0003": "pass"
+   }
+  },
+  "inviscid_energy_rel": {
+   "uniform": {
+    "mg1e-1": [
+     -2.39e-07,
+     -3.32e-08,
+     7.2
+    ],
+    "mg1e-2": [
+     -2.13e-07,
+     -2.69e-08,
+     7.93
+    ],
+    "exact_a001": [
+     -2.11e-07,
+     -2.64e-08,
+     8.0
+    ]
+   },
+   "graded": {
+    "mg1e-1": [
+     -2.61e-07,
+     -3.6e-08,
+     7.24
+    ],
+    "mg1e-2": [
+     -2.33e-07,
+     -2.93e-08,
+     7.94
+    ],
+    "exact_a001": [
+     -2.32e-07,
+     -2.9e-08,
+     7.99
+    ]
+   }
+  }
+ }
+}

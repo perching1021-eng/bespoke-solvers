@@ -1,0 +1,6 @@
+inviscid, poisson.solver=mg: ranks 4, process grid 1 x 1 x 4, mesh 16 x 16 x 16
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.004, CFL 0.08, 100 steps, energy change -1.111e-06 (relative -2.13e-07), momentum change -6.94e-18, max|div| at the end 4.42e-06
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.002, CFL 0.04, 200 steps, energy change -1.401e-07 (relative -2.69e-08), momentum change -3.26e-16, max|div| at the end 1.10e-06
+PASS inviscid: x-momentum conserved to round-off (-9.5e-19, -4.5e-17 of sum|u|V)
+MEASURE inviscid with mg tol 1.0e-02: halving dt: energy error -2.13e-07 -> -2.69e-08, ratio 7.93 (exact projection: ratio 8, RK3 alone)
+ALL PASS

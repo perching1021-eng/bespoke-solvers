@@ -1,0 +1,36 @@
+== 310-X-a012-div-d1 slot X start 2026-12-12T18:48:02Z load 0.03
+cc12fde test(m3): inviscid run with poisson.solver=mg at a given tolerance, as a measurement (A-012 follow-up: energy error of the inexact projection)
+== ctest 2026-12-12T18:48:07Z
+ctest rc=0
+100% tests passed out of 12
+== inviscid mg 2026-12-12T18:48:33Z
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.004, CFL 0.13, 100 steps, energy change -1.369e-06 (relative -2.61e-07), momentum change -8.15e-17, max|div| at the end 3.34e-05
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.002, CFL 0.06, 200 steps, energy change -1.891e-07 (relative -3.60e-08), momentum change -1.39e-17, max|div| at the end 8.38e-06
+MEASURE inviscid with mg tol 1.0e-01: halving dt: energy error -2.61e-07 -> -3.60e-08, ratio 7.24 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.004, CFL 0.13, 100 steps, energy change -1.369e-06 (relative -2.61e-07), momentum change 1.87e-16, max|div| at the end 3.34e-05
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.002, CFL 0.06, 200 steps, energy change -1.891e-07 (relative -3.60e-08), momentum change -3.19e-16, max|div| at the end 8.38e-06
+MEASURE inviscid with mg tol 1.0e-01: halving dt: energy error -2.61e-07 -> -3.60e-08, ratio 7.24 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.004, CFL 0.13, 100 steps, energy change -1.223e-06 (relative -2.33e-07), momentum change -4.30e-16, max|div| at the end 6.45e-06
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.002, CFL 0.06, 200 steps, energy change -1.541e-07 (relative -2.93e-08), momentum change -4.39e-16, max|div| at the end 1.61e-06
+MEASURE inviscid with mg tol 1.0e-02: halving dt: energy error -2.33e-07 -> -2.93e-08, ratio 7.94 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.004, CFL 0.13, 100 steps, energy change -1.223e-06 (relative -2.33e-07), momentum change 1.39e-17, max|div| at the end 6.45e-06
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_gr16.dat: dt 0.002, CFL 0.06, 200 steps, energy change -1.541e-07 (relative -2.93e-08), momentum change -2.98e-16, max|div| at the end 1.61e-06
+MEASURE inviscid with mg tol 1.0e-02: halving dt: energy error -2.33e-07 -> -2.93e-08, ratio 7.94 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.004, CFL 0.08, 100 steps, energy change -1.246e-06 (relative -2.39e-07), momentum change -1.59e-16, max|div| at the end 2.20e-05
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.002, CFL 0.04, 200 steps, energy change -1.730e-07 (relative -3.32e-08), momentum change -1.87e-16, max|div| at the end 5.48e-06
+MEASURE inviscid with mg tol 1.0e-01: halving dt: energy error -2.39e-07 -> -3.32e-08, ratio 7.20 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.004, CFL 0.08, 100 steps, energy change -1.246e-06 (relative -2.39e-07), momentum change -2.84e-16, max|div| at the end 2.20e-05
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.002, CFL 0.04, 200 steps, energy change -1.731e-07 (relative -3.32e-08), momentum change 3.47e-17, max|div| at the end 5.49e-06
+MEASURE inviscid with mg tol 1.0e-01: halving dt: energy error -2.39e-07 -> -3.32e-08, ratio 7.20 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.004, CFL 0.08, 100 steps, energy change -1.111e-06 (relative -2.13e-07), momentum change 4.55e-16, max|div| at the end 4.41e-06
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.002, CFL 0.04, 200 steps, energy change -1.400e-07 (relative -2.69e-08), momentum change 1.92e-16, max|div| at the end 1.10e-06
+MEASURE inviscid with mg tol 1.0e-02: halving dt: energy error -2.13e-07 -> -2.69e-08, ratio 7.93 (exact projection: ratio 8, RK3 alone)
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.004, CFL 0.08, 100 steps, energy change -1.111e-06 (relative -2.13e-07), momentum change -6.94e-18, max|div| at the end 4.42e-06
+inviscid /home/aniruddhs/bespoke-solvers/results/a012-div/grid_uni16.dat: dt 0.002, CFL 0.04, 200 steps, energy change -1.401e-07 (relative -2.69e-08), momentum change -3.26e-16, max|div| at the end 1.10e-06
+MEASURE inviscid with mg tol 1.0e-02: halving dt: energy error -2.13e-07 -> -2.69e-08, ratio 7.93 (exact projection: ratio 8, RK3 alone)
+== mg-tol1e-1 start 2026-12-12T18:48:36Z load 0.39
+== fft start 2026-12-12T18:48:36Z load 0.39
+mg-tol1e-1 rc=0 5310.710682762875 30923 0.18654641392026347 2026-12-12T19:00:02Z
+fft rc=0 5327.121749352169 30923 0.18412216953231558 2026-12-12T19:05:07Z
+end 2026-12-12T19:06:12Z
+== 310-X-a012-div-d1 end 2026-12-12T19:06:12Z rc=0
