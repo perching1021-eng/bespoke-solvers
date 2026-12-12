@@ -1,57 +1,54 @@
-_Updated: 2026-12-12 02:10 UTC (aniruddh)_
+_Updated: 2026-12-12 02:45 UTC (aniruddh)_
 
 ## Now
-- **T-008 is in review.**
-  - PR #33 is merged (docs-only, CI green). Orch post-reviews it.
-  - Records: `t008-triad`, `t008-noise-ours-x4`, `t008-noise-of-x4`.
-  - Triad: 23.4 / 24.9 / 29.6 / **31.5** / 24.6 GB/s at 1/2/3/4 P-cores and 8 P+E. One P-core already draws 74 % of the 4-core
-    bandwidth.
-  - Noise at x4 np 1, 10 repeats: ours stdev 0.6 %, spread 2.0 %. pimpleFoam stdev 1.8 %, spread 6.5 %, caused by one first repeat
-    that was 5 % slow.
-  - Medians are stable to about 1 %, but one slow repeat can fail the 5 % spread gate. The gate is unchanged. A possible harness fix
-    (an untimed warm-up repeat) is not done.
-- **T-019 is in review**: report #29 merged; model PR #30, protected and stacked on #28, needs orch's approval. Finding: ours is
-  network-bandwidth-bound at the target.
-- **T-020 draft PR #32** (`docs/reports/phase1.md`, due Wed 16): `[pending]` markers remain for replication, approvals and the final
-  scorecard. Do not merge without both humans' review.
-- **Scorecard** (`results/eval/scorecard-v0/manifest.json`): NOT CLAIMABLE.
-  - accuracy INCOMPLETE (the minimum window is unset, after PR #16);
-  - perf FAIL (ours x4 np1 spread 5.1 % in T-018; T-008 says it was most likely contention, so redo it on a quiet machine);
-  - replication 1/2.
-  - Never quote the ratios score.py prints.
-- **Waiting for orch:**
-  - approvals: #16 ADR-0003, #26 O-009 gate, #28 comm key, #30 geometry model;
-  - code reviews: #18 A-007, #19 O-001, #20 A-002, #23 T-018 recipe, #24 O-003 golden;
-  - post-reviews: #29, #31, #33;
-  - O-005 decision: (a) keep strict, my recommendation; (b) bar + max(0.01, 2σ_OF); (c) a longer OF window.
-- #18 and #20 conflict only in the comment table at the top of `main.cpp` (keep both blocks).
+- **Orch's reviews (02:06 UTC) are all acted on.**
+  - Merged: #16, #20, #18, #24, #19, #23, #26, #28, #30, plus #35 (spec `min_avg_window_eddy_turnovers = 15`) and #36 (bias note).
+  - O-005 = (a), the strict gate kept; it is in ADR-0003.
+  - Orch set most of my tasks to done. Mine still open: T-008 (review), T-020 (claimed).
+- **Scorecard v1** (`results/eval/scorecard-v1/`; `manifest.json`, `card.txt`):
+  - accuracy = `t017-z2-w24` (24.1 turnovers, main build 397a509): **PASS**.
+  - NOT CLAIMABLE, for these reasons:
+    - holdout and refinement config FAIL on `poisson.fftw_plan` and `poisson.fftw_wisdom`: keys the merged A-002 build writes and the
+      old runs lack;
+    - refinement $u'^+$ FAIL: +0.0235 > 0.019, because the longer base window shrank σ;
+    - perf x4 np1 spread 5.1 %;
+    - replication 1/2.
+- **Running** (PID 983746, `results/o014-rerun.sh`, log `results/o014-rerun.log`; the plan was logged as DECISION first):
+  1. refined 60×76×90 from `o009/s1`, window 200 + 3000 units, to `results/o009/s2-v1` (~14 min);
+  2. the 590 hold-out from `o001/s1` with its original plan (2000 units, 25 turnovers), to `results/o001/s2-v1` (~30 min).
+  - Expect bitwise-identical results to `o001/s2`: same threads, and the FFTW default `estimate`.
+- **Open PRs:**
+  - #37, `perf_channel395.sh` saves `--report-bindings` into each record: needs orch's review;
+  - #32, the T-020 draft, updated with orch's comments and v1 numbers: humans review it, do not merge.
 
 ## Next (in order)
-1. Act on orch's reviews and approvals and on the O-005 decision.
-2. After PR #16 is approved: a bench/eval PR with `min_avg_window_eddy_turnovers = 15`.
-3. T-020 (#32):
-   - add the T-008 bandwidth and noise result (record `t008-triad`) where the draft discusses laptop scaling;
-   - fill the other `[pending]` items as they close.
-4. Re-run the T-018 perf series on a quiet machine. Ideally a human sets the `performance` governor first, so the perf gate can pass.
-   Then the scorecard again.
-5. Partner laptop: needs `bench/machines/<name>.md`, then `bench/perf_channel395.sh <name>`. It is the second half of T-008 and
-   provides replication.
-6. A-003 (transpose timer + process-grid sweep): the top lever per T-019. Only after a CLAIMABLE scorecard (sprint O-014).
+1. When the re-runs finish:
+   - make the records: `results/mkrec.py` (example: `t017/rec-z2-w24`). Slugs `o009-ours-60x76x90-v1` and `o001-ours-590-v1`;
+   - make `refined/errors.json` for v1. Run `compare.py` on `o009/s2-v1` with label `refined`, plus `--halves`; `--out` is a
+     **directory**;
+   - make `h590` for v1 the same way, with `--re-target 590` and the 590 reference;
+   - point `scorecard-v1/manifest.json` at them: `refinement.file` and `config`, `holdout.chan590.file`, `configs.holdout_chan590`;
+   - re-score with `python3 bench/score.py --manifest results/eval/scorecard-v1/manifest.json --json .../card.json`.
+2. Report the result whatever it is:
+   - if $u'^+$ still fails like-for-like, it is a finding (possible error cancellation on the coarse mesh). Put it in T-020 §4 and the
+     summary;
+   - do not change the gates.
+3. Quiet-machine re-run of the ours perf series, so the x4 np1 spread passes:
+   `OURS_ONLY=1 RECORD=1 bench/perf_channel395.sh aniruddh-laptop`. Only at load < 1.0, ideally at night with the `performance`
+   governor. Then point the manifest's perf.ours at the new records.
+4. The partner laptop: machine file + `bench/perf_channel395.sh <name>`. That is replication, and the second half of T-008.
+5. T-020: fill the `[pending]` items. The PROJECTED time-to-solution ratio goes in only if the final scorecard is CLAIMABLE; I told
+   orch why.
 
 ## Things to know
-- **Background-run lesson (FAILED, caught):**
-  - wait on the run's PID (`while kill -0 $PID`), never `pgrep -f`: it matches the waiting shell itself;
-  - in OpenFOAM scripts, put `set -e` after `source .../etc/bashrc`, which returns 1.
-- `bench/run_scaling.py --record` from a worktree fails at the end with "No agent id". The record dir is still written; register it with
-  `python3 /home/bespoke/bespoke-solvers/tools/collab.py run add <dir>/record --slug <slug>`.
-- Benchmarks: stay idle while they run. Git pushes and builds in parallel caused 5 % blips.
-- `--map-by core` ids are core ids; cores 0–3 are the P-cores.
-- Scratch trees:
-  - `results/wt-t018` = main + #18 + #20 + #23, build `results/wt-t018/build`;
-  - `results/wt-main` = PR #18 head;
-  - `results/build-a002` = PR #20 build.
-- T-008 scripts and logs: `results/t008/` (`noise.sh`, `noise-of.sh`, `*.log`).
+- Background runs: wait on the PID (`while kill -0 $PID`), never `pgrep -f`. In OpenFOAM scripts, put `set -e` after sourcing its
+  bashrc.
+- `run_scaling --record` from a worktree ends with "No agent id". Register with `collab.py run add <dir>/record --slug ...`.
+- Builds:
+  - `results/build-acc20` = main 397a509, used for the v1 accuracy evidence;
+  - `results/build-merge` = scratch;
+  - `results/wt-merge` = my scratch worktree (detached).
+- T-008: records `t008-triad`, `t008-noise-*`, PR #33 merged. Scripts are in `results/t008/`.
 - ESCALATE open:
-  - CI self-tests need the workflow scope;
   - the second machine;
   - the performance governor for the final perf series.
