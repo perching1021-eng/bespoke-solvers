@@ -188,6 +188,23 @@ physical problem. The network is assumed: 2 µs per message, 12.5 GB/s and 48 co
     PROJECTED.
 - **Caveats.** Overlap, GAMG coarse levels and network contention are not modelled. The bias table is in the report, §6.
 
+### 5.1 Scaling ideas implemented this week
+Both target the bound above (bytes and messages at scale), not laptop time (CLAUDE.md rule 10). The default for each is decided by
+its projection plus a correctness check; laptop or desktop timing is only a sanity check.
+
+- **Process grid chosen by the communication model** (A-003, PR #40).
+  - *Built:* `run.dims=auto`, the new default. At start-up the solver ranks every valid $1 \times p_y \times p_z$ grid by the
+    per-rank communication model of §5 and takes the cheapest. Network constants are runtime config. Grids the pressure solver
+    cannot run are refused with a message, and a `transpose` timer was added.
+  - *Why:* `MPI_Dims_create` picks the most square grid and ignores the mesh. With 76 cells across the channel (60×76×90 per box),
+    from $10^4$ ranks on its grid has $p_y > N_y$, so the solver **could not run at all**.
+  - *PROJECTED effect* (`tools/procgrid_projection.py`, the model's mirror, which matches the solver's log exactly; strong problem of
+    §5, 7740×76×11610 cells): where MPI's grid is valid ($10^3$ and 4096 ranks), `auto`'s grid needs about 3× less communication
+    time per step. It prefers few ranks across $y$; with $p_y = 1$ the second transpose stays on the rank.
+  - *Measured:* **[pending]** the desktop sanity sweep (every grid at 4 and 8 ranks) and the transpose share of a step.
+- **FP32 payloads in the pressure transposes** (O-015): **[pending]**. It starts after the scorecard evidence, as agreed. It halves
+  the transpose bytes, which are about 90 B of our 130–270 B per cell per step.
+
 ## 6. What we need from the cluster (the ask; O-002)
 Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to calibrate, then runs on 1–64 nodes.
 1. One full node: the compute cost per cell for both codes with every core busy, plus STREAM.
