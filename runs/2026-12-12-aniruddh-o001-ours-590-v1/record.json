@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "slug": "o001-ours-590-v1",
+  "question": "O-001/O-014: 590 hold-out stage 2 re-run with the main build 397a509 (same plan): reproduces o001-ours-590?",
+  "created_utc": "2026-12-12T03:21:09Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-laptop",
+  "git": {
+    "describe": "397a509",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "arch",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "os": "Linux 7.3.7-arch1-1"
+  },
+  "command": "results/o014-rerun.sh (holdout part): mpirun --bind-to none -n 2 channel395 -grid results/o001/grid-590-z2.dat --set case.Ubulk=0.21907 --set case.re_tau_target=590 --set time.cfl=1.0 -init restart:results/o001/s1/restart.bin -steps 22346 -stats 2032 -every 20",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "6",
+    "mpi_ranks": "2"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "cases/channel395/reference/data-590",
+        "Re_tau": 587.19
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.07126606364197091,
+          "urms+": 0.09621384487057874,
+          "vrms+": 0.04207302115155662,
+          "wrms+": 0.06796136485295219,
+          "uv+": 0.030241841130078575,
+          "urms+_peak": 2.7909866535849543,
+          "urms+_peak_y+": 10.566104184748932,
+          "y_range_compared": [
+            0.0036874,
+            0.96319
+          ],
+          "u_tau": 0.01262142207,
+          "Re_tau": 631.0711034999999,
+          "Re_tau_rel_err": 0.06961203983050837,
+          "note": "",
+          "file": "/home/bespoke/bespoke-solvers/results/o001/s2-v1/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 397a509e62 (60x76x90, 2 ranks, dt adaptive CFL 1, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.01262142207   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.01262139068   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=1562.397788, t1=3550.298193, samples=1015, steps=20314",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 25.090130044628943,
+          "sigma": {
+            "U+": 0.0004778926751395462,
+            "urms+": 0.005848818827398134,
+            "vrms+": 0.0017689848114035515,
+            "wrms+": 0.006604786744547186,
+            "uv+": 0.0039496189587358895
+          }
+        }
+      }
+    }
+  }
+}
