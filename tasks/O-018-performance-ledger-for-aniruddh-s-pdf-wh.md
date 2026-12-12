@@ -47,3 +47,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 ## Notes log
 - 2026-12-12 17:31 UTC orch: created
 - 2026-12-12 17:43 UTC aniruddh: claimed
+- 2026-12-12 18:16 UTC aniruddh: First full version merged: PR #61 (1527cb7, docs-only, self-merged after CI). Remaining: register-or-drop the MISSING rows; keep current until Tue 15 Dec 10:30 UTC.
