@@ -21,7 +21,8 @@
 # run (score.py "dt" override), not from these short runs. pimpleFoam starts from the stock turbulent field, tiled for x4
 # and x16 (run_baseline.sh SIZE, tile_case.py), because its pressure iterations depend on the flow; its dt is the stock 0.2 (A-009).
 #
-# Output: results/bench/perf-<MACHINE>/<code>-<size>/record/record.json, and a manifest fragment for bench/score.py
+# Output: results/bench/perf-<MACHINE>/<code>-<size>/record/record.json (+ bindings.txt, the pinning evidence), and a manifest
+# fragment for bench/score.py
 # (results/bench/perf-<MACHINE>/manifest-perf.json).
 set -u
 main() {
@@ -45,6 +46,15 @@ main() {
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
       cmake --build "$BUILD" -j > "$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; return 1; }
   fi
+  # Pinning evidence (orch's review of #23): Open MPI's --report-bindings for every np with the same PIN flags, saved into every
+  # record as record/bindings.txt, so the cores used on each machine are on record, not assumed. Check that each rank sits on
+  # its own physical core of one type.
+  local np_b BIND=$OUT/bindings.txt
+  : > "$BIND"
+  for np_b in ${NPS//,/ }; do
+    # shellcheck disable=SC2086
+    { echo "== mpirun -n $np_b $PIN --report-bindings"; mpirun -n "$np_b" $PIN --report-bindings true 2>&1; } >> "$BIND"
+  done
   local size ax az steps_ours steps_of
   for size in $SIZES; do
     case $size in
@@ -65,6 +75,7 @@ main() {
         [ -s "$W" ] || OMP_NUM_THREADS=1 mpirun -n "$np" $PIN "$BUILD/channel395" $base -steps 6 --set poisson.fftw_plan=measure \
           --set "poisson.fftw_wisdom=$W" -out "$OUT/wisdom/run-$size-np$np" > "$OUT/wisdom/run-$size-np$np.stdout" 2>&1
       done
+      mkdir -p "$OUT/ours-$size/record" && cp "$BIND" "$OUT/ours-$size/record/bindings.txt"
       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size" --np "$NPS" --threads 1 --repeats "$REPEATS" \
         --question "T-018: our solver's time per step at $size (40x50x60 per box, time.cfl 1.0, FFTW measure+wisdom), $MACHINE" \
@@ -73,6 +84,7 @@ main() {
         2>&1 | tail -n 5
     fi
     if [ "${OURS_ONLY:-0}" != 1 ]; then
+      mkdir -p "$OUT/of-$size/record" && cp "$BIND" "$OUT/of-$size/record/bindings.txt"
       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
         --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
