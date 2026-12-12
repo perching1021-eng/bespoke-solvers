@@ -37,6 +37,11 @@ jobs:
         run: python3 tools/check_repo.py
       - name: Validation script self-test
         run: python3 cases/channel395/validate/compare.py --self-test
+      - name: Case tool self-tests (OpenFOAM profile converter, grid policy, geometry model)
+        run: |
+          python3 cases/channel395/openfoam/to_profile.py --self-test
+          if [ -f cases/channel395/grid_policy.py ]; then python3 cases/channel395/grid_policy.py --self-test; fi
+          if [ -f bench/model/geometry.py ]; then python3 bench/model/geometry.py --self-test; fi
       - name: Projection model + scorecard self-tests
         run: |
           python3 bench/model/project.py --self-test

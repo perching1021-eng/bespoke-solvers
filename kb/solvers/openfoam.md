@@ -135,6 +135,22 @@ Difference of a 120-step and a 60-step run, divided by 60, so start-up cancels:
 | **Allreduce** | **394.5** | 3.7 |
 
 GAMG pressure iterations per step: about 6 (60k cells) and 10 (0.93M cells), flat in rank count. Compare our solver: 3 reductions per step.
+
+**Re-measured with `bench/mpicount` (O-004, run record `o004-mpi-profile`, 2026-12-11).** Setup: 4 P-core ranks, stock numerics,
+$\Delta t$ 0.2, the replicated sizes started from the tiled stock field (`run_baseline.sh SIZE=`). Start-up is cancelled by a long
+minus a short run. Per step and rank:
+
+| size | cells | Allreduce | Isend | p2p kB sent | MPI share of the step | latency exposure (20 µs injected) |
+|---|---|---|---|---|---|---|
+| stock | 60k | 386 | 1822 | 4604 | 9 % | 1.01 |
+| x4 | 240k | 405 | 2112 | 11506 | 4 % | — |
+| x16 | 960k | 413 | 2379 | 31728 | 3 % | 0.94 |
+
+- This reproduces the M5 numbers above at the stock size.
+- The collective count grows slowly with size, plausibly from more linear-solver iterations, but this is not attributed per call site.
+- Exposure ≈ 1 means pimpleFoam overlaps none of the injected latency.
+- Our solver in the same runs: 4 Allreduce (3 flow-rate corrections + 1 CFL check), 12 all-to-alls and 50 halo messages per step;
+  exposure 1.04 at the stock size.
 Card: [global-reductions-per-step](../techniques/global-reductions-per-step.md).
 
 ## 10. Where to read the source (token budget: read functions, not files)

@@ -27,6 +27,9 @@
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
 //              fixed dt 0.3 statistics on the stock mesh (a007-cfl1-0); 1.2 does not (a007-cfl1-2)
+//   (no alias) poisson.fftw_plan estimate: estimate | measure | patient | exhaustive (FFTW planning; estimate is
+//              deterministic, the others need poisson.fftw_wisdom for bitwise reproducible runs; A-002)
+//   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -133,6 +136,8 @@ int run(Env& env) {
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
+    P.fft.plan = cfg.get<std::string>("poisson.fftw_plan", P.fft.plan);
+    P.fft.wisdom = cfg.get<std::string>("poisson.fftw_wisdom", "");
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -146,6 +151,11 @@ int run(Env& env) {
     recordGrid(cfg, g);
     Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
     chan::Channel c(d, g, P);
+    double planMax = c.poisson().planSeconds();   // once at start-up
+    MPI_Allreduce(MPI_IN_PLACE, &planMax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
+    log.info("FFTW plans: %s in %.3f s (max over ranks); wisdom %s: %ld bytes read, %ld written", P.fft.plan.c_str(), planMax,
+             P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), c.poisson().wisdomRead(), c.poisson().wisdomWritten());
+    env.metrics["fft_plan_s"] = planMax;
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =

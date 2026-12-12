@@ -35,6 +35,8 @@ with the case's grading 10.7, layout independence) and
 adaptive $\Delta t$ (A-007; the adaptive case also checks that $\Delta t$ moved). `outputs_test.py` check 6: with adaptive $\Delta t$ the
 full window is the *time*-weighted mean of the halves (a sample-weighted combination misses by 4e-5). That needs `p`'s ghosts
 exchanged after reading a restart file, and deterministic FFTW plans (`FFTW_ESTIMATE`). Both were added in A-001.
+`tests/fftw_plan_test.sh` (ctest `solver_fftw_plan`, A-002), on 4 ranks: `poisson.fftw_plan=measure` with a new
+`poisson.fftw_wisdom` file writes it; two runs that read it are bitwise identical; an unknown plan name stops the run.
 Layout tests can't catch a formula that is wrong identically on every layout: only reference values can (M4 found a real bug that way).
 
 ## Open questions

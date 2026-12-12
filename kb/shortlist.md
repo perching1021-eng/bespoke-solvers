@@ -3,6 +3,15 @@
 Maintained by the `/scout` skill (`.claude/skills/scout/SKILL.md`). One row per technique card in `techniques/`. Re-rank whenever a
 new measurement changes a cost fraction. The top rows that aren't queued yet should become experiment tasks.
 
+**At the target scale (T-019, 2026-12-12; PROJECTED).** Our solver is bound by network bandwidth from $10^3$ ranks, so the
+communication levers rank high:
+- process-grid autotuning, which is required at scale;
+- FP32 transposes;
+- node-aware placement of the $y$ communicator;
+- pressure once per RK step.
+
+Their gains come from the geometry-aware model (`docs/reports/scaling-model.md`), not from the laptop.
+
 **Most promising recent and novel ideas (O-012, 2026-12-11).** (1) [reduced-precision-transpose](techniques/reduced-precision-transpose.md):
 send the pressure-solve transposes in FP32 while computing in FP64; a channel-flow study found it indistinguishable from FP64, it halves
 all-to-all bytes in the bandwidth-bound (weak-scaling) regime, and it is a one-day, reversible switch. (2)
@@ -29,23 +38,38 @@ Break ties by the option that is cheapest to reverse. Items that only pay off on
 yet, go in the second table with the phase in which they can be tried.
 
 ## Now (gain at the target scale; testable on the laptop or the cluster now)
+Re-ranked 2026-12-12 with the T-019 cost fractions at the target (below); the O-012 rows are merged into the ranking.
+
 | Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy (stock mesh only); **adopted** (A-007): `time.cfl` 1.0, same mean $\Delta t$, transfers across meshes |
-| 2 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | all-to-alls + Poisson work (2 of 3 solves) | every scale, larger at the target | 0.25 | 0.25 | 2 | 1 | 0.031 | idea |
-| 3 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | all-to-all volume (pressure solve) | cluster, $10^3$+ ranks | 0.20 | 0.5 | 5 | 1 | 0.020 | idea (A-004) |
-| 4 | [fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md) | established | cells needed for the accuracy bar ($w'$ gate risk) | every scale | 0.40 | 0.25 | 5 | 1 | 0.020 | idea (after A-008) |
-| 5 | [fused-rk-stage-kernel](techniques/fused-rk-stage-kernel.md) | established | bytes (`momentum`) | laptop and cluster, x16 size (memory-bound); ~0 at stock size | 0.12 | 0.25 | 2 | 1 | 0.015 | queued (A-005) |
-| 6 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | transposes + halos | laptop and cluster | 0.05 | 0.25 | 1 | 1 | 0.013 | queued (A-003) |
-| 7 | [rk-stability-per-stage](techniques/rk-stability-per-stage.md) | established | steps per eddy turnover (if stability-limited) | every scale | 0.10 | 0.25 | 2 | 1 | 0.0125 | idea (after A-006) |
-| 8 | [alltoallw-subarray-transpose](techniques/alltoallw-subarray-transpose.md) | established | bytes (pack/unpack copies) | laptop and cluster | 0.02 | 0.25 | 2 | 1 | 0.0025 | idea |
-| 9 | [overlap-transpose-fft](techniques/overlap-transpose-fft.md) | established | exposed communication | cluster | 0.05 | 0.25 | 5 | 1 | 0.0025 | idea |
-| 10 | [fourier-pseudospectral-xz](techniques/fourier-pseudospectral-xz.md) | established | cells needed vs ~3x all-to-all volume | every scale (net likely negative at $10^3$+) | 0.10 | 0.25 | 10 | 1 | 0.0025 | idea |
-| new | [reduced-precision-transpose](techniques/reduced-precision-transpose.md) | recent | all-to-all bytes (pressure transposes) | cluster, bandwidth-bound (weak scaling); ~0 latency-bound | 0.15 | 0.5 | 1 | 0.7 | 0.053 | idea (O-012) |
-| new | [anisotropic-les-length-scale](techniques/anisotropic-les-length-scale.md) | recent | cells needed for the accuracy bar ($w'$ gate) | every scale | 0.30 | 0.25 | 1 | 0.7 | 0.053 | idea (O-012; needs A-008 context) |
-| new | [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | all-to-all latency and inter-node bytes | cluster, multi-node only | 0.30 | 0.25 | 2 | 1 | 0.038 | idea (O-012; after O-002) |
-| new | [fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md) | recent | bytes (kernels and transposes) | laptop and cluster, bandwidth-bound regimes | 0.30 | 0.5 | 5 | 0.7 | 0.021 | idea (O-012; project idea 3b) |
-| new | [mean-advection-shift](techniques/mean-advection-shift.md) | novel for us | steps per unit time (CFL without mean advection) | every scale | 0.20 | 0.25 | 5 | 0.4 | 0.004 | idea (O-012) |
+| 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy; adaptive $\Delta t$ in review (A-007) |
+| 2 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | halos + transposes (grid shape) | cluster: **required** ($p_y \le N_y$; MPI's default grid is invalid at scale) | 0.40 | 0.5 | 1 | 1 | 0.20 | queued (A-003); T-019: 0–46 % against the better of $p_y = 1$ or $N_y$ |
+| 3 | [anisotropic-les-length-scale](techniques/anisotropic-les-length-scale.md) | recent | cells needed for the accuracy bar ($w'$ gate) | every scale | 0.30 | 0.25 | 1 | 0.7 | 0.053 | idea (O-012; needs A-008 context) |
+| 4 | [reduced-precision-transpose](techniques/reduced-precision-transpose.md) | recent | all-to-all bytes (29 % of the step at the target) | cluster, bandwidth-bound | 0.14 | 0.5 | 1 | 0.7 | 0.049 | idea (O-012) |
+| 5 | [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | inter-node bytes: the $y$ communicator and $y$ halos inside a node ($p_y \le$ ranks per node) | cluster, multi-node | 0.35 | 0.25 | 2 | 1 | 0.044 | idea; T-019 model: 22–47 % if on-node traffic is nearly free (rank order $y$-fastest) |
+| 6 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | 8 of 12 all-to-alls, 8 of 22 halo field-planes, 2 of 3 Poisson solves | every scale, larger at the target | 0.30 | 0.25 | 2 | 1 | 0.038 | idea |
+| 7 | [fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md) | recent | bytes: halos, transposes and kernels | cluster (bandwidth-bound); laptop kernels | 0.40 | 0.5 | 5 | 0.7 | 0.028 | idea (O-012; project idea 3b) |
+| 8 | [fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md) | established | cells needed for the accuracy bar ($w'$ gate risk) | every scale | 0.40 | 0.25 | 5 | 1 | 0.020 | idea (after A-008) |
+| 9 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | the 6 $z \leftrightarrow y$ transposes per step | cluster, $10^3$+ ranks | 0.14 | 0.5 | 5 | 1 | 0.014 | idea (A-004) |
+| 10 | [rk-stability-per-stage](techniques/rk-stability-per-stage.md) | established | steps per eddy turnover (if stability-limited) | every scale | 0.10 | 0.25 | 2 | 1 | 0.0125 | idea (after A-006) |
+| 11 | [fused-rk-stage-kernel](techniques/fused-rk-stage-kernel.md) | established | bytes (`momentum`), a smaller share at the target (compute 32–39 %) | laptop and cluster, x16 size | 0.05 | 0.25 | 2 | 1 | 0.006 | queued (A-005) |
+| 12 | [overlap-transpose-fft](techniques/overlap-transpose-fft.md) | established | exposed transpose time, up to the Poisson compute | cluster | 0.10 | 0.25 | 5 | 1 | 0.005 | idea |
+| 13 | [mean-advection-shift](techniques/mean-advection-shift.md) | novel for us | steps per unit time (CFL without mean advection) | every scale | 0.20 | 0.25 | 5 | 0.4 | 0.004 | idea (O-012) |
+| 14 | [fourier-pseudospectral-xz](techniques/fourier-pseudospectral-xz.md) | established | cells needed vs ~3x all-to-all volume | every scale (net likely negative: all-to-all bytes are already 29 % at $10^4$) | 0.10 | 0.25 | 10 | 1 | 0.0025 | idea |
+| 15 | [alltoallw-subarray-transpose](techniques/alltoallw-subarray-transpose.md) | established | bytes (pack/unpack copies), compute share only | laptop and cluster | 0.01 | 0.25 | 2 | 1 | 0.0013 | idea |
+
+**T-019 basis (2026-12-12).**
+- **Source:** the fractions come from `docs/reports/scaling-model.md` §4 and §8 (run record `t019-projection`, PROJECTED with the
+  ASSUMED spec network). The model is calibrated on our measured counts (O-004).
+- **Our step at $10^4$ ranks:**
+  - weak: compute 39 %, halo bytes 29 %, all-to-all bytes 29 %, latency 3 %;
+  - strong: 32 / 35 / 28 / 6 %.
+- **$C = 0.5$** marks gains that the model projects from our own measured counts; it does not mean measured.
+- **Not carded:**
+  - a halo audit: 22 field-planes per step; each plane removed is worth 1.3–1.6 % at the target;
+  - 3D blocks for the explicit part, which is 7 % at $10^4$ by the model's what-if.
+- **Reading the ranking:** the communication levers (rows 2, 4–7, 9) dominate at the target, while the laptop sees almost none of
+  them. So the laptop's own fractions should not be used to rank them (CLAUDE.md rule 10).
 
 Basis for $G$ (2026-12-11): `poisson` = 32 % and `momentum` = 56 % of a step at 2 ranks on the laptop (run record
 `runs/2026-12-11-aniruddh-o006-halves-new-scheme`; machine not quiet, indicative). The **transpose share of `poisson` is not measured** (no `transpose` timer yet),
@@ -53,7 +77,7 @@ so every $G$ in the transposes family is an estimate; A-003 adds the timer first
 Stencil family (slice 2): the roofline position of `Channel::rhs` is not measured, so fusion's $G$ assumes it is bandwidth-bound at x16 (A-005 measures first).
 Time stepping (slice 3): $G$ for the time-step rows is scale-independent, because every phase scales with the number of steps. Pressure-once's $G$ uses the laptop `poisson` share (32 %, i.e. 0.21) raised for the larger transpose share at the target; re-rank under O-013.
 Formulation (slice 4): accuracy per grid point is a speedup lever, because ADR-0005 counts grid size and O-007 found a gate risk on $w'^+$. $G$ for fourth order assumes A-008 shows that a 2x refinement in $z$ is otherwise needed.
-O-012 (recent and novel, rows marked "new", not yet merged into the ranking): target fractions from the `bench/model` formulas by hand, with the ASSUMED `spec.json` network and $c_\text{cell} \approx 0.27\,\mu$s/cell/step from the run record above. Stock mesh strong-scaled to $p = 1024$: the step is almost all all-to-all latency ($\approx 0.77$ ms vs $\approx 16\,\mu$s compute). Weak scaling at 32k cells per rank: all-to-all $\approx 0.55$–$0.6$ of a step, mostly bandwidth. Not carded (O-012): implicit wall-normal diffusion (viscous number $\nu\Delta t/\Delta y_1^2 \approx 0.07$ at $\Delta t = 0.3$, so the step is not viscous-limited); wall-modelled LES (the gate is the near-wall DNS profile, and at $Re_\tau = 395$ the near-wall cells are cheap); task-based FFT runtimes (DaggerFFT 2026: an implementation route for [overlap-transpose-fft](techniques/overlap-transpose-fft.md), not a new technique).
+O-012 (recent and novel; merged into the ranking on 2026-12-12): its earlier hand estimate of the target fractions from the `bench/model` formulas by hand, with the ASSUMED `spec.json` network and $c_\text{cell} \approx 0.27\,\mu$s/cell/step from the run record above. Stock mesh strong-scaled to $p = 1024$: the step is almost all all-to-all latency ($\approx 0.77$ ms vs $\approx 16\,\mu$s compute). Weak scaling at 32k cells per rank: all-to-all $\approx 0.55$–$0.6$ of a step, mostly bandwidth. Not carded (O-012): implicit wall-normal diffusion (viscous number $\nu\Delta t/\Delta y_1^2 \approx 0.07$ at $\Delta t = 0.3$, so the step is not viscous-limited); wall-modelled LES (the gate is the near-wall DNS profile, and at $Re_\tau = 395$ the near-wall cells are cheap); task-based FFT runtimes (DaggerFFT 2026: an implementation route for [overlap-transpose-fft](techniques/overlap-transpose-fft.md), not a new technique).
 Rejected: [temporal-blocking-across-rk-stages](techniques/temporal-blocking-across-rk-stages.md) (the per-stage pressure solve is a global dependency).
 P/E-core placement is already a rule (`docs/performance-methodology.md` §3; Intel's guidance agrees: P-cores only with static splits).
 

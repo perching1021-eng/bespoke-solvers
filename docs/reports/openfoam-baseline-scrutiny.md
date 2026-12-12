@@ -92,7 +92,7 @@ are claimed results; we have not re-run them.
 ## 7. Consequences
 1. **Baseline (DECISION).** The OpenFOAM baseline for T-004 and the scorecard is the stock case started from a consistent initial
    field (`run_accuracy.sh`, `run_baseline.sh`), not the scrambled stock `Allrun`. Its numerics stay stock; a "tuned OpenFOAM" variant
-   (larger $\Delta t$, `ddtCorr` off, corrector counts) is a separate task, because judging it needs quiet-machine timing.
+   (larger $\Delta t$, `ddtCorr` off, corrector counts) is a separate task: A-009, §8. It keeps the stock $\Delta t$.
 2. **Provisional accuracy bar** (T-004 makes it official): $\bar\varepsilon_q = \varepsilon_q(\text{OF}) + 0.01$ = 0.115 ($U^+$),
    0.189 ($u'$), 0.196 ($v'$), 0.145 ($w'$), 0.082 ($uv$); $\mathrm{Re}_\tau$ error 13.6 %.
 3. **Gate risk for us, and its fix.**
@@ -105,8 +105,54 @@ are claimed results; we have not re-run them.
      $w'$ 0.072, $uv$ 0.021, $\mathrm{Re}_\tau$ 388.0 (−1.1 %). It also passes, but costs ~3x more per eddy turnover than 40 x 50 x 60.
    - ADR-0005 counts grid size fairly, so **the scorecard should run our solver on the cheapest mesh that passes: 40 x 50 x 60** (proposal
      for T-004).
-4. **Time step.** A fixed $\Delta t$ does not transfer across meshes:
-   - 0.3 is accurate on the stock mesh (A-006);
-   - on 40 x 50 x 60 it reaches CFL 1.5 and shifts $\mathrm{Re}_\tau$ by −0.7 %.
+4. **Time step (corrected 2026-12-12).** A fixed $\Delta t$ does not transfer across meshes:
+   - 0.3 is accurate on the stock mesh (A-006) and on 40 x 50 x 60: max CFL 0.93–1.51, within $2\sigma$ of $\Delta t = 0.15$
+     (`t017-z2-dt015`). An earlier version of this item said 0.3 fails on 40 x 50 x 60. In that comparison, $\Delta t = 0.2$ was the outlier.
+   - on 80 x 50 x 60 it is not accurate (max CFL 2.1, `a008-x2z2-dt03` vs `a008-x2z2-dt017`).
 
-   So the scorecard runs need the CFL-controlled step (A-007, target max CFL ≈ 1.2).
+   So the scorecard runs use the CFL-controlled step (A-007, `time.cfl = 1.0`).
+5. **pimpleFoam's time step stays stock (A-009, §8).**
+
+## 8. Largest accurate pimpleFoam time step (A-009, 2026-12-12)
+**Question.** A fair cost comparison (ADR-0005) gives OpenFOAM the same step-size treatment our solver got in A-006. What is the
+largest pimpleFoam $\Delta t$ whose statistics stay within $2\sigma$ of the stock $\Delta t = 0.2$?
+
+**Test.** The A-006 rule: for every quantity $q$, $|\varepsilon_q(\Delta t) - \varepsilon_q(0.2)| \le 2\sqrt{\sigma_q(\Delta t)^2 + \sigma_q(0.2)^2}$,
+where $\sigma$ is the two-halves estimate (`results/a006/judge.py` logic). The runs use the stock case and numerics, with only `deltaT`
+changed. The start is the consistent one (`run_accuracy.sh`), there are 4 ranks, and averaging runs over (600, 1800] in two halves.
+
+| $\Delta t$ | run record | max Co | $\varepsilon_{U^+}$ | $\varepsilon_{u'^+}$ | $\varepsilon_{v'^+}$ | $\varepsilon_{w'^+}$ | $\varepsilon_{uv^+}$ | $\mathrm{Re}_\tau$ (force) | vs 0.2 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.1 | `o007-of-dt01` | — | 0.087±0.002 | 0.171±0.039 | 0.170±0.026 | 0.146±0.012 | 0.071±0.068 | 350.8 ± 1.5 | outside ($U^+$) |
+| **0.2 (stock)** | `o007-of-consistent` | — | 0.105±0.002 | 0.179±0.009 | 0.186±0.018 | 0.135±0.016 | 0.072±0.011 | 345.4 ± 0.9 | reference |
+| 0.3 | `a009-of-dt03` | 1.26 | 0.113±0.004 | 0.188±0.023 | 0.208±0.023 | 0.161±0.025 | 0.076±0.022 | 342.5 ± 1.6 | outside ($U^+$) |
+| 0.4 | `a009-of-dt04` | 1.29 | 0.133±0.002 | 0.273±0.033 | 0.224±0.025 | 0.155±0.030 | 0.088±0.042 | 337.0 ± 2.4 | outside ($U^+$, $u'^+$) |
+
+How the $\mathrm{Re}_\tau$ column is computed:
+- It is the mean of the logged driving force in 300-unit windows (`forcing_retau.py`), taken over the averaging window. That window is
+  (600, 4500] for 0.2, (500, 1500] for 0.1 and (600, 1800] for 0.3 and 0.4.
+- The ± is sd/$\sqrt{n}$ of the window means. For 0.3, four windows give an implausibly small sd, so the per-window sd of the long
+  0.2 run (3.1) is used instead.
+
+**Findings.**
+- $\mathrm{Re}_\tau$ falls monotonically with $\Delta t$: 350.8, 345.4, 342.5, 337.0, about −1 % per 0.1. Over the same range,
+  $\varepsilon_{U^+}$ rises from 0.087 to 0.133.
+- The trend is monotonic, so it is a real time-step effect, unlike our solver's non-monotonic A-006 series, which is sampling noise.
+- $\Delta t = 0.3$ is only marginally outside on $U^+$ (0.0082 vs the 0.0077 allowed), but it lies on the trend. $\Delta t = 0.4$ is
+  clearly outside.
+- Even the stock 0.2 is not converged in time: 0.1 is more accurate. pimpleFoam's implicit `backward` + PISO step carries a
+  splitting error that grows with $\Delta t$. Our explicit RK3 with exact projection does not have that error.
+
+**DECISION (A-009).**
+- The largest admissible pimpleFoam step is the **stock $\Delta t = 0.2$**.
+- The scorecard's OpenFOAM cost side runs the stock settings, with no step-size handicap. A larger step would also lose accuracy,
+  so it is not a fairer comparison.
+- The accuracy bar stays the stock run's (ADR-0003). It is consistent with the cost side.
+
+**Not tried:**
+- `nOuterCorrectors 2` (PIMPLE) at $\Delta t = 0.4$. It roughly doubles the cost per step, which cancels the halved step count, so it
+  cannot be cheaper per eddy turnover than the stock run.
+- No separate timing of `ddtCorr` off or tight coupling. They change accuracy (§3: +2.1 % and +0.1 % $\mathrm{Re}_\tau$), not the
+  work per step, or in the case of tight coupling they add work. Neither allows a larger step, so neither makes OpenFOAM cheaper.
+
+These runs shared the machine with other jobs, so their `ExecutionTime` is not a cost measurement.
