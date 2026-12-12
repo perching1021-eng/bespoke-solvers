@@ -23,7 +23,7 @@ full scorecard window, in the same sense as the older build (record `a012-acc-m6
 
 | run | V-cycles per solve | $\varepsilon_{U^+}$ (v1 0.0498 ± 0.0021) | largest change / $2\sigma_\text{comb}$ | $\mathrm{Re}_\tau$ (v1 399.7) | A/B on all 5 | ADR-0003 |
 |---|---|---|---|---|---|---|
-| `mg2-tol1e-1` | **1.00** (residual ≤ 4.7e-2) | 0.0461 ± 0.0015 | $v'^+$ −0.0057 / 0.0082 | 398.3 | **yes** | pass |
+| `mg2-tol1e-1` | **1.00** (every solve met 1e-1 in one cycle; last residual 4.7e-2) | 0.0461 ± 0.0015 | $v'^+$ −0.0057 / 0.0082 | 398.3 | **yes** | pass |
 | `mg2-fix1` | 1 | 0.0464 ± 0.0006 | $U^+$ −0.0034 / 0.0044 | 398.4 | **yes** | pass |
 
 - No capped solves, no all-to-alls.
