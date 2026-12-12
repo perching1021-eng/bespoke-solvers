@@ -1,8 +1,8 @@
 ---
 id: A-011
 title: pimpleFoam refinement check (B.3b formula) at 40x50x60 vs 60x76x90, plus stock 40x50x30 vs 60x76x45
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: cases/channel395/openfoam
 depends: []
@@ -30,3 +30,4 @@ T-020 §4 (refinement consistency) and the limitation paragraph.
 
 ## Notes log
 - 2026-12-12 12:30 UTC aniruddh: created
+- 2026-12-12 12:30 UTC aniruddh: claimed
