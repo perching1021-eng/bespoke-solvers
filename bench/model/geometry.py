@@ -42,7 +42,12 @@ spec codes.<code>.geometry:
   pressure   {"model": "mg", "solves_per_step": S, "cost_factor": F, "poisson_frac": phi, "iters": I, "iters_per_decade": d,
               "halo_planes": H}: halo-only multigrid pressure solve instead of FFT transposes (use with no alltoall). Compute
              c_cell n (1 + phi (F - 1)); per solve I_eff = I + d max(0, log10(p / 1e3)) V-cycles, each H one-scalar plane exchanges
-             on every level (bytes x 4/3 over levels), levels = ceil(log2(n)/3) local + ceil(log2(p)/3) global, 2 reductions per cycle
+             on every level (bytes x 4/3 over levels), levels = ceil(log2(n)/3) local + ceil(log2(p)/3) global, R reductions per cycle
+             at ceil(log2 p) alpha_coll each (optional "reductions_per_cycle": R, default 2).
+             Optional "agglomeration": {"group": g, "coarse_ranks": c} (A-015, as built): the hierarchy is the 1-rank one, and
+             where a rank's block no longer divides, groups of g ranks merge onto a leader. Per cycle: A = ceil(log(p / c) / log g)
+             agglomerations (0 if p <= c), each a gather and a scatter of ceil(log2 g) alpha_p2p; plus the coarsest grid's
+             all-gather over min(p, c) ranks, ceil(log2 min(p, c)) alpha_coll. Absent: neither term (the earlier model)
   network.bisection {"m0_nodes": m0, "exp": e}: an all-to-all over a communicator spanning m = min(P, p / ranks_per_node) nodes gets
              its bytes charged x max(1, (m / m0)^e) (bisection-limited; ASSUMED). Halos and node-local comms are not affected.
 Calibration records come from the manifest 'comm' entry as {size: path | {"long": path, "short": path}}. A long/short pair
@@ -229,7 +234,14 @@ def step(cal, geom, p, k, net, x_lat, P):
         nn = sum(nbr[d] for d in "xyz" if not selfdir[d])
         cyc = pr["solves_per_step"] * (pr["iters"] + pr.get("iters_per_decade", 0.0) * max(0.0, math.log10(p / 1e3)))
         levels = math.ceil(math.log2(max(n, 2.0)) / 3) + math.ceil(math.log2(p) / 3)
-        lat += cyc * (pr["halo_planes"] * nn * levels * net["alpha_p2p_s"] + 2 * net["alpha_coll_s"] * math.ceil(math.log2(p)))
+        red = pr.get("reductions_per_cycle", 2)
+        lat += cyc * (pr["halo_planes"] * nn * levels * net["alpha_p2p_s"] + red * net["alpha_coll_s"] * math.ceil(math.log2(p)))
+        ag = pr.get("agglomeration")
+        if ag:   # A-015: gather + scatter per agglomeration, then the coarsest all-gather over the ranks still holding it
+            grp, nco = ag["group"], ag["coarse_ranks"]
+            nag = math.ceil(math.log(p / nco) / math.log(grp)) if p > nco else 0
+            lat += cyc * (2 * nag * math.ceil(math.log2(grp)) * net["alpha_p2p_s"]
+                          + net["alpha_coll_s"] * math.ceil(math.log2(max(min(p, nco), 2))))
         bw_b += cyc * pr["halo_planes"] * 8.0 * fb * 4.0 / 3.0
     T = comp + x_lat * lat + (bw_b + bw_net_eff) * beta + t_intra
     return {"p": p, "n_per_rank": n, "N": N, "grid": P, "T": T, "t_comp": comp, "t_lat": x_lat * lat,
@@ -405,6 +417,15 @@ def self_test():
     sp9["projection"]["ranks"] = [1000, 10 ** 6]
     w9 = project(cal_o, sp9, "ours")["weak"]
     assert w9[1]["T"] < 1.5 * w9[0]["T"], [r["T"] for r in w9]
+    # 10. multigrid as built (A-015): 1 reduction per cycle, agglomeration in groups of 4 down to 25 ranks; the latency differs
+    # from 9 by exactly the formula, compute and bytes are unchanged
+    mga = json.loads(json.dumps(mg))
+    mga["pressure"].update({"reductions_per_cycle": 1, "agglomeration": {"group": 4, "coarse_ranks": 25}})
+    r10 = step(cal_o, mga, 10 ** 3, 4 * 10 ** 3, spec["network"], 1.0, (10, 1, 100))
+    net = spec["network"]
+    A = math.ceil(math.log(1000 / 25) / math.log(4))
+    dl = 4 * (-1 * net["alpha_coll_s"] * math.ceil(math.log2(1000)) + 2 * A * 2 * net["alpha_p2p_s"] + net["alpha_coll_s"] * 5)
+    assert abs((r10["t_lat"] - r9["t_lat"]) - dl) < 1e-15 and r10["t_comp"] == r9["t_comp"] and r10["bytes"] == r9["bytes"], (r9, r10)
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
