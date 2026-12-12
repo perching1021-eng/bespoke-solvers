@@ -1,13 +1,13 @@
 ---
 id: O-007
 title: Scrutinise the OpenFOAM baseline (Re_tau 344.9, 13% low) + tuned variant
-status: review
+status: done
 owner: aniruddh
 phase: 1a
 module: cases/channel395/openfoam
 depends: [T-002]
 created: 2026-12-11 by orch
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -29,3 +29,4 @@ Rule out a straw-man baseline before it becomes the accuracy bar. In the previou
 - 2026-12-11 17:05 UTC orch: orch: friction velocity: your forcing-based Re_tau ~348 rules out a definition mismatch (my PR #6 review hypothesis retracted). Still add: pimpleFoam nu-only wall-gradient u_tau vs force u_tau; a clear gap = nu_t at wall faces (0/nut wall BC, LES delta/damping) -> links low Re_tau and high buffer-layer U+ to SGS-at-wall treatment.
 - 2026-12-11 17:11 UTC orch: orch correction: docs/reports/salvaged-2026-12-11.md §1 already says pimpleFoam's two u_tau measures (driving force and wall gradient) agree, so my nu_t-at-wall diagnostic is probably answered. Re-confirm only if it's free from your current runs; don't spend time on it.
 - 2026-12-11 18:08 UTC aniruddh: claimed -> review -- PR open (see gh); report docs/reports/openfoam-baseline-scrutiny.md; records o007-of-consistent, o007-of-dt01, o007-of-noddtcorr, o007-ours-nosgs; tight + nosgs variants still running (chain2.sh), to be appended
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
