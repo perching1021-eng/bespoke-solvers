@@ -31,8 +31,8 @@ build), cmake Release. 60x76x90 from the scorecard restart (o009 s1), `time.cfl 
     the statistics (`a012-spread-m60x76x90`). Using it would need its own shift test and would give up accuracy margin.
   - W-cycles add little: W(2,1)×1 reduces the residual only from 4.4e-2 to 4.1e-2 against V(2,1)×1, at 1.76× the cost. The coarse-grid
     correction is already good; the error left after a cycle is the fine-level smoothing's.
-- The solve's cost is the smoothing sweeps on the finest levels: about 0.2 $F$ per V(2,1) sweep pair, consistent with V(1,1)×2 vs
-  V(2,1)×2 (two fewer sweeps, $-0.17$ $F$).
+- The solve's cost is mostly the smoothing sweeps: V(1,1)×2 does two sweeps per solve fewer than V(2,1)×2 (one per cycle, on every
+  level) and costs 0.17 $F$ less, about 0.085 $F$ per sweep.
 - **A-017: rejected.** The operating point stays V(2,1)×2. The levers left are a cheaper sweep (A-016, FP32: fewer bytes per sweep) and
   fewer passes over memory (fused residual + restriction).
 
