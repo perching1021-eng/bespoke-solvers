@@ -20,7 +20,11 @@ hostname are kept out of git; records name the machine by this id.
 The same job queue and thermal monitor as `aniruddh-lab-12900k` (`results/queue/runner.sh`, `monitor.sh`, `clocks.sh`; slots P, E, A, X;
 board-sensor STOP rule). Timed jobs use slot X: the whole machine idle.
 
+## Board temperature: excluded from loaded runs
+Under one 8-rank OpenFOAM run (package 80 °C) the board sensor `gigabyte_wmi` temp5 reached 107 °C within 10 minutes, past the queue's
+105 °C STOP rule; the same load gives 96–98 °C on `aniruddh-lab-12900k` and -2. The run was killed and the queue stopped (log
+`FAILED (machine)`, 2026-12-12 13:36 UTC; `ESCALATE:` for a human to check its airflow and fans). -5 later showed the same (its file).
+
 ## Measured ceilings
-**Pending:** the T-008 checks (triad bandwidth at 1–16 ranks, and run-to-run noise of both codes at x4 np 1, 10 repeats), as on
-`aniruddh-lab-12900k`. Records `t008-*-lab-12900k-3`. Until they agree with that machine's records, this one is not assumed
-identical in performance.
+**Not measured.** The T-008 checks were not run, because the machine is excluded from loaded runs (above). Nothing timed on this machine
+is used until a human has checked its cooling and the T-008 checks agree with `aniruddh-lab-12900k`'s records.

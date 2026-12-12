@@ -20,7 +20,21 @@ hostname are kept out of git; records name the machine by this id.
 The same job queue and thermal monitor as `aniruddh-lab-12900k` (`results/queue/runner.sh`, `monitor.sh`, `clocks.sh`; slots P, E, A, X;
 board-sensor STOP rule). Timed jobs use slot X: the whole machine idle.
 
-## Measured ceilings
-**Pending:** the T-008 checks (triad bandwidth at 1–16 ranks, and run-to-run noise of both codes at x4 np 1, 10 repeats), as on
-`aniruddh-lab-12900k`. Records `t008-*-lab-12900k-4`. Until they agree with that machine's records, this one is not assumed
-identical in performance.
+## Measured ceilings (run records)
+Measured 2026-12-12 by the same T-008 job as on `aniruddh-lab-12900k`: whole machine idle (queue slot X), governor `powersave`,
+thermald active, built on this machine from branch `aniruddh/O-014-lab-machines-2-5` at 2e221aa (solver code as main 434e608 bar one
+comment). Each record has `clocks.txt` and its notes. Spread = (max − min)/median of the run wall times (the harness's `spread_pct`).
+
+| Test | Config | Result | `aniruddh-lab-12900k` | Spread | Record |
+|---|---|---|---|---|---|
+| triad bandwidth | 1 P-core | 23.6 GB/s | 23.1 GB/s | 4.0 % | `t008-triad-lab-12900k-4` |
+| triad bandwidth | 2 P-cores | 25.7 GB/s | 25.4 GB/s | 1.1 % | `t008-triad-lab-12900k-4` |
+| triad bandwidth | 4 P-cores | 32.9 GB/s | 32.9 GB/s | 0.5 % | `t008-triad-lab-12900k-4` |
+| triad bandwidth | 8 P-cores | **33.7 GB/s** | 33.8 GB/s | 1.4 % | `t008-triad-lab-12900k-4` |
+| triad bandwidth | 16 cores (P+E) | 28.2 GB/s | 28.2 GB/s | 1.5 % | `t008-triad-lab-12900k-4` |
+| run-to-run noise, ours | x4, np 1, 10 repeats | median 110.3 ms/step, stdev/mean 0.44 % | 109.6 ms/step | 1.2 % | `t008-noise-ours-x4-lab-12900k-4` |
+| run-to-run noise, pimpleFoam | x4, np 1, 10 repeats | median 329.6 ms/step, stdev/mean 0.42 % | 332.4 ms/step | 1.5 % | `t008-noise-of-x4-lab-12900k-4` |
+
+**Same as `aniruddh-lab-12900k` within the noise:** triad within 2.6 % at every rank count (within 1.2 % from np 2 up) and both
+codes' time per step within 1 %. Timings from this machine are replicates of that machine's. The np 1 triad figure is slightly above
+that machine's because this series began with a cooler package (the record's notes).
