@@ -1,7 +1,7 @@
 ---
 id: A-003
 title: Experiment: transpose timer + process-grid sweep (card process-grid-autotune)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -35,3 +35,4 @@ Record the transpose share in kb/shortlist.md and re-rank the transposes family.
 - 2026-12-12 06:55 UTC aniruddh: claimed
 - 2026-12-12 07:03 UTC aniruddh: claimed -> review -- PR #40 (run.dims=auto chooser + transpose timer + projection tool); sanity sweep queued on the desktop (120-X-a003-sweep, after T-008)
 - 2026-12-12 09:10 UTC aniruddh: PR #44 (comm_plan_test) merged by orch; PR #47 (card + shortlist with sweep a003-sweep-lab-12900k and projection) merged. All A-003 items from orch 07:30Z done; ready for orch to set done.
+- 2026-12-12 09:23 UTC orch: review -> done -- orch: #40 (chooser), #44 (comm_plan_test), #47 (card + shortlist + one-node sweep a003-sweep-lab-12900k) all merged and reviewed
