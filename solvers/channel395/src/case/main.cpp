@@ -84,6 +84,8 @@ using core::Field;
 using Env = ch395::core::Env;
 
 namespace {
+// A-022 (orch, after o017-layout-projection-v5): warn at start-up above this multigrid span ratio (PoissonMG::spanRatio)
+constexpr double kMgSpanWarn = 1.10;
 
 const std::map<std::string, std::string> kAliases = {
     {"-grid", "io.grid"},       {"-dims", "run.dims"},         {"-dt", "time.dt"},
@@ -250,7 +252,6 @@ int run(Env& env) {
                 log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
                          "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
                          ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
-                env.metrics["mg_span_ratio"] = span[pick];
             } else {
                 if (px == 0) px = 1;
                 if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
@@ -263,7 +264,15 @@ int run(Env& env) {
             o.px = px;
             o.py = 1;
             o.pz = pz;
-            log.info("process grid (multigrid): %d x 1 x %d", px, pz);
+            // A-022: the span on every path (auto or explicit), and a warning when coarse levels run on far fewer ranks
+            const double span = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], px, pz, P.mg);
+            env.metrics["mg_span_ratio"] = span;
+            log.info("process grid (multigrid): %d x 1 x %d, multigrid span %.2f", px, pz, span);
+            if (span > kMgSpanWarn)
+                log.warn("multigrid span %.2f > %.2f on %d x 1 x %d: the hierarchy's critical-path work is %.0f %% above a "
+                         "perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's "
+                         "x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)",
+                         span, kMgSpanWarn, px, pz, 100.0 * (span - 1.0));
         } else {
         if (o.px > 1) ch395::core::fatal(env, "run.px > 1 needs poisson.solver=mg (the FFT solve needs whole x lines)");
         o.px = 1;
