@@ -1,0 +1,89 @@
+{
+ "schema": 1,
+ "slug": "a012-spread-m60x76x90",
+ "kind": "validation",
+ "question": "A-012 follow-up (orch 19:13Z): is mg tol 1e-1's lower eps_U+ vs fft a real shift or run-to-run spread? n=4 full-window runs per solver from the same restart at different rank counts; Welch's t",
+ "created_utc": "2026-12-12T19:55:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k (mg, job 311) + aniruddh-lab-12900k-2 (fft, job 302)",
+ "git": {
+  "describe": "cc12fde",
+  "branch": "aniruddh/A-012-div-rms",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k / aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue jobs 311-X (d1) and 302-X (lab-2): mpirun channel395 -grid 60x76x90 --set time.cfl=1.0 [mg: --set run.dims=1,{6,2} --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=1e-1 | fft: default] -init restart:(o009 s1) -steps 18923 -stats 1183 -every 12 -log 50",
+ "parser": "eval.py (errors.json per run, eval.md); spread.py (spread.md)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "runs": {
+   "mg-np6": {
+    "U+": 0.0475,
+    "urms+": 0.0887,
+    "vrms+": 0.0396,
+    "wrms+": 0.0529,
+    "uv+": 0.0141,
+    "Re_tau": 398.8
+   },
+   "mg-np2": {
+    "U+": 0.0452,
+    "urms+": 0.0767,
+    "vrms+": 0.0365,
+    "wrms+": 0.0609,
+    "uv+": 0.0138,
+    "Re_tau": 397.9
+   },
+   "fft-np6": {
+    "U+": 0.0472,
+    "urms+": 0.0888,
+    "vrms+": 0.0425,
+    "wrms+": 0.0583,
+    "uv+": 0.0157,
+    "Re_tau": 398.9
+   },
+   "fft-np2": {
+    "U+": 0.0492,
+    "urms+": 0.0796,
+    "vrms+": 0.0354,
+    "wrms+": 0.0527,
+    "uv+": 0.0146,
+    "Re_tau": 399.6
+   }
+  },
+  "welch_mg_minus_fft_n4_each": {
+   "U+": [
+    -0.0027,
+    -3.53
+   ],
+   "urms+": [
+    -0.0034,
+    -0.9
+   ],
+   "vrms+": [
+    -0.0033,
+    -1.13
+   ],
+   "wrms+": [
+    0.0008,
+    0.33
+   ],
+   "uv+": [
+    -0.0011,
+    -4.1
+   ],
+   "Re_tau": [
+    -1.13,
+    -4.08
+   ]
+  },
+  "verdict": "real shift toward the DNS (uv+ and Re_tau ranges disjoint; U+ marginal); small (Re_tau -0.3 %); ADR-0003 passes for all runs",
+  "decision": "scorecard v3 not at mg_tol 1e-1; tol 1e-2 checked by job 314; v3 reruns on the A-015 build"
+ }
+}

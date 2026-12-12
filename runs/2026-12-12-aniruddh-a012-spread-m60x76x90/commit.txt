@@ -1,0 +1,1 @@
+cc12fde test(m3): inviscid run with poisson.solver=mg at a given tolerance, as a measurement (A-012 follow-up: energy error of the inexact projection)
