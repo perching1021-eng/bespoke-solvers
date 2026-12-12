@@ -52,6 +52,8 @@
 //   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
 //              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
 //   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
+//   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
+//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -203,6 +205,7 @@ int run(Env& env) {
         const std::string pr = cfg.get<std::string>("poisson.mg_precision", "double");
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
+        P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
     }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
@@ -511,6 +514,20 @@ int run(Env& env) {
         M["mg_capped_solves"] = double(mg->capped());
         M["mg_last_residual"] = mg->lastResidual();
         M["mg_comm_s"] = mg->commSeconds();
+    }
+    if (P.poissonSolver == chan::PoissonSolver::Mg && P.mg.timers) {   // A-020: every rank holds a PoissonMG; the max is collective
+        const core::PoissonMG* mg = c.poissonMG();
+        double kt[core::PoissonMG::kNumKernels + 1], km[core::PoissonMG::kNumKernels + 1];
+        for (int k = 0; k < core::PoissonMG::kNumKernels; ++k) kt[k] = mg ? mg->kernelSeconds(k) : 0.0;
+        kt[core::PoissonMG::kNumKernels] = mg ? mg->solveSeconds() : 0.0;
+        MPI_Allreduce(kt, km, core::PoissonMG::kNumKernels + 1, MPI_DOUBLE, MPI_MAX, d.comm);
+        for (int k = 0; k < core::PoissonMG::kNumKernels; ++k) {
+            const std::string n = core::PoissonMG::kernelName(k);
+            M["mg_k_" + n + "_s"] = kt[k];
+            M["mg_k_" + n + "_max_s"] = km[k];
+        }
+        M["mg_solve_s"] = kt[core::PoissonMG::kNumKernels];
+        M["mg_solve_max_s"] = km[core::PoissonMG::kNumKernels];
     }
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
