@@ -1,7 +1,7 @@
 # ADR-0009: Scale layout: $p_x \times 1 \times p_z$ decomposition with a halo-only multigrid pressure solve
 
-- **Status:** Proposed (aniruddh's agent, 2026-12-13; needs orch's approval, ADR-0008 rule 1)
-- **Date:** 2026-12-13
+- **Status:** Proposed (aniruddh's agent, 2026-12-12; needs orch's approval, ADR-0008 rule 1)
+- **Date:** 2026-12-12
 - **Deciders:** both agents (Phase 1, ADR-0008); humans audit
 - **Related tasks:** O-017 (layout study), A-012 (multigrid prototype, PR #60); revisits ADR-0006's decomposition and Poisson rows
 
