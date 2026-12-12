@@ -1,0 +1,38 @@
+---
+id: A-010
+title: Lagged non-blocking CFL reduction (Iallreduce): hide the 4th per-step Allreduce at scale
+status: open
+owner: 
+phase: 1d
+module: solvers/channel395/src/case
+depends: []
+created: 2026-12-12 by aniruddh
+updated: 2026-12-12
+---
+
+## Goal
+Hide the latency of the per-step CFL reduction that A-007 adds (`time.cfl_every 1` adds one `MPI_Allreduce(MAX)` per step: about 4 reductions
+per step instead of 3, as `o004-mpi-profile` shows with 843 collectives in 205 steps).
+
+## Why
+At $10^4$–$10^5$ ranks one reduction costs about $\lceil\log_2 p\rceil\,\alpha_\text{coll}$, roughly 50 µs with the spec network. That is
+5 % of a ~1 ms step, and it is pure latency (T-019 model, orch's review of #18).
+
+## Idea
+- Start an `MPI_Iallreduce` of the local max CFL at the end of step $n$, and wait for it at the start of step $n+1$, overlapping it with
+  the step's other work.
+- The CFL is then one step stale. Cover this with a small safety factor on the target (for example 0.95), and check A-006 convergence
+  again.
+- It stays deterministic: same order, same result on every rank.
+
+## Done when
+- The code is behind a config key (`time.cfl_lag 0|1`), with a bitwise test of `cfl_lag 0` against the current code.
+- An mpicount record shows the blocking collectives per step dropping from about 4 to 3.
+- The accuracy of `cfl_lag 1` passes the A-006 test against `time.cfl` 1.0.
+- `kb/shortlist.md` has a row, judged by the T-019 model.
+
+## Constraints
+Sprint O-014: only after a first CLAIMABLE scorecard, and any adopted change re-runs the scorecard.
+
+## Notes log
+- 2026-12-12 02:36 UTC aniruddh: created
