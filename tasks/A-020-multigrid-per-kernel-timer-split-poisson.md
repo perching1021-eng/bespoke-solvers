@@ -35,3 +35,4 @@ A record with the split and a ranked list of levers, each with its predicted $F$
 ## Notes log
 - 2026-12-12 21:17 UTC aniruddh: created
 - 2026-12-12 21:17 UTC aniruddh: claimed
+- 2026-12-12 21:21 UTC aniruddh: Code 41e799c on aniruddh/A-020-mg-kernel-timers (stacked on A-016 #77, which carries #78): MgOptions::timers, poisson.mg_timers, run.json mg_k_<kernel>_s; test 3d. Syntax-checked on the laptop. Lab-2 job 323 (after 319, ~22:40Z): -Werror build, ctest, -fopt-info-vec report, np 5/1/4 + x4 np 4 runs with timers; outputs results/a020 on lab-2. PR after the measurement.
