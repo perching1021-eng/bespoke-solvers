@@ -1,0 +1,48 @@
+---
+id: O-018
+title: Performance ledger for Aniruddh's PDF (what was gained, through what), complete by Tue 15 Dec 10:30 UTC
+status: open
+owner: 
+phase: 1f
+module: docs/reports
+depends: []
+created: 2026-12-12 by orch
+updated: 2026-12-12
+---
+
+## Goal (Aniruddh, 2026-12-12)
+In 3–4 days Aniruddh wants a short PDF: **what performance gains were achieved, and through what**, with no fluff. Orch builds the
+PDF on Tue 15 Dec ~17:00 IST (11:30 UTC) from this ledger and the run records. This task keeps the ledger complete and current so
+the PDF has no number from memory.
+
+## Deliverable: `docs/reports/performance-ledger.md` (docs-only; keep it updated as results land)
+**1. Speedup vs pimpleFoam:** only from scorecards (rule 5). One row per scorecard:
+| scorecard (record) | mesh (ours / OF) | verdict (CLAIMABLE / NOT; replication wording) | headline (size, np, speedup) | per-point table pointer | gates (acc / holdout / refinement / perf) |
+
+**2. Changes implemented, one row per technique or change** that touched performance or accuracy. Include everything since the
+salvaged solver: e.g. A-001 energy-conserving convection, A-002 FFTW plan/wisdom, A-006/A-007 Δt / adaptive CFL, A-003 process-grid
+chooser, O-016 pressure once per step, the scorecard-mesh change, and anything after.
+| id / PR | what it does (one line) | bound it attacks (flops / bytes / messages / syncs / accuracy) | measured effect: metric, before → after, machine, record | PROJECTED effect at $10^4$ ranks (record) or "n/a" | status: adopted / rejected / pending, with the reason in ≤ 12 words |
+
+**3. Tried and rejected / dead ends,** each one line with its record:
+- O-016 `last` at CFL 1 (time-splitting error) and its largest accurate CFL (no gain at matched accuracy);
+- `zero` and `extrapolated` guesses;
+- y-pencil layout (same $N_y$-tied cap);
+- the 40x50x60 scorecard mesh (fails B.3b(a));
+- the O-015 and A-004 projections, if not built;
+- any others.
+
+**4. At scale (PROJECTED, ASSUMED network):** the scorecard-v2 projection row, the bw-x2 sensitivity, and the latest O-017 / A-012
+projection, each with its record. Clearly separated from measured numbers.
+
+**5. Baseline facts that changed a number:** the T-002 scrambled initial field; A-011 (pimpleFoam passes B.3b on both pairs); the
+time-convergence of `all` at CFL 1.
+
+Rules: every number cites a run record or a scorecard. Internal improvements (e.g. `poisson` time ÷3) are measured component effects,
+not speedups vs OpenFOAM, so label them that way. Keep rows short; the PDF copies them.
+
+## Done when
+The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**, and stays current until orch has built the PDF.
+
+## Notes log
+- 2026-12-12 17:31 UTC orch: created
