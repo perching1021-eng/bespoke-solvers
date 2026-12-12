@@ -1,13 +1,13 @@
 ---
 id: A-005
 title: Experiment: roofline of Channel::rhs + fused RK-stage kernel (card fused-rk-stage-kernel)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
 created: 2026-12-11 by aniruddh
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Goal
@@ -30,3 +30,4 @@ Adopted if `momentum` at x16 improves by more than the spread with no regression
 
 ## Notes log
 - 2026-12-11 17:03 UTC aniruddh: created
+- 2026-12-12 22:40 UTC aniruddh: claimed
