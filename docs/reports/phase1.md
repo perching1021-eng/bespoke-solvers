@@ -2,16 +2,20 @@
 
 > **Draft for review by both humans** (T-020's definition of done). Items marked **[pending]** close before Wed 16 December:
 > - the second laptop's runs (replication);
-> - the ADR approvals (PRs #16, #26, #28, #30);
+> - the refined-mesh and hold-out re-runs with the merged build (scorecard v1, running);
 > - the final scorecard.
+>
+> All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35).
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. **No speedup is stated**: the scorecard
 > (`bench/score.py`) says NOT CLAIMABLE, and ADR-0007 allows a speedup only from a CLAIMABLE scorecard.
 
 ## 1. Summary
 1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (40×50×60 per box) it meets
-   the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin. It also meets the bar on a
-   held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned, and stays consistent under 1.5× mesh refinement.
+   the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24-turnover window
+   (`t017-z2-w24`). It also meets the bar on a held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned. **[pending]** whether it
+   stays consistent under 1.5× mesh refinement: with the longer window, the first check flagged $u'^+$ (§4). The like-for-like
+   re-run is in progress.
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
    - its largest accurate time step is the stock 0.2.
@@ -20,7 +24,7 @@
    - the second laptop has not run the benchmark yet;
    - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate. A 10-repeat re-measurement on an idle machine
      gives 2.0 % (`t008-noise-ours-x4`), so the point needs a quiet re-run, not a code change;
-   - one ADR approval is outstanding.
+   - **[pending]** the refinement and hold-out re-runs above.
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
@@ -66,11 +70,27 @@ $\varepsilon + 2\sigma \le$ bar.
 | bar | 0.115 | 0.189 | 0.196 | 0.145 | 0.082 | ±13.6 % | |
 | pimpleFoam 40×50×30 (`o007-of-consistent`) | 0.105±0.002 | 0.179±0.009 | 0.186±0.017 | 0.135±0.016 | 0.072±0.011 | 345.1 | defines the bar |
 | ours 40×50×30 (`t017-stock-cfl10`) | 0.025±0.003 | 0.082±0.006 | 0.152±0.006 | 0.202±0.007 | 0.026±0.005 | 389.9 | fails $w'$ only |
-| **ours 40×50×60** (`t017-z2-cfl10`) | 0.056±0.002 | 0.066±0.012 | 0.068±0.005 | 0.072±0.007 | 0.021±0.010 | 401.9 | **pass** |
+| **ours 40×50×60**, 24 turnovers (`t017-z2-w24`) | 0.058±0.001 | 0.065±0.004 | 0.068±0.006 | 0.071±0.005 | 0.020±0.008 | 402.7 | **pass** |
 | **ours, 590 hold-out** (`o001-ours-590`) | 0.071±0.0005 | 0.096±0.006 | 0.042±0.002 | 0.068±0.007 | 0.030±0.004 | 631.1 / 587.2 | **pass** |
 
-- **Refinement consistency.** On a mesh 1.5× finer in every direction (`o009-ours-60x76x90`) no quantity gets worse beyond $2\sigma$,
-  and all stay within the bar. This is ADR-0007 gate B.3b, proposed in PR #26.
+- **The averaging window.** The spec minimum is 15 eddy turnovers (ADR-0003, PR #35). Because 15 was set after we had seen our 16.1, the
+  scorecard run was extended to 24.1 turnovers (window fixed before the run). The errors agree with the 16-turnover run
+  (`t017-z2-cfl10`) to within its $\sigma$, and the $\sigma$ values shrank.
+- **$\mathrm{Re}_\tau$ in context.**
+  - The tutorial's flow rate is 3.0 % below the 395 DNS's, so a perfect simulation of *this* case would reach about 382, an estimate
+    interpolated between the DNS points.
+  - Against that, ours is about +5 % (40×50×60) and pimpleFoam about −10 % ([v0-accuracy.md](v0-accuracy.md)).
+  - At the 590 hold-out, run at the DNS's own flow rate, ours is **+7.5 %** (631.1 vs 587.2), against +1.7 % at 395. It passes the
+    13.6 % bar, but the error grew about 4×.
+  - At fixed wall-unit resolution the friction overshoot grows with $\mathrm{Re}_\tau$. That is a resolution-policy or SGS signal,
+    and a Phase-2 item.
+- **Refinement consistency** (ADR-0007 gate B.3b, PR #26 merged): a mesh 1.5× finer in every direction (60×76×90) must not be
+  significantly worse on any quantity.
+  - Against the 16-turnover base it passed (`o009-ours-60x76x90`).
+  - Against the 24-turnover base the $\sigma$ values are smaller, and $u'^+$ is flagged: +0.024 against a tolerance of 0.019. The refined
+    run itself still passes the bar.
+  - **[pending]** a like-for-like re-run of the refined mesh with the same 24-turnover window and the same build. Its plan was fixed
+    before the run, and the result will be reported whatever it shows.
 
 **Speed** ([v0-performance.md](v0-performance.md), T-018). Both codes run at three sizes (the stock box replicated 1×, 4×, 16×), on
 1–4 pinned P-cores, 5 repeats each, each on the mesh its accuracy evidence uses. Cost is core-seconds per eddy turnover:
@@ -117,6 +137,12 @@ physical problem. The network is assumed: 2 µs per message, 12.5 GB/s and 48 co
 - **What bounds ours.** It computes a cell-step in 0.46 µs (pimpleFoam: 5.1 µs) but moves 130–270 bytes per cell per step. About
   90 B of that is pressure transposes; the rest is halos of pencils that get thin at scale (the wall-normal 50 cells cap $p_y$).
 - **What it means.** Our advantage measured on the laptop will shrink at scale unless the bytes are cut. That is §7's agenda.
+- **Efficiency is not time-to-solution.** A code 11× cheaper per cell, on the same network, *must* show a lower parallel efficiency:
+  the same communication is a larger share of a shorter step. The question for the cluster is whether ours is still faster at scale,
+  not which code scales better.
+  - The projection answers it with time per eddy turnover for each code (score.py §4, PROJECTED).
+  - **[pending]** the ratio is quoted here only if the final scorecard is CLAIMABLE (ADR-0007; CLAUDE.md rule 5), and labelled
+    PROJECTED.
 - **Caveats.** Overlap, GAMG coarse levels and network contention are not modelled. The bias table is in the report, §6.
 
 ## 6. What we need from the cluster (the ask; O-002)
@@ -140,7 +166,10 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
 - cost per unit simulated time.
 
 A null test (pimpleFoam scored against itself, `o005-null-test`) shows that the harness is sound. It also shows that the accuracy
-margin is stricter than parity: a code exactly as accurate as the baseline fails it. **[pending]** the decision on that margin (O-005).
+margin is stricter than parity: a code exactly as accurate as the baseline fails it.
+- Decided (O-005, option a): the strict gate is kept. Passing needs errors smaller by about $2\sigma - 0.01$ per quantity, and ADR-0003
+  now says so.
+- The humans can overrule this.
 
 **Technique catalogue.** `kb/` holds an OpenFOAM survey (its per-step algorithm, source map and MPI profile) and 20 technique cards. They are ranked for this problem at the target scale in
 [`kb/shortlist.md`](../../kb/shortlist.md) (re-ranked with the T-019 fractions). The top of the list for Phase 2:
