@@ -26,6 +26,11 @@ assert f["Allreduce"]["calls"]["mean"] == 10 and f["Allreduce"]["bytes"]["mean"]
 assert f["Alltoall"]["calls"]["mean"] == 1 and f["Alltoall"]["bytes"]["mean"] == 16   # 4 ints to 1 peer
 assert f["Barrier"]["calls"]["mean"] == 1 and f["Waitall"]["calls"]["mean"] == 10
 assert "Send" not in f
+assert f["Issend"]["calls"]["mean"] == 1 and f["Issend"]["bytes"]["mean"] == 4, f["Issend"]   # O-008 wrappers
+assert f["Probe"]["calls"]["mean"] == 1 and f["Ibarrier"]["calls"]["mean"] == 1 and f["Waitany"]["calls"]["mean"] == 1
+assert f["Scan"]["calls"]["mean"] == 1 and f["Scan"]["bytes"]["mean"] == 8
+assert f["Recv"]["calls"]["mean"] == 1 and f["Wait"]["calls"]["mean"] == 1
+assert f["Probe"]["category"] == "probe" and f["Ibarrier"]["category"] == "collective"
 base = run(2000)
 slow = run(2000, delay_us=20)
 # per iteration: Isend pays alpha, Allreduce pays alpha*ceil(log2 2)=alpha -> ~2*2000*20us = 80 ms
