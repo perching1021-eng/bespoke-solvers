@@ -1,7 +1,7 @@
 ---
 id: A-021
 title: Multigrid transfers vectorisable: prolongation by z-blended row + per-factor x phases, restriction along the row (from A-020's split: prolong 17-24 %, restrict 12 %)
-status: claimed
+status: review
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/core
@@ -40,3 +40,4 @@ $F$ at np 5 falls beyond the repeat spread, with tests green. Otherwise rejected
 - 2026-12-12 21:52 UTC aniruddh: created
 - 2026-12-12 21:52 UTC aniruddh: claimed
 - 2026-12-12 21:54 UTC aniruddh: 2cbd544 on aniruddh/A-021-mg-transfers (stacked on A-020 #80). Lab-2 job 324 started 21:54Z: A/B vs build-a020 at np 5 and 1, timers split, vec reports, residual check.
+- 2026-12-12 22:05 UTC aniruddh: claimed -> review -- PR open (includes #81). Record a021-mg-transfers-lab-12900k-2: F 0.99 (np 1), 1.09 (np 5); residual identical.
