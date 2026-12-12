@@ -31,7 +31,7 @@ runner). The humans (and the orchestrator chat) **audit after the fact** through
 5. **Kill switch:** `touch .collab/STOP` stops one laptop's runner. A file `STOP` committed to the `coord` branch stops **both** runners (the orchestrator or a human can do this remotely).
 
 ### What does not change
-All of ADR-0007's gates stay: margins, hold-out, replication on both laptops, frozen spec, run records.
+All of ADR-0007's gates stay: margins, hold-out, replication (one machine in Phase 1 since 2026-12-12, ADR-0007 C.6 amendment), frozen spec, run records.
 Headless only removes the *human approval* step, not the evidence requirements.
 
 ## Consequences

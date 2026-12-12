@@ -30,6 +30,26 @@ Medium effort: a new solver path, plus tests against the current Thomas path (it
 $x$ and $z$ are transformed, so the remaining transposes change shape. Accuracy risk: none in exact arithmetic (a direct solve); PCR's round-off is slightly
 different. Interacts with the process-grid choice ([process-grid-autotune](process-grid-autotune.md)).
 
+## O-017 scouting (2026-12-12): what the paper actually measured
+Read from the arXiv HTML v2 text (arXiv:2502.06296; CPC 316:109811). Their wall-normal direction is $z$.
+- **Method (P-TDMA, §2.2.3):** the hybrid Thomas–PCR method of László et al. Each rank reduces its part of every wall-normal line to 2
+  boundary unknowns, the boundary values go through an all-to-all, a reduced system of size $2p_z$ is solved, and the interiors are
+  reconstructed. It is "efficient as long as $2p_z \ll N_z$", and agrees with the full-transpose method "up to machine precision" (§2.3).
+- **Measured, GPUs only** (Leonardo, LUMI; no CPU scaling reported):
+  - strong scaling at 7168x7168x1594 to 1024 GPUs;
+  - weak scaling at 3456x3072x30 points per GPU with $p_y = 1$ and $p_z$ = the number of GPUs, i.e. **slabs stacked in the wall-normal
+    direction, each holding full periodic planes**. Over 8x more GPUs P-TDMA degrades 3 % (13 %), the full-transpose method 35 % (52 %);
+  - per step about 2x faster.
+  - At 1024 GPUs the boundary all-to-all is 0.2 % (0.6 %) of the time, and the local $x$–$y$ transposes are 81.7 % (89.6 %) of the Poisson time.
+- **What transfers to us, and what doesn't:**
+  - Their weak family grows the **wall-normal** extent, so full periodic planes stay on one device and no full-field all-to-all crosses devices.
+  - Our weak family (ADR-0007 C.7) grows the **periodic** extents with $N_y$ fixed. So $p_y \le N_y/2$ stays small, the periodic planes
+    must be split across nodes, and their FFT all-to-alls remain.
+  - For us the method removes the $y$-transposes only: 2 of 4 per solve, at $p_y \le$ about 19–38 for $N_y = 76$. Asymptotically we stay
+    in the FFT class (see [y-pencil-home-layout](y-pencil-home-layout.md)).
+  - "The optimal DNS domain decomposition is not only problem-dependent but also hardware-dependent, which makes runtime tuning of the
+    computational setup very relevant" (§3.2.1): consistent with rule 10 and [process-grid-autotune](process-grid-autotune.md).
+
 ## Where seen
 | Code | File:function @ commit | Notes |
 |---|---|---|

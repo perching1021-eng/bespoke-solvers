@@ -13,6 +13,10 @@ test_mpicount: test_mpicount.c
 test: all
 	python3 check_mpicount.py
 
+# Which MPI functions does TARGET import that the shim misses? (default: OpenFOAM's libPstream.so, needs its bashrc sourced)
+coverage: libmpicount.so
+	bash coverage.sh $(TARGET)
+
 clean:
 	rm -f libmpicount.so test_mpicount
-.PHONY: all test clean
+.PHONY: all test clean coverage

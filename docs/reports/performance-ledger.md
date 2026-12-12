@@ -1,0 +1,146 @@
+# Performance ledger: what was gained, and through what (O-018)
+
+_O-018. First full version 2026-12-12 18:20 UTC, kept current until orch builds the PDF (Tue 15 Dec, ~11:30 UTC). Every number cites a
+run record in the same row. Rows marked **record: MISSING** carry a number whose run is not registered yet: register it or drop the number
+before the PDF._
+
+**How to read it**
+- **Records** are directories under `.collab/coord/runs/`, cited without the `2026-12-1x-aniruddh-` prefix. `collab.py run add` cuts names
+  at 40 characters, so some directories are truncated (e.g. `o016-timers-last-x16-m60x76x90-lab-12900`); `*` stands for a family.
+- **Machines:** laptop = `aniruddh-laptop` (i5-12450H); d1 = `aniruddh-lab-12900k` (i9-12900K); lab-2 = `aniruddh-lab-12900k-2` (same model).
+- **MEASURED** numbers come from runs. **PROJECTED** numbers come from `bench/model` with an **ASSUMED** network and are kept in §4 or
+  marked as such. A **component effect** is an internal change of our solver's cost, not a speedup against pimpleFoam.
+- **Cost ratio** = pimpleFoam ÷ ours, per unit of simulated time (ADR-0005). Above 1 means ours is cheaper.
+- A speedup against pimpleFoam is quoted only from a `bench/score.py` card that says CLAIMABLE (CLAUDE.md rule 5, ADR-0007).
+
+## 1. Speedup vs pimpleFoam (scorecards only)
+
+| scorecard (record) | mesh (ours / OF) | verdict (replication wording) | headline (size, np, speedup) | per-point table | gates (acc / holdout / refinement / perf) |
+|---|---|---|---|---|---|
+| v0, laptop, 2026-12-11 21:16 UTC (`scorecard-v0-laptop`) | 40×50×60 / 40×50×30 | NOT CLAIMABLE (FAIL); replication INCOMPLETE, 1 of 2 machines | not quotable | `scorecard-v0-laptop/card.txt` §3 | INCOMPLETE (window minimum unset) / PASS / gate not yet in spec / FAIL (x4 np 1 spread 5.1 %) |
+| null test: pimpleFoam vs itself (`o005-null-test`) | 40×50×30 / 40×50×30 | NOT CLAIMABLE (FAIL), by design | n/a: harness check, ratios 1.03 / 1.02 / 1.00 | `o005-null-test/card.txt` §3 | FAIL ($u'$, $v'$, $w'$, $uv$) / INCOMPLETE / — / FAIL (3 repeats) |
+| v1, laptop, 2026-12-12 03:22 UTC (`scorecard-v1-laptop`) | 40×50×60 / 40×50×30 | NOT CLAIMABLE (FAIL); 1 of 2 machines | not quotable | `scorecard-v1-laptop/card.txt` §3 | PASS / PASS / FAIL ($u'^+$ +0.0255 > 0.0208) / FAIL (x4 np 1 spread 5.1 %) |
+| refinement check, scratch (card in `results/eval/o014-ref2-check/`; result cited in `o014-ours-90x114x135`) | 60×76×90 / 40×50×30 | NOT CLAIMABLE (INCOMPLETE): no perf, no hold-out | n/a | — | PASS / INCOMPLETE / PASS / INCOMPLETE |
+| **v2, d1, 2026-12-12 12:03 UTC (`scorecard-v2-o014`)** | **60×76×90 / 40×50×30** | **CLAIMABLE [NOT REPLICATED: 1 machine; quote as single-machine]** | **x16, np 4, 1.26× (d1)** | `scorecard-v2-o014/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
+| build cross-check (`crosscheck-x16-o014`), laptop vs d1 | 40×50×60 / 40×50×30 | NOT CLAIMABLE (INCOMPLETE, perf-only by design); replication line PASS (2 machines, disagreement 6 %, limit 25 %) | not quotable (40×50×60 fails B.3b) | `crosscheck-x16-o014/card.txt` §3 | INCOMPLETE / INCOMPLETE / INCOMPLETE / PASS |
+| v2, node bandwidth ×2, scratch spec (`scorecard-v2-sens-bw2x`) | as v2 | as v2 (measured part identical; only §4 changes) | as v2 | `card-bw2x.txt` §3 | as v2 |
+
+**Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
+accuracy run), pimpleFoam at 0.2:
+
+| size | np 1 | np 2 | np 4 |
+|---|---|---|---|
+| stock | 0.66× | 0.71× | 0.81× |
+| x4 | 0.73× | 0.85× | 0.97× |
+| x16 | 0.85× | 1.05× | **1.26×** |
+
+Notes on the scorecards:
+- **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
+  08:31 UTC), set before any 60×76×90 timing existed. It is the reason v2 can say CLAIMABLE on one machine.
+- **Stock points.** They come from one final re-time after PR #49 (runs of at least ~10 s at np 4). The two earlier pimpleFoam attempts failed
+  the 5 % spread gate at np 4 (8.3 % and 7.7 %; `perf-of-stock-attempt1-aniruddh-lab-1290`, `perf-of-stock-attempt2-aniruddh-lab-1290`).
+- **Why the margin is narrow** (derived from v2's §3, not a speedup): per cell and step, ours costs 0.25 µs against 1.67 µs at x16 on np 1
+  (6.7×), and 9.9× less at np 4. But 60×76×90 has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller (0.174 against 0.2).
+- **Limitation, now answered:** B.3b was applied to ours only. A-011 has since run it on pimpleFoam, which passes (§5).
+- **Pending:** a B.3b redefinition (keep only part (b)) is a draft SPEC-CHANGE, not in the spec (logs 12:45 and 16:22 UTC). It waits for Aniruddh.
+- **Scorecard v3 (A-014), in progress.** It uses multigrid throughout (ADR-0009 step 3, 2 fixed V(2,1) cycles). That supersedes the FFT
+  replication series of 14:40 UTC, so its numbers are dropped. Done so far, both PASS in a `score.py` dry run (not a scorecard):
+  - accuracy on 60×76×90: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of v2's FFT run, $\mathrm{Re}_\tau$ 400.4 (`a014-v3-acc-60x76x90-lab-12900k-2`);
+  - refinement against 90×114×135: B.3b (a) and (b) PASS, and every error falls (`a014-v3-ref2-90x114x135-lab-12900k-2`);
+  - hold-out at $\mathrm{Re}_\tau$ 590: every quantity far inside its bar (the largest, $u'^+$, at 0.101 of 0.189), $\mathrm{Re}_\tau$ 618.2 against v2's 616.5
+    (`a014-v3-h590-90x114x135-lab-12900k`).
+  Still running: the timing series on d1 (the machine of v2's pimpleFoam timings).
+
+## 2. Changes implemented (since the salvaged solver, 2026-12-11)
+Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure solve per stage (12 all-to-alls per step), WALE, fixed $\Delta t$.
+
+| id / PR | what it does | bound it attacks | measured effect: metric, before → after, machine, record | PROJECTED at $10^4$ ranks (record) | status: reason |
+|---|---|---|---|---|---|
+| A-001 / #2 | Symmetry-preserving convection on the graded $y$ mesh; bitwise restart | accuracy | Energy-error ratio under $\Delta t$ halving 1.00 → 7.99 at grading 10.7 (spurious +1.9 % energy removed). Before: PR #2's description (record: MISSING); after: 7.99 (graded) and 8.00 (uniform), d1, `a001-energy-ctest-lab-12900k`. $\mathrm{Re}_\tau$ 388.6 → 391.4, within run-to-run spread, laptop, `a001-old-scheme-dns` → `a001-new-scheme-dns` | n/a | adopted: energy-conserving as ADR-0006 requires; DNS change within noise |
+| A-002 / #20 | FFTW plan flag and wisdom file as runtime config; benchmarks use `measure` | flops (FFT) | Component effect, `estimate` → `measure`: step ×0.94–1.00 (median ≈0.98), Poisson ×0.85–1.00; 0.06–1.92 M cells, np 1–4, laptop, `a002-g*-{estimate,measure}` | n/a | adopted for benchmarks: small gain; ctest keeps deterministic `estimate` |
+| A-006 / #13 | Fixed $\Delta t$ 0.2 → 0.3 on 40×50×30, the largest accurate step | steps per simulated time | Component effect: steps per eddy turnover ÷1.5; all five $\varepsilon_q$ within $2\sigma$, $\mathrm{Re}_\tau$ 390.6 → 390.7, laptop, `a006-dt0-3` | n/a | superseded by A-007: adaptive step holds the same CFL |
+| A-007 / #18 | CFL-adaptive $\Delta t$ (`time.cfl` 1.0, checked every step); time-weighted statistics | accuracy (step size transfers to other meshes) | Stock mesh: mean $\Delta t$ 0.295 vs fixed 0.3, statistics within $2\sigma$ (no speed change), laptop, `a007-cfl1-0`. CFL check 87 µs ≈ 1 % of a step, laptop, `a007-cfl-every-cost` | n/a (one 8-byte Allreduce per step, not projected) | adopted: same CFL on refined meshes and hold-outs, no sweeps |
+| A-008, T-017 / #15, #21 | Scorecard mesh 40×50×30 → 40×50×60 (2× cells in $z$) | accuracy ($w'^+$) | $\varepsilon_{w'^+}$ 0.202 → 0.071 (bar 0.145: fail → pass); 2× cells, mean $\Delta t$ 0.295 → 0.271; laptop; `t017-stock-cfl10` → `t017-z2-w24` | n/a | superseded: fails B.3b(a) on $u'^+$ against 60×76×90 |
+| O-014 / #42 (orch decision 07:30 UTC) | Scorecard mesh 40×50×60 → 60×76×90 per box | accuracy (gate B.3b) | Cost per turnover ×5.5–5.9 at x16, np 1–4, d1 (`crosscheck-x16-o014` → `scorecard-v2-o014`); ×5.3 by cells × $\Delta t$. B.3b: 40×50×60 fails vs 60×76×90 (`o009-ours-60x76x90-v1`); 60×76×90 passes vs 90×114×135 (`o014-ours-90x114x135`) | Cost ratio strong 2.01 → 0.44, weak 1.31 → 0.59 (40×50×60 row HYPOTHETICAL, 60×76×90 calibration; `o016-projection-asymptote`) | adopted: cheapest tested mesh passing B.3b |
+| A-003 / #40, #44, #47 | `run.dims=auto`: process grid chosen at start-up by the comm model; `transpose` timer | messages, bytes (transposes); grid validity | One node: `auto` 0.3–8.3 % from the best grid, `mpi` 0.2–5.6 %, noise floor ≈5 %; d1; `a003-sweep-lab-12900k`. Scorecard series ran `mpi` | `MPI_Dims_create` grid invalid at $\ge 10^4$ ($p_y > N_y = 76$); ~3× less modelled comm time at $10^3$–4096 (record: MISSING; PR #40 `procgrid_projection.py`). Best $p_y$ saves 42 % (strong) / 46 % (weak) of the step vs a naive valid grid (40×50×60, laptop calibration; `t019-projection`, `levers.txt`) | adopted (default `auto`): valid grid at target; neutral on one node |
+| O-016 / #56, #58 | `time.pressure_stages=last`: one Poisson solve per RK3 step (Le & Moin 1991) | messages, bytes (all-to-alls); flops | All-to-alls per step 12 → 4, halo exchanges 10 → 6, laptop, `o016-mpicount-all` → `o016-mpicount-last`. Component effect: `poisson` ÷3, step ×0.67–0.78, lab-2, `o016-timers-*`. At matched accuracy (CFL 0.6 vs 1.0): cost per simulated time ×1.12–1.30 (slower), `o016-cfl-scan-m60x76x90` | At CFL 1 (inaccurate): strong 0.44 → 0.60 (`o016-projection-a2a-options`). At matched accuracy: strong 0.44 → 0.46, weak 0.59 → 0.60 (`o016-cfl-scan-m60x76x90`) | rejected as default (runtime option): CFL-1 splitting error; no gain at CFL 0.6 |
+| A-012 / #60 | `poisson.solver=mg`: halo-only multigrid ($y$-line red-black smoother, $x, z$ semi-coarsening, exact coarsest solve), no all-to-all | messages (all-to-alls → halos); asymptotic class | Component effect: Poisson solve $F$ = MG / FFT time 0.79 (np 1), 0.85 (np 5) at tol $10^{-1}$ (1 V(2,1) cycle per solve); step 27.8 → 25.6 ms at np 5; all-to-alls per step 12 → 0; 60×76×90, lab-2, `a012-mg-round3-m60x76x90-lab-12900k-2`. Accuracy at tol $10^{-1}$: within $2\sigma_\text{comb}$ of FFT on all 5 quantities, ADR-0003 pass (so does a fixed single V(1,1) cycle), `a012-acc-m60x76x90-lab-12900k`; final build (one V(2,1) cycle per solve, ctest 12/12) confirmed, `a012-acc2-m60x76x90-lab-12900k`. Cycles per solve flat from 40×50×60 to 240×76×360, `a012-mg-trend-lab-12900k-2` | weak 0.59 → 1.37 (flat to $10^6$), strong 0.44 → 1.13 (`o017-layout-projection-v3`) | merged as an option (default `fft`), 2026-12-12; **confirmed** by orch (acc2 plus the divergence series): the O-017 route (ADR-0009, accepted). Divergence at one cycle per solve: end-of-step $\max|\nabla\cdot U| \approx 6\times10^{-3}\,U_b/\delta$ (median; largest $1.1\times10^{-2}$), rms $2.9\times10^{-4}$, bounded with no drift; FFT at round-off (`a012-div-m60x76x90-lab-12900k`). $x$–$z$ decomposition: A-013, #66 (merged). **Operating point amended to 2 fixed V(2,1) cycles per solve** (ADR-0009 amendment, #75): over 4 + 4 full-window runs, one cycle shifts $\mathrm{Re}_\tau$ by −1.1 and $\varepsilon_{\overline{uv}^+}$ by −0.0011 toward the DNS (Welch $t$ −4.1; `a012-spread-m60x76x90`). That is borrowed accuracy, as in O-016. Two cycles do not (3 + 4 runs, every $|t| < 2$; `a012-spread-t2-m60x76x90`). At 2 cycles $F$ is 1.32 (np 5), the divergence is 10× lower (median $\max|\nabla\cdot U|$ $6.5\times10^{-4}$), and the projection is weak 1.15–1.16 flat, strong 0.92–1.69 (`o017-layout-projection-v4`). Coarse-level agglomeration with the 1-rank hierarchy on every layout: A-015, #71 (factor 0.11–0.13 per cycle, `a015-agg-tests-lab-12900k-2`) |
+| A-016 / #77 | FP32 V-cycles from the FP64 residual, FP64 update (`poisson.mg_precision=mixed`) | bytes (multigrid levels) | Component effect: $F$ 1.301 → 1.228 (−5.6 %), step −3.6 %, same residual and divergence; np 5, 60×76×90, lab-2, `a016-mixed-m60x76x90-lab-12900k-2` | n/a | merged as an option, not adopted: in-cache levels, little to gain from fewer bytes |
+| A-019 / #78 | Span-aware `run.dims auto` for multigrid: `PoissonMG::spanRatio` (critical-path cells over the hierarchy) steers the process grid away from grids that agglomerate fine levels | load balance (ranks idle at agglomerated levels) | Component effect, `poisson_solve` at np 4, old → new grids: stock 28.4 → 21.4, x4 163.0 → 85.0, x16 566.7 → 447.3 ms/step. Old grids on d1 (`a019-v3oldgrids-lab-12900k`), new on lab-4 (`a019-v3perf-lab-12900k-4`): the same model, not the same machine; d1's own re-timing is queued | No change where runs are sized for the hierarchy (span ≤ 1.03); naive rank counts lose 10–20 % at $\ge 10^5$ (`o017-layout-projection-v5`) | adopted (merged 242875c) |
+| A-020 / #81 | Per-kernel multigrid timers (`poisson.mg_timers`): ghosts, smooth, residual, restrict, prolong, coarse, other | diagnosis | Split of the solve at np 1 / np 5: smooth 41 / 31 %, prolong 24 / 17 %, restrict 12 / 12 %, residual 10 / 11 %, ghosts 6 / 19 %; timer overhead +3.6 % (kept off in timed runs); lab-2, `a020-mg-kernels-lab-12900k-2` | n/a | adopted as a diagnostic (merged 91b8c95); it pointed at the transfers (A-021) |
+| A-021 / #82 | Vectorisable multigrid transfers: prolongation through a $z$-blended coarse row with a compile-time $x$ factor; restriction along the row | flops, bytes (scalar loops → SIMD) | Component effect: $F$ 1.32 → 0.99 (np 1), 1.30 → 1.09 (np 5); prolongation 5.3× and restriction 2× faster; step 97.9 vs FFT 98.5 ms (np 1), 28.0 vs 27.8 ms (np 5); residual after 2 cycles identical to 11 digits ($5.7961270500\times10^{-3}$; restriction keeps its summation order, prolongation rounds in a new order); 60×76×90, lab-2, `a021-mg-transfers-lab-12900k-2` | weak 1.13–1.16 → 1.19–1.22 (flat), strong at $10^4$ 0.92 → 0.96 (`o017-layout-projection-v6`) | adopted (merged b02603a, orch's review) |
+
+## 3. Tried and rejected / dead ends
+- **O-016 `last` at CFL 1:** $\varepsilon_{U^+}$ shift −0.021 (2σ_comb 0.008), $\mathrm{Re}_\tau$ 399.7 → 391.1. The shift shrinks ≈8× at CFL 0.5, so it is a
+  time-splitting error, and its move towards the DNS was error cancellation (`o016-ab-m60x76x90`, `o016-cfl05-m60x76x90`).
+- **O-016 `last` at its largest accurate CFL (≈0.6):** passes the A/B at 0.6, fails at 0.75 (4.4σ on $U^+$). Cost per simulated time ×1.12–1.30
+  on lab-2; within ±12 % of `all` at $10^3$–$10^5$ (PROJECTED). No gain at matched accuracy (`o016-cfl-scan-m60x76x90`).
+- **O-016 `last` at CFL 0.6 combined with multigrid** (orch's check, 2026-12-12). This is derived from the records named here, with no new
+  run. Per unit of simulated time, `last` at CFL 0.6 against `all` at CFL 1, both with `mg`:
+  - It breaks even at $F = 1 + (q - 0.6)/(0.8\,s) \approx 3.0$–$3.5$, where:
+    - $q$ = `last`/`all` step time with FFT, 0.75–0.78 at np 1 (`o016-timers-*`);
+    - $s$ = one FFT solve's share of an `all` step, 0.275/3 (`a012-mg-round3-m60x76x90-lab-12900k-2`).
+  - With the measured $F$ = 0.85 it is 1.28–1.33× slower. It would pay only if the pressure solves were more than about 55 % of an `all`
+    step. With `mg` they are about 24 % on the desktop, and the v3 projection keeps them compute-bound to $10^5$ ranks. Not a candidate.
+- **Pressure guess `zero`:** four of five quantities outside 2σ_comb; $-\overline{u'v'}^+$ 0.015 → 0.065 (`o016-ab-m60x76x90`).
+- **Pressure guess `extrapolated`:** unstable at production CFL. On 40×50×30 at $\Delta t$ 0.3 it is NaN from step 40 (stable at 0.15). On 60×76×90 at
+  CFL 1 the CFL overshoots to 1.60 and the 50-step mean $\Delta t$ falls to 0.10–0.14, against 0.174 for `all` (`o016-extrap-stability`).
+- **y-pencil layout (O-017):** with O-016+ & O-015, weak 1.63 / 1.51 / 1.09 at $10^3$ / $10^5$ / $10^6$, decaying ×0.72 (injection) and ×0.64
+  (bisection) over the last decade; no valid strong grid at $10^6$: the same $N_y \min(N_x, N_z)$ cap (`o017-layout-projection-v2`, PROJECTED).
+  It assumes O-016+, which is not adopted. The first projection (`o017-layout-projection`) used infeasible grids and is superseded.
+- **40×50×60 scorecard mesh:** fails B.3b(a) on $u'^+$ (+0.0255 > 0.0208) against 60×76×90; scorecard v1 NOT CLAIMABLE (`o009-ours-60x76x90-v1`).
+- **O-015 FP32 transposes (not built):** PROJECTED +21 % at $10^4$ (strong 0.44 → 0.54). It shifts the curve, not its slope
+  (`o016-projection-a2a-options`, `o016-projection-asymptote`).
+- **A-004 distributed PCR in $y$ (not built):** PROJECTED at most +20 % at $10^4$ (0.44 → 0.53, upper bound) (`o016-projection-a2a-options`).
+- **All three cuts on 60×76×90:** PROJECTED minimum 0.61× over $10^3$–$10^5$; nothing reaches 1 (`o016-projection-requirement-ge1`).
+- **Fixed $\Delta t$ 0.4 / 0.5 (A-006):** $\mathrm{Re}_\tau$ 390.6 → 386.5 / 383.4, $U^+$ outside $2\sigma$ (`a006-dt0-4`, `a006-dt0-5`).
+- **CFL target 1.2 (A-007):** $\varepsilon_{U^+}$ 0.0231 vs 0.0289, outside $2\sigma$ through a lower $\mathrm{Re}_\tau$ (error cancellation) (`a007-cfl1-2`).
+- **CFL check every 10 steps:** max CFL drifts 1.15 → 1.45 between checks at target 1.2 (`a007-cfl-every-cost`).
+- **80×50×60 mesh (A-008):** passes the provisional bar, but ≈3× the cost of 40×50×60 (2× cells, ≈1.4× steps at $\Delta t$ 0.17);
+  $\Delta t$ 0.3 was not converged (max CFL 2.1) (`a008-x2z2-dt017`, `a008-x2z2-dt03`).
+- **OpenMP threads per rank:** 90×114×135 on d1: 8×1 89.3, 4×2 125.7, 2×4 204.1 ms/step; pure MPI per core kept (record: MISSING; log
+  2026-12-12 05:59 UTC, a sanity test).
+- **Temporal blocking across RK stages:** rejected at scouting, no run: every stage ends in a global solve (card `temporal-blocking-across-rk-stages`).
+- **Multigrid cycle shapes (A-017, config only):** no shape reaches the operating point's residual at a lower $F$. V(1,1)×2 has $F$ 1.14
+  but 3.6× the residual; W(2,1)×1 has $F$ 1.41 and a residual no better than V(2,1)×1 (`a017-shapes-m60x76x90-lab-12900k-2`).
+- **Smoother layout with $y$ slowest (A-018, micro-benchmark):** one colour pass gains 0–13 % (the gate was 2×). The smoothing arithmetic
+  was not what made $F > 1$; A-020's split found the transfers (`a018-smooth-layout-bench-lab-12900k`).
+- **Open, not built, no record:** A-005 fused RK-stage kernel, A-010 lagged Iallreduce, O-010 FP32 solver.
+
+## 4. At scale (PROJECTED, network ASSUMED; not measured)
+> Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
+> 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure ours 1.60, pimpleFoam
+> 0.99), unless stated. Communication counts are complete (`o008-coverage-of`). Not modelled: overlap, GAMG coarse levels, contention.
+
+| projection | record | cost ratio (pimpleFoam ÷ ours) | bound / note |
+|---|---|---|---|
+| T-019, first projection (laptop, 40×50×60) | `t019-projection` | efficiency at $10^5$, not a ratio: ours weak 0.57, strong 0.21; pimpleFoam 0.99, 0.74 | ours network-bandwidth-bound; superseded by the v2 calibration |
+| **Scorecard v2, as built** | `scorecard-v2-o014` | strong 0.77 / 0.44 / 0.31; weak 0.70 / 0.59 / 0.45 at $10^3$ / $10^4$ / $10^5$ | ours bandwidth-bound from $10^4$ (strong), throughout (weak); pimpleFoam compute-bound |
+| **Node bandwidth ×2** (25 GB/s, scratch spec) | `scorecard-v2-sens-bw2x` | strong 0.97 / 0.59 / 0.40; weak 0.90 / 0.79 / 0.63 | gap narrows, stays below 1 |
+| As built, out to $10^6$ | `o016-projection-asymptote` | weak 0.28 at $10^6$; strong: no valid x-pencil grid at $10^6$ | falls monotonically with $p$ |
+| O-016 at matched accuracy (`last`, CFL 0.6) | `o016-cfl-scan-m60x76x90` | strong 0.73 / 0.46 / 0.34; weak 0.71 / 0.60 / 0.47 | within ±12 % of as built |
+| All three cuts (O-016+, O-015, A-004*) | `o016-projection-a2a-options` | strong 1.40 / 0.90 / 0.61; weak 1.39 / 1.18 / 0.88 | O-016+ parts ASSUMED; A-004* upper bound; O-016 since rejected |
+| Break-even box mesh, O-016+ & O-015 | `o016-projection-requirement-ge1` | ≈48×60×72 (207k cells per box): minimum 1.10×; 60×76×90: 0.60× | HYPOTHETICAL meshes |
+| **O-017 v2, multigrid** $F$ = 4 / 10, O-016+ & O-015 | `o017-layout-projection-v2` | weak 1.28 / 1.29 / 1.29 and 0.87 / 0.88 / 0.88 at $10^3$ / $10^5$ / $10^6$ | flat; $F$ ASSUMED (CaNS-EIGEN, claimed 4–14) |
+| O-017 v2, break-even $F$ (weak, 60×76×90) | `o017-layout-projection-v2` | $F \lesssim 6.7$ with O-016+; $F \lesssim 1.9$ with three solves per step | O-016 not adopted, so the 1.9 threshold applies unless recomputed |
+| O-017 v3, multigrid with A-012's measured inputs (superseded by v4: one cycle per solve shifts the statistics) ($F$ 0.85, 1 cycle per solve, 8 halo planes per cycle per level, three solves per step) | `o017-layout-projection-v3` | weak 1.37 / 1.38 / 1.38 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.37 / 1.13 / 1.39 / 2.75 at $10^3$ / $10^4$ / $10^5$ / $10^6$; with +1 cycle per decade of $p$: weak 1.37 → 1.13 | compute-bound; unchanged under the bisection-limited network; assumes an $x$-$z$ decomposition (A-013, #66) with coarse-level agglomeration (not built) |
+| **O-017 v4, multigrid at the amended operating point** (2 fixed V(2,1) cycles per solve, $F$ 1.32; multigrid term as built: 1 reduction per solve, agglomeration, coarsest all-gather over ≤ 25 ranks; model #72) | `o017-layout-projection-v4` | weak 1.15 / 1.16 / 1.16 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.18 / 0.92 / 0.99 / 1.69 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound; the as-built terms move the ratios by ≤ 0.02, the second cycle accounts for the drop from v3; a lower $F$ (A-016, mixed precision) is the lever for strong scaling at $10^4$–$10^5$ |
+| O-017 v5: v4 with the hierarchy's span ratio at the projected grids ($F_\text{eff} = F \times$ span; A-019 follow-up) | `o017-layout-projection-v5` | runs sized for the hierarchy (blocks of $2^a$ cells per side): as v4 within 0.02, so **v4 and v6 hold only under that sizing rule** (case README; the solver warns at start-up above span 1.10, A-022). Naive rank counts ($2^k \cdot 3$; span 2.0–3.2 at $\ge 10^5$): strong 0.87 / 1.17 / 1.56 at $10^5$ / $3\times10^5$ / $10^6$ (v4 0.99 / 1.27 / 1.69), weak 0.90 at $10^5$ (v4 1.16) | run-sizing rule: pick the mesh and rank count so the hierarchy divides; first-order span model |
+| **O-017 v6: v5 with A-021's $F$ 1.09** (np 5; sized runs; naive rank counts as in v5: strong 0.91 / 1.20 / 1.59 at $10^5$ / $3\times10^5$ / $10^6$, weak 0.97 at $10^5$) | `o017-layout-projection-v6` | weak 1.19 / 1.22 / 1.22 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.24 / 0.96 / 1.01 / 1.70 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound to $3\times10^4$, where the gain is 5–6 % ($\approx \phi_\text{solve}\,\Delta F$); the strong dip at $10^4$–$3\times10^4$ is unchanged; $F$ is a one-desktop number (A-021 in review) |
+
+## 5. Baseline facts that changed a number
+
+| fact (task) | what it changed | numbers | record |
+|---|---|---|---|
+| Stock `Allrun` starts pimpleFoam from a cell-scrambled velocity (`renumberMesh -constant`) (T-002) | OpenFOAM runs now start from a consistent field (PR #7); it does not explain the low $\mathrm{Re}_\tau$ | stock start: $\mathrm{Re}_\tau$ 676 ($t$ 0–100), 286 (200–400), 326 (400–600), 347–355 (600–1000): a ≈600-unit transient; consistent start 345.06, as the salvaged 344.9 | `t002-of-stock-full`, `o007-of-consistent` |
+| pimpleFoam's ≈12 % low $\mathrm{Re}_\tau$ is its numerics on this mesh (O-007) | the accuracy bar is pimpleFoam's own error table | window (500, 1500]: stock 347.4; $\Delta t$ 0.1: 350.8; ddtCorr off: 354.7; tight coupling: 347.7; no SGS: 353.5 | `o007-of-*` |
+| Largest accurate pimpleFoam $\Delta t$ is the stock 0.2 (A-009) | the cost side uses $\Delta t$ 0.2, no handicap | $\mathrm{Re}_\tau$ 350.8 / 345.4 / 342.5 / 337.0 at $\Delta t$ 0.1 / 0.2 / 0.3 / 0.4 | `o007-of-dt01`, `o007-of-consistent`, `a009-of-dt03`, `a009-of-dt04` |
+| pimpleFoam passes B.3b (a) and (b) on both pairs (A-011) | removes the "B.3b applies to ours only" limitation; ours fails (a) on 40×50×60 → 60×76×90 | 40×50×30 → 60×76×45: every $\varepsilon$ improves. 40×50×60 → 60×76×90: every $\varepsilon$ improves, $\mathrm{Re}_\tau$ 377.7 → 384.8. pimpleFoam's $\varepsilon_{U^+}$ on 40×50×60 is 0.016 (stock 0.105) | `a011-of-60x76x45`, `a011-of-40x50x60`, `a011-of-60x76x90` (a np-8 duplicate on lab-4 is bitwise identical: deterministic, so no spread; np-6 spread run pending) |
+| `all` is time-converged at CFL 1 (O-016) | the scorecard's CFL-1 accuracy evidence stands; `last`'s shift is splitting error | CFL 1 → 0.5: $\varepsilon_{U^+}$ 0.050 → 0.048, $\mathrm{Re}_\tau$ 399.7 → 399.1, all within noise | `o016-cfl05-m60x76x90` |
+| The strict accuracy gate fails parity (O-005) | to pass, ours must beat pimpleFoam by ≈ $2\sigma - 0.01$ per quantity | pimpleFoam scored against itself fails $u'$, $v'$, $w'$, $uv$ | `o005-null-test` |
+| The halves-σ underestimates the run-to-run spread of $\varepsilon_{U^+}$ (A-011) | a $U^+$ difference of a few $\sigma_\text{comb}$ between two runs is not by itself evidence of a solver difference; B.3b part (a) can flip on $U^+$ by chaos alone | two pimpleFoam runs of 60×76×90 differing only by round-off (np 8 vs np 6): $\varepsilon_{U^+}$ 0.0142 vs 0.0177, $2.1\,\sigma_\text{comb}$; the other quantities 0.4–1.1 $\sigma_\text{comb}$. B.3b still passes with either run. Scorecard v3's refinement run differs from v2's in $U^+$ by $2.65\,\sigma_\text{comb}$ (toward the DNS) | `a011-of-60x76x90-np6`, `a014-v3-ref2-90x114x135-lab-12900k-2` |
+| The tutorial runs 3.0 % below the DNS flow rate (O-001) | read $\mathrm{Re}_\tau$ errors against ≈382 (ESTIMATE), not 392 | $\mathrm{Re}_b$ 13350 vs 13764 | record: MISSING (log 2026-12-11 18:57 UTC) |
+
+## Gaps before the PDF
+- Register or drop: A-001's "before" ratio (salvaged scheme), the A-003 "~3×" projection, the OpenMP layout test, the flow-rate estimate.
+- Scorecard v3 (A-014): d1's timing series, then the card. A-019's same-machine re-timing (d1). A-020 and A-021 are in review.

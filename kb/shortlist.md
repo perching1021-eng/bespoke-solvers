@@ -37,17 +37,44 @@ $$\text{score} = \frac{G \cdot C \cdot R}{E}$$
 Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
 yet, go in the second table with the phase in which they can be tried.
 
+## O-017 layout candidates (2026-12-12): asymptotic class first, scored after the projection
+O-017 (Aniruddh via orch) asks for a layout whose projection is **asymptotically** at least pimpleFoam's. The cost being attacked: the
+as-built projection falls from 0.77 to 0.31 (strong) and from 0.70 to 0.28 (weak) between $10^3$ and $10^5$/$10^6$ ranks on 60x76x90.
+Ours is bandwidth-bound from about $3 \cdot 10^3$ (record `o016-projection-asymptote`, PROJECTED, network ASSUMED).
+
+Rows below are classified by how the ratio ours/pimpleFoam behaves as $p \to \infty$ in the ADR-0007 C.7 weak family (periodic extents
+grow, $N_y$ fixed). pimpleFoam is modelled flat (compute-bound, halo + $\log p$ reductions). $G$ and the score come once the O-017
+`bench/model` rows exist.
+
+| Card | Novelty | Asymptotic class (weak) | Why | Status |
+|---|---|---|---|---|
+| as built ($x$-pencils) | — | decays like $1/p$ (latency), $p^{1/4}$ halo growth | $z$-comm $\ge p/N_y$ partners, pencils span the growing $x$ | baseline |
+| [y-pencil-home-layout](techniques/y-pencil-home-layout.md) | established | decays (later than x-pencils): the same $N_y \min(N_x, N_z)$ cap, $z$-thinning once $p_x = N_y$, all-to-all $p^{1/3}$ under bisection | node-local $x$-comm halves inter-node bytes: better at $10^3$–$10^5$ only (record `o017-layout-projection-v2`) | O-017 candidate 1 (corrected after the #52 review) |
+| [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | as the $y$-pencil row, with smaller communicators ($p_y \le$ about 19–38) | drops the $y$-transposes only; the periodic-direction transposes remain in our weak family | O-017 candidate 2 (A-004) |
+| [halo-only-multigrid-pressure](techniques/halo-only-multigrid-pressure.md) | established | **flat** ($O(\log p)$ latency, no all-to-all) | the same class as pimpleFoam; measured: one V(2,1) cycle per solve shifts the statistics toward the DNS (`a012-spread-m60x76x90`), two do not (`a012-spread-t2-m60x76x90`), so the operating point is 2 fixed cycles, $F$ 1.32 of our direct solve (`a012-mg-round3-m60x76x90-lab-12900k-2`), 1.09 after A-021 (np 5; 0.99 at np 1; `a021-mg-transfers-lab-12900k-2`); PROJECTED ratio to pimpleFoam 1.19–1.22 flat (weak, 60x76x90, runs sized for the hierarchy), strong 0.96–1.01 at $10^4$–$10^5$ (`o017-layout-projection-v6`) | **adopted** for scale (ADR-0009, amended in #75); built: A-012, A-013, A-015; scorecard v3 running (A-014; its timing is re-run on span-aware grids, A-019 #78, after `a019-v3oldgrids-lab-12900k`); levers for $F$: cycle shape (A-017) and smoother layout (A-018) rejected, FP32 cycles (A-016) an option (#77, $F$ −5.6 %), vectorisable transfers (A-021, #82) adopted; span-aware grid (A-019, #78) and its warning (A-022); next: the ghost exchange |
+| line-free distributed FFT (binary exchange, never holds full lines) | established (Gupta & Kumar 1993 lineage; not carded yet) | latency $O(\log p)$, bytes $O(n \log p)$ per rank; still a global exchange, so bisection-limited | the only FFT variant without the $N_y$-tied cap; bytes $\times \log_2 p$ against the transposes | O-017 row (orch #52); not projected yet |
+| [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | does not change the class; cuts inter-node bytes and messages by constant factors | applies on top of any FFT layout | O-017 candidate 4 |
+| [bisection-limited-alltoall](techniques/bisection-limited-alltoall.md) | established | anti-pattern in projections | makes every FFT row decay faster beyond a full-bisection island | O-017 network scenario |
+
+**Reading (corrected after orch's #52 review).** Any transpose-based FFT solve must hold full $x$- and $z$-lines with a split of the 76-cell $y$,
+so every FFT-transpose layout inherits an $N_y$-tied rank cap and thinning on this problem. Only line-free methods can be flat. Only a
+halo-only pressure solve is in pimpleFoam's asymptotic class. Every all-to-all layout eventually decays relative to a
+flat bar, so for those rows "asymptotically $\ge 1$" has to be read at the largest $p$ projected ($10^6$), together with the remaining
+slope. The study note (`docs/reports/layout-study.md`) will propose a quantitative reading for orch. One more caveat: on 60x76x90, even the flat row
+projects to roughly 0.6–0.95 (our compute-bound advantage there is only about 1.3 with O-016). So the mesh (A-011 and any B.3b
+decision) matters as much as the layout.
+
 ## Now (gain at the target scale; testable on the laptop or the cluster now)
 Re-ranked 2026-12-12 with the T-019 cost fractions at the target (below); the O-012 rows are merged into the ranking.
 
 | Rank | Card | Novelty | Bound | Scale | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | [cfl-limited-time-step](techniques/cfl-limited-time-step.md) | established | steps per eddy turnover (every bound at once) | every scale | 0.33 | 1 | 1 | 1 | 0.33 | **measured** (A-006): $\Delta t$ 0.2 → 0.3 at unchanged accuracy; adaptive $\Delta t$ in review (A-007) |
-| 2 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | halos + transposes (grid shape) | cluster: **required** ($p_y \le N_y$; MPI's default grid is invalid at scale) | 0.40 | 0.5 | 1 | 1 | 0.20 | queued (A-003); T-019: 0–46 % against the better of $p_y = 1$ or $N_y$ |
+| 2 | [process-grid-autotune](techniques/process-grid-autotune.md) | established | halos + transposes (grid shape) | cluster: **required** ($p_y \le N_y$; MPI's default grid is invalid at scale) | 0.40 | 0.5 | 1 | 1 | 0.20 | **done (A-003, #40)**: `run.dims=auto` default. PROJECTED: MPI's grid invalid from $10^4$ ranks, ~3× the modelled comm at $10^3$–4096. One node (`a003-sweep-lab-12900k`): within ~8 % of the best, noise ~5 %; transposes 11–28 % of a step |
 | 3 | [anisotropic-les-length-scale](techniques/anisotropic-les-length-scale.md) | recent | cells needed for the accuracy bar ($w'$ gate) | every scale | 0.30 | 0.25 | 1 | 0.7 | 0.053 | idea (O-012; needs A-008 context) |
 | 4 | [reduced-precision-transpose](techniques/reduced-precision-transpose.md) | recent | all-to-all bytes (29 % of the step at the target) | cluster, bandwidth-bound | 0.14 | 0.5 | 1 | 0.7 | 0.049 | idea (O-012) |
 | 5 | [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | inter-node bytes: the $y$ communicator and $y$ halos inside a node ($p_y \le$ ranks per node) | cluster, multi-node | 0.35 | 0.25 | 2 | 1 | 0.044 | idea; T-019 model: 22–47 % if on-node traffic is nearly free (rank order $y$-fastest) |
-| 6 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | 8 of 12 all-to-alls, 8 of 22 halo field-planes, 2 of 3 Poisson solves | every scale, larger at the target | 0.30 | 0.25 | 2 | 1 | 0.038 | idea |
+| 6 | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) | established | 8 of 12 all-to-alls, 8 of 22 halo field-planes, 2 of 3 Poisson solves | every scale, larger at the target | 0.30 | 0.25 | 2 | 1 | 0.038 | O-016: built; 12 → 4 a2a and step −22 to −33 % measured; (b)/(c) rejected; (a) at CFL 1 shifts $U^+$ by a time-splitting error, matches `all` only at CFL ≲ 0.6, where it is **no gain at matched accuracy** (desktop 1.12–1.30× slower, ±12 % projected at scale): not adopted (`o016-cfl-scan-m60x76x90`); orch's gate set at CFL 1 running |
 | 7 | [fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md) | recent | bytes: halos, transposes and kernels | cluster (bandwidth-bound); laptop kernels | 0.40 | 0.5 | 5 | 0.7 | 0.028 | idea (O-012; project idea 3b) |
 | 8 | [fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md) | established | cells needed for the accuracy bar ($w'$ gate risk) | every scale | 0.40 | 0.25 | 5 | 1 | 0.020 | idea (after A-008) |
 | 9 | [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | the 6 $z \leftrightarrow y$ transposes per step | cluster, $10^3$+ ranks | 0.14 | 0.5 | 5 | 1 | 0.014 | idea (A-004) |

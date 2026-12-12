@@ -60,7 +60,7 @@ find_path(FFTW3_INCLUDE_DIR fftw3.h REQUIRED)
 find_library(FFTW3_LIBRARY fftw3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
-  src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp
+  src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
   src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
@@ -74,7 +74,7 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/make_grid.py -o ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat
   DEPENDS tools/make_grid.py)
 add_custom_target(case_grid ALL DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat)
-foreach(m m1 m2 m3 m4)
+foreach(m m1 m2 m3 m4 mg)   # test_mg: multigrid vs FFT pressure solver (A-012), run as part of solver_m2
   add_executable(test_${m} tests/test_${m}.cpp)
   target_link_libraries(test_${m} PRIVATE chan_solver)
   target_compile_options(test_${m} PRIVATE ${CH395_FLAGS} -Wshadow)
@@ -95,6 +95,11 @@ endfunction()
 
 ch395_test(test_config 1)
 ch395_test(test_core_mpi 2)
+add_executable(test_procgrid tests/test_procgrid.cpp)   # process-grid chooser (A-003); serial
+target_link_libraries(test_procgrid PRIVATE chan_solver)
+target_compile_options(test_procgrid PRIVATE ${CH395_FLAGS} -Wshadow)
+add_test(NAME test_procgrid COMMAND $<TARGET_FILE:test_procgrid>)
+set_tests_properties(test_procgrid PROPERTIES TIMEOUT 30)
 
 # Milestone tests of the solver: 40 runs on 1-8 ranks and several process grids (tests/run_tests.sh).
 string(REPLACE ";" " " _mpi_pre "${MPIEXEC_PREFLAGS} ${CH395_MPIEXEC_PREFLAGS}")
@@ -128,3 +133,10 @@ add_test(NAME solver_outputs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURC
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_outputs PROPERTIES TIMEOUT 900 ENVIRONMENT
   "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+
+# Communication plan (A-003 follow-up): the solver's measured per-step traffic, the projection's plan (bench/eval/spec.json,
+# bench/model/geometry.py) and the run.dims=auto chooser's GridModel agree exactly (tests/comm_plan_test.py).
+add_test(NAME solver_comm_plan COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/comm_plan_test.py
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(solver_comm_plan PROPERTIES TIMEOUT 600 ENVIRONMENT
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")

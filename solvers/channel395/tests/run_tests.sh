@@ -16,6 +16,8 @@ python3 tools/make_grid.py --nx 4 --ny 32 --nz 4 --ratio 2 -o $out/grid_lam32.da
 python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 1 -o $out/grid_uni16.dat >/dev/null
 # The case's own y grading (10.7028): energy conservation must hold on graded grids too (A-001).
 python3 tools/make_grid.py --nx 16 --ny 16 --nz 16 --ratio 10.7028 -o $out/grid_gr16.dat >/dev/null
+# The scorecard mesh (A-012: multigrid vs FFT on its anisotropy, dx = 3 dz).
+python3 tools/make_grid.py --nx 60 --ny 76 --nz 90 -o $out/grid_60x76x90.dat >/dev/null
 G=${GRID:-case/grid.dat}
 
 # label         ranks  command and arguments (OUT = the output folder)
@@ -37,6 +39,16 @@ runs=(
   "m2-6b        6 test_m2 $G 1,2,3"
   "m2-8         8 test_m2 $G 1,4,2"
   "m2-8b        8 test_m2 $G 1,2,4"
+  "m2-mg-1      1 test_mg $G 1,1,1"
+  "m2-mg-2      2 test_mg $G 1,1,2"
+  "m2-mg-3      3 test_mg $G 1,1,3"
+  "m2-mg-6      6 test_mg $G 1,1,6"
+  "m2-mg90-1    1 test_mg OUT/grid_60x76x90.dat 1,1,1"
+  "m2-mg90-5    5 test_mg OUT/grid_60x76x90.dat 1,1,5"
+  "m2-mgxz-4    4 test_mg $G 2,1,2"
+  "m2-mgxz-6    6 test_mg $G 2,1,3"
+  "m2-mgxz-8    8 test_mg $G 4,1,2"
+  "m2-mg90xz-6  6 test_mg OUT/grid_60x76x90.dat 2,1,3"
   "m3-proj-1    1 test_m3 proj $G 1,1,1"
   "m3-proj-4    4 test_m3 proj $G 1,2,2"
   "m3-proj-8    8 test_m3 proj $G 1,4,2"
@@ -52,6 +64,12 @@ runs=(
   "m3-dec-4     4 test_m3 decomp $G 1,2,2 OUT 4"
   "m3-dec-6     6 test_m3 decomp $G 1,3,2 OUT 6"
   "m3-dec-8     8 test_m3 decomp $G 1,2,4 OUT 8"
+  "m3-lastp-1   1 test_m3 last $G 1,1,1 OUT last-previous-1 previous"
+  "m3-lastp-4   4 test_m3 last $G 1,2,2 OUT last-previous-4 previous"
+  "m3-laste-1   1 test_m3 last $G 1,1,1 OUT last-extrapolated-1 extrapolated"
+  "m3-laste-4   4 test_m3 last $G 1,2,2 OUT last-extrapolated-4 extrapolated"
+  "m3-lastz-1   1 test_m3 last $G 1,1,1 OUT last-zero-1 zero"
+  "m3-lastz-4   4 test_m3 last $G 1,2,2 OUT last-zero-4 zero"
   "m4-wale-1    1 test_m4 wale $G 1,1,1"
   "m4-wale-4    4 test_m4 wale $G 1,2,2"
   "m4-wale-8    8 test_m4 wale $G 1,4,2"
@@ -60,6 +78,12 @@ runs=(
   "m4-dles-4    4 test_m3 decomp $G 1,2,2 OUT les4 les"
   "m4-dles-6    6 test_m3 decomp $G 1,3,2 OUT les6 les"
   "m4-dles-8    8 test_m3 decomp $G 1,2,4 OUT les8 les"
+  "m3-dxz-1     1 test_m3 decomp $G 1,1,1 OUT xz1 mg"
+  "m3-dxz-2     2 test_m3 decomp $G 2,1,1 OUT xz2 mg"
+  "m3-dxz-6     6 test_m3 decomp $G 2,1,3 OUT xz6 mg"
+  "m3-dxz-8     8 test_m3 decomp $G 4,1,2 OUT xz8 mg"
+  "m4-dlxz-6    6 test_m3 decomp $G 2,1,3 OUT lesxz6 les mg"
+  "m4-dlxz-8    8 test_m3 decomp $G 4,1,2 OUT lesxz8 les mg"
 )
 fail=0
 for r in "${runs[@]}"; do

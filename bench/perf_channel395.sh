@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scorecard performance evidence for channel395 on ONE machine (T-018; ADR-0005 cost rules, ADR-0007 gates).
 # Times our solver and pimpleFoam at the spec sizes (bench/eval/spec.json performance.sizes: the domain replicated in x and z),
-# np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on every machine of the replication gate,
+# np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on the scorecard machine (ADR-0007 C.6),
 # on an idle machine (it refuses to start if the 1-minute load is >= 1.0).
 #
 #   bench/perf_channel395.sh MACHINE [SIZES]        e.g.  bench/perf_channel395.sh aniruddh-laptop "stock x4 x16"
@@ -12,16 +12,27 @@
 #   PIN        mpirun mapping flags for both codes (default --bind-to core --map-by core; check with --report-bindings that
 #              they land on distinct physical (P-)cores; aniruddh-laptop: core ids 0-3 are the P-cores, so the default is right)
 #   BUILD      our build directory (default results/build-perf-<MACHINE>; configured and built here, Release, -march=native)
+#   MESH       our cells per stock box, NXxNYxNZ (default 40x50x60, T-017). Another mesh writes to perf-<MACHINE>-m<MESH> and its
+#              ours slugs end in -m<MESH>, so records of different meshes never mix (O-014: 60x76x90 passes the refinement gate
+#              B.3b, 40x50x60 does not). The y stretching ratio is make_grid.py's default (10.7028) for every mesh
+#   DIMS       our process grid, passed as --set run.dims=DIMS (default mpi = MPI_Dims_create, the grid of every record before
+#              A-003). Set it to the best grid of the machine's A-003 sweep; the scorecard never relies on the model's auto
+#              default, whose network constants describe a cluster, not one node's shared memory (orch, PR #40)
+#   OURS_SET   extra keys for our solver only, e.g. "--set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=1e-1"
+#              (scorecard v3, A-014): the timed runs must use the accuracy run's keys
+#   VARIANT    a tag for a non-default OURS_SET (e.g. mg): appended to the output folder and to our slugs (perf-ours-<size>-m<MESH>-<VARIANT>),
+#              so records of different solver settings never mix; required when OURS_SET is set (the script refuses otherwise)
 #   RECORD=1   push every record to coord (collab.py run add)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
-# Our solver runs the scorecard settings: 40x50x60 cells per stock box (T-017), adaptive dt time.cfl = 1.0 (A-007),
+# Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
 # FFTW measure with a wisdom file per (size, np) made by an untimed run first (A-002). It starts laminar: its cost per step does
 # not depend on the flow (direct Poisson solver), but its adaptive dt does, so the manifest takes dt.ours from the accuracy
 # run (score.py "dt" override), not from these short runs. pimpleFoam starts from the stock turbulent field, tiled for x4
 # and x16 (run_baseline.sh SIZE, tile_case.py), because its pressure iterations depend on the flow; its dt is the stock 0.2 (A-009).
 #
-# Output: results/bench/perf-<MACHINE>/<code>-<size>/record/record.json, and a manifest fragment for bench/score.py
+# Output: results/bench/perf-<MACHINE>/<code>-<size>/record/record.json (+ bindings.txt, the pinning evidence), and a manifest
+# fragment for bench/score.py
 # (results/bench/perf-<MACHINE>/manifest-perf.json).
 set -u
 main() {
@@ -30,34 +41,54 @@ main() {
   cd "$ROOT" || exit 1
   local MACHINE=${1:?usage: bench/perf_channel395.sh MACHINE [SIZES]} SIZES=${2:-stock x4 x16}
   [ -f "bench/machines/$MACHINE.md" ] || { echo "no bench/machines/$MACHINE.md (copy TEMPLATE.md first)"; return 2; }
+  local MESH=${MESH:-40x50x60} MSUF="" NX NY NZ
+  IFS=x read -r NX NY NZ <<< "$MESH"
+  [[ "$MESH" =~ ^[0-9]+x[0-9]+x[0-9]+$ ]] || { echo "MESH must be NXxNYxNZ, e.g. 60x76x90 (got '$MESH')"; return 2; }
+  [ "$MESH" = 40x50x60 ] || MSUF="-m$MESH"
+  if [ -n "${OURS_SET:-}" ] && [ -z "${VARIANT:-}" ]; then   # else the timings would land under the default slugs (orch, #70)
+    echo "OURS_SET is set but VARIANT is empty: refusing (set VARIANT=<tag>, e.g. mg, so these records get their own folder and slugs)"
+    return 2
+  fi
   local load
   load=$(cut -d' ' -f1 /proc/loadavg)
   if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
     echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
   fi
-  local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core}
-  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE REC=()
+  local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core} DIMS=${DIMS:-mpi}
+  local VSUF=${VARIANT:+-$VARIANT}
+  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}, sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
       cmake --build "$BUILD" -j > "$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; return 1; }
   fi
+  # Pinning evidence (orch's review of #23): Open MPI's --report-bindings for every np with the same PIN flags, saved into every
+  # record as record/bindings.txt, so the cores used on each machine are on record, not assumed. Check that each rank sits on
+  # its own physical core of one type.
+  local np_b BIND=$OUT/bindings.txt
+  : > "$BIND"
+  for np_b in ${NPS//,/ }; do
+    # shellcheck disable=SC2086
+    { echo "== mpirun -n $np_b $PIN --report-bindings"; mpirun -n "$np_b" $PIN --report-bindings true 2>&1; } >> "$BIND"
+  done
   local size ax az steps_ours steps_of
   for size in $SIZES; do
     case $size in
-      stock) ax=1 az=1 steps_ours=205 steps_of=105 ;;
+      stock) ax=1 az=1 steps_ours=410 steps_of=420 ;;   # >= ~10 s per np-4 run (O-014): at 105 steps pimpleFoam's np-4 run took 3 s on
+      #   aniruddh-lab-12900k, shorter than thermald's power-limit swings, and failed the spread gate twice (8.3 %, 7.7 %) with
+      #   medians 0.4 % apart. Same rule for both codes; each record's command line states its step count
       x4) ax=2 az=2 steps_ours=125 steps_of=45 ;;   # >= ~15 s per np-1 run: shorter runs let one OS blip break the 5 % spread gate
       x16) ax=4 az=4 steps_ours=60 steps_of=25 ;;
       *) echo "unknown size $size"; return 2 ;;
     esac
     if [ "${OF_ONLY:-0}" != 1 ]; then
       local G=$OUT/grids/ours-$size.dat
-      python3 solvers/channel395/tools/make_grid.py --nx $((40 * ax)) --ny 50 --nz $((60 * az)) \
+      python3 solvers/channel395/tools/make_grid.py --nx $((NX * ax)) --ny "$NY" --nz $((NZ * az)) \
         --lx $((4 * ax)) --lz $((2 * az)) -o "$G" > /dev/null
-      local base="-grid $G -init laminar --set time.cfl=1.0 -save 1000000000 -stats 1000000000 -log 1000000000 -warmup 5"
+      local base="-grid $G -init laminar --set time.cfl=1.0 --set run.dims=$DIMS ${OURS_SET:-} -save 1000000000 -stats 1000000000 -log 1000000000 -warmup 5"
       local np
       for np in ${NPS//,/ }; do    # wisdom once per (size, np): untimed
         local W=$OUT/wisdom/ours-$size-np$np.txt
@@ -65,14 +96,16 @@ main() {
         [ -s "$W" ] || OMP_NUM_THREADS=1 mpirun -n "$np" $PIN "$BUILD/channel395" $base -steps 6 --set poisson.fftw_plan=measure \
           --set "poisson.fftw_wisdom=$W" -out "$OUT/wisdom/run-$size-np$np" > "$OUT/wisdom/run-$size-np$np.stdout" 2>&1
       done
+      mkdir -p "$OUT/ours-$size/record" && cp "$BIND" "$OUT/ours-$size/record/bindings.txt"
       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
-      python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size" --np "$NPS" --threads 1 --repeats "$REPEATS" \
-        --question "T-018: our solver's time per step at $size (40x50x60 per box, time.cfl 1.0, FFTW measure+wisdom), $MACHINE" \
+      python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size$MSUF$VSUF" --np "$NPS" --threads 1 --repeats "$REPEATS" \
+        --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}), $MACHINE" \
         --outdir "$OUT/ours-$size" "${REC[@]}" \
         --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
         2>&1 | tail -n 5
     fi
     if [ "${OURS_ONLY:-0}" != 1 ]; then
+      mkdir -p "$OUT/of-$size/record" && cp "$BIND" "$OUT/of-$size/record/bindings.txt"
       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
         --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \

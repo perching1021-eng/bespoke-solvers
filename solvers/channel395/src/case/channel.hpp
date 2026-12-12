@@ -12,11 +12,18 @@
 #include <memory>
 #include <vector>
 #include "../core/poisson_fft.hpp"
+#include "../core/poisson_mg.hpp"
 #include "grid.hpp"
 
 namespace chan {
 
 enum class Forcing { None, FlowRate, Gradient };
+// O-016 (card pressure-once-per-rk-step, Le & Moin 1991): project after every RK3 stage (All), or only after the last (Last).
+// With Last, stages 1-2 use the guess's pressure gradient explicitly and the one projection removes the whole step's divergence.
+enum class PressureStages { All, Last };
+enum class PressureGuess { Previous, Extrapolated, Zero };   // Last only: p^n (Le & Moin), linear extrapolation in time, or none
+// A-012 (card halo-only-multigrid-pressure): the direct FFT solver, or multigrid on the same operator (1 x 1 x pz grids).
+enum class PoissonSolver { Fft, Mg };
 
 struct Params {
     double nu = 2e-5;                  // molecular viscosity
@@ -28,11 +35,19 @@ struct Params {
     bool les = false;                  // WALE eddy viscosity (§7)
     double Ck = 0.094, Cw = 0.325;     // WALE coefficients (OpenFOAM defaults)
     core::FftOptions fft;              // FFTW plan flag + wisdom file (poisson.fftw_plan, poisson.fftw_wisdom; A-002)
+    PressureStages pressureStages = PressureStages::All;   // time.pressure_stages (O-016)
+    PressureGuess pressureGuess = PressureGuess::Previous; // time.pressure_guess (O-016; used with Last only)
+    PoissonSolver poissonSolver = PoissonSolver::Fft;      // poisson.solver (A-012)
+    core::MgOptions mg;                                    // poisson.mg_* (A-012; used with Mg only)
+    bool mgGuessScaled = false;                            // poisson.mg_guess=scaled: previous phi x (this a dt / last a dt)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
 struct Timers {
     double rhs = 0, solve = 0, halo = 0, nut = 0, other = 0;
+    double transpose = 0;   // part of solve: the Poisson solver's 4 all-to-all transposes
+    double psolve = 0;      // part of solve: the Poisson solver alone (A-012: F = multigrid / FFT time per solve)
+    long projections = 0;   // Poisson solves inside step() (3 per step with PressureStages::All, 1 with Last)
 };
 
 class Channel {
@@ -44,7 +59,8 @@ public:
     core::Field nu;                    // effective viscosity, ghosts included
 
     void step();                       // one RK3 time step (§4)
-    const core::PoissonFFT& poisson() const { return *poisson_; }
+    const core::PoissonFFT* poissonFFT() const { return poisson_.get(); }   // null with PoissonSolver::Mg
+    const core::PoissonMG* poissonMG() const { return mg_.get(); }         // null with PoissonSolver::Fft
     void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
     void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
     void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
@@ -57,6 +73,7 @@ public:
     // Diagnostics; each costs one global reduction.
     double bulk();                     // volume average of u
     double maxDiv();                   // max |div U| over all cells
+    void divNorms(double& mx, double& rms);   // max and volume-weighted rms of |div U| over all cells
     double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
     double kineticEnergy();
     double momentumX();
@@ -93,6 +110,12 @@ private:
     core::VecField Rold_, Rnew_;
     core::Field phi_, div_;
     std::unique_ptr<core::PoissonFFT> poisson_;
+    std::unique_ptr<core::PoissonMG> mg_;
+    double mgLastAdt_ = 0;             // the last projection's a dt (poisson.mg_guess=scaled)
+    void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
+    core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
+    bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)
+    double dtA_ = 0, dtB_ = 0;         // Extrapolated: dt of the steps that produced p^n and p^{n-1}
     double force_ = 0, t_ = 0;
     long nstep_ = 0;
 };

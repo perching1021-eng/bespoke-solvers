@@ -19,19 +19,32 @@
 enum {
     F_SEND, F_ISEND, F_BSEND, F_SSEND, F_SENDRECV, F_RECV, F_IRECV, F_WAIT, F_WAITALL, F_TEST,
     F_ALLREDUCE, F_IALLREDUCE, F_REDUCE, F_BCAST, F_BARRIER, F_ALLGATHER, F_ALLGATHERV, F_GATHER,
-    F_GATHERV, F_SCATTER, F_SCATTERV, F_ALLTOALL, F_ALLTOALLV, NF
+    F_GATHERV, F_SCATTER, F_SCATTERV, F_ALLTOALL, F_ALLTOALLV,
+    /* O-008: further calls that OpenFOAM's libPstream imports (bench/mpicount/coverage.sh) */
+    F_ISSEND, F_PROBE, F_IPROBE, F_WAITANY, F_WAITSOME, F_TESTALL, F_TESTSOME, F_IBARRIER, F_IALLGATHER,
+    F_IGATHER, F_IREDUCE, F_ISCATTER, F_SCAN, F_EXSCAN, F_PUT, F_GET, F_ACCUMULATE, F_FETCH_AND_OP,
+    F_WIN_LOCK, F_WIN_UNLOCK, F_WIN_LOCK_ALL, F_WIN_UNLOCK_ALL, F_WIN_FLUSH, F_WIN_FLUSH_ALL, F_WIN_FLUSH_LOCAL,
+    F_WIN_FLUSH_LOCAL_ALL, F_WIN_SYNC, NF
 };
 static const char *NAME[NF] = {
     "Send", "Isend", "Bsend", "Ssend", "Sendrecv", "Recv", "Irecv", "Wait", "Waitall", "Test",
     "Allreduce", "Iallreduce", "Reduce", "Bcast", "Barrier", "Allgather", "Allgatherv", "Gather",
-    "Gatherv", "Scatter", "Scatterv", "Alltoall", "Alltoallv"};
+    "Gatherv", "Scatter", "Scatterv", "Alltoall", "Alltoallv",
+    "Issend", "Probe", "Iprobe", "Waitany", "Waitsome", "Testall", "Testsome", "Ibarrier", "Iallgather",
+    "Igather", "Ireduce", "Iscatter", "Scan", "Exscan", "Put", "Get", "Accumulate", "Fetch_and_op",
+    "Win_lock", "Win_unlock", "Win_lock_all", "Win_unlock_all", "Win_flush", "Win_flush_all", "Win_flush_local",
+    "Win_flush_local_all", "Win_sync"};
 /* p2p_send: a message on the wire; p2p_recv/wait: completion side; collective: latency-bound
- * tree-like; alltoall: transpose-like. */
+ * tree-like; alltoall: transpose-like; probe: matching without a transfer (e.g. the NBX consensus
+ * exchange: Issend + Iprobe + Ibarrier); rma: one-sided transfers; rma_sync: one-sided epoch calls. */
 static const char *CAT[NF] = {
     "p2p_send", "p2p_send", "p2p_send", "p2p_send", "p2p_send", "p2p_recv", "p2p_recv", "wait",
     "wait", "wait", "collective", "collective", "collective", "collective", "collective",
     "collective", "collective", "collective", "collective", "collective", "collective", "alltoall",
-    "alltoall"};
+    "alltoall",
+    "p2p_send", "probe", "probe", "wait", "wait", "wait", "wait", "collective", "collective",
+    "collective", "collective", "collective", "collective", "collective", "rma", "rma", "rma", "rma",
+    "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync"};
 
 static double T[NF], B[NF];
 static double N[NF];
@@ -196,6 +209,95 @@ int MPI_Alltoallv(const void *sb, const int sc[], const int sd[], MPI_Datatype s
     busy(alpha * (p - 1) + beta * by);
     BEGIN; int r = PMPI_Alltoallv(sb, sc, sd, st, rb, rc, rd, rt, c); END(F_ALLTOALLV, by); return r;
 }
+
+/* ---- O-008: the rest of what OpenFOAM's libPstream imports ---- */
+int MPI_Issend(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c, MPI_Request *q) {
+    double by = n * tsize(t);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Issend(b, n, t, d, tag, c, q); END(F_ISSEND, by); return r;
+}
+int MPI_Probe(int src, int tag, MPI_Comm c, MPI_Status *st) {
+    BEGIN; int r = PMPI_Probe(src, tag, c, st); END(F_PROBE, 0.0); return r;
+}
+int MPI_Iprobe(int src, int tag, MPI_Comm c, int *flag, MPI_Status *st) {
+    BEGIN; int r = PMPI_Iprobe(src, tag, c, flag, st); END(F_IPROBE, 0.0); return r;
+}
+int MPI_Waitany(int n, MPI_Request q[], int *idx, MPI_Status *st) {
+    BEGIN; int r = PMPI_Waitany(n, q, idx, st); END(F_WAITANY, 0.0); return r;
+}
+int MPI_Waitsome(int n, MPI_Request q[], int *out, int idx[], MPI_Status st[]) {
+    BEGIN; int r = PMPI_Waitsome(n, q, out, idx, st); END(F_WAITSOME, 0.0); return r;
+}
+int MPI_Testall(int n, MPI_Request q[], int *flag, MPI_Status st[]) {
+    BEGIN; int r = PMPI_Testall(n, q, flag, st); END(F_TESTALL, 0.0); return r;
+}
+int MPI_Testsome(int n, MPI_Request q[], int *out, int idx[], MPI_Status st[]) {
+    BEGIN; int r = PMPI_Testsome(n, q, out, idx, st); END(F_TESTSOME, 0.0); return r;
+}
+int MPI_Ibarrier(MPI_Comm c, MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Ibarrier(c, q); END(F_IBARRIER, 0.0); return r;
+}
+int MPI_Iallgather(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt, MPI_Comm c,
+                   MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Iallgather(sb, sn, st, rb, rn, rt, c, q); END(F_IALLGATHER, sn * tsize(st)); return r;
+}
+int MPI_Igather(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt, int root,
+                MPI_Comm c, MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Igather(sb, sn, st, rb, rn, rt, root, c, q); END(F_IGATHER, sn * tsize(st)); return r;
+}
+int MPI_Ireduce(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, int root, MPI_Comm c,
+                MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Ireduce(sb, rb, n, t, op, root, c, q); END(F_IREDUCE, n * tsize(t)); return r;
+}
+int MPI_Iscatter(const void *sb, int sn, MPI_Datatype st, void *rb, int rn, MPI_Datatype rt, int root,
+                 MPI_Comm c, MPI_Request *q) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Iscatter(sb, sn, st, rb, rn, rt, root, c, q); END(F_ISCATTER, rn * tsize(rt)); return r;
+}
+int MPI_Scan(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Scan(sb, rb, n, t, op, c); END(F_SCAN, n * tsize(t)); return r;
+}
+int MPI_Exscan(const void *sb, void *rb, int n, MPI_Datatype t, MPI_Op op, MPI_Comm c) {
+    COLL_DELAY(c);
+    BEGIN; int r = PMPI_Exscan(sb, rb, n, t, op, c); END(F_EXSCAN, n * tsize(t)); return r;
+}
+int MPI_Put(const void *o, int on, MPI_Datatype ot, int tr, MPI_Aint td, int tn, MPI_Datatype tt, MPI_Win w) {
+    double by = on * tsize(ot);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Put(o, on, ot, tr, td, tn, tt, w); END(F_PUT, by); return r;
+}
+int MPI_Get(void *o, int on, MPI_Datatype ot, int tr, MPI_Aint td, int tn, MPI_Datatype tt, MPI_Win w) {
+    double by = on * tsize(ot);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Get(o, on, ot, tr, td, tn, tt, w); END(F_GET, by); return r;
+}
+int MPI_Accumulate(const void *o, int on, MPI_Datatype ot, int tr, MPI_Aint td, int tn, MPI_Datatype tt, MPI_Op op,
+                   MPI_Win w) {
+    double by = on * tsize(ot);
+    busy(alpha + beta * by);
+    BEGIN; int r = PMPI_Accumulate(o, on, ot, tr, td, tn, tt, op, w); END(F_ACCUMULATE, by); return r;
+}
+int MPI_Fetch_and_op(const void *o, void *res, MPI_Datatype t, int tr, MPI_Aint td, MPI_Op op, MPI_Win w) {
+    busy(alpha);
+    BEGIN; int r = PMPI_Fetch_and_op(o, res, t, tr, td, op, w); END(F_FETCH_AND_OP, tsize(t)); return r;
+}
+
+/* one-sided epoch synchronisation: counted, no bytes, no injected delay */
+#define RMA_SYNC(F, call) BEGIN; int r = call; END(F, 0.0); return r
+int MPI_Win_lock(int lt, int rank, int as, MPI_Win w) { RMA_SYNC(F_WIN_LOCK, PMPI_Win_lock(lt, rank, as, w)); }
+int MPI_Win_unlock(int rank, MPI_Win w) { RMA_SYNC(F_WIN_UNLOCK, PMPI_Win_unlock(rank, w)); }
+int MPI_Win_lock_all(int as, MPI_Win w) { RMA_SYNC(F_WIN_LOCK_ALL, PMPI_Win_lock_all(as, w)); }
+int MPI_Win_unlock_all(MPI_Win w) { RMA_SYNC(F_WIN_UNLOCK_ALL, PMPI_Win_unlock_all(w)); }
+int MPI_Win_flush(int rank, MPI_Win w) { RMA_SYNC(F_WIN_FLUSH, PMPI_Win_flush(rank, w)); }
+int MPI_Win_flush_all(MPI_Win w) { RMA_SYNC(F_WIN_FLUSH_ALL, PMPI_Win_flush_all(w)); }
+int MPI_Win_flush_local(int rank, MPI_Win w) { RMA_SYNC(F_WIN_FLUSH_LOCAL, PMPI_Win_flush_local(rank, w)); }
+int MPI_Win_flush_local_all(MPI_Win w) { RMA_SYNC(F_WIN_FLUSH_LOCAL_ALL, PMPI_Win_flush_local_all(w)); }
+int MPI_Win_sync(MPI_Win w) { RMA_SYNC(F_WIN_SYNC, PMPI_Win_sync(w)); }
 
 /* ---- report ---- */
 int MPI_Finalize(void) {

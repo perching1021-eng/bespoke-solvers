@@ -9,7 +9,12 @@
 // solver: "-dt 0.1" means "--set time.dt=0.1".
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
-//   -dims    run.dims           0,0             ranks across y and z (0,0: chosen by MPI)
+//            run.px             0 (auto)        ranks across x, poisson.solver=mg only (A-013): the grid is px x 1 x pz; with
+//                                               run.dims auto and run.px 0 it is the cheapest on the alpha/beta model (A-015)
+//   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
+//                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
+//            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
+//            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
 //   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
@@ -27,9 +32,28 @@
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
 //              fixed dt 0.3 statistics on the stock mesh (a007-cfl1-0); 1.2 does not (a007-cfl1-2)
+//   (no alias) time.pressure_stages all: all | last. last (O-016, Le & Moin 1991) projects only after the third RK3 stage,
+//              stages 1-2 use the guess's pressure gradient explicitly: 1 Poisson solve (4 all-to-alls) per step instead of 3
+//   (no alias) time.pressure_guess previous: previous | extrapolated | zero, the pressure the stages of a last step use:
+//              p^n, p^n + r (p^n - p^(n-1)) (the first step of a run uses p^n, so a restart is not bitwise a continued run),
+//              or 0. Ignored with all
 //   (no alias) poisson.fftw_plan estimate: estimate | measure | patient | exhaustive (FFTW planning; estimate is
 //              deterministic, the others need poisson.fftw_wisdom for bitwise reproducible runs; A-002)
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
+//   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
+//              halo exchanges only (core/poisson_mg.hpp); it needs a px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0
+//              (run.px and run.dims; auto: the cheapest halo time on the alpha/beta model, core::rankMgGrids, among the grids whose
+//              multigrid span is within 5 % of the best: PoissonMG::spanRatio)
+//   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
+//   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
+//   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
+//   (no alias) poisson.mg_guess zero: zero | previous | scaled, the first iterate of each solve: 0 (the previous pressure),
+//              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
+//   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
+//              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
+//   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
+//   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
+//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -48,6 +72,7 @@
 #include <string>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
+#include "../core/procgrid.hpp"
 #include "build_info.hpp"
 #include "channel.hpp"
 #include "core/env.hpp"
@@ -67,8 +92,9 @@ const std::map<std::string, std::string> kAliases = {
     {"-out", "--out"}};
 
 struct Opts {
-    std::string grid, init;
-    int py = 0, pz = 0;
+    std::string grid, init, dims;
+    int px = 0, py = 0, pz = 0;   // px: ranks across x, multigrid only (A-013; 0 = auto)
+    core::GridModel gridModel;
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
@@ -122,8 +148,15 @@ int run(Env& env) {
     Opts o;
     chan::Params P;
     o.grid = cfg.get<std::string>("io.grid", "case/grid.dat");
-    const std::string dims = cfg.get<std::string>("run.dims", "0,0");
-    if (std::sscanf(dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) ch395::core::fatal(env, "run.dims: expected PY,PZ");
+    o.dims = cfg.get<std::string>("run.dims", "auto");
+    if (o.dims == "mpi") {
+        o.py = o.pz = 0;
+    } else if (o.dims != "auto" && std::sscanf(o.dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) {
+        ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
+    }
+    o.px = int(cfg.get<long>("run.px", 0));
+    o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
+    o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
     P.dt = cfg.get<double>("time.dt", P.dt);
     o.cfl = cfg.get<double>("time.cfl", o.cfl);
     if (o.cfl > 0) {
@@ -136,8 +169,44 @@ int run(Env& env) {
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
+    {   // O-016
+        const std::string ps = cfg.get<std::string>("time.pressure_stages", "all");
+        const std::string pg = cfg.get<std::string>("time.pressure_guess", "previous");
+        if (ps == "all") P.pressureStages = chan::PressureStages::All;
+        else if (ps == "last") P.pressureStages = chan::PressureStages::Last;
+        else ch395::core::fatal(env, "time.pressure_stages: expected all or last (got '" + ps + "')");
+        if (pg == "previous") P.pressureGuess = chan::PressureGuess::Previous;
+        else if (pg == "extrapolated") P.pressureGuess = chan::PressureGuess::Extrapolated;
+        else if (pg == "zero") P.pressureGuess = chan::PressureGuess::Zero;
+        else ch395::core::fatal(env, "time.pressure_guess: expected previous, extrapolated or zero (got '" + pg + "')");
+    }
     P.fft.plan = cfg.get<std::string>("poisson.fftw_plan", P.fft.plan);
     P.fft.wisdom = cfg.get<std::string>("poisson.fftw_wisdom", "");
+    {   // A-012
+        const std::string ps = cfg.get<std::string>("poisson.solver", "fft");
+        if (ps == "fft") P.poissonSolver = chan::PoissonSolver::Fft;
+        else if (ps == "mg") P.poissonSolver = chan::PoissonSolver::Mg;
+        else ch395::core::fatal(env, "poisson.solver: expected fft or mg (got '" + ps + "')");
+        P.mg.tol = cfg.get<double>("poisson.mg_tol", P.mg.tol);
+        P.mg.maxCycles = int(cfg.get<long>("poisson.mg_max_cycles", P.mg.maxCycles));
+        P.mg.pre = int(cfg.get<long>("poisson.mg_pre", P.mg.pre));
+        P.mg.post = int(cfg.get<long>("poisson.mg_post", P.mg.post));
+        const std::string mg = cfg.get<std::string>("poisson.mg_guess", "zero");
+        P.mg.warm = (mg == "previous" || mg == "scaled");
+        P.mgGuessScaled = (mg == "scaled");
+        if (!(P.mg.warm || mg == "zero"))
+            ch395::core::fatal(env, "poisson.mg_guess: expected zero, previous or scaled (got '" + mg + "')");
+        const std::string cy = cfg.get<std::string>("poisson.mg_cycle", "v");
+        if (cy == "v") P.mg.gamma = 1;
+        else if (cy == "w") P.mg.gamma = 2;
+        else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
+        P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
+        P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
+        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "double");
+        if (pr == "mixed") P.mg.mixed = true;
+        else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
+        P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
+    }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -149,13 +218,108 @@ int run(Env& env) {
 
     chan::Grid g = chan::readGrid(o.grid, MPI_COMM_WORLD);
     recordGrid(cfg, g);
-    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
+    {   // process grid (A-003): resolve auto / mpi / PY,PZ, then refuse grids the Poisson solver cannot run
+        const auto gn = chan::sizes(g);
+        if (P.poissonSolver == chan::PoissonSolver::Mg) {   // A-013: px x 1 x pz (y whole), Nx % px == 0, Nz % pz == 0
+            int px = o.px, pz = 0;
+            if ((o.dims == "auto" || o.dims == "mpi") && px == 0) {   // A-015: cheapest on the alpha/beta model (core/procgrid.hpp)
+                core::MgHaloPlan h;
+                // V-cycles per solve: the fixed count, or to tol at about 0.12 per V(2,1) (a015-agg-tests-lab-12900k-2)
+                const double cyc = P.mg.tol > 0 ? std::max(1.0, std::log(P.mg.tol) / std::log(0.12)) : double(P.mg.maxCycles);
+                h.exchanges = (P.pressureStages == chan::PressureStages::All ? 3.0 : 1.0) * cyc * (2.0 * (P.mg.pre + P.mg.post) + 2.0);
+                h.levels = core::PoissonMG::levelCount(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], P.mg);
+                const auto ranked = core::rankMgGrids(env.size, gn[0], gn[1], gn[2], h, o.gridModel);
+                if (ranked.empty())
+                    ch395::core::fatal(env, "poisson.solver=mg: no px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0 for " +
+                                                std::to_string(env.size) + " ranks");
+                // Agglomeration puts coarse levels on fewer ranks: take the cheapest halo among the grids whose critical-path
+                // span (PoissonMG::spanRatio) is within 5 % of the best (a019: 1 x 1 x 2 on 60x76x90 runs every level below the
+                // finest on one rank).
+                double best = 1e300;
+                std::vector<double> span(ranked.size());
+                for (size_t q = 0; q < ranked.size(); ++q) {
+                    span[q] = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], ranked[q].px,
+                                                         ranked[q].pz, P.mg);
+                    best = std::min(best, span[q]);
+                }
+                size_t pick = 0;
+                while (span[pick] > 1.05 * best) ++pick;
+                px = ranked[pick].px;
+                pz = ranked[pick].pz;
+                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
+                         "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
+                         ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                env.metrics["mg_span_ratio"] = span[pick];
+            } else {
+                if (px == 0) px = 1;
+                if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
+                    ch395::core::fatal(env, "poisson.solver=mg needs y whole: run.dims=1,PZ (got " + o.dims + ")");
+                pz = (o.dims == "auto" || o.dims == "mpi" || o.pz == 0) ? env.size / std::max(px, 1) : o.pz;
+                if (px < 1 || long(px) * pz != env.size || gn[0] % px || gn[2] % pz)
+                    ch395::core::fatal(env, "poisson.solver=mg: grid " + std::to_string(px) + " x 1 x " + std::to_string(pz) +
+                                                " needs px x pz = ranks, Nx % px == 0 and Nz % pz == 0");
+            }
+            o.px = px;
+            o.py = 1;
+            o.pz = pz;
+            log.info("process grid (multigrid): %d x 1 x %d", px, pz);
+        } else {
+        if (o.px > 1) ch395::core::fatal(env, "run.px > 1 needs poisson.solver=mg (the FFT solve needs whole x lines)");
+        o.px = 1;
+        int mpiDims[3] = {1, 0, 0};
+        MPI_Dims_create(env.size, 3, mpiDims);
+        const bool mpiOk = core::gridValid(gn[0], gn[1], gn[2], mpiDims[1], mpiDims[2]);
+        const core::GridCost mpiCost = core::gridCost(gn[0], gn[1], gn[2], mpiDims[1], mpiDims[2], o.gridModel);
+        if (o.dims == "auto") {
+            const auto ranked = core::rankGrids(env.size, gn[0], gn[1], gn[2], o.gridModel);
+            if (ranked.empty()) {
+                char m[200];
+                std::snprintf(m, sizeof m, "run.dims auto: no valid 1 x py x pz grid for %d ranks on %d x %d x %d "
+                              "(need py <= min(Ny, Nz), pz <= min(Nx, Nz))", env.size, gn[0], gn[1], gn[2]);
+                ch395::core::fatal(env, m);
+            }
+            o.py = ranked[0].py;
+            o.pz = ranked[0].pz;
+            log.info("process grid auto: 1 x %d x %d, model %.3g us/step (latency %.3g + bandwidth %.3g); MPI default 1 x %d "
+                     "x %d: %s, %.3g us/step", o.py, o.pz, 1e6 * ranked[0].total(), 1e6 * ranked[0].latency,
+                     1e6 * ranked[0].bandwidth, mpiDims[1], mpiDims[2], mpiOk ? "valid" : "INVALID", 1e6 * mpiCost.total());
+            env.metrics["grid_model_s"] = ranked[0].total();
+            env.metrics["grid_model_mpi_default_s"] = mpiCost.total();
+        } else {
+            if (o.py < 0 || o.pz < 0 || (o.py > 0 && env.size % o.py) || (o.pz > 0 && env.size % o.pz) ||
+                (o.py > 0 && o.pz > 0 && o.py * o.pz != env.size))
+                ch395::core::fatal(env, "run.dims " + o.dims + ": does not factor the " + std::to_string(env.size) + " ranks");
+            int dims[3] = {1, o.py, o.pz};
+            MPI_Dims_create(env.size, 3, dims);
+            if (!core::gridValid(gn[0], gn[1], gn[2], dims[1], dims[2])) {
+                char m[240];
+                std::snprintf(m, sizeof m, "run.dims %s: grid 1 x %d x %d is not valid on %d x %d x %d (need py <= min(Ny, Nz), "
+                              "pz <= min(Nx, Nz)); use run.dims=auto", o.dims.c_str(), dims[1], dims[2], gn[0], gn[1], gn[2]);
+                ch395::core::fatal(env, m);
+            }
+            o.py = dims[1];
+            o.pz = dims[2];
+        }
+        }
+        env.info["process_grid_mode"] = o.dims;
+    }
+    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz});
     chan::Channel c(d, g, P);
-    double planMax = c.poisson().planSeconds();   // once at start-up
-    MPI_Allreduce(MPI_IN_PLACE, &planMax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
-    log.info("FFTW plans: %s in %.3f s (max over ranks); wisdom %s: %ld bytes read, %ld written", P.fft.plan.c_str(), planMax,
-             P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), c.poisson().wisdomRead(), c.poisson().wisdomWritten());
-    env.metrics["fft_plan_s"] = planMax;
+    if (const core::PoissonFFT* pf = c.poissonFFT()) {
+        double planMax = pf->planSeconds();   // once at start-up
+        MPI_Allreduce(MPI_IN_PLACE, &planMax, 1, MPI_DOUBLE, MPI_MAX, d.comm);
+        log.info("FFTW plans: %s in %.3f s (max over ranks); wisdom %s: %ld bytes read, %ld written", P.fft.plan.c_str(),
+                 planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
+        env.metrics["fft_plan_s"] = planMax;
+    } else {
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s",
+                 c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
+                 P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
+                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64");
+        env.info["poisson_mg_levels"] = c.poissonMG()->describe();
+        env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
+    }
+    env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =
@@ -215,8 +379,10 @@ int run(Env& env) {
         return 2;
     }
     {
-        const double b = c.bulk(), dv = c.maxDiv(), cf = c.cfl();
-        log.info("initial: bulk %.6f  max|div| %.2e  CFL %.3f", b, dv, cf);
+        const double b = c.bulk(), cf = c.cfl();
+        double dv, dr;
+        c.divNorms(dv, dr);
+        log.info("initial: bulk %.6f  max|div| %.2e  rms|div| %.2e  CFL %.3f", b, dv, dr, cf);
     }
 
     // Statistics window (stats.start, steps], split in two halves by sample count (ADR-0007). With adaptive dt the
@@ -232,7 +398,9 @@ int run(Env& env) {
     // they are added to env.timers at the end. Everything is reset after the warm-up steps.
     auto& T = env.timers;
     const int tStep = T.id("step"), tMomentum = T.id("momentum"), tSgs = T.id("sgs"), tPoisson = T.id("poisson"),
-              tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction");
+              tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction"),
+              tTranspose = T.id("transpose"),   // part of poisson
+              tPsolve = T.id("poisson_solve");  // part of poisson: the solver alone (A-012)
     core::CommStats c0 = core::stats;
     double tLoop = 0, fLog = 0;
     long nLog = 0, done = 0;
@@ -241,8 +409,8 @@ int run(Env& env) {
     double tSample = c.time(), dtLo = 1e300, dtHi = 0;
     double tLast = MPI_Wtime();
     int rc = 0;
-    log.info("%8s %10s %6s %10s %11s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
-             "max|div|", "ms/step");
+    log.info("%8s %10s %6s %10s %11s %9s %9s %9s %9s %8s", "step", "time", "CFL", "bulk", "force", "utau_f", "utau_w",
+             "max|div|", "rms|div|", "ms/step");
     for (long n = 1; n <= o.steps; ++n) {
         if (n == o.warmup + 1) {   // measured part starts here
             T.reset();
@@ -279,13 +447,15 @@ int run(Env& env) {
         bool stop = false;
         if (n % o.log == 0 || n == o.steps) {
             T.start(tRed);
-            const double cf = c.cfl(), b = c.bulk(), dv = c.maxDiv();
+            const double cf = c.cfl(), b = c.bulk();
+            double dv, dr;
+            c.divNorms(dv, dr);
             c.fillGhosts();
             const double tw = c.wallShear();
             T.stop(tRed);
             const double now = MPI_Wtime();
-            log.info("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %8.2f", c.steps(), c.time(), cf, b,
-                     fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv,
+            log.info("%8ld %10.2f %6.3f %10.7f %11.4e %9.6f %9.6f %9.2e %9.2e %8.2f", c.steps(), c.time(), cf, b,
+                     fLog / nLog, std::sqrt(std::max(0.0, fLog / nLog)), std::sqrt(std::fabs(tw)), dv, dr,
                      1e3 * (now - tLast) / nLog);
             tLast = now;
             fLog = 0;
@@ -314,6 +484,8 @@ int run(Env& env) {
     const chan::Timers& ct = c.timers;
     T.add(tMomentum, ct.rhs + ct.other, measured);
     T.add(tPoisson, ct.solve, measured);
+    T.add(tTranspose, ct.transpose, measured);
+    T.add(tPsolve, ct.psolve, measured);
     T.add(tHalo, ct.halo, measured);
     if (P.les) T.add(tSgs, ct.nut, measured);
     double tmax = tLoop;
@@ -335,6 +507,28 @@ int run(Env& env) {
     M["halo_msgs_per_step"] = (s.haloMsgs - c0.haloMsgs) / ns;
     M["halo_bytes_per_step"] = (s.haloBytes - c0.haloBytes) / ns;
     M["alltoalls_per_step"] = (s.alltoalls - c0.alltoalls) / ns;
+    M["projections_per_step"] = double(ct.projections) / ns;   // Poisson solves (O-016: 3 with all, 1 with last)
+    if (const core::PoissonMG* mg = c.poissonMG()) {   // A-012 (rank 0; all ranks iterate alike)
+        M["mg_cycles_per_solve"] = mg->solves() ? double(mg->cycles()) / double(mg->solves()) : 0.0;
+        M["mg_solves"] = double(mg->solves());
+        M["mg_capped_solves"] = double(mg->capped());
+        M["mg_last_residual"] = mg->lastResidual();
+        M["mg_comm_s"] = mg->commSeconds();
+    }
+    if (P.poissonSolver == chan::PoissonSolver::Mg && P.mg.timers) {   // A-020: every rank holds a PoissonMG; the max is collective
+        const core::PoissonMG* mg = c.poissonMG();
+        double kt[core::PoissonMG::kNumKernels + 1], km[core::PoissonMG::kNumKernels + 1];
+        for (int k = 0; k < core::PoissonMG::kNumKernels; ++k) kt[k] = mg ? mg->kernelSeconds(k) : 0.0;
+        kt[core::PoissonMG::kNumKernels] = mg ? mg->solveSeconds() : 0.0;
+        MPI_Allreduce(kt, km, core::PoissonMG::kNumKernels + 1, MPI_DOUBLE, MPI_MAX, d.comm);
+        for (int k = 0; k < core::PoissonMG::kNumKernels; ++k) {
+            const std::string n = core::PoissonMG::kernelName(k);
+            M["mg_k_" + n + "_s"] = kt[k];
+            M["mg_k_" + n + "_max_s"] = km[k];
+        }
+        M["mg_solve_s"] = kt[core::PoissonMG::kNumKernels];
+        M["mg_solve_max_s"] = km[core::PoissonMG::kNumKernels];
+    }
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
     M["stats_samples"] = double(st.samples());

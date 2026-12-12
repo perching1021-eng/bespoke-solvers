@@ -193,13 +193,25 @@ void PoissonFFT::solve(const Field& rhs, Field& phi) {
             for (int i = 0; i < Nx; ++i) bufX_[i + long(Nx) * (j + long(bx_.n[1]) * k)] = rhs(i, j, k);
 
     fftw_execute(planXf_);
+    double t0 = MPI_Wtime();
     rXZ_->run(bufX_.data(), bufZ_.data());
+    double t1 = MPI_Wtime();
+    transposeSeconds_ += t1 - t0;
     fftw_execute(planZf_);
+    t0 = MPI_Wtime();
     rZY_->run(bufZ_.data(), bufY_.data());
+    t1 = MPI_Wtime();
+    transposeSeconds_ += t1 - t0;
     tridiagonal();
+    t0 = MPI_Wtime();
     rZY_->runBack(bufY_.data(), bufZ_.data());
+    t1 = MPI_Wtime();
+    transposeSeconds_ += t1 - t0;
     fftw_execute(planZb_);
+    t0 = MPI_Wtime();
     rXZ_->runBack(bufZ_.data(), bufX_.data());
+    t1 = MPI_Wtime();
+    transposeSeconds_ += t1 - t0;
     fftw_execute(planXb_);
 
     for (int k = 0; k < bx_.n[2]; ++k)

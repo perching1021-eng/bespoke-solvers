@@ -43,6 +43,19 @@ ASSUMED) and $c_\text{cell} \approx 0.27\,\mu$s per cell per step (laptop, 2 ran
 
 $G = 0.3$ is the conservative middle. These are model estimates under assumed network parameters, to be replaced after O-002.
 
+## O-017 scouting (2026-12-12)
+- **Aggregation algorithms:** node-aware aggregation (Träff 2019) gathers everything bound for another node and sends it as one message
+  per node pair. Hierarchical and multi-leader variants route through one or a few leader ranks per node. A 2026 comparison on many-core
+  CPUs (arXiv:2601.17606, read from its search summary only) adds two new variants. They cut inter-node message counts from $\sim P$ to
+  $\sim$ the number of nodes in the communicator, at the cost of extra on-node copies.
+- **Layout interplay:** in a $y$-pencil home layout with $p_x \le R$, 4 of the 6 transposes per solve stay inside a node, and only 2 cross
+  the network ([y-pencil-home-layout](y-pencil-home-layout.md)). Our as-built $x$-pencils already have one communicator that can be
+  node-local if it has at most $R$ ranks and the rank order matches. `bench/model` does not credit that yet: it charges all all-to-all bytes
+  at the NIC. O-017 adds node-local accounting with an ASSUMED on-node bandwidth.
+- **Ibeid, Olson & Gropp (2020), §5.1.3:** in their exascale projection "the FFT communication time is dominated by the network access
+  cost", while "memory access cost dominates MG communication time". So moving transposes on-node shifts their cost onto memory bandwidth;
+  the model needs an on-node bandwidth term rather than treating on-node copies as free.
+
 ## Costs and risks
 - Placement: low effort (rank reordering and a grid constraint). It conflicts with a free choice of $P_y \times P_z$; the autotuner
   must compare "fits in a node" grids against the rest.

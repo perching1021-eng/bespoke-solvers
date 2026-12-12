@@ -37,7 +37,7 @@ A bespoke solver can drop all of this when the problem allows it. The engineerin
 
 ## Success criteria (Phase 1)
 1. The bespoke solver meets the accuracy bar of ADR-0003 for all listed statistics.
-2. The speedup over OpenFOAM is measured as defined in ADR-0005 on both laptops, with run records.
+2. The speedup over OpenFOAM is measured as defined in ADR-0005, with run records: on one machine in Phase 1, labelled as not replicated, plus the build cross-check (ADR-0007 C.6 amendment, 2026-12-12).
 3. Strong and weak scaling curves (1–8 ranks) for both codes, plus a model-based projection to $10^4$–$10^5$ cores with stated assumptions.
 4. At least 4 solver surveys and at least 15 technique cards in `kb/`.
 5. A Phase-1 report the supervisor can act on.

@@ -1,0 +1,856 @@
+#include "poisson_mg.hpp"
+#include <algorithm>
+#include <cmath>
+#include <complex>
+#include <cstdio>
+#include <initializer_list>
+#include <type_traits>
+#include "comm.hpp"
+
+namespace core {
+
+static void fail(const Decomp& d, const char* msg) {
+    if (d.rank == 0) std::fprintf(stderr, "PoissonMG: %s\n", msg);
+    MPI_Abort(d.comm, 1);
+}
+
+static int smallestFactor(int n, int maxFactor) {   // the coarsening factor for a count n (1: cannot coarsen)
+    if (n <= 1) return 1;
+    for (int f : {2, 3, 5, 7})
+        if (f <= maxFactor && n % f == 0) return f;
+    return 1;
+}
+
+// The coarsening factors from a level with global counts NxG x NzG and spacings hx, hz (the 1-rank rule, A-015): each count's
+// smallest factor up to maxFactor (up to 7 while more than 64 x-z cells would otherwise stay), kept only while that direction's
+// spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the x-z anisotropy). (1, 1): the coarsest level.
+static void nextFactors(int NxG, int NzG, double hx, double hz, const MgOptions& o, int& fx, int& fz) {
+    fx = smallestFactor(NxG, o.maxFactor);
+    fz = smallestFactor(NzG, o.maxFactor);
+    if (fx == 1 && fz == 1 && long(NxG) * NzG > 64) {   // still large: accept a bigger factor rather than stop
+        fx = smallestFactor(NxG, 7);
+        fz = smallestFactor(NzG, 7);
+    }
+    if (fx == 1 && fz == 1) return;
+    double hmin = 1e300;
+    if (fx > 1) hmin = std::min(hmin, hx);
+    if (fz > 1) hmin = std::min(hmin, hz);
+    fx = (fx > 1 && hx < o.aniso * hmin * (1 + 1e-12)) ? fx : 1;
+    fz = (fz > 1 && hz < o.aniso * hmin * (1 + 1e-12)) ? fz : 1;
+}
+
+int PoissonMG::levelCount(int Nx, int Nz, double dx, double dz, const MgOptions& o) {
+    int n = 1;
+    for (;;) {
+        int fx = 1, fz = 1;
+        nextFactors(Nx, Nz, dx, dz, o, fx, fz);
+        if (fx == 1 && fz == 1) return n;
+        Nx /= fx;
+        Nz /= fz;
+        dx *= fx;
+        dz *= fz;
+        ++n;
+    }
+}
+
+// Ranks to merge across a direction with p ranks and n cells per rank so that the merged block n g divides by f: the smallest
+// divisor g > 1 of p that does it (g = p always does, since n p, the global count, divides by f).
+static int groupSize(int p, int n, int f) {
+    for (int g = 2; g < p; ++g)
+        if (p % g == 0 && (long(n) * g) % f == 0) return g;
+    return p;
+}
+
+double PoissonMG::spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o) {
+    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0) return 0.0;
+    const double p = double(px) * pz;
+    int nx = Nx / px, nz = Nz / pz;   // this level's block per rank holding it
+    double span = 0, ideal = 0;
+    for (;;) {   // the constructor's hierarchy: an agglomeration and the coarsening after it are one step here
+        const double cells = double(Nx) * Nz;
+        span += cells / (double(px) * pz);
+        ideal += cells / p;
+        int fx = 1, fz = 1;
+        nextFactors(Nx, Nz, dx, dz, o, fx, fz);
+        if (fx == 1 && fz == 1) break;
+        const int gx = nx % fx ? groupSize(px, nx, fx) : 1;
+        const int gz = nz % fz ? groupSize(pz, nz, fz) : 1;
+        px /= gx;
+        pz /= gz;
+        nx = nx * gx / fx;
+        nz = nz * gz / fz;
+        Nx /= fx;
+        Nz /= fz;
+        dx *= fx;
+        dz *= fz;
+    }
+    return span / ideal;
+}
+
+template <class T>
+static MPI_Datatype mpiType() {
+    return std::is_same<T, float>::value ? MPI_FLOAT : MPI_DOUBLE;
+}
+
+PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> a, std::vector<double> b,
+                     std::vector<double> c, const MgOptions& o)
+    : d_(d), a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), o_(o) {
+    Ny_ = d.gn[1];
+    px_ = d.dims[0];
+    pz_ = d.dims[2];
+    if (d.dims[1] != 1) fail(d, "needs y whole on every rank: a px x 1 x pz process grid");
+    if (d.gn[0] % px_ != 0) fail(d, "needs Nx divisible by the number of ranks across x");
+    if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
+    if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
+    if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
+        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2)
+        fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
+                "mg_max_factor >= 2)");
+
+    // The hierarchy, from the GLOBAL counts (the 1-rank rule, so it is the same on every layout): coarsen x and/or z by their
+    // smallest factor while a direction's spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the
+    // x-z anisotropy); y is never coarsened (the smoother solves y lines exactly). A rank's block that does not divide by the
+    // factor is first agglomerated onto fewer ranks (A-015).
+    double hx = dx, hz = dz;
+    Level<double> L0;
+    L0.nx = d.n[0];
+    L0.nz = d.n[2];
+    L0.NxG = d.gn[0];
+    L0.NzG = d.gn[2];
+    L0.ioff = d.off[0];
+    L0.koff = d.off[2];
+    L0.px = px_;
+    L0.pz = pz_;
+    L0.comm = d.comm;
+    L0.nbr[0][0] = d.nbr[0][0];
+    L0.nbr[0][1] = d.nbr[0][1];
+    L0.nbr[1][0] = d.nbr[2][0];
+    L0.nbr[1][1] = d.nbr[2][1];
+    lv_.push_back(L0);
+    std::vector<double> hxs{hx}, hzs{hz};
+    for (;;) {
+        Level<double>& L = lv_.back();
+        if (!L.active) break;   // the coarser levels live on other ranks
+        int fx = 1, fz = 1;
+        nextFactors(L.NxG, L.NzG, hx, hz, o_, fx, fz);
+        if (fx == 1 && fz == 1) break;
+        const int gx = L.nx % fx ? groupSize(L.px, L.nx, fx) : 1;
+        const int gz = L.nz % fz ? groupSize(L.pz, L.nz, fz) : 1;
+        if (gx > 1 || gz > 1) {   // same grid, merged onto fewer ranks; then coarsen it on the next pass
+            Level<double> A = agglomerate(L, gx, gz);
+            hxs.push_back(hx);
+            hzs.push_back(hz);
+            lv_.push_back(std::move(A));
+            continue;
+        }
+        L.fx = fx;
+        L.fz = fz;
+        Level<double> C;
+        C.nx = L.nx / fx;
+        C.nz = L.nz / fz;
+        C.NxG = L.NxG / fx;
+        C.NzG = L.NzG / fz;
+        C.ioff = L.ioff / fx;
+        C.koff = L.koff / fz;
+        C.px = L.px;
+        C.pz = L.pz;
+        C.comm = L.comm;
+        for (int a2 = 0; a2 < 2; ++a2)
+            for (int s2 = 0; s2 < 2; ++s2) C.nbr[a2][s2] = L.nbr[a2][s2];
+        hx *= fx;
+        hz *= fz;
+        hxs.push_back(hx);
+        hzs.push_back(hz);
+        lv_.push_back(std::move(C));
+    }
+    size_t maxFace = 0;
+    for (size_t l = 0; l < lv_.size(); ++l) {
+        Level<double>& L = lv_[l];
+        L.cx = L.NxG > 1 ? 1.0 / (hxs[l] * hxs[l]) : 0.0;
+        L.cz = L.NzG > 1 ? 1.0 / (hzs[l] * hzs[l]) : 0.0;
+        if (!L.active) continue;
+        L.sx = L.nx + 2;
+        L.sp = L.sx * Ny_;
+        maxFace = std::max(maxFace, size_t(Ny_) * size_t(L.nz));
+        const size_t n = size_t(L.sp) * size_t(L.nz + 2);
+        L.phi.assign(n, 0.0);
+        L.rhs.assign(n, 0.0);
+        L.res.assign(n, 0.0);
+        // Thomas factors of the line operator a[j] phi[j-1] + (b[j] - 2cx - 2cz) phi[j] + c[j] phi[j+1] (non-singular when
+        // cx + cz > 0; the coarsest level, which may be singular, is solved by coarseSolve instead).
+        L.inv.assign(size_t(Ny_), 0.0);
+        L.cp.assign(size_t(Ny_), 0.0);
+        if (l + 1 < lv_.size()) {
+            const double shift = -2.0 * (L.cx + L.cz);
+            double cpPrev = 0;
+            for (int j = 0; j < Ny_; ++j) {
+                const double m = b_[size_t(j)] + shift - (j > 0 ? a_[size_t(j)] * cpPrev : 0.0);
+                L.inv[size_t(j)] = 1.0 / m;
+                L.cp[size_t(j)] = c_[size_t(j)] / m;
+                cpPrev = L.cp[size_t(j)];
+            }
+        }
+    }
+    xs_.assign(2 * maxFace, 0.0);
+    xr_.assign(2 * maxFace, 0.0);
+    if (o_.mixed) {   // the FP32 hierarchy for the correction; the FP64 levels keep only the finest solution and rhs
+        xsf_.assign(2 * maxFace, 0.0f);
+        xrf_.assign(2 * maxFace, 0.0f);
+        auto f32 = [](const std::vector<double>& v) { return std::vector<float>(v.begin(), v.end()); };
+        lf_.resize(lv_.size());
+        for (size_t l = 0; l < lv_.size(); ++l) {
+            Level<double>& D = lv_[l];
+            Level<float>& F = lf_[l];
+            static_cast<Geom&>(F) = static_cast<const Geom&>(D);
+            F.phi = f32(D.phi);
+            F.rhs = f32(D.rhs);
+            F.res = f32(D.res);
+            F.inv = f32(D.inv);
+            F.cp = f32(D.cp);
+            F.tbuf = f32(D.tbuf);
+            std::vector<double>().swap(D.res);
+            std::vector<double>().swap(D.inv);
+            std::vector<double>().swap(D.cp);
+            std::vector<double>().swap(D.tbuf);
+            if (l > 0) {
+                std::vector<double>().swap(D.phi);
+                std::vector<double>().swap(D.rhs);
+            }
+        }
+    }
+    // Coarsest grid: gathered on every rank holding it and solved by Fourier in x, z + a tridiagonal solve in y per mode pair.
+    const Geom& C = lv_.back();
+    if (!C.active) return;   // the coarsest level lives on other ranks
+    if (long(C.NxG) * C.NzG > 4096)
+        fail(d, "coarsest grid too large (x or z has a large prime factor; raise mg_max_factor)");
+    Nxc_ = C.NxG;
+    Nzc_ = C.NzG;
+    const int nC = C.px * C.pz;
+    gath_.assign(size_t(Nxc_) * Ny_ * Nzc_, 0.0);
+    blocks_.assign(size_t(nC) * size_t(C.nx) * Ny_ * size_t(C.nz), 0.0);
+    cio_.resize(size_t(nC));
+    cko_.resize(size_t(nC));
+    for (int r = 0; r < nC; ++r) {   // every block of the coarsest level, at its global offset (all blocks have the same size)
+        int co[3];
+        MPI_Cart_coords(C.comm, r, 3, co);
+        cio_[size_t(r)] = co[0] * C.nx;
+        cko_[size_t(r)] = co[2] * C.nz;
+    }
+    cosx_.resize(size_t(Nxc_) * Nxc_);
+    sinx_.resize(size_t(Nxc_) * Nxc_);
+    cosz_.resize(size_t(Nzc_) * Nzc_);
+    sinz_.resize(size_t(Nzc_) * Nzc_);
+    for (int m = 0; m < Nxc_; ++m)
+        for (int i = 0; i < Nxc_; ++i) {
+            const double t = 2.0 * M_PI * double((long(m) * i) % Nxc_) / Nxc_;
+            cosx_[size_t(m) * Nxc_ + i] = std::cos(t);
+            sinx_[size_t(m) * Nxc_ + i] = std::sin(t);
+        }
+    for (int m = 0; m < Nzc_; ++m)
+        for (int k = 0; k < Nzc_; ++k) {
+            const double t = 2.0 * M_PI * double((long(m) * k) % Nzc_) / Nzc_;
+            cosz_[size_t(m) * Nzc_ + k] = std::cos(t);
+            sinz_[size_t(m) * Nzc_ + k] = std::sin(t);
+        }
+    lam_.resize(size_t(Nxc_) * Nzc_);
+    for (int mz = 0; mz < Nzc_; ++mz)
+        for (int mx = 0; mx < Nxc_; ++mx) {
+            const double sx = std::sin(M_PI * mx / Nxc_), sz = std::sin(M_PI * mz / Nzc_);
+            lam_[size_t(mx) + size_t(Nxc_) * mz] = -4.0 * (C.cx * sx * sx + C.cz * sz * sz);
+        }
+    cA_.resize(size_t(Nxc_) * Ny_ * Nzc_);
+    cB_.resize(size_t(Nxc_) * Ny_ * Nzc_);
+    cpc_.resize(size_t(Ny_));
+}
+
+PoissonMG::~PoissonMG() {
+    int fin = 0;
+    MPI_Finalized(&fin);
+    if (fin) return;
+    for (MPI_Comm& c : owned_)
+        if (c != MPI_COMM_NULL) MPI_Comm_free(&c);
+}
+
+// The levels as rank 0 sees them (rank 0 holds every level): "60x76x90 > 60x76x45 > [3x1x2 -> 1x1x1 ranks] > 30x76x15 ...".
+const char* PoissonMG::kernelName(int k) {
+    static const char* const n[kNumKernels] = {"ghosts", "smooth", "residual", "restrict", "prolong", "coarse", "other"};
+    return k >= 0 && k < kNumKernels ? n[k] : "?";
+}
+
+double PoissonMG::innerSeconds() const {
+    double s = 0;
+    for (int k = 0; k < kOther; ++k) s += kt_[size_t(k)];
+    return s;
+}
+
+std::string PoissonMG::describe() const {
+    std::string s;
+    for (size_t l = 0; l < lv_.size(); ++l) {
+        char b[96];
+        if (lv_[l].agg)
+            std::snprintf(b, sizeof b, " > [%dx1x%d -> %dx1x%d ranks]", lv_[l].px * lv_[l].gx, lv_[l].pz * lv_[l].gz, lv_[l].px,
+                          lv_[l].pz);
+        else
+            std::snprintf(b, sizeof b, "%s%dx%dx%d", l ? " > " : "", lv_[l].NxG, Ny_, lv_[l].NzG);
+        s += b;
+    }
+    return s;
+}
+
+// Agglomeration of level L (held on this rank): the same global grid, with the blocks of each group of gx x gz neighbouring
+// ranks merged on the group's leader (its lowest x and z coordinates). Called by every rank holding L. The leaders get a
+// Cartesian communicator of their own, with the rank order of their block coordinates; every rank gets its merge group.
+PoissonMG::Level<double> PoissonMG::agglomerate(const Level<double>& L, int gx, int gz) {
+    Level<double> A;
+    A.agg = true;
+    A.gx = gx;
+    A.gz = gz;
+    A.NxG = L.NxG;
+    A.NzG = L.NzG;
+    A.px = L.px / gx;
+    A.pz = L.pz / gz;
+    A.mnx = L.nx;
+    A.mnz = L.nz;
+    A.nx = L.nx * gx;
+    A.nz = L.nz * gz;
+    int r, co[3];
+    MPI_Comm_rank(L.comm, &r);
+    MPI_Cart_coords(L.comm, r, 3, co);
+    const int bx = co[0] / gx, bz = co[2] / gz, mx = co[0] % gx, mz = co[2] % gz;
+    A.ioff = bx * A.nx;
+    A.koff = bz * A.nz;
+    A.active = mx == 0 && mz == 0;
+    MPI_Comm_split(L.comm, bx * A.pz + bz, mx * gz + mz, &A.group);   // member q = mx gz + mz; the leader is 0
+    owned_.push_back(A.group);
+    MPI_Comm lead = MPI_COMM_NULL;
+    MPI_Comm_split(L.comm, A.active ? 0 : MPI_UNDEFINED, bx * A.pz + bz, &lead);
+    const size_t blk = size_t(L.nx) * Ny_ * size_t(L.nz);
+    if (A.active) {
+        int dims[3] = {A.px, 1, A.pz}, per[3] = {1, 0, 1};
+        MPI_Cart_create(lead, 3, dims, per, 0, &A.comm);   // no reordering: rank = bx pz + bz, as split ordered them
+        MPI_Comm_free(&lead);
+        owned_.push_back(A.comm);
+        MPI_Cart_shift(A.comm, 0, 1, &A.nbr[0][0], &A.nbr[0][1]);
+        MPI_Cart_shift(A.comm, 2, 1, &A.nbr[1][0], &A.nbr[1][1]);
+        A.tbuf.assign(size_t(gx) * size_t(gz) * blk, 0.0);
+    } else {
+        A.tbuf.assign(blk, 0.0);
+    }
+    return A;
+}
+
+// Ghosts of f on level L, among the ranks holding L: x first (periodic local copy with one rank across x, else one packed face
+// per side), then whole z planes (x ghosts included, so corners are right).
+template <class T>
+T* PoissonMG::faceBuf(bool recv) {
+    if constexpr (std::is_same<T, float>::value)
+        return recv ? xrf_.data() : xsf_.data();
+    else
+        return recv ? xr_.data() : xs_.data();
+}
+
+template <class T>
+void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
+    const double tk = tic();
+    const int nx = L.nx;
+    bool comm = false;
+    double t0 = 0;
+    if (L.px == 1) {
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                T* r = f.data() + L.at(0, j, k);
+                r[-1] = r[nx - 1];
+                r[nx] = r[0];
+            }
+    } else {
+        const long m = long(Ny_) * L.nz;   // values per x face
+        T *sLo = faceBuf<T>(false), *sHi = sLo + m, *rLo = faceBuf<T>(true), *rHi = rLo + m;
+        long q = 0;
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j, ++q) {
+                const T* r = f.data() + L.at(0, j, k);
+                sLo[q] = r[0];
+                sHi[q] = r[nx - 1];
+            }
+        t0 = MPI_Wtime();
+        MPI_Sendrecv(sHi, int(m), mpiType<T>(), L.nbr[0][1], 23, rLo, int(m), mpiType<T>(), L.nbr[0][0], 23, L.comm,
+                     MPI_STATUS_IGNORE);
+        MPI_Sendrecv(sLo, int(m), mpiType<T>(), L.nbr[0][0], 24, rHi, int(m), mpiType<T>(), L.nbr[0][1], 24, L.comm,
+                     MPI_STATUS_IGNORE);
+        commSeconds_ += MPI_Wtime() - t0;
+        q = 0;
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j, ++q) {
+                T* r = f.data() + L.at(0, j, k);
+                r[-1] = rLo[q];
+                r[nx] = rHi[q];
+            }
+        comm = true;
+        stats.haloMsgs += 2;
+        stats.haloBytes += 2 * m * long(sizeof(T));
+    }
+    T* lowGhost = f.data() + L.at(-1, 0, -1);
+    T* first = f.data() + L.at(-1, 0, 0);
+    T* lastP = f.data() + L.at(-1, 0, L.nz - 1);
+    T* highGhost = f.data() + L.at(-1, 0, L.nz);
+    if (L.pz == 1) {
+        std::copy(lastP, lastP + L.sp, lowGhost);
+        std::copy(first, first + L.sp, highGhost);
+    } else {
+        t0 = MPI_Wtime();
+        MPI_Sendrecv(lastP, int(L.sp), mpiType<T>(), L.nbr[1][1], 21, lowGhost, int(L.sp), mpiType<T>(), L.nbr[1][0], 21, L.comm,
+                     MPI_STATUS_IGNORE);
+        MPI_Sendrecv(first, int(L.sp), mpiType<T>(), L.nbr[1][0], 22, highGhost, int(L.sp), mpiType<T>(), L.nbr[1][1], 22, L.comm,
+                     MPI_STATUS_IGNORE);
+        commSeconds_ += MPI_Wtime() - t0;
+        comm = true;
+        stats.haloMsgs += 2;
+        stats.haloBytes += 2 * L.sp * long(sizeof(T));
+    }
+    if (comm) stats.haloCalls++;
+    toc(kGhosts, tk);
+}
+
+// One colour of y-line Gauss-Seidel: every line (i, k) with (global i + global k) % 2 == colour is solved exactly in y with its
+// x and z neighbours (all of the other colour, or ghosts copied before the sweep) on the right-hand side.
+template <class T>
+void PoissonMG::smooth(Level<T>& L, int colour) {
+    ghosts(L, L.phi);
+    const double tk = tic();
+    const int nx = L.nx;
+    const long sx = L.sx, sp = L.sp;
+    const T cx = T(L.cx), cz = T(L.cz);
+    const double* a = a_.data();
+    const T* inv = L.inv.data();
+    const T* cp = L.cp.data();
+    for (int k = 0; k < L.nz; ++k) {
+        const int i0 = (colour + L.ioff + L.koff + k) & 1;
+        if (i0 >= nx) continue;
+        T* P = L.phi.data() + L.at(0, 0, k);
+        const T* R = L.rhs.data() + L.at(0, 0, k);
+        for (int i = i0; i < nx; i += 2)
+            P[i] = (R[i] - cx * (P[i - 1] + P[i + 1]) - cz * (P[i - sp] + P[i + sp])) * inv[0];
+        for (int j = 1; j < Ny_; ++j) {
+            T* Pj = P + sx * j;
+            const T* Rj = R + sx * j;
+            const T aj = T(a[j]), ij = inv[j];
+            for (int i = i0; i < nx; i += 2)
+                Pj[i] = (Rj[i] - cx * (Pj[i - 1] + Pj[i + 1]) - cz * (Pj[i - sp] + Pj[i + sp]) - aj * Pj[i - sx]) * ij;
+        }
+        for (int j = Ny_ - 2; j >= 0; --j) {
+            T* Pj = P + sx * j;
+            const T cj = cp[j];
+            for (int i = i0; i < nx; i += 2) Pj[i] -= cj * Pj[i + sx];
+        }
+    }
+    toc(kSmooth, tk);
+}
+
+// rhs - L phi on level L, into out (L's layout; U: its precision, e.g. the FP32 correction's rhs from the FP64 level).
+template <class T, class U>
+void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
+    ghosts(L, L.phi);
+    const double tk = tic();
+    const int nx = L.nx;
+    const long sx = L.sx, sp = L.sp;
+    const T cx = T(L.cx), cz = T(L.cz);
+    const double diag = -2.0 * (L.cx + L.cz);
+    for (int k = 0; k < L.nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            const T* P = L.phi.data() + L.at(0, j, k);
+            const T* R = L.rhs.data() + L.at(0, j, k);
+            U* E = out.data() + L.at(0, j, k);
+            const T aj = T(a_[size_t(j)]), bj = T(b_[size_t(j)] + diag), cj = T(c_[size_t(j)]);
+            const bool lo = j > 0, hi = j < Ny_ - 1;
+            for (int i = 0; i < nx; ++i) {
+                T l = cx * (P[i - 1] + P[i + 1]) + cz * (P[i - sp] + P[i + sp]) + bj * P[i];
+                if (lo) l += aj * P[i - sx];
+                if (hi) l += cj * P[i + sx];
+                E[i] = U(R[i] - l);
+            }
+        }
+    toc(kResidual, tk);
+}
+
+// Row kernels of the transfers (A-021), with the coarsening factor FX a compile-time constant so that the loop along the row
+// vectorises (A-020: the generic loops, with a divide and modulo by the factor per element, did not). Fine cell I FX + p of a row
+// belongs to coarse cell I.
+// acc[I] += the FX fine values of coarse cell I (in order p = 0 .. FX-1: the same sums as the generic loop, bitwise).
+template <int FX, class T>
+static inline void restrictRow(T* acc, const T* E, int cnx) {
+    for (int I = 0; I < cnx; ++I) {
+        T s = acc[I];
+        for (int p = 0; p < FX; ++p) s += E[I * FX + p];
+        acc[I] = s;
+    }
+}
+template <class T>
+static inline void restrictRowAny(T* acc, const T* E, int cnx, int fx) {
+    for (int I = 0; I < cnx; ++I) {
+        T s = acc[I];
+        for (int p = 0; p < fx; ++p) s += E[I * fx + p];
+        acc[I] = s;
+    }
+}
+// P[I FX + p] += linear interpolation in x of t (a coarse row, t[-1] and t[cnx] its ghosts): fine cell p of coarse cell I sits at
+// ox = (p + 1/2) / FX - 1/2 coarse cells from its centre, so it takes 1 - |ox| of t[I] and |ox| of the neighbour on that side.
+template <int FX, class T>
+static inline void prolongRow(T* P, const T* t, int cnx) {
+    for (int I = 0; I < cnx; ++I)
+        for (int p = 0; p < FX; ++p) {
+            const double ox = (p + 0.5) / FX - 0.5;
+            const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
+            P[I * FX + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+        }
+}
+template <class T>
+static inline void prolongRowAny(T* P, const T* t, int cnx, int fx) {
+    for (int I = 0; I < cnx; ++I)
+        for (int p = 0; p < fx; ++p) {
+            const double ox = (p + 0.5) / fx - 0.5;
+            const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
+            P[I * fx + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+        }
+}
+
+// Level l's residual -> level l+1's rhs (cell averages); level l+1's phi = 0. Into an agglomerated level: the residual blocks
+// of the merge group are gathered on its leader (the same grid, no averaging).
+template <class T>
+void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
+    Level<T>& F = lv[size_t(l)];
+    Level<T>& C = lv[size_t(l) + 1];
+    if (C.agg) {
+        const long blk = long(F.nx) * Ny_ * F.nz;
+        T* tb = C.tbuf.data();   // the leader's own block goes in slot 0 (MPI_IN_PLACE)
+        for (int k = 0; k < F.nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                const T* E = F.res.data() + F.at(0, j, k);
+                std::copy(E, E + F.nx, tb + long(F.nx) * (j + long(Ny_) * k));
+            }
+        const double t0 = MPI_Wtime();
+        if (C.active)
+            MPI_Gather(MPI_IN_PLACE, int(blk), mpiType<T>(), tb, int(blk), mpiType<T>(), 0, C.group);
+        else
+            MPI_Gather(tb, int(blk), mpiType<T>(), nullptr, int(blk), mpiType<T>(), 0, C.group);
+        commSeconds_ += MPI_Wtime() - t0;
+        stats.haloMsgs += C.active ? C.gx * C.gz - 1 : 1;
+        stats.haloBytes += (C.active ? 0 : blk) * long(sizeof(T));
+        if (!C.active) return;
+        std::fill(C.phi.begin(), C.phi.end(), T(0));
+        for (int q = 0; q < C.gx * C.gz; ++q) {   // member q = mx gz + mz sits at (mx mnx, mz mnz) in the merged block
+            const int i0 = (q / C.gz) * C.mnx, k0 = (q % C.gz) * C.mnz;
+            const T* B = tb + size_t(q) * size_t(blk);
+            for (int k = 0; k < C.mnz; ++k)
+                for (int j = 0; j < Ny_; ++j)
+                    std::copy(B + long(C.mnx) * (j + long(Ny_) * k), B + long(C.mnx) * (j + long(Ny_) * k) + C.mnx,
+                              C.rhs.data() + C.at(i0, j, k0 + k));
+        }
+        return;
+    }
+    const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
+    const T w = T(1.0 / (fx * fz));
+    std::fill(C.phi.begin(), C.phi.end(), T(0));
+    std::vector<T> acc(static_cast<size_t>(cnx));
+    for (int K = 0; K < C.nz; ++K)
+        for (int j = 0; j < Ny_; ++j) {
+            std::fill(acc.begin(), acc.end(), T(0));
+            for (int q = 0; q < fz; ++q) {
+                const T* E = F.res.data() + F.at(0, j, K * fz + q);
+                switch (fx) {
+                    case 1: restrictRow<1>(acc.data(), E, cnx); break;
+                    case 2: restrictRow<2>(acc.data(), E, cnx); break;
+                    case 3: restrictRow<3>(acc.data(), E, cnx); break;
+                    default: restrictRowAny(acc.data(), E, cnx, fx);
+                }
+            }
+            T* Rc = C.rhs.data() + C.at(0, j, K);
+            for (int I = 0; I < cnx; ++I) Rc[I] = w * acc[size_t(I)];
+        }
+}
+
+// Level l's phi -> added to level l-1's phi, by linear interpolation in x and z between coarse cell centres. From an
+// agglomerated level: its blocks are scattered back to the merge group (the same grid, added as they are).
+template <class T>
+void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
+    Level<T>& F = lv[size_t(l) - 1];
+    Level<T>& C = lv[size_t(l)];
+    if (C.agg) {
+        const long blk = long(F.nx) * Ny_ * F.nz;
+        T* tb = C.tbuf.data();
+        if (C.active)
+            for (int q = 0; q < C.gx * C.gz; ++q) {
+                const int i0 = (q / C.gz) * C.mnx, k0 = (q % C.gz) * C.mnz;
+                T* B = tb + size_t(q) * size_t(blk);
+                for (int k = 0; k < C.mnz; ++k)
+                    for (int j = 0; j < Ny_; ++j) {
+                        const T* P = C.phi.data() + C.at(i0, j, k0 + k);
+                        std::copy(P, P + C.mnx, B + long(C.mnx) * (j + long(Ny_) * k));
+                    }
+            }
+        const double t0 = MPI_Wtime();
+        if (C.active)
+            MPI_Scatter(tb, int(blk), mpiType<T>(), MPI_IN_PLACE, int(blk), mpiType<T>(), 0, C.group);
+        else
+            MPI_Scatter(nullptr, int(blk), mpiType<T>(), tb, int(blk), mpiType<T>(), 0, C.group);
+        commSeconds_ += MPI_Wtime() - t0;
+        stats.haloMsgs += C.active ? C.gx * C.gz - 1 : 0;
+        stats.haloBytes += (C.active ? (C.gx * C.gz - 1) * blk : 0) * long(sizeof(T));
+        for (int k = 0; k < F.nz; ++k)   // this rank's block: slot 0 on the leader, the received one on a member
+            for (int j = 0; j < Ny_; ++j) {
+                T* P = F.phi.data() + F.at(0, j, k);
+                const T* B = tb + long(F.nx) * (j + long(Ny_) * k);
+                for (int i = 0; i < F.nx; ++i) P[i] += B[i];
+            }
+        return;
+    }
+    ghosts(C, C.phi);
+    const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
+    std::vector<T> row(static_cast<size_t>(cnx) + 2);
+    T* t = row.data() + 1;   // t[-1 .. cnx]: the coarse row blended in z, x ghosts included
+    for (int k = 0; k < F.nz; ++k) {
+        const int K = k / fz, q = k % fz;
+        const double oz = (q + 0.5) / fz - 0.5;   // offset from the coarse centre, in coarse cells: |oz| < 1/2
+        const int K2 = oz < 0 ? K - 1 : K + 1;
+        const T wz2 = T(std::fabs(oz)), wz1 = T(1.0 - std::fabs(oz));
+        for (int j = 0; j < Ny_; ++j) {
+            const T* C1 = C.phi.data() + C.at(0, j, K);
+            const T* C2 = C.phi.data() + C.at(0, j, K2);
+            for (int I = -1; I <= cnx; ++I) t[I] = wz1 * C1[I] + wz2 * C2[I];
+            T* P = F.phi.data() + F.at(0, j, k);
+            switch (fx) {
+                case 1: prolongRow<1>(P, t, cnx); break;
+                case 2: prolongRow<2>(P, t, cnx); break;
+                case 3: prolongRow<3>(P, t, cnx); break;
+                default: prolongRowAny(P, t, cnx, fx);
+            }
+        }
+    }
+}
+
+// The coarsest level: gather its rhs on every rank, then a separable DFT (x, then z), one tridiagonal solve in y per mode
+// pair (mx, mz), and the inverse DFT for this rank's z block. Mode (0, 0) is singular: its last y value is set to 0, as in
+// PoissonFFT. Cost O(Ny Nxc Nzc (Nxc + Nzc)) per solve (5x76x5 on 60x76x90).
+template <class T>
+void PoissonMG::coarseSolve(Level<T>& C) {
+    using cd = std::complex<double>;
+    const int nx = Nxc_, Nz = Nzc_, nxl = C.nx, nzl = C.nz;
+    const long blk = long(nxl) * Ny_ * nzl;
+    std::vector<double> mine(static_cast<size_t>(blk));
+    for (int k = 0; k < nzl; ++k)
+        for (int j = 0; j < Ny_; ++j)
+            for (int i = 0; i < nxl; ++i) mine[size_t(i + long(nxl) * (j + long(Ny_) * k))] = C.rhs[size_t(C.at(i, j, k))];
+    const int nC = C.px * C.pz;   // the ranks holding the coarsest level
+    if (nC > 1) {
+        const double t0 = MPI_Wtime();
+        MPI_Allgather(mine.data(), int(blk), MPI_DOUBLE, blocks_.data(), int(blk), MPI_DOUBLE, C.comm);
+        commSeconds_ += MPI_Wtime() - t0;
+        stats.allreduces++;   // a small collective: latency-bound like an all-reduce
+    } else {
+        std::copy(mine.begin(), mine.end(), blocks_.begin());
+    }
+    for (int r = 0; r < nC; ++r) {   // block r (in C.comm's rank order) -> its place in the global coarsest grid
+        const double* B = blocks_.data() + size_t(r) * size_t(blk);
+        const int i0 = cio_[size_t(r)], k0 = cko_[size_t(r)];
+        for (int k = 0; k < nzl; ++k)
+            for (int j = 0; j < Ny_; ++j)
+                for (int i = 0; i < nxl; ++i)
+                    gath_[size_t(i0 + i + long(nx) * (j + long(Ny_) * (k0 + k)))] = B[size_t(i + long(nxl) * (j + long(Ny_) * k))];
+    }
+    auto ex = [&](int m, int i) { return cd(cosx_[size_t(m) * nx + i], sinx_[size_t(m) * nx + i]); };   // exp(+2 pi I m i / nx)
+    auto ez = [&](int m, int k) { return cd(cosz_[size_t(m) * Nz + k], sinz_[size_t(m) * Nz + k]); };
+    auto at = [&](int m, int j, int k) { return size_t(m + long(nx) * (j + long(Ny_) * k)); };
+    // forward: x, then z
+    for (int k = 0; k < Nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            const double* r = gath_.data() + at(0, j, k);
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int i = 0; i < nx; ++i) s += r[i] * std::conj(ex(mx, i));
+                cA_[at(mx, j, k)] = s;
+            }
+        }
+    for (int mz = 0; mz < Nz; ++mz)
+        for (int j = 0; j < Ny_; ++j)
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int k = 0; k < Nz; ++k) s += cA_[at(mx, j, k)] * std::conj(ez(mz, k));
+                cB_[at(mx, j, mz)] = s;
+            }
+    // tridiagonal solve in y per mode pair (real matrix, complex right-hand side)
+    for (int mz = 0; mz < Nz; ++mz)
+        for (int mx = 0; mx < nx; ++mx) {
+            const double lam = lam_[size_t(mx) + size_t(nx) * mz];
+            const bool singular = (mx == 0 && mz == 0);
+            double m = b_[0] + lam;
+            cpc_[0] = c_[0] / m;
+            cB_[at(mx, 0, mz)] /= m;
+            for (int j = 1; j < Ny_; ++j) {
+                if (singular && j == Ny_ - 1) { cB_[at(mx, j, mz)] = 0.0; break; }
+                m = b_[size_t(j)] + lam - a_[size_t(j)] * cpc_[size_t(j) - 1];
+                cpc_[size_t(j)] = c_[size_t(j)] / m;
+                cB_[at(mx, j, mz)] = (cB_[at(mx, j, mz)] - a_[size_t(j)] * cB_[at(mx, j - 1, mz)]) / m;
+            }
+            for (int j = Ny_ - 2; j >= 0; --j) cB_[at(mx, j, mz)] -= cpc_[size_t(j)] * cB_[at(mx, j + 1, mz)];
+        }
+    // inverse: z (this rank's z block only), then x (this rank's x block); real part, normalised
+    const double norm = 1.0 / (double(nx) * Nz);
+    for (int k = 0; k < nzl; ++k) {
+        const int kg = C.koff + k;
+        for (int j = 0; j < Ny_; ++j)
+            for (int mx = 0; mx < nx; ++mx) {
+                cd s = 0;
+                for (int mz = 0; mz < Nz; ++mz) s += cB_[at(mx, j, mz)] * ez(mz, kg);
+                cA_[at(mx, j, k)] = s;
+            }
+    }
+    for (int k = 0; k < nzl; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            T* P = C.phi.data() + C.at(0, j, k);
+            for (int i = 0; i < nxl; ++i) {
+                const int ig = C.ioff + i;
+                cd s = 0;
+                for (int mx = 0; mx < nx; ++mx) s += cA_[at(mx, j, k)] * ex(mx, ig);
+                P[i] = T(norm * s.real());
+            }
+        }
+}
+
+template <class T>
+void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
+    Level<T>& L = lv[size_t(l)];
+    if (!L.active) return;   // agglomerated onto another rank: this rank waits for the correction (prolongFrom)
+    auto timed = [&](int k, auto&& f) {   // A-020: k's exclusive time (minus the kernels timed inside f, e.g. ghosts)
+        const double t0 = tic(), in0 = o_.timers ? innerSeconds() : 0.0;
+        f();
+        if (o_.timers) kt_[size_t(k)] += MPI_Wtime() - t0 - (innerSeconds() - in0);
+    };
+    if (size_t(l) + 1 == lv.size()) {
+        timed(kCoarse, [&] { coarseSolve(L); });
+        return;
+    }
+    if (L.agg) {   // the level above on fewer ranks, visited once per visit of it (see below) and never smoothed: its phi is
+                   // still 0, so its residual is its rhs, and the cycle is the one of the 1-rank hierarchy, gamma included
+        timed(kRestrict, [&] {
+            L.res = L.rhs;
+            restrictTo(lv, l);
+        });
+        for (int g = 0; g < o_.gamma; ++g) vcycle(lv, l + 1);
+        timed(kProlong, [&] { prolongFrom(lv, l + 1); });
+        return;
+    }
+    for (int s = 0; s < o_.pre; ++s) {
+        smooth(L, 0);
+        smooth(L, 1);
+    }
+    residual(L, L.res);
+    timed(kRestrict, [&] { restrictTo(lv, l); });
+    const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
+    for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
+    timed(kProlong, [&] { prolongFrom(lv, l + 1); });
+    for (int s = 0; s < o_.post; ++s) {
+        smooth(L, 1);
+        smooth(L, 0);
+    }
+}
+
+void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
+    const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
+    Level<double>& L = lv_[0];
+    const int nx = L.nx, nz = L.nz;
+    double rr = 0;
+    for (int k = 0; k < nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            double* R = L.rhs.data() + L.at(0, j, k);
+            for (int i = 0; i < nx; ++i) {
+                R[i] = rhs(i, j, k);
+                rr += R[i] * R[i];
+            }
+        }
+    const bool zero = !o_.warm || solves_ == 0;
+    if (zero)
+        std::fill(L.phi.begin(), L.phi.end(), 0.0);
+    else if (guessScale != 1.0)
+        for (double& v : L.phi) v *= guessScale;
+    auto topSum = [&]() {
+        double s = 0;
+        for (int k = 0; k < nz; ++k) {
+            const double* P = L.phi.data() + L.at(0, Ny_ - 1, k);
+            for (int i = 0; i < nx; ++i) s += P[i];
+        }
+        return s;
+    };
+    auto sumSq = [&](const auto& v) {   // over this rank's interior of level 0
+        double e = 0;
+        for (int k = 0; k < nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                const auto* E = v.data() + L.at(0, j, k);
+                for (int i = 0; i < nx; ++i) e += double(E[i]) * double(E[i]);
+            }
+        return e;
+    };
+    double red[3] = {0, 0, 0};   // residual^2, rhs^2, sum of phi over the last y row: one reduction
+    int c = 0;
+    lastRes_ = 0;
+    bool resFresh = false;       // mixed: lf_[0].rhs already holds the residual of the current phi
+    for (;;) {
+        if (o_.mixed) {          // one FP32 cycle on the correction e of L e = rhs - L phi, then phi += e in FP64
+            Level<float>& F = lf_[0];
+            if (c == 0 && zero)
+                for (size_t q = 0; q < L.rhs.size(); ++q) F.rhs[q] = float(L.rhs[q]);
+            else if (!resFresh)
+                residual(L, F.rhs);
+            std::fill(F.phi.begin(), F.phi.end(), 0.0f);
+            vcycle(lf_, 0);
+            for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] += double(F.phi[q]);
+        } else {
+            vcycle(lv_, 0);
+        }
+        resFresh = false;
+        ++c;
+        if (o_.tol > 0) {
+            if (o_.mixed) {
+                residual(L, lf_[0].rhs);
+                resFresh = true;
+                red[0] = sumSq(lf_[0].rhs);
+            } else {
+                residual(L, L.res);
+                red[0] = sumSq(L.res);
+            }
+            red[1] = rr;
+            red[2] = topSum();
+            const double t0 = MPI_Wtime();
+            gSumN(red, 3, d_);
+            commSeconds_ += MPI_Wtime() - t0;
+            lastRes_ = red[1] > 0 ? std::sqrt(red[0] / red[1]) : 0.0;
+            if (lastRes_ <= o_.tol) break;
+            if (c >= o_.maxCycles) {
+                ++capped_;
+                break;
+            }
+        } else if (c >= o_.maxCycles) {
+            red[2] = topSum();
+            const double t0 = MPI_Wtime();
+            gSumN(&red[2], 1, d_);
+            commSeconds_ += MPI_Wtime() - t0;
+            break;
+        }
+    }
+    const double shift = red[2] / (double(L.NxG) * L.NzG);
+    for (int k = 0; k < nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            double* P = L.phi.data() + L.at(0, j, k);
+            for (int i = 0; i < nx; ++i) {
+                P[i] -= shift;
+                phi(i, j, k) = P[i];
+            }
+        }
+    cycles_ += c;
+    ++solves_;
+    if (o_.timers) {
+        const double tot = MPI_Wtime() - tS;
+        solveSeconds_ += tot;
+        kt_[kOther] += tot - (innerSeconds() - in0);
+    }
+}
+
+}  // namespace core

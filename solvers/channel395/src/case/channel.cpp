@@ -11,8 +11,12 @@ using core::VecField;
 
 Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
     : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P), Rold_(d.n), Rnew_(d.n), phi_(d.n), div_(d.n) {
-    if (d.dims[0] != 1) {
-        if (d.rank == 0) std::fprintf(stderr, "Channel: needs an x-pencil decomposition (1 rank across x)\n");
+    if (d.dims[0] != 1 && P.poissonSolver != PoissonSolver::Mg) {   // the FFT solve's transposes need whole x lines
+        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)\n");
+        MPI_Abort(d.comm, 1);
+    }
+    if (d.dims[1] != 1 && P.poissonSolver == PoissonSolver::Mg) {   // the multigrid smoother solves whole y lines
+        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=mg needs 1 rank across y (a px x 1 x pz grid)\n");
         MPI_Abort(d.comm, 1);
     }
     dx_ = uniformSpacing(g.ax[0], d);
@@ -51,7 +55,8 @@ Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
 
     std::vector<double> a, b, c;
     pressureCoeffsY(Y, a, b, c);
-    poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c, P_.fft);
+    if (P_.poissonSolver == PoissonSolver::Mg) mg_ = std::make_unique<core::PoissonMG>(d, dx_, dz_, a, b, c, P_.mg);
+    else poisson_ = std::make_unique<core::PoissonFFT>(d, dx_, dz_, a, b, c, P_.fft);
     nuGhosts();
 }
 
@@ -194,7 +199,13 @@ void Channel::project(double adt) {
                                  (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
             }
         }
-    poisson_->solve(div_, phi_);
+    const double ts = MPI_Wtime();
+    if (mg_) {   // phi is the pressure increment over the stage: scale the previous one by the stage-length ratio
+        mg_->solve(div_, phi_, P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0);
+        mgLastAdt_ = adt;
+    }
+    else poisson_->solve(div_, phi_);
+    timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);
     Field &uu = U[0], &vv = U[1], &ww = U[2];
     for (int k = 0; k < n2; ++k)
@@ -257,13 +268,43 @@ void Channel::updateNut() {
         }
 }
 
-// §4: low-storage RK3 (Spalart, Moser & Rogers 1991) with a projection per substep.
+// O-016: the pressure every stage of a Last step uses explicitly (the projection at the end then adds phi to it).
+//   Previous      p^n (Le & Moin 1991): nothing to do, p already holds it.
+//   Extrapolated  p^n + r (p^n - p^{n-1}), r = (dt^n + dt) / (dt^{n-1} + dt^n): linear in time between step midpoints, since p^n
+//                 is the pressure over step n. The first step of a run has no p^{n-1} and uses p^n.
+//   Zero          0: the projection then returns the whole pressure (non-incremental).
+// Elementwise over the whole array, ghosts included, so p's ghosts stay as current as p^n's were (see project()).
+void Channel::pressureGuess(double dt) {
+    if (P_.pressureGuess == PressureGuess::Zero) {
+        p.v.assign(p.v.size(), 0.0);
+    } else if (P_.pressureGuess == PressureGuess::Extrapolated) {
+        if (!havePOld_) {
+            pOld_ = p;
+            havePOld_ = true;
+            dtA_ = dtB_ = dt;
+            return;
+        }
+        const double r = (dtA_ + dt) / (dtB_ + dtA_);
+        for (size_t n = 0; n < p.v.size(); ++n) {
+            const double pn = p.v[n];
+            p.v[n] = pn + r * (pn - pOld_.v[n]);
+            pOld_.v[n] = pn;
+        }
+    }
+}
+
+// §4: low-storage RK3 (Spalart, Moser & Rogers 1991) with a projection per substep, or with time.pressure_stages=last
+// (O-016, Le & Moin 1991) one projection at the end of the step. The stage weights a_s = gam + zet sum to 1, so the explicit
+// gradient terms add dt grad(p_guess) over the step, and the final projection with adt = dt makes p^{n+1} = p_guess + phi the
+// pressure over the step. The velocity it removes is the whole step's divergence (a projection does not depend on adt).
 void Channel::step() {
     static const double gam[3] = {8.0 / 15, 5.0 / 12, 3.0 / 4};
     static const double zet[3] = {0.0, -17.0 / 60, -5.0 / 12};
     const double dt = P_.dt;
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     double shiftSum = 0;
+    const bool last = P_.pressureStages == PressureStages::Last;
+    if (last) pressureGuess(dt);
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
         double t0 = MPI_Wtime();
@@ -295,14 +336,23 @@ void Channel::step() {
                 }
         std::swap(Rold_, Rnew_);
         timers.other += MPI_Wtime() - t1;
-        t1 = MPI_Wtime();
-        project(a * dt);
-        timers.solve += MPI_Wtime() - t1;
+        if (!last || s == 2) {
+            t1 = MPI_Wtime();
+            const double tr0 = poisson_ ? poisson_->transposeSeconds() : 0.0;
+            project(last ? dt : a * dt);
+            timers.solve += MPI_Wtime() - t1;
+            if (poisson_) timers.transpose += poisson_->transposeSeconds() - tr0;
+            ++timers.projections;
+        }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
             const double shift = P_.Ubar - bulk();
             for (double& x : U[0].v) x += shift;
             shiftSum += shift;
         }
+    }
+    if (last) {
+        dtB_ = dtA_;
+        dtA_ = dt;
     }
     force_ = (P_.forcing == Forcing::FlowRate) ? shiftSum / dt : (P_.forcing == Forcing::Gradient ? P_.G : 0.0);
     t_ += dt;
@@ -318,17 +368,27 @@ double Channel::bulk() {
 }
 
 double Channel::maxDiv() {
+    double m, r;
+    divNorms(m, r);
+    return m;
+}
+
+// The rms weights each cell by its volume (dy(j); dx, dz are uniform), as bulk() does.
+void Channel::divNorms(double& mx, double& rms) {
     core::exchange(U, d_);
     const Field &u = U[0], &v = U[1], &w = U[2];
-    double m = 0;
+    double m = 0, s = 0;
     for (int k = 0; k < d_.n[2]; ++k)
         for (int j = 0; j < d_.n[1]; ++j)
             for (int i = 0; i < d_.n[0]; ++i) {
                 const double vt = (top_ && j == d_.n[1] - 1) ? 0.0 : v(i, j + 1, k);
-                m = std::max(m, std::fabs((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
-                                          (w(i, j, k + 1) - w(i, j, k)) / dz_));
+                const double dv = (u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
+                                  (w(i, j, k + 1) - w(i, j, k)) / dz_;
+                m = std::max(m, std::fabs(dv));
+                s += dv * dv * dy(j);
             }
-    return core::gMax(m, d_);
+    mx = core::gMax(m, d_);
+    rms = std::sqrt(core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length));
 }
 
 double Channel::cfl() {
