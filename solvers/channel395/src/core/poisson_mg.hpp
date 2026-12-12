@@ -32,7 +32,8 @@ struct MgOptions {
     bool warm = false;         // start from the previous solve's phi times solve()'s guessScale (else from 0)
     double aniso = 2.0;        // coarsen a direction only while its spacing is < aniso x the smallest coarsenable spacing
     int gamma = 1;             // coarse-grid visits per level: 1 = V-cycle, 2 = W-cycle
-    int maxFactor = 3;         // coarsen by 2 or 3 only (5, 7 allowed above that): big jumps leave modes neither grid handles
+    int maxFactor = 3;         // coarsen by 2 or 3 (big jumps leave modes neither grid handles); 5 or 7 only while the coarsest
+                               // grid would otherwise keep more than 64 x-z cells
 };
 
 class PoissonMG {

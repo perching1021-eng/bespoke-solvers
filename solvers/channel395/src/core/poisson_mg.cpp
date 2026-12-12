@@ -51,7 +51,11 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     std::vector<double> hxs{hx}, hzs{hz};
     for (;;) {
         Level& L = lv_.back();
-        const int fx = smallestFactor(L.nx, o_.maxFactor), fz = smallestFactor(L.nz, o_.maxFactor);
+        int fx = smallestFactor(L.nx, o_.maxFactor), fz = smallestFactor(L.nz, o_.maxFactor);
+        if (fx == 1 && fz == 1 && long(L.nx) * L.NzG > 64) {   // still large: accept a bigger factor rather than stop
+            fx = smallestFactor(L.nx, 7);
+            fz = smallestFactor(L.nz, 7);
+        }
         if (fx == 1 && fz == 1) break;
         double hmin = 1e300;
         if (fx > 1) hmin = std::min(hmin, hx);
