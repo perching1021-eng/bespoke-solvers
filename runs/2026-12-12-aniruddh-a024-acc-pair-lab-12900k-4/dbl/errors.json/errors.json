@@ -1,0 +1,45 @@
+{
+  "reference": {
+    "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+    "Re_tau": 392.24
+  },
+  "runs": {
+    "dbl": {
+      "U+": 0.04636681142324966,
+      "urms+": 0.08841564824230586,
+      "vrms+": 0.03767771824499625,
+      "wrms+": 0.05315451147143632,
+      "uv+": 0.014856708581680743,
+      "urms+_peak": 2.61856952174223,
+      "urms+_peak_y+": 12.816441897163127,
+      "y_range_compared": [
+        0.0036874,
+        0.96319
+      ],
+      "u_tau": 0.007969654371,
+      "Re_tau": 398.48271854999996,
+      "Re_tau_rel_err": 0.008817008987341668,
+      "note": "",
+      "file": "/home/bespoke/bespoke-solvers/results/a016acc/dbl/profile.csv",
+      "meta": {
+        "case": "channel395",
+        "solver": "channel395 5ed565b1a8 (60x76x90, 3 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.007969654371   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.007969565419   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=203.706908, t1=3284.587903, samples=1478, steps=17740",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+      },
+      "avg_window_eddy_turnovers": 24.553556688332577,
+      "sigma": {
+        "U+": 0.000642880351360976,
+        "urms+": 0.01164566415965102,
+        "vrms+": 0.012352293407916761,
+        "wrms+": 0.015048066427474438,
+        "uv+": 0.014357333812785254
+      }
+    }
+  }
+}

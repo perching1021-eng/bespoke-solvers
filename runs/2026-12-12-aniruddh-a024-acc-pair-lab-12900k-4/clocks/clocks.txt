@@ -1,0 +1,27 @@
+# Clocks and temperatures during this record's runs, 2026-12-12T23:05:07Z .. 2026-12-12T23:21:17Z (UTC), from the lab desktop's results/queue/thermal.log
+# (results/queue/monitor.sh, one line a minute; P_MHz and E_MHz are the mean current clocks of the P- and E-cores).
+# Power: thermald --adaptive moves the package's long-term RAPL limit (PL1) every few seconds, seen 56-80 W (PL2 90 W), to
+# hold the package near 90-97 C under load: the machine is cooling-limited (bench/machines/aniruddh-lab-12900k.md). Per-core
+# clocks fall as more cores are busy and as the package heats, so strong-scaling efficiency here is depressed for both codes.
+# Ratios at equal np are fair only to the extent both codes heat the package alike; the lines below show what each run saw.
+# The runs had the whole machine to themselves: queue slot X (no other job running, 1-minute load < 1.0 before each series).
+# utc load1 pkgC maxcoreC wmi1 wmi2 wmi3 wmi5 nvmeC P_MHz E_MHz pkg_throttle
+2026-12-12T23:04:13Z 0.75 37 37 34 54 37 49 53 799 803 0
+2026-12-12T23:05:13Z 1.00 66 66 34 54 66 54 53 4121 3187 0
+2026-12-12T23:06:13Z 4.17 69 69 34 54 67 83 54 3756 3229 0
+2026-12-12T23:07:13Z 5.33 70 70 34 54 70 87 55 3983 3268 0
+2026-12-12T23:08:13Z 5.76 69 70 34 54 70 91 55 4108 3234 0
+2026-12-12T23:09:13Z 5.91 74 74 34 54 71 93 56 4192 3290 0
+2026-12-12T23:10:14Z 6.04 71 72 34 54 72 95 57 4052 3131 0
+2026-12-12T23:11:14Z 6.14 73 73 34 54 73 96 57 3765 3283 0
+2026-12-12T23:12:14Z 6.05 73 75 34 54 73 96 57 4154 3233 0
+2026-12-12T23:13:14Z 6.06 74 74 34 53 73 97 57 4130 3295 0
+2026-12-12T23:14:14Z 6.02 74 74 34 53 73 97 57 4162 3219 0
+2026-12-12T23:15:14Z 6.00 73 73 34 53 74 97 57 4291 3408 0
+2026-12-12T23:16:14Z 6.07 74 74 34 53 73 97 58 3919 3158 0
+2026-12-12T23:17:14Z 6.02 75 75 34 53 73 97 57 3735 3290 0
+2026-12-12T23:18:14Z 6.01 75 75 34 53 74 97 57 4179 3328 0
+2026-12-12T23:19:14Z 6.00 74 74 34 53 74 97 57 4029 3278 0
+2026-12-12T23:20:15Z 6.29 73 74 34 53 73 98 57 4162 2977 0
+2026-12-12T23:21:15Z 4.35 79 80 34 52 79 86 57 4457 3341 0
+2026-12-12T23:22:15Z 1.69 42 42 34 53 41 60 56 935 977 0

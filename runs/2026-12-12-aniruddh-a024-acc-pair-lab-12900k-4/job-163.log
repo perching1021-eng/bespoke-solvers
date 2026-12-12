@@ -1,0 +1,7 @@
+== 163-X-a016-acc-mixed-m4 slot X start 2026-12-12T23:05:06Z load 0.48
+5ed565b Merge branch 'aniruddh/A-020-mg-kernel-timers' into aniruddh/A-021-mg-transfers
+== start 2026-12-12T23:05:07Z load 0.48
+mix: 3308.4474282793935 18923 0.18705243920267681 [   908.854s r0 INFO ] done in 908.854 s; wrote /home/aniruddhs/bespoke-solvers/results/a016acc/mix/run.json
+dbl: 3284.5879034925174 18923 0.19018693792235739 [   970.110s r0 INFO ] done in 970.110 s; wrote /home/aniruddhs/bespoke-solvers/results/a016acc/dbl/run.json
+end 2026-12-12T23:22:22Z
+== 163-X-a016-acc-mixed-m4 end 2026-12-12T23:22:22Z rc=0

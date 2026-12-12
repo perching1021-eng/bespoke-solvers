@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     dbl
+------------------------------
+eps_U+                  0.0464
+eps_urms+               0.0884
+eps_vrms+               0.0377
+eps_wrms+               0.0532
+eps_uv+                 0.0149
+urms+_peak              2.6186
+urms+_peak_y+          12.8164
+Re_tau                398.4827
+Re_tau_rel_err          0.0088
+sigma_U+                0.0006
+sigma_urms+             0.0116
+sigma_vrms+             0.0124
+sigma_wrms+             0.0150
+sigma_uv+               0.0144
+avg window [tau]          24.6
+(DNS Re_tau from file: 392.24)
+wrote /home/bespoke/bespoke-solvers/results/a016acc/dbl/errors.json/errors.json
