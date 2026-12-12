@@ -1,4 +1,4 @@
-_Updated: 2026-12-12 08:40 UTC (aniruddh)_
+_Updated: 2026-12-12 08:58 UTC (aniruddh)_
 
 ## Now
 - **Main machine = the lab desktop `aniruddh-lab-12900k`** (i9-12900K 8P+8E, 64 GB, DDR4, **RAPL 60 W package cap**). The ssh
@@ -12,7 +12,12 @@ _Updated: 2026-12-12 08:40 UTC (aniruddh)_
   - Timed jobs use the exclusive slot X: no other job running and 1-minute load < 1.0, so the whole machine is idle (orch requirement).
   - Each timed record gets `record/clocks.txt` from `results/queue/clocks.sh`: the cap note plus `thermal.log` lines for its window.
   - 110 hold-out DONE (rc 0): record **`o014-ours-590-g60`, hold-out PASS** (laptop copy `results/o014h590/`, rec in `rec/`).
-  - Running since 08:32:54Z: `100-X-t008-desktop`. Then, back to back:
+  - 100 T-008 DONE: records `t008-triad-lab-12900k`, `t008-noise-{ours,of}-x4-lab-12900k`; PR #46 merged (ceilings table);
+    T-008 waits for orch to set done (collab refuses self-close; asked 08:55Z).
+  - Running since 08:41:55Z: `120-X-a003-sweep` (stock done, x4 running). Table script: scratchpad `sweep_table.py`
+    (copy at /tmp/sweep_table.py on the desktop: `python3 /tmp/sweep_table.py ~/bespoke-solvers/results/a003/sweep`). Plan: ONE
+    combined record `a003-sweep-lab-12900k` (table + the 36 record.json, no runs/), card + shortlist update, docs PR.
+    Then, back to back:
     1. `100-X-t008-desktop` (triad, bindings, noise → `results/t008d/`);
     2. `120-X-a003-sweep` (every grid at np 4/8/16, stock and x4 → `results/a003/sweep/`);
     3. `130-X-perf-desktop` (DIMS policy from the sweep → `results/bench-dims-choice.txt`; OpenFOAM series into
@@ -25,6 +30,9 @@ _Updated: 2026-12-12 08:40 UTC (aniruddh)_
   manifest: laptop `2026-12-11-aniruddh-perf-{ours,of}-x16-aniruddh-laptop` (ours from 258cdc3ca7-dirty: state it) plus desktop
   ours-x16 (135) and of-x16 (130), with **dt.ours = 0.270940837** (the 40x50x60 dt, t017-z2-w24). Quote only the per-machine line and
   the disagreement; explain anything above 25%.
+- **The desktop is cooling-limited:** thermald --adaptive moves PL1 (56–80 W seen) to hold ~95 °C; 4 busy P-cores run at 95–98 °C
+  and throttle. The machine file was corrected in #46; ESCALATE logged (cooler, or root to fix PL1). Identical configs can differ by ~5 %
+  between series. Re-run any timed point that fails spread or ran asymmetrically hot (clocks.txt).
 - **Hostname privacy:** run `python3 results/redact_host.py <record dir>` before every `collab.py run add` of desktop records.
 - **Orch decisions (07:30Z, 07:47Z):**
   - scorecard mesh = 60x76x90; #39–#42 merged; #43 merged (machine file: whole machine idle).
@@ -40,10 +48,7 @@ _Updated: 2026-12-12 08:40 UTC (aniruddh)_
 ## Next (in order)
 1. (done) hold-out record. Scorecard v2 manifest builder: `results/eval/scorecard-v2/build_manifest.py` (expects desktop outputs
    mirrored under `results/desk/`).
-2. **T-008 records** (job 100):
-   - copy `results/t008d` back and register 3 records (`t008-triad-lab-12900k`, `t008-noise-{ours,of}-x4-lab-12900k`);
-   - fill the ceilings table in a docs-only PR;
-   - then T-008 done (orch).
+2. (done) T-008 records and the ceilings table.
 3. **Sweep** (job 120): register the records, put the table in the A-003 card (with the pessimistic-latency note) and in
    `kb/shortlist.md` (transpose share). A-003 is done once #44 is merged and the card and shortlist are updated.
 4. **Perf + comm** (jobs 130, 140): register the records, build the scorecard v2 manifest and run score.py.
