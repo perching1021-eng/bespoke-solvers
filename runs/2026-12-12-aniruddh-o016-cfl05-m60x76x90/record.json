@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "slug": "o016-cfl05-m60x76x90",
+ "kind": "validation",
+ "question": "O-016: is the U+/Re_tau shift of time.pressure_stages=last at CFL 1 (o016-ab-m60x76x90) a time-splitting error? all and last/previous at time.cfl 0.5, same restart and simulated window",
+ "created_utc": "2026-12-12T17:01:03Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "b243259",
+  "branch": "aniruddh/O-016-pressure-once (merged as #56)",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 240-X-o016-cfl05-d1: mpirun -n 4 --map-by pe-list=...:ordered channel395 -grid grid-60x76x90.dat --set time.cfl=0.5 --set time.pressure_stages=MODE --set time.pressure_guess=previous -init restart:(o009 s1 restart) -steps 37846 -stats 2366 -every 24",
+ "parser": "validation (cases/channel395/validate/compare.py, via results/o016/eval.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1",
+  "mpi_ranks": "4"
+ },
+ "points": [],
+ "results": {
+  "errors": {
+   "cfl05-all": {
+    "U+": 0.047951727366173647,
+    "urms+": 0.08657004718363957,
+    "vrms+": 0.04112829149785586,
+    "wrms+": 0.06194065179900012,
+    "uv+": 0.017633944624528733,
+    "urms+_peak": 2.6242519479395896,
+    "urms+_peak_y+": 12.836221970925395,
+    "y_range_compared": [
+     0.0036874,
+     0.96319
+    ],
+    "u_tau": 0.007981954224,
+    "Re_tau": 399.0977112,
+    "Re_tau_rel_err": 0.010373952405063272,
+    "note": "",
+    "file": "/home/bespoke/bespoke-solvers/results/o016/d1/cfl05-all/profile.csv",
+    "meta": {
+     "case": "channel395",
+     "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 0.5, WALE)",
+     "nu": "2e-05",
+     "delta": "1",
+     "u_tau": "0.007981954224   (mean driving force f: u_tau^2 = f delta)",
+     "u_tau_wall": "0.007981835963   (nu dU/dy from the first cell centre; viscous part only)",
+     "averaging": "t0=2243.948003, t1=5306.727441, samples=1478, steps=35480",
+     "window": "full",
+     "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+    },
+    "avg_window_eddy_turnovers": 24.446965272324448,
+    "sigma": {
+     "U+": 0.001863954430742085,
+     "urms+": 0.0062806546250000605,
+     "vrms+": 0.006535722676132551,
+     "wrms+": 0.008056492835585884,
+     "uv+": 0.0041347539800299605
+    }
+   },
+   "cfl05-previous": {
+    "U+": 0.04530081356294107,
+    "urms+": 0.09133168645509937,
+    "vrms+": 0.04188195536161705,
+    "wrms+": 0.05406647249922896,
+    "uv+": 0.014511185511805608,
+    "urms+_peak": 2.632517122157547,
+    "urms+_peak_y+": 12.79971141814461,
+    "y_range_compared": [
+     0.0036874,
+     0.96319
+    ],
+    "u_tau": 0.007959250849,
+    "Re_tau": 397.96254244999994,
+    "Re_tau_rel_err": 0.007500107468354288,
+    "note": "",
+    "file": "/home/bespoke/bespoke-solvers/results/o016/d1/cfl05-previous/profile.csv",
+    "meta": {
+     "case": "channel395",
+     "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 0.5, WALE)",
+     "nu": "2e-05",
+     "delta": "1",
+     "u_tau": "0.007959250849   (mean driving force f: u_tau^2 = f delta)",
+     "u_tau_wall": "0.00795915653   (nu dU/dy from the first cell centre; viscous part only)",
+     "averaging": "t0=2249.128440, t1=5350.524450, samples=1478, steps=35480",
+     "window": "full",
+     "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+    },
+    "avg_window_eddy_turnovers": 24.68478882567771,
+    "sigma": {
+     "U+": 0.0006269067691388036,
+     "urms+": 0.004751526530688197,
+     "vrms+": 0.0032730479169830328,
+     "wrms+": 0.004684314919303697,
+     "uv+": 0.004378138775033873
+    }
+   }
+  },
+  "reference_all_cfl1": "o009-ours-60x76x90-v1",
+  "cfl1_pair": "o016-ab-m60x76x90"
+ }
+}
