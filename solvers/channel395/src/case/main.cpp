@@ -53,7 +53,8 @@
 //              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
 //   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
-//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s)
+//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
+//              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -528,6 +529,26 @@ int run(Env& env) {
         }
         M["mg_solve_s"] = kt[core::PoissonMG::kNumKernels];
         M["mg_solve_max_s"] = km[core::PoissonMG::kNumKernels];
+        // A-023: the ghost exchange per level (0 = finest): rank 0's calls, time and MPI time, and the max over ranks
+        const auto gs = mg ? mg->ghostSplit() : std::vector<core::PoissonMG::LevelGhosts>{};
+        int nl = int(gs.size());
+        MPI_Allreduce(MPI_IN_PLACE, &nl, 1, MPI_INT, MPI_MAX, d.comm);
+        std::vector<double> gl(2 * size_t(nl), 0.0), gm(2 * size_t(nl), 0.0);
+        for (size_t l = 0; l < gs.size(); ++l) {
+            gl[2 * l] = gs[l].seconds;
+            gl[2 * l + 1] = gs[l].mpiSeconds;
+        }
+        MPI_Allreduce(gl.data(), gm.data(), 2 * nl, MPI_DOUBLE, MPI_MAX, d.comm);
+        for (size_t l = 0; l < gs.size(); ++l) {
+            const std::string p = "mg_g" + std::to_string(l) + "_";
+            M[p + "cells"] = double(gs[l].nxG) * double(gs[l].nzG);
+            M[p + "ranks"] = double(gs[l].px * gs[l].pz);
+            M[p + "calls"] = double(gs[l].calls);
+            M[p + "s"] = gs[l].seconds;
+            M[p + "mpi_s"] = gs[l].mpiSeconds;
+            M[p + "max_s"] = gm[2 * l];
+            M[p + "mpi_max_s"] = gm[2 * l + 1];
+        }
     }
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging

@@ -258,6 +258,26 @@ static int run(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, " (difference %.1e, smallest kernel %.1e s, kernels %.6f s vs solve %.6f s)", e, mn, sum, tot);
         report(d, "kernel timers: same values, exclusive, sum to the solve time, zero when off",
                e == 0 && mn >= -1e-9 && tot > 0 && std::fabs(sum - tot) <= 1e-9 * tot + 1e-12 && seen && off == 0, buf);
+        // A-023: the per-level ghost split adds up to the ghosts kernel; calls are counted with timers off too
+        double gsum = 0;
+        long c0 = 0, c1 = 0;
+        for (const auto& lg : m1.ghostSplit()) {
+            gsum += lg.seconds;
+            c1 += lg.calls;
+        }
+        for (const auto& lg : m0.ghostSplit()) c0 += lg.calls;
+        const double gk = m1.kernelSeconds(PoissonMG::kGhosts);
+        std::snprintf(buf, sizeof buf, " (levels %.6f s vs ghosts kernel %.6f s; calls %ld with timers, %ld without)", gsum, gk, c1, c0);
+        report(d, "ghost split per level: sums to the ghosts kernel, same calls with timers off",
+               std::fabs(gsum - gk) <= 1e-9 * gk + 1e-12 && c1 == c0 && c1 > 0, buf);
+        if (d.rank == 0) {
+            std::printf("info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share):");
+            for (const auto& lg : m1.ghostSplit())
+                if (lg.calls)
+                    std::printf(" [%dx%d, %d, %ld, %.1f, %.0f%%]", lg.nxG, lg.nzG, lg.px * lg.pz, lg.calls,
+                                1e6 * lg.seconds / double(lg.calls), lg.seconds > 0 ? 100.0 * lg.mpiSeconds / lg.seconds : 0.0);
+            std::printf("\n");
+        }
         if (d.rank == 0) {
             std::printf("info: kernel shares on rank 0, 3 solves of 2 fixed V(%d,%d) cycles:", f.pre, f.post);
             for (int k = 0; k < PoissonMG::kNumKernels; ++k)
