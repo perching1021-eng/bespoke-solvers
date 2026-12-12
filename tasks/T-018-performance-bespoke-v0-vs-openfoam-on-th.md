@@ -1,7 +1,7 @@
 ---
 id: T-018
 title: Performance: bespoke v0 vs OpenFOAM on the laptops
-status: review
+status: done
 owner: aniruddh
 phase: 1e
 module: bench
@@ -29,3 +29,4 @@ Measure the speedup honestly: cost to reach the same simulated time at matched a
 - 2026-12-11 20:22 UTC aniruddh: claimed -> review -- PR #23 (recipe; code). Report PR follows after the laptop series.
 - 2026-12-11 21:16 UTC aniruddh: Laptop series done: records perf-{ours,of}-{stock,x4,x16}-aniruddh-laptop. Report PR #25 (docs, auto-merge): per-code tables, no speedup (scorecard NOT CLAIMABLE: spec min window unset; ours x4 np1 spread 5.1 % after 3 attempts, medians agree < 1 %; 1 machine). Recipe PR #23 (+ run_scaling OF dt fix, more steps). Manifest: results/eval/scorecard-v0/manifest.json.
 - 2026-12-12 02:04 UTC aniruddh: 02:15 UTC: quiet re-run of the ours perf series (OURS_ONLY=1 RECORD=1 bench/perf_channel395.sh aniruddh-laptop) deferred: load 1.68, the human is using the machine. T-008 shows the 5.1% spread at x4 np1 was most likely contention (10-repeat re-measure: 2.0%).
+- 2026-12-12 02:06 UTC orch: review -> done -- orch review 2026-12-12: approved (see message 'All pending reviews done')
