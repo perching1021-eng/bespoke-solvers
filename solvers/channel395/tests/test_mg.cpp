@@ -229,6 +229,43 @@ static int run(int argc, char** argv) {
                         hb2 - hb1, hb1 > hb0 ? double(hb2 - hb1) / double(hb1 - hb0) : 0.0);
     }
 
+    // 3d. Per-kernel timers (A-020): turning them on changes no value; the kernels are exclusive (none negative, so nothing is
+    // counted twice) and sum to the solve time; without timers every kernel reads 0.
+    {
+        MgOptions f;
+        f.tol = 0;
+        f.maxCycles = 2;
+        f.warm = false;
+        MgOptions ft = f;
+        ft.timers = true;
+        PoissonMG m0(d, dx, dz, a, b, c, f), m1(d, dx, dz, a, b, c, ft);
+        Field p0(d.n), p1(d.n);
+        for (int rep = 0; rep < 3; ++rep) {
+            m0.solve(r, p0);
+            m1.solve(r, p1);
+        }
+        const double e = maxAbsDiff(p1, d, toGlobal(p0, d));
+        double sum = 0, mn = 1e300, off = m0.solveSeconds();
+        for (int k = 0; k < PoissonMG::kNumKernels; ++k) {
+            sum += m1.kernelSeconds(k);
+            mn = std::min(mn, m1.kernelSeconds(k));
+            off += std::fabs(m0.kernelSeconds(k));
+        }
+        const double tot = m1.solveSeconds();
+        const bool seen = m1.kernelSeconds(PoissonMG::kGhosts) > 0 && m1.kernelSeconds(PoissonMG::kSmooth) > 0 &&
+                          m1.kernelSeconds(PoissonMG::kResidual) > 0 && m1.kernelSeconds(PoissonMG::kRestrict) > 0 &&
+                          m1.kernelSeconds(PoissonMG::kProlong) > 0;
+        std::snprintf(buf, sizeof buf, " (difference %.1e, smallest kernel %.1e s, kernels %.6f s vs solve %.6f s)", e, mn, sum, tot);
+        report(d, "kernel timers: same values, exclusive, sum to the solve time, zero when off",
+               e == 0 && mn >= -1e-9 && tot > 0 && std::fabs(sum - tot) <= 1e-9 * tot + 1e-12 && seen && off == 0, buf);
+        if (d.rank == 0) {
+            std::printf("info: kernel shares on rank 0, 3 solves of 2 fixed V(%d,%d) cycles:", f.pre, f.post);
+            for (int k = 0; k < PoissonMG::kNumKernels; ++k)
+                std::printf(" %s %.1f%%", PoissonMG::kernelName(k), 100.0 * m1.kernelSeconds(k) / tot);
+            std::printf(" (comm %.1f%%)\n", 100.0 * m1.commSeconds() / tot);
+        }
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;

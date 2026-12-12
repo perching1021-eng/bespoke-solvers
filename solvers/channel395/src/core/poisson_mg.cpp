@@ -272,6 +272,17 @@ PoissonMG::~PoissonMG() {
 }
 
 // The levels as rank 0 sees them (rank 0 holds every level): "60x76x90 > 60x76x45 > [3x1x2 -> 1x1x1 ranks] > 30x76x15 ...".
+const char* PoissonMG::kernelName(int k) {
+    static const char* const n[kNumKernels] = {"ghosts", "smooth", "residual", "restrict", "prolong", "coarse", "other"};
+    return k >= 0 && k < kNumKernels ? n[k] : "?";
+}
+
+double PoissonMG::innerSeconds() const {
+    double s = 0;
+    for (int k = 0; k < kOther; ++k) s += kt_[size_t(k)];
+    return s;
+}
+
 std::string PoissonMG::describe() const {
     std::string s;
     for (size_t l = 0; l < lv_.size(); ++l) {
@@ -340,6 +351,7 @@ T* PoissonMG::faceBuf(bool recv) {
 
 template <class T>
 void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
+    const double tk = tic();
     const int nx = L.nx;
     bool comm = false;
     double t0 = 0;
@@ -396,6 +408,7 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
         stats.haloBytes += 2 * L.sp * long(sizeof(T));
     }
     if (comm) stats.haloCalls++;
+    toc(kGhosts, tk);
 }
 
 // One colour of y-line Gauss-Seidel: every line (i, k) with (global i + global k) % 2 == colour is solved exactly in y with its
@@ -403,6 +416,7 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
 template <class T>
 void PoissonMG::smooth(Level<T>& L, int colour) {
     ghosts(L, L.phi);
+    const double tk = tic();
     const int nx = L.nx;
     const long sx = L.sx, sp = L.sp;
     const T cx = T(L.cx), cz = T(L.cz);
@@ -429,12 +443,14 @@ void PoissonMG::smooth(Level<T>& L, int colour) {
             for (int i = i0; i < nx; i += 2) Pj[i] -= cj * Pj[i + sx];
         }
     }
+    toc(kSmooth, tk);
 }
 
 // rhs - L phi on level L, into out (L's layout; U: its precision, e.g. the FP32 correction's rhs from the FP64 level).
 template <class T, class U>
 void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
     ghosts(L, L.phi);
+    const double tk = tic();
     const int nx = L.nx;
     const long sx = L.sx, sp = L.sp;
     const T cx = T(L.cx), cz = T(L.cz);
@@ -453,6 +469,7 @@ void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
                 E[i] = U(R[i] - l);
             }
         }
+    toc(kResidual, tk);
 }
 
 // Level l's residual -> level l+1's rhs (cell averages); level l+1's phi = 0. Into an agglomerated level: the residual blocks
@@ -655,16 +672,23 @@ template <class T>
 void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     Level<T>& L = lv[size_t(l)];
     if (!L.active) return;   // agglomerated onto another rank: this rank waits for the correction (prolongFrom)
+    auto timed = [&](int k, auto&& f) {   // A-020: k's exclusive time (minus the kernels timed inside f, e.g. ghosts)
+        const double t0 = tic(), in0 = o_.timers ? innerSeconds() : 0.0;
+        f();
+        if (o_.timers) kt_[size_t(k)] += MPI_Wtime() - t0 - (innerSeconds() - in0);
+    };
     if (size_t(l) + 1 == lv.size()) {
-        coarseSolve(L);
+        timed(kCoarse, [&] { coarseSolve(L); });
         return;
     }
     if (L.agg) {   // the level above on fewer ranks, visited once per visit of it (see below) and never smoothed: its phi is
                    // still 0, so its residual is its rhs, and the cycle is the one of the 1-rank hierarchy, gamma included
-        L.res = L.rhs;
-        restrictTo(lv, l);
+        timed(kRestrict, [&] {
+            L.res = L.rhs;
+            restrictTo(lv, l);
+        });
         for (int g = 0; g < o_.gamma; ++g) vcycle(lv, l + 1);
-        prolongFrom(lv, l + 1);
+        timed(kProlong, [&] { prolongFrom(lv, l + 1); });
         return;
     }
     for (int s = 0; s < o_.pre; ++s) {
@@ -672,10 +696,10 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         smooth(L, 1);
     }
     residual(L, L.res);
-    restrictTo(lv, l);
+    timed(kRestrict, [&] { restrictTo(lv, l); });
     const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
     for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
-    prolongFrom(lv, l + 1);
+    timed(kProlong, [&] { prolongFrom(lv, l + 1); });
     for (int s = 0; s < o_.post; ++s) {
         smooth(L, 1);
         smooth(L, 0);
@@ -683,6 +707,7 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
 }
 
 void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
+    const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
     Level<double>& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
     double rr = 0;
@@ -774,6 +799,11 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
         }
     cycles_ += c;
     ++solves_;
+    if (o_.timers) {
+        const double tot = MPI_Wtime() - tS;
+        solveSeconds_ += tot;
+        kt_[kOther] += tot - (innerSeconds() - in0);
+    }
 }
 
 }  // namespace core

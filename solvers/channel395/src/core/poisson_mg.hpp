@@ -28,6 +28,8 @@
 // smoother and of every halo message), from the FP64 residual of the FP64 solution on the finest level; the correction is added in
 // FP64. The first cycle from a zero guess takes the rhs itself. The coarsest solve stays in FP64 (it is tiny).
 #pragma once
+#include <mpi.h>
+#include <array>
 #include <complex>
 #include <string>
 #include <vector>
@@ -46,6 +48,7 @@ struct MgOptions {
     int maxFactor = 3;         // coarsen by 2 or 3 (big jumps leave modes neither grid handles); 5 or 7 only while the coarsest
                                // grid would otherwise keep more than 64 x-z cells
     bool mixed = false;        // FP32 cycles on the correction, FP64 residual and update on the finest level (A-016)
+    bool timers = false;       // per-kernel wall-time split, kernelSeconds() (A-020); off: no clock reads beyond commSeconds()
 };
 
 class PoissonMG {
@@ -67,6 +70,14 @@ public:
     long capped() const { return capped_; }             // solves that stopped at maxCycles above tol
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
+    // With MgOptions::timers (A-020), exclusive wall time per kernel over all solves (this rank): ghost exchange (pack, MPI,
+    // unpack), smoothing and residual arithmetic, restriction and prolongation (with the agglomeration gather/scatter), the
+    // coarsest-grid solve, and the rest of solve() (copies in and out, FP32 conversion, norms, the constant). The kernels
+    // sum to solveSeconds(). All zero without timers.
+    enum Kernel { kGhosts, kSmooth, kResidual, kRestrict, kProlong, kCoarse, kOther, kNumKernels };
+    static const char* kernelName(int k);
+    double kernelSeconds(int k) const { return kt_[size_t(k)]; }
+    double solveSeconds() const { return solveSeconds_; }
     std::string describe() const;                       // the level hierarchy, for the log
     // Levels of the hierarchy for an Nx x Nz (x-z) mesh with spacings dx, dz, on any layout (agglomerations not counted); for
     // the process-grid model (core::rankMgGrids) before a decomposition exists.
@@ -130,6 +141,13 @@ private:
     std::vector<std::complex<double>> cA_, cB_;
     long solves_ = 0, cycles_ = 0, capped_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
+    std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
+    double solveSeconds_ = 0;
+    double tic() const { return o_.timers ? MPI_Wtime() : 0.0; }
+    void toc(int k, double t0) {
+        if (o_.timers) kt_[size_t(k)] += MPI_Wtime() - t0;
+    }
+    double innerSeconds() const;   // the kernels other than kOther, summed
 };
 
 }  // namespace core
