@@ -1,7 +1,7 @@
 ---
 id: A-020
 title: Multigrid per-kernel timer split (poisson.mg_timers): where the solve's time goes at 2 fixed V(2,1) cycles; pick the next F lever from it
-status: claimed
+status: review
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/core
@@ -36,3 +36,4 @@ A record with the split and a ranked list of levers, each with its predicted $F$
 - 2026-12-12 21:17 UTC aniruddh: created
 - 2026-12-12 21:17 UTC aniruddh: claimed
 - 2026-12-12 21:21 UTC aniruddh: Code 41e799c on aniruddh/A-020-mg-kernel-timers (stacked on A-016 #77, which carries #78): MgOptions::timers, poisson.mg_timers, run.json mg_k_<kernel>_s; test 3d. Syntax-checked on the laptop. Lab-2 job 323 (after 319, ~22:40Z): -Werror build, ctest, -fopt-info-vec report, np 5/1/4 + x4 np 4 runs with timers; outputs results/a020 on lab-2. PR after the measurement.
+- 2026-12-12 21:51 UTC aniruddh: claimed -> review -- PR (stacked on #77); record a020-mg-kernels-lab-12900k-2: prolong 17-24 % (not vectorised), restrict 12 %, ghosts 19 % at np 5. Next: A-021 vectorisable transfers.
