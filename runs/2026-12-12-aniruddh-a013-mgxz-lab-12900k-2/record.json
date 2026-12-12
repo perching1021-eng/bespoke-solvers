@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "slug": "a013-mgxz-lab-12900k-2",
+ "kind": "validation",
+ "question": "A-013: PoissonMG on px x 1 x pz grids (x split): direct solution to round-off vs FFT, convergence factor per layout, full solver for 300 steps on 1x1x6, 2x1x3, 3x1x2, 4x1x2, 2x1x2 (mg tol 1e-1) vs FFT np 6",
+ "created_utc": "2026-12-12T19:20:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k-2",
+ "git": {
+  "describe": "7885471",
+  "branch": "aniruddh/A-013-mg-xz",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k-2",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 301-X-a013-mgxz-m2 (job.sh): cmake -DCH395_WARNINGS_AS_ERRORS=ON; ctest; tests/run_tests.sh mg; mpirun -n NP --bind-to core --map-by core channel395 -grid 60x76x90 --set time.cfl=1.0 --set poisson.solver=mg --set poisson.mg_tol=1e-1 [--set run.px=PX --set run.dims=1,PZ] -init restart:(o009 s1) -steps 300",
+ "parser": "results/a012-summ.py (summ.md); test logs",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "ctest": "12/12 passed",
+  "tests": {
+   "m2-mgxz-4": {
+    "grid": "2x1x2",
+    "factor": 0.569,
+    "phi_vs_fft_rel": 1.77e-08
+   },
+   "m2-mgxz-6": {
+    "grid": "2x1x3",
+    "factor": 0.132,
+    "phi_vs_fft_rel": 7.81e-10
+   },
+   "m2-mgxz-8": {
+    "grid": "4x1x2",
+    "factor": 0.388,
+    "phi_vs_fft_rel": 4.51e-09
+   },
+   "m2-mg90xz-6": {
+    "grid": "2x1x3",
+    "factor": 0.115,
+    "phi_vs_fft_rel": 5.38e-09
+   }
+  },
+  "runs_300_steps": {
+   "fft-np6": {
+    "process_grid": "1x6x1",
+    "time_per_step_s": 0.0247378535,
+    "allreduces_per_step": 4.08571429,
+    "alltoalls_per_step": 12,
+    "halo_exchanges_per_step": 10.0428571,
+    "halo_msgs_per_step": 50.2142857,
+    "halo_bytes_per_step": 1685012.57,
+    "sim_time_end": 2096.98505,
+    "ranks": 6
+   },
+   "mg-1x6": {
+    "process_grid": "1x1x6",
+    "poisson_mg_levels": "60x76x90 > 60x76x30 > 30x76x30 > 15x76x30 > 5x76x30 > 5x76x6",
+    "time_per_step_s": 0.0235651556,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0445215702,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 133.042857,
+    "halo_msgs_per_step": 286.171429,
+    "halo_bytes_per_step": 7341225.6,
+    "sim_time_end": 2097.03188,
+    "ranks": 6
+   },
+   "mg-2x3": {
+    "process_grid": "2x1x3",
+    "poisson_mg_levels": "60x76x90 > 60x76x45 > 30x76x15 > 10x76x15 > 10x76x3",
+    "time_per_step_s": 0.0237481499,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0453887217,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 109.042857,
+    "halo_msgs_per_step": 436.171429,
+    "halo_bytes_per_step": 5851778.74,
+    "sim_time_end": 2097.02305,
+    "ranks": 6
+   },
+   "mg-3x2": {
+    "process_grid": "3x1x2",
+    "poisson_mg_levels": "60x76x90 > 60x76x30 > 30x76x10 > 15x76x10 > 3x76x2",
+    "time_per_step_s": 0.0234132066,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0448526325,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 109.042857,
+    "halo_msgs_per_step": 436.171429,
+    "halo_bytes_per_step": 5676667.89,
+    "sim_time_end": 2097.03475,
+    "ranks": 6
+   },
+   "mg-auto-np6": {
+    "process_grid": "1x1x6",
+    "poisson_mg_levels": "60x76x90 > 60x76x30 > 30x76x30 > 15x76x30 > 5x76x30 > 5x76x6",
+    "time_per_step_s": 0.0237191677,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0445215702,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 133.042857,
+    "halo_msgs_per_step": 286.171429,
+    "halo_bytes_per_step": 7341225.6,
+    "sim_time_end": 2097.03188,
+    "ranks": 6
+   },
+   "mg-4x2": {
+    "process_grid": "4x1x2",
+    "poisson_mg_levels": "60x76x90 > 60x76x30 > 20x76x10 > 4x76x2",
+    "time_per_step_s": 0.0213190969,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0446747965,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 85.0428571,
+    "halo_msgs_per_step": 340.171429,
+    "halo_bytes_per_step": 4752547.89,
+    "sim_time_end": 2097.0371,
+    "ranks": 8
+   },
+   "mg-2x2": {
+    "process_grid": "2x1x2",
+    "poisson_mg_levels": "60x76x90 > 60x76x30 > 30x76x10 > 10x76x10 > 2x76x2",
+    "time_per_step_s": 0.029590332,
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.044852015,
+    "allreduces_per_step": 10.0857143,
+    "alltoalls_per_step": 0,
+    "halo_exchanges_per_step": 109.042857,
+    "halo_msgs_per_step": 436.171429,
+    "halo_bytes_per_step": 6678571.89,
+    "sim_time_end": 2097.03478,
+    "ranks": 4
+   }
+  },
+  "note": "single runs (not a benchmark); time at step 300 agrees across mg layouts to ~1e-5 relative (layout-dependent hierarchy), mg-1x6 == mg-auto-np6 bitwise"
+ }
+}

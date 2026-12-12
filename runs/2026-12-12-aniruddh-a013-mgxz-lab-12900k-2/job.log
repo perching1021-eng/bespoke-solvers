@@ -1,0 +1,68 @@
+== 301-X-a013-mgxz-m2 slot X start 2026-12-12T18:39:37Z load 0.01
+7885471 solver(core,case): multigrid on px x 1 x pz grids (x split too): PoissonMG x ghosts, global red-black parity, all-rank coarsest gather; run.px; Channel allows px > 1 with mg; test_mg m2-mgxz* (A-013)
+== ctest 2026-12-12T18:39:42Z
+ctest rc=0
+100% tests passed out of 12
+PASS  m2-mg-1      ranks=1  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg-2      ranks=2  (13 cycles to 2.9e-12, max |phi_mg - phi_fft| 3.82e-10 relative) (max residual 2.13e-12 relative)
+PASS  m2-mg-3      ranks=3  (17 cycles to 5.4e-12, max |phi_mg - phi_fft| 2.83e-09 relative) (max residual 2.92e-12 relative)
+PASS  m2-mg-6      ranks=6  (40 cycles to 7.4e-12, max |phi_mg - phi_fft| 3.46e-09 relative) (max residual 2.83e-12 relative)
+PASS  m2-mg90-1    ranks=1  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS  m2-mg90-5    ranks=5  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS  m2-mgxz-4    ranks=4  (45 cycles to 9.2e-12, max |phi_mg - phi_fft| 1.77e-08 relative) (max residual 3.30e-12 relative)
+PASS  m2-mgxz-6    ranks=6  (13 cycles to 3.6e-12, max |phi_mg - phi_fft| 7.81e-10 relative) (max residual 2.88e-12 relative)
+PASS  m2-mgxz-8    ranks=8  (27 cycles to 8.1e-12, max |phi_mg - phi_fft| 4.51e-09 relative) (max residual 3.20e-12 relative)
+PASS  m2-mg90xz-6  ranks=6  (12 cycles to 5.6e-12, max |phi_mg - phi_fft| 5.38e-09 relative) (max residual 9.20e-12 relative)
+PASS multigrid converges to the direct solution (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative)
+PASS V(2,1) convergence factor below 0.6 (0.132 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 13 reductions = cycles + 0 extra, 0 halo exchanges)
+PASS multigrid converges to the direct solution (13 cycles to 2.9e-12, max |phi_mg - phi_fft| 3.82e-10 relative)
+PASS V(2,1) convergence factor below 0.6 (0.130 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 26 reductions = cycles + 0 extra, 325 halo exchanges)
+PASS multigrid converges to the direct solution (17 cycles to 5.4e-12, max |phi_mg - phi_fft| 2.83e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.217 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 34 reductions = cycles + 0 extra, 561 halo exchanges)
+PASS multigrid converges to the direct solution (40 cycles to 7.4e-12, max |phi_mg - phi_fft| 3.46e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.527 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 80 reductions = cycles + 0 extra, 1320 halo exchanges)
+PASS multigrid converges to the direct solution (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.113 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 12 reductions = cycles + 0 extra, 0 halo exchanges)
+PASS multigrid converges to the direct solution (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.113 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 24 reductions = cycles + 0 extra, 396 halo exchanges)
+PASS multigrid converges to the direct solution (12 cycles to 5.6e-12, max |phi_mg - phi_fft| 5.38e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.115 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 24 reductions = cycles + 0 extra, 396 halo exchanges)
+PASS multigrid converges to the direct solution (45 cycles to 9.2e-12, max |phi_mg - phi_fft| 1.77e-08 relative)
+PASS V(2,1) convergence factor below 0.6 (0.569 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 90 reductions = cycles + 0 extra, 1125 halo exchanges)
+PASS multigrid converges to the direct solution (13 cycles to 3.6e-12, max |phi_mg - phi_fft| 7.81e-10 relative)
+PASS V(2,1) convergence factor below 0.6 (0.132 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 26 reductions = cycles + 0 extra, 325 halo exchanges)
+PASS multigrid converges to the direct solution (27 cycles to 8.1e-12, max |phi_mg - phi_fft| 4.51e-09 relative)
+PASS V(2,1) convergence factor below 0.6 (0.388 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 54 reductions = cycles + 0 extra, 459 halo exchanges)
+fft-np6 rc=0 process grid auto: 1 x 6 x 1, model 1.68e+04 us/step (latency 93.3 + bandwidth 1
+mg-1x6 rc=0 process grid (multigrid): 1 x 1 x 6
+mg-2x3 rc=0 process grid (multigrid): 2 x 1 x 3
+mg-3x2 rc=0 process grid (multigrid): 3 x 1 x 2
+mg-auto-np6 rc=0 process grid (multigrid): 1 x 1 x 6
+mg-4x2 rc=0 process grid (multigrid): 4 x 1 x 2
+mg-2x2 rc=0 process grid (multigrid): 2 x 1 x 2
+== fft-np6
+time per step 24.738 ms over 280 measured steps (max over ranks); per step, rank 0: 10.0 h
+== mg-1x6
+time per step 23.565 ms over 280 measured steps (max over ranks); per step, rank 0: 133.0 
+== mg-2x3
+time per step 23.748 ms over 280 measured steps (max over ranks); per step, rank 0: 109.0 
+== mg-3x2
+time per step 23.413 ms over 280 measured steps (max over ranks); per step, rank 0: 109.0 
+== mg-auto-np6
+time per step 23.719 ms over 280 measured steps (max over ranks); per step, rank 0: 133.0 
+== mg-4x2
+time per step 21.319 ms over 280 measured steps (max over ranks); per step, rank 0: 85.0 h
+== mg-2x2
+time per step 29.590 ms over 280 measured steps (max over ranks); per step, rank 0: 109.0 
+end 2026-12-12T18:41:25Z
+== 301-X-a013-mgxz-m2 end 2026-12-12T18:41:25Z rc=0

@@ -1,0 +1,1 @@
+7885471 solver(core,case): multigrid on px x 1 x pz grids (x split too): PoissonMG x ghosts, global red-black parity, all-rank coarsest gather; run.px; Channel allows px > 1 with mg; test_mg m2-mgxz* (A-013)
