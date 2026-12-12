@@ -80,7 +80,7 @@ error: the stale pressure gradient makes the $O(\Delta t)$ error larger at large
 - **(b) no pressure gradient at intermediate stages (`zero`): rejected.** Record `o016-ab-m60x76x90`: four quantities outside
   $2\sigma_\text{comb}$ of `all`; $-\overline{u'v'}^+$ error 0.015 → 0.065.
 - **(a) Le & Moin, stale $\nabla p$ (`previous`): passes ADR-0003, but fails the pre-registered A/B on $U^+$.**
-  - ε 0.050 → 0.029, a shift of 2.6 $\sigma_\text{comb}$, towards the DNS; $\mathrm{Re}_\tau$ 399.7 → 391.1 (DNS 392.2). The other quantities are
+  - ε 0.050 → 0.029, a shift of 2.6 times the $2\sigma_\text{comb}$ tolerance (about $5\sigma_\text{comb}$), towards the DNS; $\mathrm{Re}_\tau$ 399.7 → 391.1 (DNS 392.2). The other quantities are
     within $2\sigma_\text{comb}$.
   - A same-build `all` rerun reproduces the reference to ≤ 0.003, so the shift is real. It also allows a 5 % larger mean $\Delta t$ at
     CFL 1.
