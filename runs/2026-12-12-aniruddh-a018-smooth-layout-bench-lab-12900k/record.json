@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "slug": "a018-smooth-layout-bench-lab-12900k",
+ "kind": "performance",
+ "question": "A-018 step 1: is a red-black y-line Gauss-Seidel colour pass >= 2x faster with y slowest (long stride-2 x-z loops) than in PoissonMG's current x-fastest layout, FP64 and FP32?",
+ "created_utc": "2026-12-12T21:10:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "none (smooth_bench.cpp in this record)",
+  "branch": "-",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "g++ -std=c++17 -O3 -march=native smooth_bench.cpp; taskset -c 2 smooth_bench nx 76 nz reps (8 block sizes)",
+ "parser": "bench.txt as printed",
+ "env": {},
+ "points": [],
+ "results": {
+  "A_over_B_range_fp64": [
+   0.88,
+   1.13
+  ],
+  "A_over_B_range_fp32": [
+   0.91,
+   1.11
+  ],
+  "max_diff": 0.0,
+  "ns_per_cell_60x76x18": {
+   "fp64_A": 0.721,
+   "fp64_B": 0.638,
+   "fp32_A": 0.423,
+   "fp32_B": 0.433
+  },
+  "verdict": "rejected (gate 2x)"
+ }
+}
