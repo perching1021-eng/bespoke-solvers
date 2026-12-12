@@ -1,0 +1,31 @@
+---
+id: A-014
+title: Scorecard v3 with poisson.solver=mg throughout (ADR-0009 step 3): accuracy, 590 hold-out, 90x114x135 refinement, timing on 2 machines
+status: open
+owner: 
+phase: p1f
+module: bench
+depends: [A-012]
+created: 2026-12-12 by aniruddh
+updated: 2026-12-12
+---
+
+## Goal
+Scorecard v3 with `poisson.solver=mg` throughout (ADR-0009 Consequences, build step 3; orch 18:28 and 18:50 UTC). The operating point is
+`mg_tol` 1e-1, guess zero, V(2,1). `fft` stays the default until this card passes every gate.
+
+## Parts
+1. **Accuracy (60x76x90):** `a012-acc2-m60x76x90-lab-12900k` `mg2-tol1e-1` (np 5, full window). Already passes the A/B and ADR-0003.
+2. **Hold-out (590, 90x114x135):** stage 2 with `mg` from the v2 spin-up restart (`o014h590/s1`), d1 job 312.
+3. **Refinement (60x76x90 → 90x114x135):** stage 2 with `mg` from `o014ref2/s1`, lab-2 job 304. Use the same keys as part 1 for the
+   config-diff gate.
+4. **Timing series:** ours with `mg` (stock, x4, x16; np 1, 2, 4) on two identical desktops (ADR-0007 C.6). `bench/perf_channel395.sh`
+   gains `OURS_SET` / `VARIANT` knobs for this. OpenFOAM's series is reused from v2 (same machines).
+5. **Manifest + `bench/score.py`.** Quote whatever it shows. State the inexact projection (ADR-0009): divergence ~6e-3 $U_b/\delta$.
+
+## Done when
+The card is registered as a record and reported to orch, whatever its verdict. If a gate fails at tol 1e-1, a tighter `mg_tol` is the
+fallback (ADR-0009).
+
+## Notes log
+- 2026-12-12 19:21 UTC aniruddh: created
