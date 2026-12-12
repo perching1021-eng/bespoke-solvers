@@ -1,0 +1,1 @@
+bc9a659 solver(case,core): run.dims auto for poisson.solver=mg on the alpha/beta model (A-015, step c item d)

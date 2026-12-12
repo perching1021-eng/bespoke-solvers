@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "slug": "a015-autodims-tests-d1",
+ "kind": "validation",
+ "question": "A-015 item d (bc9a659, PR #74): run.dims auto for poisson.solver=mg on the alpha/beta model: build with warnings as errors, ctest, and the grid picked at np 4 with the default model and with beta 0",
+ "created_utc": "2026-12-12T20:30:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "bc9a659",
+  "branch": "aniruddh/A-015-mg-agglomeration (cherry-picked to aniruddh/A-015-mg-autodims as f7d3aeb, PR #74)",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 317-X (job-317-d1.sh): cmake Release + warnings as errors; ctest; mpirun -n 4 channel395 60x76x90 --set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 [--set run.grid_beta_s_per_byte=0] -init laminar -steps 2",
+ "parser": "grep of ctest.log and the runs' stdout",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "build_warnings": 0,
+  "ctest": "12/12 passed",
+  "auto_np4_default": "2x1x2",
+  "auto_np4_beta0": "4x1x1",
+  "valid_grids_np4": 2
+ }
+}
