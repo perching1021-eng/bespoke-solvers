@@ -1,0 +1,1 @@
+b02603a solver(core): PoissonMG transfers vectorisable: F 1.32 -> 0.99 (np 1), 1.30 -> 1.09 (np 5) (A-021) (#82)

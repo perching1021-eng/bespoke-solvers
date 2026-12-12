@@ -1,0 +1,39 @@
+== 325-X-a021-v3perf-d1 slot X start 2026-12-12T22:51:18Z load 0.83
+b02603a solver(core): PoissonMG transfers vectorisable: F 1.32 -> 0.99 (np 1), 1.30 -> 1.09 (np 5) (A-021) (#82)
+== ctest 2026-12-12T22:51:24Z
+ctest rc=0
+100% tests passed out of 12
+== perf start 2026-12-12T22:52:56Z load 0.63
+perf rc=0
+== perf_channel395 aniruddh-lab-12900k mesh 60x76x90 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2, sizes [stock x4 x16] np 1,2,4 x5  start 2026-12-12T22:52:57Z load 0.63 governor powersave
+-- ours stock 22:53:03 load 0.69
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.097720      0.2    1.000   1.00
+2x1          0.059645      1.1    1.638   0.82
+4x1          0.046345      1.2    2.108   0.53
+-- ours x4 23:00:09 load 3.44
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.402456      0.6    1.000   1.00
+2x1          0.249316      0.2    1.614   0.81
+4x1          0.200738      0.5    2.005   0.50
+-- ours x16 23:09:30 load 3.19
+record: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          1.694926      0.1    1.000   1.00
+2x1          1.119183      0.1    1.514   0.76
+4x1          0.866402      0.6    1.956   0.49
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m60x76x90-mgf2t/manifest-perf.json
+== done 2026-12-12T23:28:02Z load 3.76 3.06 2.33
+ours-stock np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-stock np2-t1-r0: process grid (multigrid) auto: 2 x 1 x 1, modelled halo 37.3 ms/step, multigrid span 1.01 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.38)
+ours-stock np4-t1-r0: process grid (multigrid) auto: 4 x 1 x 1, modelled halo 37.3 ms/step, multigrid span 1.09 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.40)
+ours-x16 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x16 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled halo 98.7 ms/step, multigrid span 1.02 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.02)
+ours-x16 np4-t1-r0: process grid (multigrid) auto: 2 x 1 x 2, modelled halo 124 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)
+ours-x4 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x4 np2-t1-r0: process grid (multigrid) auto: 2 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.00 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.09)
+ours-x4 np4-t1-r0: process grid (multigrid) auto: 4 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.58)
+end 2026-12-12T23:28:03Z
+== 325-X-a021-v3perf-d1 end 2026-12-12T23:28:03Z rc=0
