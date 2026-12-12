@@ -1,0 +1,16 @@
+# Clocks and temperatures during this record's runs, 2026-12-12T11:54:38Z .. 2026-12-12T12:00:47Z (UTC), from the lab desktop's results/queue/thermal.log
+# (results/queue/monitor.sh, one line a minute; P_MHz and E_MHz are the mean current clocks of the P- and E-cores).
+# Power: thermald --adaptive moves the package's long-term RAPL limit (PL1) every few seconds, seen 56-80 W (PL2 90 W), to
+# hold the package near 90-97 C under load: the machine is cooling-limited (bench/machines/aniruddh-lab-12900k.md). Per-core
+# clocks fall as more cores are busy and as the package heats, so strong-scaling efficiency here is depressed for both codes.
+# Ratios at equal np are fair only to the extent both codes heat the package alike; the lines below show what each run saw.
+# The runs had the whole machine to themselves: queue slot X (no other job running, 1-minute load < 1.0 before each series).
+# utc load1 pkgC maxcoreC wmi1 wmi2 wmi3 wmi5 nvmeC P_MHz E_MHz pkg_throttle
+2026-12-12T11:54:16Z 1.17 40 41 32 51 39 51 48 891 812 87809
+2026-12-12T11:55:16Z 0.92 66 68 32 51 69 54 47 4457 3547 87809
+2026-12-12T11:56:16Z 0.97 67 68 33 52 68 54 46 4252 3631 87809
+2026-12-12T11:57:16Z 0.99 72 72 33 52 69 54 46 4597 3186 87809
+2026-12-12T11:58:16Z 1.28 79 79 33 52 79 57 46 4538 3434 87809
+2026-12-12T11:59:16Z 1.74 83 83 33 53 82 61 46 4362 3179 87809
+2026-12-12T12:00:16Z 2.79 90 91 34 53 90 74 47 4095 3417 87834
+2026-12-12T12:01:17Z 2.02 42 43 34 53 42 58 49 835 799 87854
