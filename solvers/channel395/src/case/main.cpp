@@ -9,7 +9,10 @@
 // solver: "-dt 0.1" means "--set time.dt=0.1".
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
-//   -dims    run.dims           0,0             ranks across y and z (0,0: chosen by MPI)
+//   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
+//                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
+//            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
+//            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
 //   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
@@ -48,6 +51,7 @@
 #include <string>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
+#include "../core/procgrid.hpp"
 #include "build_info.hpp"
 #include "channel.hpp"
 #include "core/env.hpp"
@@ -67,8 +71,9 @@ const std::map<std::string, std::string> kAliases = {
     {"-out", "--out"}};
 
 struct Opts {
-    std::string grid, init;
+    std::string grid, init, dims;
     int py = 0, pz = 0;
+    core::GridModel gridModel;
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
@@ -122,8 +127,14 @@ int run(Env& env) {
     Opts o;
     chan::Params P;
     o.grid = cfg.get<std::string>("io.grid", "case/grid.dat");
-    const std::string dims = cfg.get<std::string>("run.dims", "0,0");
-    if (std::sscanf(dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) ch395::core::fatal(env, "run.dims: expected PY,PZ");
+    o.dims = cfg.get<std::string>("run.dims", "auto");
+    if (o.dims == "mpi") {
+        o.py = o.pz = 0;
+    } else if (o.dims != "auto" && std::sscanf(o.dims.c_str(), "%d,%d", &o.py, &o.pz) != 2) {
+        ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
+    }
+    o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
+    o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
     P.dt = cfg.get<double>("time.dt", P.dt);
     o.cfl = cfg.get<double>("time.cfl", o.cfl);
     if (o.cfl > 0) {
@@ -149,6 +160,44 @@ int run(Env& env) {
 
     chan::Grid g = chan::readGrid(o.grid, MPI_COMM_WORLD);
     recordGrid(cfg, g);
+    {   // process grid (A-003): resolve auto / mpi / PY,PZ, then refuse grids the Poisson solver cannot run
+        const auto gn = chan::sizes(g);
+        int mpiDims[3] = {1, 0, 0};
+        MPI_Dims_create(env.size, 3, mpiDims);
+        const bool mpiOk = core::gridValid(gn[0], gn[1], gn[2], mpiDims[1], mpiDims[2]);
+        const core::GridCost mpiCost = core::gridCost(gn[0], gn[1], gn[2], mpiDims[1], mpiDims[2], o.gridModel);
+        if (o.dims == "auto") {
+            const auto ranked = core::rankGrids(env.size, gn[0], gn[1], gn[2], o.gridModel);
+            if (ranked.empty()) {
+                char m[200];
+                std::snprintf(m, sizeof m, "run.dims auto: no valid 1 x py x pz grid for %d ranks on %d x %d x %d "
+                              "(need py <= min(Ny, Nz), pz <= min(Nx, Nz))", env.size, gn[0], gn[1], gn[2]);
+                ch395::core::fatal(env, m);
+            }
+            o.py = ranked[0].py;
+            o.pz = ranked[0].pz;
+            log.info("process grid auto: 1 x %d x %d, model %.3g us/step (latency %.3g + bandwidth %.3g); MPI default 1 x %d "
+                     "x %d: %s, %.3g us/step", o.py, o.pz, 1e6 * ranked[0].total(), 1e6 * ranked[0].latency,
+                     1e6 * ranked[0].bandwidth, mpiDims[1], mpiDims[2], mpiOk ? "valid" : "INVALID", 1e6 * mpiCost.total());
+            env.metrics["grid_model_s"] = ranked[0].total();
+            env.metrics["grid_model_mpi_default_s"] = mpiCost.total();
+        } else {
+            if (o.py < 0 || o.pz < 0 || (o.py > 0 && env.size % o.py) || (o.pz > 0 && env.size % o.pz) ||
+                (o.py > 0 && o.pz > 0 && o.py * o.pz != env.size))
+                ch395::core::fatal(env, "run.dims " + o.dims + ": does not factor the " + std::to_string(env.size) + " ranks");
+            int dims[3] = {1, o.py, o.pz};
+            MPI_Dims_create(env.size, 3, dims);
+            if (!core::gridValid(gn[0], gn[1], gn[2], dims[1], dims[2])) {
+                char m[240];
+                std::snprintf(m, sizeof m, "run.dims %s: grid 1 x %d x %d is not valid on %d x %d x %d (need py <= min(Ny, Nz), "
+                              "pz <= min(Nx, Nz)); use run.dims=auto", o.dims.c_str(), dims[1], dims[2], gn[0], gn[1], gn[2]);
+                ch395::core::fatal(env, m);
+            }
+            o.py = dims[1];
+            o.pz = dims[2];
+        }
+        env.info["process_grid_mode"] = o.dims;
+    }
     Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {1, o.py, o.pz});
     chan::Channel c(d, g, P);
     double planMax = c.poisson().planSeconds();   // once at start-up
@@ -232,7 +281,8 @@ int run(Env& env) {
     // they are added to env.timers at the end. Everything is reset after the warm-up steps.
     auto& T = env.timers;
     const int tStep = T.id("step"), tMomentum = T.id("momentum"), tSgs = T.id("sgs"), tPoisson = T.id("poisson"),
-              tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction");
+              tHalo = T.id("halo"), tStats = T.id("stats"), tIo = T.id("io"), tRed = T.id("reduction"),
+              tTranspose = T.id("transpose");   // part of poisson
     core::CommStats c0 = core::stats;
     double tLoop = 0, fLog = 0;
     long nLog = 0, done = 0;
@@ -314,6 +364,7 @@ int run(Env& env) {
     const chan::Timers& ct = c.timers;
     T.add(tMomentum, ct.rhs + ct.other, measured);
     T.add(tPoisson, ct.solve, measured);
+    T.add(tTranspose, ct.transpose, measured);
     T.add(tHalo, ct.halo, measured);
     if (P.les) T.add(tSgs, ct.nut, measured);
     double tmax = tLoop;

@@ -1,0 +1,47 @@
+#pragma once
+// Process-grid chooser for the 1 x py x pz x-pencil decomposition (A-003; card kb/techniques/process-grid-autotune.md).
+//
+// MPI_Dims_create picks the most square grid for the rank count and ignores the mesh. At scale that can be invalid: with
+// N_y = 50..76 cells across the channel, 10^4 ranks give a 100 x 100 grid, and py > N_y leaves ranks without cells (T-019).
+// chooseGrid() instead tries every factorisation np = py * pz that the solver can run, and returns the one with the lowest
+// modelled communication time per step, the same per-rank model as bench/model/geometry.py (docs/reports/scaling-model.md):
+//
+//   T(py, pz) = alpha * (halo messages + sum over all-to-alls of (P - 1))
+//             + beta  * (halo bytes    + sum over all-to-alls of 8 n (P - 1) / P)
+//
+// with n = Nx Ny Nz / np cells per rank, P the size of the all-to-all's sub-communicator (pz for X<->Z, py for Z<->Y), and
+// halo bytes and messages from the exchange plan (planes with edges, face-only planes, exchange calls per step) over the
+// faces that cross ranks: y faces between py blocks (walls at both ends), z faces between pz blocks (periodic; a rank that is
+// its own z neighbour, pz = 1, sends nothing over the network). x is never split.
+//
+// Valid grids (the Poisson solver's three layouts, poisson_fft.hpp): py <= min(Ny, Nz) and pz <= min(Nx, Nz).
+// alpha and beta are runtime config (CLAUDE.md rule 10): run.grid_alpha_s and run.grid_beta_s_per_byte, defaults = the
+// ASSUMED InfiniBand-class network of bench/eval/spec.json (2 us; 48 ranks sharing 12.5 GB/s per node).
+#include <string>
+#include <vector>
+
+namespace core {
+
+struct GridModel {
+    double alpha = 2e-6;               // s per message (and per all-to-all partner)
+    double beta = 48.0 / 12.5e9;       // s per byte per rank (ranks per node / node bandwidth)
+    double edgePlanes = 10, facePlanes = 12, exchanges = 10;   // halo plan per step (src/case/channel.cpp)
+    double alltoallsPerStep = 12;      // 4 transposes per Poisson solve x 3 RK stages, half on each sub-communicator
+};
+
+struct GridCost {
+    int py = 0, pz = 0;
+    double latency = 0, bandwidth = 0;  // the two terms of T, seconds per step
+    double total() const { return latency + bandwidth; }
+};
+
+// Modelled communication time per step of the grid 1 x py x pz for an Nx x Ny x Nz mesh (no validity check).
+GridCost gridCost(int Nx, int Ny, int Nz, int py, int pz, const GridModel& m = {});
+
+// True if the solver can run 1 x py x pz on this mesh.
+bool gridValid(int Nx, int Ny, int Nz, int py, int pz);
+
+// Every valid factorisation of np, cheapest first (ties: smaller py first). Empty if none is valid.
+std::vector<GridCost> rankGrids(int np, int Nx, int Ny, int Nz, const GridModel& m = {});
+
+}  // namespace core
