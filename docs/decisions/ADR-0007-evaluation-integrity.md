@@ -38,6 +38,19 @@ thing that turns evidence into a verdict, and it prints the spec hash so results
 **C. Performance gates (against noise and single-machine artefacts).**
 5. *Record quality:* at least 5 repeats, spread at most 5%, or the point fails.
 6. *Replication:* a speedup is claimable only when measured on **both** laptops and the two agree within 25%. Each agent reproduces the other's headline on their own machine.
+
+   **Phase 1 amendment (Aniruddh, 2026-12-12; O-014).** One machine suffices (`spec.json` `replication.min_machines = 1`).
+   Reason: the machines available (Aniruddh's laptop, i5-12450H, and the lab desktop, i9-12900K) are the same Intel generation
+   with similar memory bandwidth, so a second machine mostly re-tests the install. Neither machine says anything about a cluster;
+   that is what D and O-002 are for. The amendment was made before the scorecard-mesh (60x76x90) timing existed, not to rescue a result.
+   - A single-machine result prints as `CLAIMABLE [NOT REPLICATED ...]` and must be quoted as single-machine.
+   - If two or more machines are measured, they must still agree within 25% (a disagreement is evidence, not noise to ignore).
+   - **Build cross-check (reported next to the headline, not a gate).** The risk a second machine would catch is a bad build or a
+     machine artefact that favours one code: e.g. a slow OpenFOAM build, or a power cap that hits the compute-heavier code harder.
+     So the scorecard machine also times both codes at a configuration that already has records on another machine (Phase 1: the
+     T-018 recipe, ours 40x50x60, size x16, the laptop records of 2026-12-11), and `score.py` on that manifest gives the
+     per-machine speedups and their disagreement. The report states it; a disagreement above 25% must be explained there.
+   - Revisit when a second, different machine (the partner's, or the cluster) is available.
 7. *Size regimes:* measure at several sizes made by replicating the domain in $x, z$ (stock, ×4, ×16). The **headline** is the ×16 size, which does not fit in cache.
 
 **D. Scale awareness (laptop is not the target). Reported, never a gate.**
