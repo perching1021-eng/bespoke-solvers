@@ -364,17 +364,27 @@ double Channel::bulk() {
 }
 
 double Channel::maxDiv() {
+    double m, r;
+    divNorms(m, r);
+    return m;
+}
+
+// The rms weights each cell by its volume (dy(j); dx, dz are uniform), as bulk() does.
+void Channel::divNorms(double& mx, double& rms) {
     core::exchange(U, d_);
     const Field &u = U[0], &v = U[1], &w = U[2];
-    double m = 0;
+    double m = 0, s = 0;
     for (int k = 0; k < d_.n[2]; ++k)
         for (int j = 0; j < d_.n[1]; ++j)
             for (int i = 0; i < d_.n[0]; ++i) {
                 const double vt = (top_ && j == d_.n[1] - 1) ? 0.0 : v(i, j + 1, k);
-                m = std::max(m, std::fabs((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
-                                          (w(i, j, k + 1) - w(i, j, k)) / dz_));
+                const double dv = (u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
+                                  (w(i, j, k + 1) - w(i, j, k)) / dz_;
+                m = std::max(m, std::fabs(dv));
+                s += dv * dv * dy(j);
             }
-    return core::gMax(m, d_);
+    mx = core::gMax(m, d_);
+    rms = std::sqrt(core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length));
 }
 
 double Channel::cfl() {
