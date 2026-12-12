@@ -1,0 +1,10 @@
+40x50x60 (t017-z2-w24): eps=0.0650 Re_tau=402.7 peak 2.771 at y+ 10.5
+   share of eps^2 by y+ band: [0,5) 2%, [5,30) 6%, [30,100) 10%, [100,1e+09) 81%
+   mean signed error (sim - DNS) by band: 0-5: +0.152, 5-30: +0.016, 30-100: -0.071, 100-1e+09: -0.101
+60x76x90 (o009-v1): eps=0.0905 Re_tau=399.7 peak 2.631 at y+ 12.9
+   share of eps^2 by y+ band: [0,5) 0%, [5,30) 8%, [30,100) 22%, [100,1e+09) 71%
+   mean signed error (sim - DNS) by band: 0-5: +0.048, 5-30: -0.124, 30-100: -0.146, 100-1e+09: -0.130
+s2: eps=0.0851 Re_tau=388.5 peak 2.597 at y+ 14.3
+   share of eps^2 by y+ band: [0,5) 0%, [5,30) 10%, [30,100) 23%, [100,1e+09) 67%
+   mean signed error (sim - DNS) by band: 0-5: -0.040, 5-30: -0.151, 30-100: -0.141, 100-1e+09: -0.120
+DNS: peak 2.739 at y+ 14.2

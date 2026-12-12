@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "slug": "o014-ours-90x114x135",
+  "question": "O-014: does 60x76x90 (o009-ours-60x76x90-v1) pass gate B.3b against a mesh 1.5x finer in every direction (90x114x135)?",
+  "created_utc": "2026-12-12T06:52:52Z",
+  "agent": "aniruddh",
+  "machine": "aniruddh-lab-12900k",
+  "git": {
+    "describe": "aebcb5f",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "lab desktop (address kept local)",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "os": "Linux 7.0.0-44-generic (Ubuntu 26.04.1)",
+    "note": "stage 2 (all statistics) ran here; stage 1 (spin-up) ran on aniruddh-laptop, build 397a509 (identical solver source)"
+  },
+  "command": "stage 1: results/o014ref2/run.sh (laptop, killed after stage 1); stage 2: results/o014ref2/s2.sh (desktop): mpirun -n 8 --map-by core --bind-to core channel395 -grid grid-90x114x135.dat --set time.cfl=1.0 -init restart:s1/restart.bin -steps 27396 -stats 1713 -every 17",
+  "parser": "validation (cases/channel395/validate/compare.py)",
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "mpi_ranks": "8"
+  },
+  "kind": "validation",
+  "points": [],
+  "results": {
+    "errors_json": {
+      "reference": {
+        "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+        "Re_tau": 392.24
+      },
+      "runs": {
+        "sim": {
+          "U+": 0.021332232984220538,
+          "urms+": 0.08511331014535342,
+          "vrms+": 0.02959790767697587,
+          "wrms+": 0.04374419989463278,
+          "uv+": 0.010722671831083025,
+          "urms+_peak": 2.5970061424208972,
+          "urms+_peak_y+": 14.293621428955086,
+          "y_range_compared": [
+            0.0027095,
+            0.97546
+          ],
+          "u_tau": 0.00777089165,
+          "Re_tau": 388.5445825,
+          "Re_tau_rel_err": 0.016342829113924075,
+          "note": "",
+          "file": "results/o014ref2/s2/profile.csv",
+          "meta": {
+            "case": "channel395",
+            "solver": "channel395 aebcb5f8dc (90x114x135, 8 ranks, dt adaptive CFL 1, WALE)",
+            "nu": "2e-05",
+            "delta": "1",
+            "u_tau": "0.00777089165   (mean driving force f: u_tau^2 = f delta)",
+            "u_tau_wall": "0.007770859282   (nu dU/dy from the first cell centre; viscous part only)",
+            "averaging": "t0=2316.813044, t1=5340.915727, samples=1510, steps=25683",
+            "window": "full",
+            "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+          },
+          "avg_window_eddy_turnovers": 23.499974288067296,
+          "sigma": {
+            "U+": 0.0009212665747389447,
+            "urms+": 0.005642460960399037,
+            "vrms+": 0.004355667428792545,
+            "wrms+": 0.00468774205347895,
+            "uv+": 0.005063806410784312
+          }
+        }
+      }
+    }
+  }
+}
