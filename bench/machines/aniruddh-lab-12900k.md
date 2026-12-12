@@ -20,7 +20,7 @@ agent. The network address is kept out of git; the agent keeps it in its local `
 | GPU | (not used in Phase 1) |
 | profiling tools | `perf`, `numactl`. No LIKWID, no `lstopo` |
 | governor | `powersave` (driver `intel_pstate`, EPP `balance_performance`); the agent cannot change it |
-| power limit | **RAPL PL1 = PL2 = 60 W** (`/sys/class/powercap/intel-rapl:0`, read-only for the agent; Intel's stock values are 125/241 W). Under full load (8 P-ranks + an 8-job build on the E-cores) the P-cores ran at ~3.5 GHz and the E-cores at ~2.8 GHz, package 82–85 °C, with no new thermal-throttle events: the cap is power, not temperature. A single busy core can still boost towards 5.1 GHz, so per-core speed depends on how many cores are busy |
+| power limit | **RAPL PL1 = PL2 = 60 W** (`/sys/class/powercap/intel-rapl:0`, read-only for the agent; Intel's stock values are 125/241 W). Under full load (8 P-ranks + an 8-job build on the E-cores) the P-cores ran at ~3.5 GHz and the E-cores at ~2.8 GHz, package 82–85 °C, with no new thermal-throttle events: the cap is power, not temperature. A single busy core can still boost towards 5.1 GHz, so per-core speed depends on how many cores are busy. **Consequences:** timed runs need the whole machine idle (below), and strong-scaling efficiency on this machine is depressed by the cap for both codes (fewer GHz per core as more cores are busy); ratios of the two codes at equal np stay fair |
 | sensors | temperatures only (coretemp, gigabyte_wmi, nvme); **no fan speeds** without root (no Super I/O driver loaded). The agent logs temperatures and clocks once a minute to `results/queue/thermal.log` |
 
 ## Environment (no root, everything under the repo's `results/`)
@@ -42,7 +42,12 @@ Checked with `Cpus_allowed_list` of each rank, 2026-12-12:
 - **`mpirun` ignores `taskset`.** Under `taskset -c 16-23`, `--map-by core` still bound the ranks to P-cores 0–5. Use a `pe-list`.
 - Hybrid MPI+OpenMP: `--map-by slot:PE=2 --bind-to core` gives each rank 2 physical cores (`core:PE=2` is refused). It was slower
   than pure MPI here (below).
-- Builds that must not disturb runs on the P-cores go on the E-cores: `taskset -c 16-23` (fine for non-MPI processes).
+- **Timed runs need the whole machine idle.** The 60 W cap is shared by the whole package, so load on the E-cores (a build, another
+  run) lowers the P-cores' clocks: pinning a build to the E-cores does not isolate it. The agent's job queue runs every timed job in
+  an exclusive slot that waits until no other job runs and the 1-minute load is below 1.0, and each timed record carries
+  `clocks.txt`: the cap note plus the once-a-minute clock and temperature lines of its window (`results/queue/thermal.log`).
+- Untimed work (builds, long accuracy runs) may share the machine. Pin builds to the E-cores (`taskset -c 16-23`, fine for non-MPI
+  processes) so they leave the P-cores to the run.
 
 Layout check on the 90×114×135 mesh, 150 steps from a turbulent restart (a sanity test, not a record): 8 ranks × 1 thread on the
 P-cores 89 ms/step; 4 × 2 126 ms; 2 × 4 204 ms. The solver's OpenMP adds little, so use one MPI rank per physical core.
