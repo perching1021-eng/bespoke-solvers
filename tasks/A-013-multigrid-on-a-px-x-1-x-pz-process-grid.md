@@ -41,3 +41,4 @@ ctest passes, including new `m2-mg-xz*` cases; a 2-D `mg` run reproduces the 1-D
 ## Notes log
 - 2026-12-12 18:32 UTC aniruddh: created
 - 2026-12-12 18:33 UTC aniruddh: claimed
+- 2026-12-12 18:37 UTC aniruddh: 7885471 on branch aniruddh/A-013-mg-xz (stacked on #60): PoissonMG on px x 1 x pz (x ghosts packed, global red-black parity, all-rank coarsest gather), run.px, Channel allows px>1 with mg, test_mg m2-mgxz-4/6/8 + mg90xz-6 (FFT reference on its own x-pencil grid). Lab-2 job 300-X: build (-Werror) + ctest + mg tests + 300-step runs 1x6/2x3/3x2/auto/4x2/2x2 vs FFT np6.
