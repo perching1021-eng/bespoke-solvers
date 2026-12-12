@@ -1,7 +1,7 @@
 ---
 id: A-003
 title: Experiment: transpose timer + process-grid sweep (card process-grid-autotune)
-status: claimed
+status: review
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -33,3 +33,4 @@ Record the transpose share in kb/shortlist.md and re-rank the transposes family.
 - 2026-12-11 16:58 UTC aniruddh: created
 - 2026-12-12 04:54 UTC orch: orch (Aniruddh option b, 2026-12-12): start after O-014's evidence items. Rule-10 framing: the deliverable is a process grid that is VALID and good at the target (p_y <= N_y; MPI_Dims_create's default is invalid at scale per T-019). (1) run.dims as config (exists?) + a start-up chooser from the geometry model (min projected comm time subject to p_y<=N_y, p_z<=N_z), (2) the laptop 4-rank sweep as a sanity check only, (3) PROJECTED gain vs MPI's default at 1e3-1e5 in the report. Adopt on projection + correctness, not on laptop timing alone.
 - 2026-12-12 06:55 UTC aniruddh: claimed
+- 2026-12-12 07:03 UTC aniruddh: claimed -> review -- PR #40 (run.dims=auto chooser + transpose timer + projection tool); sanity sweep queued on the desktop (120-X-a003-sweep, after T-008)
