@@ -257,13 +257,43 @@ void Channel::updateNut() {
         }
 }
 
-// §4: low-storage RK3 (Spalart, Moser & Rogers 1991) with a projection per substep.
+// O-016: the pressure every stage of a Last step uses explicitly (the projection at the end then adds phi to it).
+//   Previous      p^n (Le & Moin 1991): nothing to do, p already holds it.
+//   Extrapolated  p^n + r (p^n - p^{n-1}), r = (dt^n + dt) / (dt^{n-1} + dt^n): linear in time between step midpoints, since p^n
+//                 is the pressure over step n. The first step of a run has no p^{n-1} and uses p^n.
+//   Zero          0: the projection then returns the whole pressure (non-incremental).
+// Elementwise over the whole array, ghosts included, so p's ghosts stay as current as p^n's were (see project()).
+void Channel::pressureGuess(double dt) {
+    if (P_.pressureGuess == PressureGuess::Zero) {
+        p.v.assign(p.v.size(), 0.0);
+    } else if (P_.pressureGuess == PressureGuess::Extrapolated) {
+        if (!havePOld_) {
+            pOld_ = p;
+            havePOld_ = true;
+            dtA_ = dtB_ = dt;
+            return;
+        }
+        const double r = (dtA_ + dt) / (dtB_ + dtA_);
+        for (size_t n = 0; n < p.v.size(); ++n) {
+            const double pn = p.v[n];
+            p.v[n] = pn + r * (pn - pOld_.v[n]);
+            pOld_.v[n] = pn;
+        }
+    }
+}
+
+// §4: low-storage RK3 (Spalart, Moser & Rogers 1991) with a projection per substep, or with time.pressure_stages=last
+// (O-016, Le & Moin 1991) one projection at the end of the step. The stage weights a_s = gam + zet sum to 1, so the explicit
+// gradient terms add dt grad(p_guess) over the step, and the final projection with adt = dt makes p^{n+1} = p_guess + phi the
+// pressure over the step. The velocity it removes is the whole step's divergence (a projection does not depend on adt).
 void Channel::step() {
     static const double gam[3] = {8.0 / 15, 5.0 / 12, 3.0 / 4};
     static const double zet[3] = {0.0, -17.0 / 60, -5.0 / 12};
     const double dt = P_.dt;
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     double shiftSum = 0;
+    const bool last = P_.pressureStages == PressureStages::Last;
+    if (last) pressureGuess(dt);
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
         double t0 = MPI_Wtime();
@@ -295,16 +325,23 @@ void Channel::step() {
                 }
         std::swap(Rold_, Rnew_);
         timers.other += MPI_Wtime() - t1;
-        t1 = MPI_Wtime();
-        const double tr0 = poisson_->transposeSeconds();
-        project(a * dt);
-        timers.solve += MPI_Wtime() - t1;
-        timers.transpose += poisson_->transposeSeconds() - tr0;
+        if (!last || s == 2) {
+            t1 = MPI_Wtime();
+            const double tr0 = poisson_->transposeSeconds();
+            project(last ? dt : a * dt);
+            timers.solve += MPI_Wtime() - t1;
+            timers.transpose += poisson_->transposeSeconds() - tr0;
+            ++timers.projections;
+        }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
             const double shift = P_.Ubar - bulk();
             for (double& x : U[0].v) x += shift;
             shiftSum += shift;
         }
+    }
+    if (last) {
+        dtB_ = dtA_;
+        dtA_ = dt;
     }
     force_ = (P_.forcing == Forcing::FlowRate) ? shiftSum / dt : (P_.forcing == Forcing::Gradient ? P_.G : 0.0);
     t_ += dt;

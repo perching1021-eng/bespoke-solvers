@@ -5,6 +5,10 @@
 //   test_m3 inviscid <grid> <dims>                    momentum exact, energy error ~ dt^3
 //   test_m3 decomp   <grid> <dims> <outdir> <label> [les]   20 steps; same result on every layout
 //                    (label 1, or les1 with WALE on, is the 1-rank reference)
+//   test_m3 last     <grid> <dims> <outdir> <label> <guess>  O-016: time.pressure_stages=last with guess previous |
+//                    extrapolated | zero: 20 steps, one projection per step, div U at round-off after every step, bulk held,
+//                    and the same result on every layout (label last-<guess>-1 is the 1-rank reference)
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -212,12 +216,23 @@ static void testInviscid(const char* grid, const char* dims) {
 }
 
 // ---------------------------------------------------------------- decomp
-static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les) {
+static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les,
+                       const char* lastGuess = nullptr) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
-    banner(d, "decomp");
+    banner(d, lastGuess ? "last" : "decomp");
     chan::Params P;   // channel395 defaults: nu 2e-5, dt 0.2, flow rate 0.1335
     P.les = les;      // M4: with WALE, nu_t must also be layout independent
+    if (lastGuess) {  // O-016
+        P.pressureStages = chan::PressureStages::Last;
+        const std::string gs = lastGuess;
+        P.pressureGuess = gs == "zero" ? chan::PressureGuess::Zero
+                          : gs == "extrapolated" ? chan::PressureGuess::Extrapolated : chan::PressureGuess::Previous;
+        // The extrapolated guess is only conditionally stable: on this mesh it blows up at dt 0.3 (CFL ~0.85) and is stable at
+        // dt 0.15 (CFL ~0.45) (O-016, results/o016/stab-*). Its test runs at dt 0.15, so it checks the implementation.
+        if (P.pressureGuess == chan::PressureGuess::Extrapolated) P.dt = 0.15;
+        if (d.rank == 0) std::printf("time.pressure_stages last, time.pressure_guess %s, dt %.2f\n", lastGuess, P.dt);
+    }
     if (d.rank == 0) std::printf("LES (WALE) %s\n", les ? "on" : "off");
     Channel c(d, g, P);
     c.U[0].setInterior([&](int i, int j, int k) {
@@ -230,8 +245,14 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
             return 0.1 * P.Ubar * noise(d.off[0] + i, d.off[1] + j, d.off[2] + k, comp);
         });
     c.project(1.0);
+    double divMax = 0, bulkErr = 0, cflMax = 0;
     for (int n = 1; n <= 20; ++n) {
         c.step();
+        if (lastGuess) {   // every step must end divergence-free with the bulk velocity held, whatever the guess
+            divMax = std::max(divMax, c.maxDiv());
+            bulkErr = std::max(bulkErr, std::fabs(c.bulk() - P.Ubar));
+            cflMax = std::max(cflMax, c.cfl());
+        }
         if (n % 5 == 0) {
             double cfl = c.cfl(), div = c.maxDiv(), b = c.bulk();
             if (d.rank == 0)
@@ -240,9 +261,17 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         }
     }
     report(d, "decomp: still divergence-free after 20 steps", c.maxDiv() < 1e-12);
+    if (lastGuess) {
+        report(d, "last: one projection per step", c.timers.projections == 20, fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
+        report(d, "last: div U at round-off after every step", divMax < 1e-12, fmt(" (max %.2e)", divMax));
+        report(d, "last: bulk velocity held after every step", bulkErr < 1e-13, fmt(" (max error %.2e)", bulkErr));
+        // stable: the 'all' run of this test stays at CFL 0.74-0.78 (dt 0.3); an instability takes it past 1.5 within 20 steps
+        report(d, "last: stable (CFL stays below 1.2)", cflMax < 1.2, fmt(" (max CFL %.3f)", cflMax));
+    }
     const std::string mine = std::string(outdir) + "/m3_decomp." + label + ".bin";
     writeFields(mine, {&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
-    const char* refLabel = les ? "les1" : "1";
+    const std::string refL = lastGuess ? std::string("last-") + lastGuess + "-1" : les ? "les1" : "1";
+    const char* refLabel = refL.c_str();
     if (std::strcmp(label, refLabel) != 0 && d.rank == 0) {
         const std::string ref = std::string(outdir) + "/m3_decomp." + refLabel + ".bin";
         FILE *fa = std::fopen(mine.c_str(), "rb"), *fb = std::fopen(ref.c_str(), "rb");
@@ -275,6 +304,8 @@ static int run(int argc, char** argv) {
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3]);
     else if (cmd == "decomp" && argc >= 6)
         testDecomp(argv[2], argv[3], argv[4], argv[5], argc >= 7 && std::string(argv[6]) == "les");
+    else if (cmd == "last" && argc >= 7)
+        testDecomp(argv[2], argv[3], argv[4], argv[5], false, argv[6]);
     else {
         std::fprintf(stderr, "usage: see the header of tests/test_m3.cpp\n");
         return 2;
