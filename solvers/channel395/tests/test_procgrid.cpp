@@ -1,4 +1,5 @@
 // Unit tests of the process-grid chooser (core/procgrid.hpp, A-003; the multigrid grid, A-015). Serial; no MPI communication.
+#include <cmath>
 #include "check.hpp"
 #include "core/poisson_mg.hpp"
 #include "core/procgrid.hpp"
@@ -52,6 +53,16 @@ int main(int argc, char** argv) {
     CHECK(PoissonMG::levelCount(60, 90, 3.0, 1.0, MgOptions{}) == 5);   // 60x90 > 60x45 > 30x15 > 15x5 > 5x5 (dx = 3 dz)
     CHECK(PoissonMG::levelCount(40, 30, 1.0, 1.0, MgOptions{}) == 4);   // 40x30 > 20x15 > 10x5 > 5x5
     CHECK(PoissonMG::levelCount(7, 1, 1.0, 1.0, MgOptions{}) == 1);     // nothing to coarsen
+    // spanRatio (a019): agglomeration puts levels on fewer ranks. 60x90 (dx = 3 dz): on 1 x 1 x 2 the first coarsening (z by 2)
+    // does not divide 45, so every level below the finest runs on one rank; 2 x 1 x 1 keeps them split; 1 x 1 x 5 is perfect.
+    auto span = [](int Nx, int Nz, int px, int pz) { return PoissonMG::spanRatio(Nx, Nz, 3.0, 1.0, px, pz, MgOptions{}); };
+    CHECK(std::fabs(span(60, 90, 1, 2) - 1.3757) < 1e-3);
+    CHECK(std::fabs(span(60, 90, 2, 1) - 1.0116) < 1e-3);
+    CHECK(std::fabs(span(60, 90, 2, 2) - 1.3988) < 1e-3);
+    CHECK(std::fabs(span(60, 90, 4, 1) - 1.0867) < 1e-3);
+    CHECK(span(60, 90, 1, 5) == 1.0 && span(60, 90, 1, 1) == 1.0);
+    CHECK(std::fabs(span(120, 180, 1, 4) - 1.5764) < 1e-3 && std::fabs(span(120, 180, 4, 1) - 1.0210) < 1e-3);
+    CHECK(span(60, 90, 1, 4) == 0.0);   // 90 % 4 != 0
     const auto mg4 = rankMgGrids(4, 60, 76, 90);   // 4x1x1 and 2x1x2 (1x1x4: 90 % 4 != 0)
     CHECK(mg4.size() == 2);
     CHECK(mg4.size() == 2 && mg4[0].px == 2 && mg4[0].pz == 2);   // the default network: the bytes decide (fewest halo cells)

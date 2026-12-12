@@ -60,6 +60,32 @@ static int groupSize(int p, int n, int f) {
     return p;
 }
 
+double PoissonMG::spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o) {
+    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0) return 0.0;
+    const double p = double(px) * pz;
+    int nx = Nx / px, nz = Nz / pz;   // this level's block per rank holding it
+    double span = 0, ideal = 0;
+    for (;;) {   // the constructor's hierarchy: an agglomeration and the coarsening after it are one step here
+        const double cells = double(Nx) * Nz;
+        span += cells / (double(px) * pz);
+        ideal += cells / p;
+        int fx = 1, fz = 1;
+        nextFactors(Nx, Nz, dx, dz, o, fx, fz);
+        if (fx == 1 && fz == 1) break;
+        const int gx = nx % fx ? groupSize(px, nx, fx) : 1;
+        const int gz = nz % fz ? groupSize(pz, nz, fz) : 1;
+        px /= gx;
+        pz /= gz;
+        nx = nx * gx / fx;
+        nz = nz * gz / fz;
+        Nx /= fx;
+        Nz /= fz;
+        dx *= fx;
+        dz *= fz;
+    }
+    return span / ideal;
+}
+
 PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> a, std::vector<double> b,
                      std::vector<double> c, const MgOptions& o)
     : d_(d), a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), o_(o) {
