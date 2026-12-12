@@ -10,11 +10,12 @@ Two layers (namespaces not unified yet; cosmetic, optional):
   | File | What |
   |---|---|
   | `decomp.hpp/.cpp` | 3D process grid (`blockSplit`); `MPI_PROC_NULL` only in $y$ (walls) |
+  | `procgrid.hpp/.cpp` | process-grid chooser for the $1 \times p_y \times p_z$ x-pencils (A-003): `gridValid` ($p_y \le \min(N_y, N_z)$, $p_z \le \min(N_x, N_z)$, the Poisson solver's three layouts), `gridCost` (per-rank communication time per step: halo messages and bytes from the exchange plan, plus $(P-1)$ partners and $8n(P-1)/P$ bytes per all-to-all; the model of `bench/model/geometry.py`), `rankGrids` (every valid factorisation, cheapest first). $\alpha$, $\beta$ are `GridModel` fields set from runtime config (rule 10); defaults = the spec's ASSUMED network. Tested by `tests/test_procgrid.cpp` |
   | `field.hpp` | one ghost layer, $x$ fastest |
   | `comm.hpp/.cpp` | halo exchange (one message per neighbour for all fields; `exchangeAll` fills edges and corners in three directional passes); global reductions **with counters** |
   | `fieldio.hpp/.cpp` | MPI-IO with subarray types |
   | `transpose.hpp/.cpp` | general box-to-box `Alltoallv` (both sides compute the same intersections, so no extra messages) |
-  | `poisson_fft.hpp/.cpp` | FFTW r2r half-complex in $x$ and $z$, Thomas in $y$, singular mode pinned: 4 all-to-alls, 0 reductions per solve. `FftOptions`: plan flag (`estimate` default, `measure`, `patient`, `exhaustive`) and an optional wisdom file. Rank 0 reads it and broadcasts it; if the file is new and the flag is not `estimate`, all ranks' wisdom is gathered and written once. `planSeconds()`, `wisdomRead()`, `wisdomWritten()` (A-002, rule 10). The run that *creates* the wisdom (each rank measures on its own) is not bitwise-reproducible by later runs that import the merged wisdom, so make the wisdom in an untimed run first, as `bench/perf_channel395.sh` (T-018) does |
+  | `poisson_fft.hpp/.cpp` | FFTW r2r half-complex in $x$ and $z$, Thomas in $y$, singular mode pinned: 4 all-to-alls, 0 reductions per solve. `FftOptions`: plan flag (`estimate` default, `measure`, `patient`, `exhaustive`) and an optional wisdom file. Rank 0 reads it and broadcasts it; if the file is new and the flag is not `estimate`, all ranks' wisdom is gathered and written once. `planSeconds()`, `wisdomRead()`, `wisdomWritten()` (A-002, rule 10), `transposeSeconds()` (wall time in the 4 transposes, accumulated; the `transpose` timer, A-003). The run that *creates* the wisdom (each rank measures on its own) is not bitwise-reproducible by later runs that import the merged wisdom, so make the wisdom in an untimed run first, as `bench/perf_channel395.sh` (T-018) does |
 
 The rest of this file documents the infrastructure layer.
 

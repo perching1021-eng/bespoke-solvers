@@ -43,6 +43,7 @@ public:
     double planSeconds() const { return planSeconds_; }    // wall time spent in FFTW planning (this rank)
     long wisdomRead() const { return wisdomRead_; }         // bytes of wisdom imported (0: none)
     long wisdomWritten() const { return wisdomWritten_; }   // bytes written to the wisdom file (rank 0; 0: none)
+    double transposeSeconds() const { return transposeSeconds_; }   // wall time in the 4 transposes of all solves so far (this rank)
     ~PoissonFFT();
     PoissonFFT(const PoissonFFT&) = delete;
     PoissonFFT& operator=(const PoissonFFT&) = delete;
@@ -71,7 +72,7 @@ private:
     std::vector<double> bufX_, bufZ_, bufY_, lamX_, lamZ_, a_, b_, c_, work_;
     // FFTW plans: forward (R2HC) and backward (HC2R) along x in X, along z in Z.
     fftw_plan planXf_ = nullptr, planXb_ = nullptr, planZf_ = nullptr, planZb_ = nullptr;
-    double planSeconds_ = 0;
+    double planSeconds_ = 0, transposeSeconds_ = 0;
     long wisdomRead_ = 0, wisdomWritten_ = 0;
 };
 

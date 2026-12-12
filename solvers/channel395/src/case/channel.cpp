@@ -296,8 +296,10 @@ void Channel::step() {
         std::swap(Rold_, Rnew_);
         timers.other += MPI_Wtime() - t1;
         t1 = MPI_Wtime();
+        const double tr0 = poisson_->transposeSeconds();
         project(a * dt);
         timers.solve += MPI_Wtime() - t1;
+        timers.transpose += poisson_->transposeSeconds() - tr0;
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
             const double shift = P_.Ubar - bulk();
             for (double& x : U[0].v) x += shift;

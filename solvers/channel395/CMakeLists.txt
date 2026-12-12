@@ -60,7 +60,7 @@ find_path(FFTW3_INCLUDE_DIR fftw3.h REQUIRED)
 find_library(FFTW3_LIBRARY fftw3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
-  src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp
+  src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/procgrid.cpp
   src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
@@ -95,6 +95,11 @@ endfunction()
 
 ch395_test(test_config 1)
 ch395_test(test_core_mpi 2)
+add_executable(test_procgrid tests/test_procgrid.cpp)   # process-grid chooser (A-003); serial
+target_link_libraries(test_procgrid PRIVATE chan_solver)
+target_compile_options(test_procgrid PRIVATE ${CH395_FLAGS} -Wshadow)
+add_test(NAME test_procgrid COMMAND $<TARGET_FILE:test_procgrid>)
+set_tests_properties(test_procgrid PROPERTIES TIMEOUT 30)
 
 # Milestone tests of the solver: 40 runs on 1-8 ranks and several process grids (tests/run_tests.sh).
 string(REPLACE ";" " " _mpi_pre "${MPIEXEC_PREFLAGS} ${CH395_MPIEXEC_PREFLAGS}")

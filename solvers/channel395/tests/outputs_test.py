@@ -115,11 +115,13 @@ def main():
         check(res.get("steps") == STEPS and res.get("dt") == 0.3 and res.get("cells") == 60000
               and res.get("time_per_step_s", 0) > 0 and res.get("status") == "ok",
               f"np{n}: run.json results steps/dt/cells/time_per_step_s/status")
-        need = {"step", "momentum", "sgs", "poisson", "halo", "stats", "io", "reduction"}
+        need = {"step", "momentum", "sgs", "poisson", "halo", "stats", "io", "reduction", "transpose"}
         check(need <= set(tim) and tim["step"]["calls"] == STEPS - res["warmup_steps"],
               f"np{n}: run.json timers {sorted(need)}; 'step' counts the measured steps")
         parts = sum(tim[k]["mean"] for k in ("momentum", "sgs", "poisson", "halo", "stats", "io", "reduction"))
         check(parts <= tim["step"]["mean"] * 1.0001, f"np{n}: phase timers sum to <= step ({parts:.4f} <= {tim['step']['mean']:.4f} s)")
+        check(0 <= tim["transpose"]["mean"] <= tim["poisson"]["mean"] * 1.0001,
+              f"np{n}: transpose is part of poisson ({tim['transpose']['mean']:.4f} <= {tim['poisson']['mean']:.4f} s)")
         check(cfg.get("grid.ny", "").startswith("50") and cfg.get("grid.y_ratio", "").startswith("10.70")
               and cfg.get("time.steps") == str(STEPS), f"np{n}: run.json config records grid geometry and settings")
         # 2. profile.csv == re-derivation from profiles.dat

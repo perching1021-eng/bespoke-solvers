@@ -33,6 +33,7 @@ struct Params {
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
 struct Timers {
     double rhs = 0, solve = 0, halo = 0, nut = 0, other = 0;
+    double transpose = 0;   // part of solve: the Poisson solver's 4 all-to-all transposes
 };
 
 class Channel {
