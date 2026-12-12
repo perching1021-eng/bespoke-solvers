@@ -12,10 +12,13 @@
 #   PIN        mpirun mapping flags for both codes (default --bind-to core --map-by core; check with --report-bindings that
 #              they land on distinct physical (P-)cores; aniruddh-laptop: core ids 0-3 are the P-cores, so the default is right)
 #   BUILD      our build directory (default results/build-perf-<MACHINE>; configured and built here, Release, -march=native)
+#   MESH       our cells per stock box, NXxNYxNZ (default 40x50x60, T-017). Another mesh writes to perf-<MACHINE>-m<MESH> and its
+#              ours slugs end in -m<MESH>, so records of different meshes never mix (O-014: 60x76x90 passes the refinement gate
+#              B.3b, 40x50x60 does not). The y stretching ratio is make_grid.py's default (10.7028) for every mesh
 #   RECORD=1   push every record to coord (collab.py run add)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
-# Our solver runs the scorecard settings: 40x50x60 cells per stock box (T-017), adaptive dt time.cfl = 1.0 (A-007),
+# Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
 # FFTW measure with a wisdom file per (size, np) made by an untimed run first (A-002). It starts laminar: its cost per step does
 # not depend on the flow (direct Poisson solver), but its adaptive dt does, so the manifest takes dt.ours from the accuracy
 # run (score.py "dt" override), not from these short runs. pimpleFoam starts from the stock turbulent field, tiled for x4
@@ -31,16 +34,20 @@ main() {
   cd "$ROOT" || exit 1
   local MACHINE=${1:?usage: bench/perf_channel395.sh MACHINE [SIZES]} SIZES=${2:-stock x4 x16}
   [ -f "bench/machines/$MACHINE.md" ] || { echo "no bench/machines/$MACHINE.md (copy TEMPLATE.md first)"; return 2; }
+  local MESH=${MESH:-40x50x60} MSUF="" NX NY NZ
+  IFS=x read -r NX NY NZ <<< "$MESH"
+  [[ "$MESH" =~ ^[0-9]+x[0-9]+x[0-9]+$ ]] || { echo "MESH must be NXxNYxNZ, e.g. 60x76x90 (got '$MESH')"; return 2; }
+  [ "$MESH" = 40x50x60 ] || MSUF="-m$MESH"
   local load
   load=$(cut -d' ' -f1 /proc/loadavg)
   if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
     echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
   fi
   local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core}
-  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE REC=()
+  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF REC=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
@@ -65,7 +72,7 @@ main() {
     esac
     if [ "${OF_ONLY:-0}" != 1 ]; then
       local G=$OUT/grids/ours-$size.dat
-      python3 solvers/channel395/tools/make_grid.py --nx $((40 * ax)) --ny 50 --nz $((60 * az)) \
+      python3 solvers/channel395/tools/make_grid.py --nx $((NX * ax)) --ny "$NY" --nz $((NZ * az)) \
         --lx $((4 * ax)) --lz $((2 * az)) -o "$G" > /dev/null
       local base="-grid $G -init laminar --set time.cfl=1.0 -save 1000000000 -stats 1000000000 -log 1000000000 -warmup 5"
       local np
@@ -77,8 +84,8 @@ main() {
       done
       mkdir -p "$OUT/ours-$size/record" && cp "$BIND" "$OUT/ours-$size/record/bindings.txt"
       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
-      python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size" --np "$NPS" --threads 1 --repeats "$REPEATS" \
-        --question "T-018: our solver's time per step at $size (40x50x60 per box, time.cfl 1.0, FFTW measure+wisdom), $MACHINE" \
+      python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size$MSUF" --np "$NPS" --threads 1 --repeats "$REPEATS" \
+        --question "T-018: our solver's time per step at $size ($MESH per box, time.cfl 1.0, FFTW measure+wisdom), $MACHINE" \
         --outdir "$OUT/ours-$size" "${REC[@]}" \
         --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
         2>&1 | tail -n 5
