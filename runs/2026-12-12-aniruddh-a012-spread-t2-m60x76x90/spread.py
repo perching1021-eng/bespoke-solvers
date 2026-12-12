@@ -14,20 +14,20 @@ def ej(path, name):
 
 FFT = {
     "v1 (np 4, laptop, 397a509)": (C / "2026-12-12-aniruddh-o009-ours-60x76x90-v1/errors.json", "sim"),
-    "job 310 (np 3, d1)": ("results/a012-div/fft/errors.json/errors.json", "fft"),
-    "job 302 (np 6, lab-2)": ("results/a012-spread-fft/fft-np6/errors.json/errors.json", "fft-np6"),
-    "job 302 (np 2, lab-2)": ("results/a012-spread-fft/fft-np2/errors.json/errors.json", "fft-np2"),
+    "job 310 (np 3, d1)": (C / "2026-12-12-aniruddh-a012-div-m60x76x90-lab-12900k/fft/errors.json/errors.json", "fft"),
+    "job 302 (np 6, lab-2)": (C / "2026-12-12-aniruddh-a012-spread-m60x76x90/fft-np6/errors.json", "fft-np6"),
+    "job 302 (np 2, lab-2)": (C / "2026-12-12-aniruddh-a012-spread-m60x76x90/fft-np2/errors.json", "fft-np2"),
 }
 MG = {
     "acc2 tol1e-1 (np 5, d1)": (C / "2026-12-12-aniruddh-a012-acc2-m60x76x90-lab-12900k/mg2-tol1e-1-errors.json", "mg2-tol1e-1"),
     "acc2 fix1 (np 3, d1)": (C / "2026-12-12-aniruddh-a012-acc2-m60x76x90-lab-12900k/mg2-fix1-errors.json", "mg2-fix1"),
-    "job 311 (np 6, d1)": ("results/a012-spread-mg/mg-np6/errors.json/errors.json", "mg-np6"),
-    "job 311 (np 2, d1)": ("results/a012-spread-mg/mg-np2/errors.json/errors.json", "mg-np2"),
+    "job 311 (np 6, d1)": (C / "2026-12-12-aniruddh-a012-spread-m60x76x90/mg-np6/errors.json", "mg-np6"),
+    "job 311 (np 2, d1)": (C / "2026-12-12-aniruddh-a012-spread-m60x76x90/mg-np2/errors.json", "mg-np2"),
 }
 T2 = {   # two V(2,1) cycles per solve (tol 1e-2: exactly 2.00 cycles in every solve), d1 job 314, build cc12fde
-    "job 314 (np 5, d1)": ("results/a012-spread-t2/t2-np5/errors.json/errors.json", "t2-np5"),
-    "job 314 (np 2, d1)": ("results/a012-spread-t2/t2-np2/errors.json/errors.json", "t2-np2"),
-    "job 314 (np 1, d1)": ("results/a012-spread-t2/t2-np1/errors.json/errors.json", "t2-np1"),
+    "job 314 (np 5, d1)": (C / "2026-12-12-aniruddh-a012-spread-t2-m60x76x90/t2-np5/errors.json", "t2-np5"),
+    "job 314 (np 2, d1)": (C / "2026-12-12-aniruddh-a012-spread-t2-m60x76x90/t2-np2/errors.json", "t2-np2"),
+    "job 314 (np 1, d1)": (C / "2026-12-12-aniruddh-a012-spread-t2-m60x76x90/t2-np1/errors.json", "t2-np1"),
 }
 Q = ["U+", "urms+", "vrms+", "wrms+", "uv+", "Re_tau"]
 data = {}
