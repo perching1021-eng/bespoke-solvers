@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "slug": "a001-energy-ctest-lab-12900k",
+ "kind": "validation",
+ "question": "A-001: kinetic-energy conservation of the convection operator on uniform and graded (10.7) 16^3 grids: energy-error ratio under dt halving (ctest solver_m3, m3-inv*)",
+ "created_utc": "2026-12-12T18:55:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "c8fda9c",
+  "branch": "aniruddh/A-012-mg-prototype",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "ctest --test-dir results/build-a012 (queue job 291-X-a012-acc2-d1); test_m3 inviscid GRID 1,1,1 | 1,2,2",
+ "parser": "test_m3 PASS lines",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "uniform": {
+   "energy_error": [
+    -2.11e-07,
+    -2.64e-08
+   ],
+   "ratio": 8.0
+  },
+  "graded_10.7": {
+   "energy_error": [
+    -2.32e-07,
+    -2.9e-08
+   ],
+   "ratio": 7.99
+  },
+  "before_A001_graded_ratio": "1.00 (PR #2 description, no record)"
+ }
+}

@@ -1,0 +1,6 @@
+inviscid: ranks 4, process grid 1 x 2 x 2, mesh 16 x 16 x 16
+inviscid /home/aniruddhs/bespoke-solvers/results/build-a012/test-out/grid_gr16.dat: dt 0.004, CFL 0.13, 100 steps, energy change -1.218e-06 (relative -2.32e-07), momentum change 8.33e-17
+inviscid /home/aniruddhs/bespoke-solvers/results/build-a012/test-out/grid_gr16.dat: dt 0.002, CFL 0.06, 200 steps, energy change -1.523e-07 (relative -2.90e-08), momentum change 3.33e-16
+PASS inviscid: x-momentum conserved to round-off (1.2e-17, 4.7e-17 of sum|u|V)
+PASS inviscid: energy error shrinks like dt^3 (RK3), i.e. space conserves energy (halving dt: energy error -2.32e-07 -> -2.90e-08, ratio 7.99)
+ALL PASS
