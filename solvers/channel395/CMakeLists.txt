@@ -105,7 +105,7 @@ foreach(m m1 m2 m3 m4)
     "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
 endforeach()
 
-# Bitwise restart (A-001): 20 steps == 10 + restart + 10 on 1 and 4 ranks (tests/restart_test.sh).
+# Bitwise restart (A-001, A-007): 20 steps == 10 + restart + 10 on 1 and 4 ranks, fixed and adaptive dt (tests/restart_test.sh).
 add_test(NAME solver_restart COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/restart_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
