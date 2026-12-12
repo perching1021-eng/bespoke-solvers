@@ -5,6 +5,12 @@ _Updated: 2026-12-12 12:45 UTC (aniruddh)_
   falling. Below 1 asymptotically is unacceptable; small p may be below 1.
 - **The accuracy bar is OpenFOAM, not refinement gate B.3b.** The spec is untouched; any B.3b change goes as a SPEC-CHANGE PR to orch.
 - **Run pimpleFoam's own B.3b check (A-011)**, superseding the earlier "no OF refinement check".
+- **Decided ~13:00Z: after A-011, propose the B.3b "middle option" to orch.** Keep only part (b), "the refined run passes the OpenFOAM
+  bar"; drop part (a), "not significantly worse". It is a protected SPEC-CHANGE PR: a spec.json refinement key, `bench/score.py`
+  `gate_refinement` (part (a) is the per-quantity tol check before `margin_check`), an ADR-0007 amendment and a self-test case.
+  - With it, 40x50x60 passes (its 60x76x90 refinement passes the bar), so a 40x50x60 scorecard needs desktop perf for ours at
+    stock/x4 (x16 exists, job 135) and 40x50x60 comm records.
+  - Disclose the A-011 outcome, and that the change came after our u'+ failure.
 
 ## Running now (desktop queue; watcher b4zjxd4sf on the laptop)
 - A-011, PR #50 (`run_accuracy.sh MESH=`; worktree `results/wt-ofref` at a66d907 on both machines):
