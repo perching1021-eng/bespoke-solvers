@@ -272,6 +272,28 @@ PoissonMG::~PoissonMG() {
 }
 
 // The levels as rank 0 sees them (rank 0 holds every level): "60x76x90 > 60x76x45 > [3x1x2 -> 1x1x1 ranks] > 30x76x15 ...".
+std::vector<PoissonMG::LevelGhosts> PoissonMG::ghostSplit() const {
+    std::vector<LevelGhosts> out(lv_.size());
+    for (size_t l = 0; l < lv_.size(); ++l) {
+        const Geom& G = lv_[l];
+        LevelGhosts& g = out[l];
+        g.nxG = G.NxG;
+        g.nzG = G.NzG;
+        g.px = G.px;
+        g.pz = G.pz;
+        g.active = G.active;
+        g.calls = G.ghostCalls;
+        g.seconds = G.ghostS;
+        g.mpiSeconds = G.ghostMpiS;
+        if (l < lf_.size()) {   // mixed: the FP32 hierarchy's exchanges on the same level
+            g.calls += lf_[l].ghostCalls;
+            g.seconds += lf_[l].ghostS;
+            g.mpiSeconds += lf_[l].ghostMpiS;
+        }
+    }
+    return out;
+}
+
 const char* PoissonMG::kernelName(int k) {
     static const char* const n[kNumKernels] = {"ghosts", "smooth", "residual", "restrict", "prolong", "coarse", "other"};
     return k >= 0 && k < kNumKernels ? n[k] : "?";
@@ -341,6 +363,20 @@ PoissonMG::Level<double> PoissonMG::agglomerate(const Level<double>& L, int gx, 
 
 // Ghosts of f on level L, among the ranks holding L: x first (periodic local copy with one rank across x, else one packed face
 // per side), then whole z planes (x ghosts included, so corners are right).
+// A-023: one exchange with both neighbours along an axis at once (two receives, two sends, one wait) instead of two blocking
+// MPI_Sendrecv rounds: sendHi goes to the high neighbour and lands in its recvLo (tag tLo), sendLo to the low one (tag tHi).
+// The two neighbours may be the same rank (2 ranks along the axis): the tags tell the messages apart.
+template <class T>
+static void exchange2(const T* sendHi, T* recvLo, const T* sendLo, T* recvHi, long n, int lo, int hi, int tLo, int tHi,
+                      MPI_Comm comm) {
+    MPI_Request q[4];
+    MPI_Irecv(recvLo, int(n), mpiType<T>(), lo, tLo, comm, &q[0]);
+    MPI_Irecv(recvHi, int(n), mpiType<T>(), hi, tHi, comm, &q[1]);
+    MPI_Isend(sendHi, int(n), mpiType<T>(), hi, tLo, comm, &q[2]);
+    MPI_Isend(sendLo, int(n), mpiType<T>(), lo, tHi, comm, &q[3]);
+    MPI_Waitall(4, q, MPI_STATUSES_IGNORE);
+}
+
 template <class T>
 T* PoissonMG::faceBuf(bool recv) {
     if constexpr (std::is_same<T, float>::value)
@@ -354,7 +390,7 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
     const double tk = tic();
     const int nx = L.nx;
     bool comm = false;
-    double t0 = 0;
+    double t0 = 0, mpiS = 0;
     if (L.px == 1) {
         for (int k = 0; k < L.nz; ++k)
             for (int j = 0; j < Ny_; ++j) {
@@ -373,11 +409,10 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
                 sHi[q] = r[nx - 1];
             }
         t0 = MPI_Wtime();
-        MPI_Sendrecv(sHi, int(m), mpiType<T>(), L.nbr[0][1], 23, rLo, int(m), mpiType<T>(), L.nbr[0][0], 23, L.comm,
-                     MPI_STATUS_IGNORE);
-        MPI_Sendrecv(sLo, int(m), mpiType<T>(), L.nbr[0][0], 24, rHi, int(m), mpiType<T>(), L.nbr[0][1], 24, L.comm,
-                     MPI_STATUS_IGNORE);
-        commSeconds_ += MPI_Wtime() - t0;
+        exchange2(sHi, rLo, sLo, rHi, m, L.nbr[0][0], L.nbr[0][1], 23, 24, L.comm);   // A-023: both sides at once
+        const double dt = MPI_Wtime() - t0;
+        commSeconds_ += dt;
+        mpiS += dt;
         q = 0;
         for (int k = 0; k < L.nz; ++k)
             for (int j = 0; j < Ny_; ++j, ++q) {
@@ -398,24 +433,29 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
         std::copy(first, first + L.sp, highGhost);
     } else {
         t0 = MPI_Wtime();
-        MPI_Sendrecv(lastP, int(L.sp), mpiType<T>(), L.nbr[1][1], 21, lowGhost, int(L.sp), mpiType<T>(), L.nbr[1][0], 21, L.comm,
-                     MPI_STATUS_IGNORE);
-        MPI_Sendrecv(first, int(L.sp), mpiType<T>(), L.nbr[1][0], 22, highGhost, int(L.sp), mpiType<T>(), L.nbr[1][1], 22, L.comm,
-                     MPI_STATUS_IGNORE);
-        commSeconds_ += MPI_Wtime() - t0;
+        exchange2(lastP, lowGhost, first, highGhost, L.sp, L.nbr[1][0], L.nbr[1][1], 21, 22, L.comm);
+        const double dt = MPI_Wtime() - t0;
+        commSeconds_ += dt;
+        mpiS += dt;
         comm = true;
         stats.haloMsgs += 2;
         stats.haloBytes += 2 * L.sp * long(sizeof(T));
     }
     if (comm) stats.haloCalls++;
-    toc(kGhosts, tk);
+    L.ghostCalls++;
+    if (o_.timers) {   // one clock read for the kernel and the level, so the per-level split sums to kGhosts exactly
+        const double el = MPI_Wtime() - tk;
+        kt_[size_t(kGhosts)] += el;
+        L.ghostS += el;
+        L.ghostMpiS += mpiS;
+    }
 }
 
 // One colour of y-line Gauss-Seidel: every line (i, k) with (global i + global k) % 2 == colour is solved exactly in y with its
 // x and z neighbours (all of the other colour, or ghosts copied before the sweep) on the right-hand side.
 template <class T>
-void PoissonMG::smooth(Level<T>& L, int colour) {
-    ghosts(L, L.phi);
+void PoissonMG::smooth(Level<T>& L, int colour, bool ghostsKnown) {
+    if (!ghostsKnown) ghosts(L, L.phi);
     const double tk = tic();
     const int nx = L.nx;
     const long sx = L.sx, sp = L.sp;
@@ -537,6 +577,7 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
         stats.haloBytes += (C.active ? 0 : blk) * long(sizeof(T));
         if (!C.active) return;
         std::fill(C.phi.begin(), C.phi.end(), T(0));
+        C.phiZero = true;
         for (int q = 0; q < C.gx * C.gz; ++q) {   // member q = mx gz + mz sits at (mx mnx, mz mnz) in the merged block
             const int i0 = (q / C.gz) * C.mnx, k0 = (q % C.gz) * C.mnz;
             const T* B = tb + size_t(q) * size_t(blk);
@@ -550,6 +591,7 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
     const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
     const T w = T(1.0 / (fx * fz));
     std::fill(C.phi.begin(), C.phi.end(), T(0));
+    C.phiZero = true;
     std::vector<T> acc(static_cast<size_t>(cnx));
     for (int K = 0; K < C.nz; ++K)
         for (int j = 0; j < Ny_; ++j) {
@@ -739,9 +781,10 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         return;
     }
     for (int s = 0; s < o_.pre; ++s) {
-        smooth(L, 0);
+        smooth(L, 0, s == 0 && L.phiZero);   // A-023: a zero-filled phi has zero ghosts on every rank: no exchange needed
         smooth(L, 1);
     }
+    L.phiZero = false;
     residual(L, L.res);
     timed(kRestrict, [&] { restrictTo(lv, l); });
     const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
@@ -767,8 +810,10 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
             }
         }
     const bool zero = !o_.warm || solves_ == 0;
-    if (zero)
+    if (zero) {
         std::fill(L.phi.begin(), L.phi.end(), 0.0);
+        L.phiZero = true;
+    }
     else if (guessScale != 1.0)
         for (double& v : L.phi) v *= guessScale;
     auto topSum = [&]() {
@@ -800,6 +845,7 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
             else if (!resFresh)
                 residual(L, F.rhs);
             std::fill(F.phi.begin(), F.phi.end(), 0.0f);
+            F.phiZero = true;
             vcycle(lf_, 0);
             for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] += double(F.phi[q]);
         } else {
