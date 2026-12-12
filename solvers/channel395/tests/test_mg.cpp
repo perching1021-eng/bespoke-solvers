@@ -112,7 +112,8 @@ static int run(int argc, char** argv) {
     std::snprintf(buf, sizeof buf, " (max residual %.2e relative)", res);
     report(d, "multigrid solution satisfies L phi = r", res < 1e-9, buf);
     std::snprintf(buf, sizeof buf, " (%.3f per cycle)", rho);
-    report(d, "V(2,1) convergence factor below 0.6", rho < 0.6, buf);   // 0.1-0.15 when z coarsens by 2/3; 0.53 with z blocks of 5
+    report(d, "V(2,1) convergence factor below 0.2", rho < 0.2, buf);   // the 1-rank factor on every layout (A-015): 0.113 on
+                                                                       // 60x76x90, 0.132 on 40x50x30 (0.39-0.57 before)
     std::snprintf(buf, sizeof buf, " (%ld all-to-alls, %ld reductions = cycles + 0 extra, %ld halo exchanges)", a2a, red,
                   halos);
     const long gathers = mg.coarsestRanks() > 1 ? cyc : 0;   // the coarsest level's all-gather counts as a reduction, on its ranks

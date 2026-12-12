@@ -6,7 +6,8 @@
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
 //   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg]   20 steps; same result on every layout
 //                    (label 1, or les1 with WALE on, is the 1-rank reference). With mg: poisson.solver=mg solved to 1e-12 on a
-//                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-8 of max |U|
+//                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-10 of max |U|,
+//                    like the FFT layouts (A-015: the multigrid hierarchy and cycle are the same on every layout)
 //   test_m3 last     <grid> <dims> <outdir> <label> <guess>  O-016: time.pressure_stages=last with guess previous |
 //                    extrapolated | zero: 20 steps, one projection per step, div U at round-off after every step, bulk held,
 //                    and the same result on every layout (label last-<guess>-1 is the 1-rank reference)
@@ -310,7 +311,7 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         }
         if (fa) std::fclose(fa);
         if (fb) std::fclose(fb);
-        const bool ok = maxd >= 0 && maxd < (mg ? 1e-8 : 1e-10) * maxv;
+        const bool ok = maxd >= 0 && maxd < 1e-10 * maxv;   // mg: measured 5e-15 at max |U| 0.22 on every layout (A-015)
         std::printf("%s decomp: same velocity as the 1-rank run (max diff %.2e, max |U| %.3f)\n", ok ? "PASS" : "FAIL",
                     maxd, maxv);
         if (!ok) ++nfail;
