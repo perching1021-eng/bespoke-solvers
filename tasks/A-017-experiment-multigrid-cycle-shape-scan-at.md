@@ -1,8 +1,8 @@
 ---
 id: A-017
 title: Experiment: multigrid cycle-shape scan at 2-cycle accuracy (config only): F and residual for V(1,1)x2, V(1,2)x2, W(1,1)x1, W(2,1)x1 vs V(2,1)x2
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: []
@@ -26,3 +26,4 @@ updated: 2026-12-12
 
 ## Notes log
 - 2026-12-12 20:06 UTC aniruddh: created
+- 2026-12-12 20:06 UTC aniruddh: claimed
