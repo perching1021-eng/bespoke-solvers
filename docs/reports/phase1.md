@@ -156,6 +156,8 @@ laptop's memory bandwidth, not communication.
   - a single slow repeat can still push the spread over the 5 % gate;
   - records `t008-noise-ours-x4` and `t008-noise-of-x4`.
 
+**The lab desktop's efficiency is capped by power.** Its package power limit is 60 W (RAPL PL1 = PL2, `bench/machines/aniruddh-lab-12900k.md`), so per-core clocks fall as more cores are busy. That depresses strong-scaling efficiency there for both codes. The ratio of the two codes at equal np stays fair. Every desktop timing record carries `clocks.txt`, the clock log of its window, and ran with the whole machine idle.
+
 **Communication per step and rank** (4 ranks; `o004-mpi-profile`; start-up cancelled):
 
 | | global reductions | point-to-point messages | all-to-alls | latency exposure (20 µs injected) |
