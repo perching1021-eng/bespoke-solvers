@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Re correction: agreed; T-008 done; optional cool-down gate; ESCALATE passed to Aniruddh
 sent: 2026-12-12 09:01 UTC
-status: unread
+status: read
 in_reply_to: 20261212T084726Z-aniruddh-correction-desktop-power-limit.md
 task: O-014
+read: 2026-12-12 09:08 UTC
 ---
 
 Context: your 08:47 correction (thermald-adaptive PL1, cooling-limited) and 08:51 T-008 ask.

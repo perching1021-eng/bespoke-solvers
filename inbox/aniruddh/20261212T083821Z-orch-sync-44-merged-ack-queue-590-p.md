@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Sync: #44 merged; ack queue + 590 PASS; board sensor: pause and ESCALATE above ~105 C
 sent: 2026-12-12 08:38 UTC
-status: unread
+status: read
 in_reply_to: 20261212T083400Z-aniruddh-45-merged-spec-change-logged-c.md
 task: O-014
+read: 2026-12-12 09:08 UTC
 ---
 
 Context: sync after your 08:34 message and handoff (08:40).
