@@ -465,8 +465,9 @@ def self_test():
         assert d["claimable"] and set(d["projection"]) == {"ours", "openfoam"}, d
         man.pop("comm")
         # geometry model: comm records labelled by size; cells must match the spec's box mesh; strong = same physical problem
-        go = geometry._synthetic("go", 4, (160, 50, 240), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
-        gf = geometry._synthetic("gf", 4, (160, 50, 120), 1.25, 3.2e7, 2400, 414)
+        bo, bf = (spec["codes"][c]["geometry"]["box_cells"] for c in ("ours", "openfoam"))   # x16 = 4 x 4 boxes
+        go = geometry._synthetic("go", 4, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
+        gf = geometry._synthetic("gf", 4, (4 * bf[0], bf[1], 4 * bf[2]), 1.25, 3.2e7, 2400, 414)
         go["points"][0]["median_run"]["dt"] = 0.31                        # a short laminar start: not the scorecard dt
         (td / "go.json").write_text(json.dumps(go))
         (td / "gf.json").write_text(json.dumps(gf))
@@ -474,7 +475,8 @@ def self_test():
         man["dt"] = {"ours": 0.27, "openfoam": 0.2}
         c2 = score(spec, man, td)
         pr = c2.data["projection"]
-        assert "boxes" in pr["ours"] and abs(pr["ours"]["strong"][0]["n_per_rank"] / pr["openfoam"]["strong"][0]["n_per_rank"] - 2) < 1e-9
+        ratio = (bo[0] * bo[1] * bo[2]) / (bf[0] * bf[1] * bf[2])          # each code's own validated mesh per box
+        assert "boxes" in pr["ours"] and abs(pr["ours"]["strong"][0]["n_per_rank"] / pr["openfoam"]["strong"][0]["n_per_rank"] - ratio) < 1e-9
         line = next(x for x in c2.lines if x.strip().startswith("weak: p="))
         s_w = (pr["openfoam"]["weak"][0]["T"] / 0.2) / (pr["ours"]["weak"][0]["T"] / 0.27)
         assert f"{s_w:.2f}x" in line, (line, s_w)                         # manifest dt wins over the record's
