@@ -359,6 +359,12 @@ margin is stricter than parity: a code exactly as accurate as the baseline fails
 6. **Pressure once per RK step:** 8 of 12 all-to-alls per step.
 
 **Next: cut the all-to-all traffic** (Aniruddh's choice, 12 December; cluster access is not being pursued for now).
+
+**Update, 12 December (Aniruddh): a layout study comes first (O-017).** The cut options' projection shows that none of them brings the
+current $x$-pencil layout up to pimpleFoam's cost at scale, so the study looks for a decomposition and pressure solve whose projection
+is asymptotically at least 1. The candidates are $y$-pencils, 3D blocks with a distributed tridiagonal solve, a halo-only multigrid pressure solve and node-aware hybrids.
+This is **PROJECTED only**. The cuts below follow where they apply to the chosen layout.
+
 1. **Projection first, no code.** `bench/model` projects each option, and their combinations, for ours at $10^3$–$10^5$ ranks, strong
    and weak. The options:
    - pressure once per RK step, 12 → 4 all-to-alls (O-016);
