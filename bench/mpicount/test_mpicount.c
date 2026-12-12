@@ -21,6 +21,19 @@ int main(int argc, char **argv) {
     int *a = calloc((size_t)size * 4, sizeof(int)), *b = calloc((size_t)size * 4, sizeof(int));
     MPI_Alltoall(a, 4, MPI_INT, b, 4, MPI_INT, MPI_COMM_WORLD);  /* 4 ints to each peer */
     MPI_Barrier(MPI_COMM_WORLD);
+    { /* O-008: NBX-style pieces (Issend, Probe, Ibarrier + Waitany) and a Scan, once each */
+        int out = rank, in = -1, idx = -1;
+        MPI_Request q;
+        MPI_Status st;
+        MPI_Issend(&out, 1, MPI_INT, peer, 1, MPI_COMM_WORLD, &q);
+        MPI_Probe(from, 1, MPI_COMM_WORLD, &st);
+        MPI_Recv(&in, 1, MPI_INT, from, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Wait(&q, MPI_STATUS_IGNORE);
+        MPI_Ibarrier(MPI_COMM_WORLD, &q);
+        MPI_Waitany(1, &q, &idx, MPI_STATUS_IGNORE);
+        double x = 1.0, y;
+        MPI_Scan(&x, &y, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+    }
     free(a);
     free(b);
     MPI_Finalize();

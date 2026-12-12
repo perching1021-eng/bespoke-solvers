@@ -121,9 +121,17 @@ $$
   gate in ADR-0007 against the frozen spec `bench/eval/spec.json`, and prints **CLAIMABLE** or **NOT CLAIMABLE** with reasons.
   Quote a speedup only from a CLAIMABLE scorecard (and attach the scorecard to the PR or report).
 - **Communication accounting:** `make -C bench/mpicount` once, then add `--mpicount` to `bench/run_scaling.py`. Every
-  record then holds MPI calls, bytes and time per rank per step by category (`p2p_send`, `collective`, `alltoall`, `wait`).
+  record then holds MPI calls, bytes and time per rank per step by category (`p2p_send`, `p2p_recv`, `collective`, `alltoall`, `wait`, and if used `probe`, `rma`, `rma_sync`).
   It works on any dynamically linked MPI program, OpenFOAM included. Build it with the same MPI as the application.
   On multi-node runs, forward the environment (`mpirun -x LD_PRELOAD -x MPICOUNT_DIR ...`).
+- **Coverage:** `bash bench/mpicount/coverage.sh <lib-or-binary>` lists the MPI functions a code imports that the shim does not
+  wrap, and fails if any of them communicates. On a new MPI or OpenFOAM build, run it first; then count a short run with
+  `--mpicount`, because importing is not calling. The categories `probe`, `rma` and `rma_sync` show up if a code uses the NBX
+  consensus exchange or one-sided MPI (O-008).
+  - OpenFOAM v2606 and our solver were clean on 2026-12-12 (record `o008-coverage-of`).
+  - pimpleFoam calls nothing beyond what O-004 counted, apart from one start-up `Probe`.
+- **Start-up cancellation:** two runs of different length, with per-step counts taken from the difference (long − short) / (step
+  difference). The manifest's `comm` entries take `{long, short}` pairs (geometry projection, O-004/T-019).
 - **Latency exposure:** repeat a measurement with `--mpicount --inject-us 20`. The injected delay model is: sends pay
   $\alpha$, latency-bound collectives pay $\alpha\lceil\log_2 P\rceil$, all-to-all pays $\alpha(P-1)$ (plus optional per-byte $\beta$).
   Exposure $= \Delta T_\text{step} / \text{injected per step}$. The injection is a busy-wait at the call site, so it
