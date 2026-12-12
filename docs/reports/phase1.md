@@ -18,7 +18,8 @@
 3. **Laptop performance.** Both codes are measured at three problem sizes on 1–4 cores. Per-code costs are in §4. The speedup is
    **not yet claimable** for three reasons:
    - the second laptop has not run the benchmark yet;
-   - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate;
+   - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate. A 10-repeat re-measurement on an idle machine
+     gives 2.0 % (`t008-noise-ours-x4`), so the point needs a quiet re-run, not a code change;
    - one ADR approval is outstanding.
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
@@ -85,6 +86,12 @@ $\varepsilon + 2\sigma \le$ bar.
 
 **Laptop scaling is not a cluster result.** Both codes are memory-bandwidth-bound on a laptop, so efficiency at 4 ranks reflects the
 laptop's memory bandwidth, not communication.
+- One core already draws 74 % of the 4-core STREAM-triad bandwidth: 23.4 of 31.5 GB/s, record `t008-triad`.
+- So purely bandwidth-bound work can reach at most about 0.34 efficiency from 1 to 4 ranks.
+- Run-to-run noise on an idle laptop, 10 repeats at x4 on 1 rank:
+  - our median is stable to 0.6 % (stdev) and pimpleFoam's to 1.8 %;
+  - a single slow repeat can still push the spread over the 5 % gate;
+  - records `t008-noise-ours-x4` and `t008-noise-of-x4`.
 
 **Communication per step and rank** (4 ranks; `o004-mpi-profile`; start-up cancelled):
 
