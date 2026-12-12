@@ -8,18 +8,21 @@
 //   - coarsening in x and z only, by 2 or 3 (MgOptions::maxFactor), coarsening a direction only while its spacing is within MgOptions::aniso
 //     (2) times the smallest coarsenable spacing (dx = 3 dz on 60x76x90: z is coarsened alone first);
 //   - transfers: cell averages down, bilinear (in x, z) interpolation up; the coarse operators are rediscretised;
-//   - the coarsest grid (5x76x5 on 60x76x90) is gathered on every rank and solved directly (separable DFT in x, z + tridiagonal
-//     in y).
+//   - the coarsest grid (5x76x5 on 60x76x90) is gathered on every rank holding it and solved directly (separable DFT in x,
+//     z + tridiagonal in y).
 // The constant in phi is fixed like PoissonFFT's: the mean over x and z of the last y row is 0.
 //
 // Decomposition: y whole on every rank, x and z split, i.e. a px x 1 x pz rank grid (A-013; px = 1 is the A-012 layout), with
-// Nx % px == 0 and Nz % pz == 0. A level is coarsened in a direction only while the local count divides by the factor, so every
-// level coarsens identically on every rank; coarsening stops when the local block cannot shrink further, and that level is the
-// coarsest. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
+// Nx % px == 0 and Nz % pz == 0. The hierarchy is decided from the GLOBAL counts by the 1-rank rule (A-015), so it is the same on
+// every layout. When a rank's block is not divisible by a level's factor, that level is first agglomerated: the blocks of a
+// group of gx x gz neighbouring ranks are gathered on the group's leader (the smallest group that makes the merged block
+// divisible), and the coarser levels run on the leaders only, with their own Cartesian communicator; the other ranks wait for
+// the correction. With global red-black parity the multigrid result is then the same on every layout up to the order of the
+// norm sums. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
 // planes, x ghosts included, so corners are right) for each smoothing sweep (2), residual (1) and interpolation (1) on each
-// level; one all-gather of the coarsest level over all ranks; plus one all-reduce per cycle when the tolerance is checked
-// (none with a fixed cycle count, then one per solve). Coarse-level agglomeration (needed when px x pz is large) is not built:
-// the gathered coarsest grid has px x pz blocks.
+// level, among the ranks holding it; a gather (down) and a scatter (up) in each merge group at each agglomeration; one
+// all-gather of the coarsest level over the ranks holding it; plus one all-reduce per cycle when the tolerance is checked (none
+// with a fixed cycle count, then one per solve).
 #pragma once
 #include <complex>
 #include <string>
@@ -60,6 +63,9 @@ public:
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
     std::string describe() const;                       // the level hierarchy, for the log
+    int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
+        return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
+    }
 
 private:
     struct Level {
@@ -70,7 +76,18 @@ private:
         long sx = 0, sp = 0;                     // strides: row (nx + 2), plane (sx * Ny)
         std::vector<double> phi, rhs, res, inv, cp;   // fields with ghosts in x and z; Thomas factors of the line operator
         long at(int i, int j, int k) const { return (i + 1) + sx * j + sp * (k + 1); }
+        // where the level lives (A-015)
+        bool active = true;                      // this rank holds a block of it (false: agglomerated onto another rank)
+        bool agg = false;                        // made by agglomerating the level above: the same grid on fewer ranks
+        int px = 1, pz = 1;                      // ranks holding it, across x and z
+        MPI_Comm comm = MPI_COMM_NULL;           // those ranks, Cartesian px x 1 x pz (above any agglomeration: d's)
+        int nbr[2][2] = {{MPI_PROC_NULL, MPI_PROC_NULL}, {MPI_PROC_NULL, MPI_PROC_NULL}};   // x low/high, z low/high, in comm
+        int gx = 1, gz = 1;                      // agg: ranks merged per block, across x and z
+        MPI_Comm group = MPI_COMM_NULL;          // agg: the merge group of this rank (leader: rank 0)
+        int mnx = 0, mnz = 0;                    // agg: one member's block (the level above's local size)
+        std::vector<double> tbuf;                // agg: gather / scatter buffer (leader: gx gz member blocks; member: its own)
     };
+    Level agglomerate(const Level& L, int gx, int gz);
     void ghosts(Level& L, std::vector<double>& f);
     void smooth(Level& L, int colour);
     void residual(Level& L);
@@ -81,12 +98,13 @@ private:
 
     const Decomp& d_;
     int Ny_, px_, pz_;
+    std::vector<MPI_Comm> owned_;   // communicators made for agglomerated levels (freed by the destructor)
     std::vector<double> xs_, xr_;   // packed x faces (send, receive), both sides
     std::vector<double> a_, b_, c_;
     MgOptions o_;
     std::vector<Level> lv_;
-    // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank): rhs, cos/sin tables, eigenvalues of the x-z part;
-    // gathered blocks arrive in rank order, at global offsets (cio_, cko_) per rank
+    // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank holding that level): rhs, cos/sin tables, eigenvalues of the
+    // x-z part; gathered blocks arrive in the rank order of that level's communicator, at global offsets (cio_, cko_) per rank
     int Nxc_ = 0, Nzc_ = 0;
     std::vector<int> cio_, cko_;
     std::vector<double> blocks_;

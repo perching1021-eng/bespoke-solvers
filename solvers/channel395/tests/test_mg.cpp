@@ -112,10 +112,11 @@ static int run(int argc, char** argv) {
     std::snprintf(buf, sizeof buf, " (max residual %.2e relative)", res);
     report(d, "multigrid solution satisfies L phi = r", res < 1e-9, buf);
     std::snprintf(buf, sizeof buf, " (%.3f per cycle)", rho);
-    report(d, "V(2,1) convergence factor below 0.6", rho < 0.6, buf);   // 0.1-0.15 when z coarsens by 2/3; 0.53 with z blocks of 5
+    report(d, "V(2,1) convergence factor below 0.2", rho < 0.2, buf);   // the 1-rank factor on every layout (A-015): 0.113 on
+                                                                       // 60x76x90, 0.132 on 40x50x30 (0.39-0.57 before)
     std::snprintf(buf, sizeof buf, " (%ld all-to-alls, %ld reductions = cycles + 0 extra, %ld halo exchanges)", a2a, red,
                   halos);
-    const long gathers = d.size > 1 ? cyc : 0;   // the coarsest level's all-gather is counted with the reductions
+    const long gathers = mg.coarsestRanks() > 1 ? cyc : 0;   // the coarsest level's all-gather counts as a reduction, on its ranks
     report(d, "communication: no all-to-alls, one reduction per cycle", a2a == 0 && red == cyc + gathers, buf);
 
     // 2. Warm start: the same rhs again needs one cycle.
@@ -137,12 +138,42 @@ static int run(int argc, char** argv) {
         const long rr0 = stats.allreduces;
         mf.solve(r, p4);
         mf.solve(r, p4);
-        const long nred = stats.allreduces - rr0 - (d.size > 1 ? 8 : 0);
+        const long nred = stats.allreduces - rr0 - (mf.coarsestRanks() > 1 ? 8 : 0);
         const double e4 = maxAbsDiff(p4, d, gpf) / scale;
         std::snprintf(buf, sizeof buf, " (cycles %ld, reductions %ld, max error %.2e relative ~ %.3f^4)", mf.cycles(), nred, e4,
                       std::pow(e4, 0.25));
         report(d, "fixed 4 cycles: 2 solves x 4 cycles, 1 reduction per solve, error < 0.7^4", mf.cycles() == 8 && nred == 2 &&
                e4 < std::pow(0.7, 4), buf);
+    }
+
+    // 3b. Layout independence (A-015): on any px x 1 x pz grid the hierarchy and the cycle are the 1-rank solver's (coarse
+    // levels agglomerated onto fewer ranks when a block does not divide), so a fixed number of cycles from zero gives the 1-rank
+    // result up to round-off, for V- and W-cycles. Without agglomeration the layouts differed by about rho^2.
+    {
+        const Decomp dS = makeDecomp(MPI_COMM_SELF, chan::sizes(g), {true, false, true}, {1, 1, 1});
+        Field ptS(dS.n), rS(dS.n), pS(dS.n), pL(d.n);
+        ptS.setInterior([&](int i, int j, int k) { return noise(i, j, k); });
+        exchange({&ptS}, dS);
+        chan::applyPressureLaplacian(ptS, rS, g, dS);
+        for (int gam : {1, 2}) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.gamma = gam;
+            f.warm = false;
+            PoissonMG ms(dS, dx, dz, a, b, c, f), ml(d, dx, dz, a, b, c, f);
+            ms.solve(rS, pS);
+            ml.solve(r, pL);
+            const std::vector<double> gS = toGlobal(pS, dS);
+            double sc = 0;
+            for (double v : gS) sc = std::max(sc, std::fabs(v));
+            const double e = maxAbsDiff(pL, d, gS) / sc;
+            char b2[512];
+            std::snprintf(b2, sizeof b2, " (max difference %.2e relative; levels %s)", e, ml.describe().c_str());
+            report(d, gam == 1 ? "layout independence: 2 fixed V-cycles = the 1-rank solver's"
+                               : "layout independence: 2 fixed W-cycles = the 1-rank solver's",
+                   e < 1e-12, b2);
+        }
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
