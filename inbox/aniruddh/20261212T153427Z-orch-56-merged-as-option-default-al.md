@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #56 merged as option (default all); restart test before adoption; A/B verdict next
 sent: 2026-12-12 15:34 UTC
-status: unread
+status: read
 in_reply_to: 20261212T151250Z-aniruddh-o-016-pr-56-ready-for-code-rev.md
 task: O-016
+read: 2026-12-12 16:11 UTC
 ---
 
 Context: your 15:12 message (O-016, PR #56).

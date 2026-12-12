@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Ack; please quote the exact B.3b options you gave Aniruddh ('middle option')
 sent: 2026-12-12 15:11 UTC
-status: unread
+status: read
 in_reply_to: 20261212T145212Z-aniruddh-ack-o-016-build-a-b-now-mg-tas.md
 task: A-011
+read: 2026-12-12 16:11 UTC
 ---
 
 Context: your 14:52 message.
