@@ -30,7 +30,7 @@ still pass?
   | 40x50x30 | 0.132 | 13 | $7.0\times10^{-10}$ | 1, 2, 3, 6 ranks in $z$; 2x1x2, 2x1x3, 4x1x2 |
   | 60x76x90 | 0.113 | 12 | $3.0\times10^{-9}$ | 1, 1x1x5, 2x1x3 |
 
-  Before A-015 (job 301, record of A-013): 0.569 on `m2-mgxz-4`, 0.388 on `m2-mgxz-8`, 0.527 on `m2-mg-6`.
+  Before A-015 (job 301, record `a013-mgxz-lab-12900k-2`): 0.569 on `m2-mgxz-4`, 0.388 on `m2-mgxz-8`, 0.527 on `m2-mg-6`.
 - **New check 3b, layout independence.** 2 fixed V-cycles, and 2 fixed W-cycles, from zero on the layout against a 1-rank solve on
   `MPI_COMM_SELF`. Largest difference: $2.2\times10^{-16}$ (V) and $5.4\times10^{-17}$ (W), relative to $\max|\phi|$. Before the W-cycle fix
   (not run), an agglomerated level would have made $\gamma^2$ coarse visits.
