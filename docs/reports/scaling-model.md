@@ -144,7 +144,7 @@ and ranks per node (48, 128), 36 combinations in all. Efficiency at $10^5$ ranks
 | simplification | favours |
 |---|---|
 | GAMG coarse levels not modelled; reduction count only extrapolated | OpenFOAM |
-| pairwise $(P-1)\alpha$ all-to-all latency (real MPI posts all messages at once) | OpenFOAM |
+| pairwise $(P-1)\alpha$ all-to-all latency. Real MPI posts all messages at once, and for small messages libraries switch to Bruck-type $\lceil\log_2 P\rceil$ algorithms, so this is conservative for ours (orch's review of #30) | OpenFOAM |
 | no overlap of communication and compute (both measured ≈ 1 exposure; ours could overlap the transposes) | OpenFOAM |
 | full-bisection network, no contention | ours (all-to-all traffic is the most contention-sensitive) |
 | $c_\text{cell}$ from 4 laptop ranks; a server core gets less memory bandwidth | neither clearly: both codes are memory-bound |
