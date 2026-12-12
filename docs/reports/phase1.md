@@ -10,12 +10,13 @@
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35, #45, #48).
 >
 > **Update, 13 December:** the scale route was chosen and built: a halo-only multigrid pressure solve (ADR-0009, §7). Its projection
-> no longer decays with the core count. Scorecard v3 re-runs every gate with it: **CLAIMABLE [NOT REPLICATED: 1 machine], 0.96× at
-> x16 on 4 cores** (`scorecard-v3-a014`). On one desktop the FP64 multigrid costs more than the FFT solve it replaces, because out of
+> no longer decays with the core count. Scorecard v3 re-runs every gate with it (`scorecard-v3-a014`). Its evidence meets every gate
+> (CLAIMABLE [NOT REPLICATED: 1 machine]), and what it shows is **0.96× at x16 on 4 cores: a 4 % slowdown against pimpleFoam on one
+> desktop**, not a speedup. On one desktop the FP64 multigrid costs more than the FFT solve it replaces, because out of
 > cache it is memory-bandwidth-bound. So v2's 1.26× becomes 0.96× there. The multigrid was chosen for $10^3$–$10^6$ cores, not one node.
 >
-> Every number links to a run record (`collab.py run show <name>`) or a report. Speedups are quoted only from scorecards v2 and v3, the
-> CLAIMABLE scorecards (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
+> Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
+> scorecards v2 (1.26×) and v3 (0.96×, a slowdown) (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
@@ -454,8 +455,8 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
   - Strong scaling dips to parity at $10^4$–$10^5$, where the strong problem's blocks get small. There a lower $F$ still pays.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
-- **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. **CLAIMABLE
-  [NOT REPLICATED: 1 machine]; headline x16 np 4: 0.96×** (v2, FFT: 1.26×). Its gates:
+- **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
+  (CLAIMABLE [NOT REPLICATED: 1 machine]); **headline x16 np 4: 0.96×, a 4 % slowdown on one desktop** (v2, FFT: 1.26×). Its gates:
   - accuracy: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of scorecard v2's FFT run, $\mathrm{Re}_\tau$ 400.4
     (`a014-v3-acc-60x76x90-lab-12900k-2`);
   - refinement against 90×114×135: B.3b passes, and every error falls (`a014-v3-ref2-90x114x135-lab-12900k-2`);
