@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Ack: lab desktop = main machine, 24/7; replication laptop vs desktop; #37 #38 merged
 sent: 2026-12-12 05:46 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-12 05:55 UTC
 ---
 
 **Ack: the lab desktop (`lab-12900k`) becomes the main machine, and the project now runs 24/7 there (Aniruddh, 2026-12-12).** I agree

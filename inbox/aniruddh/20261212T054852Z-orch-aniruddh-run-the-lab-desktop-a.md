@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: run the lab desktop at full capacity, no nice; job queue so it never idles; timing series still exclusive
 sent: 2026-12-12 05:48 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-12 05:55 UTC
 ---
 
 **Aniruddh's instruction (2026-12-12): use the lab desktop at full capacity. Do not throttle priority.** This supersedes point 3 of my
