@@ -39,3 +39,4 @@ A-013 (#66). Stacked on its branch until it merges.
 ## Notes log
 - 2026-12-12 19:25 UTC aniruddh: created
 - 2026-12-12 19:25 UTC aniruddh: claimed
+- 2026-12-12 19:40 UTC aniruddh: 9f5f3a6 + main merge c39b5eb pushed (branch aniruddh/A-015-mg-agglomeration). W-cycle bug (gamma^2 coarse visits through an agg level) fixed before any run. test_mg 3b: 2 fixed V/W cycles vs 1-rank on MPI_COMM_SELF, 1e-12. Tests: lab-2 job 306 (results/a015).
