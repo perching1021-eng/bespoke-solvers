@@ -42,7 +42,9 @@ if [ -n "$MESH" ]; then
   gunzip -f 0/*.gz
   for f in 0/*; do
     case "$(foamDictionary -entry FoamFile/class -value "$f")" in
-      volVectorField) z="uniform (0 0 0)" ;; volSymmTensorField) z="uniform (0 0 0 0 0 0)" ;; *) z="uniform 0" ;;
+      volVectorField) z="uniform (0 0 0)" ;; volSymmTensorField) z="uniform (0 0 0 0 0 0)" ;;
+      volTensorField) z="uniform (0 0 0 0 0 0 0 0 0)" ;; volScalarField) z="uniform 0" ;;
+      *) echo "run_accuracy: no zero for field class of $f" >&2; exit 2 ;;
     esac
     foamDictionary -entry internalField -set "$z" "$f" >/dev/null
   done
