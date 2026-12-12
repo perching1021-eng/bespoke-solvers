@@ -1,8 +1,8 @@
 ---
 id: A-013
 title: Multigrid on a px x 1 x pz process grid (x split too): Channel + PoissonMG + run.dims (ADR-0009 build step a/b)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: [A-012]
@@ -40,3 +40,4 @@ ctest passes, including new `m2-mg-xz*` cases; a 2-D `mg` run reproduces the 1-D
 
 ## Notes log
 - 2026-12-12 18:32 UTC aniruddh: created
+- 2026-12-12 18:33 UTC aniruddh: claimed
