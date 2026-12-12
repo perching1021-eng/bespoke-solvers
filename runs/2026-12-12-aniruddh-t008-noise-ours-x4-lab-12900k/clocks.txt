@@ -1,0 +1,10 @@
+# Clocks and temperatures during this record's runs, 2026-12-12T08:35:20Z .. 2026-12-12T08:37:39Z (UTC), from the lab desktop's results/queue/thermal.log
+# (results/queue/monitor.sh, one line a minute; P_MHz and E_MHz are the mean current clocks of the P- and E-cores).
+# Power cap: RAPL PL1 = PL2 = 60 W for the whole package (bench/machines/aniruddh-lab-12900k.md). Per-core clocks fall as
+# more cores are busy, so strong-scaling efficiency on this machine is depressed for both codes; ratios at equal np stay fair.
+# The runs had the whole machine to themselves: queue slot X (no other job running, 1-minute load < 1.0 before each series).
+# utc load1 pkgC maxcoreC wmi1 wmi2 wmi3 wmi5 nvmeC P_MHz E_MHz pkg_throttle
+2026-12-12T08:34:49Z 1.80 70 70 34 55 71 57 50 3151 3007 26833
+2026-12-12T08:35:49Z 4.62 75 75 34 55 73 63 49 4342 3517 26869
+2026-12-12T08:36:49Z 2.37 74 74 34 55 71 58 49 4435 3290 26869
+2026-12-12T08:37:49Z 1.50 72 75 35 55 77 57 49 4385 3558 26869
