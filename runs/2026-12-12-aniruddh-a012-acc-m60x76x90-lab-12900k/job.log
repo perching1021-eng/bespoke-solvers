@@ -1,0 +1,10 @@
+== 290-X-a012-acc-d1 slot X start 2026-12-12T17:29:56Z load 0.91
+dd1cf9d solver(core,case): poisson.mg_guess=zero|previous|scaled (default zero: the previous stage's increment is a worse start than 0 in runs); PoissonMG::solve guessScale (A-012)
+== mg-tol1e-1 start 2026-12-12T17:30:01Z load 0.92
+== mg-tol1e-2 start 2026-12-12T17:30:01Z load 0.92
+== mg-fix1 start 2026-12-12T17:30:01Z load 0.92
+mg-tol1e-1 rc=0 5323.2683082707708 30923 0.19970125000038527 2026-12-12T17:47:02Z
+mg-tol1e-2 rc=0 5327.5736888388519 30923 0.17900153012218503 2026-12-12T18:05:57Z
+mg-fix1 rc=0 5325.1821690908419 30923 0.16921733396732697 2026-12-12T18:08:21Z
+end 2026-12-12T18:09:26Z
+== 290-X-a012-acc-d1 end 2026-12-12T18:09:26Z rc=0

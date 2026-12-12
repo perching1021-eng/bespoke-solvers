@@ -1,0 +1,179 @@
+{
+ "schema": 1,
+ "slug": "a012-acc-m60x76x90-lab-12900k",
+ "kind": "validation",
+ "question": "A-012: accuracy of poisson.solver=mg (guess zero) at mg_tol 1e-1, 1e-2 and fixed 1 cycle, full scorecard window from the o009 s1 restart, against o009-ours-60x76x90-v1 (2 sigma_comb A/B) and ADR-0003",
+ "created_utc": "2026-12-12T18:20:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "dd1cf9d",
+  "branch": "aniruddh/A-012-mg-prototype",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 290-X-a012-acc-d1: mpirun -n NP --map-by pe-list=...:ordered channel395 -grid grid-60x76x90.dat --set time.cfl=1.0 --set run.dims=1,NP --set poisson.solver=mg --set poisson.mg_guess=zero [--set poisson.mg_tol=T | --set poisson.mg_tol=0 --set poisson.mg_max_cycles=1] -init restart:(o009 s1) -steps 18923 -stats 1183 -every 12",
+ "parser": "validation (cases/channel395/validate/compare.py, via eval.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1"
+ },
+ "points": [],
+ "results": {
+  "runs": {
+   "mg-tol1e-1": {
+    "errors": {
+     "reference": {
+      "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+      "Re_tau": 392.24
+     },
+     "runs": {
+      "mg-tol1e-1": {
+       "U+": 0.048281598868215425,
+       "urms+": 0.08525874880805942,
+       "vrms+": 0.04380159745242902,
+       "wrms+": 0.055003421046207146,
+       "uv+": 0.01556365019556831,
+       "urms+_peak": 2.6221144884713956,
+       "urms+_peak_y+": 12.839948113386555,
+       "y_range_compared": [
+        0.0036874,
+        0.96319
+       ],
+       "u_tau": 0.007984271253,
+       "Re_tau": 399.21356265,
+       "Re_tau_rel_err": 0.010667247215189801,
+       "note": "",
+       "file": "/home/bespoke/bespoke-solvers/results/a012-acc/mg-tol1e-1/profile.csv",
+       "meta": {
+        "case": "channel395",
+        "solver": "channel395 dd1cf9d093 (60x76x90, 3 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.007984271253   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.007984168593   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=2248.941939, t1=5323.268308, samples=1478, steps=17740",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+       },
+       "avg_window_eddy_turnovers": 24.54625565034657,
+       "sigma": {
+        "U+": 0.0011847507006215476,
+        "urms+": 0.01575227875596414,
+        "vrms+": 0.0031616721512362886,
+        "wrms+": 0.008054450112307213,
+        "uv+": 0.00436563235866283
+       }
+      }
+     }
+    },
+    "mg_cycles_per_solve": 1.7273512,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0252099078
+   },
+   "mg-tol1e-2": {
+    "errors": {
+     "reference": {
+      "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+      "Re_tau": 392.24
+     },
+     "runs": {
+      "mg-tol1e-2": {
+       "U+": 0.047823480858909855,
+       "urms+": 0.08638475784656051,
+       "vrms+": 0.03921025584232936,
+       "wrms+": 0.058032636666363546,
+       "uv+": 0.016102506034937417,
+       "urms+_peak": 2.621923162173074,
+       "urms+_peak_y+": 12.835091542281239,
+       "y_range_compared": [
+        0.0036874,
+        0.96319
+       ],
+       "u_tau": 0.007981251289,
+       "Re_tau": 399.0625644499999,
+       "Re_tau_rel_err": 0.010284973291139015,
+       "note": "",
+       "file": "/home/bespoke/bespoke-solvers/results/a012-acc/mg-tol1e-2/profile.csv",
+       "meta": {
+        "case": "channel395",
+        "solver": "channel395 dd1cf9d093 (60x76x90, 3 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.007981251289   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.0079811498   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=2247.105600, t1=5327.573689, samples=1478, steps=17740",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+       },
+       "avg_window_eddy_turnovers": 24.585989906054614,
+       "sigma": {
+        "U+": 0.0007366034264161224,
+        "urms+": 0.007594548260344087,
+        "vrms+": 0.005139526453665227,
+        "wrms+": 0.004370488777168855,
+        "uv+": 0.010636270699287843
+       }
+      }
+     }
+    },
+    "mg_cycles_per_solve": 2.99991192,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0.0055821542
+   },
+   "mg-fix1": {
+    "errors": {
+     "reference": {
+      "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+      "Re_tau": 392.24
+     },
+     "runs": {
+      "mg-fix1": {
+       "U+": 0.050526153173030164,
+       "urms+": 0.08904042633517877,
+       "vrms+": 0.040811996998230446,
+       "wrms+": 0.05393363350990108,
+       "uv+": 0.015044849055099452,
+       "urms+_peak": 2.6257317615624327,
+       "urms+_peak_y+": 12.867843395496868,
+       "y_range_compared": [
+        0.0036874,
+        0.96319
+       ],
+       "u_tau": 0.00800161739,
+       "Re_tau": 400.08086949999995,
+       "Re_tau_rel_err": 0.01286296075949354,
+       "note": "",
+       "file": "/home/bespoke/bespoke-solvers/results/a012-acc/mg-fix1/profile.csv",
+       "meta": {
+        "case": "channel395",
+        "solver": "channel395 dd1cf9d093 (60x76x90, 2 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.00800161739   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.008001541628   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=2249.714779, t1=5325.182169, samples=1478, steps=17740",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+       },
+       "avg_window_eddy_turnovers": 24.60871335020191,
+       "sigma": {
+        "U+": 0.0009333340032323665,
+        "urms+": 0.0049154101416306216,
+        "vrms+": 0.00937676700429907,
+        "wrms+": 0.007110525031390245,
+        "uv+": 0.009725021030771263
+       }
+      }
+     }
+    },
+    "mg_cycles_per_solve": 1,
+    "mg_capped_solves": 0,
+    "mg_last_residual": 0
+   }
+  }
+ }
+}

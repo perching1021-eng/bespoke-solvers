@@ -1,0 +1,1 @@
+dd1cf9d solver(core,case): poisson.mg_guess=zero|previous|scaled (default zero: the previous stage's increment is a worse start than 0 in runs); PoissonMG::solve guessScale (A-012)

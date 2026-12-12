@@ -1,0 +1,11 @@
+== mg-tol1e-1
+[aniruddh-lab-12900k:2414456] Rank 0 bound to package[0][core:L0]
+[aniruddh-lab-12900k:2414456] Rank 1 bound to package[0][core:L2]
+[aniruddh-lab-12900k:2414456] Rank 2 bound to package[0][core:L4]
+== mg-tol1e-2
+[aniruddh-lab-12900k:2414455] Rank 0 bound to package[0][core:L6]
+[aniruddh-lab-12900k:2414455] Rank 1 bound to package[0][core:L8]
+[aniruddh-lab-12900k:2414455] Rank 2 bound to package[0][core:L10]
+== mg-fix1
+[aniruddh-lab-12900k:2414457] Rank 0 bound to package[0][core:L12]
+[aniruddh-lab-12900k:2414457] Rank 1 bound to package[0][core:L14]
