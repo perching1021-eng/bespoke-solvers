@@ -1,8 +1,8 @@
 ---
 id: A-014
 title: Scorecard v3 with poisson.solver=mg throughout (ADR-0009 step 3): accuracy, 590 hold-out, 90x114x135 refinement, timing on 2 machines
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: bench
 depends: [A-012]
@@ -29,3 +29,4 @@ fallback (ADR-0009).
 
 ## Notes log
 - 2026-12-12 19:21 UTC aniruddh: created
+- 2026-12-12 19:21 UTC aniruddh: claimed
