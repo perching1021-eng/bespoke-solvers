@@ -1,8 +1,8 @@
 ---
 id: A-023
 title: Multigrid ghost exchange: both neighbours at once, skip the exchange of a zero-filled level, per-level ghost split (after A-021: ghosts 23 % of the solve at np 5)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -34,3 +34,4 @@ F falls by more than the repeat spread at np 4/5/8, results identical, ctest gre
 
 ## Notes log
 - 2026-12-12 22:24 UTC aniruddh: created
+- 2026-12-12 22:24 UTC aniruddh: claimed
