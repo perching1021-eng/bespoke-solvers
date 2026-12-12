@@ -1,0 +1,25 @@
+# Clocks and temperatures during this record's runs, 2026-12-12T18:10:08Z .. 2026-12-12T18:25:43Z (UTC), from the lab desktop's results/queue/thermal.log
+# (results/queue/monitor.sh, one line a minute; P_MHz and E_MHz are the mean current clocks of the P- and E-cores).
+# Power: thermald --adaptive moves the package's long-term RAPL limit (PL1) every few seconds, seen 56-80 W (PL2 90 W), to
+# hold the package near 90-97 C under load: the machine is cooling-limited (bench/machines/aniruddh-lab-12900k.md). Per-core
+# clocks fall as more cores are busy and as the package heats, so strong-scaling efficiency here is depressed for both codes.
+# Ratios at equal np are fair only to the extent both codes heat the package alike; the lines below show what each run saw.
+# The runs had the whole machine to themselves: queue slot X (no other job running, 1-minute load < 1.0 before each series).
+# utc load1 pkgC maxcoreC wmi1 wmi2 wmi3 wmi5 nvmeC P_MHz E_MHz pkg_throttle
+2026-12-12T18:10:07Z 0.84 51 51 35 55 62 52 53 2738 2800 97892
+2026-12-12T18:11:07Z 5.22 90 90 35 56 90 90 49 3729 3024 97892
+2026-12-12T18:12:07Z 7.04 90 90 36 56 89 97 50 3312 3015 97892
+2026-12-12T18:13:07Z 7.69 85 85 36 57 85 98 51 2904 3002 97892
+2026-12-12T18:14:07Z 7.89 84 84 36 57 85 96 51 3268 2994 97892
+2026-12-12T18:15:07Z 8.03 85 85 37 57 85 96 51 3135 2987 97892
+2026-12-12T18:16:07Z 8.08 85 85 37 57 85 96 51 3425 3003 97892
+2026-12-12T18:17:07Z 8.07 86 86 37 58 85 96 52 3331 3005 97892
+2026-12-12T18:18:08Z 8.02 85 85 37 58 85 96 52 3629 2997 97892
+2026-12-12T18:19:08Z 8.01 86 86 37 58 85 97 52 3387 3001 97892
+2026-12-12T18:20:08Z 8.00 86 86 37 58 85 97 52 3428 2998 97892
+2026-12-12T18:21:08Z 8.07 85 85 38 59 85 97 52 3424 2994 97892
+2026-12-12T18:22:08Z 5.59 88 89 38 59 89 88 53 4118 3119 99084
+2026-12-12T18:23:08Z 3.95 90 90 38 59 90 82 52 4263 3242 99084
+2026-12-12T18:24:08Z 3.35 89 89 38 59 89 81 52 4272 3094 99921
+2026-12-12T18:25:08Z 3.16 90 90 38 59 89 79 52 4150 3119 99921
+2026-12-12T18:26:08Z 2.03 45 47 37 58 45 64 52 808 799 99926

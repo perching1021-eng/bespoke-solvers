@@ -1,0 +1,1 @@
+c8fda9c test(mg): convergence-factor check < 0.6 (0.53 with z blocks of 5 on 6 ranks); README: convergence by layout (A-012)

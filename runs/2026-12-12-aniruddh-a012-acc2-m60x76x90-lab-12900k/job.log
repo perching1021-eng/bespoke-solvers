@@ -1,0 +1,23 @@
+== 291-X-a012-acc2-d1 slot X start 2026-12-12T18:09:38Z load 0.64
+c8fda9c test(mg): convergence-factor check < 0.6 (0.53 with z blocks of 5 on 6 ranks); README: convergence by layout (A-012)
+== ctest 2026-12-12T18:09:41Z
+ctest rc=0
+ 1/12 Test  #1: test_config_np1 ..................   Passed    0.15 sec
+ 2/12 Test  #2: test_core_mpi_np2 ................   Passed    0.10 sec
+ 3/12 Test  #3: test_procgrid ....................   Passed    0.05 sec
+ 4/12 Test  #4: solver_m1 ........................   Passed    1.33 sec
+ 5/12 Test  #5: solver_m2 ........................   Passed    4.18 sec
+ 6/12 Test  #6: solver_m3 ........................   Passed    7.94 sec
+ 7/12 Test  #7: solver_m4 ........................   Passed    1.81 sec
+ 8/12 Test  #8: solver_restart ...................   Passed    6.13 sec
+ 9/12 Test  #9: solver_golden ....................   Passed    1.37 sec
+10/12 Test #10: solver_fftw_plan .................   Passed    0.72 sec
+11/12 Test #11: solver_outputs ...................   Passed    2.29 sec
+12/12 Test #12: solver_comm_plan .................   Passed    0.74 sec
+100% tests passed out of 12
+== mg2-fix1 start 2026-12-12T18:10:08Z load 0.77
+== mg2-tol1e-1 start 2026-12-12T18:10:08Z load 0.77
+mg2-tol1e-1 rc=0 5310.710682762875 30923 0.18654641392026347 2026-12-12T18:21:26Z
+mg2-fix1 rc=0 5339.4712783526275 30923 0.17966641894709068 2026-12-12T18:25:43Z
+end 2026-12-12T18:26:48Z
+== 291-X-a012-acc2-d1 end 2026-12-12T18:26:48Z rc=0
