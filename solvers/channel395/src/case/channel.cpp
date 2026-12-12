@@ -196,7 +196,10 @@ void Channel::project(double adt) {
             }
         }
     const double ts = MPI_Wtime();
-    if (mg_) mg_->solve(div_, phi_);
+    if (mg_) {   // phi is the pressure increment over the stage: scale the previous one by the stage-length ratio
+        mg_->solve(div_, phi_, P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0);
+        mgLastAdt_ = adt;
+    }
     else poisson_->solve(div_, phi_);
     timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);

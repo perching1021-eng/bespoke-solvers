@@ -44,7 +44,8 @@
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 1, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
-//   (no alias) poisson.mg_guess previous: previous | zero, the first iterate of each solve
+//   (no alias) poisson.mg_guess zero: zero | previous | scaled, the first iterate of each solve: 0 (the previous pressure),
+//              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
 //   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's
 //
 // Output in the output folder:
@@ -182,10 +183,11 @@ int run(Env& env) {
         P.mg.maxCycles = int(cfg.get<long>("poisson.mg_max_cycles", P.mg.maxCycles));
         P.mg.pre = int(cfg.get<long>("poisson.mg_pre", P.mg.pre));
         P.mg.post = int(cfg.get<long>("poisson.mg_post", P.mg.post));
-        const std::string mg = cfg.get<std::string>("poisson.mg_guess", "previous");
-        if (mg == "previous") P.mg.warm = true;
-        else if (mg == "zero") P.mg.warm = false;
-        else ch395::core::fatal(env, "poisson.mg_guess: expected previous or zero (got '" + mg + "')");
+        const std::string mg = cfg.get<std::string>("poisson.mg_guess", "zero");
+        P.mg.warm = (mg == "previous" || mg == "scaled");
+        P.mgGuessScaled = (mg == "scaled");
+        if (!(P.mg.warm || mg == "zero"))
+            ch395::core::fatal(env, "poisson.mg_guess: expected zero, previous or scaled (got '" + mg + "')");
         const std::string cy = cfg.get<std::string>("poisson.mg_cycle", "v");
         if (cy == "v") P.mg.gamma = 1;
         else if (cy == "w") P.mg.gamma = 2;
@@ -257,7 +259,7 @@ int run(Env& env) {
     } else {
         log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
-                 P.mg.maxCycles, P.mg.aniso, P.mg.warm ? "warm" : "cold");
+                 P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"));
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";

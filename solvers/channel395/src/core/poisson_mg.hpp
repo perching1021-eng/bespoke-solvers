@@ -27,7 +27,7 @@ struct MgOptions {
     double tol = 1e-6;         // stop when ||r - L phi||_2 / ||r||_2 <= tol; 0: always run maxCycles cycles (fewer reductions)
     int maxCycles = 30;        // with tol > 0: the cap (exceeding it is counted, not fatal); with tol == 0: the cycle count
     int pre = 1, post = 1;     // smoothing sweeps before / after the coarse correction (a sweep = red lines then black)
-    bool warm = true;          // start from the previous solve's phi (else from 0)
+    bool warm = false;         // start from the previous solve's phi times solve()'s guessScale (else from 0)
     double aniso = 2.0;        // coarsen a direction only while its spacing is < aniso x the smallest coarsenable spacing
     int gamma = 1;             // coarse-grid visits per level: 1 = V-cycle, 2 = W-cycle
 };
@@ -41,8 +41,9 @@ public:
     PoissonMG(const PoissonMG&) = delete;
     PoissonMG& operator=(const PoissonMG&) = delete;
 
-    // rhs: interior read (X layout). phi: interior set; ghosts untouched (exchange them after).
-    void solve(const Field& rhs, Field& phi);
+    // rhs: interior read (X layout). phi: interior set; ghosts untouched (exchange them after). guessScale: with warm, the first
+    // iterate is guessScale x the previous solution (e.g. the ratio of RK stage lengths for a pressure increment).
+    void solve(const Field& rhs, Field& phi, double guessScale = 1.0);
 
     // Counters over all solves so far (this rank).
     long solves() const { return solves_; }

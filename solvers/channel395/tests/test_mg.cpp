@@ -54,6 +54,7 @@ static int run(int argc, char** argv) {
     MgOptions o;
     o.tol = 1e-11;
     o.maxCycles = 80;
+    o.warm = true;
     PoissonMG mg(d, dx, dz, a, b, c, o);
     if (d.rank == 0)
         std::printf("ranks %d, process grid %d x %d x %d, mesh %dx%dx%d, levels %s\n", d.size, d.dims[0], d.dims[1],
@@ -128,6 +129,7 @@ static int run(int argc, char** argv) {
     {
         MgOptions t;
         t.tol = 1e-6;
+        t.warm = true;
         PoissonMG mt(d, dx, dz, a, b, c, t);
         Field q(d.n);
         const int reps = 20;

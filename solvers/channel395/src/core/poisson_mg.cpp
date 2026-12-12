@@ -361,7 +361,7 @@ void PoissonMG::vcycle(int l) {
     }
 }
 
-void PoissonMG::solve(const Field& rhs, Field& phi) {
+void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
     Level& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
     double rr = 0;
@@ -375,6 +375,8 @@ void PoissonMG::solve(const Field& rhs, Field& phi) {
         }
     if (!o_.warm || solves_ == 0)
         std::fill(L.phi.begin(), L.phi.end(), 0.0);
+    else if (guessScale != 1.0)
+        for (double& v : L.phi) v *= guessScale;
     auto topSum = [&]() {
         double s = 0;
         for (int k = 0; k < nz; ++k) {

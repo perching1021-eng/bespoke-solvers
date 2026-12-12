@@ -39,6 +39,7 @@ struct Params {
     PressureGuess pressureGuess = PressureGuess::Previous; // time.pressure_guess (O-016; used with Last only)
     PoissonSolver poissonSolver = PoissonSolver::Fft;      // poisson.solver (A-012)
     core::MgOptions mg;                                    // poisson.mg_* (A-012; used with Mg only)
+    bool mgGuessScaled = false;                            // poisson.mg_guess=scaled: previous phi x (this a dt / last a dt)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -109,6 +110,7 @@ private:
     core::Field phi_, div_;
     std::unique_ptr<core::PoissonFFT> poisson_;
     std::unique_ptr<core::PoissonMG> mg_;
+    double mgLastAdt_ = 0;             // the last projection's a dt (poisson.mg_guess=scaled)
     void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
     core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
     bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)
