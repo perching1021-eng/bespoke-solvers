@@ -1,0 +1,147 @@
+{
+ "schema": 1,
+ "slug": "o016-cfl-scan-m60x76x90",
+ "kind": "validation",
+ "question": "O-016: the largest time.cfl at which time.pressure_stages=last (guess previous) matches all (o009-ours-60x76x90-v1) within 2 sigma; last at time.cfl 0.75 and 0.6, same restart and simulated window",
+ "created_utc": "2026-12-12T17:23:00Z",
+ "agent": "aniruddh",
+ "machine": "aniruddh-lab-12900k",
+ "git": {
+  "describe": "b243259",
+  "branch": "aniruddh/O-016-pressure-once (merged as #56)",
+  "dirty": false
+ },
+ "host": {
+  "hostname": "aniruddh-lab-12900k",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "logical_cpus": 24
+ },
+ "command": "results/queue job 250-X-o016-cfl-scan-d1: mpirun -n 4 --map-by pe-list=...:ordered channel395 -grid grid-60x76x90.dat --set time.cfl=C --set time.pressure_stages=last --set time.pressure_guess=previous -init restart:(o009 s1 restart) -steps N -stats S -every E (C 0.75: 25231/1577/16; C 0.6: 31538/1972/20)",
+ "parser": "validation (cases/channel395/validate/compare.py, via results/o016/eval.py)",
+ "env": {
+  "OMP_NUM_THREADS": "1",
+  "mpi_ranks": "4"
+ },
+ "points": [],
+ "results": {
+  "errors": {
+   "cfl075-previous": {
+    "reference": {
+     "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+     "Re_tau": 392.24
+    },
+    "runs": {
+     "cfl075-previous": {
+      "U+": 0.03934855615422087,
+      "urms+": 0.09353164836056557,
+      "vrms+": 0.0411641119569667,
+      "wrms+": 0.05533888730849791,
+      "uv+": 0.013478777357362996,
+      "urms+_peak": 2.6412351466310917,
+      "urms+_peak_y+": 12.719382277582769,
+      "y_range_compared": [
+       0.0036874,
+       0.96319
+      ],
+      "u_tau": 0.00790929974,
+      "Re_tau": 395.464987,
+      "Re_tau_rel_err": 0.0011771822784810324,
+      "note": "",
+      "file": "/home/bespoke/bespoke-solvers/results/o016/d1/cfl075-previous/profile.csv",
+      "meta": {
+       "case": "channel395",
+       "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 0.75, WALE)",
+       "nu": "2e-05",
+       "delta": "1",
+       "u_tau": "0.00790929974   (mean driving force f: u_tau^2 = f delta)",
+       "u_tau_wall": "0.007909159626   (nu dU/dy from the first cell centre; viscous part only)",
+       "averaging": "t0=2258.544308, t1=5409.399604, samples=1478, steps=23654",
+       "window": "full",
+       "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+      },
+      "avg_window_eddy_turnovers": 24.921058973430426,
+      "sigma": {
+       "U+": 0.000951980220776344,
+       "urms+": 0.009942139948891844,
+       "vrms+": 0.0028697692071837865,
+       "wrms+": 0.0033855680233256524,
+       "uv+": 0.002570613211601367
+      }
+     }
+    }
+   },
+   "cfl06-previous": {
+    "reference": {
+     "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+     "Re_tau": 392.24
+    },
+    "runs": {
+     "cfl06-previous": {
+      "U+": 0.047216723610984467,
+      "urms+": 0.08598446482150067,
+      "vrms+": 0.038969287460755696,
+      "wrms+": 0.0575100272387214,
+      "uv+": 0.014326136650652379,
+      "urms+_peak": 2.6434581561441313,
+      "urms+_peak_y+": 12.82226021267896,
+      "y_range_compared": [
+       0.0036874,
+       0.96319
+      ],
+      "u_tau": 0.007973272377,
+      "Re_tau": 398.66361885,
+      "Re_tau_rel_err": 0.00927498443037969,
+      "note": "",
+      "file": "/home/bespoke/bespoke-solvers/results/o016/d1/cfl06-previous/profile.csv",
+      "meta": {
+       "case": "channel395",
+       "solver": "channel395 b243259c68 (60x76x90, 4 ranks, dt adaptive CFL 0.6, WALE)",
+       "nu": "2e-05",
+       "delta": "1",
+       "u_tau": "0.007973272377   (mean driving force f: u_tau^2 = f delta)",
+       "u_tau_wall": "0.007973164106   (nu dU/dy from the first cell centre; viscous part only)",
+       "averaging": "t0=2249.661766, t1=5325.410106, samples=1478, steps=29566",
+       "window": "full",
+       "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+      },
+      "avg_window_eddy_turnovers": 24.523779277925605,
+      "sigma": {
+       "U+": 0.000785699325849579,
+       "urms+": 0.0029697354174956043,
+       "vrms+": 0.007337164923803275,
+       "wrms+": 0.007341398421850133,
+       "uv+": 0.0030296526576716657
+      }
+     }
+    }
+   }
+  },
+  "reference_all_cfl1": "o009-ours-60x76x90-v1",
+  "shift_last_minus_all": {
+   "cfl1": {
+    "U+": -0.0207,
+    "Re_tau": -8.6
+   },
+   "cfl075": {
+    "U+": -0.0104,
+    "Re_tau": -4.2
+   },
+   "cfl06": {
+    "U+": -0.0026,
+    "Re_tau": -1.0
+   },
+   "cfl05_same_cfl_all": {
+    "U+": -0.0027,
+    "Re_tau": -1.1
+   }
+  },
+  "ab_within_2sigma": {
+   "cfl075": false,
+   "cfl06": true
+  },
+  "adr0003": {
+   "cfl075": "pass",
+   "cfl06": "pass"
+  }
+ }
+}
