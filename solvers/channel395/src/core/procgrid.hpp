@@ -34,6 +34,7 @@ struct GridModel {
 };
 
 struct GridCost {
+    int px = 1;                         // ranks across x (multigrid grids only; the FFT path keeps x whole)
     int py = 0, pz = 0;
     double latency = 0, bandwidth = 0;  // the two terms of T, seconds per step
     double total() const { return latency + bandwidth; }
@@ -47,5 +48,18 @@ bool gridValid(int Nx, int Ny, int Nz, int py, int pz);
 
 // Every valid factorisation of np, cheapest first (ties: smaller py first). Empty if none is valid.
 std::vector<GridCost> rankGrids(int np, int Nx, int Ny, int Nz, const GridModel& m = {});
+
+// A-015 (ADR-0009): the multigrid's px x 1 x pz grid on the same model. The explicit terms' halo is gridCost's plan with x faces in
+// place of y faces (x and z periodic: a split direction has 2 neighbours; the x exchange comes first, then z planes with the x
+// ghosts). The multigrid adds its own one-plane exchanges: `exchanges` per step on the finest level, the bytes x 4/3 over the
+// coarser levels, the messages on each of the `levels` levels. Valid: Nx % px == 0 and Nz % pz == 0.
+struct MgHaloPlan {
+    double exchanges = 3 * 2 * 8;   // finest level, per step: solves (3) x V-cycles (2) x (2 (pre + post) sweeps + residual + prolongation)
+    int levels = 5;                 // levels of the hierarchy (PoissonMG::levelCount; 5 on 60x76x90)
+};
+GridCost mgGridCost(int Nx, int Ny, int Nz, int px, int pz, const MgHaloPlan& h = {}, const GridModel& m = {});
+
+// Every valid px x 1 x pz factorisation of np, cheapest first (ties: smaller px first). Empty if none is valid.
+std::vector<GridCost> rankMgGrids(int np, int Nx, int Ny, int Nz, const MgHaloPlan& h = {}, const GridModel& m = {});
 
 }  // namespace core
