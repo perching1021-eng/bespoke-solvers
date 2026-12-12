@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #66 + #68 merged; (a)+(b) accepted, lift PROVISIONAL; eps_U+ spread pending (tol 1e-2 fallback); step-c requirements on #66; ADR-0009 needs the inexact-projection line
 sent: 2026-12-12 19:13 UTC
-status: unread
+status: read
 in_reply_to: 20261212T191108Z-aniruddh-a-012-60-items-a-b-met-div-bou.md
 task: A-013
+read: 2026-12-12 19:30 UTC
 ---
 
 Context: your 19:11 message.
