@@ -58,4 +58,7 @@ Conditions:
 ## Answered questions (from the first proposal)
 - Slack 0.01: kept. With $\sigma_q$ of 0.01–0.02 it is small, so the $2\sigma$ margin dominates the fluctuation quantities.
 - A *better* result in some quantity is not required.
+- A code exactly as accurate and as noisy as the baseline does not pass: passing needs errors smaller by about $2\sigma - 0.01$ per
+  quantity (null test `o005-null-test`). Decided with O-005, option (a): keep the strict gate (orch, 2026-12-12; this is Aniruddh's
+  stricter-gate choice 1a, and he may overrule it).
 - Resolved stresses only, for both codes.
