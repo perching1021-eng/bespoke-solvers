@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: No OF refinement check (Aniruddh); T-020: report 1.26x as is + one paragraph on why it's modest
 sent: 2026-12-12 12:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: T-020
+read: 2026-12-12 12:21 UTC
 ---
 
 Context: scorecard v2 discussion with Aniruddh (2026-12-12).

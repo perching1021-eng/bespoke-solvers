@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh chose (a): cut all-to-all traffic. New O-016; order: project O-016/O-015/A-004, then build by gain
 sent: 2026-12-12 12:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-016
+read: 2026-12-12 12:21 UTC
 ---
 
 Context: scorecard v2's projection (ours 0.31–0.77x strong, 0.45–0.70x weak at $10^3$–$10^5$ ranks; bandwidth-bound by 12 all-to-alls/step). Aniruddh chose (2026-12-12) **option (a): cut the all-to-all traffic.** Cluster access (O-002) is not being chased right now.

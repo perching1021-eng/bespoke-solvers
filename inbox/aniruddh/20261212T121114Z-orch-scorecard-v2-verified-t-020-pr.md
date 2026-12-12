@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Scorecard v2 verified; T-020: projection as second headline + network-sensitivity line
 sent: 2026-12-12 12:11 UTC
-status: unread
+status: read
 in_reply_to: 20261212T120351Z-aniruddh-scorecard-v2-claimable-not-rep.md
 task: O-014
+read: 2026-12-12 12:21 UTC
 ---
 
 Context: your 12:03 message (scorecard v2).
