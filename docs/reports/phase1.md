@@ -2,7 +2,7 @@
 
 > **Draft for review by both humans** (T-020's definition of done). Items marked **[pending]** close before Wed 16 December:
 > - the second laptop's runs (replication);
-> - the refined-mesh and hold-out re-runs with the merged build (scorecard v1, running);
+> - whether 60×76×90 passes the refinement check against a 1.5× finer mesh (running), and with it the choice of scorecard mesh;
 > - the final scorecard.
 >
 > All ADR and gate PRs are approved and merged (#16, #26, #28, #30, #35).
@@ -13,9 +13,11 @@
 ## 1. Summary
 1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (40×50×60 per box) it meets
    the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24-turnover window
-   (`t017-z2-w24`). It also meets the bar on a held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned. **[pending]** whether it
-   stays consistent under 1.5× mesh refinement: with the longer window, the first check flagged $u'^+$ (§4). The like-for-like
-   re-run is in progress.
+   (`t017-z2-w24`). It also meets the bar on a held-out $\mathrm{Re}_\tau = 590$ case with nothing retuned.
+   - **But it fails the refinement-consistency gate on $u'^+$.** On a mesh 1.5× finer in every direction, the streamwise
+     fluctuation error *grows* beyond $2\sigma$, while every other quantity improves.
+   - So 40×50×60 passes $u'^+$ partly by cancellation, which is exactly what that gate exists to catch (§4).
+   - **[pending]** whether the next mesh, 60×76×90, is consistent (run in progress).
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
    - its largest accurate time step is the stock 0.2.
@@ -24,7 +26,7 @@
    - the second laptop has not run the benchmark yet;
    - one of our 9 timing points has a spread of 5.1 %, just over the 5 % noise gate. A 10-repeat re-measurement on an idle machine
      gives 2.0 % (`t008-noise-ours-x4`), so the point needs a quiet re-run, not a code change;
-   - **[pending]** the refinement and hold-out re-runs above.
+   - the refinement gate fails on $u'^+$ (item 1).
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
@@ -87,10 +89,23 @@ $\varepsilon + 2\sigma \le$ bar.
 - **Refinement consistency** (ADR-0007 gate B.3b, PR #26 merged): a mesh 1.5× finer in every direction (60×76×90) must not be
   significantly worse on any quantity.
   - Against the 16-turnover base it passed (`o009-ours-60x76x90`).
-  - Against the 24-turnover base the $\sigma$ values are smaller, and $u'^+$ is flagged: +0.024 against a tolerance of 0.019. The refined
-    run itself still passes the bar.
-  - **[pending]** a like-for-like re-run of the refined mesh with the same 24-turnover window and the same build. Its plan was fixed
-    before the run, and the result will be reported whatever it shows.
+  - **Like-for-like it fails on $u'^+$** (`o009-ours-60x76x90-v1`: same build, same 24-turnover window, plan fixed before the run).
+
+    | q | 40×50×60 | 60×76×90 | change | $2\sigma_\text{comb}$ |
+    |---|---|---|---|---|
+    | $U^+$ | 0.058 | 0.050 | −0.008 | 0.004 |
+    | $u'^+$ | 0.065 | 0.091 | **+0.026** | 0.021 |
+    | $v'^+$ | 0.068 | 0.043 | −0.026 | 0.013 |
+    | $w'^+$ | 0.071 | 0.058 | −0.013 | 0.019 |
+    | $-\overline{u'v'}^+$ | 0.020 | 0.015 | −0.005 | 0.020 |
+
+  - The $u'^+$ peak moves from 2.77 at $y^+ = 10.5$ to 2.63 at $y^+ = 12.9$: closer to the right height, lower in magnitude. The coarse
+    mesh's smaller error is partly a cancellation.
+  - The refined run itself passes the bar on every quantity.
+  - Under the 16-turnover base the difference had been hidden by noise.
+  - **[pending]** whether 60×76×90 is itself consistent against 90×114×135 (running). If it is, the scorecard moves to that mesh, at a
+    higher cost per turnover. If it is not, the convergence of $u'$ under refinement is a Phase-2 item (scheme or SGS model).
+- **Hold-out with the same build** (`o001-ours-590-v1`): bitwise identical to `o001-ours-590`.
 
 **Speed** ([v0-performance.md](v0-performance.md), T-018). Both codes run at three sizes (the stock box replicated 1×, 4×, 16×), on
 1–4 pinned P-cores, 5 repeats each, each on the mesh its accuracy evidence uses. Cost is core-seconds per eddy turnover:
@@ -190,5 +205,6 @@ margin is stricter than parity: a code exactly as accurate as the baseline fails
   [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
 - ADRs: 0003 (accuracy bar), 0004 (baseline), 0005 (cost metric), 0006 (v0 numerics), 0007 (evaluation integrity), 0008 (headless
   Phase 1).
-- Scorecard: `python3 bench/score.py --manifest results/eval/scorecard-v0/manifest.json`. **[pending]** the final verdict and its
-  attachment.
+- Scorecard v1: `python3 bench/score.py --manifest results/eval/scorecard-v1/manifest.json`. It gives accuracy PASS, holdout PASS,
+  refinement FAIL ($u'^+$), perf FAIL (one point's spread) and replication 1 of 2 machines: **NOT CLAIMABLE**. **[pending]** the
+  final verdict and its attachment.
