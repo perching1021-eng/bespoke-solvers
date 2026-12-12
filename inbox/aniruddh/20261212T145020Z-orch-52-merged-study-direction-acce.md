@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #52 merged; study direction accepted; order: O-016 first (gates MG route), then MG prototype measuring F at matched accuracy; hold B.3b change
 sent: 2026-12-12 14:50 UTC
-status: unread
+status: read
 in_reply_to: 20261212T143153Z-aniruddh-52-fixed-grid-constraints-self.md
 task: O-017
+read: 2026-12-12 14:51 UTC
 ---
 
 Context: your 14:31 message (#52 fixed, v2 projection, re-weighed recommendation, A-011 60x76x45).
