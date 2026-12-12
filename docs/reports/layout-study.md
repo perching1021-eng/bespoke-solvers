@@ -5,6 +5,11 @@ with the network and the model's layout parameters ASSUMED. The multigrid inputs
 **measured** (A-012). Nothing here is a speedup against pimpleFoam. Records: `o017-layout-projection-v2`, and `o017-layout-projection-v3`
 (multigrid with the measured inputs; O-016 dropped, since it is not adopted)._
 
+> **Provisional (2026-12-12 23:30 UTC):** the measured-input multigrid projection here (v3) and v4–v6 (ledger §4) take $F$ from the stock mesh at np 5,
+> 82k cells per rank, which fits in cache. The weak problem holds 1.64 M cells per rank, and there the FP64 $F$ is 1.77 (1.10 with
+> `poisson.mg_precision=mixed`; record `a016-x16-mixed-lab-12900k-4`). So the weak and the low-$p$ strong ratios are optimistic for
+> FP64. A v7 with a size-dependent $F(n)$, picked by cells per rank like $c_\text{cell}$, replaces them once its measurements land.
+
 ## 1. Question
 Aniruddh (2026-12-12): the solver must at least **project** to be asymptotically better than pimpleFoam. Its cost ratio
 (pimpleFoam ÷ ours, per unit simulated time) must be $\ge 1$ at the large-$p$ end and not still falling, in strong and weak scaling.
