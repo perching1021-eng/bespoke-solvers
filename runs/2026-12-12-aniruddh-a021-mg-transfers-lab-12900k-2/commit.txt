@@ -1,0 +1,1 @@
+2cbd544 solver(core): PoissonMG transfers vectorisable: restriction along the row and prolongation from a z-blended row, specialised on the factor (A-021)
