@@ -37,6 +37,30 @@ $$\text{score} = \frac{G \cdot C \cdot R}{E}$$
 Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
 yet, go in the second table with the phase in which they can be tried.
 
+## O-017 layout candidates (2026-12-12): asymptotic class first, scored after the projection
+O-017 (Aniruddh via orch) asks for a layout whose projection is **asymptotically** at least pimpleFoam's. The cost being attacked: the
+as-built projection falls from 0.77 to 0.31 (strong) and from 0.70 to 0.28 (weak) between $10^3$ and $10^5$/$10^6$ ranks on 60x76x90.
+Ours is bandwidth-bound from about $3 \cdot 10^3$ (record `o016-projection-asymptote`, PROJECTED, network ASSUMED).
+
+Rows below are classified by how the ratio ours/pimpleFoam behaves as $p \to \infty$ in the ADR-0007 C.7 weak family (periodic extents
+grow, $N_y$ fixed). pimpleFoam is modelled flat (compute-bound, halo + $\log p$ reductions). $G$ and the score come once the O-017
+`bench/model` rows exist.
+
+| Card | Novelty | Asymptotic class (weak) | Why | Status |
+|---|---|---|---|---|
+| as built ($x$-pencils) | — | decays like $1/p$ (latency), $p^{1/4}$ halo growth | $z$-comm $\ge p/N_y$ partners, pencils span the growing $x$ | baseline |
+| [y-pencil-home-layout](techniques/y-pencil-home-layout.md) | established | decays like $p^{-1/2}$ (latency) or $p^{-1/3}$ (bisection) | halo flat, rank cap $N_x N_z$; all-to-all remains (2 inter-node per solve if $p_x \le R$) | O-017 candidate 1 |
+| [distributed-tridiagonal-pcr](techniques/distributed-tridiagonal-pcr.md) | recent | as the $y$-pencil row, with smaller communicators ($p_y \le$ about 19–38) | drops the $y$-transposes only; the periodic-direction transposes remain in our weak family | O-017 candidate 2 (A-004) |
+| [halo-only-multigrid-pressure](techniques/halo-only-multigrid-pressure.md) | established | **flat** ($O(\log p)$ latency, no all-to-all) | the same class as pimpleFoam; the constant is 4–14x our direct solve (CaNS-EIGEN, claimed) | O-017 candidate 3 |
+| [node-aware-alltoall](techniques/node-aware-alltoall.md) | recent | does not change the class; cuts inter-node bytes and messages by constant factors | applies on top of any FFT layout | O-017 candidate 4 |
+| [bisection-limited-alltoall](techniques/bisection-limited-alltoall.md) | established | anti-pattern in projections | makes every FFT row decay faster beyond a full-bisection island | O-017 network scenario |
+
+**Reading.** Only a halo-only pressure solve is in pimpleFoam's asymptotic class. Every all-to-all layout eventually decays relative to a
+flat bar, so for those rows "asymptotically $\ge 1$" has to be read at the largest $p$ projected ($10^6$), together with the remaining
+slope. The study note (`docs/reports/layout-study.md`) will propose a quantitative reading for orch. One more caveat: on 60x76x90, even the flat row
+projects to roughly 0.6–0.95 (our compute-bound advantage there is only about 1.3 with O-016). So the mesh (A-011 and any B.3b
+decision) matters as much as the layout.
+
 ## Now (gain at the target scale; testable on the laptop or the cluster now)
 Re-ranked 2026-12-12 with the T-019 cost fractions at the target (below); the O-012 rows are merged into the ranking.
 
