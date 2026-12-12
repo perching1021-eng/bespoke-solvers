@@ -274,15 +274,19 @@ def gate_perf(card, spec, man, base):
         best = {m: v[max(v)] for m, v in head.items() if v[max(v)]}
         card.p(f"  headline ({ps['headline_size']}, max common np) speedup per machine: "
                + ", ".join(f"{m}: {s:.2f}x" for m, s in best.items()))
+        note = ""
         if len(best) < rep["min_machines"]:
             st = INC
             card.why("replication", st, f"measured on {len(best)} machine(s), need {rep['min_machines']}")
-        else:
+        elif len(best) == 1:      # allowed by the spec (Phase 1, ADR-0007 C.6 amendment), but never shown as replicated
+            st, note = PASS, f" (min_machines {rep['min_machines']}): NOT REPLICATED, 1 machine only"
+        else:                     # >= 2 machines measured: they must agree, whatever min_machines is
             vals = list(best.values())
             rel = (max(vals) - min(vals)) / statistics.median(vals)
             st = PASS if rel <= rep["max_rel_diff"] else FAIL
+            note = f" ({len(best)} machines, disagreement {rel:.0%}, limit {rep['max_rel_diff']:.0%})"
             card.why("replication", st, f"machines disagree by {rel:.0%} > {rep['max_rel_diff']:.0%}")
-        card.p(f"  replication: {st}")
+        card.p(f"  replication: {st}{note}")
         states.append(st)
     return worst(*states), speedups
 
@@ -373,13 +377,17 @@ def score(spec, man, base):
     card.h("VERDICT")
     head = speedups.get(spec["performance"]["headline_size"], {})
     hs = ", ".join(f"{m}: {v[max(v)]:.2f}x" for m, v in head.items() if v and v[max(v)]) or "n/a"
+    machines = sorted(m for m, v in head.items() if v and v[max(v)])
+    replicated = len(machines) >= 2
     card.p(f"  accuracy {a_st} | holdout {h_st} | refinement {r_st} | perf+replication {p_st}")
-    card.p(("  CLAIMABLE: measured speedup (headline size) = " + hs) if overall == PASS
+    tag = "" if replicated else " [NOT REPLICATED: 1 machine; quote it as single-machine]"
+    card.p(("  CLAIMABLE" + tag + ": measured speedup (headline size) = " + hs) if overall == PASS
            else f"  NOT CLAIMABLE ({overall}); measured speedup so far = {hs} (do not quote)")
     for r in card.reasons:
         card.p("   - " + r)
     card.data = {"spec_sha": sh, "accuracy": a_st, "holdout": h_st, "refinement": r_st, "perf": p_st, "overall": overall,
-                 "claimable": overall == PASS, "speedups": speedups, "reasons": card.reasons,
+                 "claimable": overall == PASS, "replicated": replicated, "machines": machines,
+                 "speedups": speedups, "reasons": card.reasons,
                  "projection": proj}
     return card
 
@@ -430,7 +438,7 @@ def self_test():
                "perf": {"ours": {"x16": [str(td / "o_lapA.json"), str(td / "o_lapB.json")]},
                         "openfoam": {"x16": [str(td / "f_lapA.json"), str(td / "f_lapB.json")]}}}
         c = score(spec, man, td)
-        assert c.data["claimable"], "\n".join(c.lines)
+        assert c.data["claimable"] and c.data["replicated"], "\n".join(c.lines)
         s = c.data["speedups"]["x16"]["lapA"][4]
         assert abs(s - (4e-2 / 0.2) / (2e-3 / 0.004)) < 1e-9, s          # = 0.4: OF takes 50x larger steps
         # retuned SGS constant on the hold-out -> not claimable
@@ -487,10 +495,28 @@ def self_test():
         assert "ours" not in c3.data["projection"] and any("box_cells" in x for x in c3.lines), c3.lines
         man.pop("comm")
         man.pop("dt")
-        # single machine -> replication incomplete
+        # replication (ADR-0007 C.6): two machines that disagree by more than max_rel_diff fail whatever min_machines is
+        rec("o_lapB.json", "lapB", 2e-3 * 1.5, 0.004, 9.6e5, 3)
+        man["perf"]["ours"]["x16"] = [str(td / "o_lapA.json"), str(td / "o_lapB.json")]
+        for mm in (1, 2):
+            sp = json.loads(json.dumps(spec))
+            sp["performance"]["replication"]["min_machines"] = mm
+            d = score(sp, man, td).data
+            assert d["perf"] == FAIL and not d["claimable"], (mm, d)
+        rec("o_lapB.json", "lapB", 2e-3, 0.004, 9.6e5, 3)
+        # one machine: incomplete under min_machines 2; claimable but labelled NOT REPLICATED under min_machines 1
         man["perf"] = {"ours": {"x16": [str(td / "o_lapA.json")]}, "openfoam": {"x16": [str(td / "f_lapA.json")]}}
-        d = score(spec, man, td).data
-        assert d["perf"] == INC and not d["claimable"], d
+        for mm in (1, 2):
+            sp = json.loads(json.dumps(spec))
+            sp["performance"]["replication"]["min_machines"] = mm
+            c1 = score(sp, man, td)
+            d = c1.data
+            if mm == 2:
+                assert d["perf"] == INC and not d["claimable"], d
+            else:
+                assert d["perf"] == PASS and d["claimable"] and not d["replicated"] and d["machines"] == ["lapA"], d
+                assert any("CLAIMABLE [NOT REPLICATED" in x for x in c1.lines) and \
+                    any("NOT REPLICATED, 1 machine only" in x for x in c1.lines), c1.lines
         print("\n".join(c.lines))
     geometry.self_test()     # CI runs score.py --self-test only (adding a workflow step needs the workflow token scope)
     print("\nscore.py self-test: passed")

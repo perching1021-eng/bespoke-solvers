@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scorecard performance evidence for channel395 on ONE machine (T-018; ADR-0005 cost rules, ADR-0007 gates).
 # Times our solver and pimpleFoam at the spec sizes (bench/eval/spec.json performance.sizes: the domain replicated in x and z),
-# np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on every machine of the replication gate,
+# np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on the scorecard machine (ADR-0007 C.6),
 # on an idle machine (it refuses to start if the 1-minute load is >= 1.0).
 #
 #   bench/perf_channel395.sh MACHINE [SIZES]        e.g.  bench/perf_channel395.sh aniruddh-laptop "stock x4 x16"

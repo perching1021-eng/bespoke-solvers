@@ -3,7 +3,7 @@
 | Path | What |
 |---|---|
 | `run_scaling.py` | the harness: rank and thread sweeps × repeats → `results/bench/<stamp>-<slug>/record/{record.json, notes.md, scaling.png}`; `--record` pushes it to `coord` |
-| `perf_channel395.sh MACHINE [SIZES]` | the scorecard's performance evidence on one machine (T-018): our solver and pimpleFoam at the spec sizes (stock, x4, x16), np 1,2,4, 5 repeats, refuses to start on a busy machine; writes the records and a `manifest-perf.json` fragment for `score.py`. Run it on each machine of the replication gate |
+| `perf_channel395.sh MACHINE [SIZES]` | the scorecard's performance evidence on one machine (T-018): our solver and pimpleFoam at the spec sizes (stock, x4, x16), np 1,2,4, 5 repeats, refuses to start on a busy machine; writes the records and a `manifest-perf.json` fragment for `score.py`. Run it on the scorecard machine (one machine suffices in Phase 1, ADR-0007 C.6 amendment); the build cross-check is the same script with `OURS_ONLY=1` at the 40x50x60 recipe, size x16 |
 | `machines/` | one file per machine (`TEMPLATE.md`): topology, bandwidth, pinning recipe, noise level, software versions |
 | `model/project.py` | performance model: measured comm + compute, ASSUMED network → projected step time at $10^3$–$10^5$ ranks |
 | `mpicount/` | PMPI `LD_PRELOAD` library: MPI calls, bytes and time per step, plus optional injected latency (`make -C bench/mpicount`) |

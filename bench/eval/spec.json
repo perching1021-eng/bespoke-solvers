@@ -36,7 +36,8 @@
     "headline_size": "x16",
     "min_repeats": 5,
     "max_spread_pct": 5.0,
-    "replication": {"min_machines": 2, "max_rel_diff": 0.25}
+    "replication": {"min_machines": 1, "max_rel_diff": 0.25,
+                    "_note": "Phase 1 amendment (Aniruddh, 2026-12-12; ADR-0007 C.6): one machine suffices, because the available machines (laptop, lab desktop) are the same CPU generation and a second one mostly re-tests the install. score.py labels a single-machine result NOT REPLICATED. Two or more measured machines must still agree within max_rel_diff. Replaced by a reported build cross-check (ADR-0007 C.6). Was min_machines 2."}
   },
 
   "network": {
