@@ -6,7 +6,7 @@
   reading `channel_rhs.cpp`
 - **Novelty:** established (a textbook optimisation; `-ffast-math`/`-freciprocal-math` do it globally), but **our idea** as the explanation
   of A-005's "compute-bound" momentum kernel
-- **Status:** **adopted opt-in** (A-049, #151; accuracy n = 3 survives); A-050 extends it (PR #155). A-049's timing **passes** its bar (`momentum` −64.7 %, step −22.3 % on C1 np 4, record
+- **Status:** **adopted opt-in** (A-049, #151; accuracy n = 3 survives); A-050 extends it (**adopted opt-in**, #155; accuracy n = 3 survives). A-049's timing **passes** its bar (`momentum` −64.7 %, step −22.3 % on C1 np 4, record
   `a049-division-free-momentum`); opt-in key `momentum.reciprocal` in PR #151; accuracy judged by the v8 D1 candidate's gates (key on)
 - **Predicted gain for channel395:** cost per cell-step. `momentum` −50 to −75 %, step −18 to −26 % on the v7 mesh (C1 np 4), headline
   cost factor ×1.22–1.35 if accuracy holds (rounding-level change, so it should). At scale it acts on the compute share of ours' step
@@ -55,7 +55,7 @@ $a/d$ by $a\cdot(1/d)$, so every one is a vector division. Multiplying by recipr
   memory. Out of cache the next lever is bytes, not divisions (A-046's FP32 RK tendencies, opt-in, in test).
 - **Not a claim:** a component timing on one machine. A speedup is quoted only from a CLAIMABLE scorecard; the default is Aniruddh's choice.
 
-## A-050: the other per-cell divisions (`projection.reciprocal`, opt-in, PR #155; record `a050-division-free-projection`)
+## A-050: the other per-cell divisions (`projection.reciprocal`, opt-in, merged #155; record `a050-division-free-projection`)
 - The divergence (4), the velocity correction (3) and the RK update's pressure gradient (3): 10 divisions per cell per stage, in loops the compiler may
   leave scalar. Each loop is replaced by per-row reciprocal coefficients.
 - Timing (lab-4 job 411, C1 np 4): step with both keys / A-049 alone **0.9564 (−4.4 %)**, against the pre-registered −4 to −8 %; ranges disjoint.

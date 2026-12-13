@@ -32,7 +32,7 @@ Add new cards to the index below.
 | [fourier-pseudospectral-xz](fourier-pseudospectral-xz.md) | 1, 3 | technique | claimed (KMM 1987; Lee & Moser 2015) |
 | [node-aware-alltoall](node-aware-alltoall.md) | 5 | technique | claimed (Kinkead et al. 2025; TuNA 2024; collective benchmarks) |
 | [reduced-precision-transpose](reduced-precision-transpose.md) | 5, 4 | technique | claimed (heFFTe mixed-precision FFTs; Karp et al. 2024, channel flow) |
-| [fp32-state-fp64-accumulation](fp32-state-fp64-accumulation.md) | 4, 5 | technique | claimed (Karp et al. 2024–2025; Siklósi et al. 2025) |
+| [fp32-state-fp64-accumulation](fp32-state-fp64-accumulation.md) | 4, 5 | technique | claimed (Karp et al. 2024–2025; Siklósi et al. 2025); FP32 RK tendencies verified in our code (A-046: x16 np 4 step −9.0 %, accuracy n = 3 survives) |
 | [anisotropic-les-length-scale](anisotropic-les-length-scale.md) | 1, 3 | technique | claimed (Trias et al. 2017, 2025; channel $Re_\tau = 395$) |
 | [mean-advection-shift](mean-advection-shift.md) | 3, 1 | technique | claimed (Bernardini et al. 2013; FARGO/PLUTO orbital advection) |
 | [asynchrony-tolerant-halos](asynchrony-tolerant-halos.md) | 6, 5, 3 | technique | claimed (Donzis & Aditya 2014 onward; compressible codes only) |
