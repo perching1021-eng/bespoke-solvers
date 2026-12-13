@@ -1,0 +1,62 @@
+{
+  "thermal_warnings": [
+    "stock/aniruddh-lab-12900k/ours: ours-stock: package throttle count rose 262335 -> 270235 during the series (heating inside it)",
+    "stock/aniruddh-lab-12900k/OF: of-stock: package throttle count rose 390463 -> 392505 during the series (heating inside it)",
+    "x4/aniruddh-lab-12900k/ours: ours-x4: package throttle count rose 254633 -> 254944 during the series (heating inside it)",
+    "x4/aniruddh-lab-12900k/OF: of-x4: package throttle count rose 392505 -> 396545 during the series (heating inside it)",
+    "x16/aniruddh-lab-12900k/ours: ours-x16: package throttle count rose 255089 -> 259446 during the series (heating inside it)",
+    "x16/aniruddh-lab-12900k/OF: of-x16: package throttle count rose 396545 -> 402438 during the series (heating inside it)"
+  ],
+  "spec_sha": "aed6dc8d5f11",
+  "accuracy": "PASS",
+  "holdout": "PASS",
+  "refinement": "PASS",
+  "perf": "PASS",
+  "overall": "PASS",
+  "claimable": true,
+  "replicated": true,
+  "machines": [
+    "aniruddh-lab-12900k",
+    "aniruddh-lab-12900k-4"
+  ],
+  "speedups": {
+    "stock": {
+      "aniruddh-lab-12900k": {
+        "1": 5.490055202063805,
+        "2": 5.750050594276069,
+        "4": 5.576260535614143
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 5.48616282216623,
+        "2": 5.9710089446250265,
+        "4": 6.1198907576640895
+      }
+    },
+    "x4": {
+      "aniruddh-lab-12900k": {
+        "1": 6.275147967877738,
+        "2": 6.525795847693738,
+        "4": 6.353976914416355
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 6.314320475596389,
+        "2": 6.796390675911292,
+        "4": 6.5224429650842755
+      }
+    },
+    "x16": {
+      "aniruddh-lab-12900k": {
+        "1": 7.2361722851866634,
+        "2": 7.638197552160394,
+        "4": 7.614625111503489
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 7.226015353287507,
+        "2": 7.72473113726454,
+        "4": 7.686955728805752
+      }
+    }
+  },
+  "reasons": [],
+  "projection": {}
+}
