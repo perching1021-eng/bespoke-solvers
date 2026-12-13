@@ -22,3 +22,4 @@ A card vs the tuned build only if it passes the accuracy gate. A build takes abo
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
 - 2026-12-13 21:30 UTC aniruddh: claimed
+- 2026-12-13 21:30 UTC aniruddh: lab-2 job 465 (started ~21:33 UTC): -march=native build as separate platform linux64GccDPInt32OptNative (rules c++OptNative/cOptNative like OptKNL); output results/of-native-build-m2 on lab-2; Opt platform md5-checked unchanged. Evaluation (accuracy + paired timing) to be pre-registered before any run.
