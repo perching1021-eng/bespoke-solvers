@@ -293,8 +293,16 @@ fluctuation error from the wall-shear error:
   on every quantity, and the $U^+$ bar tightens from 0.115 to 0.044 (ours 0.031–0.034 on every mesh).
 - The refinement gate's $u'^+$ problem stays: 40×50×60 → 60×76×90 fails B.3b(a) in both normalisations. In the DNS normalisation the
   v4 gate pair 60×76×90 → 90×114×135 would also fail it, by 0.0006 (+0.0149 against $2\sigma_\text{comb}$ 0.0143).
-- So the normalisation alone would not settle the cell ratio. Ours has no record for the 40×50×30 → 60×76×45 pair; an exploratory run
-  is queued (O-019).
+- So the normalisation alone would not settle the cell ratio.
+- **Exploratory 40×50×30 → 60×76×45** (`o019-x45-exploratory-lab-12900k-2`, not claimed), the refinement partner of pimpleFoam's mesh:
+  - in the DNS's $u_\tau$ the pair passes B.3b(a) on every quantity, and $U^+$ is unchanged (0.0317 → 0.0310);
+  - in own $u_\tau$ it fails on $U^+$ (+0.0189 against $2\sigma_\text{comb}$ 0.0029), because $\mathrm{Re}_\tau$ rises from 389 to 397;
+    $u'^+$ passes;
+  - 60×76×45 itself fails B.1 on $w'^+$ with the centre statistic (0.136 ± 0.006 against 0.145) and passes with the face statistic
+    (0.101).
+  - In own units the $U^+$ error moves by about 0.0024 per unit of $\mathrm{Re}_\tau$, against a halves' σ of about 0.001–0.002. The
+    refinement test on $U^+$ therefore mostly measures how much $u_\tau$ drifts between meshes ([`cell-ratio.md`](cell-ratio.md)). This
+    risk is in A-036's pre-registered predictions.
 
 ## Gaps before the PDF
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
