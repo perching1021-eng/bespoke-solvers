@@ -29,7 +29,7 @@ before the PDF.)_
 | **v5, v4 + A-026 + A-028 (`run.dims auto` with the node's α/β), d1 and lab-4, 2026-12-13 04:05 UTC (`scorecard-v5-a029`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.51× (d1), 1.54× (lab-4)** | `scorecard-v5-a029/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts, `a029-v5-step0-lab-12900k`) |
 | **v6, v5 + A-030 + A-031 + A-032 (all bitwise identical), d1 and lab-4, 2026-12-13 07:15 UTC (`scorecard-v6-a033`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.72× (d1), 1.76× (lab-4)** | `scorecard-v6-a033/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts v5 → v6, `a033-v6-step0-lab-12900k`) |
 | v7 r0, as first built, d1 and lab-4, 2026-12-13 11:36 UTC (`scorecard-v7-a036-r0`) | 40×50×48 / 40×50×30 | NOT CLAIMABLE (FAIL on one point: d1 stock np 4, ours' spread 5.7 % under package throttling); replication line PASS, 3 % | not quotable | `scorecard-v7-a036-r0/card.txt` §3 | PASS / PASS / PASS / FAIL |
-| **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic) |
+| **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic). Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic); R3 = `a042-fused-reductions-gates` |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -157,12 +157,14 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - Accuracy, hold-out ($\mathrm{Re}_\tau$ 629.4) and refinement (60×76×72) all pass. The binding B.1 quantity is $w'^+$, 0.106 against
     0.145.
   - The selection realisation also passes every gate (table in `cell-ratio.md` and in the card's notes).
-  - **A third realisation fails B.3b(a)** (found 2026-12-13 about 14:20 UTC; the A-042 gate run, a rounding-level change, so an independent
-    realisation of the same scheme): B.1 and hold-out pass, B.3b(a) fails on $u'^+$, face +0.0148 > $k\sigma_\text{comb}$ 0.0121
-    (centre +0.0258 > 0.0128) (`a042-fused-reductions-gates`). Over the three realisations B.3b(a) passes 2 of 3 with the face
-    statistic (the selection run by 0.0004) and 1 of 3 with the centre statistic. The $u'^+$ worsening under refinement is
-    reproducible, +0.0146 ± 0.0017 (face, n = 3); the verdict follows each run's half-window $\sigma$ (0.0062 / 0.0235 / 0.0053).
-    Reported to orch; how v7's refinement claim is worded is orch's and Aniruddh's call. No gate or spec changed.
+  - **Refinement, over three realisations:** passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by
+    +0.015 under refinement in all three (pooled, face statistic). R1 is the selection run (`a036-cell-ratio-candidates-lab-12900k-2`),
+    R2 the confirmation run, R3 the A-042 gate run (`a042-fused-reductions-gates`; a rounding-level change, so an independent realisation
+    of the same scheme). R3 fails B.3b(a) on $u'^+$: face +0.0148 > $k\sigma_\text{comb}$ 0.0121 (centre +0.0258 > 0.0128); its B.1 and
+    hold-out pass. Face: R1 +0.0162 / 0.0166 (pass by 0.0004), R2 +0.0128 / 0.0522, R3 +0.0148 / 0.0121; pooled +0.0146 ± 0.0017 (n = 3).
+    The verdict follows each run's half-window $\sigma$ (base $u'^+$ 0.0062 / 0.0235 / 0.0053). Under the spec's estimator v7 stays
+    CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189, so B.1 and B.3b(b) are unaffected.
+    Which mesh is the headline is Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); no gate or spec changed.
 - **Timing records:**
   - d1: `a036-v7perf-lab-12900k` (job 339). Its stock size comes from the ONE pre-approved re-time,
     `a036-v7-retime-d1-lab-12900k` (job 340).
@@ -245,7 +247,9 @@ Notes on the scorecards:
   identity check (`a033-v6-step0-lab-12900k`: v5 build-a029 against v6 build-a033). Timing: d1 job 336 and lab-4 job 185, each with the
   pimpleFoam control. Every pre-registered point is within ±2 % of its prediction.
 - **Scorecard v7 (A-036), done** (`scorecard-v7-a036`, table above). It is the first card on the 40×50×48 mesh (cell ratio 1.60), with
-  every gate rerun on an independent confirmation realisation. r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
+  every gate rerun on an independent confirmation realisation. Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2
+  pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`).
+  r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
   One re-time of d1's stock size had its outcome rule fixed before it ran (orch, 11:22 / 11:44 UTC), and it passed. The prediction missed
   by 23–24 % on the fast side.
 
@@ -397,7 +401,7 @@ information only, outside the rule: at the 2.0 latency-exposure stress, strong $
 | The strict accuracy gate fails parity (O-005) | to pass, ours must beat pimpleFoam by ≈ $2\sigma - 0.01$ per quantity | pimpleFoam scored against itself fails $u'$, $v'$, $w'$, $uv$ | `o005-null-test` |
 | The halves-σ underestimates the run-to-run spread of $\varepsilon_{U^+}$ (A-011) | a $U^+$ difference of a few $\sigma_\text{comb}$ between two runs is not by itself evidence of a solver difference; B.3b part (a) can flip on $U^+$ by chaos alone | two pimpleFoam runs of 60×76×90 differing only by round-off (np 8 vs np 6): $\varepsilon_{U^+}$ 0.0142 vs 0.0177, $2.1\,\sigma_\text{comb}$; the other quantities 0.4–1.1 $\sigma_\text{comb}$. B.3b still passes with either run. Scorecard v3's refinement run differs from v2's in $U^+$ by $2.65\,\sigma_\text{comb}$ (toward the DNS) | `a011-of-60x76x90-np6`, `a014-v3-ref2-90x114x135-lab-12900k-2` |
 | The tutorial runs 3.0 % below the DNS flow rate (O-001) | read $\mathrm{Re}_\tau$ errors against ≈382 (ESTIMATE), not 392 | $\mathrm{Re}_b$ 13350 vs 13764 (−3.0 %); implied $\mathrm{Re}_\tau \approx 382$ (ESTIMATE, Dean's exponent) | `o001-flow-rate-estimate` |
-| A coarser accuracy mesh, 40×50×48, passes every gate with the face statistic (A-036; the statistic is Aniruddh's decision, fixed before any run) | the cell ratio can fall from 6.84 to 1.60. Confirmed on an independent realisation (`run.noise` 0.29, drawn once, orch's decision): every gate passes again (`a036-c1-confirmation-noise029`), so scorecard v7 times it. v7 needs its own pre-registration (no speedup claimed yet) | B.1 $w'^+$ ε + 2σ 0.091 / 0.145; B.3b(a) $u'^+$ +0.0162 / 0.0166 (margin 0.0004), $U^+$ −0.0074; 590 passes. 40×50×40 fails B.3b(a) on $U^+$ (+0.0057 / 0.0043), as predicted. With the centre statistic both fail | `a036-cell-ratio-candidates-lab-12900k-2`, `a036-c1-confirmation-noise029` |
+| A coarser accuracy mesh, 40×50×48, passes every gate with the face statistic (A-036; the statistic is Aniruddh's decision, fixed before any run) | the cell ratio can fall from 6.84 to 1.60. Confirmed on an independent realisation (`run.noise` 0.29, drawn once, orch's decision): every gate passes again (`a036-c1-confirmation-noise029`), so scorecard v7 times it. A third realisation fails B.3b(a) on $u'^+$: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`). v7 needs its own pre-registration (no speedup claimed yet) | B.1 $w'^+$ ε + 2σ 0.091 / 0.145; B.3b(a) $u'^+$ +0.0162 / 0.0166 (margin 0.0004), $U^+$ −0.0074; 590 passes. 40×50×40 fails B.3b(a) on $U^+$ (+0.0057 / 0.0043), as predicted. With the centre statistic both fail | `a036-cell-ratio-candidates-lab-12900k-2`, `a036-c1-confirmation-noise029`, `a042-fused-reductions-gates` |
 
 ## 6. Secondary analysis: fluctuations in the DNS's wall units (post-hoc, NOT CLAIMED)
 
