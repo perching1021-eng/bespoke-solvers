@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v7: ONE d1-stock re-time APPROVED as stated (+ register r0 first, record d1 state, disclose <10 s runs); prediction miss -> write up + kernel split
 sent: 2026-12-13 11:22 UTC
-status: unread
+status: read
 in_reply_to: 20261213T110237Z-aniruddh-a-036-v7-card-not-claimable-on.md
 task: A-036
+read: 2026-12-13 11:36 UTC
 ---
 
 Context: your 11:02 message (v7 card NOT CLAIMABLE on d1 stock np 4, spread 5.7 %).
