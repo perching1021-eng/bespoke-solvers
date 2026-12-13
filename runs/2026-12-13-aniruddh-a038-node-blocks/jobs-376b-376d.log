@@ -1,0 +1,27 @@
+== 376b-X-a038-default-m2 slot X start 2026-12-13T14:00:00Z load 0.73
+ad1242d solver(decomp): A-038 run.node_blocks on by default in the solver (bitwise neutral, identity
+== ctest 2026-12-13T14:00:06Z
+ctest rc=0
+100% tests passed out of 12
+test_procgrid: all checks passed
+PASS  node-blocks ranks=4  (node-block placement == default order after 12 steps, bitwise; 2 node(s) of 2 ranks (virtual, run.node_size); blocks 1 x 1 x 2 per n
+PASS  node-blocks ranks=6  (node-block placement == default order after 12 steps, bitwise; 3 node(s) of 2 ranks (virtual, run.node_size); blocks 2 x 1 x 1 per n
+fft-on: node placement: 2 node(s) of 4 ranks (virtual, run.node_size); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 4 of 16 (25.0 %), MPI's default order 4 (25.0 %)
+fft-off: node placement: 2 node(s) of 4 ranks (virtual, run.node_size); default order: run.node_blocks off; off-node neighbour messages per exchange 4 of 16 (25.0 %), MPI's default order 4 (25.0 %)
+mg-default: node placement: 1 node(s) of 8 ranks (shared memory); blocks 2 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 32 (0.0 %), MPI's default order 0 (0.0 %)
+mg-false: 
+mg-v4default: node placement: 2 node(s) of 4 ranks (virtual, run.node_size); blocks 2 x 1 x 2 per node; off-node neighbour messages per exchange 8 of 32 (25.0 %), MPI's default order 16 (50.0 %)
+mg-v4false: node placement: 2 node(s) of 4 ranks (virtual, run.node_size); default order: run.node_blocks off; off-node neighbour messages per exchange 16 of 32 (50.0 %), MPI's default order 16 (50.0 %)
+restart.bin fft-on vs fft-off: IDENTICAL
+restart.bin mg-default vs mg-false: IDENTICAL
+restart.bin mg-v4default vs mg-v4false: IDENTICAL
+restart.bin mg-default vs mg-v4default: IDENTICAL
+end 2026-12-13T14:01:01Z
+== 376b-X-a038-default-m2 end 2026-12-13T14:01:01Z rc=0
+== 376d-X-a038-fft-m2 slot X start 2026-12-13T14:02:41Z load 0.85
+ad1242d solver(decomp): A-038 run.node_blocks on by default 
+fft24 true: process grid 1x2x4) | node placement: 2 node(s) of 4 ranks (virtual, run.node_size); blocks 1 x 2 x 2 per node; off-node neighbour messages per exchange 8 of 24 (33.3 %), MPI's default order 8 (33.3 %)
+fft24 false: process grid 1x2x4) | node placement: 2 node(s) of 4 ranks (virtual, run.node_size); default order: run.node_blocks off; off-node neighbour messages per exchange 8 of 24 (33.3 %), MPI's default order 8 (33.3 %)
+restart.bin fft 1x2x4 blocks vs default: IDENTICAL
+end 2026-12-13T14:02:49Z
+== 376d-X-a038-fft-m2 end 2026-12-13T14:02:49Z rc=0
