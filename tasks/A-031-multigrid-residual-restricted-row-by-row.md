@@ -1,8 +1,8 @@
 ---
 id: A-031
 title: Multigrid: residual restricted row by row, no fine residual array (fused residual-restriction); bitwise identical
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: [A-030]
@@ -47,3 +47,4 @@ IDENTICAL on every path and x16 np 4's solve gain is larger than its spread.
 
 ## Notes log
 - 2026-12-13 04:35 UTC aniruddh: created
+- 2026-12-13 04:36 UTC aniruddh: claimed
