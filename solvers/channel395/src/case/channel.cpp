@@ -111,8 +111,17 @@ void Channel::project(double adt) {
     const bool fused = P_.projectionFused;
     const bool redBulk = P_.reductionsFused && mg_ && P_.forcing == Forcing::FlowRate;   // A-042
     double bStar = 0;   // A-042: this rank's bulk() sum of u before the correction
+    const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): reciprocals instead of divisions; the else branches are main's loops
+    const double idx = 1.0 / dx_, idz = 1.0 / dz_, iadt = 1.0 / adt;
     auto divRow = [&](int j, int k, double* D) {
         const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
+        if (rc) {
+            const double idy = 1.0 / dy(j);
+            for (int i = 0; i < n0; ++i) {
+                const double vt = topRow ? 0.0 : v(i, j + 1, k);
+                D[i] = ((u(i + 1, j, k) - u(i, j, k)) * idx + (vt - v(i, j, k)) * idy + (w(i, j, k + 1) - w(i, j, k)) * idz) * iadt;
+            }
+        } else
         for (int i = 0; i < n0; ++i) {
             const double vt = topRow ? 0.0 : v(i, j + 1, k);
             D[i] = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) + (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
@@ -140,6 +149,14 @@ void Channel::project(double adt) {
     double bs = 0;
     for (int k = 0; k < n2; ++k)
         for (int j = 0; j < n1; ++j) {
+            if (rc) {   // A-050
+                const double cx = adt * idx, cy = adt / h(j), cz = adt * idz;
+                for (int i = 0; i < n0; ++i) {
+                    uu(i, j, k) -= cx * (phi_(i, j, k) - phi_(i - 1, j, k));
+                    if (j >= j0v_) vv(i, j, k) -= cy * (phi_(i, j, k) - phi_(i, j - 1, k));
+                    ww(i, j, k) -= cz * (phi_(i, j, k) - phi_(i, j, k - 1));
+                }
+            } else
             for (int i = 0; i < n0; ++i) {
                 uu(i, j, k) -= adt * (phi_(i, j, k) - phi_(i - 1, j, k)) / dx_;
                 if (j >= j0v_) vv(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j - 1, k)) / h(j);
@@ -286,8 +303,18 @@ void Channel::step() {
         timers.rhs += MPI_Wtime() - t1;
         t1 = MPI_Wtime();
         Field &u = U[0], &v = U[1], &w = U[2];
+        const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): the pressure gradient by reciprocals; else main's loop
         for (int k = 0; k < n2; ++k)
-            for (int j = 0; j < n1; ++j)
+            for (int j = 0; j < n1; ++j) {
+                if (rc) {
+                    const double gx = a * dt / dx_, gy = a * dt / h(j), gz = a * dt / dz_;
+                    for (int i = 0; i < n0; ++i) {
+                        u(i, j, k) += dt * (gam[s] * Rnew_[0](i, j, k) + zet[s] * Rold_[0](i, j, k)) - gx * (p(i, j, k) - p(i - 1, j, k));
+                        if (j >= j0v_)
+                            v(i, j, k) += dt * (gam[s] * Rnew_[1](i, j, k) + zet[s] * Rold_[1](i, j, k)) - gy * (p(i, j, k) - p(i, j - 1, k));
+                        w(i, j, k) += dt * (gam[s] * Rnew_[2](i, j, k) + zet[s] * Rold_[2](i, j, k)) - gz * (p(i, j, k) - p(i, j, k - 1));
+                    }
+                } else
                 for (int i = 0; i < n0; ++i) {
                     u(i, j, k) += dt * (gam[s] * Rnew_[0](i, j, k) + zet[s] * Rold_[0](i, j, k)) -
                                   a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
@@ -297,6 +324,7 @@ void Channel::step() {
                     w(i, j, k) += dt * (gam[s] * Rnew_[2](i, j, k) + zet[s] * Rold_[2](i, j, k)) -
                                   a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
                 }
+            }
         std::swap(Rold_, Rnew_);
         timers.other += MPI_Wtime() - t1;
         if (!last || s == 2) {
