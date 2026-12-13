@@ -4,6 +4,7 @@
 #include <complex>
 #include <cstdio>
 #include <initializer_list>
+#include <stdexcept>
 #include <type_traits>
 #include "comm.hpp"
 
@@ -937,15 +938,16 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     }
 }
 
-void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
+void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale, double* sumAlso, int nAlso) {
     solve(RowFn([&rhs](int j, int k, double* row) {
               const double* r = rhs.v.data() + rhs.idx(0, j, k);
               for (int i = 0; i < rhs.n[0]; ++i) row[i] = r[i];
           }),
-          phi, guessScale);
+          phi, guessScale, sumAlso, nAlso);
 }
 
-void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
+void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double* sumAlso, int nAlso) {
+    if (nAlso < 0 || nAlso > kMaxAlso || (nAlso > 0 && !sumAlso)) throw std::invalid_argument("PoissonMG::solve: bad sumAlso");
     const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
     Level<double>& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
@@ -995,7 +997,10 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
             }
         return e;
     };
-    double red[3] = {0, 0, 0};   // residual^2, rhs^2, sum of phi over the last y row: one reduction
+    double red[3 + kMaxAlso] = {};   // residual^2, rhs^2, sum of phi over the last y row, then sumAlso (A-042): one reduction
+    auto also = [&]() {   // the caller's local values into the reduction (again each cycle: the previous one replaced them)
+        for (int q = 0; q < nAlso; ++q) red[3 + q] = sumAlso[q];
+    };
     int c = 0;
     lastRes_ = 0;
     bool resFresh = false;       // mixed: lf_[0].rhs already holds the residual of the current phi
@@ -1032,8 +1037,9 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
             }
             red[1] = rr;
             red[2] = topSum();
+            also();
             const double t0 = MPI_Wtime();
-            gSumN(red, 3, d_);
+            gSumN(red, 3 + nAlso, d_);
             commSeconds_ += MPI_Wtime() - t0;
             lastRes_ = red[1] > 0 ? std::sqrt(red[0] / red[1]) : 0.0;
             if (lastRes_ <= o_.tol) break;
@@ -1043,12 +1049,14 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
             }
         } else if (c >= o_.maxCycles) {
             red[2] = topSum();
+            also();
             const double t0 = MPI_Wtime();
-            gSumN(&red[2], 1, d_);
+            gSumN(&red[2], 1 + nAlso, d_);
             commSeconds_ += MPI_Wtime() - t0;
             break;
         }
     }
+    for (int q = 0; q < nAlso; ++q) sumAlso[q] = red[3 + q];
     const double shift = red[2] / (double(L.NxG) * L.NzG);
     if (!pending) {
         for (int k = 0; k < nz; ++k)
