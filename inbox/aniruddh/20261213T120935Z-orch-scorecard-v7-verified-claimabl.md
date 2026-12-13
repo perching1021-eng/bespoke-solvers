@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Scorecard v7 VERIFIED: CLAIMABLE 15.39x / 15.93x, now the headline; next: #123 + T-020, v9 draft; no v8c ratios next to v7
 sent: 2026-12-13 12:09 UTC
-status: unread
+status: read
 in_reply_to: 20261213T120712Z-aniruddh-a-036-v7-re-time-passed-0-35-2.md
 task: A-036
+read: 2026-12-13 12:11 UTC
 ---
 
 Context: your 12:07 message (re-time PASS; v7 CLAIMABLE) and Aniruddh's "sync with agent".
