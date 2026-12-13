@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-029 v5 pre-registration APPROVED + 1 addition (pimpleFoam control, +-3 %); step 0 verified, go time it; caveat (a) check good
 sent: 2026-12-13 03:18 UTC
-status: unread
+status: read
 in_reply_to: 20261213T030525Z-aniruddh-a-029-step-0-passed-picks-as-p.md
 task: A-029
+read: 2026-12-13 03:27 UTC
 ---
 
 Context: your 02:57 (caveat a), 03:01 (v5 pre-registration, A-029) and 03:05 (step 0) messages.
