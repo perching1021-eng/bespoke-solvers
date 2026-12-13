@@ -457,32 +457,78 @@ template <class T>
 void PoissonMG::smooth(Level<T>& L, int colour, bool ghostsKnown) {
     if (!ghostsKnown) ghosts(L, L.phi);
     const double tk = tic();
-    const int nx = L.nx;
+    for (int k = 0; k < L.nz; ++k) smoothLines(L, colour, k, 0, L.nx);
+    toc(kSmooth, tk);
+}
+
+// The y lines of one colour in plane k with ilo <= i < ihi: each is one tridiagonal solve in y (forward elimination with the
+// precomputed Thomas factors, then back substitution), its x and z neighbours on the right-hand side. smooth() and smoothPair()
+// share this code, so a line's arithmetic is the same in both (A-030: bitwise identical).
+template <class T>
+void PoissonMG::smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi) {
+    const int i0 = ilo + (((colour + L.ioff + L.koff + k) ^ ilo) & 1);   // the first i >= ilo of this colour
+    if (i0 >= ihi) return;
     const long sx = L.sx, sp = L.sp;
     const T cx = T(L.cx), cz = T(L.cz);
     const double* a = a_.data();
     const T* inv = L.inv.data();
     const T* cp = L.cp.data();
-    for (int k = 0; k < L.nz; ++k) {
-        const int i0 = (colour + L.ioff + L.koff + k) & 1;
-        if (i0 >= nx) continue;
-        T* P = L.phi.data() + L.at(0, 0, k);
-        const T* R = L.rhs.data() + L.at(0, 0, k);
-        for (int i = i0; i < nx; i += 2)
-            P[i] = (R[i] - cx * (P[i - 1] + P[i + 1]) - cz * (P[i - sp] + P[i + sp])) * inv[0];
-        for (int j = 1; j < Ny_; ++j) {
-            T* Pj = P + sx * j;
-            const T* Rj = R + sx * j;
-            const T aj = T(a[j]), ij = inv[j];
-            for (int i = i0; i < nx; i += 2)
-                Pj[i] = (Rj[i] - cx * (Pj[i - 1] + Pj[i + 1]) - cz * (Pj[i - sp] + Pj[i + sp]) - aj * Pj[i - sx]) * ij;
-        }
-        for (int j = Ny_ - 2; j >= 0; --j) {
-            T* Pj = P + sx * j;
-            const T cj = cp[j];
-            for (int i = i0; i < nx; i += 2) Pj[i] -= cj * Pj[i + sx];
-        }
+    T* P = L.phi.data() + L.at(0, 0, k);
+    const T* R = L.rhs.data() + L.at(0, 0, k);
+    for (int i = i0; i < ihi; i += 2)
+        P[i] = (R[i] - cx * (P[i - 1] + P[i + 1]) - cz * (P[i - sp] + P[i + sp])) * inv[0];
+    for (int j = 1; j < Ny_; ++j) {
+        T* Pj = P + sx * j;
+        const T* Rj = R + sx * j;
+        const T aj = T(a[j]), ij = inv[j];
+        for (int i = i0; i < ihi; i += 2)
+            Pj[i] = (Rj[i] - cx * (Pj[i - 1] + Pj[i + 1]) - cz * (Pj[i - sp] + Pj[i + sp]) - aj * Pj[i - sx]) * ij;
     }
+    for (int j = Ny_ - 2; j >= 0; --j) {
+        T* Pj = P + sx * j;
+        const T cj = cp[j];
+        for (int i = i0; i < ihi; i += 2) Pj[i] -= cj * Pj[i + sx];
+    }
+}
+
+// A-030: one sweep, colour c then colour 1 - c, in one pass over the level instead of two (half the smoother's bytes out of
+// cache). For each plane k: colour c's lines of plane k, then colour 1 - c's lines of plane k - 1 that read no ghost
+// (1 <= i <= nx - 2, 1 <= k - 1 <= nz - 2). Then the ghost exchange that smooth(1 - c) does first, and the remaining
+// colour 1 - c lines (i = 0, i = nx - 1, planes 0 and nz - 1), which read ghosts. Identical to smooth(c); smooth(1 - c):
+//   - a line of colour 1 - c reads only colour-c values (its x and z neighbours), all final when it runs;
+//   - colour c at plane k reads colour 1 - c at planes k - 1 and k + 1 before either is updated (plane k - 1 is done after
+//     plane k's colour c);
+//   - the exchange sends the boundary cells (i = 0, nx - 1; planes 0, nz - 1) and plane ghosts, whose colour 1 - c values are
+//     all still deferred: the same values as before smooth(1 - c);
+//   - lines of one colour are independent, so their order does not matter; each line's arithmetic is smoothLines().
+// The same exchanges as the two calls, in the same places. Only on levels whose phi + rhs on this rank reach
+// MgOptions::fuseMinBytes: in cache the second pass is cheap, and the deferred lines (single lines across i) cost more than it
+// saves (A-030: stock np 4, 0.8 MB per rank, solve +3 %; x16 np 4, 13 MB, solve -12 %).
+template <class T>
+void PoissonMG::smoothPair(Level<T>& L, int c, bool ghostsKnown) {
+    const int nx = L.nx, nz = L.nz;
+    const double bytes = double(L.phi.size() + L.rhs.size()) * double(sizeof(T));
+    if (nx < 3 || nz < 3 || bytes < o_.fuseMinBytes) {   // no line reads no ghost, or the level is small: two passes
+        smooth(L, c, ghostsKnown);
+        smooth(L, 1 - c);
+        return;
+    }
+    if (!ghostsKnown) ghosts(L, L.phi);
+    double tk = tic();
+    smoothLines(L, c, 0, 0, nx);
+    for (int k = 1; k < nz; ++k) {
+        smoothLines(L, c, k, 0, nx);
+        if (k >= 2) smoothLines(L, 1 - c, k - 1, 1, nx - 1);
+    }
+    toc(kSmooth, tk);
+    ghosts(L, L.phi);
+    tk = tic();
+    smoothLines(L, 1 - c, 0, 0, nx);
+    for (int k = 1; k < nz - 1; ++k) {
+        smoothLines(L, 1 - c, k, 0, 1);
+        smoothLines(L, 1 - c, k, nx - 1, nx);
+    }
+    smoothLines(L, 1 - c, nz - 1, 0, nx);
     toc(kSmooth, tk);
 }
 
@@ -781,8 +827,13 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         return;
     }
     for (int s = 0; s < o_.pre; ++s) {
-        smooth(L, 0, s == 0 && L.phiZero);   // A-023: a zero-filled phi has zero ghosts on every rank: no exchange needed
-        smooth(L, 1);
+        const bool known = s == 0 && L.phiZero;   // A-023: a zero-filled phi has zero ghosts on every rank: no exchange needed
+        if (o_.fusedSmooth)
+            smoothPair(L, 0, known);
+        else {
+            smooth(L, 0, known);
+            smooth(L, 1);
+        }
     }
     L.phiZero = false;
     residual(L, L.res);
@@ -791,8 +842,12 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
     timed(kProlong, [&] { prolongFrom(lv, l + 1); });
     for (int s = 0; s < o_.post; ++s) {
-        smooth(L, 1);
-        smooth(L, 0);
+        if (o_.fusedSmooth)
+            smoothPair(L, 1);
+        else {
+            smooth(L, 1);
+            smooth(L, 0);
+        }
     }
 }
 
