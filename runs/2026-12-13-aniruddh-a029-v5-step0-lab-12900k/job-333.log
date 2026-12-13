@@ -1,0 +1,18 @@
+== 333-X-a029-step0-d1 slot X start 2026-12-13T03:02:41Z load 0.00
+4a55a18 docs(report): ledger + layout study: v8c caveat (a) checked at 1e4 (1.17 like for like); A-028 condition met, label off (O-018) (#99)
+== ctest 2026-12-13T03:02:47Z
+ctest rc=0
+100% tests passed out of 12
+pick stock-n1: 1 x 1 x 1
+pick stock-n2: 2 x 1 x 1
+pick stock-n4: 2 x 1 x 2
+pick x4-n1: 1 x 1 x 1
+pick x4-n2: 1 x 1 x 2
+pick x4-n4: 2 x 1 x 2
+pick x16-n1: 1 x 1 x 1
+pick x16-n2: 1 x 1 x 2
+pick x16-n4: 2 x 1 x 2
+identity h590 (v4 a43b709 vs v5): restart.bin IDENTICAL
+pick h590-n5: 1 x 1 x 5
+end 2026-12-13T03:03:47Z
+== 333-X-a029-step0-d1 end 2026-12-13T03:03:47Z rc=0

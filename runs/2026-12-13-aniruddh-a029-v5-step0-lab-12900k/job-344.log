@@ -1,0 +1,11 @@
+== 344-X-a029-step0-m2 slot X start 2026-12-13T03:03:10Z load 0.09
+4a55a18 docs(report): ledger + layout study: v8c caveat (a) checked at 1e4 (1.17 like for like); A-028 condition met, label off (O-018) (#99)
+== ctest 2026-12-13T03:03:16Z
+ctest rc=0
+100% tests passed out of 12
+identity acc (v4 a43b709 vs v5): restart.bin IDENTICAL
+identity ref2 (v4 a43b709 vs v5): restart.bin IDENTICAL
+pick acc-n3: 1 x 1 x 3
+pick ref2-n5: 1 x 1 x 5
+end 2026-12-13T03:04:08Z
+== 344-X-a029-step0-m2 end 2026-12-13T03:04:08Z rc=0
