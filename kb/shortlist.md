@@ -148,7 +148,7 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 | 1 | [node-aware-halo-placement](techniques/node-aware-halo-placement.md): $6\times8$ x-z blocks per node (48 ranks per node ASSUMED, O-002) | established | 0.71 | 0 (intra-node) | 0.71 | 1 | 1 | 0.36 | queued (A-038); the time gain needs a multi-node machine (O-002) |
 | 2 | [communication-avoiding-mg-smoothing](techniques/communication-avoiding-mg-smoothing.md): 2-deep ghosts (rhs ring included), interpolation into ghosts | recent; ghost interpolation our idea | 0.43–0.49 | 0.37–0.40 | 0.10–0.15 | 2 | 1 | 0.20–0.22 | queued (A-039) |
 | 3 | [axis-concurrent-halo-exchange](techniques/axis-concurrent-halo-exchange.md) | established | 0 | 0.32–0.35 | 0 | 1 | 1 | 0.17 | idea: an **alternative** to rank 2 (CA's 2-deep ghosts read corners); try only if A-039 is rejected |
-| 4 | [warm-start-pressure-correction](techniques/warm-start-pressure-correction.md): 1 warm V-cycle, same stage one step back | established idea | 0.49 | 0.44–0.45 | 0.36–0.37 | 1 | 0.25 | 0.12 | queued (A-040), **low prior**: A-012's previous-stage warm start was worse than zero (1.67 vs 1.00 cycles); residual ratio first |
+| 4 | [warm-start-pressure-correction](techniques/warm-start-pressure-correction.md): 1 warm V-cycle, same stage one step back | established idea | 0.49 | 0.44–0.45 | 0.36–0.37 | 1 | 0 | 0 | **rejected** (A-040 step 1, `a040-step1-probe-rejected`): on a developed v7 field the guess leaves a median relative residual of 0.547 (best-scaled 0.523; no solve below 0.12) against one cold cycle's 0.12, so one warm cycle cannot replace two cold ones |
 | 5 | [hybrid-mpi-openmp](techniques/hybrid-mpi-openmp.md), 12 threads per rank | established | ≈0.71 per node | ≈0.05 | ≈0.71 | 5 | 1 | 0.08 | idea: no OpenMP in our kernels; most of $M$ is had by rank 1 |
 | 6 | [global-reductions-per-step](techniques/global-reductions-per-step.md): fused reductions 7 → 3 | our idea (the $\pm$ CFL trick) | 0 | 0.04–0.06 | 0 | 1 | 1 | 0.025 | idea; supersedes A-010 (lagged CFL) on the multigrid route |
 | 7 | [mg-agglomeration-schedule](techniques/mg-agglomeration-schedule.md): groups of 16 | established | 0 | 0 (calls −40 to −47 %) | 0 | 2 | 1 | 0 | idea: the tree depth is fixed by $p/25$; worth it only node-aligned, with rank 1 |
@@ -158,7 +158,7 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 
 **Stacks.**
 - **Exact:** ranks 1 + 2 + 6 + 7, with no numerics change. Messages −49 %, network messages −85 to −86 %, critical-path rounds −42 to −44 %, network bytes −74 %, global all-reduces 7 → 3.
-- **Plus rank 4 (warm, 1 cycle; low prior):** −74 %, −92 to −93 %, −68 to −69 %, −83 %.
+- **Plus rank 4 (warm, 1 cycle):** −74 %, −92 to −93 %, −68 to −69 %, −83 %, if it had worked. Rank 4 was **rejected** at step 1 (A-040: a median residual ratio of 0.547 against the 0.12 needed), so the exact stack is the stack.
 - Network shares are against MPI's default placement, with 48 ranks per node ASSUMED (`a037-comm-counts-v9b`). v9 counted every message as off-node and quoted −93 % / −87 % (exact) and −96 % / −91 to −92 % (plus warm).
 
 **Not carded.**

@@ -4,10 +4,14 @@
 - **Kind:** technique
 - **Evidence level:** claimed (an initial guess from the previous time level is textbook; incremental pressure in Tegze & Tóth, arXiv 1309.7128); our cycle data from A-012/A-015
 - **Novelty:** established idea; untested for our accuracy gates
-- **Status:** queued (A-040), **low prior**. Prior evidence is negative: A-012 measured the existing warm starts
-  (`poisson.mg_guess previous` / `scaled`: the previous **stage's** increment, optionally scaled) as **worse than zero**, 1.67 cycles
+- **Status:** **rejected** (A-040 step 1, 2026-12-13; record `a040-step1-probe-rejected`).
+  - **Setup.** The probe (`poisson.mg_probe`, branch `aniruddh/A-040-probe`) measured, before each cold stage solve, $\lVert r - L g\rVert / \lVert r\rVert$. It ran 400 steps on a developed v7 field (40x50x48, the end of a037's C1-395b window run).
+  - **The guess proposed here** (same stage, a step earlier) gives a median of **0.547** (q25–q75 0.51–0.81; stages 0/1/2: 0.86/0.52/0.53), and best-scaled 0.523. The smallest of 1197 is 0.41.
+  - **The rule.** The pre-registered cut was 0.12, one cold V(2,1) cycle's contraction. One warm cycle would leave about 0.066 against two cold cycles' 0.014.
+  - **A-012's guess** (the previous solve) gives 2.9: worse than zero, as A-012 found. Its best-scaled floor is 0.81.
+  - **Reading.** The stage increments are splitting-error corrections that decorrelate within a step. Shrinking the increment itself (O-016's extrapolated pressure guess) is a different lever.
+  - **Earlier evidence**, also negative: A-012 measured the existing warm starts (`poisson.mg_guess previous` / `scaled`: the previous **stage's** increment, optionally scaled) as **worse than zero**, 1.67 cycles
   to tol $10^{-1}$ against 1.00 (`a012-mg-round3-m60x76x90-lab-12900k-2`; [halo-only-multigrid-pressure](halo-only-multigrid-pressure.md)).
-  The same-stage, previous-step guess proposed here is untested. Also gated by ADR-0009 (one **cold** cycle shifts the statistics).
 - **Predicted gain for channel395:** if one warm V(2,1) cycle reaches what two cold ones do, then at $3\cdot10^5$–$10^6$ ranks every multigrid
   count halves: **−49 % messages, −49 % neighbour rounds, −50 % group collectives (−44 to −45 % critical-path rounds), −36 %
   network bytes** per step
@@ -54,7 +58,7 @@ one cycle gives at least the two-cycle residual. Variant: extrapolate from two s
 ## Used in our solvers
 - `poisson.mg_guess zero|previous|scaled` (A-012; `MgOptions::warm`): `previous` / `scaled` start from the previous solve, i.e. the
   previous **stage**, and measured worse than zero.
-- The same-stage, previous-step guess needs one stored $\phi$ per stage (not built).
+- The same-stage, previous-step guess: measured with the probe only (`poisson.mg_probe`, one stored $\phi$ per stage, branch `aniruddh/A-040-probe`, not merged), rejected.
 - `pressure_stages=last` has its own `pressureGuess` (O-016), which is not this.
 
 ## References
