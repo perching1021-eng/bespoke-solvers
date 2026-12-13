@@ -1,0 +1,22 @@
+== 431-X-v8d1retime-d1 slot X start 2026-12-13T18:00:18Z load 0.00
+d8b53e4e solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz, dy(j), h(j) instead of 48 divisions per cell per stage (rounding-level); default = rhsT<false>, main's expressions; test_m3 decomp recip (1 and 4 ranks, LES)
+state start 2026-12-13T18:00:19Z: load 0.00, governor powersave, thermal.log: 2026-12-13T17:59:56Z 0.00 38 38 34 52 37 41 50 832 866 261311
+-- pimpleFoam control pre 18:00:19 load 0.00
+4x1          0.960526      0.2    1.000   1.00
+state stock-series-start 2026-12-13T18:03:24Z: load 0.98, governor powersave, thermal.log: 2026-12-13T18:02:56Z 1.49 43 45 35 54 43 54 50 925 952 262335
+== re-time start 2026-12-13T18:03:24Z load 0.98
+perf rc=0
+state stock-series-end 2026-12-13T18:08:31Z: load 3.19, governor powersave, thermal.log: 2026-12-13T18:07:57Z 2.55 98 98 36 56 99 74 50 3982 3071 264496
+record: results/bench/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcpr/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.013331      0.9    1.000   1.00
+2x1          0.007676      3.3    1.737   0.87
+4x1          0.005022      4.6    2.654   0.66
+state ours-stock-end 2026-12-13T18:08:31Z load 3.19 governor powersave cpu0-3_MHz 1689 pkg_C 74 pkg_throttle_count 270235
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcpr/manifest-perf.json
+== done 2026-12-13T18:08:31Z load 3.19 1.77 1.35
+-- pimpleFoam control post 18:10:01 load 0.71
+4x1          0.963158      0.4    1.000   1.00
+control runs [0.9605, 0.9616, 0.9605, 0.9611, 0.9632, 0.9642] median 0.96132 s/step vs series 0.96316: -0.19 % -> SERIES STANDS
+end 2026-12-13T18:12:07Z
+== 431-X-v8d1retime-d1 end 2026-12-13T18:12:07Z rc=0
