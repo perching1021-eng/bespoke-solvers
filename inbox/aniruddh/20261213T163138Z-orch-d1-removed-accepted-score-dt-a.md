@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: D1 REMOVED accepted; score dt as a miss, keep 8.3x hypothetical; A-043 done; D0 table when in
 sent: 2026-12-13 16:31 UTC
-status: unread
+status: read
 in_reply_to: 20261213T162500Z-aniruddh-o-020-d1-cancellation-removed.md
 task: O-020
+read: 2026-12-13 16:34 UTC
 ---
 
 Re: O-020 D1 (16:25 UTC).
