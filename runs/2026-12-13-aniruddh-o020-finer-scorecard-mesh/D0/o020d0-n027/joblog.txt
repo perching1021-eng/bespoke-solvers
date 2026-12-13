@@ -1,0 +1,15 @@
+a674e2a2 docs(report): ledger: v7/C1 refinement disclosure (2 of 3 realisations), §2 A-039/A-038/A-042/A-041, §3 A-040 (O-018, A-036) (#144)
+== 403-X-o020d0-m2 slot X start 2026-12-13T16:23:37Z load 0.98
+== D0-395b start 2026-12-13T16:23:38Z load 0.98
+-- D0-395b start 16:23:38
+-- D0-395b spin: 1 chunks, restart 5049.0043958716469 20000 0.27488601755974462; window 11642 steps (3200 units at dt 0.27488601755974462) 16:25:39
+-- D0-395b rc=0 8023.055342216795 31642 0.27971135464166735 end 16:26:51
+run.noise: 0.27 | reductions_fused: 0  (default)
+end 2026-12-13T16:26:51Z
+== D0-395r start 2026-12-13T16:26:51Z load 3.89
+-- D0-395r start 16:26:51
+-- D0-395r spin: 2 chunks, restart 5250.1452575279254 32000 0.17078184259967913; window 18738 steps (3200 units at dt 0.17078184259967913) 16:38:36
+-- D0-395r rc=0 8376.5314335714193 50738 0.18168048178930107 end 16:45:31
+run.noise: 0.27 | reductions_fused: 0  (default)
+end 2026-12-13T16:45:31Z
+== 403-X-o020d0-m2 end 2026-12-13T16:45:31Z rc=0

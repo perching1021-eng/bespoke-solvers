@@ -1,0 +1,45 @@
+spec v1 sha256:aed6dc8d5f11
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0435   0.0014    0.0464   0.1150  PASS
+  urms+      0.0528   0.0121    0.0770   0.1888  PASS
+  vrms+      0.0910   0.0058    0.1026   0.1961  PASS
+  wrms+      0.1016   0.0114    0.1243   0.1447  PASS
+  uv+        0.0224   0.0094    0.0411   0.0823  PASS
+  Re_tau: ours 397.2, OF 345.1, |err| 2.2 <= 53.9  PASS
+  averaging window: 21.942311104994104 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590: missing (required)
+  chan180: missing (optional)
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  smallest refinement factor over x, y, z: 1.5 (>= 1.5)  PASS
+  config diff scorecard run vs refined run: 7 keys differ, disallowed: none  PASS
+  q         eps_base   eps_ref    change  k*s_comb  not worse?
+  U+          0.0435    0.0321   -0.0115    0.0053  PASS
+  urms+       0.0528    0.0652   +0.0124    0.0285  PASS
+  vrms+       0.0910    0.0540   -0.0370    0.0151  PASS
+  wrms+       0.1016    0.0694   -0.0321    0.0245  PASS
+  uv+         0.0224    0.0154   -0.0070    0.0216  PASS
+  refined run against the bar:
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0321   0.0022    0.0364   0.1150  PASS
+  urms+      0.0652   0.0075    0.0802   0.1888  PASS
+  vrms+      0.0540   0.0048    0.0636   0.1961  PASS
+  wrms+      0.0694   0.0045    0.0784   0.1447  PASS
+  uv+        0.0154   0.0054    0.0262   0.0823  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: no records with --mpicount profiles
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy PASS | holdout INCOMPLETE | refinement PASS | perf+replication INCOMPLETE
+  NOT CLAIMABLE (INCOMPLETE); measured speedup so far = n/a (do not quote)
+   - [holdout] chan590 missing
+   - [perf] no matching (size, machine) pairs

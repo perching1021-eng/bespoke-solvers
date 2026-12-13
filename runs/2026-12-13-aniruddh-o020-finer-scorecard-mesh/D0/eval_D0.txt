@@ -1,0 +1,20 @@
+== D0, face statistic
+  o020d0-n032: B.1 PASS, B.3b PASS; Re_tau 397.2 -> 392.8; dt 0.2533 / 0.1663; U+ -0.0115/0.0053 PASS  urms+ +0.0058/0.0282 PASS  vrms+ -0.0277/0.0148 PASS  wrms+ -0.0175/0.0242 PASS  uv+ -0.0070/0.0216 PASS
+  o020d0-n027: B.1 PASS, B.3b PASS; Re_tau 396.7 -> 392.7; dt 0.2555 / 0.1668; U+ -0.0108/0.0020 PASS  urms+ -0.0044/0.0285 PASS  vrms+ -0.0317/0.0137 PASS  wrms+ -0.0190/0.0138 PASS  uv+ -0.0041/0.0148 PASS
+  o020d0-n033: B.1 PASS, B.3b PASS; Re_tau 396.7 -> 393.1; dt 0.2523 / 0.1663; U+ -0.0094/0.0028 PASS  urms+ +0.0136/0.0181 PASS  vrms+ -0.0305/0.0158 PASS  wrms+ -0.0238/0.0135 PASS  uv+ -0.0045/0.0152 PASS
+  U+     eps 0.0429 -> 0.0324; changes -0.0115, -0.0108, -0.0094; mean -0.0106; sd b/r 0.0006/0.0005; tol per run 0.0015, mean 0.0009
+  urms+  eps 0.0510 -> 0.0560; changes +0.0058, -0.0044, +0.0136; mean +0.0050; sd b/r 0.0034/0.0065; tol per run 0.0145, mean 0.0084
+  vrms+  eps 0.0712 -> 0.0413; changes -0.0277, -0.0317, -0.0305; mean -0.0300; sd b/r 0.0012/0.0009; tol per run 0.0029, mean 0.0017
+  wrms+  eps 0.0754 -> 0.0553; changes -0.0175, -0.0190, -0.0238; mean -0.0201; sd b/r 0.0016/0.0020; tol per run 0.0052, mean 0.0030
+  uv+    eps 0.0213 -> 0.0161; changes -0.0070, -0.0041, -0.0045; mean -0.0052; sd b/r 0.0009/0.0006; tol per run 0.0022, mean 0.0013
+  u'+ pooled change +0.0050; mean tolerance 0.0084 (own sds), 0.0079 (C1's sds) -> cancellation REDUCED
+  B.3b passes: 3 of 3; B.1 passes: 3 of 3
+== D0, centre statistic
+  o020d0-n032: B.1 PASS, B.3b PASS; Re_tau 397.2 -> 392.8; dt 0.2533 / 0.1663; U+ -0.0115/0.0053 PASS  urms+ +0.0124/0.0285 PASS  vrms+ -0.0370/0.0151 PASS  wrms+ -0.0321/0.0245 PASS  uv+ -0.0070/0.0216 PASS
+  o020d0-n027: B.1 PASS, B.3b PASS; Re_tau 396.7 -> 392.7; dt 0.2555 / 0.1668; U+ -0.0108/0.0020 PASS  urms+ +0.0001/0.0288 PASS  vrms+ -0.0422/0.0139 PASS  wrms+ -0.0312/0.0139 PASS  uv+ -0.0041/0.0148 PASS
+  o020d0-n033: B.1 PASS, B.3b PASS; Re_tau 396.7 -> 393.1; dt 0.2523 / 0.1663; U+ -0.0094/0.0028 PASS  urms+ +0.0171/0.0183 PASS  vrms+ -0.0429/0.0160 PASS  wrms+ -0.0378/0.0134 PASS  uv+ -0.0045/0.0152 PASS
+  U+     eps 0.0429 -> 0.0324; changes -0.0115, -0.0108, -0.0094; mean -0.0106; sd b/r 0.0006/0.0005; tol per run 0.0015, mean 0.0009
+  urms+  eps 0.0565 -> 0.0663; changes +0.0124, +0.0001, +0.0171; mean +0.0099; sd b/r 0.0039/0.0064; tol per run 0.0149, mean 0.0086
+  vrms+  eps 0.0930 -> 0.0523; changes -0.0370, -0.0422, -0.0429; mean -0.0407; sd b/r 0.0019/0.0016; tol per run 0.0048, mean 0.0028
+  wrms+  eps 0.1030 -> 0.0692; changes -0.0321, -0.0312, -0.0378; mean -0.0337; sd b/r 0.0014/0.0026; tol per run 0.0058, mean 0.0034
+  uv+    eps 0.0213 -> 0.0161; changes -0.0070, -0.0041, -0.0045; mean -0.0052; sd b/r 0.0009/0.0006; tol per run 0.0022, mean 0.0013
