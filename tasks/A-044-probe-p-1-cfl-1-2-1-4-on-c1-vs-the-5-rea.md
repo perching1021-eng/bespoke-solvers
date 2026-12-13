@@ -1,8 +1,8 @@
 ---
 id: A-044
 title: Probe P-1: CFL 1.2 / 1.4 on C1 vs the 5-realisation CFL-1.0 ensemble (dt x1.2/x1.4; config only)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395
 depends: []
@@ -40,3 +40,4 @@ Otherwise it survives.
 
 ## Notes log
 - 2026-12-13 15:14 UTC aniruddh: created
+- 2026-12-13 15:16 UTC aniruddh: claimed
