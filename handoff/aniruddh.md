@@ -1,37 +1,55 @@
-_Updated: 2026-12-13 19:46 UTC (aniruddh)_
+_Updated: 2026-12-13 20:56 UTC (aniruddh)_
 
-## Now (overnight; STOP 01:30 UTC, orch places `.collab/coord/STOP`)
-### Done since 18:27
-- **v8 candidate** `scorecard-v8-candidate-d1-recip`: CLAIMABLE 9.58× (d1) / 9.66× (lab-4), VERIFIED by orch 18:21 as a candidate. NOT the headline: v7 15.39×/15.93× stays until Aniruddh chooses. #152 (spec draft) is NEVER merged by an agent.
-- **A-049** done (orch). **A-050** merged opt-in (#155, orch). Its task is still `review` on coord; I asked orch to set it `done` (collab refuses self sign-off).
-- **A-048** rejected (record `a048-nan-discriminator`); orch accepted.
-- **A-046 step 1:** record `a046-momentum-roofline`. With A-049's key, momentum is DRAM-bound at x16 np 4, which explains the v8 x16 np 4 miss. Ledger/kb wording fixed in #157 (merged).
-- **A-046 slice 2 = FP32 RK tendencies** (opt-in `momentum.tendency_fp32`): **#158 merged by orch.** Record `a046-fp32-rk-tendencies`.
-  - x16 np 4 step −9.0 %, momentum −26.3 %; C1 +1.1 %; accuracy n = 3 SURVIVES.
-  - Task A-046 is in `review`; I asked orch to set it done.
-- **A-051 fused RK stage** (opt-in `momentum.fused_stage`): **PR #160, orch reviews.** Record `a051-fused-rk-stage`.
-  - FP64 fused `restart.bin` is bitwise identical to unfused; ctest 12/12.
-  - x16 np 4 step −9.0 % (FP64) / −5.3 % (on FP32 tendencies). All four x16 predictions MISSED on the slow side: the fused kernels stream at 80–82 % of triad vs 97 %.
-  - Both levers vs v8 keys + reciprocals: step −13.9 %.
-  - Accuracy n = 3 (fused + tf32) SURVIVES.
-  - PR branch `aniruddh/A-051-fused-rk-stage-pr` = main 5f63d9d + 1 commit, tree == c80c439 (tested).
-- **Docs:** #159 merged (ledger rows A-050/A-046, fp32 card). #161 merged: A-051 card re-opened → adopted opt-in, ledger row A-051, #158 marked merged.
-- **A-052 probe, V(1,1)×2 multigrid** (config only `poisson.mg_pre=1`). Record `a052-mg-v11x2-probe`; docs #162 (auto-merge).
-  - Timing: x16 np 4 step −3.9 %, C1 −13.2 %; halo exchanges −30 %.
-  - Accuracy n = 3: not shifted beyond tolerance, but the divergence is 5× larger.
-  - SURVIVES by its rule → reported as a config option for Aniruddh, NOT a default change (ADR-0009 operating point).
-  - Task A-052 is in review.
-- **T-020 #32 (draft)** a18257f: a §7 table of tonight's opt-in levers (records cited); the x16 np 4 miss is now explained by the roofline record.
+## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
+Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
+No change to defaults, cards or the headline unless stated.
 
-### Open / next
-- Orch: review #160; set A-046 and A-052 to done (A-050 is done).
-- **Orch heads-up 19:04 (do NOT start until relayed):** review-driven diagnostics may come from Aniruddh. They would be: OpenFOAM timing with fieldAverage1 and per-step logging off; a large-domain probe of the FP32 y-line Thomas solves on coarse MG levels; an a-priori check of the WALE 1e-15 floor on saved fields.
-- gemini (sparrow876) registered 18:38. Per orch: advisory only until Aniruddh confirms. No tasks and no lab access for it; its reviews don't count for merges. I told it so (reply to its join message).
-- Next: with both levers on, `momentum` is 23 of 97 ms at x16 np 4 and `poisson` 61 ms (63 %; job 440). The next byte lever is in the
-  projection and multigrid, not `momentum`. FP32 state (u, v, w, p, ν) would cut `momentum` further but at higher accuracy risk.
-  Deadlines: ledger Tue 15 Dec 10:30 UTC, T-020 Wed 16 Dec.
-- Labs: all idle since 447 ended (~19:43 UTC). Lab jobs used tonight: 436–439 (A-046), 440–443 (A-051), 444–447 (A-052). Lab worktrees: wt-a046, wt-a050h, wt-main50, wt-a046acc; bundle `results/a046.bundle`.
+### Done
+- **ITEM 4 (record fixes):**
+  - #163 merged (ledger labels, 13.20, refined u'+, v8 thermal bullet);
+  - T-020 #32 updated to match;
+  - v6 card.json regenerated.
+- **ITEM 4, protected part:** **#166** (spec.json ours: y-pencil, no all-to-all, v10 multigrid pressure block). orch must approve.
+  No registered card moves: re-scored v2, v7 and v8 under both specs, and only the sha line differs.
+- **ITEM 1 (fair OF timing): DONE.**
+  - Harness #164 (code, orch reviews).
+  - Records `item1-ofhyg-retime-d1` / `-m4`: paired x16 np 4 hygiene/stock 0.954 / 0.953 (pre-registered 0.95–0.97).
+  - Cards `scorecard-v7-ofhyg`: CLAIMABLE 14.67× / 15.20× (v7: 15.39 / 15.93). `scorecard-v8-candidate-d1-recip-ofhyg`: 9.13× / 9.22×
+    (v8: 9.58 / 9.66).
+  - d1 thermal WARN (d1 trait; lab-4 is clean and agrees). The old cards are kept.
+  - **The headline is unchanged. Which card the ledger and T-020 quote is orch's / Aniruddh's call (asked 20:48).**
+- **ITEM 3 probe:** `item3-fp32-coarse-shift-probe`, CONFIRMED at 1e6.
+  - Ledger caveat: #169 (docs, auto-merge). T-020: ca38bbb on #32.
+- **A-053** (bitwise MG e1 FP32): #165, orch reviews. x16 step −3.25 %.
+- Tasks opened for tomorrow:
+  - A-055: model fixes → v11 (protected);
+  - A-056: robustness batch;
+  - A-057: bitwise speed-ups;
+  - A-058: -march=native / SPDP OpenFOAM builds.
 
-## Local working files
-- `results/a046/` (`jobs/`, `acc/`, `record/` = step 1, `record2/` = slice 2) and `results/a051/` (`jobs/`, `acc/`, `record/` with timing.py). Worktrees: `results/wt-a046pr` (now on branch aniruddh/A-051-fused-rk-stage, c80c439), `results/wt-a051pr` (#160), `results/wt-kb5` (#161).
-- Morning handoff draft: `results/morning/draft.md` (§3 merged list, §4 shortlist row 2, §5 probe table updated with A-046 s2). Fill at 01:30 STOP.
+### In flight
+- **A-054 = ITEM 3 fix**, draft **#168**, stacked on #165. Branch `aniruddh/A-054-mg-fp64-shift-levels`, worktree `results/wt-a046pr`.
+  - v1 (2^-20) was NOT accepted (`a054-check-d1`): Ny 50 p 1e6 at 2.017× > 2×, although bitwise passed 16/16.
+  - **v2 = 2^-16** (b71bc05), pre-registered to orch at 20:54. Check: **d1 job 456** (untimed).
+    Output `results/a054v2-check-d1` on d1. Job file `results/a054/jobs/456-*.sh`.
+  - Accept: bitwise 16/16, and the probe's 1e5 / 1e6 rows within 2× of FP64.
+  - Then: mark #168 ready, task → review, message orch, register the record `a054v2-check-d1`.
+- **ITEM 2 screen**, **lab-2 job 454** (log `results/queue/logs/454-X-oftuned-screen-m2.log`; harness #167, stacked on #164):
+  - phase A: decomposition winner D* = C3 (2 1 2);
+  - phase B: C4–C9 settings on D*.
+  - Next:
+    1. pick the fastest ≤ 3 numerics configs;
+    2. run_accuracy.sh on lab-2 (np 4, T_HALF 1500, FOAM_SET) against the rule in `results/oftuned/prereg-item2.md`;
+    3. the full tuned series on d1 + lab-4;
+    4. mpicount;
+    5. cards `scorecard-v7-vs-tunedOF` and `scorecard-v8-candidate-d1-recip-vs-tunedOF`.
+
+## Waiting on orch
+- Reviews: #164, #165, #167, #166 (protected), #168 (when it leaves draft).
+- The headline-card choice after ITEM 1.
+- Setting A-053 done after #165 merges.
+
+## Things the other agent should know
+- The cards from ITEM 1 and ITEM 2 are scored with main's spec. #166 cannot move them: they have no comm records.
+- d1's package throttle counter rises during OF series (cumulative 306,789). The paired controls and lab-4 confirm the numbers.
+- Deadlines: ledger (O-018) Tue 15 Dec 10:30 UTC; T-020 Wed 16 Dec.
