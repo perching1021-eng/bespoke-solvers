@@ -1,7 +1,7 @@
 ---
 id: A-044
 title: Probe P-1: CFL 1.2 / 1.4 on C1 vs the 5-realisation CFL-1.0 ensemble (dt x1.2/x1.4; config only)
-status: claimed
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395
@@ -42,3 +42,4 @@ Otherwise it survives.
 - 2026-12-13 15:14 UTC aniruddh: created
 - 2026-12-13 15:16 UTC aniruddh: claimed
 - 2026-12-13 15:16 UTC aniruddh: queued 15:17 UTC: d1 job 394, lab-2 395, lab-4 396 (results/p1cfl-n030/029/031 on each host; ~6 min each); labs were idle and O-020 not yet approved (O-020 waits at most a few minutes)
+- 2026-12-13 15:21 UTC aniruddh: claimed -> done -- KILLED both (a044-p1-cfl-probe): CFL 1.2 U+ -0.0037/0.0033, Re_tau -1.51/1.50; CFL 1.4 U+, v'+, uv+, Re_tau
