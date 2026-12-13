@@ -532,6 +532,18 @@ void PoissonMG::smoothPair(Level<T>& L, int c, bool ghostsKnown) {
     toc(kSmooth, tk);
 }
 
+// One row of rhs - L phi (residual() and residualRestrict() share it, so a cell's arithmetic is the same in both; A-031).
+template <class T, class U>
+static inline void residualRow(const T* P, const T* R, U* E, int nx, long sx, long sp, T cx, T cz, T aj, T bj, T cj, bool lo,
+                               bool hi) {
+    for (int i = 0; i < nx; ++i) {
+        T l = cx * (P[i - 1] + P[i + 1]) + cz * (P[i - sp] + P[i + sp]) + bj * P[i];
+        if (lo) l += aj * P[i - sx];
+        if (hi) l += cj * P[i + sx];
+        E[i] = U(R[i] - l);
+    }
+}
+
 // rhs - L phi on level L, into out (L's layout; U: its precision, e.g. the FP32 correction's rhs from the FP64 level).
 template <class T, class U>
 void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
@@ -543,20 +555,13 @@ void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
     const double diag = -2.0 * (L.cx + L.cz);
     for (int k = 0; k < L.nz; ++k)
         for (int j = 0; j < Ny_; ++j) {
-            const T* P = L.phi.data() + L.at(0, j, k);
-            const T* R = L.rhs.data() + L.at(0, j, k);
-            U* E = out.data() + L.at(0, j, k);
             const T aj = T(a_[size_t(j)]), bj = T(b_[size_t(j)] + diag), cj = T(c_[size_t(j)]);
-            const bool lo = j > 0, hi = j < Ny_ - 1;
-            for (int i = 0; i < nx; ++i) {
-                T l = cx * (P[i - 1] + P[i + 1]) + cz * (P[i - sp] + P[i + sp]) + bj * P[i];
-                if (lo) l += aj * P[i - sx];
-                if (hi) l += cj * P[i + sx];
-                E[i] = U(R[i] - l);
-            }
+            residualRow(L.phi.data() + L.at(0, j, k), L.rhs.data() + L.at(0, j, k), out.data() + L.at(0, j, k), nx, sx, sp, cx,
+                        cz, aj, bj, cj, j > 0, j < Ny_ - 1);
         }
     toc(kResidual, tk);
 }
+
 
 // Row kernels of the transfers (A-021), with the coarsening factor FX a compile-time constant so that the loop along the row
 // vectorises (A-020: the generic loops, with a divide and modulo by the factor per element, did not). Fine cell I FX + p of a row
@@ -654,6 +659,45 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
             T* Rc = C.rhs.data() + C.at(0, j, K);
             for (int I = 0; I < cnx; ++I) Rc[I] = w * acc[size_t(I)];
         }
+}
+
+// A-031: residual(F, F.res) then restrictTo(lv, l) into a coarsened (not agglomerated) level, without the fine residual array:
+// each fine row's residual goes into a row buffer and is restricted at once, so F.res is never written or read back (out of
+// cache: one write and one read of the fine level fewer per visit). The same rows in the same order through the same row
+// kernels (residualRow, restrictRow): bitwise the two calls' result. The fused time is counted in kResidual.
+template <class T>
+void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l) {
+    Level<T>& F = lv[size_t(l)];
+    Level<T>& C = lv[size_t(l) + 1];
+    ghosts(F, F.phi);
+    const double tk = tic();
+    const int nx = F.nx, fx = F.fx, fz = F.fz, cnx = C.nx;   // F.nx == cnx fx
+    const long sx = F.sx, sp = F.sp;
+    const T cx = T(F.cx), cz = T(F.cz);
+    const double diag = -2.0 * (F.cx + F.cz);
+    const T w = T(1.0 / (fx * fz));
+    std::fill(C.phi.begin(), C.phi.end(), T(0));
+    C.phiZero = true;
+    std::vector<T> acc(static_cast<size_t>(cnx)), row(static_cast<size_t>(nx));
+    for (int K = 0; K < C.nz; ++K)
+        for (int j = 0; j < Ny_; ++j) {
+            const T aj = T(a_[size_t(j)]), bj = T(b_[size_t(j)] + diag), cj = T(c_[size_t(j)]);
+            std::fill(acc.begin(), acc.end(), T(0));
+            for (int q = 0; q < fz; ++q) {
+                const int k = K * fz + q;
+                residualRow(F.phi.data() + F.at(0, j, k), F.rhs.data() + F.at(0, j, k), row.data(), nx, sx, sp, cx, cz, aj, bj,
+                            cj, j > 0, j < Ny_ - 1);
+                switch (fx) {
+                    case 1: restrictRow<1>(acc.data(), row.data(), cnx); break;
+                    case 2: restrictRow<2>(acc.data(), row.data(), cnx); break;
+                    case 3: restrictRow<3>(acc.data(), row.data(), cnx); break;
+                    default: restrictRowAny(acc.data(), row.data(), cnx, fx);
+                }
+            }
+            T* Rc = C.rhs.data() + C.at(0, j, K);
+            for (int I = 0; I < cnx; ++I) Rc[I] = w * acc[size_t(I)];
+        }
+    toc(kResidual, tk);
 }
 
 // Level l's phi -> added to level l-1's phi, by linear interpolation in x and z between coarse cell centres. From an
@@ -836,8 +880,12 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         }
     }
     L.phiZero = false;
-    residual(L, L.res);
-    timed(kRestrict, [&] { restrictTo(lv, l); });
+    if (o_.fusedRestrict && !lv[size_t(l) + 1].agg)
+        residualRestrict(lv, l);   // A-031
+    else {
+        residual(L, L.res);
+        timed(kRestrict, [&] { restrictTo(lv, l); });
+    }
     const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
     for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
     timed(kProlong, [&] { prolongFrom(lv, l + 1); });

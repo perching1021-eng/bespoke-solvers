@@ -52,6 +52,7 @@ struct MgOptions {
     bool fusedSmooth = true;   // A-030: each sweep's two colours in one pass over the level (bitwise identical; false: two passes)
     double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
                                      // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
+    bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
 };
 
 class PoissonMG {
@@ -137,6 +138,7 @@ private:
     template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
+    template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l);   // A-031: residual + restrictTo, one pass
     template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
