@@ -96,3 +96,4 @@ since the effects were measured separately and the binaries differ.
 ## Notes log
 - 2026-12-13 05:25 UTC aniruddh: created
 - 2026-12-13 05:25 UTC aniruddh: claimed
+- 2026-12-13 05:29 UTC orch: orch 05:35 UTC: pre-registration APPROVED with one explicit addition: v5's pimpleFoam control rule applies unchanged (x16 np 4, 3 runs before + 3 after ours' series per machine; median outside +-3 % of the reused series -> re-time that machine's pimpleFoam series in the same session and use it). Step 0 may run once #107 is on main; timing after orch checks step 0's record.
