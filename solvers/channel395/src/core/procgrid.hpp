@@ -62,4 +62,25 @@ GridCost mgGridCost(int Nx, int Ny, int Nz, int px, int pz, const MgHaloPlan& h 
 // Every valid px x 1 x pz factorisation of np, cheapest first (ties: smaller px first). Empty if none is valid.
 std::vector<GridCost> rankMgGrids(int np, int Nx, int Ny, int Nz, const MgHaloPlan& h = {}, const GridModel& m = {});
 
+// A-028: which multigrid grid `run.dims auto` runs. The halo time above is not enough: the compute per rank depends on the grid too.
+// - span: agglomeration puts coarse levels on fewer ranks, and the critical-path work over the hierarchy (PoissonMG::spanRatio)
+//   grows (a019: 1 x 1 x 2 on 60x76x90 runs every level below the finest on one rank);
+// - row length: the x-row kernels (A-005's per-row SIMD, the smoother's sweeps, the transfers) pay a per-row overhead (vector
+//   remainder, row set-up, x ghosts), so short x rows cost more per cell.
+// Modelled compute per step = cellSeconds * n * span * (1 + rowCells / nx), with n = Nx Ny Nz / np cells per rank and nx = Nx / px.
+// a027-blockshape-lab-12900k-4 (np 4, mixed, main 665ced3's kernels): 2x1x2 is 3 % (60x76x90) and 10 % (120x76x180) faster
+// than 4x1x1, although its span is 1.40 / 1.10 against 1.09 / 1.02; rowCells = 14 reproduces both pairs (14.5, 14.2).
+// Both constants depend on the hardware and on the kernels (on A-019's older kernels 4x1x1 was the faster stock grid), so they
+// are config (rule 10): run.grid_mg_cell_s and run.grid_mg_row_cells; refit them with an A-027-style A/B when the kernels change.
+struct MgComputeModel {
+    double cellSeconds = 2.5e-7;   // s per cell per step (a027: 211-295 ns on hierarchy-sized blocks, mixed, lab-4)
+    double rowCells = 14;          // per-row overhead, in cells of an x row
+};
+double mgComputeSeconds(int Nx, int Ny, int Nz, int px, int pz, double span, const MgComputeModel& c = {});
+
+// Index into `ranked` (rankMgGrids' order) of the grid with the least modelled compute (spans[q]) + halo time; ties keep
+// rankMgGrids' order. Grids with span <= 0 (invalid) are skipped. Returns ranked.size() if none is valid.
+size_t pickMgGrid(const std::vector<GridCost>& ranked, const std::vector<double>& spans, int Nx, int Ny, int Nz,
+                  const MgComputeModel& c = {});
+
 }  // namespace core

@@ -1,5 +1,7 @@
 // Unit tests of the process-grid chooser (core/procgrid.hpp, A-003; the multigrid grid, A-015). Serial; no MPI communication.
 #include <cmath>
+#include <utility>
+#include <vector>
 #include "check.hpp"
 #include "core/poisson_mg.hpp"
 #include "core/procgrid.hpp"
@@ -80,6 +82,29 @@ int main(int argc, char** argv) {
         GridModel a2;
         a2.alpha *= 2;
         CHECK_NEAR(mgGridCost(240, 76, 360, 8, 8, MgHaloPlan{}, a2).latency, 2 * c1.latency, 1e-15);
+    }
+    {   // A-028: run.dims auto (mg) takes the least modelled compute (cells x span x (1 + rowCells / nx)) + halo (pickMgGrid)
+        auto pickOn = [&](int np, int Nx, int Nz, const MgComputeModel& c) {
+            const auto rk = rankMgGrids(np, Nx, 76, Nz);
+            std::vector<double> sp(rk.size());
+            for (size_t q = 0; q < rk.size(); ++q) sp[q] = span(Nx, Nz, rk[q].px, rk[q].pz);
+            const size_t k = pickMgGrid(rk, sp, Nx, 76, Nz, c);
+            return k < rk.size() ? std::make_pair(rk[k].px, rk[k].pz) : std::make_pair(0, 0);
+        };
+        const MgComputeModel def;
+        CHECK(pickOn(4, 60, 90, def) == std::make_pair(2, 2));     // a027: 2x1x2 3 % faster than 4x1x1 (span 1.40 vs 1.09)
+        CHECK(pickOn(4, 120, 180, def) == std::make_pair(2, 2));   // a027: 10 % faster than 4x1x1; 1x1x4 (span 1.58) never
+        // Stock np 2 (2x1x1 vs 1x1x2) and x16 np 4 (2x1x2 vs 1x1x4) are within 0.5 % on the default model: not pinned here.
+        CHECK(pickOn(2, 120, 180, def) == std::make_pair(1, 2));   // x4 and x16 np 2: halo + compute favour 1x1x2 by 8-9 %
+        CHECK(pickOn(2, 240, 360, def) == std::make_pair(1, 2));
+        CHECK(pickOn(5, 60, 90, def) == std::make_pair(1, 5));     // np 5: 1x1x5 (x rows of 60, span 1.00) over 5x1x1 (rows of 12)
+        MgComputeModel noRow;
+        noRow.rowCells = 0;   // without the row term the lower span wins (the old filter's choice at stock np 4)
+        CHECK(pickOn(4, 60, 90, noRow) == std::make_pair(4, 1));
+        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 4, 1, 1.0), 2.5e-7 * 102600 * (1 + 14.0 / 15), 1e-12);
+        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 2, 2, 2.0), 2 * mgComputeSeconds(60, 76, 90, 2, 2, 1.0), 1e-15);
+        const auto r4 = rankMgGrids(4, 60, 76, 90);
+        CHECK(pickMgGrid(r4, std::vector<double>(r4.size(), 0.0), 60, 76, 90) == r4.size());   // no valid span: none
     }
 
     if (g_failures == 0) std::printf("test_procgrid: all checks passed\n");
