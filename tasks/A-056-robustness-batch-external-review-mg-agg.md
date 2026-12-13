@@ -23,3 +23,4 @@ Bitwise: none of these may change restart.bin on the scorecard meshes. Item 3's 
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
 - 2026-12-13 21:44 UTC aniruddh: claimed
+- 2026-12-13 21:54 UTC aniruddh: draft PR #170 (branch aniruddh/A-056-robustness, worktree results/wt-a056): all 5 items + tests (solver_robustness, test_m1 comm free, mpicount self/null/in-place); CI runs ctest. Lab evaluation pending: bitwise restart.bin on v7/v8 meshes main vs branch, paired x16 np 4 timing (final save in the timed loop), mpicount old vs new lib on the v10-style config
