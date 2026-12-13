@@ -1,0 +1,48 @@
+== 182-X-a032-m4 slot X start 2026-12-13T05:08:41Z load 0.00
+e7e6db4 solver(case): projection in fewer passes (A-032), bitwise identical: divergence row by row into the multigrid rhs, p += phi in the correction loop, bulk summed there; poisson.projection_fused
+== ctest 2026-12-13T05:08:47Z
+ctest rc=0
+100% tests passed out of 12
+PASS  projection-fused-fft      ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-fft      ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=4  (fused == separate passes after 12 steps, bitwise)
+== identity 2026-12-13T05:09:38Z
+identity fix2-mixed-n1: restart.bin IDENTICAL
+identity fix2-mixed-n4: restart.bin IDENTICAL
+identity fix2-double-n4: restart.bin IDENTICAL
+identity tol1e-2-mixed-n1: restart.bin IDENTICAL
+identity warm-fix2-mixed-n1: restart.bin IDENTICAL
+identity fft-n4: restart.bin IDENTICAL
+identity last-fix2-mixed-n4: restart.bin IDENTICAL
+[     0.012s r0 INFO ] Projection: separate passes (poisson.projection
+[     0.013s r0 INFO ] Projection: fused passes (poisson.projection_fu
+== timing 2026-12-13T05:11:45Z load 0.75
+x16-n4-T0-r1 rc=0 05:12:18
+x16-n1-T0-r1 rc=0 05:13:04
+x4-n4-T0-r1 rc=0 05:13:23
+st-n4-T0-r1 rc=0 05:13:36
+x16-n4-T1-r1 rc=0 05:14:08
+x16-n1-T1-r1 rc=0 05:14:52
+x4-n4-T1-r1 rc=0 05:15:11
+st-n4-T1-r1 rc=0 05:15:24
+x16-n4-T0-r2 rc=0 05:15:57
+x16-n1-T0-r2 rc=0 05:16:42
+x4-n4-T0-r2 rc=0 05:17:01
+st-n4-T0-r2 rc=0 05:17:15
+x16-n4-T1-r2 rc=0 05:17:46
+x16-n1-T1-r2 rc=0 05:18:31
+x4-n4-T1-r2 rc=0 05:18:50
+st-n4-T1-r2 rc=0 05:19:02
+x16-n4-T0-r3 rc=0 05:19:35
+x16-n1-T0-r3 rc=0 05:20:21
+x4-n4-T0-r3 rc=0 05:20:40
+st-n4-T0-r3 rc=0 05:20:53
+x16-n4-T1-r3 rc=0 05:21:25
+x16-n1-T1-r3 rc=0 05:22:10
+x4-n4-T1-r3 rc=0 05:22:28
+st-n4-T1-r3 rc=0 05:22:41
+end 2026-12-13T05:22:41Z
+== 182-X-a032-m4 end 2026-12-13T05:22:41Z rc=0

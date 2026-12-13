@@ -1,0 +1,1 @@
+e7e6db4 solver(case): projection in fewer passes (A-032), bitwise identical: divergence row by row into the multigrid rhs, p += phi in the correction loop, bulk summed there; poisson.projection_fused
