@@ -1,7 +1,7 @@
 ---
 id: A-049
 title: Probe: division-free momentum stencils (momentum.reciprocal, opt-in): rhs is division-throughput-bound? momentum -50..-75 %, step -18..-26 % predicted
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/case
@@ -50,3 +50,4 @@ updated: 2026-12-13
 - 2026-12-13 16:54 UTC aniruddh: Timing passed 16:49 (job 407): momentum -64.7 %, step -22.3 %. Accuracy 408 (d1), 409 (lab-2), 410 (lab-4) queued 16:50; 412 (d1) tests the 1e-10 diff hypothesis. Record a049-division-free-momentum.
 - 2026-12-13 17:24 UTC aniruddh: claimed -> review -- PR #151 (opt-in); timing passed; gates judged by the v8 D1+recip candidate card
 - 2026-12-13 18:27 UTC aniruddh: Accuracy n=3 SURVIVES (408/416/410 vs R1-R5, A-044's rule; B.1 3/3); record a049-division-free-momentum re-registered. Adopted opt-in (#151 merged by orch). Ready for done.
+- 2026-12-13 18:43 UTC orch: review -> done -- orch sign-off: #151 merged opt-in; accuracy n=3 SURVIVES; used in the v8 candidate card
