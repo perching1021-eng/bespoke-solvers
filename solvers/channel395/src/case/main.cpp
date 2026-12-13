@@ -10,11 +10,14 @@
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
 //            run.px             0 (auto)        ranks across x, poisson.solver=mg only (A-013): the grid is px x 1 x pz; with
-//                                               run.dims auto and run.px 0 it is the cheapest on the alpha/beta model (A-015)
+//                                               run.dims auto and run.px 0 it is the cheapest by modelled compute + halo (A-028)
 //   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
 //                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
 //            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
+//            run.grid_mg_cell_s 2.5e-7          auto (mg): compute per cell per step (s) of core::MgComputeModel (A-028; rule 10)
+//            run.grid_mg_fraction 0.49          auto (mg): share of the step the multigrid span stretches (A-028; rule 10)
+//            run.grid_mg_row_cells 8            auto (mg): per-x-row cost in cells (A-028 grid pairs; rule 10)
 //   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
@@ -42,8 +45,8 @@
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
 //   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
 //              halo exchanges only (core/poisson_mg.hpp); it needs a px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0
-//              (run.px and run.dims; auto: the cheapest halo time on the alpha/beta model, core::rankMgGrids, among the grids whose
-//              multigrid span is within 5 % of the best: PoissonMG::spanRatio)
+//              (run.px and run.dims; auto: the least modelled compute + halo time, core::pickMgGrid: compute from the cells per
+//              rank, the multigrid span (PoissonMG::spanRatio) and the x-row length; halo on the alpha/beta model; A-028)
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
@@ -99,6 +102,7 @@ struct Opts {
     std::string grid, init, dims;
     int px = 0, py = 0, pz = 0;   // px: ranks across x, multigrid only (A-013; 0 = auto)
     core::GridModel gridModel;
+    core::MgComputeModel mgCompute;   // A-028: run.dims auto with poisson.solver=mg
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
@@ -161,6 +165,9 @@ int run(Env& env) {
     o.px = int(cfg.get<long>("run.px", 0));
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
+    o.mgCompute.cellSeconds = cfg.get<double>("run.grid_mg_cell_s", o.mgCompute.cellSeconds);
+    o.mgCompute.mgFraction = cfg.get<double>("run.grid_mg_fraction", o.mgCompute.mgFraction);
+    o.mgCompute.rowCells = cfg.get<double>("run.grid_mg_row_cells", o.mgCompute.rowCells);
     P.dt = cfg.get<double>("time.dt", P.dt);
     o.cfl = cfg.get<double>("time.cfl", o.cfl);
     if (o.cfl > 0) {
@@ -236,23 +243,23 @@ int run(Env& env) {
                 if (ranked.empty())
                     ch395::core::fatal(env, "poisson.solver=mg: no px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0 for " +
                                                 std::to_string(env.size) + " ranks");
-                // Agglomeration puts coarse levels on fewer ranks: take the cheapest halo among the grids whose critical-path
-                // span (PoissonMG::spanRatio) is within 5 % of the best (a019: 1 x 1 x 2 on 60x76x90 runs every level below the
-                // finest on one rank).
-                double best = 1e300;
+                // A-028: the least modelled compute (cells per rank x multigrid span x x-row overhead) + halo time. Agglomeration
+                // puts coarse levels on fewer ranks (span; a019), and short x rows cost more per cell (a027-blockshape-lab-12900k-4).
                 std::vector<double> span(ranked.size());
-                for (size_t q = 0; q < ranked.size(); ++q) {
+                for (size_t q = 0; q < ranked.size(); ++q)
                     span[q] = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], ranked[q].px,
                                                          ranked[q].pz, P.mg);
-                    best = std::min(best, span[q]);
-                }
-                size_t pick = 0;
-                while (span[pick] > 1.05 * best) ++pick;
+                const size_t pick = core::pickMgGrid(ranked, span, gn[0], gn[1], gn[2], o.mgCompute);
+                if (pick >= ranked.size())
+                    ch395::core::fatal(env, "poisson.solver=mg: no grid with a valid multigrid hierarchy for " +
+                                                std::to_string(env.size) + " ranks");
                 px = ranked[pick].px;
                 pz = ranked[pick].pz;
-                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
-                         "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
-                         ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                const double comp = core::mgComputeSeconds(gn[0], gn[1], gn[2], px, pz, span[pick], o.mgCompute);
+                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled compute %.3g + halo %.3g ms/step, multigrid span "
+                         "%.2f, x rows of %d (%zu valid grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * comp,
+                         1e3 * ranked[pick].total(), span[pick], gn[0] / px, ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                env.metrics["grid_mg_compute_model_s"] = comp;
             } else {
                 if (px == 0) px = 1;
                 if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)

@@ -48,6 +48,7 @@ log or `run.json`; the log warns above 1.10.
 - Evidence on the desktops: spans 1.38–1.58 made the solve stop scaling (`a019-v3oldgrids-lab-12900k`).
 - Projected: naive rank counts such as $2^k \cdot 3$ give spans of 2.0–3.2 at $\ge 10^5$ ranks and lose 10–20 % of the step there.
   Sized runs stay at span ≤ 1.03 from $3\times10^3$ to $10^6$ ranks (`o017-layout-projection-v5`).
+- `run.dims auto` (A-028) weighs the span against row length and halo: the span stretches the multigrid's share of the step, short $x$ rows cost per row (4x1x1 at stock is 15-cell rows), and the halo is on the target network. It picks 2x1x2 at stock and x4 np 4, measured 3 % and 10 % faster than 4x1x1 (`a027-blockshape-lab-12900k-4`). The constants are `run.grid_mg_cell_s`, `run.grid_mg_fraction` and `run.grid_mg_row_cells` (fitted on 7 same-mesh grid pairs, `a028-gridpairs-lab-12900k-4`). They depend on the code and the machine, so refit them on the target. On one node the halo is shared memory: set `run.grid_beta_s_per_byte` to the node's value (the tests' one-node case takes 1/20 of the default; not measured), or the chooser trades compute for halo bytes the node never pays (x16 np 4: it would take 1x1x4, measured 3.5 % slower than 2x1x2). The start-up log prints the modelled compute, halo and span of the chosen grid.
 
 ## Tests
 `tests/test_m3.cpp` (projection, laminar steady state and convergence order, inviscid conservation on a uniform **and** a graded grid
