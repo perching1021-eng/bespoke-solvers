@@ -40,3 +40,11 @@ Add new cards to the index below.
 | [y-pencil-home-layout](y-pencil-home-layout.md) | 5, 1 | technique | claimed (standard 2D-pencil transposes; counts derived on paper for O-017) |
 | [halo-only-multigrid-pressure](halo-only-multigrid-pressure.md) | 2, 5 | technique | claimed (CaNS-EIGEN 2026; Gholami et al. 2016; Ibeid et al. 2020) |
 | [bisection-limited-alltoall](bisection-limited-alltoall.md) | 5 | anti-pattern (projection) | claimed (Ibeid et al. 2020 eq. 12; Gholami et al. 2016) |
+| [communication-avoiding-mg-smoothing](communication-avoiding-mg-smoothing.md) | 5, 2 | technique | claimed (Williams et al. SC12; Singh 2012); counts derived (A-037); interpolation into ghosts is our idea |
+| [warm-start-pressure-correction](warm-start-pressure-correction.md) | 2, 3 | technique | claimed (textbook initial guess); gated by ADR-0009 (one cold cycle shifts statistics) |
+| [node-aware-halo-placement](node-aware-halo-placement.md) | 5 | technique | claimed (Gropp 2019; Niethammer & Rabenseifner 2018); counts derived (A-037) |
+| [mg-agglomeration-schedule](mg-agglomeration-schedule.md) | 2, 5 | technique | claimed (Reisner, Olson & Moulton 2018; PETSc; HPGMG-FV) |
+| [axis-concurrent-halo-exchange](axis-concurrent-halo-exchange.md) | 5 | technique | claimed (standard; Collom et al. 2025 persistent exchanges) |
+| [reduced-precision-mg-halos](reduced-precision-mg-halos.md) | 5, 4 | technique | claimed (mixed-precision multigrid surveys) |
+| [overlap-mg-halo-smoothing](overlap-mg-halo-smoothing.md) | 5, 6 | anti-pattern at $\ge 3\cdot10^5$ ranks | counts derived (A-037): removes no message or synchronisation |
+| [hybrid-mpi-openmp](hybrid-mpi-openmp.md) | 5 | technique | claimed (mixed results in the literature); our kernels have no OpenMP |

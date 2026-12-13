@@ -112,6 +112,18 @@ error: the stale pressure gradient makes the $O(\Delta t)$ error larger at large
   mesh). Then `last` costs no extra steps and is a pure 22–33 % (desktop) to 50–70 % (projected at scale) per-step gain.
 - Secondary sources reported "comparable accuracy" for this splitting. On our LES at CFL 1 the change is measurable.
 
+## Multigrid route (A-037, 2026-12-13): counts at $3\cdot10^5$–$10^6$ ranks
+On the halo-only multigrid (ADR-0009), `pressure_stages=last` would remove 2 of 3 solves per step:
+- **−65 % messages and neighbour rounds**;
+- **−66 % agglomeration collectives**;
+- global all-reduces 7 → 3;
+- **−48 % network bytes** (`a037-comm-counts-v9`).
+
+That is the largest single count reduction on the list. The status above still holds: at the v7 operating point (CFL about 1) the
+time-splitting error moves $U^+$, and matching accuracy needs CFL ≲ 0.6, which costs more steps than the saved solves.
+
+Not re-proposed. Re-open only if a scheme removes the splitting error at CFL 1.
+
 ## Used in our solvers
 `time.pressure_stages = all | last` and `time.pressure_guess = previous | extrapolated | zero` (O-016, PR #56). The default stays
 `all`; `Channel::step` projects at every stage unless `last` is set. Use `last` only with `time.cfl` ≤ 0.6 (above that it fails the A/B).
