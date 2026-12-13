@@ -1,8 +1,8 @@
 ---
 id: A-050
 title: Probe: division-free projection and RK update (projection.reciprocal, opt-in), on top of A-049: step -4..-8 % predicted
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/case
 depends: []
@@ -36,3 +36,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 16:27 UTC aniruddh: created
+- 2026-12-13 16:27 UTC aniruddh: claimed
