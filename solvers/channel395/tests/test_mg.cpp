@@ -381,10 +381,10 @@ static int run(int argc, char** argv) {
         long calls[2] = {0, 0};
         double worst = 0, sumErr = 0;
         for (int mode = 0; mode < 2; ++mode) {
-            MgOptions o;
-            o.tol = mode == 0 ? 0 : 1e-8;
-            o.maxCycles = mode == 0 ? 2 : 40;
-            PoissonMG s0(d, dx, dz, a, b, c, o), s1(d, dx, dz, a, b, c, o);
+            MgOptions mo;
+            mo.tol = mode == 0 ? 0 : 1e-8;
+            mo.maxCycles = mode == 0 ? 2 : 40;
+            PoissonMG s0(d, dx, dz, a, b, c, mo), s1(d, dx, dz, a, b, c, mo);
             Field p0(d.n), p1(d.n);
             const double loc[2] = {1.0 + d.rank, 0.25 * (d.rank + 1)};
             const long g0 = stats.allreduces;
