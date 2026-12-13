@@ -1,0 +1,25 @@
+# Run: perf-of-x4-aniruddh-lab-12900k-4 (pimpleFoam timing on a second identical desktop, for scorecard replication; registered by A-025)
+
+**Question:** time per step of pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; OpenFOAM v2606 built on this machine) at size x4
+(the stock box replicated 2×2 in $x, z$), np 1, 2, 4 on the P-cores of `aniruddh-lab-12900k-4`. This is the second machine's pimpleFoam side of the scorecard's cost per
+eddy turnover (ADR-0005; replication, ADR-0007 C.6).
+
+**Setup:** `bench/perf_channel395.sh aniruddh-lab-12900k-4` (`OF_ONLY=1`). It is the first part of lab-4 queue job 210
+(`210-X-perf-m4.sh` and `job-210.log`, both in this record; series 2026-12-12 13:33–13:54 UTC), from
+`results/wt-main3` = main 2e221aa. That is the same harness and procedure as d1's v2 series (jobs 130/135/137, main 434e608 / 647a824).
+- `record.json` has the command; `bindings.txt` is the pinning evidence; `clocks.txt` has the clocks.
+- 5 repeats per point, 5 warm-up steps excluded. Whole machine idle (queue slot X, 1-minute load < 1.0 before the series).
+- Governor `powersave`, thermald-managed power limit. The hostname is replaced by the machine id.
+- Job 210 ran this on 12 Dec and the log line of 14:40 UTC reported it. It was not registered until scorecard v4 (A-025) needed it.
+
+**Result** (median ms per step; spread = (max − min)/median; d1 = `perf-of-x4-aniruddh-lab-12900k`):
+
+| np | ms/step | spread | repeats | d1 ms/step | lab-4 / d1 |
+|---|---|---|---|---|---|
+| 1 | 328.46 | 1.2 % | 5 | 329.74 | 0.996 |
+| 2 | 222.31 | 0.7 % | 5 | 224.62 | 0.990 |
+| 4 | 163.59 | 0.8 % | 5 | 165.64 | 0.988 |
+
+All points pass the record-quality gate (5 repeats, spread ≤ 5 %). Lab-4 is within 4 % of d1 at every point, which is consistent with
+T-008's finding that lab-2 and lab-4 replicate d1 (`t008-*-lab-12900k-4`). The speedup is quoted only from a scorecard (`bench/score.py`),
+not from this record.
