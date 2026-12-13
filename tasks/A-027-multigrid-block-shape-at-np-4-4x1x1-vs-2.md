@@ -1,8 +1,8 @@
 ---
 id: A-027
 title: Multigrid block shape at np 4: 4x1x1 vs 2x1x2 and hierarchy-sized blocks (v8b strong range 1e4-1e5; stock np4 0.72x)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -31,3 +31,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 02:03 UTC aniruddh: created
+- 2026-12-13 02:03 UTC aniruddh: claimed
