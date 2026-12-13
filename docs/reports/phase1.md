@@ -48,8 +48,9 @@
     a run sized for the hierarchy has, and with the multigrid's own measured latency exposure:
     - with FP32 multigrid cycles (the default; scorecard v4): weak **1.36× / 1.37× / 1.37×** at $10^3$ / $10^5$ / $10^6$ cores (flat);
       strong **1.41× / 1.06× / 1.14× / 1.84×** at $10^3$ / $10^4$ / $10^5$ / $10^6$. So ours is above pimpleFoam at every projected core
-      count; the smallest margin is 1.06× at $10^4$. This assumes the solver's grid chooser picks those blocks (A-028, in review). And
-      pimpleFoam's side has 3 measured sizes against ours' 10;
+      count; the smallest margin is 1.06× at $10^4$ (1.17× against a pimpleFoam point measured at that core count's cells per rank). The
+      solver's automatic process grid picks those blocks (A-028, with a test on the target meshes). pimpleFoam's side has 3 measured
+      sizes against ours' 10;
     - all FP64: weak 1.08–1.09×. Out of cache the FP64 multigrid is limited by memory bandwidth, so FP32 cycles give the margin.
     - These are projections, not speedup claims. They rest on costs measured on one desktop and an assumed network. Earlier
       projections (v4–v7) used a cost model that missed part of the multigrid layout's compute, and were 10–40 % optimistic in it (§7).
@@ -523,8 +524,9 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
     - A block-shape test (A-027, `a027-blockshape-lab-12900k-4`) measured blocks of the shape a run sized for the hierarchy has
       ($x$ rows of 8–96 cells). At the same cells per rank they cost 10–25 % less per cell. So the shape of the block, not its size,
       made the dip.
-    - **Condition:** the solver must actually pick those blocks. The grid chooser that does so is A-028, in review. Its test checks
-      the picks on the strong and weak target meshes at $10^3$–$10^6$ ranks.
+    - **The solver picks those blocks:** its automatic process grid (A-028, merged) weighs the multigrid span, the $x$-row length
+      and the halo. Its test checks the picks on the strong and weak target meshes at $10^3$–$10^6$ ranks: span ≤ 1.10 and long $x$
+      rows at every point (`a028-checks-lab-12900k-2`).
     - **Caveats:** pimpleFoam keeps its 3 measured sizes (its tutorial decomposition, 4 cores), while ours now has 10. The
       calibration is one desktop at 4 cores, and FP64 was not re-measured on these shapes.
     - **pimpleFoam checked where the margin is smallest:** measured at its own $10^4$ cells per rank (90k, 4 cores; `o017-v8c-ofcal-lab-12900k`),
