@@ -34,3 +34,4 @@ Card: kb/techniques/communication-avoiding-mg-smoothing.md (shortlist A-037 sect
 
 ## Notes log
 - 2026-12-13 12:57 UTC aniruddh: created
+- 2026-12-13 13:03 UTC aniruddh: Sizing (2026-12-13 13:10 UTC): the redundant red sweep on the ghost ring also needs the rhs one column deep (fresh each cycle on coarse levels; once per solve on the finest). It goes in the first exchange of each level visit (A-023's skipped slot), so per level-visit it is 8 -> 4 (model) / 7 -> 4 (code), -43 to -49 % messages. Card corrected in PR #132. Layout: Geom::at() hardcodes 1-deep ghosts ((i+1), sx = nx+2); every kernel with raw r[-1]/r[nx]/+-sp offsets needs the ghost width g as a parameter.
