@@ -1,0 +1,17 @@
+== 167-X-a025-mgk-m4 slot X start 2026-12-13T00:52:14Z load 0.96
+a43b709 Merge branch 'aniruddh/A-024-mixed-default' into aniruddh/A-025-v4-candidate
+== start 2026-12-13T00:52:15Z load 0.96
+x16-n4-mixed-r1 rc=0 00:52:49
+x16-n4-double-r1 rc=0 00:53:34
+x16-n1-mixed-r1 rc=0 00:54:44
+x16-n1-double-r1 rc=0 00:56:02
+x16-n4-mixed-r2 rc=0 00:56:38
+x16-n4-double-r2 rc=0 00:57:23
+x16-n1-mixed-r2 rc=0 00:58:32
+x16-n1-double-r2 rc=0 00:59:50
+x16-n4-mixed-r3 rc=0 01:00:26
+x16-n4-double-r3 rc=0 01:01:11
+x16-n1-mixed-r3 rc=0 01:02:21
+x16-n1-double-r3 rc=0 01:03:39
+end 2026-12-13T01:03:39Z
+== 167-X-a025-mgk-m4 end 2026-12-13T01:03:39Z rc=0
