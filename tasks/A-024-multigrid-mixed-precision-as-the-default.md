@@ -1,7 +1,7 @@
 ---
 id: A-024
 title: Multigrid mixed precision as the default? x16: solve -38 % at np 4 (DRAM-bound); accuracy vs DNS first (lab-4 163), then ADR-0009 amendment
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -41,3 +41,4 @@ amendment, needing orch's approval in its own PR.
 - 2026-12-13 00:05 UTC aniruddh: Spread test PASS (a024-spread-mixed-lab-12900k-4, largest |t| 0.51). ADR-0009 amendment 2: draft PR #89, waiting on v7 (d1 326).
 - 2026-12-13 00:14 UTC aniruddh: v7 registered (o017-layout-projection-v7); ADR amendment 2 PR #89 ready for review (cf5ba17); orch messaged
 - 2026-12-13 00:55 UTC aniruddh: claimed -> review -- ADR-0009 amendment 2 merged (#89, 0736333, Accepted); default mixed merged (#92, 665ced3); ledger units fix #93
+- 2026-12-13 01:04 UTC orch: review -> done -- orch sign-off: #89 (ADR-0009 amendment 2, Accepted, units fixed) and #92 (mixed default) merged; spread test a024-spread-mixed (largest |t| 0.51)
