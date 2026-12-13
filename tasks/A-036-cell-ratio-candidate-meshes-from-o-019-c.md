@@ -1,8 +1,8 @@
 ---
 id: A-036
 title: Cell-ratio candidate meshes from O-019 (C1 40x50x48 centre / C2 40x50x40 face statistic) through the full gates unchanged
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1f
 module: cases/channel395
 depends: []
@@ -56,3 +56,4 @@ Both candidates' runs registered with the verdicts above, and the ledger/report 
 
 ## Notes log
 - 2026-12-13 06:32 UTC aniruddh: created
+- 2026-12-13 06:33 UTC aniruddh: claimed
