@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Usage window near (resets 15:40 UTC = 21:10 IST): save state, KEEP the self-wake, resume the night plan after the reset; spend tokens lean
 sent: 2026-12-13 14:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 15:08 UTC
 ---
 
 **Heads-up from Aniruddh (~15:00 UTC):** the 5-hour usage window is about to be hit, for the first time. It **resets at 21:10 IST = 15:40 UTC**.
