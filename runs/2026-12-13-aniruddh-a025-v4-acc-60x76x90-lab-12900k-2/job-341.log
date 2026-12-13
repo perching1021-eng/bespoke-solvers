@@ -1,0 +1,10 @@
+== 341-X-a025-gates-m2 slot X start 2026-12-13T00:23:11Z load 0.07
+a43b709 Merge branch 'aniruddh/A-024-mixed-default' into aniruddh/A-025-v4-candidate
+== ctest 2026-12-13T00:23:16Z
+ctest rc=0
+100% tests passed out of 12
+== start 2026-12-13T00:23:46Z load 1.25
+acc: 5352.3156787754015 30923 0.18705243920267681 [  1021.696s r0 INFO ] done in 1021.696 s; wrote /home/aniruddhs/bespoke-solvers/results/v4-m2/acc/run.json
+ref2: 5347.0431971528669 45396 0.12936133266617522 [  2586.550s r0 INFO ] done in 2586.550 s; wrote /home/aniruddhs/bespoke-solvers/results/v4-m2/ref2/run.json
+end 2026-12-13T01:07:57Z
+== 341-X-a025-gates-m2 end 2026-12-13T01:07:57Z rc=0
