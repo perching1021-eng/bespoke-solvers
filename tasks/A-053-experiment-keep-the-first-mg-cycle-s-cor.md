@@ -47,3 +47,4 @@ No accuracy runs: bitwise identical by construction and by test.
 ## Notes log
 - 2026-12-13 19:55 UTC aniruddh: created
 - 2026-12-13 19:56 UTC aniruddh: claimed
+- 2026-12-13 19:59 UTC aniruddh: Branch aniruddh/A-053-mg-e1-fp32 96f2b99 (on main 52785b5): poisson.mg_e1_fp32 default on, bitwise by construction; test_mg 3k (16 mixed modes, two solves per solver, 1-8 ranks). lab-4 job 449 queued 19:59 UTC: build -Werror, full ctest, restart.bin bitwise (on vs main, off vs main, all levers on vs off), timing e o o e x 3 at x16 and C1. Basis: job 448 kernel split (results/a053/split).
