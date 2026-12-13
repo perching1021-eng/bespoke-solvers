@@ -1,8 +1,8 @@
 ---
 id: A-033
 title: Scorecard v6: A-030 + A-031 + A-032 (bitwise byte cuts), v5 protocol, d1 + lab-4
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: bench
 depends: [A-031, A-032]
@@ -84,3 +84,4 @@ since the effects were measured separately and the binaries differ.
 
 ## Notes log
 - 2026-12-13 05:25 UTC aniruddh: created
+- 2026-12-13 05:25 UTC aniruddh: claimed
