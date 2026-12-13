@@ -100,3 +100,4 @@ since the effects were measured separately and the binaries differ.
 - 2026-12-13 06:02 UTC aniruddh: step 0 queued 06:1x UTC on main 4ce3d82 (bundle a033.bundle): d1 job 335, lab-4 job 184, lab-2 job 347; include results/a025/jobs/a033-step0.inc. A-034 not in v6.
 - 2026-12-13 06:06 UTC aniruddh: step 0 record a033-v6-step0-lab-12900k: picks = v5 everywhere; acc/ref2/h590 identity IDENTICAL; keys-off IDENTICAL. Asked orch for the timing OK.
 - 2026-12-13 06:35 UTC aniruddh: timing queued 06:4x UTC on the 4ce3d82 bundle build (wt-a033 verified at 4ce3d82 on both): d1 job 336, lab-4 job 185 (orch OK 06:15).
+- 2026-12-13 07:10 UTC aniruddh: Done: scorecard-v6-a033 CLAIMABLE 1.72x (d1) / 1.76x (lab-4); timing a033-v6perf-lab-12900k{,-4}; per-point v6/v5 next to the predictions in the record (x16 np4 0.880/0.874 vs 0.877). Next: ledger §1 row + T-020 headline (docs PRs).
