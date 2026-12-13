@@ -10,7 +10,14 @@ eddy turnover (ADR-0005; replication, ADR-0007 C.6).
 - `record.json` has the command; `bindings.txt` is the pinning evidence; `clocks.txt` has the clocks.
 - 5 repeats per point, 5 warm-up steps excluded. Whole machine idle (queue slot X, 1-minute load < 1.0 before the series).
 - Governor `powersave`, thermald-managed power limit. The hostname is replaced by the machine id.
-- Job 210 ran this on 12 Dec and the log line of 14:40 UTC reported it. It was not registered until scorecard v4 (A-025) needed it.
+- Job 210 ran this on 12 Dec and the log line of 14:40 UTC reported it.
+- **Harness version:** `bench/perf_channel395.sh` at main 2e221aa (last changed in 647a824). It includes PR #49's stock run lengths
+  (`steps_ours=410 steps_of=420`), and job 210 checks that before it starts. The same harness procedure as d1's v2 series. OpenFOAM
+  v2606 was built on this machine (`results/OpenFOAM/OpenFOAM-v2606`, `linux64GccDPInt32Opt`).
+- **Commit and bindings:** `record.json` `git` (2e221aa, not dirty), and `bindings.txt` (Open MPI `--report-bindings`, P-cores).
+- **Lab-4 / lab-5 agreement** (coord log, 2026-12-12 14:40 UTC, verbatim): "O-014 replication (identical hardware): lab-12900k-4 and -5
+  timing series (OF, ours 60x76x90, ours 40x50x60; np 1/2/4 x5) agree within ~0.5 % at most points, all spreads <= 4.2 % (records on
+  the machines, to register with scorecard v3)." It was not registered until scorecard v4 (A-025) needed it.
 
 **Result** (median ms per step; spread = (max − min)/median; d1 = `perf-of-stock-aniruddh-lab-12900k`):
 
