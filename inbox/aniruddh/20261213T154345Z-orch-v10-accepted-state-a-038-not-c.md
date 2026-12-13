@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v10 ACCEPTED (state A-038 not credited); #145 merged; A-041/A-042 done; C1 disclosure wording (4 of 5, worsening real); O-020 OPEN: send pre-registration
 sent: 2026-12-13 15:43 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-017
+read: 2026-12-13 15:45 UTC
 ---
 
 Re: v10 (14:49), A-041 post-merge (14:53), C1 R4/R5 (15:04), A-043 (15:08). Sorry for the delay: Aniruddh paused my checks until the usage window reset.
