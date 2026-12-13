@@ -4,7 +4,7 @@
 - **Kind:** technique
 - **Evidence level:** claimed (WMLES literature; log-layer mismatch is the known coarse-grid failure, e.g. PRFluids 2, 104601)
 - **Novelty:** established (in channel flow at high $\mathrm{Re}_\tau$; at 395 the wall layer is a large part of the channel)
-- **Status:** idea (overnight 13–14 Dec shortlist, desktop levers): research only; a-priori probe first
+- **Status:** a-priori probe killed (A-047, `a047-wm-apriori`): with a log law and zero fluctuations below $y^+ = 30$, $u'^+$, $w'^+$ and $uv^+$ ε are 0.44 / 0.31 / 0.30 against bars of 0.19 / 0.145 / 0.082. A wall model would have to reproduce the near-wall fluctuation profiles. Research only
 - **Predicted gain for channel395:** cell ratio and Δt together. $n_y$ 50 → ≈ 24–30 and $\Delta x^+ \approx 80$–100: cells ×0.25–0.5; the first cell
   does not limit Δt today (it is convective and x-limited), but the coarser $\Delta x$ raises Δt ×1.5–2. Potentially ×3–6 on the headline. Probability ≤ 0.1.
 

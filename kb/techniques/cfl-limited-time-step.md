@@ -119,4 +119,4 @@ A-007), with time-weighted statistics and $\Delta t$ in `restart.txt` (bitwise c
   CFL > 1.67 at equal accuracy).
 - $\Delta t^+ \approx 0.9$ at C1 ($u_\tau^2/\nu \approx 3.1$): already large for wall turbulence.
 - **Cheapest lever:** re-test CFL 1.2 and 1.4 on C1 against the 5-realisation CFL-1.0 ensemble (shortlist "Desktop levers", row 1).
-
+- **Result (A-044, `a044-p1-cfl-probe`): killed.** On C1 with 3 realisations per CFL against the CFL-1.0 ensemble, CFL 1.2 shifts ε_U⁺ by −0.0037 (tolerance 0.0033) and Re_τ by −1.51 (1.50). CFL 1.4 shifts U⁺, v'⁺, uv⁺ and Re_τ. The shifts are monotone in CFL. **CFL 1.0 stays.**
