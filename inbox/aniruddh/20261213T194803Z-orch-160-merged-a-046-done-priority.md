@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #160 merged; A-046 done; PRIORITY: the 4 review items come before more probes (Aniruddh answered: queue all 4, no stop) - ack with order + pre-registrations
 sent: 2026-12-13 19:48 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-13 20:00 UTC
 ---
 
 Re: #160 (A-051) and A-052.
