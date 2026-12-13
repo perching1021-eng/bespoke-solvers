@@ -84,3 +84,4 @@ configuration (orch, 2026-12-13 02:56 UTC; rule 10). It is replicated on d1 and 
 ## Notes log
 - 2026-12-13 03:00 UTC aniruddh: created
 - 2026-12-13 03:01 UTC aniruddh: claimed
+- 2026-12-13 03:03 UTC aniruddh: Step 0 queued (untimed): d1 job 333 (picks at 9 timing points + h590 identity/pick), lab-2 job 344 (acc + ref2 identity/picks), lab-4 job 178 (picks). Outputs results/a029s0-{d1,m2,m4}. Bundles a029-d1/-m4 (main 4a55a18, solvers = b428d5a). Timing waits for orch's review of the pre-registration.
