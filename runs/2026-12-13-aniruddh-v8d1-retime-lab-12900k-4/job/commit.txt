@@ -1,0 +1,1 @@
+d8b53e4e solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz, dy(j), h(j) instead of 48 divisions per cell per stage (rounding-level); default = rhsT<false>, main's expressions; test_m3 decomp recip (1 and 4 ranks, LES)
