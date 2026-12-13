@@ -5,9 +5,10 @@
 - **Evidence level:** claimed (Williams et al. SC12 / miniGMG; Singh, UCB/EECS-2012-258; Basu et al. WOSC 2014); counts derived from our code (A-037)
 - **Novelty:** recent for geometric multigrid (deep ghost zones for smoothers are in miniGMG; we found no source for interpolating the correction into the ghost layer, so that part is **our idea**)
 - **Status:** idea → queued (experiment task, A-037)
-- **Predicted gain for channel395:** at $p = 3\cdot10^5$–$10^6$, multigrid exchanges per level per V-cycle go from 8 to 4. Per step that is
-  **−49 % messages, −49 % neighbour rounds (−37 to −40 % of the critical-path rounds, which include the collectives' trees), −10 %
-  network bytes**. Group and global collectives are unchanged (`a037-comm-counts-v9`).
+- **Predicted gain for channel395:** at $p = 3\cdot10^5$–$10^6$, multigrid exchanges per level per V-cycle go from 8 to 4 by the model's
+  count (from 7 to 4 by the code's, which skips one exchange where $\phi$ starts at 0, A-023). Per step that is **−43 to −49 % messages,
+  −43 to −49 % neighbour rounds (−37 to −40 % of the critical-path rounds by the model's count, which include the collectives' trees),
+  −10 to −15 % network bytes**. Group and global collectives are unchanged (`a037-comm-counts-v9`).
   Done carefully, the result is **bitwise identical**.
 
 ## Idea
@@ -19,12 +20,19 @@ first. One V(2,1) cycle does 8 exchanges per level: 2 pairs (red, black) of pre-
 redundantly. It needs black values at depth 2, which the exchange supplied. The black sweep then runs on the interior with fresh red
 values all around.
 
+**The rhs in the ring.** The redundant red sweep on the ghost ring solves those columns' y-lines, so it also needs their right-hand
+side: the neighbour's rhs one column deep. The rhs is fixed during a level visit but new every cycle on coarse levels (a fresh
+restriction). So each visit starts with one exchange carrying the rhs ring, plus $\phi$'s 2-deep ghosts when $\phi \ne 0$. This takes
+the slot A-023 skips today. On the finest level the rhs is the projection's divergence, the same for both cycles of a solve, so it is
+sent once per solve. The Thomas factors depend on $j$ only (uniform x and z), so the ring uses the same ones.
+
 **Interpolation into the ghosts.** After the coarse correction's own (depth-1) exchange, add the interpolated correction to the fine ghost
 layers as well as the interior. The coarse ghosts are the neighbour's coarse values, so the formula and inputs are identical. If the
 arithmetic order is the same, so are the bits. The fine ghosts are then already valid for post-smoothing, and the post pair needs no
 exchange.
 
-Per level per cycle: pre pair 1 (0 when $\phi = 0$), pre pair 2 (1), residual (1, 2-deep), interpolation (1), post pair (0), i.e. 4 exchanges instead of 8.
+Per level per cycle: rhs ring + pre pair 1 (1), pre pair 2 (1), residual (1, 2-deep), interpolation (1), post pair (0), i.e. 4 exchanges
+instead of 8 (the model's count) or 7 (the code's, with A-023's skip).
 
 ## When it applies (preconditions)
 - A smoother whose sweep has a small dependency radius (here 1 cell in x and z; lines are whole in y because y is not decomposed).
@@ -37,7 +45,10 @@ Per level per cycle: pre pair 1 (0 when $\phi = 0$), pre pair 2 (1), residual (1
   - strong $10^6$: messages 2 152 → 1 096, rounds 1 076 → 548;
   - weak $10^6$: 2 728 → 1 384, 1 364 → 692;
   - network MB 0.80 → 0.72 (strong) and 12.1 → 10.9 (weak).
-- **Bytes** drop too: 4.5–6.5 planes per level-visit instead of 6.5–7.5, because the post pair's two exchanges disappear and the 2-deep ones replace pairs of 1-deep ones.
+- **Bytes** drop too: about 5.5–6.5 planes per level-visit instead of 6.5–7.5 (rhs 1 + pair 2 + residual 2 + interpolation 0.5, plus 2
+  for $\phi$ when non-zero), because the post pair's two exchanges disappear and the 2-deep ones replace pairs of 1-deep ones.
+- **In the code's convention** (7 exchanges where $\phi$ starts at 0, which is every coarse level), it is 7 → 4, i.e. −43 %. The
+  `a037-comm-counts-v9` rows use the model's 8 → 4.
 - **Redundant compute:** the red sweep covers $(b+2)^2/b^2$ of a $b\times b$ local box. On fine levels ($b \ge 30$) that is under 15 % of one colour sweep. On coarse levels it is large in ratio but tiny in absolute terms.
 - Laptop: no visible gain (shared memory); it shows in mpicount's message counts at any rank count.
 

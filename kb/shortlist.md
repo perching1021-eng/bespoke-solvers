@@ -146,7 +146,7 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 | Rank | Card | Novelty | $M$ | $S$ | $B$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | [node-aware-halo-placement](techniques/node-aware-halo-placement.md): $6\times8$ x-z blocks per node | established | 0.85 | 0 (intra-node) | 0.85 | 1 | 1 | 0.43 | queued (A-038); the time gain needs a multi-node machine (O-002) |
-| 2 | [communication-avoiding-mg-smoothing](techniques/communication-avoiding-mg-smoothing.md): 2-deep ghosts, interpolation into ghosts | recent; ghost interpolation our idea | 0.49 | 0.37–0.40 | 0.10 | 2 | 1 | 0.22 | queued (A-039) |
+| 2 | [communication-avoiding-mg-smoothing](techniques/communication-avoiding-mg-smoothing.md): 2-deep ghosts (rhs ring included), interpolation into ghosts | recent; ghost interpolation our idea | 0.43–0.49 | 0.37–0.40 | 0.10–0.15 | 2 | 1 | 0.20–0.22 | queued (A-039) |
 | 3 | [warm-start-pressure-correction](techniques/warm-start-pressure-correction.md): 1 warm V-cycle | established idea | 0.49 | 0.44–0.45 | 0.36–0.37 | 1 | 0.4 | 0.19 | queued (A-040), residual ratio first |
 | 4 | [axis-concurrent-halo-exchange](techniques/axis-concurrent-halo-exchange.md) | established | 0 | 0.32–0.35 | 0 | 1 | 1 | 0.17 | idea: an **alternative** to rank 2 (CA's 2-deep ghosts read corners); try only if A-039 is rejected |
 | 5 | [hybrid-mpi-openmp](techniques/hybrid-mpi-openmp.md), 12 threads per rank | established | ≈0.85 per node | ≈0.05 | ≈0.85 | 5 | 1 | 0.09 | idea: no OpenMP in our kernels; most of $M$ is had by rank 1 |
