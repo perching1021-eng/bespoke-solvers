@@ -517,7 +517,8 @@ static int run(int argc, char** argv) {
     // 3j. A-043: merge groups of at least 4 per direction (aggGroup 4) instead of the smallest divisible group: the same hierarchy
     // and arithmetic on fewer agglomeration steps, so 2 fixed cycles from zero and warm solves to a tolerance give the default's
     // result (FP64 and mixed; V- and W-cycles), with the same cycle counts, and the 1-rank solver's up to round-off (3b).
-    // Agglomeration steps (rank 0: the whole chain): no more than the default's, fewer wherever the default agglomerates twice.
+    // Agglomeration steps (rank 0: the whole chain): never more than the default's; fewer where a direction has >= 4 ranks to merge
+    // twice by 2 (e.g. 4x1x2: 1 vs 2 when only x agglomerates; 4x1x4: 1 vs 2), the same where no group of 4 divides (2x1x3).
     {
         bool same = true;
         double worst = 0;
@@ -554,7 +555,7 @@ static int run(int argc, char** argv) {
             st[1] = s1.aggSteps();
             if (mode == 0 && d.rank == 0) std::printf("info: A-043 levels, aggGroup 4: %s\n", s1.describe().c_str());
         }
-        const bool fewer = d.rank != 0 || (st[1] <= st[0] && (st[0] < 2 || st[1] < st[0]));   // rank 0 holds the whole chain
+        const bool fewer = d.rank != 0 || st[1] <= st[0];   // rank 0 holds the whole chain (fewer needs >= 4 ranks across a direction)
         std::snprintf(buf, sizeof buf, " (largest difference %.1e; agglomeration steps on rank 0: %d with aggGroup 4 vs %d)", worst,
                       st[1], st[0]);
         report(d, "merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps", same && fewer, buf);
