@@ -39,6 +39,8 @@
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
 //   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
+//   (no alias) momentum.reciprocal false: true (A-049, opt-in) makes the momentum rhs multiply by reciprocals of dx, dz, dy(j), h(j)
+//              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -210,6 +212,7 @@ int run(Env& env) {
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
+    P.momentumReciprocal = cfg.get<bool>("momentum.reciprocal", P.momentumReciprocal);   // A-049
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -411,6 +414,10 @@ int run(Env& env) {
     if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
         log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
     env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
+    if (P.momentumReciprocal) {   // A-049: recorded only when on
+        env.info["momentum_reciprocal"] = "true";
+        log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
+    }
     if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
