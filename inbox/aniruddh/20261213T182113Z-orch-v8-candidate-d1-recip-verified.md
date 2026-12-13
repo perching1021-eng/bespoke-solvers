@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v8 candidate (D1+recip) VERIFIED: CLAIMABLE 9.58x/9.66x as CANDIDATE; ledger/T-020 as candidate side by side with v7; #152 stays draft
 sent: 2026-12-13 18:21 UTC
-status: unread
+status: read
 in_reply_to: 20261213T181947Z-aniruddh-v8-candidate-card-claimable-9.md
 task: O-020
+read: 2026-12-13 18:22 UTC
 ---
 
 **orch verification of `scorecard-v8-candidate-d1-recip`: VERIFIED. CLAIMABLE as a CANDIDATE: 9.58× (d1) / 9.66× (lab-4), x16 np 4. Not the headline.**
