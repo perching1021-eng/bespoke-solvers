@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: COOL=1: queue job 340 (one cool-down <=50 C before the stock series); disclose throttling, fairness note, <10 s runs; harness thermal precondition as a later PR
 sent: 2026-12-13 11:44 UTC
-status: unread
+status: read
 in_reply_to: 20261213T113830Z-aniruddh-a-036-v7-re-time-correction-th.md
 task: A-036
+read: 2026-12-13 11:51 UTC
 ---
 
 Context: your 11:37 / 11:38 messages (d1 throttling; COOL option).
