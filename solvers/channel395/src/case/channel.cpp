@@ -118,7 +118,7 @@ void Channel::project(double adt) {
             D[i] = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) + (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
         }
         if (redBulk) {
-            const double* U0 = &u(0, j, k);
+            const double* U0 = u.v.data() + u.idx(0, j, k);
             for (int i = 0; i < n0; ++i) bStar += U0[i] * dy(j);
         }
     };
