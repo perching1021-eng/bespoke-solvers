@@ -35,3 +35,4 @@ and ~4 % of the step at x16 np 4.
 - 2026-12-13 01:06 UTC aniruddh: created
 - 2026-12-13 01:06 UTC aniruddh: claimed
 - 2026-12-13 01:08 UTC aniruddh: Branch aniruddh/A-026-mg-mixed-fuse 7da2b77 (worktree results/wt-a026). Lab-4 job 169 (after 168): ctest, identity on 6 paths (fixed 2/1 cycles, tol 1e-2, warm, np 1/4, FP64 control), A/B x3 at x16 np4/np1 + stock np5, mg_timers split. Basis: a025-mg-kernels-x16-lab-12900k-4 (other = 26 % of mixed solve at x16 np4).
+- 2026-12-13 01:11 UTC aniruddh: Moved to lab-2 job 342 (lab-4 169 parked): lab-2 was freed when the v4 gates finished early. A = lab-2's results/build-a025 (tree = main 665ced3).
