@@ -31,6 +31,7 @@
 //   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
+//   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; bitwise the same as false, the scalar loop)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -182,6 +183,7 @@ int run(Env& env) {
     P.les = cfg.get<bool>("sgs.wale", true);
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
+    P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -346,6 +348,8 @@ int run(Env& env) {
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
+    env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
+    if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =

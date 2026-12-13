@@ -5,6 +5,7 @@
 # (time.cfl = 1, A-007: restart.txt carries dt, so the resumed run continues with the same dt sequence),
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
+# Also (A-034): sgs.wale_simd true == false, bitwise.
 #   bash tests/restart_test.sh
 # Env (set by ctest, same as run_tests.sh): BIN (folder with channel395), GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS
 set -u
@@ -52,5 +53,31 @@ for n in 1 4; do
    printf 'FAIL  restart-last-differs ranks=%-2s (time.pressure_stages=last gave the same field as all: option not active?)\n' "$n"
    fail=1
  fi
+done
+# A-034: sgs.wale_simd on (the default, WALE by rows under omp simd) and off (the scalar loop) give the same restart.bin, bitwise,
+# after 12 steps on 1 and 4 ranks (WALE is on by default; it runs once per step).
+for n in 1 4; do
+  d=$out/wale-np$n
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar --set sgs.wale_simd=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  wale-simd ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$n" "$d"
+    fail=1
+  elif ! grep -q "WALE: rows, omp simd" "$d/on/stdout.txt" || ! grep -q "WALE: scalar loop" "$d/off/stdout.txt"; then
+    printf 'FAIL  wale-simd ranks=%-2s (the key did not take effect)\n' "$n"
+    fail=1
+  elif cmp -s "$d/on/restart.bin" "$d/off/restart.bin"; then
+    printf 'PASS  wale-simd ranks=%-2s (rows under omp simd == scalar loop after 12 steps, bitwise)\n' "$n"
+  else
+    printf 'FAIL  wale-simd ranks=%-2s (restart.bin differs: %s/on vs %s/off)\n' "$n" "$d" "$d"
+    fail=1
+  fi
 done
 exit $fail

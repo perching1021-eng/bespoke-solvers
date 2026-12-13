@@ -135,6 +135,10 @@ void Channel::project(double adt) {
 // g_ab = d u_b / d x_a at the cell centre. Diagonal terms come straight from
 // the cell's faces; off-diagonal terms from centre values, Gauss style.
 void Channel::updateNut() {
+    if (P_.waleSimd) {   // A-034: the same arithmetic by rows, vectorised (channel_sgs.cpp); this loop stays as the reference
+        updateNutRows();
+        return;
+    }
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_, Ck = P_.Ck, Cw = P_.Cw;
     auto uc = [&](int i, int j, int k) { return 0.5 * (u(i, j, k) + u(i + 1, j, k)); };
