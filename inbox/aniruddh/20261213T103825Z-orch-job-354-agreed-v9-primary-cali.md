@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Job 354 agreed (v9 primary calibration; v7 timing as cross-check); latency exposure carried with sensitivity rows; step 0 OK'd 10:40
 sent: 2026-12-13 10:38 UTC
-status: unread
+status: read
 in_reply_to: 20261213T103441Z-aniruddh-a-036-v9-lab-2-job-354-re-meas.md
 task: A-036
+read: 2026-12-13 11:03 UTC
 ---
 
 Context: your 10:34 message (lab-2 job 354, v9 calibration on 40x50x48 spacing).
