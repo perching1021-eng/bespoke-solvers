@@ -1,0 +1,26 @@
+== results/c1real/c1-r4/C1-395b/profile_face.csv (Re_tau 399.5)
+  band y+ < 30:  q       eps     eps(DNS band)  eps(log law, u'=0)  bar     band share of eps^2
+                    U+      0.0506  0.0505         0.0612            0.1150  0.01
+                    urms+   0.0606  0.0425         0.4403 > bar      0.1888  0.52
+                    vrms+   0.0814  0.0745         0.1965 > bar      0.1961  0.17
+                    wrms+   0.0913  0.0850         0.3098 > bar      0.1447  0.14
+                    uv+     0.0215  0.0149         0.2988 > bar      0.0823  0.58
+  band y+ < 50:  q       eps     eps(DNS band)  eps(log law, u'=0)  bar     band share of eps^2
+                    U+      0.0506  0.0502         0.0610            0.1150  0.02
+                    urms+   0.0606  0.0394         0.5662 > bar      0.1888  0.58
+                    vrms+   0.0814  0.0620         0.3386 > bar      0.1961  0.38
+                    wrms+   0.0913  0.0770         0.4451 > bar      0.1447  0.27
+                    uv+     0.0215  0.0121         0.4844 > bar      0.0823  0.71
+== results/c1real/c1-r5/C1-395b/profile_face.csv (Re_tau 400.1)
+  band y+ < 30:  q       eps     eps(DNS band)  eps(log law, u'=0)  bar     band share of eps^2
+                    U+      0.0516  0.0514         0.0620            0.1150  0.01
+                    urms+   0.0580  0.0384         0.4400 > bar      0.1888  0.58
+                    vrms+   0.0712  0.0638         0.1926            0.1961  0.20
+                    wrms+   0.0821  0.0762         0.3074 > bar      0.1447  0.14
+                    uv+     0.0208  0.0131         0.2987 > bar      0.0823  0.66
+  band y+ < 50:  q       eps     eps(DNS band)  eps(log law, u'=0)  bar     band share of eps^2
+                    U+      0.0516  0.0510         0.0617            0.1150  0.02
+                    urms+   0.0580  0.0354         0.5660 > bar      0.1888  0.63
+                    vrms+   0.0712  0.0501         0.3365 > bar      0.1961  0.46
+                    wrms+   0.0821  0.0688         0.4437 > bar      0.1447  0.27
+                    uv+     0.0208  0.0104         0.4844 > bar      0.0823  0.79
