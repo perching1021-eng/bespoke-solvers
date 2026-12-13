@@ -33,3 +33,4 @@ updated: 2026-12-13
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
 - 2026-12-13 15:43 UTC aniruddh: claimed
+- 2026-12-13 15:44 UTC aniruddh: branch aniruddh/A-045-skip-stage-projection b61af7b. Queued 15:5x UTC: lab-4 job 397 (build, ctest, default vs main bitwise, ABBA x3 timing all vs 13 on C1 np 4), then 400; accuracy C1 base ps13 realisations: d1 398 (noise 0.30), lab-2 399 (0.29), lab-4 400 (0.31); judged by the pre-registered ensemble rule (as A-044) vs R1-R5
