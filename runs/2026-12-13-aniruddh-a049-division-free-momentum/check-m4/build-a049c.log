@@ -1,0 +1,70 @@
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found MPI_CXX: /home/aniruddhs/bespoke-solvers/results/deps/prefix/lib/libmpi.so (found version "3.1")
+-- Found MPI: TRUE (found version "3.1") found components: CXX
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "4.5") found components: CXX
+-- Found Python3: /home/aniruddhs/bespoke-solvers/results/venv/bin/python3.14 (found version "3.14.4") found components: Interpreter
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/aniruddhs/bespoke-solvers/results/build-a049c-c
+[  2%] Generating case/grid.dat
+[  4%] Building CXX object CMakeFiles/ch395_core.dir/src/core/timer.cpp.o
+[  7%] Building CXX object CMakeFiles/ch395_core.dir/src/core/env.cpp.o
+[  9%] Building CXX object CMakeFiles/ch395_core.dir/src/core/config.cpp.o
+[ 11%] Building CXX object CMakeFiles/chan_solver.dir/src/core/fieldio.cpp.o
+[ 14%] Building CXX object CMakeFiles/ch395_core.dir/src/core/log.cpp.o
+[ 16%] Building CXX object CMakeFiles/chan_solver.dir/src/core/transpose.cpp.o
+[ 19%] Building CXX object CMakeFiles/ch395_core.dir/src/core/report.cpp.o
+[ 23%] Building CXX object CMakeFiles/chan_solver.dir/src/core/poisson_fft.cpp.o
+[ 23%] Building CXX object CMakeFiles/chan_solver.dir/src/core/poisson_mg.cpp.o
+[ 26%] Building CXX object CMakeFiles/chan_solver.dir/src/core/procgrid.cpp.o
+[ 28%] Building CXX object CMakeFiles/chan_solver.dir/src/core/decomp.cpp.o
+[ 30%] Building CXX object CMakeFiles/ch395_core.dir/src/core/triad.cpp.o
+[ 33%] Building CXX object CMakeFiles/chan_solver.dir/src/case/pressure.cpp.o
+[ 35%] Building CXX object CMakeFiles/chan_solver.dir/src/case/grid.cpp.o
+[ 38%] Building CXX object CMakeFiles/chan_solver.dir/src/core/comm.cpp.o
+wrote /home/aniruddhs/bespoke-solvers/results/build-a049c-c/case/grid.dat: 40 x 50 x 30 cells, first/last wall cell dy = 0.00960001 / 0.00960001, centre dy = 0.102747
+[ 38%] Built target case_grid
+[ 40%] Building CXX object CMakeFiles/chan_solver.dir/src/case/channel.cpp.o
+[ 42%] Building CXX object CMakeFiles/chan_solver.dir/src/case/channel_rhs.cpp.o
+[ 45%] Building CXX object CMakeFiles/chan_solver.dir/src/case/channel_sgs.cpp.o
+[ 47%] Building CXX object CMakeFiles/chan_solver.dir/src/case/stats.cpp.o
+[ 50%] Linking CXX static library libch395_core.a
+[ 50%] Built target ch395_core
+[ 52%] Building CXX object CMakeFiles/ch395.dir/src/main.cpp.o
+[ 57%] Building CXX object CMakeFiles/test_core_mpi.dir/tests/test_core_mpi.cpp.o
+[ 57%] Building CXX object CMakeFiles/test_config.dir/tests/test_config.cpp.o
+[ 59%] Linking CXX executable ch395
+[ 59%] Built target ch395
+[ 61%] Linking CXX executable test_core_mpi
+[ 64%] Linking CXX executable test_config
+[ 64%] Built target test_core_mpi
+[ 64%] Built target test_config
+[ 66%] Linking CXX static library libchan_solver.a
+[ 66%] Built target chan_solver
+[ 69%] Building CXX object CMakeFiles/test_m4.dir/tests/test_m4.cpp.o
+[ 71%] Building CXX object CMakeFiles/test_mg.dir/tests/test_mg.cpp.o
+[ 73%] Building CXX object CMakeFiles/test_m1.dir/tests/test_m1.cpp.o
+[ 76%] Building CXX object CMakeFiles/test_m3.dir/tests/test_m3.cpp.o
+[ 78%] Building CXX object CMakeFiles/channel395.dir/src/case/main.cpp.o
+[ 80%] Building CXX object CMakeFiles/test_m2.dir/tests/test_m2.cpp.o
+[ 83%] Building CXX object CMakeFiles/test_procgrid.dir/tests/test_procgrid.cpp.o
+[ 85%] Linking CXX executable test_m2
+[ 88%] Linking CXX executable test_procgrid
+[ 88%] Built target test_m2
+[ 90%] Linking CXX executable test_m1
+[ 92%] Linking CXX executable test_m4
+[ 92%] Built target test_procgrid
+[ 92%] Built target test_m1
+[ 92%] Built target test_m4
+[ 95%] Linking CXX executable test_m3
+[ 95%] Built target test_m3
+[ 97%] Linking CXX executable test_mg
+[ 97%] Built target test_mg
+[100%] Linking CXX executable channel395
+[100%] Built target channel395

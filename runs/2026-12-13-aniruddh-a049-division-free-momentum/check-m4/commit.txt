@@ -1,0 +1,2 @@
+3ce2381 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz
+733b842 docs(report): ledger: v10 in §4 (A-038 not credited; decision B 8/8; open model items), C1 d

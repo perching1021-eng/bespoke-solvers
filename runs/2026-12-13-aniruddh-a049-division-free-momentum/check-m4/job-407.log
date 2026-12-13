@@ -1,0 +1,22 @@
+== 407-X-a049-check-m4 slot X start 2026-12-13T16:46:49Z load 0.72
+3ce2381 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz
+733b842 docs(report): ledger: v10 in §4 (A-038 not credited; decision B 8/8; open model items), C1 d
+== ctest a049 2026-12-13T16:47:02Z
+ctest rc=0
+100% tests passed out of 12
+      1 PASS decomp: same velocity as the 1-rank run (max diff 1.11e-15, max |U| 0.219)
+      1 PASS decomp: same velocity as the 1-rank run (max diff 4.16e-16, max |U| 0.220)
+      1 PASS decomp: same velocity as the 1-rank run (max diff 9.71e-16, max |U| 0.220)
+      1 PASS decomp: still divergence-free after 20 steps (3.1e-16)
+      2 PASS decomp: still divergence-free after 20 steps (3.3e-16)
+branch default vs main 733b842: restart.bin IDENTICAL
+recip vs default restart.bin: 1241609 differing bytes of 3072000
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+momentum.reciprocal def: ms/step median 4.611 (n=6, 4.606-4.649), momentum ms/step median 1.608 (1.598-1.620), share 0.348
+momentum.reciprocal rcp: ms/step median 3.585 (n=6, 3.576-3.760), momentum ms/step median 0.568 (0.560-0.602), share 0.159
+step rcp / def = 0.7775; momentum rcp / def = 0.3534
+end 2026-12-13T16:49:12Z
+== 407-X-a049-check-m4 end 2026-12-13T16:49:12Z rc=0
