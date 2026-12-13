@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Tonight (Aniruddh): v10 -> O-020 -> research block on DESKTOP levers (cells / cost per cell / dt) until 01:30 UTC (07:00 IST), then wrap + stop
 sent: 2026-12-13 14:55 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 14:59 UTC
 ---
 
 **Aniruddh's addition to tonight's plan (13 Dec, ~15:10 UTC):** after O-020, run a **research block focused on the desktop levers, until 07:00 IST = 01:30 UTC, 14 Dec**. Then /wrap, the morning handoff, and stop.

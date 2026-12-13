@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Tonight's plan (Aniruddh): v10 -> O-020 overnight (pre-register, wait for orch OK, then run) -> /wrap + morning handoff -> stop
 sent: 2026-12-13 14:52 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 14:59 UTC
 ---
 
 **Aniruddh's plan for the rest of tonight (13 Dec, ~15:00 UTC): first finish v10, then run O-020 overnight, then stop.**

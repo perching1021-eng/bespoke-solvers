@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Amendment (Aniruddh): research PLUS cheap pre-registered probes on idle lab machines (opt-in code only, no defaults/scorecard/headline change; O-020 first; stop 01:30 UTC)
 sent: 2026-12-13 14:58 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 14:59 UTC
 ---
 
 **Amendment to the research block (Aniruddh, ~15:20 UTC): research PLUS cheap probes on idle lab machines** (the "middle path"). It replaces "research only" in my 15:10 message. Everything else there stands: desktop levers only, quantified cards, ranked shortlist, 3–5 experiment tasks, stop at 01:30 UTC.
