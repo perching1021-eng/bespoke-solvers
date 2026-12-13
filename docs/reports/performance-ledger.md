@@ -271,6 +271,30 @@ does bite there (weak $R(10^6)$ 0.28 → 0.15). v8c's caveats (a) and (b) apply.
 | The halves-σ underestimates the run-to-run spread of $\varepsilon_{U^+}$ (A-011) | a $U^+$ difference of a few $\sigma_\text{comb}$ between two runs is not by itself evidence of a solver difference; B.3b part (a) can flip on $U^+$ by chaos alone | two pimpleFoam runs of 60×76×90 differing only by round-off (np 8 vs np 6): $\varepsilon_{U^+}$ 0.0142 vs 0.0177, $2.1\,\sigma_\text{comb}$; the other quantities 0.4–1.1 $\sigma_\text{comb}$. B.3b still passes with either run. Scorecard v3's refinement run differs from v2's in $U^+$ by $2.65\,\sigma_\text{comb}$ (toward the DNS) | `a011-of-60x76x90-np6`, `a014-v3-ref2-90x114x135-lab-12900k-2` |
 | The tutorial runs 3.0 % below the DNS flow rate (O-001) | read $\mathrm{Re}_\tau$ errors against ≈382 (ESTIMATE), not 392 | $\mathrm{Re}_b$ 13350 vs 13764 | record: MISSING (log 2026-12-11 18:57 UTC) |
 
+## 6. Secondary analysis: fluctuations in the DNS's wall units (post-hoc, NOT CLAIMED)
+
+_Aniruddh's decision (2026-12-13, "middle path"): B.1 keeps each code's own $u_\tau$ for every claim; the spec and ADR-0003 are unchanged
+and every scorecard above stands. This section is secondary and post-hoc, and nothing in it is claimed. The question it raises goes to
+Prof. Konduri (T-020). Record: `o019-secondary-normalisation`; context: [`cell-ratio.md`](cell-ratio.md) (O-019)._
+
+pimpleFoam's $\mathrm{Re}_\tau$ is 12.6 % low on its own mesh. Dividing by its own $u_\tau$ inflates its fluctuations in wall units by
+1.144, which hides part of their deficit. Scaling both codes with the DNS's $u_\tau$ ($\mathrm{Re}_\tau$ 392.24) separates the
+fluctuation error from the wall-shear error:
+
+| ε (σ) | normalisation | $U^+$ | $u'^+$ | $v'^+$ | $w'^+$ | $-\overline{u'v'}^+$ |
+|---|---|---|---|---|---|---|
+| pimpleFoam 40×50×30 (the bar − 0.01) | own $u_\tau$ (the gate) | 0.105 | 0.179 | 0.186 | 0.135 | 0.072 |
+| | DNS $u_\tau$ | 0.034 | 0.106 | 0.278 | 0.238 | 0.252 |
+| ours 40×50×30 | own $u_\tau$ (the gate) | 0.025 | 0.082 | 0.152 | **0.202 (fails)** | 0.026 |
+| | DNS $u_\tau$ | 0.031 | 0.083 | 0.157 | 0.207 (passes) | 0.036 |
+
+- With the DNS $u_\tau$ the bar is recomputed the same way (pimpleFoam's ε + 0.01). On pimpleFoam's own mesh, ours would then pass B.1
+  on every quantity, and the $U^+$ bar tightens from 0.115 to 0.044 (ours 0.031–0.034 on every mesh).
+- The refinement gate's $u'^+$ problem stays: 40×50×60 → 60×76×90 fails B.3b(a) in both normalisations. In the DNS normalisation the
+  v4 gate pair 60×76×90 → 90×114×135 would also fail it, by 0.0006 (+0.0149 against $2\sigma_\text{comb}$ 0.0143).
+- So the normalisation alone would not settle the cell ratio. Ours has no record for the 40×50×30 → 60×76×45 pair; an exploratory run
+  is queued (O-019).
+
 ## Gaps before the PDF
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
 - **Strong dip at $10^4$–$10^5$ (v8b):** explained by block shape (A-027); v8c is primary; its condition (the auto grid picks sized blocks) is met by A-028 (§4).
