@@ -154,7 +154,7 @@ private:
     template <class T> void smooth(Level<T>& L, int colour, bool ghostsKnown = false);
     template <class T> void smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi);
     template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
-    template <class T> void smoothPairCA(Level<T>& L, int c, bool exchange);   // A-041: the same sweep with one 2-deep exchange
+    template <class T> void smoothPairCA(Level<T>& L, int c, bool exch);   // A-041: the same sweep with one 2-deep exchange
     bool caLevel(const Geom& L) const { return o_.caSmooth && L.G >= 2 && L.nx >= 2 && L.nz >= 2; }
     // Fine ghost rings prolongFrom(F <- C) interpolates too: 0 without ghostInterp or from an agglomerated level; 2 when F sweeps with
     // caSmooth and C can send 2 rings; else 1

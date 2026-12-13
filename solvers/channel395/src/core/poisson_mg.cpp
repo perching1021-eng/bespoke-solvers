@@ -547,10 +547,10 @@ void PoissonMG::smoothPair(Level<T>& L, int c, bool ghostsKnown) {
 // (smoothLines), so the same values. Colour 1 - c then needs no exchange: its ghost neighbours are final. Plane by plane: colour c at
 // plane k, then colour 1 - c at plane k - 1, whose colour-c neighbours (planes k - 2, k, and plane k - 1 itself) are all final, while
 // colour c at plane k still reads the old colour 1 - c at planes k +- 1. Lines of one colour are independent, so this is two passes'
-// result, bitwise. exchange false: phi's two rings are known (zero-filled, or interpolated by prolongFrom).
+// result, bitwise. exch false: phi's two rings are known (zero-filled, or interpolated by prolongFrom).
 template <class T>
-void PoissonMG::smoothPairCA(Level<T>& L, int c, bool exchange) {
-    if (exchange) ghosts(L, L.phi, 2);
+void PoissonMG::smoothPairCA(Level<T>& L, int c, bool exch) {
+    if (exch) ghosts(L, L.phi, 2);
     const double tk = tic();
     const int nx = L.nx, nz = L.nz;
     for (int k = -1; k <= nz; ++k) {
