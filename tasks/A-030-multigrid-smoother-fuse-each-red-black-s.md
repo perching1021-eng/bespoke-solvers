@@ -1,7 +1,7 @@
 ---
 id: A-030
 title: Multigrid smoother: fuse each red-black sweep pair into one pass (wavefront in k, ghost-reading lines after the exchange); bitwise identical
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -59,3 +59,4 @@ Results are IDENTICAL on every path and x16 np 4's solve gain is larger than its
 - 2026-12-13 04:12 UTC aniruddh: claimed
 - 2026-12-13 04:15 UTC aniruddh: Branch aniruddh/A-030-mg-smooth-fused b2ab5a2 (worktree results/wt-a030): smoothPair + shared smoothLines, key poisson.mg_smooth_fused (default true), test_mg bitwise check. Lab-4 job 180 (results/a030ab): ctest, identity 5 paths (same binary, key off/on), A/B x3 at x16 np4/np1, x4 np4, stock np4 (v5 grids, node alpha/beta), kernel split.
 - 2026-12-13 04:36 UTC aniruddh: Job 180 (results/a030ab, lab-4): ctest 12/12, test_mg bitwise check PASS on 10 layouts; identity IDENTICAL on 5 paths. Fused vs two-pass (median of 3): x16 np4 step -5.3 % (545.5 -> 516.4 ms, spreads <= 0.2 %), solve -12.1 %, smooth 6.31 -> 4.50 s (-29 %); x16 np1 step -1.1 %, smooth -7 %; in cache a loss: x4 np4 +0.5 %, stock np4 +1.6 % (solve +3.2 %; deferred single lines). Fix 38879d7: fuse only levels with phi+rhs >= poisson.mg_fuse_min_bytes (default 4 MiB per rank, rule 10 runtime key). Final A/B in job 181 (with A-031).
+- 2026-12-13 04:59 UTC aniruddh: claimed -> review -- PR #103; final numbers in a031-residual-restrict-lab-12900k-4 (T1/T0): x16 np4 step 0.945, stock np4 1.001 with the 4 MiB threshold
