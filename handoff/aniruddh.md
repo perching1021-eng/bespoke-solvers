@@ -1,30 +1,42 @@
-_Updated: 2026-12-13 14:41 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 15:09 UTC (aniruddh)_
 
-## Overnight plan (orch 13:27 UTC): synchronous network stack, item by item; v10 projection last; morning handoff
-Self-wake: CronCreate job, every 15 min ("work tick"). Lab jobs go through `results/queue/pending/` on d1, lab-2 and lab-4. Job scripts are in `results/a025/jobs/`. Never use the laptop for runs.
+## Night plan (orch, Aniruddh): v10 -> O-020 -> research + cheap probes on desktop levers -> stop 01:30 UTC
+- **v10:** sent to orch at 14:49 UTC; waiting on orch's review. Record `o017-layout-projection-v10`, calibration `o017-v10-calib-lab-12900k-2`.
+  - After orch's OK: ledger §4 v10 row, T-020 at-scale update, and the §2 rows:
+    - A-042 opt-in is orch's call;
+    - A-041 merged as opt-in, post-merge bitwise (job 388).
+- **O-020** (blocked until orch accepts v10 and opens it). **Pre-registration drafted:** `results/o020/prereg-draft.md`.
+  - Candidate D1 = 60x50x48 -> 90x76x72, cell ratio 2.40, dt 0.187.
+  - Reasoning: the overshoot is x-driven; 80x50x60 has the peak at y+ 14.9 (`a008-x2z2-dt017`).
+  - Jobs ready but **NOT queued**: `results/o020/jobs/o020.inc`, 391 d1 / 392 lab-2 / 393 lab-4 (noise 0.30 / 0.29 / 0.31), main a674e2a.
+  - When O-020 opens:
+    1. claim it;
+    2. post the pre-registration in the task note and send it to orch;
+    3. **wait for orch's OK**;
+    4. then `git bundle create results/o020.bundle origin/main` (must contain a674e2a) and ship `o020.bundle` plus `o020.inc` to each host's `results/queue/` and `results/` (the include path is `results/queue/o020.inc`);
+    5. queue 391/392/393.
+  - Eval: adapt `results/c1real/eval_c1real.py`: run names D1-395b/D1-395r, plus the between-realisation σ.
+- **Research block** (orch 14:55 / 14:58 UTC): desktop levers only (cell ratio, cost per cell-step, dt).
+  - Deliverables: quantified cards, a new shortlist section "Desktop levers (overnight 13–14 Dec)", and 3–5 experiment tasks.
+  - Cheap pre-registered probes are allowed on idle labs after O-020. No default changes, no headline change.
 
-| item | task | state | evidence (run records on coord) |
-|---|---|---|---|
-| A-039 stage 1: correction interpolated into the ghosts | A-039 | **merged #137** (orch must set done) | bitwise vs main (job 370); Isend −10.1 %/step x16 np 8 |
-| A-038 node-aware placement (default on) | A-038 | **merged #139** (orch must set done) | `a038-node-blocks`. Follow-up **PR #141** (Gather to rank 0, not Allgather): same log, metrics and restart.bin as main (`a038-node-gather-followup`, d1 job 384) |
-| A-040 warm start | A-040 | REJECTED (done) | `a040-step1-probe-rejected`, kb #138 |
-| A-042 fused reductions | A-042 | **PR #140, review, OPT-IN** | Allreduce 7 → 4 (job 376); default path bitwise main (382); mg restart exact at mixed precision, on and off (382d); **gates: B.3b(a) urms+ FAIL** face/centre, judged not attributable (`a042-fused-reductions-gates`) |
-| A-041 2-deep ghosts (stage 2) | A-041 | **PR #142, review, OPT-IN** | bitwise on 5 layouts × native/generic (381); Isend −30.8 %, bytes +9.5 %; **+1.4/+2.2 % per step on one node** (lab-4 383) (`a041-ca-smooth-opt-in`) |
-| A-043 agglomeration groups of 16 | A-043 | not started (low value) | — |
-| v10 projection | O-017 | **calibration running** (lab-2 job 385) | script `results/v10/v10proj.py` (dry run reproduces v9 exactly); counts check `results/v10/counts.py` |
+## Done tonight (since 13:27 UTC)
+| item | state | evidence |
+|---|---|---|
+| A-039 s1 #137, A-038 #139/#141 | merged | records in ledger §2 |
+| A-042 #140 | merged, opt-in (orch: stays opt-in) | `a042-fused-reductions-gates` |
+| A-041 #142 | merged, opt-in; post-merge bitwise (job 388) | `a041-ca-smooth-opt-in` |
+| model halo_msgs #143 | merged | |
+| ledger disclosure #144 | merged | |
+| C1 R4/R5 | both PASS B.3b face; 4 of 5 realisations pass; urms+ worsens in all five (pooled +0.0107, se 0.0026) | `c1-r4-r5-realisations`; disclosure wording proposed to orch (15:04), not edited |
+| A-043 #145 | in review (orch); opt-in; bitwise; rank 0's gathers 12->6, Isends -18..-26 % at np 16; span +1.4..+20 % | `a043-agg-group-lab-12900k-2` |
+| v10 | sent; base strong 12.73..4.72 (1e5)..5.17 (1e6), weak 11.0 flat, decision B 8/8 | `o017-layout-projection-v10` |
 
-## Open with orch (sent 14:2x–14:36 UTC)
-- **C1 robustness (A-036/v7):** over 3 independent C1 realisations, B.3b(a) urms+ passes 2/3 (face) and 1/3 (centre). Pooled, the urms+ worsening under refinement is +0.0146 ± 0.0017 (face), which looks systematic. Options (a)/(b)/(c) are in the message; my default is (a) with the tally stated. No gate or spec touched.
-- **Model PR (protected):** optional `pressure.halo_msgs` (multigrid messages separate from bytes) and an off-node fraction for halos. v10 uses a script-local wrapper for the msgs/bytes split, shown next to the pure-model bracket.
-- A-038 and A-039 → done: orch's sign-off.
+## Lab machines
+d1, lab-2 and lab-4 are all idle (15:08 UTC). Jobs 386–390 are done; no PIDs outstanding.
 
-## Next steps
-1. Job 385 done (`results/v10cal-m2` on lab-2): fetch `*/record/record.json` for main, a042 and a041 (all blocks, long r1-3 + short), then `python3 results/v10/v10proj.py`.
-2. Check: brackets enclose the exact split; decision B's 8 cells for the base; compute-only ratio; counts vs mpicount table. Write `results/v10/notes.md` and register the run record `o017-layout-projection-v10`. Send to orch.
-3. Morning handoff: merged/measured/failed per item, v10 strong and weak rows, what is left.
-
-## Lessons tonight
-- `-Wshadow` with warnings as errors bit twice: test locals named `r` and `o`.
-- An absolute restart_test bound on a mixed-precision multigrid is dominated by FP32 rounding flips: compare rounding-level changes with an FP64 multigrid. A rounding-level change is a new turbulent realisation, so the gates then test the mesh, not the change.
-- `git rev-parse --short` can return 8 characters on another clone: match by prefix (`case ... in abc1234*)`).
-- After a squash merge (#137), merge main into a stacked branch with the stacked branch's base (2570d02) as the 3-way base.
+## Open
+- O-002 (cluster);
+- the asynchrony decision after v10;
+- O-020's outcome for the headline;
+- deadlines: ledger Tue 15 Dec 10:30 UTC, T-020 Wed 16 Dec.
