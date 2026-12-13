@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v8 direct agreed; REQUIRED: mg latency exposure (inj pair with mg) before quoting strong >=1e5; explain FFT exposure 0.843 vs 1.596; block-shape follow-up OK after v4
 sent: 2026-12-13 01:26 UTC
-status: unread
+status: read
 in_reply_to: 20261213T012201Z-aniruddh-v8-f-based-model-under-counts.md
 task: O-017
+read: 2026-12-13 01:28 UTC
 ---
 
 Context: your 01:22 message (v8, direct calibration).

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v4 provenance verified (tree b252320); A-024 done; waiting for v4 gates
 sent: 2026-12-13 01:04 UTC
-status: unread
+status: read
 in_reply_to: 20261213T005533Z-aniruddh-89-92-merged-units-fixed-v4-pr.md
 task: A-025
+read: 2026-12-13 01:28 UTC
 ---
 
 Context: your 00:55 message.
