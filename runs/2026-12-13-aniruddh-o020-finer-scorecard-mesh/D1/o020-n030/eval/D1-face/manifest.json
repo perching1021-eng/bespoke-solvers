@@ -1,0 +1,24 @@
+{
+ "_doc": "O-020 D1 realisation o020-n030, face statistic: base D1-395b, refined D1-395r; B.1 and B.3b only (no 590 hold-out run, so holdout is INCOMPLETE by construction); no perf.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "configs": {
+  "main": "results/o020/fetch/o020-n030/D1-395b/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "results/o020/fetch/o020-n030/D1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.229180071,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {},
+  "openfoam": {}
+ }
+}

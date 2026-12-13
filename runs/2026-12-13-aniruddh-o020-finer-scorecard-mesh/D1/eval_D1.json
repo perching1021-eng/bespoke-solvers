@@ -1,0 +1,429 @@
+{
+ "tag": "D1",
+ "realisations": {
+  "o020-n030": {
+   "face": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.0323,
+      "eps_ref": 0.0185,
+      "change": -0.0138,
+      "k_s_comb": 0.0028,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0409,
+      "eps_ref": 0.0474,
+      "change": 0.0065,
+      "k_s_comb": 0.0209,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.0795,
+      "eps_ref": 0.0437,
+      "change": -0.0358,
+      "k_s_comb": 0.0144,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.0785,
+      "eps_ref": 0.0474,
+      "change": -0.0311,
+      "k_s_comb": 0.025,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.0236,
+      "eps_ref": 0.0149,
+      "change": -0.0086,
+      "k_s_comb": 0.0183,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 392.76087029999997,
+    "Re_tau_ref": 387.35259314999996,
+    "dt_base": 0.229180071,
+    "dt_ref": 0.153736448
+   },
+   "centre": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.0323,
+      "eps_ref": 0.0185,
+      "change": -0.0138,
+      "k_s_comb": 0.0028,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0412,
+      "eps_ref": 0.0552,
+      "change": 0.0141,
+      "k_s_comb": 0.0211,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.1043,
+      "eps_ref": 0.0544,
+      "change": -0.05,
+      "k_s_comb": 0.0146,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.1088,
+      "eps_ref": 0.0623,
+      "change": -0.0465,
+      "k_s_comb": 0.025,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.0236,
+      "eps_ref": 0.0149,
+      "change": -0.0086,
+      "k_s_comb": 0.0183,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 392.76087029999997,
+    "Re_tau_ref": 387.35259314999996,
+    "dt_base": 0.229180071,
+    "dt_ref": 0.153736448
+   }
+  },
+  "o020-n029": {
+   "face": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.033,
+      "eps_ref": 0.0208,
+      "change": -0.0122,
+      "k_s_comb": 0.0048,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0461,
+      "eps_ref": 0.0317,
+      "change": -0.0144,
+      "k_s_comb": 0.0135,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.0786,
+      "eps_ref": 0.0439,
+      "change": -0.0347,
+      "k_s_comb": 0.0122,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.0854,
+      "eps_ref": 0.053,
+      "change": -0.0324,
+      "k_s_comb": 0.0189,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.023,
+      "eps_ref": 0.0157,
+      "change": -0.0072,
+      "k_s_comb": 0.0087,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 393.03878955,
+    "Re_tau_ref": 388.29034414999995,
+    "dt_base": 0.229537319,
+    "dt_ref": 0.155566003
+   },
+   "centre": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.033,
+      "eps_ref": 0.0208,
+      "change": -0.0122,
+      "k_s_comb": 0.0048,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0493,
+      "eps_ref": 0.0382,
+      "change": -0.0111,
+      "k_s_comb": 0.0136,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.1031,
+      "eps_ref": 0.0558,
+      "change": -0.0472,
+      "k_s_comb": 0.0135,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.1152,
+      "eps_ref": 0.0683,
+      "change": -0.047,
+      "k_s_comb": 0.0189,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.023,
+      "eps_ref": 0.0157,
+      "change": -0.0072,
+      "k_s_comb": 0.0087,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 393.03878955,
+    "Re_tau_ref": 388.29034414999995,
+    "dt_base": 0.229537319,
+    "dt_ref": 0.155566003
+   }
+  },
+  "o020-n031": {
+   "face": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.0341,
+      "eps_ref": 0.0167,
+      "change": -0.0173,
+      "k_s_comb": 0.0074,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0457,
+      "eps_ref": 0.0429,
+      "change": -0.0029,
+      "k_s_comb": 0.0235,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.0771,
+      "eps_ref": 0.0412,
+      "change": -0.0359,
+      "k_s_comb": 0.0188,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.088,
+      "eps_ref": 0.0531,
+      "change": -0.0349,
+      "k_s_comb": 0.0248,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.0226,
+      "eps_ref": 0.0179,
+      "change": -0.0046,
+      "k_s_comb": 0.01,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 393.38076545,
+    "Re_tau_ref": 386.67025659999996,
+    "dt_base": 0.229975599,
+    "dt_ref": 0.155868479
+   },
+   "centre": {
+    "B1": "PASS",
+    "B3b": "PASS",
+    "rows": {
+     "U+": {
+      "eps_base": 0.0341,
+      "eps_ref": 0.0167,
+      "change": -0.0173,
+      "k_s_comb": 0.0074,
+      "state": "PASS"
+     },
+     "urms+": {
+      "eps_base": 0.0501,
+      "eps_ref": 0.0494,
+      "change": -0.0006,
+      "k_s_comb": 0.0239,
+      "state": "PASS"
+     },
+     "vrms+": {
+      "eps_base": 0.102,
+      "eps_ref": 0.0507,
+      "change": -0.0513,
+      "k_s_comb": 0.0192,
+      "state": "PASS"
+     },
+     "wrms+": {
+      "eps_base": 0.1179,
+      "eps_ref": 0.0677,
+      "change": -0.0502,
+      "k_s_comb": 0.0252,
+      "state": "PASS"
+     },
+     "uv+": {
+      "eps_base": 0.0226,
+      "eps_ref": 0.0179,
+      "change": -0.0046,
+      "k_s_comb": 0.01,
+      "state": "PASS"
+     }
+    },
+    "Re_tau_base": 393.38076545,
+    "Re_tau_ref": 386.67025659999996,
+    "dt_base": 0.229975599,
+    "dt_ref": 0.155868479
+   }
+  }
+ },
+ "diagnostic": {
+  "face": {
+   "U+": {
+    "eps_base_mean": 0.033133333333333334,
+    "eps_ref_mean": 0.018666666666666665,
+    "sd_base": 0.0009073771725877446,
+    "sd_ref": 0.0020550750189064467,
+    "mean_change": -0.014433333333333333,
+    "changes": [
+     -0.0138,
+     -0.0122,
+     -0.0173
+    ],
+    "tol_per_run": 0.004492957452131797,
+    "tol_mean": 0.0025940101944458283
+   },
+   "urms+": {
+    "eps_base_mean": 0.04423333333333333,
+    "eps_ref_mean": 0.04066666666666666,
+    "sd_base": 0.0028936712552280947,
+    "sd_ref": 0.008084759324391377,
+    "mean_change": -0.0036,
+    "changes": [
+     0.0065,
+     -0.0144,
+     -0.0029
+    ],
+    "tol_per_run": 0.017174011373778303,
+    "tol_mean": 0.009915420089716598
+   },
+   "vrms+": {
+    "eps_base_mean": 0.0784,
+    "eps_ref_mean": 0.04293333333333334,
+    "sd_base": 0.0012124355652982138,
+    "sd_ref": 0.0015044378795195687,
+    "mean_change": -0.03546666666666667,
+    "changes": [
+     -0.0358,
+     -0.0347,
+     -0.0359
+    ],
+    "tol_per_run": 0.0038643671323171846,
+    "tol_mean": 0.002231093404090869
+   },
+   "wrms+": {
+    "eps_base_mean": 0.08396666666666666,
+    "eps_ref_mean": 0.051166666666666666,
+    "sd_base": 0.004909514572066501,
+    "sd_ref": 0.0032624121954978867,
+    "mean_change": -0.032799999999999996,
+    "changes": [
+     -0.0311,
+     -0.0324,
+     -0.0349
+    ],
+    "tol_per_run": 0.011789260649704317,
+    "tol_mean": 0.00680653280965345
+   },
+   "uv+": {
+    "eps_base_mean": 0.023066666666666666,
+    "eps_ref_mean": 0.016166666666666666,
+    "sd_base": 0.000503322295684717,
+    "sd_ref": 0.0015534906930308055,
+    "mean_change": -0.0068,
+    "changes": [
+     -0.0086,
+     -0.0072,
+     -0.0046
+    ],
+    "tol_per_run": 0.003265986323710904,
+    "tol_mean": 0.0018856180831641266
+   },
+   "cancellation_verdict": "removed",
+   "tol_mean_C1_sds": 0.007869773397838932
+  },
+  "centre": {
+   "U+": {
+    "eps_base_mean": 0.033133333333333334,
+    "eps_ref_mean": 0.018666666666666665,
+    "sd_base": 0.0009073771725877446,
+    "sd_ref": 0.0020550750189064467,
+    "mean_change": -0.014433333333333333,
+    "changes": [
+     -0.0138,
+     -0.0122,
+     -0.0173
+    ],
+    "tol_per_run": 0.004492957452131797,
+    "tol_mean": 0.0025940101944458283
+   },
+   "urms+": {
+    "eps_base_mean": 0.04686666666666667,
+    "eps_ref_mean": 0.047599999999999996,
+    "sd_base": 0.004923751956926071,
+    "sd_ref": 0.008641759080187321,
+    "mean_change": 0.0007999999999999997,
+    "changes": [
+     0.0141,
+     -0.0111,
+     -0.0006
+    ],
+    "tol_per_run": 0.01989204195987263,
+    "tol_mean": 0.011484675780263793
+   },
+   "vrms+": {
+    "eps_base_mean": 0.10313333333333333,
+    "eps_ref_mean": 0.05363333333333333,
+    "sd_base": 0.0011503622617824983,
+    "sd_ref": 0.002635020556529556,
+    "mean_change": -0.0495,
+    "changes": [
+     -0.05,
+     -0.0472,
+     -0.0513
+    ],
+    "tol_per_run": 0.00575036230742609,
+    "tol_mean": 0.0033199732261303305
+   },
+   "wrms+": {
+    "eps_base_mean": 0.11396666666666666,
+    "eps_ref_mean": 0.06609999999999999,
+    "sd_base": 0.004673685198356151,
+    "sd_ref": 0.0033045423283716594,
+    "mean_change": -0.0479,
+    "changes": [
+     -0.0465,
+     -0.047,
+     -0.0502
+    ],
+    "tol_per_run": 0.011447852782654635,
+    "tol_mean": 0.00660942088570886
+   },
+   "uv+": {
+    "eps_base_mean": 0.023066666666666666,
+    "eps_ref_mean": 0.016166666666666666,
+    "sd_base": 0.000503322295684717,
+    "sd_ref": 0.0015534906930308055,
+    "mean_change": -0.0068,
+    "changes": [
+     -0.0086,
+     -0.0072,
+     -0.0046
+    ],
+    "tol_per_run": 0.003265986323710904,
+    "tol_mean": 0.0018856180831641266
+   }
+  }
+ }
+}
