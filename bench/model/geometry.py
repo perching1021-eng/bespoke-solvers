@@ -12,7 +12,10 @@ Problem family (ADR-0007 C.7):
   - the stock box is replicated kx x kz times in x and z (kx = kz), with the box mesh per code in spec
     codes.<code>.geometry.box_cells;
   - strong: spec projection.strong_cells counts cells of the baseline mesh (codes.openfoam);
-  - weak: the boxes per rank of the largest calibration record (x16 on 4 ranks = 4 boxes per rank).
+  - weak: spec projection.weak_boxes_per_rank stock boxes per rank, the same for every code (the calibration must cover the
+    resulting cells per rank); if absent, the boxes per rank of the largest calibration record (x16 on 4 ranks = 4 boxes per rank),
+    which must then be a whole kx x kz tiling of the box with kx = kz (otherwise ValueError: O-017 v9 found that a larger sized
+    block made the inferred weak problem 4.8 boxes per rank for one code against 4 for the other).
 
 Per rank and step, with n = N / p:
   T = c_cell(n) n
@@ -290,8 +293,21 @@ def project(cal, spec, code, x_lat=1.0, net=None):
     base = spec["codes"]["openfoam"]["geometry"]["box_cells"]
     k_strong = proj["strong_cells"] / (base[0] * base[1] * base[2])
     big = max(cal["cs"], key=lambda c: c["n0"])
-    ax, az = big["N"][0] / geom["box_cells"][0], big["N"][2] / geom["box_cells"][2]
-    k_weak_per_rank = ax * az / big["np"]
+    k_spec = proj.get("weak_boxes_per_rank")
+    if k_spec:
+        k_weak_per_rank = float(k_spec)
+        n_w = k_weak_per_rank * geom["box_cells"][0] * geom["box_cells"][1] * geom["box_cells"][2]
+        lo = min(c["n0"] for c in cal["cs"])
+        if not lo * (1 - 1e-9) <= n_w <= big["n0"] * (1 + 1e-9):
+            raise ValueError(f"{code}: weak problem {k_weak_per_rank:g} boxes per rank = {n_w:.0f} cells per rank, outside the "
+                             f"calibration's {lo:.0f}-{big['n0']:.0f} cells per rank")
+    else:
+        ax, az = big["N"][0] / geom["box_cells"][0], big["N"][2] / geom["box_cells"][2]
+        if abs(ax - round(ax)) > 1e-9 or abs(az - round(az)) > 1e-9 or round(ax) != round(az):
+            raise ValueError(f"{code}: the largest calibration point {big['N']} is not a kx x kz tiling of the box "
+                             f"{geom['box_cells']} with kx = kz ({ax:g} x {az:g}), so it cannot define the weak problem; "
+                             "set spec projection.weak_boxes_per_rank")
+        k_weak_per_rank = ax * az / big["np"]
     out = {"strong": [best_grid(cal, geom, p, k_strong, net, x_lat) for p in proj["ranks"]],
            "weak": [best_grid(cal, geom, p, k_weak_per_rank * p, net, x_lat) for p in proj["ranks"]],
            "boxes": {"strong": k_strong, "weak_per_rank": k_weak_per_rank}}
@@ -426,6 +442,26 @@ def self_test():
     A = math.ceil(math.log(1000 / 25) / math.log(4))
     dl = 4 * (-1 * net["alpha_coll_s"] * math.ceil(math.log2(1000)) + 2 * A * 2 * net["alpha_p2p_s"] + net["alpha_coll_s"] * 5)
     assert abs((r10["t_lat"] - r9["t_lat"]) - dl) < 1e-15 and r10["t_comp"] == r9["t_comp"] and r10["bytes"] == r9["bytes"], (r9, r10)
+    # 11. weak problem from the spec (projection.weak_boxes_per_rank): 4, as the x16-on-4-ranks records imply, gives the same rows
+    sp11 = json.loads(json.dumps(sp9)); sp11["projection"]["weak_boxes_per_rank"] = 4
+    w11 = project(cal_o, sp11, "ours")["weak"]
+    assert [r["T"] for r in w11] == [r["T"] for r in w9] and abs(w11[0]["n_per_rank"] - 4 * 40 * 50 * 60) < 1e-6, (w11, w9)
+    # 12. inferred weak problem: a largest calibration point that is not a kx = kz tiling of the box is refused (O-017 v9: 192 x 50 x
+    #     192 on boxes 40 x 50 x 48 gave 4.8 boxes per rank); the spec key makes the same calibration usable
+    cal12 = dict(cal_o); cal12["cs"] = cal_o["cs"] + [dict(cal_o["cs"][-1], N=(192, 50, 240), n0=192 * 50 * 240 / 4)]
+    try:
+        project(cal12, sp9, "ours")
+        raise AssertionError("a non-tiling largest calibration point was accepted for the weak problem")
+    except ValueError:
+        pass
+    assert abs(project(cal12, sp11, "ours")["weak"][0]["n_per_rank"] - 4 * 40 * 50 * 60) < 1e-6
+    # 13. a spec weak problem outside the calibrated cells per rank is refused
+    sp13 = json.loads(json.dumps(sp11)); sp13["projection"]["weak_boxes_per_rank"] = 100
+    try:
+        project(cal_o, sp13, "ours")
+        raise AssertionError("a weak problem outside the calibration was accepted")
+    except ValueError:
+        pass
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
