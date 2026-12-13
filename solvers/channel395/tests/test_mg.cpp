@@ -372,6 +372,63 @@ static int run(int argc, char** argv) {
         report(d, "fused residual-restriction (A-031) = two passes, bitwise, same exchanges", same && calls[0] == calls[1], buf);
     }
 
+    // 3g. A-039: the correction interpolated into the fine ghosts too (ghostInterp) gives bitwise the result of exchanging them
+    // before post-smoothing. Exchanges: on every rank, the calls with MPI drop by exactly the skips the solver counts (ghostSkips:
+    // one per post-smoothing on a level fed by a coarsened, not agglomerated, level, where the level has MPI neighbours). Ranks
+    // whose levels are all fed by agglomeration (or idle there) save nothing, so "fewer" is not required per rank. FP64 and mixed,
+    // fused and two-pass smoothing, 2 fixed V-cycles from zero, then warm solves to a tolerance; and W-cycles.
+    {
+        bool same = true;
+        long calls[2] = {0, 0}, skips = 0;
+        double worst = 0;
+        for (int mode = 0; mode < 6; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            f.fusedSmooth = mode / 2 != 1;
+            f.fuseMinBytes = 0;
+            if (mode >= 4) f.gamma = 2;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f0.ghostInterp = w0.ghostInterp = false;
+            f1.ghostInterp = w1.ghostInterp = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            skips += s1.ghostSkips() + t1.ghostSkips();
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-039 mode %d rank %d: difference %.1e, cycles %ld without, %ld with\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+        }
+        const double saved = gSum(double(skips), d);
+        std::snprintf(buf, sizeof buf,
+                      " (largest difference %.1e; exchanges on rank 0: %ld with, %ld without, %ld skipped;"
+                      " all ranks: %.0f skipped)",
+                      worst, calls[1], calls[0], skips, saved);
+        report(d, "correction into the ghosts (A-039) = exchange before post-smoothing, bitwise, exchanges drop by the skips",
+               same && calls[0] - calls[1] == skips && skips >= 0, buf);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;
