@@ -41,3 +41,4 @@ Otherwise it survives.
 ## Notes log
 - 2026-12-13 15:14 UTC aniruddh: created
 - 2026-12-13 15:16 UTC aniruddh: claimed
+- 2026-12-13 15:16 UTC aniruddh: queued 15:17 UTC: d1 job 394, lab-2 395, lab-4 396 (results/p1cfl-n030/029/031 on each host; ~6 min each); labs were idle and O-020 not yet approved (O-020 waits at most a few minutes)
