@@ -1,8 +1,8 @@
 ---
 id: A-037
 title: Scouting: ours' network cost at scale on the v7 mesh (multigrid halos: bandwidth 1e3-1e5, latency >= 3e5)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1b
 module: kb
 depends: []
@@ -26,3 +26,4 @@ experiment tasks for the top items (each with its one change, measurement, accur
 
 ## Notes log
 - 2026-12-13 12:35 UTC aniruddh: created
+- 2026-12-13 12:35 UTC aniruddh: claimed
