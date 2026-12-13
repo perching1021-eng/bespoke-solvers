@@ -108,8 +108,32 @@ correction's accumulation and the update stay FP64. The two fixed V(2,1) cycles 
   $8.5\times10^{-5}\,U_b/\delta$ for mixed (all three runs) and for FP64 on the same build (`a024-acc-pair-lab-12900k-4`), and
   $8.6\times10^{-5}$ for the FP64 runs of the first amendment (`a012-spread-t2-m60x76x90`, the same log column). The rms is
   $5.2$–$5.4\times10^{-6}$ in both halves, with no drift.
-- **Projection with a size-dependent $F(n)$** (`o017-layout-projection-v7`, to be added before approval; d1 job 326 measures FFT, FP64
-  and mixed at 82k–6.6 M cells per rank). v4–v6 took $F$ from an in-cache size and are provisional until v7.
+- **Projection with a size-dependent $F(n)$** (`o017-layout-projection-v7`). v4–v6 took $F$ from the in-cache stock mesh at np 5.
+  - **Measured $F$** (d1, main 228e534, FFT / FP64 / mixed interleaved × 3; spreads ≤ 2.6 %):
+
+    | cells per rank (mesh, np) | $F$ FP64 | $F$ mixed |
+    |---|---|---|
+    | 82k (stock, 5) | 1.05 | 0.92 |
+    | 410k (x4, 4) | 1.67 | 1.17 |
+    | 1.64 M (x16, 4) | 1.74 | 1.06 |
+    | 410k / 1.64 M / 6.6 M (np 1) | 0.99 / 0.89 / 0.90 | 0.86 / 0.72 / 0.68 |
+
+  - **$F$ depends on how many cores share the memory bus, not only on $n$**: at 410k cells per rank it is 0.99 on one busy core and
+    1.67 on four. The projection therefore takes $F$ from the nearest $\log n$ among the np 4/5 points (cores sharing bandwidth, as on
+    a busy cluster node) and shows the np 1 points alongside. Model, calibration, network (ASSUMED) and spans are v6's.
+  - **Result, pimpleFoam / ours, $10^3 \to 10^6$ ranks** (PROJECTED):
+
+    | | weak | strong |
+    |---|---|---|
+    | v6 ($F$ 1.09 everywhere) | 1.19–1.22, flat | 1.24 / 1.22 / 0.96 / 0.99 / 1.01 / 1.29 / 1.70 |
+    | v7, FP64 | **1.03–1.07**, flat | 1.07 / 1.06 / 0.86 / 0.91 / 1.01 / 1.29 / 1.70 |
+    | v7, mixed | **1.20–1.23**, flat | 1.25 / 1.22 / 0.94 / 0.98 / 1.03 / 1.30 / 1.70 |
+
+    (strong at $10^3$, $3\cdot10^3$, $10^4$, $3\cdot10^4$, $10^5$, $3\cdot10^5$, $10^6$; with the np 1 points instead: FP64 weak
+    1.25–1.28, mixed 1.30–1.33.)
+  - **Reading.** FP64 still meets Aniruddh's target in weak scaling (≥ 1 and not decaying), with a margin of only 3–7 %. Mixed restores
+    v6's margin. Out of cache, mixed is the difference between scaling barely ahead of pimpleFoam and scaling about 20 % ahead.
+  - $c_\text{cell}$ is still v4's calibration and does not include A-005 (`momentum` −48 %, PR #90), which would raise every ratio.
 - **Revisit if:** a target-cluster node's FP64 and mixed solve costs differ by less than about 10 % at the run's cells per rank (then
   FP32 buys nothing there), or a later scorecard's shift test fails with `mixed`.
 
