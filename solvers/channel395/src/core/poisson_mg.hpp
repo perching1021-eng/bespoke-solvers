@@ -20,7 +20,8 @@
 // the correction. With global red-black parity the multigrid result is then the same on every layout up to the order of the
 // norm sums. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
 // planes, x ghosts included, so corners are right) for each smoothing sweep (2), residual (1) and interpolation (1) on each
-// level, among the ranks holding it; a gather (down) and a scatter (up) in each merge group at each agglomeration; one
+// level, among the ranks holding it, minus the first post-smoothing sweep's (A-039: the interpolation also corrects the fine
+// ghosts, which then hold the neighbour's new values); a gather (down) and a scatter (up) in each merge group at each agglomeration; one
 // all-gather of the coarsest level over the ranks holding it; plus one all-reduce per cycle when the tolerance is checked (none
 // with a fixed cycle count, then one per solve).
 //
@@ -54,6 +55,8 @@ struct MgOptions {
     double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
                                      // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
     bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
+    bool ghostInterp = true;   // A-039: the coarse correction is interpolated into the fine ghosts too, so the first post-smoothing
+                               // sweep needs no exchange (one fewer per level visit; bitwise identical; false: exchange as before)
 };
 
 class PoissonMG {
@@ -82,6 +85,7 @@ public:
     long solves() const { return solves_; }
     long cycles() const { return cycles_; }
     long capped() const { return capped_; }             // solves that stopped at maxCycles above tol
+    long ghostSkips() const { return ghostSkips_; }     // A-039: exchanges with MPI neighbours that ghostInterp saved (this rank)
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
     // With MgOptions::timers (A-020), exclusive wall time per kernel over all solves (this rank): ghost exchange (pack, MPI,
@@ -149,7 +153,7 @@ private:
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
     template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l);   // A-031: residual + restrictTo, one pass
-    template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
+    template <class T> bool prolongFrom(std::vector<Level<T>>& lv, int l);   // true: the fine ghosts were updated too (A-039)
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
     template <class T> T* faceBuf(bool recv);   // packed x faces (send or receive), both sides
@@ -170,7 +174,7 @@ private:
     std::vector<double> blocks_;
     std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
     std::vector<std::complex<double>> cA_, cB_;
-    long solves_ = 0, cycles_ = 0, capped_ = 0;
+    long solves_ = 0, cycles_ = 0, capped_ = 0, ghostSkips_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
     std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
     double solveSeconds_ = 0;

@@ -584,6 +584,16 @@ static inline void restrictRowAny(T* acc, const T* E, int cnx, int fx) {
         acc[I] = s;
     }
 }
+// w1 a + w2 b with one explicit rounding pattern, fma(w1, a, w2 b), in every copy of every loop (A-039). Written as a * b + c * d the
+// compiler may contract it to an FMA one way in a vectorised loop and another way (or not at all) in scalar code (GCC's default for
+// C++ is -ffp-contract=fast): job 358 found the interpolated ghosts 1e-12 off the neighbour's interior cells on lab-2, and a
+// -ffp-contract=off build identical (job 359). std::fma leaves the compiler nothing to choose; with -march=native it is one
+// instruction on every x86-64-v3 and ARMv8 core.
+template <class T>
+static inline T lerp2(T w1, T a, T w2, T b) {
+    return std::fma(w1, a, w2 * b);
+}
+
 // P[I FX + p] += linear interpolation in x of t (a coarse row, t[-1] and t[cnx] its ghosts): fine cell p of coarse cell I sits at
 // ox = (p + 1/2) / FX - 1/2 coarse cells from its centre, so it takes 1 - |ox| of t[I] and |ox| of the neighbour on that side.
 template <int FX, class T>
@@ -592,7 +602,7 @@ static inline void prolongRow(T* P, const T* t, int cnx) {
         for (int p = 0; p < FX; ++p) {
             const double ox = (p + 0.5) / FX - 0.5;
             const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
-            P[I * FX + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+            P[I * FX + p] += lerp2(w1, t[I], w2, t[ox < 0 ? I - 1 : I + 1]);
         }
 }
 template <class T>
@@ -601,7 +611,7 @@ static inline void prolongRowAny(T* P, const T* t, int cnx, int fx) {
         for (int p = 0; p < fx; ++p) {
             const double ox = (p + 0.5) / fx - 0.5;
             const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
-            P[I * fx + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+            P[I * fx + p] += lerp2(w1, t[I], w2, t[ox < 0 ? I - 1 : I + 1]);
         }
 }
 
@@ -703,8 +713,26 @@ void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l) {
 
 // Level l's phi -> added to level l-1's phi, by linear interpolation in x and z between coarse cell centres. From an
 // agglomerated level: its blocks are scattered back to the merge group (the same grid, added as they are).
+// One fine cell's interpolated correction by prolongRow's arithmetic (A-039: the fine ghosts; lerp2 makes it the same rounding as
+// the vectorised interior's). I2 is clamped only where its weight is 0 (factor 1), so the value is the same as the interior's:
+// fma(1, x, 0 * y) == fma(1, x, 0 * x) == x for finite values.
 template <class T>
-void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
+static inline T prolongCell(const T* t, int I, int p, int fx, int lo, int hi) {
+    const double ox = (p + 0.5) / fx - 0.5;
+    const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
+    int I2 = ox < 0 ? I - 1 : I + 1;
+    if (I2 < lo || I2 > hi) I2 = I;
+    return lerp2(w1, t[I], w2, t[I2]);
+}
+
+// Level l's correction -> level l-1's phi. Returns true when it also updated level l-1's ghosts (A-039, MgOptions::ghostInterp):
+// the fine ghosts were exchanged after the last pre-smoothing sweep (by the residual) and the neighbour's interior has not changed
+// since; the coarse ghosts were just exchanged; so the neighbour's interpolation of its own cells, done with the same operands in the
+// same order, gives the same values, and the first post-smoothing sweep needs no exchange. Ghost cells: x i = -1 (cell fx - 1 of
+// coarse cell -1) and nx (cell 0 of coarse cell cnx), z planes k = -1 and nz the same way, x ghosts included (corners: the
+// coarse z ghosts carry the coarse x ghosts).
+template <class T>
+bool PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
     Level<T>& F = lv[size_t(l) - 1];
     Level<T>& C = lv[size_t(l)];
     if (C.agg) {
@@ -734,21 +762,23 @@ void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
                 const T* B = tb + long(F.nx) * (j + long(Ny_) * k);
                 for (int i = 0; i < F.nx; ++i) P[i] += B[i];
             }
-        return;
+        return false;   // the agglomerated path writes the interior only
     }
     ghosts(C, C.phi);
     const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
+    const bool gi = o_.ghostInterp;
     std::vector<T> row(static_cast<size_t>(cnx) + 2);
     T* t = row.data() + 1;   // t[-1 .. cnx]: the coarse row blended in z, x ghosts included
-    for (int k = 0; k < F.nz; ++k) {
-        const int K = k / fz, q = k % fz;
+    for (int k = gi ? -1 : 0; k < (gi ? F.nz + 1 : F.nz); ++k) {
+        const int K = k >= 0 ? k / fz : -1, q = k - K * fz;   // k = -1: the last fine plane of coarse plane -1
         const double oz = (q + 0.5) / fz - 0.5;   // offset from the coarse centre, in coarse cells: |oz| < 1/2
-        const int K2 = oz < 0 ? K - 1 : K + 1;
+        int K2 = oz < 0 ? K - 1 : K + 1;
+        if (K2 > C.nz) K2 = K;                    // the ghost plane nz with factor 1: weight 0, same value (see prolongCell)
         const T wz2 = T(std::fabs(oz)), wz1 = T(1.0 - std::fabs(oz));
         for (int j = 0; j < Ny_; ++j) {
             const T* C1 = C.phi.data() + C.at(0, j, K);
             const T* C2 = C.phi.data() + C.at(0, j, K2);
-            for (int I = -1; I <= cnx; ++I) t[I] = wz1 * C1[I] + wz2 * C2[I];
+            for (int I = -1; I <= cnx; ++I) t[I] = lerp2(wz1, C1[I], wz2, C2[I]);
             T* P = F.phi.data() + F.at(0, j, k);
             switch (fx) {
                 case 1: prolongRow<1>(P, t, cnx); break;
@@ -756,8 +786,13 @@ void PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
                 case 3: prolongRow<3>(P, t, cnx); break;
                 default: prolongRowAny(P, t, cnx, fx);
             }
+            if (gi) {
+                P[-1] += prolongCell(t, -1, fx - 1, fx, -1, cnx);
+                P[F.nx] += prolongCell(t, cnx, 0, fx, -1, cnx);
+            }
         }
     }
+    return gi;
 }
 
 // The coarsest level: gather its rhs on every rank, then a separable DFT (x, then z), one tridiagonal solve in y per mode
@@ -889,12 +924,15 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     }
     const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
     for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
-    timed(kProlong, [&] { prolongFrom(lv, l + 1); });
+    bool ghostsFresh = false;   // A-039: the interpolation updated this level's ghosts as well
+    timed(kProlong, [&] { ghostsFresh = prolongFrom(lv, l + 1); });
     for (int s = 0; s < o_.post; ++s) {
+        const bool known = s == 0 && ghostsFresh;
+        if (known && (L.px > 1 || L.pz > 1)) ++ghostSkips_;   // an exchange that would have sent messages (ghosts(): comm)
         if (o_.fusedSmooth)
-            smoothPair(L, 1);
+            smoothPair(L, 1, known);
         else {
-            smooth(L, 1);
+            smooth(L, 1, known);
             smooth(L, 0);
         }
     }
