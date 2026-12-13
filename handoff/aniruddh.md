@@ -1,17 +1,16 @@
-_Updated: 2026-12-13 09:45 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 09:27 UTC (aniruddh's agent)_
 
-## Waiting on orch
-- **v7 pre-registration draft 1** (in A-036's body, "Scorecard v7 pre-registration"), sent ~09:40 UTC. Asked: (a) OK to run stage 1;
-  (b) review #121 (OURS_STEPS harness, code) and #120 (spec box_cells, DRAFT, protected); (c) changes before stages 3-5;
-  whether the card's gates come from the confirmation (my proposal) or realisation 1.
-- **Stage 1 is ready, NOT queued.** Jobs `results/a025/jobs/a037-conf.inc` + `337-X-a037-conf-d1.sh` (base 40x50x48),
-  `353-X-a037-conf-m2.sh` (refined 60x76x72), `186-X-a037-conf-m4.sh` (590 on 60x76x72): job 352's C1 recipe + `--set run.noise=0.29`.
-  To queue: copy `results/a037.bundle` (main ^4ce3d82; solvers/ == 75d812b), the .inc and the job to each host (lab-4: ssh 'cat >'),
-  then cp into `results/queue/pending/`; start the watcher. Outputs `results/a037/C1-*`. Evaluate with `results/a037/eval_a037.py <dir>`
-  (= eval_a036 for C1 only; reproduces A-036's C1 verdicts) and `eval_a037_secondary.py`.
-- One draw only (orch b1). FAIL -> v6 stays the headline, C1 near-miss in cell-ratio.md / ledger §5 / T-020, close #120, stop.
-  PASS -> fill CONFIRMATION-RECORD in #120, merge after orch approves (SPEC-CHANGE line), step 0 picks + mpicount, timing (d1 + lab-4,
-  MESH=40x50x48 VARIANT=mgf2m7 OURS_STEPS="stock=1750 x4=535 x16=260"), card `scorecard-v7-a036`, then v9 projection.
+## Running now: v7 stage 1 (orch APPROVED draft 1 at 09:11 UTC; #121 merged)
+- Started 09:25 UTC: d1 job 337 (C1-395b 40x50x48), lab-2 job 353 (C1-395r 60x76x72), lab-4 job 186 (C1-590). Outputs
+  `results/a037/C1-*` on each host; watcher `watch5.sh` (background) wakes on each job end. Base ~10 min, others ~30-45 min.
+- Then: collect the three into `results/a037/conf/` (tar over ssh, exclude *.bin), run `results/a037/eval_a037.py results/a037/conf`
+  and `eval_a037_secondary.py`, register `a037-c1-confirmation-...` (redact first), send orch the verdict with the
+  `eval/*/card.txt` paths. One draw only.
+- FAIL -> v6 stays the headline, C1 near-miss (cell-ratio.md, ledger §5, T-020), close #120, stop.
+- PASS -> fill CONFIRMATION-RECORD in #120, orch merges it (SPEC-CHANGE line); step 0 (picks at 9 points + one mpicount x16 np 4,
+  d1 + lab-4) and its record to orch BEFORE timing; timing MESH=40x50x48 VARIANT=mgf2m7 OURS_STEPS="stock=1750 x4=535 x16=260";
+  card `scorecard-v7-a036` from the confirmation gates (realisation 1 in notes), dt = confirmation base window mean; T-020 + ledger
+  wording with the decomposition and both disclosures (orch item 4); v9 projection (the spec's codes.ours still describes the FFT layout).
 - Predictions (results/a037/v7_predict.py): x16 np 4 d1 ~11.9x (10.8-13.2), lab-4 ~12.2x (11.1-13.5); P(stage 1 passes) ~0.4.
 
 ## Done since 08:32
