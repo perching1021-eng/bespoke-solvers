@@ -40,6 +40,7 @@ struct Params {
     PoissonSolver poissonSolver = PoissonSolver::Fft;      // poisson.solver (A-012)
     core::MgOptions mg;                                    // poisson.mg_* (A-012; used with Mg only)
     bool mgGuessScaled = false;                            // poisson.mg_guess=scaled: previous phi x (this a dt / last a dt)
+    bool projectionFused = true;                           // poisson.projection_fused (A-032): fewer passes, bitwise the same
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -72,6 +73,7 @@ public:
 
     // Diagnostics; each costs one global reduction.
     double bulk();                     // volume average of u
+    double bulkOf(double localSum);    // ... from this rank's sum of u dy in bulk()'s order (one all-reduce; A-032)
     double maxDiv();                   // max |div U| over all cells
     void divNorms(double& mx, double& rms);   // max and volume-weighted rms of |div U| over all cells
     double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
@@ -112,6 +114,8 @@ private:
     std::unique_ptr<core::PoissonFFT> poisson_;
     std::unique_ptr<core::PoissonMG> mg_;
     double mgLastAdt_ = 0;             // the last projection's a dt (poisson.mg_guess=scaled)
+    double bulkSum_ = 0;               // A-032: this rank's bulk() sum of the velocity the last projection left
+    bool bulkFresh_ = false;           // ... and whether U[0] is unchanged since (step() then skips bulk()'s pass)
     void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
     core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
     bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)

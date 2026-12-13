@@ -59,6 +59,9 @@
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
 //              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
+//   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
+//              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
+//              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -218,6 +221,7 @@ int run(Env& env) {
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
     }
+    P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -338,6 +342,8 @@ int run(Env& env) {
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
+    env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
+    log.info("Projection: %s passes (poisson.projection_fused)", P.projectionFused ? "fused" : "separate");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =
