@@ -62,7 +62,7 @@ struct MgOptions {
                                // The rhs ring goes in the first sweep's slot (phi zero there), the residual's exchange is 2 deep and,
                                // with ghostInterp, the interpolation fills both rings, so the first post sweep needs none. 4 exchanges per
                                // level visit instead of 6 (V(2,1)); bitwise identical. Levels with fewer than 2 cells across x or z on a
-                               // rank sweep as before
+                               // rank, or an odd global count in x or z, sweep as before (caLevel)
 };
 
 class PoissonMG {
@@ -155,7 +155,13 @@ private:
     template <class T> void smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi);
     template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
     template <class T> void smoothPairCA(Level<T>& L, int c, bool exch);   // A-041: the same sweep with one 2-deep exchange
-    bool caLevel(const Geom& L) const { return o_.caSmooth && L.G >= 2 && L.nx >= 2 && L.nz >= 2; }
+    // A-041: a level sweeps with one 2-deep exchange when its blocks are at least 2 wide and its global counts are even. With an odd
+    // count, the lines on the two sides of the periodic wrap have the same colour and each must read the other's old value, which the
+    // in-place ring sweep cannot give (and the ring's parity from the unwrapped index would be wrong there). Global, so the same on
+    // every rank (matching message sizes).
+    bool caLevel(const Geom& L) const {
+        return o_.caSmooth && L.G >= 2 && L.nx >= 2 && L.nz >= 2 && L.NxG % 2 == 0 && L.NzG % 2 == 0;
+    }
     // Fine ghost rings prolongFrom(F <- C) interpolates too: 0 without ghostInterp or from an agglomerated level; 2 when F sweeps with
     // caSmooth and C can send 2 rings; else 1
     int interpRings(const Geom& F, const Geom& C) const {
