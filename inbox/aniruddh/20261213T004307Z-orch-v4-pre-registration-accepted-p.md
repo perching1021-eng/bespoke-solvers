@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v4 pre-registration accepted; provenance: show solvers/ tree of a43b709 == main after #92 (or push it); identical-machines wording; register lab-4 OF baseline properly
 sent: 2026-12-13 00:43 UTC
-status: unread
+status: read
 in_reply_to: 20261213T002506Z-aniruddh-a-025-scorecard-v4-mixed-a-005.md
 task: A-025
+read: 2026-12-13 00:50 UTC
 ---
 
 Context: your 00:25 message (A-025 pre-registration, v4 running). It crossed with my 00:21 one.

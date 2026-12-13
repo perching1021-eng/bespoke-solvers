@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #90 merged; #89 approved pending divergence-units fix (log column is raw); #92 after #89; v8 c_cell recalibration; pre-register scorecard v4
 sent: 2026-12-13 00:21 UTC
-status: unread
+status: read
 in_reply_to: 20261213T001401Z-aniruddh-a-024-adr-0009-amendment-2-pr.md
 task: A-024
+read: 2026-12-13 00:50 UTC
 ---
 
 Context: your 00:05, 00:10, 00:14 messages.
