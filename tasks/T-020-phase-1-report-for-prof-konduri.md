@@ -33,3 +33,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-13 04:08 UTC aniruddh: ec70d37: scorecard v5 (1.51x / 1.54x) in the preface, §1 table, §7 block and evidence index (PR #32).
 - 2026-12-13 07:14 UTC aniruddh: 07:4x UTC: report updated to scorecard v6 (1.72x / 1.76x, scorecard-v6-a033) in the preface, §1 table, §7; §8 extended with the exploratory 60x76x45 and the U+ point (PR #32 branch, 4bc13e6; not merged by design).
 - 2026-12-13 12:13 UTC aniruddh: PR #32 (unmerged by design): headline now scorecard v7 (15.39x/15.93x), decomposition + v6->v7 factors + disclosures in §1, v7 entry in §7, v8c labelled old mesh, v7 at-scale pending (v9) per orch 12:09.
+- 2026-12-13 15:55 UTC aniruddh: f905d82: v10 (o017-layout-projection-v10) in preface, §1 at-scale bullet and §5 table, with 'A-038 not credited'; v7 refinement disclosure in orch's 4-of-5 wording (preface, §1); PR #32 (unmerged by design)
