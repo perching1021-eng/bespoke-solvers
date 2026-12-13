@@ -800,27 +800,42 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
     const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
     Level<double>& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
+    const bool zero = !o_.warm || solves_ == 0;
+    // A-026: the mixed outer loop's full-array passes, fused where the arithmetic is unchanged (bitwise identical results):
+    // (1) with a zero guess the first FP32 cycle's rhs is converted in the copy loop; (2) its correction is assigned (0 + e) instead of
+    // a zero fill and an add; (3) at fixed cycles the last cycle's phi += e is folded into the final shift and copy.
+    const bool mixZero = o_.mixed && zero;
     double rr = 0;
     for (int k = 0; k < nz; ++k)
         for (int j = 0; j < Ny_; ++j) {
             double* R = L.rhs.data() + L.at(0, j, k);
+            float* RF = mixZero ? lf_[0].rhs.data() + L.at(0, j, k) : nullptr;
             for (int i = 0; i < nx; ++i) {
                 R[i] = rhs(i, j, k);
                 rr += R[i] * R[i];
             }
+            if (RF)
+                for (int i = 0; i < nx; ++i) RF[i] = float(R[i]);
         }
-    const bool zero = !o_.warm || solves_ == 0;
     if (zero) {
-        std::fill(L.phi.begin(), L.phi.end(), 0.0);
+        if (!o_.mixed) std::fill(L.phi.begin(), L.phi.end(), 0.0);   // mixed: the first cycle assigns phi (2)
         L.phiZero = true;
     }
     else if (guessScale != 1.0)
         for (double& v : L.phi) v *= guessScale;
+    // (3): phi = base + e is left unformed after the last fixed cycle; base is L.phi, or zero if that cycle was also the first (2)
+    bool pending = false, pendingZeroBase = false;
     auto topSum = [&]() {
         double s = 0;
         for (int k = 0; k < nz; ++k) {
             const double* P = L.phi.data() + L.at(0, Ny_ - 1, k);
-            for (int i = 0; i < nx; ++i) s += P[i];
+            const float* E = lf_.empty() ? nullptr : lf_[0].phi.data() + L.at(0, Ny_ - 1, k);
+            if (!pending)
+                for (int i = 0; i < nx; ++i) s += P[i];
+            else if (pendingZeroBase)
+                for (int i = 0; i < nx; ++i) s += 0.0 + double(E[i]);
+            else
+                for (int i = 0; i < nx; ++i) s += P[i] + double(E[i]);
         }
         return s;
     };
@@ -840,14 +855,20 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
     for (;;) {
         if (o_.mixed) {          // one FP32 cycle on the correction e of L e = rhs - L phi, then phi += e in FP64
             Level<float>& F = lf_[0];
-            if (c == 0 && zero)
-                for (size_t q = 0; q < L.rhs.size(); ++q) F.rhs[q] = float(L.rhs[q]);
-            else if (!resFresh)
+            if (!(c == 0 && zero) && !resFresh)   // c == 0 with a zero guess: the copy loop converted the rhs (1)
                 residual(L, F.rhs);
             std::fill(F.phi.begin(), F.phi.end(), 0.0f);
             F.phiZero = true;
             vcycle(lf_, 0);
-            for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] += double(F.phi[q]);
+            const bool first = c == 0 && zero;
+            if (o_.tol <= 0 && c + 1 >= o_.maxCycles) {   // the last fixed cycle: phi += e happens in the final copy (3)
+                pending = true;
+                pendingZeroBase = first;
+            } else if (first) {
+                for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] = 0.0 + double(F.phi[q]);   // (2); 0 + e keeps -0 as +0
+            } else {
+                for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] += double(F.phi[q]);
+            }
         } else {
             vcycle(lv_, 0);
         }
@@ -882,14 +903,29 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
         }
     }
     const double shift = red[2] / (double(L.NxG) * L.NzG);
-    for (int k = 0; k < nz; ++k)
-        for (int j = 0; j < Ny_; ++j) {
-            double* P = L.phi.data() + L.at(0, j, k);
-            for (int i = 0; i < nx; ++i) {
-                P[i] -= shift;
-                phi(i, j, k) = P[i];
+    if (!pending) {
+        for (int k = 0; k < nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                double* P = L.phi.data() + L.at(0, j, k);
+                for (int i = 0; i < nx; ++i) {
+                    P[i] -= shift;
+                    phi(i, j, k) = P[i];
+                }
             }
-        }
+    } else {   // (3): the same arithmetic as phi += e, then -= shift; the FP64 phi is kept only for a warm start
+        const bool keep = o_.warm;
+        for (int k = 0; k < nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                double* P = L.phi.data() + L.at(0, j, k);
+                const float* E = lf_[0].phi.data() + L.at(0, j, k);
+                for (int i = 0; i < nx; ++i) {
+                    const double v = (pendingZeroBase ? 0.0 + double(E[i]) : P[i] + double(E[i])) - shift;
+                    if (keep) P[i] = v;
+                    phi(i, j, k) = v;
+                }
+            }
+        if (keep && pendingZeroBase) L.phiZero = false;
+    }
     cycles_ += c;
     ++solves_;
     if (o_.timers) {
