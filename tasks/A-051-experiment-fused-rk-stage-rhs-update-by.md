@@ -32,3 +32,4 @@ copies), reading $R^{old}$ and writing $R^{new}$ into the same array in place (n
 ## Notes log
 - 2026-12-13 19:02 UTC aniruddh: created
 - 2026-12-13 19:02 UTC aniruddh: claimed
+- 2026-12-13 19:05 UTC aniruddh: Implementation c80c439 on branch aniruddh/A-051-fused-rk-stage (= A-046 PR branch 9861106 + 1). Jobs queued (predictions above, unchanged): lab-4 440 = build -Werror + ctest (4 new test_m3 decomp fused runs) + restart.bin bitwise (default vs main 01e86a9; fused vs unfused FP64 with v7 keys and with both reciprocal keys) + timing b/bF/t/tF (b bF t tF tF t bF b x 3) at x16 and C1 np 4; accuracy 441 d1 / 442 lab-2 / 443 lab-4 (C1 base, both reciprocal keys + tf32 + fused, noise 0.30/0.29/0.31).
