@@ -1,8 +1,8 @@
 ---
 id: A-043
 title: Experiment: multigrid agglomeration groups of 16 (4x4) instead of 2x2 (group collective calls -40..-47 %; path ~0)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -29,3 +29,4 @@ That is a small item. Take it only if cheap.
 
 ## Notes log
 - 2026-12-13 13:34 UTC aniruddh: created
+- 2026-12-13 14:55 UTC aniruddh: claimed
