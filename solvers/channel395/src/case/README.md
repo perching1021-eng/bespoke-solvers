@@ -50,6 +50,14 @@ default `-ffp-contract=fast` the vector loop fuses different multiply-adds than 
 difference (about $4\times10^{-16}$ after 12 steps). It was therefore checked against the accuracy gate, which it passes, consistent with
 v4's acc run (A-035, `a035-wale-simd-acc-60x76x90-lab-12900k-2`). Step effect: `a034-wale-simd-lab-12900k-4`.
 
+**AMD (opt-in, A-048).** `sgs.model=amd` (default `wale`) replaces WALE with the anisotropic minimum-dissipation model (Rozema, Bae,
+Moin & Verstappen 2015): $\nu_t = C \max\bigl(0, -\sum_k \Delta_k^2\, g_{ka} g_{kb} S_{ab}\bigr) / (g_{ab} g_{ab})$ with
+$g_{ab} = \partial u_b/\partial x_a$ from WALE's stencils, $\Delta = (\Delta x, \Delta y_j, \Delta z)$ the local cell sizes and
+`sgs.amd_c` $C$ = 0.3, the value recommended for second-order central differences (fixed before any run). `updateNutAmd` in
+`channel_sgs.cpp` uses the same row loop under `omp simd`. It applies only with LES on (`sgs.wale`, default true); `info.sgs_model`
+and `info.sgs_amd_c` appear only when it is on, so default runs are unchanged. Tests: `test_m4 amd` (textbook formula on linear fields
+with gradient $\pm A$, the clip, plane shear) and `test_m3 decomp ... amd` (layout independence).
+
 **Sizing a multigrid run (A-022).** With `poisson.solver=mg`, choose the mesh and the rank count together. Each rank's $x$-$z$ block should
 coarsen at least 3 times before the hierarchy agglomerates onto fewer ranks: blocks of $2^a$ cells per side, e.g. 32×32 or 64×64. Then the
 span (`PoissonMG::spanRatio`: the hierarchy's critical-path work over a perfect spread) stays near 1. Check `mg_span_ratio` in the start-up
@@ -70,7 +78,7 @@ $\Delta t$ 0.15, see Algorithm), and the same velocity on 4 ranks as on 1. The g
 (1x1x1, 2x1x1, 2x1x3, 4x1x2, with and without WALE; ctest m3-dxz-*, m4-dlxz-*). Each is compared with the 1-rank FFT run to $10^{-10}$ of
 $\max|U|$, as the FFT layouts are (measured $5\times10^{-15}$ at $\max|U|$ 0.22; with A-015 the multigrid is the same on every layout).
 This checks the explicit terms with $x$ split.
-`tests/test_m4.cpp` (WALE vs the textbook formula on a linear field; $\nu_t = 0$ in plane shear; LES layout independence).
+`tests/test_m4.cpp` (WALE vs the textbook formula on a linear field; $\nu_t = 0$ in plane shear; LES layout independence; the same for AMD, A-048).
 `tests/outputs_test.py` (ctest `solver_outputs`, O-006): `run.json` keys and timers; `profile.csv` equals an independent centre-and-fold of
 `profiles.dat`; the half windows partition the full window (counts, times, weighted means); 1 and 4 ranks give the same profiles; and
 `bench/run_scaling.py --parser runjson` and `compare.py --halves` run on the output. Check 7 (A-022): an `mg` run on 1 x 1 x 2 (span

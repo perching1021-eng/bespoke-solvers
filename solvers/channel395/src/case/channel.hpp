@@ -44,6 +44,9 @@ struct Params {
     bool reductionsFused = false;                          // poisson.reductions_fused (A-042): the bulk sum rides on the MG solve's
                                                            // last reduction (mg + flow-rate forcing; rounding-level change)
     bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
+    bool amd = false;                                      // sgs.model=amd (A-048, opt-in): AMD eddy viscosity instead of WALE
+    double Camd = 0.3;                                     // sgs.amd_c: AMD's modified Poincare constant (Rozema et al. 2015,
+                                                           // second-order central differences; fixed before any run)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -68,7 +71,7 @@ public:
     void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
     void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
     void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
-    void updateNut();                  // nu = nu_molecular + WALE nu_t (§7); U ghosts must be current
+    void updateNut();                  // nu = nu_molecular + WALE nu_t (§7), or AMD's with Params::amd; U ghosts must be current
     // Start from a cell-centred velocity (e.g. OpenFOAM's): interpolate to the
     // faces (linear in y, v = 0 on the walls), then project to div U = 0.
     // Uc, Vc, Wc: interior values set; their ghosts are filled here.
@@ -104,6 +107,7 @@ public:
 private:
     void rhs(core::VecField& R);       // R = -convection + viscous stress (+ G), §3
     void updateNutRows();              // A-034: updateNut's arithmetic by rows under omp simd (channel_sgs.cpp)
+    void updateNutAmd();               // A-048: the AMD eddy viscosity, same gradient stencils, by rows (channel_sgs.cpp)
     double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
     double whi(int j) const { return whi_[j + 1]; } // ... and of cell j
 

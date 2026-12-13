@@ -9,6 +9,12 @@
 //     2. Plane shear u(y) (the laminar profile): WALE's defining property is
 //        nu_t = 0 for pure shear; checked exactly, wall rows included.
 //     3. The wall value of nu (ghost/first-cell average) is the molecular nu.
+//
+//   test_m4 amd <grid> <dims>   (A-048, sgs.model=amd)
+//     1. Linear velocity with gradient A, then -A: nu_t = the textbook AMD formula (Rozema et al. 2015) with the
+//        local cell sizes (dx, dy(j), dz), in every cell where it is positive (relative error < 1e-12), and exactly
+//        0 where the formula is negative (the clip); A gives positive cells, -A negative ones on the test meshes.
+//     2. Plane shear (the laminar profile): nu_t = 0 exactly.
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -43,6 +49,86 @@ static double waleTextbook(const double g[3][3], double D, double Cw) {
             Sd2 += sd * sd;
         }
     return (Cw * D) * (Cw * D) * std::pow(Sd2, 1.5) / (std::pow(S2, 2.5) + std::pow(Sd2, 1.25));
+}
+
+// Textbook AMD (Rozema et al. 2015) before the clip, g_ab = d u_b / d x_a, filter widths D2 = (dx^2, dy^2, dz^2).
+static double amdTextbook(const double g[3][3], const double D2[3], double C) {
+    double num = 0, den = 0;
+    for (int c = 0; c < 3; ++c)
+        for (int a = 0; a < 3; ++a)
+            for (int b = 0; b < 3; ++b) num -= D2[c] * g[c][a] * g[c][b] * 0.5 * (g[a][b] + g[b][a]);
+    for (int a = 0; a < 3; ++a)
+        for (int b = 0; b < 3; ++b) den += g[a][b] * g[a][b];
+    return C * num / den;
+}
+
+static void testAmd(const char* grid, const char* dims) {
+    chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
+    std::array<int, 3> dr{1, 0, 0};
+    std::sscanf(dims, "%d,%d,%d", &dr[0], &dr[1], &dr[2]);
+    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, dr);
+    if (d.rank == 0)
+        std::printf("amd: ranks %d, process grid %d x %d x %d, mesh %d x %d x %d\n", d.size, d.dims[0], d.dims[1],
+                    d.dims[2], d.gn[0], d.gn[1], d.gn[2]);
+    chan::Params P;
+    P.les = true;
+    P.amd = true;
+    Channel c(d, g, P);
+    const chan::Axis& Y = g.ax[1];
+    const double dx = c.dx(), dz = c.dz();
+    for (double sign : {1.0, -1.0}) {
+        double A[3][3] = {{0.3, -0.7, 0.2}, {1.1, -0.1, 0.5}, {-0.4, 0.9, -0.2}};
+        for (auto& r : A)
+            for (double& x : r) x *= sign;
+        auto lin = [&](int b, double x, double y, double z) { return A[0][b] * x + A[1][b] * y + A[2][b] * z; };
+        for (int k = -1; k <= d.n[2]; ++k)
+            for (int j = -1; j <= d.n[1]; ++j)
+                for (int i = -1; i <= d.n[0]; ++i) {
+                    const double xf = (d.off[0] + i) * dx, xc = xf + 0.5 * dx;
+                    const double zf = (d.off[2] + k) * dz, zc = zf + 0.5 * dz;
+                    const int gj = d.off[1] + j;
+                    const double yc = c.yc(j);
+                    const double yf = (gj >= 0 && gj <= Y.N) ? Y.node[gj] : yc;
+                    c.U[0](i, j, k) = lin(0, xf, yc, zc);
+                    c.U[1](i, j, k) = lin(1, xc, yf, zc);
+                    c.U[2](i, j, k) = lin(2, xc, yc, zf);
+                }
+        c.updateNut();
+        double maxRel = 0, maxClip = 0, npos = 0, nneg = 0;
+        for (int k = 0; k < d.n[2]; ++k)
+            for (int j = 0; j < d.n[1]; ++j) {
+                const double D2[3] = {dx * dx, c.dy(j) * c.dy(j), dz * dz};
+                const double ref = amdTextbook(A, D2, P.Camd);
+                for (int i = 0; i < d.n[0]; ++i) {
+                    const double nut = c.nu(i, j, k) - P.nu;
+                    if (ref > 0) maxRel = std::max(maxRel, std::fabs(nut - ref) / ref), npos += 1;
+                    else maxClip = std::max(maxClip, std::fabs(c.nu(i, j, k) - P.nu)), nneg += 1;
+                }
+            }
+        maxRel = gMax(maxRel, d), maxClip = gMax(maxClip, d), npos = gSum(npos, d), nneg = gSum(nneg, d);
+        if (d.rank == 0) std::printf("amd: gradient %+gA: %g cells with a positive formula, %g clipped\n", sign, npos, nneg);
+        report(d, sign > 0 ? "amd: linear field A, nu_t = textbook AMD where positive (max rel. error)"
+                           : "amd: linear field -A, nu_t = textbook AMD where positive (max rel. error)",
+               maxRel < 1e-12, maxRel);
+        report(d, sign > 0 ? "amd: linear field A, nu_t = 0 exactly where the formula is negative (max |nu_t|)"
+                           : "amd: linear field -A, nu_t = 0 exactly where the formula is negative (max |nu_t|)",
+               maxClip == 0.0, maxClip);
+        report(d, sign > 0 ? "amd: linear field A has positive cells" : "amd: linear field -A has clipped cells",
+               sign > 0 ? npos > 0 : nneg > 0, sign > 0 ? npos : nneg);
+    }
+    for (int comp = 0; comp < 3; ++comp)
+        c.U[comp].setInterior([&](int, int j, int) {
+            const double y = c.yc(j);
+            return comp == 0 ? 1.5 * P.Ubar * y * (2 - y) : 0.0;
+        });
+    c.fillGhosts();
+    c.updateNut();
+    double maxNut = 0;
+    for (int k = 0; k < d.n[2]; ++k)
+        for (int j = 0; j < d.n[1]; ++j)
+            for (int i = 0; i < d.n[0]; ++i) maxNut = std::max(maxNut, std::fabs(c.nu(i, j, k) - P.nu));
+    maxNut = gMax(maxNut, d);
+    report(d, "amd: plane shear gives nu_t = 0 exactly (max |nu_t|)", maxNut == 0.0, maxNut);
 }
 
 static void testWale(const char* grid, const char* dims) {
@@ -119,6 +205,7 @@ static void testWale(const char* grid, const char* dims) {
 
 static int run(int argc, char** argv) {
     if (argc >= 4 && std::string(argv[1]) == "wale") testWale(argv[2], argv[3]);
+    else if (argc >= 4 && std::string(argv[1]) == "amd") testAmd(argv[2], argv[3]);
     else {
         std::fprintf(stderr, "usage: see the header of tests/test_m4.cpp\n");
         return 2;

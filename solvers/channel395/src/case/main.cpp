@@ -39,6 +39,8 @@
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
 //   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
+//   (no alias) sgs.model wale: wale | amd (A-048, opt-in): the eddy viscosity when sgs.wale (LES) is on; amd = the anisotropic
+//              minimum-dissipation model (Rozema et al. 2015) with sgs.amd_c 0.3 (second-order central; fixed before any run)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -210,6 +212,12 @@ int run(Env& env) {
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
+    {   // A-048
+        const std::string m = cfg.get<std::string>("sgs.model", "wale");
+        if (m == "amd") P.amd = true;
+        else if (m != "wale") ch395::core::fatal(env, "sgs.model: expected wale or amd (got '" + m + "')");
+        P.Camd = cfg.get<double>("sgs.amd_c", P.Camd);
+    }
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -411,7 +419,12 @@ int run(Env& env) {
     if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
         log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
     env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
-    if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
+    if (P.amd) {   // A-048: recorded only when on, so default runs' run.json is unchanged
+        env.info["sgs_model"] = "amd";
+        env.info["sgs_amd_c"] = std::to_string(P.Camd);
+    }
+    if (P.les && P.amd) log.info("SGS: AMD (sgs.model=amd, A-048), C %.4g, rows, omp simd", P.Camd);
+    else if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =

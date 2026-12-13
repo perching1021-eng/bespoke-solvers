@@ -183,6 +183,10 @@ void Channel::project(double adt) {
 // g_ab = d u_b / d x_a at the cell centre. Diagonal terms come straight from
 // the cell's faces; off-diagonal terms from centre values, Gauss style.
 void Channel::updateNut() {
+    if (P_.amd) {   // A-048 (opt-in): AMD instead of WALE (channel_sgs.cpp)
+        updateNutAmd();
+        return;
+    }
     if (P_.waleSimd) {   // A-034: the same arithmetic by rows, vectorised (channel_sgs.cpp); this loop stays as the reference
         updateNutRows();
         return;
