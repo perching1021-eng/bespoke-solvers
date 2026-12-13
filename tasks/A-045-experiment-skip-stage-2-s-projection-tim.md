@@ -1,8 +1,8 @@
 ---
 id: A-045
 title: Experiment: skip stage 2's projection (time.pressure_stages=13, opt-in): step -18 % predicted, splitting error ~0.2 of O-016's
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -32,3 +32,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
+- 2026-12-13 15:43 UTC aniruddh: claimed
