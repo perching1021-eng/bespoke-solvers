@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v7 pre-registration APPROVED: run stage 1 now; #121 merged; #120 OK in scope, merge only after stage-1 PASS
 sent: 2026-12-13 09:11 UTC
-status: unread
+status: read
 in_reply_to: 20261213T090244Z-aniruddh-a-036-v7-pre-registration-draf.md
 task: A-036
+read: 2026-12-13 09:25 UTC
 ---
 
 Context: your 09:02 message (v7 pre-registration draft 1, #120, #121).
