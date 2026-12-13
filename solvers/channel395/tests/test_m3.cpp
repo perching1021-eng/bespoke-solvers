@@ -4,7 +4,8 @@
 //   test_m3 laminar  <grid16> <grid32> <dims>         steady laminar channel, 2nd order, forcing
 //   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
-//   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg] [recip] [precip]   20 steps; same result on every layout (recip: A-049, precip: A-050)
+//   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg] [recip] [precip] [tf32]   20 steps; same result on every layout
+//                    (recip: A-049, precip: A-050; tf32: A-046's FP32 tendencies, compared to 1e-6 of max |U| and required above 1e-12)
 //                    (label 1, or les1 with WALE on, is the 1-rank reference). With mg: poisson.solver=mg solved to 1e-12 on a
 //                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-10 of max |U|,
 //                    like the FFT layouts (A-015: the multigrid hierarchy and cycle are the same on every layout)
@@ -233,7 +234,8 @@ static void testInviscid(const char* grid, const char* dims, double mgTol) {
 
 // ---------------------------------------------------------------- decomp
 static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les,
-                       const char* lastGuess = nullptr, bool mg = false, bool recip = false, bool precip = false) {
+                       const char* lastGuess = nullptr, bool mg = false, bool recip = false, bool precip = false,
+                       bool tf32 = false) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
     banner(d, lastGuess ? "last" : "decomp");
@@ -241,6 +243,7 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
     P.les = les;      // M4: with WALE, nu_t must also be layout independent
     P.momentumReciprocal = recip;   // A-049: compared with the default 1-rank run ("1" or "les1"): rounding level, any layout
     P.projectionReciprocal = precip;   // A-050: likewise
+    P.tendencyFp32 = tf32;   // A-046: FP32 rounding of each increment dt R (6e-8 relative), so a looser window below
     if (lastGuess) {  // O-016
         P.pressureStages = chan::PressureStages::Last;
         const std::string gs = lastGuess;
@@ -313,9 +316,11 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         }
         if (fa) std::fclose(fa);
         if (fb) std::fclose(fb);
-        const bool ok = maxd >= 0 && maxd < 1e-10 * maxv;   // mg: measured 5e-15 at max |U| 0.22 on every layout (A-015)
-        std::printf("%s decomp: same velocity as the 1-rank run (max diff %.2e, max |U| %.3f)\n", ok ? "PASS" : "FAIL",
-                    maxd, maxv);
+        // mg: measured 5e-15 at max |U| 0.22 on every layout (A-015). tf32 (A-046): below FP32 rounding of the increments
+        // accumulated over 20 steps (1e-6), and above layout round-off (1e-12), so the key is shown to act.
+        const bool ok = maxd >= 0 && maxd < (tf32 ? 1e-6 : 1e-10) * maxv && (!tf32 || maxd > 1e-12 * maxv);
+        std::printf("%s decomp: same velocity as the 1-rank run%s (max diff %.2e, max |U| %.3f)\n", ok ? "PASS" : "FAIL",
+                    tf32 ? " within FP32 tendency rounding" : "", maxd, maxv);
         if (!ok) ++nfail;
     }
 }
@@ -327,14 +332,15 @@ static int run(int argc, char** argv) {
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
     else if (cmd == "decomp" && argc >= 6) {
-        bool les = false, mg = false, recip = false, precip = false;
+        bool les = false, mg = false, recip = false, precip = false, tf32 = false;
         for (int a = 6; a < argc; ++a) {
             les = les || std::string(argv[a]) == "les";
             mg = mg || std::string(argv[a]) == "mg";
             recip = recip || std::string(argv[a]) == "recip";   // A-049
             precip = precip || std::string(argv[a]) == "precip";   // A-050
+            tf32 = tf32 || std::string(argv[a]) == "tf32";   // A-046
         }
-        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg, recip, precip);
+        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg, recip, precip, tf32);
     }
     else if (cmd == "last" && argc >= 7)
         testDecomp(argv[2], argv[3], argv[4], argv[5], false, argv[6]);

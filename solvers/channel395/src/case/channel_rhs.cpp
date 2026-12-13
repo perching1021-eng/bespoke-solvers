@@ -25,13 +25,21 @@ using core::VecField;
 // becomes a multiplication by its reciprocal, computed once per call or row. The 48 divisions per cell are the kernel's bound on x86
 // (vdivpd: ~2 cycles per element; A-005 measured 22 ns per cell per stage, compute-bound). A rounding-level change (<= 1 ulp per
 // operation). Without it (the default) the expressions below are the original ones, term for term: rhsT<false> is main's rhs.
+//
+// A-046 (opt-in `momentum.tendency_fp32`): RT = float stores R in FP32 (one rounding per value, after the FP64 arithmetic below), halving
+// the bytes of its write here and of its two reads in step()'s RK update. RT = double is the default: RT(x) is then x, bitwise.
 void Channel::rhs(VecField& R) {
-    if (P_.momentumReciprocal) rhsT<true>(R);
-    else rhsT<false>(R);
+    if (P_.momentumReciprocal) rhsT<true, double>(R);
+    else rhsT<false, double>(R);
 }
 
-template <bool Recip>
-void Channel::rhsT(VecField& R) {
+void Channel::rhs(core::VecFieldT<float>& R) {
+    if (P_.momentumReciprocal) rhsT<true, float>(R);
+    else rhsT<false, float>(R);
+}
+
+template <bool Recip, class RT>
+void Channel::rhsT(core::VecFieldT<RT>& R) {
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_;
     const double idx = 1.0 / dx, idz = 1.0 / dz;
@@ -51,9 +59,9 @@ void Channel::rhsT(VecField& R) {
             const double* __restrict pv = v.v.data() + o;
             const double* __restrict pw = w.v.data() + o;
             const double* __restrict pn = nu.v.data() + o;
-            double* __restrict r0 = R[0].v.data() + o;
-            double* __restrict r1 = R[1].v.data() + o;
-            double* __restrict r2 = R[2].v.data() + o;
+            RT* __restrict r0 = R[0].v.data() + o;
+            RT* __restrict r1 = R[1].v.data() + o;
+            RT* __restrict r2 = R[2].v.data() + o;
             auto at = [&](const double* f, int i, int a, int b, int c) { return f[i + a + b * s1 + c * s2]; };
             const double ih0 = 1.0 / h(j), ih1 = 1.0 / h(j + 1);
             auto Dh = [&](double a, int b) { if constexpr (Recip) return a * (b ? ih1 : ih0); else return a / h(j + b); };
@@ -99,7 +107,7 @@ void Channel::rhsT(VecField& R) {
                 const double txxA = Dx(2 * at(pn, i, 0, 0, 0) * (at(pu, i, 1, 0, 0) - at(pu, i, 0, 0, 0)));
                 const double txxB = Dx(2 * at(pn, i, -1, 0, 0) * (at(pu, i, 0, 0, 0) - at(pu, i, -1, 0, 0)));
                 const double visc = Dx(txxA - txxB) + Dy(tauXY(i, 1, 0) - tauXY(i, 0, 0)) + Dz(tauXZ(i, 1) - tauXZ(i, 0));
-                r0[i] = -(cx + cy + cz) + visc + G;
+                r0[i] = RT(-(cx + cy + cz) + visc + G);
             }
             // ---------- v at (centre i, y-face j, centre k); wall faces stay 0
             if (j >= j0v_) {
@@ -115,10 +123,10 @@ void Channel::rhsT(VecField& R) {
                     const double tyyA = Dy(2 * at(pn, i, 0, 0, 0) * (at(pv, i, 0, 1, 0) - at(pv, i, 0, 0, 0)));
                     const double tyyB = Dym(2 * at(pn, i, 0, -1, 0) * (at(pv, i, 0, 0, 0) - at(pv, i, 0, -1, 0)));
                     const double visc = Dx(tauXY(i + 1, 0, 0) - tauXY(i, 0, 0)) + Dhj(tyyA - tyyB) + Dz(tauYZ(i, 0, 1) - tauYZ(i, 0, 0));
-                    r1[i] = -(cx + cy + cz) + visc;
+                    r1[i] = RT(-(cx + cy + cz) + visc);
                 }
             } else {
-                for (int i = 0; i < n0; ++i) r1[i] = 0.0;
+                for (int i = 0; i < n0; ++i) r1[i] = RT(0);
             }
             // ---------- w at (centre i, centre j, z-face k)
 #pragma omp simd
@@ -132,7 +140,7 @@ void Channel::rhsT(VecField& R) {
                 const double tzzA = Dz(2 * at(pn, i, 0, 0, 0) * (at(pw, i, 0, 0, 1) - at(pw, i, 0, 0, 0)));
                 const double tzzB = Dz(2 * at(pn, i, 0, 0, -1) * (at(pw, i, 0, 0, 0) - at(pw, i, 0, 0, -1)));
                 const double visc = Dx(tauXZ(i + 1, 0) - tauXZ(i, 0)) + Dy(tauYZ(i, 1, 0) - tauYZ(i, 0, 0)) + Dz(tzzA - tzzB);
-                r2[i] = -(cx + cy + cz) + visc;
+                r2[i] = RT(-(cx + cy + cz) + visc);
             }
         }
 }
