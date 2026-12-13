@@ -1,0 +1,23 @@
+== 384-X-a038g-check-d1 slot X start 2026-12-13T14:32:18Z load 0.01
+0a2713f solver(decomp): A-038 follow-up: node ids gathered to world rank 0 (MPI_Gather) instead of a
+d5b3e50 solver(decomp): A-038 node-aware placement (run.node_blocks, default on): compact process-gr
+== ctest a038g 2026-12-13T14:32:29Z
+ctest rc=0
+100% tests passed out of 12
+np 8 node_size 4 blocks true: log line SAME, restart.bin IDENTICAL
+  main : 2 node(s) of 4 ranks (virtual, run.node_size); blocks 2 x 1 x 2 per node; off-node neighbour messages per exchange 8 of 32 (25.0 %), MPI's default order 16 (50.0 %)
+  a038g: 2 node(s) of 4 ranks (virtual, run.node_size); blocks 2 x 1 x 2 per node; off-node neighbour messages per exchange 8 of 32 (25.0 %), MPI's default order 16 (50.0 %)
+   run-main-np8-ns4-true {'node_nbr_msgs_per_exchange': 32, 'node_offnode_msgs_default': 16, 'node_offnode_msgs_per_exchange': 8, 'node_size': 4, 'nodes': 2, 'node_blocks': '2x1x2'}
+   run-a038g-np8-ns4-true {'node_nbr_msgs_per_exchange': 32, 'node_offnode_msgs_default': 16, 'node_offnode_msgs_per_exchange': 8, 'node_size': 4, 'nodes': 2, 'node_blocks': '2x1x2'}
+np 6 node_size 2 blocks true: log line SAME, restart.bin IDENTICAL
+  main : 3 node(s) of 2 ranks (virtual, run.node_size); blocks 2 x 1 x 1 per node; off-node neighbour messages per exchange 12 of 24 (50.0 %), MPI's default order 20 (83.3 %)
+  a038g: 3 node(s) of 2 ranks (virtual, run.node_size); blocks 2 x 1 x 1 per node; off-node neighbour messages per exchange 12 of 24 (50.0 %), MPI's default order 20 (83.3 %)
+   run-main-np6-ns2-true {'node_nbr_msgs_per_exchange': 24, 'node_offnode_msgs_default': 20, 'node_offnode_msgs_per_exchange': 12, 'node_size': 2, 'nodes': 3, 'node_blocks': '2x1x1'}
+   run-a038g-np6-ns2-true {'node_nbr_msgs_per_exchange': 24, 'node_offnode_msgs_default': 20, 'node_offnode_msgs_per_exchange': 12, 'node_size': 2, 'nodes': 3, 'node_blocks': '2x1x1'}
+np 8 node_size 4 blocks false: log line SAME, restart.bin IDENTICAL
+  main : 2 node(s) of 4 ranks (virtual, run.node_size); default order: run.node_blocks off; off-node neighbour messages per exchange 16 of 32 (50.0 %), MPI's default order 16 (50.0 %)
+  a038g: 2 node(s) of 4 ranks (virtual, run.node_size); default order: run.node_blocks off; off-node neighbour messages per exchange 16 of 32 (50.0 %), MPI's default order 16 (50.0 %)
+   run-main-np8-ns4-false {'node_nbr_msgs_per_exchange': 32, 'node_offnode_msgs_default': 16, 'node_offnode_msgs_per_exchange': 16, 'node_size': 4, 'nodes': 2, 'node_blocks': 'off'}
+   run-a038g-np8-ns4-false {'node_nbr_msgs_per_exchange': 32, 'node_offnode_msgs_default': 16, 'node_offnode_msgs_per_exchange': 16, 'node_size': 4, 'nodes': 2, 'node_blocks': 'off'}
+end 2026-12-13T14:33:08Z
+== 384-X-a038g-check-d1 end 2026-12-13T14:33:08Z rc=0
