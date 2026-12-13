@@ -6,6 +6,8 @@
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
+# Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
+# effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
 # Env (set by ctest, same as run_tests.sh): BIN (folder with channel395), GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS
 set -u
@@ -84,5 +86,44 @@ for n in 1 4; do
     fail=1
   fi
  done
+done
+# A-034: sgs.wale_simd on (the default, WALE by rows under omp simd) and off (the scalar loop). Not bitwise: under GCC's default
+# -ffp-contract=fast the vector loop fuses different multiply-adds than the scalar loop (identical with -ffp-contract=off, lab-2 job 345),
+# a rounding-level change whose accuracy was checked against the gate (A-035). So: the key takes effect, and after 12 steps from laminar on
+# 1 and 4 ranks the two restart.bin (u, v, w, p, raw doubles) agree to 1e-12 absolute (measured: ~4e-16). A wrong index would be >~1e-6.
+for n in 1 4; do
+  d=$out/wale-np$n
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar --set sgs.wale_simd=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  wale-simd ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$n" "$d"
+    fail=1
+  elif ! grep -q "WALE: rows, omp simd" "$d/on/stdout.txt" || ! grep -q "WALE: scalar loop" "$d/off/stdout.txt"; then
+    printf 'FAIL  wale-simd ranks=%-2s (the key did not take effect)\n' "$n"
+    fail=1
+  else
+    diff=$(python3 - "$d/on/restart.bin" "$d/off/restart.bin" <<'PY'
+import sys
+from array import array
+a, b = array("d"), array("d")
+a.frombytes(open(sys.argv[1], "rb").read())
+b.frombytes(open(sys.argv[2], "rb").read())
+print("size" if len(a) != len(b) or not a else max(abs(x - y) for x, y in zip(a, b)))
+PY
+)
+    if [ "$diff" != size ] && python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) <= 1e-12 else 1)" "$diff"; then
+      printf 'PASS  wale-simd ranks=%-2s (rows under omp simd vs scalar loop after 12 steps: max |diff| %s <= 1e-12)\n' "$n" "$diff"
+    else
+      printf 'FAIL  wale-simd ranks=%-2s (restart.bin max |diff| %s > 1e-12: %s/on vs %s/off)\n' "$n" "$diff" "$d" "$d"
+      fail=1
+    fi
+  fi
 done
 exit $fail

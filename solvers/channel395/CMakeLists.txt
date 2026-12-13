@@ -66,7 +66,7 @@ find_library(FFTW3_LIBRARY fftw3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
   src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
-  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/channel_rhs.cpp src/case/stats.cpp)
+  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/channel_rhs.cpp src/case/channel_sgs.cpp src/case/stats.cpp)
 # GCC only (tested with GCC 15.2): its PRE pass blocks vectorising the third `omp simd` loop of Channel::rhs ("latch block not empty");
 # off for that one file, all three vectorise (A-005, record a005-rhs-split-lab-12900k-4; results bitwise unchanged against main). Off for
 # the whole solver it slows WALE by ~24 %, so it is scoped to the file. Other compilers do not get it: they keep the portable `omp simd`
@@ -74,6 +74,13 @@ add_library(chan_solver
 # changes the answer.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(src/case/channel_rhs.cpp PROPERTIES COMPILE_OPTIONS -fno-tree-pre)
+endif()
+# A-034: WALE by rows (Channel::updateNutRows). With errno semantics std::sqrt keeps a library call for negative arguments and the
+# `omp simd` loop stays scalar; -fno-math-errno (GCC, Clang and the LLVM-based Intel compilers) makes it one vector square root. It
+# changes no result (sqrt is correctly rounded either way). Scoped to the file, like -fno-tree-pre above. Other compilers keep the
+# portable loop as it is.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|IntelLLVM")
+  set_source_files_properties(src/case/channel_sgs.cpp PROPERTIES COMPILE_OPTIONS -fno-math-errno)
 endif()
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
