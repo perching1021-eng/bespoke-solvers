@@ -39,3 +39,4 @@ updated: 2026-12-13
 - 2026-12-13 16:54 UTC aniruddh: D0 done 16:48 UTC: REDUCED (pooled u'+ +0.0050); record o020-finer-scorecard-mesh updated; table sent to orch 16:54. Nothing further queued for O-020.
 - 2026-12-13 17:02 UTC aniruddh: v8 candidate on D0 (Aniruddh via orch 16:35): prereg 17:01 (results/v8/prereg-v8.md); spec DRAFT PR #150; jobs lab-2 413/414/415 (gates, noise 0.26), d1 417 + lab-4 418 (step 0 + timing).
 - 2026-12-13 17:27 UTC aniruddh: 17:23 D0 v8 jobs stopped; 17:26 D1+recip candidate: prereg results/v8d1/prereg-v8d1.md; spec draft #152; jobs 421-425.
+- 2026-12-13 18:22 UTC aniruddh: v8 candidate card done: scorecard-v8-candidate-d1-recip CLAIMABLE 9.58x/9.66x on draft spec #152 (pending Aniruddh; NOT the headline); sent to orch 18:19 UTC; ledger PR #154 (merge after orch verifies), T-020 PR #32 2ab18cc
