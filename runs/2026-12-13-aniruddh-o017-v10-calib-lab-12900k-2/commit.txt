@@ -1,0 +1,3 @@
+v10main: d5b3e507 solver(decomp): A-038 node-aware placement (run.node_blocks, default on): compact process-g
+v10a042: 6a9a0579 test(restart): A-042 restart exactness with the v7 multigrid keys at the mixed default prec
+v10a041: 993d54b1 Merge origin/main (A-038 #139, #137 squash of A-039, kb #138) into A-041
