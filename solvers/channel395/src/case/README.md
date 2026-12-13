@@ -63,6 +63,16 @@ A-049's key the kernel is DRAM-bound out of cache on 4 cores (run record `a046-m
 ~184 B per cell-stage. Tests: `test_m3 decomp ... tf32` (FFT, LES with both reciprocal keys, and multigrid) against the default
 1-rank run: the difference must lie below $10^{-6}$ and above $10^{-12}$ of $\max|U|$ (the key must change something). The default
 instantiates `rhsT<Recip, double>`, where the store's `RT(x)` is `x`, and the update is the same expression on the FP64 pair.
+
+**Fused stage (opt-in, A-051).** `rhsT<Recip, Sink>` writes each row through a sink (`rowAt(c, j, k)`, then `planeDone(k)` after each
+plane); the default sink is the tendency array itself. With `momentum.fused_stage=true` (default false; `info.momentum_fused_stage`, log
+line `Momentum: rhs and RK update fused by k planes`), `fusedStage()` gives it a 2-plane FP64 buffer (`fbuf_`) and, once plane $k$ is
+complete, runs the RK update of plane $k-1$. Nothing reads plane $k-1$'s old velocity any more (the stencil reaches $k \pm 1$ only, and the
+$z$ ghosts are copies made before the stage). The update reads $R^{old}$ and writes $R^{new}$ into the same array, so there is no $R^{new}$
+array and no swap. Compulsory traffic is about 112 instead of 184 B per cell-stage (88 instead of 136 with FP32 tendencies). The update's
+expressions are `step()`'s term for term, so FP64 tendencies give the unfused result. With FP32 tendencies the current stage's $R$ enters
+unrounded and only the stored $R^{old}$ is rounded. Tests: `test_m3 decomp ... fused` on 1 rank, on 4 ranks with LES and both reciprocal
+keys, with the multigrid (2×1×2), and with FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the default 1-rank run.
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows

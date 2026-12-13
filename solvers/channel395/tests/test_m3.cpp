@@ -5,7 +5,8 @@
 //   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
 //   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg] [recip] [precip] [tf32]   20 steps; same result on every layout
-//                    (recip: A-049, precip: A-050; tf32: A-046's FP32 tendencies, compared to 1e-6 of max |U| and required above 1e-12)
+//                    (recip: A-049, precip: A-050; tf32: A-046's FP32 tendencies, compared to 1e-6 of max |U| and required above 1e-12;
+//                    fused: A-051's fused stage, FP64 like the default)
 //                    (label 1, or les1 with WALE on, is the 1-rank reference). With mg: poisson.solver=mg solved to 1e-12 on a
 //                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-10 of max |U|,
 //                    like the FFT layouts (A-015: the multigrid hierarchy and cycle are the same on every layout)
@@ -235,7 +236,7 @@ static void testInviscid(const char* grid, const char* dims, double mgTol) {
 // ---------------------------------------------------------------- decomp
 static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les,
                        const char* lastGuess = nullptr, bool mg = false, bool recip = false, bool precip = false,
-                       bool tf32 = false) {
+                       bool tf32 = false, bool fused = false) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
     banner(d, lastGuess ? "last" : "decomp");
@@ -244,6 +245,7 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
     P.momentumReciprocal = recip;   // A-049: compared with the default 1-rank run ("1" or "les1"): rounding level, any layout
     P.projectionReciprocal = precip;   // A-050: likewise
     P.tendencyFp32 = tf32;   // A-046: FP32 rounding of each increment dt R (6e-8 relative), so a looser window below
+    P.fusedStage = fused;    // A-051: the same expressions in one sweep; the default 1-rank window (1e-10) unless tf32
     if (lastGuess) {  // O-016
         P.pressureStages = chan::PressureStages::Last;
         const std::string gs = lastGuess;
@@ -332,15 +334,16 @@ static int run(int argc, char** argv) {
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
     else if (cmd == "decomp" && argc >= 6) {
-        bool les = false, mg = false, recip = false, precip = false, tf32 = false;
+        bool les = false, mg = false, recip = false, precip = false, tf32 = false, fused = false;
         for (int a = 6; a < argc; ++a) {
             les = les || std::string(argv[a]) == "les";
             mg = mg || std::string(argv[a]) == "mg";
             recip = recip || std::string(argv[a]) == "recip";   // A-049
             precip = precip || std::string(argv[a]) == "precip";   // A-050
             tf32 = tf32 || std::string(argv[a]) == "tf32";   // A-046
+            fused = fused || std::string(argv[a]) == "fused";   // A-051
         }
-        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg, recip, precip, tf32);
+        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg, recip, precip, tf32, fused);
     }
     else if (cmd == "last" && argc >= 7)
         testDecomp(argv[2], argv[3], argv[4], argv[5], false, argv[6]);
