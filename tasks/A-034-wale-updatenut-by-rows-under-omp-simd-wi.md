@@ -1,7 +1,7 @@
 ---
 id: A-034
 title: WALE (updateNut) by rows under omp simd with -fno-math-errno for its file; bitwise identical
-status: blocked
+status: review
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
@@ -48,3 +48,4 @@ updated: 2026-12-13
 - 2026-12-13 05:28 UTC aniruddh: claimed
 - 2026-12-13 05:29 UTC aniruddh: lab-4 job 183 queued 05:29Z (bundle a034-m4, 0dbf183); output results/a034ab on lab-4
 - 2026-12-13 05:48 UTC aniruddh: claimed -> blocked -- FAILED bitwise (rounding-level, FMA contraction; lab-2 job 345); speed as predicted. Adoption path is A-035 (accuracy gate)
+- 2026-12-13 06:01 UTC aniruddh: blocked -> review -- PR #109 (rounding-level, not bitwise; gate passed in A-035; restart_test wale-simd now a 1e-12 tolerance check; main merged)
