@@ -121,7 +121,7 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 | Card | Novelty | Bound | $G$ | $C$ | $E$ | $R$ | Score | Status |
 |---|---|---|---|---|---|---|---|---|
 | [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (a): one pass per red-black sweep | established | bytes (fine-level smoother) | 0.06 | 0.5 | 1 | 1 | 0.030 | **adopted (A-030)**: x16 np 4 step −5.5 % (predicted −5 to −8 %), solve −12.3 %; in cache no change, with the 4 MiB threshold (`a031-residual-restrict-lab-12900k-4`, T1/T0) |
-| [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (b): residual into restriction | established | bytes (fine-level residual write + read) | 0.04 | 0.5 | 1 | 1 | 0.020 | queued (A-031) |
+| [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (b): residual into restriction | established | bytes (fine-level residual write + read) | 0.04 | 0.5 | 1 | 1 | 0.020 | **adopted (A-031)**: x16 np 4 step −3.6 % (predicted −2 to −4 %), solve −8.8 %; stock np 4 −0.8 % (`a031-residual-restrict-lab-12900k-4`) |
 | projection passes (divergence, correction, $p \mathrel{+}= \phi$, flow-rate shift and bulk; not carded) | our idea | bytes: 74 of 511 ms per step at x16 np 4, about 14 full-array FP64 passes per projection | 0.03 | 0.5 | 2 | 0.7 | 0.005 | idea: the bulk is invariant under the $x$-gradient correction, so it can be summed in the RK update and its all-reduce overlapped with the solve; not bitwise (sum order) |
 
 ## Later phases / other hardware
