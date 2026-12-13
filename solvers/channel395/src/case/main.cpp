@@ -66,6 +66,8 @@
 //              (A-030; hardware-dependent, about the last-level cache per rank: in cache two passes are cheaper; rule 10)
 //   (no alias) poisson.mg_restrict_fused true: each fine row's residual restricted at once, no fine residual array (A-031;
 //              bitwise identical to false: residual pass, then restriction pass)
+//   (no alias) poisson.mg_ghost_interp true: the coarse correction is interpolated into the fine ghosts too, so the first
+//              post-smoothing sweep needs no halo exchange (A-039; bitwise identical to false, one exchange fewer per level visit)
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes

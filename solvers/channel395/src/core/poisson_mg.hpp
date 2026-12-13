@@ -20,7 +20,8 @@
 // the correction. With global red-black parity the multigrid result is then the same on every layout up to the order of the
 // norm sums. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
 // planes, x ghosts included, so corners are right) for each smoothing sweep (2), residual (1) and interpolation (1) on each
-// level, among the ranks holding it; a gather (down) and a scatter (up) in each merge group at each agglomeration; one
+// level, among the ranks holding it, minus the first post-smoothing sweep's (A-039: the interpolation also corrects the fine
+// ghosts, which then hold the neighbour's new values); a gather (down) and a scatter (up) in each merge group at each agglomeration; one
 // all-gather of the coarsest level over the ranks holding it; plus one all-reduce per cycle when the tolerance is checked (none
 // with a fixed cycle count, then one per solve).
 //
