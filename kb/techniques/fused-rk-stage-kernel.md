@@ -2,14 +2,32 @@
 
 - **Category:** 4
 - **Kind:** technique
-- **Evidence level:** claimed (papers, other methods)
+- **Evidence level:** verified for its precondition (A-005 measured `momentum`: compute-bound, so the precondition fails)
 - **Novelty:** established (kernel fusion and cache blocking are standard. For a related method, PyFR reports 1.67-3.67x from cache blocking used instead of fusion)
-- **Status:** idea
+- **Status:** rejected for now (A-005, 2026-12-12): `momentum` costs the same per cell at the stock and x4 sizes, before and after vectorisation, so it is
+  not bytes-bound and fusion has little to remove. What paid instead was vectorising `Channel::rhs`: `momentum` −48 % (see *Measured* below)
 - **Predicted gain for channel395:** memory traffic of `momentum` (56 % of a step at 2 ranks, run record `runs/2026-12-11-aniruddh-o006-halves-new-scheme`).
   At the **stock size** the working set (about 14 arrays × 60k cells × 8 B ≈ 6.7 MB in total, 1.7 MB per rank at 4 ranks) fits in L2 + L3 (7 MB L2, 12 MB L3 here), so
   the kernel is probably not DRAM-bound and fusion gains little. At the **x16 headline size** (~1M cells, ADR-0007 "does not fit in cache") it is likely
   bandwidth-bound, and removing one write + read of 3 arrays per stage could save ~20-30 % of `momentum` ≈ 10-15 % of a step. Not measured: needs the
   roofline position of `Channel::rhs` at both sizes first.
+
+## Measured (A-005, 2026-12-12; run record `a005-rhs-simd-lab-12900k-2`)
+- **Roofline position, before:** `momentum` (rhs + RK update) took 52.5 ms/step at np 1 on 60×76×90 (410,400 cells, 3 stages), i.e. 42.6 ns per cell
+  per stage, about 210 cycles at ~5 GHz for ~310 flops per cell, ~36 of them divisions (counted from the code). The compulsory traffic is ~7 arrays × 8 B
+  per cell, which at that rate is ~1.3 GB/s, a small fraction of one core's DRAM bandwidth. GCC's report: the single $i$ loop computing $u$, $v$ and $w$
+  together **did not vectorise**. The per-cell cost is the same at x4 (120×76×180, 212 ms/step: 43 ns per cell per stage, working set ~180 MB, far out of
+  cache). So the kernel was scalar and compute-bound, not bandwidth-bound, at both sizes. That is the opposite of this card's precondition.
+- **What was done instead:** `rhs` per $(j, k)$ row through `__restrict` row pointers, with $u$, $v$ and $w$ in three `#pragma omp simd` loops and the
+  expressions unchanged. `restart.bin` after 100 steps is identical to main's at np 1 and np 4.
+  - With GCC's PRE on, 2 of the 3 loops vectorise: `momentum` 52.4 → 35.5 ms/step at np 1 (−32 %), 12.3 → 8.7 at np 5 (−29 %), 212 → 143 at
+    x4 (−32 %) (`a005-rhs-simd-lab-12900k-2`).
+  - GCC's PRE keeps the third ($w$) loop scalar ("latch block not empty"). With `rhs` in its own file compiled with `-fno-tree-pre`
+    (GCC only), all three vectorise: `momentum` 52.5 → 27.3 at np 1 (−48 %), 12.3 → 7.0 at np 5 (−43 %), 212 → 112 at x4 (−47 %); the step
+    −25 / −19 / −24 %; still IDENTICAL (`a005-rhs-split-lab-12900k-4`). The flag for the whole build would slow WALE by 24 %.
+  - The cost is still the same per cell at both sizes (22 ns), so the kernel is still not bytes-bound. `-fno-math-errno` (which could let
+    WALE's `sqrt` loop vectorise) changed nothing measurable.
+- **Lesson:** measure the per-cell cost at two sizes, one in cache and one far out of it, before assuming a stencil kernel is bandwidth-bound.
 
 ## Idea
 Each RK3 stage now makes separate passes: `rhs` writes $R^\text{new}$ (3 arrays); the update loop reads $R^\text{new}$, $R^\text{old}$, $u$ and $p$ and writes $u$;
@@ -40,7 +58,7 @@ First the roofline of `Channel::rhs` (bytes from `perf stat` LLC misses or a ban
 `momentum` timer at both sizes (5 repeats, quiet machine, P-cores).
 
 ## Used in our solvers
-Not yet.
+Not used: rejected for now (A-005). The vectorised `rhs` is in `solvers/channel395/src/case/channel_rhs.cpp` (`Channel::rhs`).
 
 ## References
 - Cache blocking for flux reconstruction, extension to Navier-Stokes (PyFR), arXiv:2401.06132.

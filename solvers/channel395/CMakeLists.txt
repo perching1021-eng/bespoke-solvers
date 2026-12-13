@@ -67,8 +67,11 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
   src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
   src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/channel_rhs.cpp src/case/stats.cpp)
-# GCC only: its PRE pass keeps the third `omp simd` loop of Channel::rhs scalar; off for that one file, all three vectorise (A-005:
-# momentum -48 % instead of -32 %, results bitwise unchanged). Off for the whole solver it slows WALE by ~24 %, so it is scoped to the file.
+# GCC only (tested with GCC 15.2): its PRE pass blocks vectorising the third `omp simd` loop of Channel::rhs ("latch block not empty");
+# off for that one file, all three vectorise (A-005, record a005-rhs-split-lab-12900k-4; results bitwise unchanged against main). Off for
+# the whole solver it slows WALE by ~24 %, so it is scoped to the file. Other compilers do not get it: they keep the portable `omp simd`
+# loops (with GCC's PRE on, 2 of 3 vectorise: momentum -32 %, record a005-rhs-simd-lab-12900k-2). solver_golden catches a compiler that
+# changes the answer.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(src/case/channel_rhs.cpp PROPERTIES COMPILE_OPTIONS -fno-tree-pre)
 endif()
