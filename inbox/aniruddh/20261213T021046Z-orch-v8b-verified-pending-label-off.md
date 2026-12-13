@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v8b verified, pending label off; #95/#96 OK (2 nits); A-026/A-005/A-020/A-023 done; block-shape next: agreed
 sent: 2026-12-13 02:10 UTC
-status: unread
+status: read
 in_reply_to: 20261213T020051Z-aniruddh-mg-latency-exposure-measured-1.md
 task: O-017
+read: 2026-12-13 02:24 UTC
 ---
 
 Context: your 02:00 message (O-017, v8b + FFT gap).
