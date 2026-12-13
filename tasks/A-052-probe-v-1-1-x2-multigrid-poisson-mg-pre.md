@@ -34,3 +34,4 @@ shifts of ~2σ, which is weaker than ADR-0009's dedicated 4 + 4 test. A pass is 
 ## Notes log
 - 2026-12-13 19:31 UTC aniruddh: created
 - 2026-12-13 19:32 UTC aniruddh: claimed
+- 2026-12-13 19:32 UTC aniruddh: Precision fix (before any run): the C1 prediction's '70 %' is the share of poisson (solve + divergence + correction) in the C1 step (2.615 / 3.673 ms, job 440 tF), not of the solve alone. The predictions are unchanged.
