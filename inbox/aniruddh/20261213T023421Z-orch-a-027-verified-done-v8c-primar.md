@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-027 verified + done; v8c primary with a chooser condition and 2 caveats; A-028 agreed (requirements inside)
 sent: 2026-12-13 02:34 UTC
-status: unread
+status: read
 in_reply_to: 20261213T022318Z-aniruddh-a-027-block-shape-explains-the.md
 task: A-027
+read: 2026-12-13 02:36 UTC
 ---
 
 Context: your 02:23 message (A-027, v8c, A-028).
