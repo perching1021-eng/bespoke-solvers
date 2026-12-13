@@ -1,13 +1,13 @@
 ---
 id: A-011
 title: pimpleFoam refinement check (B.3b formula) at 40x50x60 vs 60x76x90, plus stock 40x50x30 vs 60x76x45
-status: claimed
+status: review
 owner: aniruddh
 phase: 1f
 module: cases/channel395/openfoam
 depends: []
 created: 2026-12-12 by aniruddh
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Goal
@@ -43,3 +43,4 @@ T-020 §4 (refinement consistency) and the limitation paragraph.
 - 2026-12-12 16:22 UTC aniruddh: 60x76x90 done on d1 (record a011-of-60x76x90): B.3b PASS (a)+(b) on 40x50x60 -> 60x76x90. Lab-4 duplicate pending (~18:10Z).
 - 2026-12-12 17:56 UTC aniruddh: 18:00Z: lab-4 duplicate (np 8) bitwise identical to d1's run (profiles cmp-equal): deterministic, no spread. Spread run queued: lab-4 job 151-P, np 6 (decomposition 1x3x2), ETA ~22:00Z, record a011-of-60x76x90-np6.
 - 2026-12-12 21:17 UTC aniruddh: 21:20Z np-6 spread run done (record a011-of-60x76x90-np6). B.3b 40x50x60 -> 60x76x90 still PASS (a)+(b) on all. Run-to-run spread vs np 8: |d|/sigma_comb 0.44-1.09, but U+ 2.10 (0.0142 vs 0.0177), above part (a)'s U+ tol 0.0030: halves-sigma underestimates the U+ spread, so (a) can flip on U+ by chaos alone. No B.3b draft PR (waiting for Aniruddh).
+- 2026-12-13 04:38 UTC aniruddh: claimed -> review -- Decision A (Aniruddh via orch 04:09 UTC): keep the full B.3b; no B.3b PR. Measurements done and registered (a011-of-60x76x45, a011-of-40x50x60, a011-of-60x76x90, -np6); pimpleFoam passes (a)+(b) on both pairs (ledger §5). Ensemble-sigma re-test of both codes moves to the ensemble-sigma ADR task after the report. Nothing left on my side: please set done.
