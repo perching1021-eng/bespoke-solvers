@@ -1,0 +1,14 @@
+== 388-X-a041m-check-m2 slot X start 2026-12-13T14:47:05Z load 0.92
+379ab959 Merge origin/main (A-042 #140, A-038 follow-up #141) into A-041
+13047ded solver(channel, poisson_mg): A-042 fused reductions (opt-in): the flow-rate bulk rides on t
+== ctest a041m 2026-12-13T14:47:18Z
+ctest rc=0
+100% tests passed out of 12
+stock np 4 reductions_fused false: ca on vs off: restart.bin IDENTICAL
+stock np 4 reductions_fused true: ca on vs off: restart.bin IDENTICAL
+stock np 4: PR default (ca off, rf off) vs main: restart.bin IDENTICAL
+x16 np 8 reductions_fused false: ca on vs off: restart.bin IDENTICAL
+x16 np 8 reductions_fused true: ca on vs off: restart.bin IDENTICAL
+x16 np 8: PR default (ca off, rf off) vs main: restart.bin IDENTICAL
+end 2026-12-13T14:48:26Z
+== 388-X-a041m-check-m2 end 2026-12-13T14:48:26Z rc=0

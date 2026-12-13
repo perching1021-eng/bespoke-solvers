@@ -56,3 +56,10 @@ The on-node compute cost (+1.4..2.2 %) goes into that projection too.
 - `381-d1.log`: bitwise, mpicount.
 - `383-m4.log`: timing plus bindings.
 - `scripts/`.
+
+## Post-merge check (job 388, lab-2, 2026-12-13 14:47–14:48 UTC)
+Branch head 379ab95 (A-041 merged with main 13047de: A-042 #140, A-038 follow-up #141), i.e. the tree that #142 squash-merged.
+- ctest: 12/12 pass.
+- `restart.bin` IDENTICAL, ca on vs off, with `poisson.reductions_fused` false and true: stock np 4, x16 np 8.
+- PR default (ca off, rf off) vs main 13047de: IDENTICAL (stock np 4, x16 np 8).
+Log: `388-X-a041m-check-m2.log`.
