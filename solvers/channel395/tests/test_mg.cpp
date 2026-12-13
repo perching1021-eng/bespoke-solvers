@@ -612,6 +612,77 @@ static int run(int argc, char** argv) {
         report(d, "merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps", same && fewer, buf);
     }
 
+    // 3l. A-054 (external review ITEM 3): the levels whose x-z shift FP32 cannot carry run in FP64. (i) This mesh has none (fp64From
+    // -1), so every mixed solve above takes the code path as before. (ii) The weak problem at large p, emulated by scaling dx and dz
+    // by s so that level 0's ratio 2 (cx + cz) / max |b_j| is 2^-19 (coarser levels fall below mg_fp64_shift = 2^-20): a hand-off
+    // level exists; the mixed residual after 2 and 8 cycles is within 1.5x and 4x of FP64's; 2 fixed mixed cycles give the 1-rank
+    // solver's result on this layout (the FP64 levels' halos match on every rank). Without the fix (mg_fp64_shift 0) the residuals
+    // are printed for information. (iii) mg_fp64_shift 1 puts level 0 below it: mixed off, bitwise the FP64 solver's result.
+    {
+        double bmax = 0;
+        for (double v : b) bmax = std::max(bmax, std::fabs(v));
+        MgOptions f;
+        f.tol = 0;
+        f.maxCycles = 2;
+        f.warm = false;
+        MgOptions fm = f;
+        fm.mixed = true;
+        PoissonMG m0(d, dx, dz, a, b, c, fm);
+        const bool none = m0.fp64From() == -1 && m0.mixed();
+        const double s = std::sqrt(2.0 * (1.0 / (dx * dx) + 1.0 / (dz * dz)) / (bmax * std::ldexp(1.0, -19)));
+        const double sx = s * dx, sz = s * dz;
+        auto relres = [&](bool mixed, double shift, int cycles, int* from) {   // residual after exactly `cycles` cycles from zero
+            MgOptions o2;
+            o2.tol = 1e-300;
+            o2.maxCycles = cycles;
+            o2.warm = false;
+            o2.mixed = mixed;
+            o2.fp64Shift = shift;
+            PoissonMG m(d, sx, sz, a, b, c, o2);
+            Field q(d.n);
+            m.solve(r, q);
+            if (from) *from = m.fp64From();
+            return m.lastResidual();
+        };
+        int from = -2, from0 = -2;
+        const double d2 = relres(false, 0, 2, nullptr), d8 = relres(false, 0, 8, nullptr);
+        const double x2 = relres(true, fm.fp64Shift, 2, &from), x8 = relres(true, fm.fp64Shift, 8, nullptr);
+        const double o2r = relres(true, 0, 2, &from0), o8r = relres(true, 0, 8, nullptr);
+        if (d.rank == 0)
+            std::printf("info: A-054 dx, dz x %.1f: residual after 2 / 8 cycles: FP64 %.3e / %.3e, mixed %.3e / %.3e (FP64 from "
+                        "level %d), mixed without the fix %.3e / %.3e\n", s, d2, d8, x2, x8, from, o2r, o8r);
+        const bool conv = from > 0 && from0 == -1 && x2 <= 1.5 * d2 && x8 <= 4.0 * d8 + 1e-15;
+        // layout independence of the hand-off: 2 fixed mixed cycles here = the 1-rank solver's
+        MgOptions fs = fm;
+        PoissonMG mx(d, sx, sz, a, b, c, fs);
+        Field pmx(d.n);
+        mx.solve(r, pmx);
+        const Decomp dS = makeDecomp(MPI_COMM_SELF, chan::sizes(g), {true, false, true}, {1, 1, 1});
+        Field ptS(dS.n), rS(dS.n), pS(dS.n);
+        ptS.setInterior([&](int i, int j, int k) { return noise(i, j, k); });
+        exchange({&ptS}, dS);
+        chan::applyPressureLaplacian(ptS, rS, g, dS);   // compatible for any dx, dz: the left null vector is constant in x and z
+        PoissonMG ms(dS, sx, sz, a, b, c, fs);
+        ms.solve(rS, pS);
+        const std::vector<double> gS = toGlobal(pS, dS);
+        double sc = 0;
+        for (double v : gS) sc = std::max(sc, std::fabs(v));
+        const double el = maxAbsDiff(pmx, d, gS) / sc;
+        // (iii) level 0 below the threshold: the FP64 solve
+        MgOptions all = fm;
+        all.fp64Shift = 1.0;
+        PoissonMG ma(d, dx, dz, a, b, c, all), md(d, dx, dz, a, b, c, f);
+        Field pa(d.n), pd(d.n);
+        ma.solve(r, pa);
+        md.solve(r, pd);
+        const double e0 = maxAbsDiff(pa, d, toGlobal(pd, d));
+        std::snprintf(buf, sizeof buf, " (this mesh: %s; scaled: FP64 from level %d, 2-cycle residual %.2fx FP64, 1-rank difference "
+                      "%.1e; level 0 below: mixed %s, difference %.1e)", none ? "no FP64 level" : "AN FP64 LEVEL", from,
+                      d2 > 0 ? x2 / d2 : 0.0, el, ma.mixed() ? "on" : "off", e0);
+        report(d, "FP64 levels where FP32 loses the x-z shift (A-054): none here; FP64 convergence when scaled; layout independent",
+               none && conv && el < 1e-12 && !ma.mixed() && e0 == 0.0, buf);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;
