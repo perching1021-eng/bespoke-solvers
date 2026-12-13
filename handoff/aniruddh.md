@@ -1,39 +1,26 @@
-_Updated: 2026-12-13 15:20 UTC (aniruddh). Usage limit hit; the 15-minute self-wake resumes after the reset (15:40 UTC)._
+_Updated: 2026-12-13 16:08 UTC (aniruddh)_
 
-## Running now
-- **A-044 probe P-1** (CFL 1.2 and 1.4 on C1, 3 realisations each): d1 job 394, lab-2 395, lab-4 396, queued 15:17 UTC (~6 min each). Output in `results/p1cfl-n030|n029|n031` on each host.
-  - Fetch `C1-395b-cfl12` and `C1-395b-cfl14` (profiles, run.json) into `results/p1cfl/`, then run `python3 results/p1cfl/eval_p1.py results/p1cfl`.
-  - The kill rule is pre-registered in A-044. Ensemble tolerances (n=3 vs 5): U+ 0.0033, u'+ 0.0037, v'+ 0.0081, w'+ 0.0111, uv+ 0.0013, Re_tau 1.50.
-  - Then record it (`p1-cfl-probe`) and log `FAILED:` or SURVIVES.
+## Now (overnight plan, Aniruddh via orch; STOP 01:30 UTC)
+- **O-020 (lab priority):** D1 approved by orch at 15:49 and queued 15:52 (d1 391, lab-2 392, lab-4 393).
+  - Base runs done. Window dt 0.229 / 0.221 / 0.193, against a prediction of 0.187: the CFL is not x-limited (A-priori split x 0.49 / y 0.31 / z 0.20, record `mas-cfl-apriori-c1`).
+  - Refined 90x76x72 runs end around 16:25.
+  - Evaluate with `python3 results/o020/eval_o020.py D1 results/o020/fetch o020-n030 o020-n029 o020-n031`, after fetching `D1-395b`/`D1-395r` profiles and run.json from each host's `results/o020-n0xx/`. The evaluator is validated: it reproduces R4/R5.
+  - **D0 (nx 50)** is pre-registered (message to orch, 15:54; `results/o020/prereg-d0.md`). Run it ONLY if D1's verdict is removed/reduced: copy jobs 402/403/404 (`results/o020/jobs/`) into each host's `results/queue/pending/`. `o020d0.inc` is already shipped.
+  - The result is a run record plus a verdict table. No card, spec or headline change.
+- **Probes waiting for the lab after O-020** (pre-registered in their task bodies; bundles and includes shipped to all hosts):
+  - **A-049** division-free momentum (`momentum.reciprocal`, branch 3ce2381). Job 407 on lab-4: check and ABBA timing. If `momentum` is ≥ 25 % lower, run 408/409/410 (accuracy, 3 realisations; `results/a049/jobs/`) and judge by A-044's rule.
+  - **A-048** AMD (branch 50004b4, C 0.3). 405 is the check, 406 the C2-pair probe (`results/a048/jobs/`). Kill rule in the task.
+- **Done today, after the v10 OK:**
+  - A-045 rejected: step −18.2 %, but Re_τ −5.2 (`a045-skip-stage-projection`).
+  - Ledger #148 merged: v10 §4 with "A-038 not credited", C1 4-of-5 wording, A-043 row, §3 kills.
+  - T-020 #32 updated (v10, 4 of 5).
+  - Mean-advection a priori recorded (`mas-cfl-apriori-c1`).
 
-## Waiting on orch
-- v10 review. After OK: ledger §4 v10 row, T-020 at-scale update, §2 rows (A-042 opt-in is orch's call; A-041 post-merge bitwise, job 388), and the C1 disclosure "4 of 5" if orch agrees (proposed 15:04).
-- PR #145 (A-043): code, orch merges.
-- **O-020 opening:**
-  - pre-registration draft in `results/o020/prereg-draft.md` (D1 = 60x50x48 -> 90x76x72, ratio 2.40, dt 0.187);
-  - jobs 391/392/393 ready in `results/o020/jobs/`; `o020.inc` and `o020.bundle` (main a674e2a) are already on all hosts;
-  - steps: claim, post the pre-registration, wait for orch's OK, then copy `391/392/393-*.sh` into each host's `results/queue/pending/`.
+## Morning handoff needs (01:30 UTC)
+- v10's rows; O-020's verdict table; what merged (#140–#148).
+- Shortlist top 5; the probe table: A-044 killed, A-047 killed, A-045 rejected, A-049 and A-048 pending.
+- Open items: O-002, the asynchrony decision, and O-020's outcome for the headline.
 
-## Research block (O-013, claimed), PR #146 (docs, auto-merge)
-- Shortlist section "Desktop levers" and tasks A-044..A-048.
-- **A-047 a-priori (just run, `results/a047/wm_apriori.py`):** replacing y+ < 30 with a log law and zero fluctuations exceeds the bars for u'+ (0.44 vs 0.19), w'+ (0.31 vs 0.145), uv+ (0.30 vs 0.082) and v'+ (0.197 vs 0.196).
-  - So the gates do NOT tolerate a crude wall model: kill WMLES (log `FAILED:`, update the card/shortlist).
-  - With the DNS in the band, every eps falls (u'+ 0.061 -> 0.043): the band carries 52 % of u'+ eps^2 and 58 % of uv+ eps^2 on C1 R4.
-  - Record it (only C1 R4 was analysed; 60x76x90 has `profile.csv` only, not face).
-
-## Done tonight
-| item | outcome |
-|---|---|
-| #140 A-042, #141, #142 A-041 (post-merge bitwise, job 388), #143, #144 | merged |
-| C1 R4/R5 | both PASS B.3b (face), so 4 of 5 realisations pass; urms+ worsens in all five (pooled +0.0107, se 0.0026) (`c1-r4-r5-realisations`; R4 Re_tau order corrected) |
-| A-043 #145 | in review; bitwise; at np 16 rank 0 gathers 12 -> 6 and Isends -18..-26 %; span +1.4..+20 % (`a043-agg-group-lab-12900k-2`) |
-| v10 | sent 14:49: strong 12.73 / 11.45 / 7.38 / 6.73 / 4.72 / 4.68 / 5.17, weak 11.0 flat, decision B 8/8 (`o017-layout-projection-v10`) |
-
-## Stop
-01:30 UTC: orch places STOP. Then /wrap plus a morning handoff covering:
-- v10 rows;
-- O-020 verdicts;
-- merged items;
-- shortlist top 5;
-- the probe table;
-- open items (O-002, the asynchrony decision, O-020 for the headline).
+## Hosts and queues
+- d1 = host, lab-2 = host2, lab-4 = host4 (`results/remote.txt`).
+- The queue runs `results/queue/pending/` in name order. Logs are in `results/queue/logs/<job>.log` and `.rc`.
