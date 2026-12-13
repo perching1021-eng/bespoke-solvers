@@ -55,7 +55,8 @@ Moin & Verstappen 2015): $\nu_t = C \max\bigl(0, -\sum_k \Delta_k^2\, g_{ka} g_{
 $g_{ab} = \partial u_b/\partial x_a$ from WALE's stencils, $\Delta = (\Delta x, \Delta y_j, \Delta z)$ the local cell sizes and
 `sgs.amd_c` $C$ = 0.3, the value recommended for second-order central differences (fixed before any run). `updateNutAmd` in
 `channel_sgs.cpp` uses the same row loop under `omp simd`. It applies only with LES on (`sgs.wale`, default true); `info.sgs_model`
-and `info.sgs_amd_c` appear only when it is on, so default runs are unchanged. Tests: `test_m4 amd` (textbook formula on linear fields
+and `info.sgs_amd_c` appear only when it is on (run.json's config block lists both keys as defaults, as for every key); the
+default path computes exactly what it did before. Tests: `test_m4 amd` (textbook formula on linear fields
 with gradient $\pm A$, the clip, plane shear) and `test_m3 decomp ... amd` (layout independence).
 
 **Sizing a multigrid run (A-022).** With `poisson.solver=mg`, choose the mesh and the rank count together. Each rank's $x$-$z$ block should
