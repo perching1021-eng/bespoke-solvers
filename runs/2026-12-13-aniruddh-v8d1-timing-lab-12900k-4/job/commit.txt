@@ -1,0 +1,2 @@
+d8b53e4e solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, d
+solvers/ tree equals 3ce2381 (A-049; the gates' build)

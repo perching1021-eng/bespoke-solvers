@@ -1,0 +1,2 @@
+step0 mpi per rank per step (30 steps): Allreduce 7.6, Barrier 0.0, Bcast 0.2, Gather 9.1, Irecv 453.5, Isend 453.5, Scatter 9.1, Waitall 224.7; all-to-all calls 0
+STEP0 ALLTOALL NONE
