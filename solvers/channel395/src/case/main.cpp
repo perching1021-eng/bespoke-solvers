@@ -43,6 +43,8 @@
 //              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
 //   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
 //              pressure gradient (10 divisions per cell per stage; rounding-level)
+//   (no alias) momentum.tendency_fp32 false: true (A-046, opt-in) stores the RK tendencies R_new, R_old in FP32; the arithmetic stays
+//              FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage fewer)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -216,6 +218,7 @@ int run(Env& env) {
     P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
     P.momentumReciprocal = cfg.get<bool>("momentum.reciprocal", P.momentumReciprocal);   // A-049
     P.projectionReciprocal = cfg.get<bool>("projection.reciprocal", P.projectionReciprocal);   // A-050
+    P.tendencyFp32 = cfg.get<bool>("momentum.tendency_fp32", P.tendencyFp32);   // A-046
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -420,6 +423,10 @@ int run(Env& env) {
     if (P.projectionReciprocal) {   // A-050: recorded only when on
         env.info["projection_reciprocal"] = "true";
         log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
+    }
+    if (P.tendencyFp32) {   // A-046: recorded only when on
+        env.info["momentum_tendency_fp32"] = "true";
+        log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
     }
     if (P.momentumReciprocal) {   // A-049: recorded only when on
         env.info["momentum_reciprocal"] = "true";

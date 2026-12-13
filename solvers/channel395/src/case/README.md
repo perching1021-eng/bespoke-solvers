@@ -54,6 +54,15 @@ stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$),
 the RK update's pressure gradient. These are 10 per cell per stage, in loops that the compiler may leave scalar. Each loop keeps main's
 form in the `else` branch, chosen per row, so the default is unchanged. Tests: `test_m3 decomp ... precip` (FFT) and
 `... precip recip mg` (multigrid, the fused divergence rows), against the default 1-rank run.
+
+**FP32 tendencies (opt-in, A-046).** With `momentum.tendency_fp32=true` (default false; `info.momentum_tendency_fp32`, log line
+`Momentum: RK tendencies stored in FP32`), the RK tendencies $R^{new}$, $R^{old}$ are `core::VecFieldT<float>` (`RnewF_`, `RoldF_`; the FP64
+pair is then left empty). `rhsT<Recip, float>` computes in FP64 and rounds once at the store, and the RK update promotes the values back
+(`gam[s] * R` is FP64), so each increment $\Delta t\,R$ carries a relative error of about $6\times10^{-8}$. The point is bytes: with
+A-049's key the kernel is DRAM-bound out of cache on 4 cores (run record `a046-momentum-roofline`), and the tendencies are 48 of its
+~184 B per cell-stage. Tests: `test_m3 decomp ... tf32` (FFT, LES with both reciprocal keys, and multigrid) against the default
+1-rank run: the difference must lie below $10^{-6}$ and above $10^{-12}$ of $\max|U|$ (the key must change something). The default
+instantiates `rhsT<Recip, double>`, where the store's `RT(x)` is `x`, and the update is the same expression on the FP64 pair.
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows
