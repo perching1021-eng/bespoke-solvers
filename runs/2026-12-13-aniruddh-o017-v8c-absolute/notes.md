@@ -53,7 +53,7 @@ R recomputed from these absolute numbers equals v8c's published rows bit for bit
 **Reading** (PROJECTED, network ASSUMED):
 - Strong, from $10^3$ to $10^6$ ranks: ours goes from 14.6 to 0.099 s per unit simulated time (148× for 1000× the ranks), and
   pimpleFoam from 20.6 to 0.181 (114×).
-- Ours is compute-bound up to $10^4$. At $10^5$ the bandwidth term is the largest; at $10^6$ latency and bandwidth are about equal
+- Ours is compute-bound up to $3\times10^4$. At $10^5$ the bandwidth term is the largest; at $10^6$ latency and bandwidth are about equal
   (7.8 ms each).
 - Weak: flat for both codes, within 0.4 % (ours) and 1.2 % (pimpleFoam) from $10^3$ to $10^6$.
 - Caveats as in v8c: one desktop at np 4 calibrates the compute, and the network is assumed.
