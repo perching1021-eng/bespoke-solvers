@@ -1,0 +1,31 @@
+== 460-X-oftuned-series-dstar-m4 slot X start 2026-12-13T21:30:00Z load 0.91
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned Dstar (2 1 2)/(1 1 2), decomposition only: the primary rule's fallback (no C4-C9 passed): FOAM_SET [], DECOMP_N [4=2 1 2,2=1 1 2]
+== controls pre 2026-12-13T21:30:00Z
+-- control pre-hyg 21:30:00 load 0.91 pkg 41 C
+4x1          0.912632      0.2    1.000   1.00
+-- control pre-tuned 21:32:01 load 2.63 pkg 51 C
+4x1          0.889474      0.5    1.000   1.00
+== tuned series start 2026-12-13T21:35:30Z load 0.70
+perf rc=0
+4x1          0.890000      0.3    1.685   0.42
+state of-x16-end 2026-12-13T21:55:45Z load 2.79 governor powersave cpu0-3_MHz 2261 pkg_C 52 pkg_throttle_count 7
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4/manifest-perf.json
+== done 2026-12-13T21:55:46Z load 2.79 2.16 3.12
+== controls post 2026-12-13T21:57:16Z
+-- control post-tuned 21:57:16 load 0.81 pkg 38 C
+4x1          0.888947      0.4    1.000   1.00
+-- control post-hyg 21:59:14 load 2.75 pkg 51 C
+4x1          0.910000      0.3    1.000   1.00
+control pre-hyg: s/step [0.91263, 0.91158, 0.91263], median 0.91263
+control pre-tuned: s/step [0.88947, 0.88632, 0.89105], median 0.88947
+control post-tuned: s/step [0.88789, 0.88895, 0.89105], median 0.88895
+control post-hyg: s/step [0.91, 0.91158, 0.90947], median 0.91000
+PAIRED x16 np 4 (6 + 6): tuned / hygiene stock = 0.9755  (hygiene 0.91158, tuned 0.88921)
+series stock: np 1 0.06853 s (spread 1.9 %), np 2 0.04099 s (spread 1.0 %), np 4 0.02674 s (spread 1.4 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 )
+series x4: np 1 0.32000 s (spread 1.3 %), np 2 0.20846 s (spread 1.3 %), np 4 0.15103 s (spread 1.1 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 )
+series x16: np 1 1.50000 s (spread 0.7 %), np 2 1.10526 s (spread 0.5 %), np 4 0.89000 s (spread 0.3 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 )
+control pre-tuned vs series x16 np 4 0.89000: -0.06 % (rule +-3 %)
+control post-tuned vs series x16 np 4 0.89000: -0.12 % (rule +-3 %)
+end 2026-12-13T22:01:15Z
+== 460-X-oftuned-series-dstar-m4 end 2026-12-13T22:01:15Z rc=0

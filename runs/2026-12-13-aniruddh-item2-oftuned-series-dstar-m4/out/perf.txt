@@ -1,0 +1,30 @@
+== perf_channel395 aniruddh-lab-12900k-4 mesh 40x50x60 per box, run.dims mpi, ours (defaults), sizes [stock x4 x16] np 1,2,4 x5, cool-down <= 50 C (max 600 s)  start 2026-12-13T21:35:30Z load 0.70 governor powersave
+cool-down <= 50 C: ok after 0 s (of-stock)
+state of-stock-start 2026-12-13T21:35:30Z load 0.70 governor powersave cpu0-3_MHz 800 pkg_C 38 pkg_throttle_count 7
+-- openfoam stock 21:35:30 load 0.70
+record: results/bench/perf-aniruddh-lab-12900k-4/of-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.068527      1.9    1.000   1.00
+2x1          0.040990      1.0    1.672   0.84
+4x1          0.026739      1.4    2.563   0.64
+state of-stock-end 2026-12-13T21:40:38Z load 3.06 governor powersave cpu0-3_MHz 2564 pkg_C 56 pkg_throttle_count 7
+cool-down <= 50 C: ok after 10 s (of-x4)
+state of-x4-start 2026-12-13T21:40:48Z load 2.59 governor powersave cpu0-3_MHz 935 pkg_C 45 pkg_throttle_count 7
+-- openfoam x4 21:40:48 load 2.59
+record: results/bench/perf-aniruddh-lab-12900k-4/of-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.320000      1.3    1.000   1.00
+2x1          0.208462      1.3    1.535   0.77
+4x1          0.151026      1.1    2.119   0.53
+state of-x4-end 2026-12-13T21:44:27Z load 2.39 governor powersave cpu0-3_MHz 2021 pkg_C 52 pkg_throttle_count 7
+cool-down <= 50 C: ok after 0 s (of-x16)
+state of-x16-start 2026-12-13T21:44:27Z load 2.39 governor powersave cpu0-3_MHz 836 pkg_C 50 pkg_throttle_count 7
+-- openfoam x16 21:44:27 load 2.39
+record: results/bench/perf-aniruddh-lab-12900k-4/of-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          1.500000      0.7    1.000   1.00
+2x1          1.105263      0.5    1.357   0.68
+4x1          0.890000      0.3    1.685   0.42
+state of-x16-end 2026-12-13T21:55:45Z load 2.79 governor powersave cpu0-3_MHz 2261 pkg_C 52 pkg_throttle_count 7
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4/manifest-perf.json
+== done 2026-12-13T21:55:46Z load 2.79 2.16 3.12
