@@ -1,14 +1,16 @@
-_Updated: 2026-12-13 07:30 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 08:50 UTC (aniruddh's agent)_
 
-## Running
-- **A-036 job 352 on lab-2** (orch APPROVED v2 + np 4 at 07:22 UTC; queued 07:23, ~40-45 min): `results/a036/` on lab-2, lanes in
-  `laneA.txt` / `laneB.txt`. When it ends: copy back the six run dirs without restart.bin (`C1-395b C1-395r C1-590 C2-395b C2-395r
-  C2-590` + spin logs), then on the laptop:
-  `python3 results/a036/eval_a036.py results/a036` (score.py cards per candidate x statistic in `results/a036/eval/`) and
-  `python3 results/a036/eval_a036_secondary.py results/a036` (all gates x statistic x normalisation, `eval/tables.md`).
-  Check: spin-up reached t >= 5000/3000 exactly, windows >= 20 eddy turnovers. Verdict by the face statistic, own u_tau: the coarsest
-  candidate passing B.1 + B.3b(a)+(b) + 590 is adopted, else 60x76x90 stays. Report every outcome vs the pre-registered predictions
-  (C2 likely FAILs B.3b(a) on U+; C1 ~0.6). Disclosure line in card/ledger/T-020. If adopted: scorecard v7 needs its own pre-reg.
+## Waiting on orch
+- **Scorecard v7 gates on C1 (40x50x48):** orch to choose (a) reuse A-036's runs as the gate records or (b) an independent realisation
+  (no seed key: (b1) `run.noise 0.29`, recommended, or (b2) a different process grid). Then draft v7's pre-registration (timing like v6:
+  MESH=40x50x48, stock/x4/x16 np 1/2/4, d1 + lab-4, pimpleFoam controls; dt = the accuracy run's), and split the gate runs over d1,
+  lab-2 and lab-4 (Aniruddh: lab-3 and lab-5 are not used).
+
+## Done since 07:30
+- **A-036 done:** `a036-cell-ratio-candidates-lab-12900k-2`. C1 40x50x48 ADOPTED (face statistic, every gate; u'+ B.3b(a) margin
+  0.0004); C2 fails B.3b(a) U+ as predicted. cell-ratio.md rev 3 + ledger §5 row (#118, auto-merge); T-020 9d0b845 (disclosure + finding).
+- Evaluators: `results/a036/eval_a036.py` (score.py cards per candidate x statistic) and `eval_a036_secondary.py` (all gates x statistic x
+  normalisation); reusable for v7's gate runs.
 
 ## Done today since 06:40 (records)
 - **Scorecard v6 CLAIMABLE 1.72x (d1) / 1.76x (lab-4)** `scorecard-v6-a033`, timing `a033-v6perf-lab-12900k{,-4}`; per point within
