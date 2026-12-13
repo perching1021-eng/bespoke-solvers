@@ -39,11 +39,45 @@ import geometry  # noqa: E402
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 
 
-def load(p, base):
+def resolve(p, base):
     path = Path(p)
     if not path.is_absolute():
         path = (base / path) if (base / path).exists() else (ROOT / path)
-    return json.loads(path.read_text())
+    return path
+
+
+def load(p, base):
+    return json.loads(resolve(p, base).read_text())
+
+
+def thermal_notes(p, base):
+    """The harness's thermal state for one perf record: bench/perf_channel395.sh (#127) writes state.txt next to record.json, with
+    a 'state <series>-start ...' and a 'state <series>-end ...' line per series and a TIMEOUT line when the cool-down gave up.
+    Returns (summary lines, warnings). WARN when pkg_throttle_count rose between a series' start and end (heating inside the
+    series), or after a TIMEOUT. A record without state.txt (older harness) gives ([], [])."""
+    st = resolve(p, base).parent / "state.txt"
+    if not st.exists():
+        return [], []
+    ends, warns, summ = {}, [], []
+    starts = {}
+    for line in st.read_text().splitlines():
+        w = line.split()
+        if w[:1] == ["state"] and len(w) >= 3 and w[1].rsplit("-", 1)[-1] in ("start", "end"):
+            series, edge = w[1].rsplit("-", 1)
+            (starts if edge == "start" else ends)[series] = dict(zip(w[3::2], w[4::2]))
+        elif "TIMEOUT" in line:
+            warns.append("cool-down TIMEOUT before the series: " + line.strip())
+    for series, a in starts.items():
+        b = ends.get(series)
+        if b is None:
+            warns.append(f"{series}: no end line (series interrupted?)")
+            continue
+        summ.append(f"{series}: pkg {a.get('pkg_C', 'n/a')} -> {b.get('pkg_C', 'n/a')} C, "
+                    f"throttle count {a.get('pkg_throttle_count', 'n/a')} -> {b.get('pkg_throttle_count', 'n/a')}")
+        t0, t1 = a.get("pkg_throttle_count", ""), b.get("pkg_throttle_count", "")
+        if t0.isdigit() and t1.isdigit() and int(t1) > int(t0):
+            warns.append(f"{series}: package throttle count rose {t0} -> {t1} during the series (heating inside it)")
+    return summ, warns
 
 
 def worst(*states):
@@ -52,7 +86,7 @@ def worst(*states):
 
 class Card:
     def __init__(self):
-        self.lines, self.data, self.reasons = [], {}, []
+        self.lines, self.data, self.reasons, self.thermal = [], {}, [], []
 
     def h(self, t):
         self.lines.append(f"\n== {t} ==")
@@ -228,16 +262,24 @@ def gate_perf(card, spec, man, base):
     ut = case["re_tau"] * case["nu"] / case["delta"]
     states, speedups = [], {}
     for size in ps["sizes"]:
-        ro, rf = perf["ours"].get(size, []), perf["openfoam"].get(size, [])
-        ro = [load(x, base) for x in (ro if isinstance(ro, list) else [ro])]
-        rf = [load(x, base) for x in (rf if isinstance(rf, list) else [rf])]
-        for rec_o in ro:
+        ro_p, rf_p = perf["ours"].get(size, []), perf["openfoam"].get(size, [])
+        ro_p, rf_p = (ro_p if isinstance(ro_p, list) else [ro_p]), (rf_p if isinstance(rf_p, list) else [rf_p])
+        ro, rf = [load(x, base) for x in ro_p], [load(x, base) for x in rf_p]
+        for rec_o, path_o in zip(ro, ro_p):
             mach = rec_o.get("machine")
-            rec_f = next((r for r in rf if r.get("machine") == mach), None)
-            if not rec_f:
+            jf = next((j for j, r in enumerate(rf) if r.get("machine") == mach), None)
+            if jf is None:
                 continue
+            rec_f, path_f = rf[jf], rf_p[jf]
             common = sorted({p["np"] for p in rec_o["points"]} & {p["np"] for p in rec_f["points"]})
             card.p(f"  size={size} machine={mach}")
+            for lbl, pth in (("ours", path_o), ("OF", path_f)):   # #127's precondition state; a WARN never changes a gate
+                summ, warns = thermal_notes(pth, base)
+                for s_ in summ:
+                    card.p(f"    thermal {lbl}: {s_}")
+                for w_ in warns:
+                    card.p(f"    WARN thermal {lbl}: {w_}")
+                    card.thermal.append(f"{size}/{mach}/{lbl}: {w_}")
             card.p(f"    {'np':>4} {'T_ours[s]':>11} {'T_OF[s]':>11} {'dt_ours':>9} {'dt_OF':>9} {'speedup':>8}  quality")
             for n in common:
                 po, pf = pt_stats(rec_o, n), pt_stats(rec_f, n)
@@ -392,7 +434,10 @@ def score(spec, man, base):
            else f"  NOT CLAIMABLE ({overall}); measured speedup so far = {hs} (do not quote)")
     for r in card.reasons:
         card.p("   - " + r)
-    card.data = {"spec_sha": sh, "accuracy": a_st, "holdout": h_st, "refinement": r_st, "perf": p_st, "overall": overall,
+    if card.thermal:
+        card.p(f"  WARN: {len(card.thermal)} thermal warning(s) in section 3 (throttling inside a series or a cool-down "
+               "timeout); check the affected points' spread before quoting")
+    card.data = {"thermal_warnings": card.thermal, "spec_sha": sh, "accuracy": a_st, "holdout": h_st, "refinement": r_st, "perf": p_st, "overall": overall,
                  "claimable": overall == PASS, "replicated": replicated, "machines": machines,
                  "speedups": speedups, "reasons": card.reasons,
                  "projection": proj}
@@ -448,6 +493,28 @@ def self_test():
         assert c.data["claimable"] and c.data["replicated"], "\n".join(c.lines)
         s = c.data["speedups"]["x16"]["lapA"][4]
         assert abs(s - (4e-2 / 0.2) / (2e-3 / 0.004)) < 1e-9, s          # = 0.4: OF takes 50x larger steps
+        # thermal state (#127, state.txt next to each record): shown in section 3; a throttle count that rises inside a series or
+        # a cool-down TIMEOUT prints a WARN (and one line under the verdict); gates and verdict never change
+        def state(t0, t1, timeout=False):
+            (td / "state.txt").write_text(
+                ("cool-down <= 50 C: TIMEOUT after 600 s, series runs anyway (ours-x16)\n" if timeout else
+                 "cool-down <= 50 C: ok after 0 s (ours-x16)\n") +
+                f"state ours-x16-start 2026-12-13T12:00:00Z load 0.1 governor performance cpu0-3_MHz 800 pkg_C 40 pkg_throttle_count {t0}\n"
+                f"state ours-x16-end 2026-12-13T12:05:00Z load 4.0 governor performance cpu0-3_MHz 4000 pkg_C 80 pkg_throttle_count {t1}\n")
+        state(3, 3)
+        c5 = score(spec, man, td)
+        assert c5.data["claimable"] and not c5.data["thermal_warnings"], c5.data
+        assert any("thermal ours: ours-x16: pkg 40 -> 80 C, throttle count 3 -> 3" in x for x in c5.lines), c5.lines
+        state(3, 7)
+        c6 = score(spec, man, td)
+        assert c6.data["claimable"] and c6.data["thermal_warnings"] and all("rose 3 -> 7" in w for w in c6.data["thermal_warnings"])
+        assert any(x.startswith("    WARN thermal ours:") for x in c6.lines) and any(x.startswith("  WARN:") for x in c6.lines)
+        state(3, 3, timeout=True)
+        c7 = score(spec, man, td)
+        assert c7.data["claimable"] and all("TIMEOUT" in w for w in c7.data["thermal_warnings"]), c7.data["thermal_warnings"]
+        state("n/a", "n/a")                                               # no throttle counter on this machine: no WARN
+        assert not score(spec, man, td).data["thermal_warnings"]
+        (td / "state.txt").unlink()
         # retuned SGS constant on the hold-out -> not claimable
         man["configs"]["holdout_chan590"] = str(td / "cfg_590_bad.json")
         assert not score(spec, man, td).data["claimable"]
