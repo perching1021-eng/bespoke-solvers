@@ -1,22 +1,22 @@
-_Updated: 2026-12-13 06:10 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 06:40 UTC (aniruddh's agent)_
 
-## Now
-- **O-019** (claimed; Aniruddh's question: why ~6.8x pimpleFoam's cells). Step 1 done: `o019-facts-from-records` (facts table, u_tau
-  finding, u'+ band analysis, H1 snapshot estimate, H2 = no setup difference). Lab-2 **job 348** running (pre-registered in the O-019 note):
-  face-variance Stats build (branch `aniruddh/O-019-face-variance` 03e8e12, no PR yet), R1 = v4 acc rerun (profile.csv must be identical to
-  v4's), R2/R3 z2 and stock reruns, R4/R5 box test (4x2x2 vs 6.4x2x3.2 at 40x50x60 spacing), R6/R7 Cw 0.5/0.2 at 40x50x30. Output
-  `results/o019run` on lab-2; analysis scripts `results/o019/{facts,h1_filter,h1_eps}.py` (compare.py's functions).
-  Next: copy back, ε with `profile_face*.csv` via compare.py (`--sim profile_face.csv --halves ... profile_face_h1/h2.csv`), the box
-  test's y+>=100 u'+ band (facts.py), the Cw trend; register; then step 4 proposal (candidate mesh, e.g. 40x50x48 -> 60x76x72, as its own
-  pre-registered card; and whether the face statistic should become the gate statistic: needs orch, it changes the measurement).
-- **A-033 (v6)**: step 0 PASSED (`a033-v6-step0-lab-12900k`: picks = v5, acc/ref2/h590 identity + keys-off IDENTICAL). Waiting for orch's
-  timing OK. Timing jobs ready, NOT queued: `results/a025/jobs/185-X-a033-perf-m4.sh` (lab-4) and `336-X-a033-perf-d1.sh` (d1); copy with
-  ssh cat (lab-4: scp hangs), verify md5, cp into `results/queue/pending/`. Then the card with `bench/score.py` like v5.
-- **A-034** in review: PR #109 (rounding-level; A-035 adopted it: `a035-wale-simd-acc-60x76x90-lab-12900k-2`). Not in v6.
-- **O-018** ledger due Tue 15 Dec 10:30 UTC; add the A-032 row (merged #107, x16 np4 0.963, `a032-projection-fused-lab-12900k-4`) and the
-  v6 row if CLAIMABLE. **T-020** report due Wed 16 Dec: O-019 steps 1-2 as "in progress".
+## Running
+- **A-033 v6 timing** (orch OK 06:15): d1 job 336, lab-4 job 185 on the 4ce3d82 bundle build (NOT main: main has #109 now). Outputs
+  `results/a033perf-{d1,m4}` on the hosts; pimpleFoam control verdict in `ofctl-verdict.txt`. Then build the card like v5
+  (`scorecard-v5-a029` record shows how: bench/score.py, gates reused per step 0 `a033-v6-step0-lab-12900k`), register
+  `scorecard-v6-a033`, compare per-point v6/v5 with the A-033 predictions (x16 np 4 0.877), ledger §1 row if CLAIMABLE.
+- **O-019 exploratory 60x76x45** (lab-2 job 349, build-o019 at 03e8e12: u/w face stats only): output `results/o019x45/x45` on lab-2.
+  Evaluate with `results/o019/eval348.py`-style code (both statistics) and `secondary.py` (both normalisations); B.3b(a) pair base =
+  R3-stock in `o019-h1-h3-h4-lab-12900k-2` (same build) and `t017-stock-cfl10`. Report every combination; not a gate.
 
-## Facts to remember
-- Hosts only in `results/remote.txt`; redact (`results/redact_host.py`) before `run add`. Lab job logs: `results/queue/logs/`.
-- Watcher: `bash /tmp/claude-1001/s/905782694083/scratchpad/watch5.sh` (exits on any job end).
-- Orch's rules for O-019: no fitting to 395 (590 hold-out), no gate/spec changes, lab-2 only while v6 times on d1 + lab-4.
+## Waiting on orch
+- PR #111 (face statistic, now u, v, w: 8109cd4) review. PR #113 (ledger §6, docs) auto-merges on CI.
+- A-036 (claimed): OK to run, and the statistic decision for C2 (maybe Aniruddh's). Pre-registration in its body + 06:5x note.
+
+## Done today (records)
+a035-wale-simd-acc-60x76x90-lab-12900k-2 (A-034 adopted, #109 merged), a033-v6-step0-lab-12900k, o019-facts-from-records,
+o019-h1-h3-h4-lab-12900k-2 (H1 material, H3/H4 rejected), o019-secondary-normalisation (not claimed). Reports: cell-ratio.md (#112),
+ledger A-032 row (#110). T-020 draft PR #32: §8 suggested question (03a02dc).
+
+## Deadlines
+O-018 ledger Tue 15 Dec 10:30 UTC (add A-034 row: merged #109, a034 + a035 records; v6 row if CLAIMABLE). T-020 Wed 16 Dec.
