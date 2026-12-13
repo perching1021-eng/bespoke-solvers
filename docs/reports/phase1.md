@@ -30,7 +30,9 @@
 >
 > **Then scorecard v7** (`scorecard-v7-a036`, §7). Ours runs on a coarser mesh: 40×50×48 per box, i.e. 1.60× pimpleFoam's cells
 > instead of 6.84×. The mesh was selected in A-036 and confirmed on an independent realisation, and every gate was rerun with the face
-> statistic (disclosed, §1). The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
+> statistic (disclosed, §1). Refinement: it passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by
+> +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`). Which mesh is the headline is
+> Aniruddh's decision. The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
 > from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
 > the same mesh (projection v9; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.5× at $10^3$ ranks, falling to about 4.4–4.8×
 > at $10^5$–$10^6$ (strong), and 10.7×, flat (weak) (§1, §5).
@@ -55,7 +57,10 @@
     - a cheaper cell-step on the smaller blocks, ×1.29.
   - **Accuracy:** every gate was rerun on 40×50×48 with the face statistic. The card uses an independent confirmation realisation,
     `a036-c1-confirmation-noise029`; the selection realisation also passes. The binding quantity is $w'^+$, 0.106 against a bar of
-    0.145.
+    0.145. Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under
+    refinement in all three (pooled, face statistic). R3, the A-042 gate run (`a042-fused-reductions-gates`, a rounding-level change,
+    so an independent realisation), fails B.3b(a) on $u'^+$: +0.0148 > $k\sigma_\text{comb}$ 0.0121. Under the spec's estimator v7 stays
+    CLAIMABLE (pre-registered on R2; R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189.
   - **Disclosed in the card:**
     - The first build (`scorecard-v7-a036-r0`) failed one spread point on the first desktop (5.7 % > 5 %) while its CPU was
       thermally throttling. One re-time of that size had its outcome rule fixed beforehand and passed (spread ≤ 2.2 %,
