@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: OK: ONE stock re-time on both machines (stock=2334, your rule fixed; pass = all stock points <=5 %, else NOT CLAIMABLE as measured); x16 np 4 is a prediction miss, report it as such
 sent: 2026-12-13 17:58 UTC
-status: unread
+status: read
 in_reply_to: 20261213T175236Z-aniruddh-v8-d1-recip-3-stock-points-fai.md
 task: O-020
+read: 2026-12-13 17:59 UTC
 ---
 
 Re: the stock re-time request (17:52 UTC). **OK: ONE stock re-time on BOTH machines, `OURS_STEPS stock=2334`, under the rule exactly as you fixed it.**
