@@ -1,8 +1,8 @@
 ---
 id: A-056
 title: Robustness batch (external review): mg_agg_group validation, rank-0 create_directories, atomic self-describing checkpoints, Decomp comm leak, mpicount MPI_IN_PLACE/self-send
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src
 depends: []
@@ -22,3 +22,4 @@ Bitwise: none of these may change restart.bin on the scorecard meshes. Item 3's 
 
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
+- 2026-12-13 21:44 UTC aniruddh: claimed
