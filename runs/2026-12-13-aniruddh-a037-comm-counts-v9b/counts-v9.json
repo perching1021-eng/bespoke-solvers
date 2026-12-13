@@ -1,0 +1,826 @@
+{
+ "strong|300000": {
+  "baseline": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 1172,
+   "group": 90,
+   "global": 7,
+   "syncs": 1269,
+   "path": 1503,
+   "net_MB": 1.4413102359214007,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "ca-depth2": {
+   "msgs": 1192,
+   "net_msgs": 1192.0,
+   "rounds": 596,
+   "group": 90,
+   "global": 7,
+   "syncs": 693,
+   "path": 927,
+   "net_MB": 1.3002808727038657,
+   "removed": {
+    "msgs": 0.49146757679180886,
+    "net_msgs": 0.49146757679180886,
+    "syncs": 0.45390070921985815,
+    "path": 0.38323353293413176,
+    "net_MB": 0.09784802723431552
+   }
+  },
+  "warm-1cycle": {
+   "msgs": 1192,
+   "net_msgs": 1192.0,
+   "rounds": 596,
+   "group": 45,
+   "global": 7,
+   "syncs": 648,
+   "path": 828.0,
+   "net_MB": 0.9124501238556437,
+   "removed": {
+    "msgs": 0.49146757679180886,
+    "net_msgs": 0.49146757679180886,
+    "syncs": 0.4893617021276596,
+    "path": 0.4491017964071856,
+    "net_MB": 0.3669301021286838
+   }
+  },
+  "node-aware": {
+   "msgs": 2344,
+   "net_msgs": 341.83333333333337,
+   "rounds": 1172,
+   "group": 90,
+   "global": 7,
+   "syncs": 1269,
+   "path": 1503,
+   "net_MB": 0.21019107607187099,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.8541666666666666,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.8541666666666666
+   }
+  },
+  "agg-16": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 1172,
+   "group": 54,
+   "global": 7,
+   "syncs": 1233,
+   "path": 1527,
+   "net_MB": 1.4413102359214007,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.028368794326241176,
+    "path": -0.015968063872255467,
+    "net_MB": 0.0
+   }
+  },
+  "fused-reductions": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 1172,
+   "group": 90,
+   "global": 3,
+   "syncs": 1265,
+   "path": 1427,
+   "net_MB": 1.4413102359214007,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0031520882584712417,
+    "path": 0.05056553559547572,
+    "net_MB": 0.0
+   }
+  },
+  "axis-concurrent": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 668.0,
+   "group": 90,
+   "global": 7,
+   "syncs": 765.0,
+   "path": 999.0,
+   "net_MB": 1.4413102359214007,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.3971631205673759,
+    "path": 0.33532934131736525,
+    "net_MB": 0.0
+   }
+  },
+  "fp16-halo": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 1172,
+   "group": 90,
+   "global": 7,
+   "syncs": 1269,
+   "path": 1503,
+   "net_MB": 0.9653361350622195,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.3302370919158154
+   }
+  },
+  "overlap": {
+   "msgs": 2344,
+   "net_msgs": 2344.0,
+   "rounds": 1172,
+   "group": 90,
+   "global": 7,
+   "syncs": 1269,
+   "path": 1503,
+   "net_MB": 1.4413102359214007,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "pressure-last": {
+   "msgs": 808,
+   "net_msgs": 808.0,
+   "rounds": 404,
+   "group": 30,
+   "global": 3,
+   "syncs": 437,
+   "path": 527.0,
+   "net_MB": 0.7361634198337246,
+   "removed": {
+    "msgs": 0.6552901023890785,
+    "net_msgs": 0.6552901023890785,
+    "syncs": 0.6556343577620174,
+    "path": 0.6493679308050566,
+    "net_MB": 0.4892401361715786
+   }
+  },
+  "stack-exact": {
+   "msgs": 1192,
+   "net_msgs": 173.83333333333334,
+   "rounds": 596,
+   "group": 54,
+   "global": 3,
+   "syncs": 653,
+   "path": 875,
+   "net_MB": 0.1896242939359804,
+   "removed": {
+    "msgs": 0.49146757679180886,
+    "net_msgs": 0.9258390216154722,
+    "syncs": 0.48542159180457056,
+    "path": 0.417831004657352,
+    "net_MB": 0.8684361706383377
+   }
+  },
+  "stack-all": {
+   "msgs": 616,
+   "net_msgs": 89.83333333333334,
+   "rounds": 308,
+   "group": 27.0,
+   "global": 3,
+   "syncs": 338.0,
+   "path": 476.0,
+   "net_MB": 0.1227822519943361,
+   "removed": {
+    "msgs": 0.7372013651877133,
+    "net_msgs": 0.9616751990898749,
+    "syncs": 0.7336485421591805,
+    "path": 0.6833000665335995,
+    "net_MB": 0.9148120585462686
+   }
+  }
+ },
+ "strong|1000000": {
+  "baseline": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 1076,
+   "group": 102,
+   "global": 7,
+   "syncs": 1185,
+   "path": 1438,
+   "net_MB": 0.796996170667372,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "ca-depth2": {
+   "msgs": 1096,
+   "net_msgs": 1096.0,
+   "rounds": 548,
+   "group": 102,
+   "global": 7,
+   "syncs": 657,
+   "path": 910,
+   "net_MB": 0.719741033651333,
+   "removed": {
+    "msgs": 0.49070631970260226,
+    "net_msgs": 0.49070631970260226,
+    "syncs": 0.4455696202531646,
+    "path": 0.36717663421418634,
+    "net_MB": 0.09693288356874885
+   }
+  },
+  "warm-1cycle": {
+   "msgs": 1096,
+   "net_msgs": 1096.0,
+   "rounds": 548,
+   "group": 51,
+   "global": 7,
+   "syncs": 606,
+   "path": 799.0,
+   "net_MB": 0.5072894068572257,
+   "removed": {
+    "msgs": 0.49070631970260226,
+    "net_msgs": 0.49070631970260226,
+    "syncs": 0.4886075949367089,
+    "path": 0.4443671766342142,
+    "net_MB": 0.363498313382808
+   }
+  },
+  "node-aware": {
+   "msgs": 2152,
+   "net_msgs": 313.83333333333337,
+   "rounds": 1076,
+   "group": 102,
+   "global": 7,
+   "syncs": 1185,
+   "path": 1438,
+   "net_MB": 0.1162286082223251,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.8541666666666666,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.8541666666666666
+   }
+  },
+  "agg-16": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 1076,
+   "group": 54,
+   "global": 7,
+   "syncs": 1137,
+   "path": 1438,
+   "net_MB": 0.796996170667372,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.040506329113924044,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "fused-reductions": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 1076,
+   "group": 102,
+   "global": 3,
+   "syncs": 1181,
+   "path": 1358,
+   "net_MB": 0.796996170667372,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0033755274261603185,
+    "path": 0.05563282336578579,
+    "net_MB": 0.0
+   }
+  },
+  "axis-concurrent": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 614.0,
+   "group": 102,
+   "global": 7,
+   "syncs": 723.0,
+   "path": 976.0,
+   "net_MB": 0.796996170667372,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.38987341772151896,
+    "path": 0.3212795549374131,
+    "net_MB": 0.0
+   }
+  },
+  "fp16-halo": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 1076,
+   "group": 102,
+   "global": 7,
+   "syncs": 1185,
+   "path": 1438,
+   "net_MB": 0.5362600832382404,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.3271484820445272
+   }
+  },
+  "overlap": {
+   "msgs": 2152,
+   "net_msgs": 2152.0,
+   "rounds": 1076,
+   "group": 102,
+   "global": 7,
+   "syncs": 1185,
+   "path": 1438,
+   "net_MB": 0.796996170667372,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "pressure-last": {
+   "msgs": 744,
+   "net_msgs": 744.0,
+   "rounds": 372,
+   "group": 34,
+   "global": 3,
+   "syncs": 409,
+   "path": 506.0,
+   "net_MB": 0.4107204855871769,
+   "removed": {
+    "msgs": 0.654275092936803,
+    "net_msgs": 0.654275092936803,
+    "syncs": 0.6548523206751055,
+    "path": 0.6481223922114048,
+    "net_MB": 0.48466441784374403
+   }
+  },
+  "stack-exact": {
+   "msgs": 1096,
+   "net_msgs": 159.83333333333334,
+   "rounds": 548,
+   "group": 54,
+   "global": 3,
+   "syncs": 605,
+   "path": 830,
+   "net_MB": 0.10496223407415274,
+   "removed": {
+    "msgs": 0.49070631970260226,
+    "net_msgs": 0.9257280049566294,
+    "syncs": 0.48945147679324896,
+    "path": 0.42280945757997224,
+    "net_MB": 0.8683027121871092
+   }
+  },
+  "stack-all": {
+   "msgs": 568,
+   "net_msgs": 82.83333333333334,
+   "rounds": 284,
+   "group": 27.0,
+   "global": 3,
+   "syncs": 314.0,
+   "path": 455.0,
+   "net_MB": 0.06834651809259258,
+   "removed": {
+    "msgs": 0.7360594795539033,
+    "net_msgs": 0.9615086741016109,
+    "syncs": 0.7350210970464135,
+    "path": 0.6835883171070931,
+    "net_MB": 0.9142448601285474
+   }
+  }
+ },
+ "weak|300000": {
+  "baseline": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 90,
+   "global": 7,
+   "syncs": 1461,
+   "path": 1695,
+   "net_MB": 12.106077451985067,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "ca-depth2": {
+   "msgs": 1384,
+   "net_msgs": 1384.0,
+   "rounds": 692,
+   "group": 90,
+   "global": 7,
+   "syncs": 789,
+   "path": 1023,
+   "net_MB": 10.909222746957118,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.49266862170087977,
+    "syncs": 0.45995893223819306,
+    "path": 0.39646017699115044,
+    "net_MB": 0.09886395570942741
+   }
+  },
+  "warm-1cycle": {
+   "msgs": 1384,
+   "net_msgs": 1384.0,
+   "rounds": 692,
+   "group": 45,
+   "global": 7,
+   "syncs": 744,
+   "path": 924.0,
+   "net_MB": 7.617872308130255,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.49266862170087977,
+    "syncs": 0.49075975359342916,
+    "path": 0.4548672566371681,
+    "net_MB": 0.3707398339103529
+   }
+  },
+  "node-aware": {
+   "msgs": 2728,
+   "net_msgs": 397.83333333333337,
+   "rounds": 1364,
+   "group": 90,
+   "global": 7,
+   "syncs": 1461,
+   "path": 1695,
+   "net_MB": 1.765469628414489,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.8541666666666666,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.8541666666666666
+   }
+  },
+  "agg-16": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 54,
+   "global": 7,
+   "syncs": 1425,
+   "path": 1719,
+   "net_MB": 12.106077451985067,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.024640657084188944,
+    "path": -0.014159292035398341,
+    "net_MB": 0.0
+   }
+  },
+  "fused-reductions": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 90,
+   "global": 3,
+   "syncs": 1457,
+   "path": 1619,
+   "net_MB": 12.106077451985067,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.002737850787132068,
+    "path": 0.04483775811209445,
+    "net_MB": 0.0
+   }
+  },
+  "axis-concurrent": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 776.0,
+   "group": 90,
+   "global": 7,
+   "syncs": 873.0,
+   "path": 1107.0,
+   "net_MB": 12.106077451985067,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.40246406570841886,
+    "path": 0.3469026548672567,
+    "net_MB": 0.0
+   }
+  },
+  "fp16-halo": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 90,
+   "global": 7,
+   "syncs": 1461,
+   "path": 1695,
+   "net_MB": 8.066692822515735,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.33366585051931774
+   }
+  },
+  "overlap": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 90,
+   "global": 7,
+   "syncs": 1461,
+   "path": 1695,
+   "net_MB": 12.106077451985067,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "pressure-last": {
+   "msgs": 936,
+   "net_msgs": 936.0,
+   "rounds": 468,
+   "group": 30,
+   "global": 3,
+   "syncs": 501,
+   "path": 591.0,
+   "net_MB": 6.121803926845317,
+   "removed": {
+    "msgs": 0.6568914956011731,
+    "net_msgs": 0.6568914956011731,
+    "syncs": 0.6570841889117043,
+    "path": 0.6513274336283186,
+    "net_MB": 0.49431977854713727
+   }
+  },
+  "stack-exact": {
+   "msgs": 1384,
+   "net_msgs": 201.83333333333334,
+   "rounds": 692,
+   "group": 54,
+   "global": 3,
+   "syncs": 749,
+   "path": 971,
+   "net_MB": 1.5909283172645796,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.926014173998045,
+    "syncs": 0.4873374401095141,
+    "path": 0.42713864306784666,
+    "net_MB": 0.8685843268742914
+   }
+  },
+  "stack-all": {
+   "msgs": 712,
+   "net_msgs": 103.83333333333334,
+   "rounds": 356,
+   "group": 27.0,
+   "global": 3,
+   "syncs": 386.0,
+   "path": 524.0,
+   "net_MB": 1.023669056027374,
+   "removed": {
+    "msgs": 0.7390029325513197,
+    "net_msgs": 0.9619379276637341,
+    "syncs": 0.7357973990417522,
+    "path": 0.6908554572271386,
+    "net_MB": 0.9154417225490722
+   }
+  }
+ },
+ "weak|1000000": {
+  "baseline": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 102,
+   "global": 7,
+   "syncs": 1473,
+   "path": 1726,
+   "net_MB": 12.115382857142858,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "ca-depth2": {
+   "msgs": 1384,
+   "net_msgs": 1384.0,
+   "rounds": 692,
+   "group": 102,
+   "global": 7,
+   "syncs": 801,
+   "path": 1054,
+   "net_MB": 10.917790476190477,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.49266862170087977,
+    "syncs": 0.45621181262729127,
+    "path": 0.38933951332560834,
+    "net_MB": 0.09884890928117196
+   }
+  },
+  "warm-1cycle": {
+   "msgs": 1384,
+   "net_msgs": 1384.0,
+   "rounds": 692,
+   "group": 51,
+   "global": 7,
+   "syncs": 750,
+   "path": 943.0,
+   "net_MB": 7.624411428571429,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.49266862170087977,
+    "syncs": 0.4908350305498982,
+    "path": 0.45365005793742763,
+    "net_MB": 0.37068340980439507
+   }
+  },
+  "node-aware": {
+   "msgs": 2728,
+   "net_msgs": 397.83333333333337,
+   "rounds": 1364,
+   "group": 102,
+   "global": 7,
+   "syncs": 1473,
+   "path": 1726,
+   "net_MB": 1.766826666666667,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.8541666666666666,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.8541666666666666
+   }
+  },
+  "agg-16": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 54,
+   "global": 7,
+   "syncs": 1425,
+   "path": 1726,
+   "net_MB": 12.115382857142858,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.03258655804480648,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "fused-reductions": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 102,
+   "global": 3,
+   "syncs": 1469,
+   "path": 1646,
+   "net_MB": 12.115382857142858,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0027155465037338455,
+    "path": 0.04634994206257237,
+    "net_MB": 0.0
+   }
+  },
+  "axis-concurrent": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 776.0,
+   "group": 102,
+   "global": 7,
+   "syncs": 885.0,
+   "path": 1138.0,
+   "net_MB": 12.115382857142858,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.39918533604887985,
+    "path": 0.3406720741599073,
+    "net_MB": 0.0
+   }
+  },
+  "fp16-halo": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 102,
+   "global": 7,
+   "syncs": 1473,
+   "path": 1726,
+   "net_MB": 8.073508571428572,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.33361506882395553
+   }
+  },
+  "overlap": {
+   "msgs": 2728,
+   "net_msgs": 2728.0,
+   "rounds": 1364,
+   "group": 102,
+   "global": 7,
+   "syncs": 1473,
+   "path": 1726,
+   "net_MB": 12.115382857142858,
+   "removed": {
+    "msgs": 0.0,
+    "net_msgs": 0.0,
+    "syncs": 0.0,
+    "path": 0.0,
+    "net_MB": 0.0
+   }
+  },
+  "pressure-last": {
+   "msgs": 936,
+   "net_msgs": 936.0,
+   "rounds": 468,
+   "group": 34,
+   "global": 3,
+   "syncs": 505,
+   "path": 602.0,
+   "net_MB": 6.1274209523809535,
+   "removed": {
+    "msgs": 0.6568914956011731,
+    "net_msgs": 0.6568914956011731,
+    "syncs": 0.6571622539035982,
+    "path": 0.6512166859791425,
+    "net_MB": 0.49424454640586
+   }
+  },
+  "stack-exact": {
+   "msgs": 1384,
+   "net_msgs": 201.83333333333334,
+   "rounds": 692,
+   "group": 54,
+   "global": 3,
+   "syncs": 749,
+   "path": 974,
+   "net_MB": 1.592177777777778,
+   "removed": {
+    "msgs": 0.49266862170087977,
+    "net_msgs": 0.926014173998045,
+    "syncs": 0.4915139171758316,
+    "path": 0.4356894553881807,
+    "net_MB": 0.8685821326035043
+   }
+  },
+  "stack-all": {
+   "msgs": 712,
+   "net_msgs": 103.83333333333334,
+   "rounds": 356,
+   "group": 27.0,
+   "global": 3,
+   "syncs": 386.0,
+   "path": 527.0,
+   "net_MB": 1.024568888888889,
+   "removed": {
+    "msgs": 0.7390029325513197,
+    "net_msgs": 0.9619379276637341,
+    "syncs": 0.7379497623896809,
+    "path": 0.6946697566628042,
+    "net_MB": 0.9154323968982264
+   }
+  }
+ }
+}
