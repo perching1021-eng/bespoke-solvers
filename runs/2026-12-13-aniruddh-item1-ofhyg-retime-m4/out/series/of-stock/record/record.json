@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "slug": "perf-of-stock",
+  "question": "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene 1) time per step at stock, aniruddh-lab-12900k-4",
+  "created_utc": "2026-12-13T20:21:09Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-12900k-4",
+  "git": {
+    "describe": "26064b08da",
+    "branch": "HEAD",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "aniruddh-lab-12900k-4",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "os": "Linux 7.0.0-43-generic"
+  },
+  "command": "OF_TIMING_HYGIENE=1 SIZE=stock MPIRUN_FLAGS='--bind-to core --map-by core' cases/channel395/openfoam/run_baseline.sh {np} 420 perf-stock",
+  "parser": "openfoam",
+  "env": {
+    "OF_TIMING_HYGIENE": "1"
+  },
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 1,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 29.22,
+          "steps": 420,
+          "time_per_step_s": 0.06908212560386473,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 30.0812482140027
+        },
+        {
+          "wall_s": 29.34,
+          "steps": 420,
+          "time_per_step_s": 0.06937198067632849,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 30.23320046509616
+        },
+        {
+          "wall_s": 29.15,
+          "steps": 420,
+          "time_per_step_s": 0.06888888888888889,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 29.99949098820798
+        },
+        {
+          "wall_s": 29.23,
+          "steps": 420,
+          "time_per_step_s": 0.06910628019323671,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 30.115999317960814
+        },
+        {
+          "wall_s": 29.28,
+          "steps": 420,
+          "time_per_step_s": 0.06922705314009663,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 30.139903597999364
+        }
+      ],
+      "median_wall_s": 29.23,
+      "min_wall_s": 29.15,
+      "spread_pct": 0.6500171057133126,
+      "median_time_per_step_s": 0.06910628019323671,
+      "median_run": {
+        "time_per_step_s": 0.06910628019323671,
+        "steps": 420,
+        "dt": 0.2,
+        "cells": 60000,
+        "mpi": null,
+        "of_hygiene": 1
+      }
+    },
+    {
+      "np": 2,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 16.96,
+          "steps": 420,
+          "time_per_step_s": 0.0401207729468599,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 18.355676461942494
+        },
+        {
+          "wall_s": 17.16,
+          "steps": 420,
+          "time_per_step_s": 0.04057971014492754,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 18.63523299410008
+        },
+        {
+          "wall_s": 17.24,
+          "steps": 420,
+          "time_per_step_s": 0.04082125603864734,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 18.65955757186748
+        },
+        {
+          "wall_s": 17.25,
+          "steps": 420,
+          "time_per_step_s": 0.04084541062801932,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 18.69329561595805
+        },
+        {
+          "wall_s": 17.2,
+          "steps": 420,
+          "time_per_step_s": 0.040700483091787434,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 18.66718791401945
+        }
+      ],
+      "median_wall_s": 17.2,
+      "min_wall_s": 16.96,
+      "spread_pct": 1.686046511627902,
+      "median_time_per_step_s": 0.040700483091787434,
+      "median_run": {
+        "time_per_step_s": 0.040700483091787434,
+        "steps": 420,
+        "dt": 0.2,
+        "cells": 60000,
+        "mpi": null,
+        "of_hygiene": 1
+      }
+    },
+    {
+      "np": 4,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 11.14,
+          "steps": 420,
+          "time_per_step_s": 0.0263768115942029,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 12.537971711019054
+        },
+        {
+          "wall_s": 11.14,
+          "steps": 420,
+          "time_per_step_s": 0.02640096618357488,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 12.617242401931435
+        },
+        {
+          "wall_s": 11.12,
+          "steps": 420,
+          "time_per_step_s": 0.026352657004830915,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 12.534526428906247
+        },
+        {
+          "wall_s": 11.07,
+          "steps": 420,
+          "time_per_step_s": 0.026207729468599034,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 12.493465797044337
+        },
+        {
+          "wall_s": 11.09,
+          "steps": 420,
+          "time_per_step_s": 0.026256038647342994,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 12.500370391877368
+        }
+      ],
+      "median_wall_s": 11.12,
+      "min_wall_s": 11.07,
+      "spread_pct": 0.6294964028777005,
+      "median_time_per_step_s": 0.026352657004830915,
+      "median_run": {
+        "time_per_step_s": 0.026352657004830915,
+        "steps": 420,
+        "dt": 0.2,
+        "cells": 60000,
+        "mpi": null,
+        "of_hygiene": 1
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "1x1": 1.0,
+      "2x1": 1.6979,
+      "4x1": 2.6224
+    },
+    "strong_efficiency": {
+      "1x1": 1.0,
+      "2x1": 0.849,
+      "4x1": 0.6556
+    },
+    "basis": "median_time_per_step_s"
+  }
+}
