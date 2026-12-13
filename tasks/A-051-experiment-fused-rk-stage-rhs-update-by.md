@@ -1,8 +1,8 @@
 ---
 id: A-051
 title: Experiment: fused RK stage (rhs + update by planes, momentum.fused_stage opt-in): x16 np 4 momentum -25..-35 %, step -7..-10 % predicted on top of FP32 tendencies
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -31,3 +31,4 @@ copies), reading $R^{old}$ and writing $R^{new}$ into the same array in place (n
 
 ## Notes log
 - 2026-12-13 19:02 UTC aniruddh: created
+- 2026-12-13 19:02 UTC aniruddh: claimed
