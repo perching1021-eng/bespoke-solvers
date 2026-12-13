@@ -1,0 +1,7 @@
+np=4   t=1  rep=0  wall=19.3100s  per-step=0.734211s
+np=4   t=1  rep=1  wall=19.3100s  per-step=0.734737s
+np=4   t=1  rep=2  wall=19.3200s  per-step=0.735263s
+
+record: /home/aniruddhs/bespoke-solvers/results/oftuned-screen-m2/C9-x16-np4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.734737      0.1    1.000   1.00

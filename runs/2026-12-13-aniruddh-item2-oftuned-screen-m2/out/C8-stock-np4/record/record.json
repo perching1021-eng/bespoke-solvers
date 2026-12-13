@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "slug": "oftuned-C8-stock-np4",
+  "question": "ITEM 2 screen C8: pimpleFoam stock np 4, decomposition (2 1 2), FOAM_SET [system/fvSolution:PIMPLE/nCorrectors=1], hygiene 1",
+  "created_utc": "2026-12-13T20:55:05Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-12900k-2",
+  "git": {
+    "describe": "9e781b22ff",
+    "branch": "HEAD",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "aniruddh-lab-12900k-2",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "os": "Linux 7.0.0-44-generic"
+  },
+  "command": "OF_TIMING_HYGIENE=1 SIZE=stock MPIRUN_FLAGS='--bind-to core --map-by core' cases/channel395/openfoam/run_baseline.sh {np} 420 screen-stock",
+  "parser": "openfoam",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 4,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 9.76,
+          "steps": 420,
+          "time_per_step_s": 0.023067632850241545,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 11.268631760030985
+        },
+        {
+          "wall_s": 9.69,
+          "steps": 420,
+          "time_per_step_s": 0.022922705314009664,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 11.144630931084976
+        },
+        {
+          "wall_s": 9.62,
+          "steps": 420,
+          "time_per_step_s": 0.0227536231884058,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 60000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 11.06040436704643
+        }
+      ],
+      "median_wall_s": 9.69,
+      "min_wall_s": 9.62,
+      "spread_pct": 1.4447884416924723,
+      "median_time_per_step_s": 0.022922705314009664,
+      "median_run": {
+        "time_per_step_s": 0.022922705314009664,
+        "steps": 420,
+        "dt": 0.2,
+        "cells": 60000,
+        "mpi": null,
+        "of_hygiene": 1
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "4x1": 1.0
+    },
+    "strong_efficiency": {
+      "4x1": 1.0
+    },
+    "basis": "median_time_per_step_s"
+  }
+}

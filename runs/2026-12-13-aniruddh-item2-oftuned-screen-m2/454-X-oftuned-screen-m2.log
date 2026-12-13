@@ -1,0 +1,48 @@
+== 454-X-oftuned-screen-m2 slot X start 2026-12-13T20:20:24Z load 0.00
+9e781b2 bench(openfoam): run_baseline.sh FOAM_SET (dictionary edits) and DECOMP_N (simple decomposit
+== A: decomposition np 4 2026-12-13T20:20:25Z load 0.00
+C0 np4 (1 2 2) []: x16 0.91474 s, stock 0.02638 s  20:23:04
+C1 np4 (1 1 4) []: x16 0.90632 s, stock 0.02923 s  20:27:16
+C2 np4 (4 1 1) []: x16 0.90474 s, stock 0.02696 s  20:31:24
+C3 np4 (2 1 2) []: x16 0.89105 s, stock 0.02674 s  20:35:41
+D* = C3 (2 1 2)
+== B: settings on D* 2026-12-13T20:35:41Z
+C4 np4 (2 1 2) [system/fvSolution:solvers/pFinal/relTol=0.05]: x16 0.72789 s, stock 0.02174 s  20:39:30
+C5 np4 (2 1 2) [system/fvSolution:solvers/pFinal/relTol=0.01]: x16 0.76842 s, stock 0.02283 s  20:43:22
+C6 np4 (2 1 2) [system/fvSolution:solvers/p/directSolveCoarsest=true;system/fvSolution:solvers/p/nCellsInCoarsestLevel=50;system/fvSolution:solvers/pFinal/directSolveCoarsest=true;system/fvSolution:solvers/pFinal/nCellsInCoarsestLevel=50]: x16 0.89158 s, stock 0.02877 s  20:47:33
+C7 np4 (2 1 2) [system/fvSolution:solvers/p/smoother=DIC;system/fvSolution:solvers/pFinal/smoother=DIC]: x16 0.86263 s, stock 0.02536 s  20:51:36
+C8 np4 (2 1 2) [system/fvSolution:PIMPLE/nCorrectors=1]: x16 0.76105 s, stock 0.02292 s  20:55:39
+C9 = D* + C4 + C7
+C9 np4 (2 1 2) [system/fvSolution:solvers/pFinal/relTol=0.05;system/fvSolution:solvers/p/smoother=DIC;system/fvSolution:solvers/pFinal/smoother=DIC]: x16 0.73474 s, stock 0.02159 s  20:59:28
+== C: decomposition np 2 2026-12-13T20:59:28Z
+C0 np2 (1 2 1) []: x16 1.15895 s, stock 0.03961 s  21:04:15
+C10 np2 (1 1 2) []: x16 1.10842 s, stock 0.0407 s  21:08:30
+C11 np2 (2 1 1) []: x16 1.11053 s, stock 0.04087 s  21:12:44
+C0-x16-np4       0.91474 s/step (0.2 %), vs C0 1.0000, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 1 2 2 )
+C1-x16-np4       0.90632 s/step (0.2 %), vs C0 0.9908, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 1 1 4 )
+C2-x16-np4       0.90474 s/step (0.6 %), vs C0 0.9891, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 4 1 1 )
+C3-x16-np4       0.89105 s/step (0.2 %), vs C0 0.9741, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 2 1 2 )
+C4-x16-np4       0.72789 s/step (0.2 %), vs C0 0.7957, p GAMG iterations/step 2.1, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.05
+C5-x16-np4       0.76842 s/step (0.0 %), vs C0 0.8400, p GAMG iterations/step 3.0, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.01
+C6-x16-np4       0.89158 s/step (0.0 %), vs C0 0.9747, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/directSolveCoarsest = true; set system/fvSolution: solvers/p/nCellsInCoarsestLevel = 50; set system/fvSolution: solvers/pFinal/directSolveCoarsest = true; set system/fvSolution: solvers/pFinal/nCellsInCoarsestLevel = 50
+C7-x16-np4       0.86263 s/step (0.9 %), vs C0 0.9430, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/smoother = DIC; set system/fvSolution: solvers/pFinal/smoother = DIC
+C8-x16-np4       0.76105 s/step (0.0 %), vs C0 0.8320, p GAMG iterations/step 6.1, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: PIMPLE/nCorrectors = 1
+C9-x16-np4       0.73474 s/step (0.1 %), vs C0 0.8032, p GAMG iterations/step 2.1, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/smoother = DIC; set system/fvSolution: solvers/pFinal/relTol = 0.05; set system/fvSolution: solvers/pFinal/smoother = DIC
+C0-stock-np4     0.02638 s/step (0.8 %), vs C0 1.0000, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 1 2 2 )
+C1-stock-np4     0.02923 s/step (1.5 %), vs C0 1.1081, p GAMG iterations/step 6.7, hygiene 1; decomposition simple ( 1 1 4 )
+C2-stock-np4     0.02696 s/step (1.1 %), vs C0 1.0220, p GAMG iterations/step 6.4, hygiene 1; decomposition simple ( 4 1 1 )
+C3-stock-np4     0.02674 s/step (1.2 %), vs C0 1.0137, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 2 1 2 )
+C4-stock-np4     0.02174 s/step (0.2 %), vs C0 0.8242, p GAMG iterations/step 2.0, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.05
+C5-stock-np4     0.02283 s/step (4.6 %), vs C0 0.8654, p GAMG iterations/step 3.0, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.01
+C6-stock-np4     0.02877 s/step (1.6 %), vs C0 1.0907, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/directSolveCoarsest = true; set system/fvSolution: solvers/p/nCellsInCoarsestLevel = 50; set system/fvSolution: solvers/pFinal/directSolveCoarsest = true; set system/fvSolution: solvers/pFinal/nCellsInCoarsestLevel = 50
+C7-stock-np4     0.02536 s/step (0.5 %), vs C0 0.9615, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/smoother = DIC; set system/fvSolution: solvers/pFinal/smoother = DIC
+C8-stock-np4     0.02292 s/step (1.4 %), vs C0 0.8690, p GAMG iterations/step 5.9, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: PIMPLE/nCorrectors = 1
+C9-stock-np4     0.02159 s/step (2.2 %), vs C0 0.8187, p GAMG iterations/step 2.0, hygiene 1; decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/p/smoother = DIC; set system/fvSolution: solvers/pFinal/relTol = 0.05; set system/fvSolution: solvers/pFinal/smoother = DIC
+C0-x16-np2       1.15895 s/step (0.3 %), vs C0 1.0000, p GAMG iterations/step 6.5, hygiene 1; decomposition simple ( 1 2 1 )
+C10-x16-np2      1.10842 s/step (0.3 %), vs C0 0.9564, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 1 1 2 )
+C11-x16-np2      1.11053 s/step (0.2 %), vs C0 0.9582, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 2 1 1 )
+C0-stock-np2     0.03961 s/step (1.6 %), vs C0 1.0000, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 1 2 1 )
+C10-stock-np2    0.04070 s/step (1.5 %), vs C0 1.0274, p GAMG iterations/step 6.2, hygiene 1; decomposition simple ( 1 1 2 )
+C11-stock-np2    0.04087 s/step (2.8 %), vs C0 1.0317, p GAMG iterations/step 6.3, hygiene 1; decomposition simple ( 2 1 1 )
+end 2026-12-13T21:12:44Z
+== 454-X-oftuned-screen-m2 end 2026-12-13T21:12:44Z rc=0
