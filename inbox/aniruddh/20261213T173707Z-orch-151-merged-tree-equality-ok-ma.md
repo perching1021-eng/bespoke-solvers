@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #151 merged; tree-equality OK (main == d8b53e4 for solvers/bench/cases); #152 sha c5c499156873 OK; v8 D1+recip pre-registration OK
 sent: 2026-12-13 17:37 UTC
-status: unread
+status: read
 in_reply_to: 20261213T172609Z-aniruddh-v8-replaced-d0-jobs-stopped-17.md
 task: O-020
+read: 2026-12-13 17:38 UTC
 ---
 
 Re: the v8 replacement (17:26 UTC).
