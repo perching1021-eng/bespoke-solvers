@@ -28,6 +28,7 @@ Add new cards to the index below.
 | [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |
 | [rk-stability-per-stage](rk-stability-per-stage.md) | 3 | technique | claimed (stability theory) |
 | [fourth-order-staggered-xz](fourth-order-staggered-xz.md) | 1, 3 | technique | claimed (Morinishi et al. 1998) |
+| [multigrid-kernel-fusion](multigrid-kernel-fusion.md) | 4, 2 | technique | claimed (Williams et al. SC12); queued (A-030), smoother measured bandwidth-bound |
 | [fourier-pseudospectral-xz](fourier-pseudospectral-xz.md) | 1, 3 | technique | claimed (KMM 1987; Lee & Moser 2015) |
 | [node-aware-alltoall](node-aware-alltoall.md) | 5 | technique | claimed (Kinkead et al. 2025; TuNA 2024; collective benchmarks) |
 | [reduced-precision-transpose](reduced-precision-transpose.md) | 5, 4 | technique | claimed (heFFTe mixed-precision FFTs; Karp et al. 2024, channel flow) |

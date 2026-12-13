@@ -49,6 +49,9 @@ struct MgOptions {
                                // grid would otherwise keep more than 64 x-z cells
     bool mixed = false;        // FP32 cycles on the correction, FP64 residual and update on the finest level (A-016)
     bool timers = false;       // per-kernel wall-time split, kernelSeconds() (A-020); off: no clock reads beyond commSeconds()
+    bool fusedSmooth = true;   // A-030: each sweep's two colours in one pass over the level (bitwise identical; false: two passes)
+    double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
+                                     // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
 };
 
 class PoissonMG {
@@ -130,6 +133,8 @@ private:
     Level<double> agglomerate(const Level<double>& L, int gx, int gz);
     template <class T> void ghosts(Level<T>& L, std::vector<T>& f);
     template <class T> void smooth(Level<T>& L, int colour, bool ghostsKnown = false);
+    template <class T> void smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi);
+    template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
     template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
