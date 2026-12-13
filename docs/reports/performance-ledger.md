@@ -272,7 +272,12 @@ Notes on the scorecards:
     where `momentum` is still 35 % of the step (hypothesis, untested: DRAM-bound with 4 ranks at x16).
   - Three stock points first failed the 5 % spread rule (short ~5 s runs; d1 throttling). One stock re-time on both machines, with the
     rule fixed before it ran (orch, 17:52 / 17:58 UTC), passed; both series are registered.
-  - The choice between v7 (15.4×, refinement disclosure) and this candidate (9.6×, monotone refinement) is Aniruddh's.
+  - Verified by orch (18:21 UTC) as a CLAIMABLE candidate. Side by side; the decision is Aniruddh's, and draft #152 stays unmerged until then:
+
+  | Aniruddh's choice | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
+  |---|---|---|---|---|
+  | **v7 / C1** (40×50×48), the headline | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
+  | **v8 candidate / D1 + reciprocals** (60×50×48, A-049 on) | 9.58× / 9.66× | 2.40 | clean on the 3 selection runs (3/3, pooled $u'^+$ −0.0036) and on the confirmation run ($u'^+$ −0.0189) | `scorecard-v8-candidate-d1-recip` |
 
 ## 2. Changes implemented (since the salvaged solver, 2026-12-11)
 Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure solve per stage (12 all-to-alls per step), WALE, fixed $\Delta t$.
