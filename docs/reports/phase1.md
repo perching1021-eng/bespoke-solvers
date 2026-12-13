@@ -527,6 +527,9 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       the picks on the strong and weak target meshes at $10^3$–$10^6$ ranks.
     - **Caveats:** pimpleFoam keeps its 3 measured sizes (its tutorial decomposition, 4 cores), while ours now has 10. The
       calibration is one desktop at 4 cores, and FP64 was not re-measured on these shapes.
+    - **pimpleFoam checked where the margin is smallest:** measured at its own $10^4$ cells per rank (90k, 4 cores; `o017-v8c-ofcal-lab-12900k`),
+      pimpleFoam costs 14 % more per cell than the point v8c used, so the $10^4$ ratio is 1.17, not 1.06. The published rows are
+      conservative there.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
 - **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
   (CLAIMABLE [NOT REPLICATED: 1 machine]); **headline x16 np 4: 0.96×, a 4 % slowdown on one desktop** (v2, FFT: 1.26×). Its gates:
