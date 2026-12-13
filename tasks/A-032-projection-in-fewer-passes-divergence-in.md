@@ -53,3 +53,4 @@ is no gain beyond noise at x16 np 4.
 ## Notes log
 - 2026-12-13 05:07 UTC aniruddh: created
 - 2026-12-13 05:08 UTC aniruddh: claimed
+- 2026-12-13 05:08 UTC aniruddh: lab-4 job 182 queued 05:08Z (bundle a032-m4, e7e6db4); output results/a032ab on lab-4
