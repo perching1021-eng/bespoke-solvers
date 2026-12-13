@@ -219,6 +219,12 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - **At scale on main d5b3e50 (v10, §4; PROJECTED, network ASSUMED; orch accepted 2026-12-13 15:43 UTC; vs stock tutorial OpenFOAM):** strong 12.7× at $10^3$,
     4.7× / 5.2× at $10^5$ / $10^6$; weak 11.0×, flat; compute-only 15.1×. The gain over v9 is only A-039 stage 1; **A-038 (node
     placement) is not credited**, because the model has no on-node fraction that applies to both codes.
+  - **Caveat on every projection at $p \gtrsim 10^5$ (external review ITEM 3, record `item3-fp32-coarse-shift-probe`):** v9 and v10
+    assume that the mixed multigrid converges at large $p$ as it does on the desktop meshes. On the weak problem's coarse levels FP32
+    loses the $x$-$z$ shift. In the emulated weak problem (320×$N_y$×384 stretched to $L_x = 8\sqrt{p}$), the mixed 2-cycle residual
+    equals FP64's up to $10^4$. At $10^5$ it stalls from cycle 5. At $10^6$ it is 256× ($N_y$ 50) and 1331× ($N_y$ 76) FP64's, and
+    further cycles diverge. The solver as built would therefore not converge at the $10^5$–$10^6$ points. The fix is A-054
+    (PR #168, pending): FP64 for those levels, bitwise on the scorecard meshes. This note stays until v11.
 
     v8c's ratios (§4) were calibrated on the old 60×76×90 mesh and do not describe v7.
 
@@ -389,6 +395,10 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 > **Every projection below (v1–v8c) is calibrated on 60×76×90, the mesh of scorecards v2–v6.** None of them describes scorecard v7
 > (40×50×48). v7's at-scale projections are v9 (`o017-layout-projection-v9`, v7's binary) and v10 (`o017-layout-projection-v10`, main
 > d5b3e50 with A-039 stage 1; A-038 not credited).
+>
+> **ITEM 3 caveat:** at $p \gtrsim 10^5$ the mixed multigrid as built does not converge at the weak problem's coarse spacing
+> (`item3-fp32-coarse-shift-probe`; fix A-054, PR #168, pending). Ours' points there are a solver that would not converge until the
+> fix lands. The note stays until v11.
 >
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
