@@ -1,0 +1,2 @@
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned C4 = D* + pFinal relTol 0.05: the S1 (A-009 precedent) selection: FOAM_SET [system/fvSolution:solvers/pFinal/relTol=0.05], DECOMP_N [4=2 1 2,2=1 1 2]

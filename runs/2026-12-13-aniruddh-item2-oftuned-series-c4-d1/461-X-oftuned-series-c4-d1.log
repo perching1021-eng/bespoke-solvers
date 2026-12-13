@@ -1,0 +1,31 @@
+== 461-X-oftuned-series-c4-d1 slot X start 2026-12-13T22:01:46Z load 0.95
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned C4 = D* + pFinal relTol 0.05: the S1 (A-009 precedent) selection: FOAM_SET [system/fvSolution:solvers/pFinal/relTol=0.05], DECOMP_N [4=2 1 2,2=1 1 2]
+== controls pre 2026-12-13T22:01:47Z
+-- control pre-hyg 22:01:47 load 0.95 pkg 43 C
+4x1          0.916842      0.9    1.000   1.00
+-- control pre-tuned 22:03:49 load 2.67 pkg 74 C
+4x1          0.730000      0.5    1.000   1.00
+== tuned series start 2026-12-13T22:07:08Z load 0.63
+perf rc=0
+4x1          0.730000      0.5    1.605   0.40
+state of-x16-end 2026-12-13T22:24:43Z load 2.85 governor powersave cpu0-3_MHz 800 pkg_C 72 pkg_throttle_count 376094
+manifest fragment: results/bench/perf-aniruddh-lab-12900k/manifest-perf.json
+== done 2026-12-13T22:24:43Z load 2.85 2.07 1.82
+== controls post 2026-12-13T22:26:13Z
+-- control post-tuned 22:26:13 load 0.63 pkg 42 C
+4x1          0.728947      1.0    1.000   1.00
+-- control post-hyg 22:28:01 load 2.46 pkg 74 C
+4x1          0.918947      0.3    1.000   1.00
+control pre-hyg: s/step [0.91684, 0.91842, 0.91579], median 0.91684
+control pre-tuned: s/step [0.72947, 0.73053, 0.73], median 0.73000
+control post-tuned: s/step [0.72842, 0.72895, 0.72947], median 0.72895
+control post-hyg: s/step [0.91895, 0.91895, 0.91947], median 0.91895
+PAIRED x16 np 4 (6 + 6): tuned / hygiene stock = 0.7940  (hygiene 0.91868, tuned 0.72947)
+series stock: np 1 0.05268 s (spread 1.8 %), np 2 0.03229 s (spread 1.8 %), np 4 0.02220 s (spread 1.6 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.05
+series x4: np 1 0.24795 s (spread 1.8 %), np 2 0.17000 s (spread 0.6 %), np 4 0.12821 s (spread 2.6 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.05
+series x16: np 1 1.17158 s (spread 0.2 %), np 2 0.89421 s (spread 0.6 %), np 4 0.73000 s (spread 0.5 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: solvers/pFinal/relTol = 0.05
+control pre-tuned vs series x16 np 4 0.73000: -0.00 % (rule +-3 %)
+control post-tuned vs series x16 np 4 0.73000: -0.14 % (rule +-3 %)
+end 2026-12-13T22:30:05Z
+== 461-X-oftuned-series-c4-d1 end 2026-12-13T22:30:05Z rc=0
