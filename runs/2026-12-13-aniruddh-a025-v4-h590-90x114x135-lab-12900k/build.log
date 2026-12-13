@@ -1,0 +1,16 @@
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/aniruddhs/bespoke-solvers/results/build-a025
+[  2%] Built target case_grid
+[ 19%] Built target ch395_core
+[ 51%] Built target chan_solver
+[ 56%] Built target test_config
+[ 60%] Built target ch395
+[ 65%] Built target test_core_mpi
+[ 75%] Built target test_m1
+[ 75%] Built target test_m2
+[ 80%] Built target test_m4
+[ 85%] Built target test_mg
+[ 95%] Built target test_procgrid
+[ 95%] Built target test_m3
+[100%] Built target channel395
