@@ -30,3 +30,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-12 22:26 UTC aniruddh: c184543 on PR #32: summary scale headline (FFT slower at scale; multigrid v6 weak 1.19-1.22 flat, strong 0.96-1.70), 13-Dec section in §7 (2-cycle operating point, F levers 1.32->1.09, sizing rule, v6, v3 so far, U+ sigma limitation), evidence index. Pending: v3 timing verdict (d1 325).
 - 2026-12-12 23:25 UTC aniruddh: v6 marked PROVISIONAL (orch 23:16Z: in-cache F); v7 F(n) and A-024 pending; #32 updated
 - 2026-12-13 00:16 UTC aniruddh: 4f00915: v7 replaces the provisional v6 in summary and section 7
+- 2026-12-13 04:08 UTC aniruddh: ec70d37: scorecard v5 (1.51x / 1.54x) in the preface, §1 table, §7 block and evidence index (PR #32).
