@@ -45,6 +45,8 @@
 //              fixed dt 0.3 statistics on the stock mesh (a007-cfl1-0); 1.2 does not (a007-cfl1-2)
 //   (no alias) time.pressure_stages all: all | last. last (O-016, Le & Moin 1991) projects only after the third RK3 stage,
 //              stages 1-2 use the guess's pressure gradient explicitly: 1 Poisson solve (4 all-to-alls) per step instead of 3
+//              13 (A-045, opt-in): projections at stages 1 and 3 only; stage 2 (a_2 = 2/15) uses the stage-1 pressure gradient
+//              explicitly and stage 3 projects with (a_2 + a_3) dt: 2 Poisson solves per step
 //   (no alias) time.pressure_guess previous: previous | extrapolated | zero, the pressure the stages of a last step use:
 //              p^n, p^n + r (p^n - p^(n-1)) (the first step of a run uses p^n, so a restart is not bitwise a continued run),
 //              or 0. Ignored with all
@@ -214,7 +216,8 @@ int run(Env& env) {
         const std::string pg = cfg.get<std::string>("time.pressure_guess", "previous");
         if (ps == "all") P.pressureStages = chan::PressureStages::All;
         else if (ps == "last") P.pressureStages = chan::PressureStages::Last;
-        else ch395::core::fatal(env, "time.pressure_stages: expected all or last (got '" + ps + "')");
+        else if (ps == "13") P.pressureStages = chan::PressureStages::Skip2;   // A-045
+        else ch395::core::fatal(env, "time.pressure_stages: expected all, last or 13 (got '" + ps + "')");
         if (pg == "previous") P.pressureGuess = chan::PressureGuess::Previous;
         else if (pg == "extrapolated") P.pressureGuess = chan::PressureGuess::Extrapolated;
         else if (pg == "zero") P.pressureGuess = chan::PressureGuess::Zero;
@@ -273,7 +276,7 @@ int run(Env& env) {
                 core::MgHaloPlan h;
                 // V-cycles per solve: the fixed count, or to tol at about 0.12 per V(2,1) (a015-agg-tests-lab-12900k-2)
                 const double cyc = P.mg.tol > 0 ? std::max(1.0, std::log(P.mg.tol) / std::log(0.12)) : double(P.mg.maxCycles);
-                h.exchanges = (P.pressureStages == chan::PressureStages::All ? 3.0 : 1.0) * cyc * (2.0 * (P.mg.pre + P.mg.post) + 2.0);
+                h.exchanges = (P.pressureStages == chan::PressureStages::All ? 3.0 : (P.pressureStages == chan::PressureStages::Skip2 ? 2.0 : 1.0)) * cyc * (2.0 * (P.mg.pre + P.mg.post) + 2.0);
                 h.levels = core::PoissonMG::levelCount(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], P.mg);
                 const auto ranked = core::rankMgGrids(env.size, gn[0], gn[1], gn[2], h, o.gridModel);
                 if (ranked.empty())

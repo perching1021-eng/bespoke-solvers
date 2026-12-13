@@ -239,7 +239,11 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
     banner(d, lastGuess ? "last" : "decomp");
     chan::Params P;   // channel395 defaults: nu 2e-5, dt 0.2, flow rate 0.1335
     P.les = les;      // M4: with WALE, nu_t must also be layout independent
-    if (lastGuess) {  // O-016
+    const bool skip2 = lastGuess && std::string(lastGuess) == "skip2";   // A-045: projections at stages 1 and 3 only
+    if (skip2) {
+        P.pressureStages = chan::PressureStages::Skip2;
+        if (d.rank == 0) std::printf("time.pressure_stages 13, dt %.2f\n", P.dt);
+    } else if (lastGuess) {  // O-016
         P.pressureStages = chan::PressureStages::Last;
         const std::string gs = lastGuess;
         P.pressureGuess = gs == "zero" ? chan::PressureGuess::Zero
@@ -284,7 +288,11 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
     const double divEnd = c.maxDiv();
     report(d, "decomp: still divergence-free after 20 steps", divEnd < (mg ? 1e-9 : 1e-12), fmt(" (%.1e)", divEnd));
     if (lastGuess) {
-        report(d, "last: one projection per step", c.timers.projections == 20, fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
+        if (skip2)
+            report(d, "13: two projections per step (stages 1 and 3)", c.timers.projections == 40,
+                   fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
+        else
+            report(d, "last: one projection per step", c.timers.projections == 20, fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
         report(d, "last: div U at round-off after every step", divMax < 1e-12, fmt(" (max %.2e)", divMax));
         report(d, "last: bulk velocity held after every step", bulkErr < 1e-13, fmt(" (max error %.2e)", bulkErr));
         // stable: the 'all' run of this test stays at CFL 0.74-0.78 (dt 0.3); an instability takes it past 1.5 within 20 steps

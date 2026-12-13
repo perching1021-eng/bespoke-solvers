@@ -258,6 +258,9 @@ void Channel::pressureGuess(double dt) {
 // (O-016, Le & Moin 1991) one projection at the end of the step. The stage weights a_s = gam + zet sum to 1, so the explicit
 // gradient terms add dt grad(p_guess) over the step, and the final projection with adt = dt makes p^{n+1} = p_guess + phi the
 // pressure over the step. The velocity it removes is the whole step's divergence (a projection does not depend on adt).
+// time.pressure_stages=13 (A-045, PressureStages::Skip2): stage 2 (the shortest, a_2 = 2/15) applies the gradient of the stage-1
+// pressure explicitly and does not project; stage 3 projects with (a_2 + a_3) dt, so p^3 = p^1 + phi is the pressure over stages 2-3
+// and the projection removes stages 2 and 3's divergence together (the O-016 mechanism on one stage).
 void Channel::step() {
     static const double gam[3] = {8.0 / 15, 5.0 / 12, 3.0 / 4};
     static const double zet[3] = {0.0, -17.0 / 60, -5.0 / 12};
@@ -265,6 +268,7 @@ void Channel::step() {
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     double shiftSum = 0;
     const bool last = P_.pressureStages == PressureStages::Last;
+    const bool skip2 = P_.pressureStages == PressureStages::Skip2;
     if (last) pressureGuess(dt);
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
@@ -299,10 +303,10 @@ void Channel::step() {
                 }
         std::swap(Rold_, Rnew_);
         timers.other += MPI_Wtime() - t1;
-        if (!last || s == 2) {
+        if (last ? s == 2 : !(skip2 && s == 1)) {
             t1 = MPI_Wtime();
             const double tr0 = poisson_ ? poisson_->transposeSeconds() : 0.0;
-            project(last ? dt : a * dt);
+            project(last ? dt : (skip2 && s == 2 ? (gam[1] + zet[1] + a) * dt : a * dt));
             timers.solve += MPI_Wtime() - t1;
             if (poisson_) timers.transpose += poisson_->transposeSeconds() - tr0;
             ++timers.projections;

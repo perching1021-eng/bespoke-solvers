@@ -20,7 +20,7 @@ namespace chan {
 enum class Forcing { None, FlowRate, Gradient };
 // O-016 (card pressure-once-per-rk-step, Le & Moin 1991): project after every RK3 stage (All), or only after the last (Last).
 // With Last, stages 1-2 use the guess's pressure gradient explicitly and the one projection removes the whole step's divergence.
-enum class PressureStages { All, Last };
+enum class PressureStages { All, Last, Skip2 };   // Skip2 (A-045): projections at stages 1 and 3 only
 enum class PressureGuess { Previous, Extrapolated, Zero };   // Last only: p^n (Le & Moin), linear extrapolation in time, or none
 // A-012 (card halo-only-multigrid-pressure): the direct FFT solver, or multigrid on the same operator (1 x 1 x pz grids).
 enum class PoissonSolver { Fft, Mg };
@@ -51,7 +51,7 @@ struct Timers {
     double rhs = 0, solve = 0, halo = 0, nut = 0, other = 0;
     double transpose = 0;   // part of solve: the Poisson solver's 4 all-to-all transposes
     double psolve = 0;      // part of solve: the Poisson solver alone (A-012: F = multigrid / FFT time per solve)
-    long projections = 0;   // Poisson solves inside step() (3 per step with PressureStages::All, 1 with Last)
+    long projections = 0;   // Poisson solves inside step() (3 per step with PressureStages::All, 2 with Skip2, 1 with Last)
 };
 
 class Channel {

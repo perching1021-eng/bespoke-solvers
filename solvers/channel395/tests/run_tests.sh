@@ -70,6 +70,8 @@ runs=(
   "m3-laste-4   4 test_m3 last $G 1,2,2 OUT last-extrapolated-4 extrapolated"
   "m3-lastz-1   1 test_m3 last $G 1,1,1 OUT last-zero-1 zero"
   "m3-lastz-4   4 test_m3 last $G 1,2,2 OUT last-zero-4 zero"
+  "m3-skip2-1   1 test_m3 last $G 1,1,1 OUT last-skip2-1 skip2"
+  "m3-skip2-4   4 test_m3 last $G 1,2,2 OUT last-skip2-4 skip2"
   "m4-wale-1    1 test_m4 wale $G 1,1,1"
   "m4-wale-4    4 test_m4 wale $G 1,2,2"
   "m4-wale-8    8 test_m4 wale $G 1,4,2"
