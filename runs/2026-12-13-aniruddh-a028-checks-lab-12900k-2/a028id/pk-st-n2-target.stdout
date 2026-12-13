@@ -1,0 +1,11 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=2 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a028id/pk-st-n2-target
+[     0.000s r0 WARN ] multigrid span 1.38 > 1.10 on 1 x 1 x 2: the hierarchy's critical-path work is 38 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 2, modelled compute 68.8 + halo 25.9 ms/step, multigrid span 1.38, x rows of 60 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.38)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 2, multigrid span 1.38
+[     0.019s r0 INFO ] Poisson: multigrid, levels 60x76x90 > [1x1x2 -> 1x1x1 ranks] > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed)
+[     0.019s r0 INFO ] channel395: mesh 60x76x90, ranks 2 (process grid 1x1x2), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.032s r0 INFO ] initial: bulk 0.133500  max|div| 1.46e-02  rms|div| 1.69e-03  CFL 1.690
+[     0.032s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.166s r0 INFO ]        3       0.55  0.967  0.1335000  7.9380e-06  0.002817  0.002820  1.02e-04  1.08e-05    44.73
+[     0.218s r0 INFO ] time per step 97.657 ms over 1 measured steps (max over ranks); per step, rank 0: 51.0 halo exchanges, 138.0 messages, 10140.5 kB; 0.0 all-to-alls (0.0 kB); 12.0 global reductions (incl. logging)
+[     0.222s r0 INFO ] done in 0.222 s; wrote /home/aniruddhs/bespoke-solvers/results/a028id/pk-st-n2-target/run.json
