@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 23:19 UTC (aniruddh)_
+_Updated: 2026-12-13 23:39 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -29,14 +29,16 @@ No change to defaults, cards or the headline unless stated.
   k0(p) probe drafted for A-055: `results/a055/prereg-k0p-draft.md` (not sent, not run: tomorrow).
 
 ### In flight
-- **A-058 (lab-2):** lab-2's OF tree had no `applications/` (only d1's has it): 465 / 467 built src libraries only (native 104 libs,
-  SPDP 104 libs, 0 errors; SPDP verified Field<float> on the binary); 466 stopped at its first check before any run. `applications/`
-  copied from d1 at 23:02 (manifest md5 equal). Queue: **470** (top-level Allwmake for OptNative + SPDP; binaries checked; DP Opt md5) →
-  **471** (= 466 native eval unchanged: rounding check, ABBA x16/stock, accuracy T_HALF 1500; out `results/of-native-eval-m2`) → **472**
-  (SPDP eval: solve check (both continuity maxima <= 10x DP, no maxIter hit), ABBA, accuracy; out `results/of-spdp-eval-m2`).
-  Pre-regs `results/of-native/prereg-a058-{native,spdp}.md`. Judge accuracy on the laptop:
-  `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent native=<fetched native-prof> --out <dir>`.
-  Decision per pre-reg: adopt as sensitivity series (d1 + lab-4 builds needed; lab-4's tree lacks applications/ too, d1's has it) iff checks pass and x16 ratio <= 0.97.
+- **A-058 (lab-2)**, record `a058-of-builds-checks-m2`. Both platforms complete (applications/ copied from d1; 282 bins / 151 libs each).
+  - **SPDP: pre-registered solve check FAILED** (472): continuity after the final corrector 10.99× DP (limit 10; the both-maxima reading was
+    fixed at 22:08, before the run; not loosened). Finding, untimed. A new SPDP evaluation needs a new pre-registration (orch / Aniruddh).
+  - **Native: rounding check FAILED** (471: 1.3e-5 > 1e-6; the threshold was below the solver tolerances, my error). **Amendment 1**
+    (`results/of-native/prereg-a058-native-amend1.md`, sent to orch 23:35 before running) **PASSED** in job 475: Opt-vs-Opt bitwise
+    identical; tight tolerances native vs Opt 5.6e-13. Job 475 now runs (2) the paired ABBA timing and (3) the accuracy, rules unchanged;
+    out `results/of-native-eval2-m2` on lab-2.
+  - Then: judge accuracy on the laptop with `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent
+    native=<fetched native-prof> --out <dir>`; timing from `timing.txt` (PAIRED x16 native/Opt); decision per the pre-reg (sensitivity
+    series on d1 + lab-4 iff accuracy equivalent AND x16 ratio <= 0.97; predicted 0.98, P 0.3). Register `a058-native-eval-m2`, tell orch.
 - **Speculative untimed builds** (only used if 471 / 472 pass): **473** on d1 and **474** on lab-4 build SPDP + OptNative platforms
   (lab-4 got applications/ from d1 at 23:16, manifest md5 equal). Outputs `results/of-builds-{d1,m4}`.
 
