@@ -1,8 +1,8 @@
 ---
 id: A-048
 title: Probe: AMD SGS model on the C2 pair 40x50x40 -> 60x76x60 (cell ratio 1.60 -> 1.33 if it passes)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -27,3 +27,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
+- 2026-12-13 15:58 UTC aniruddh: claimed
