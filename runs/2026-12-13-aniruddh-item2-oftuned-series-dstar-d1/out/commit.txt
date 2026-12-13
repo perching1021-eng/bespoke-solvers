@@ -1,0 +1,2 @@
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned Dstar (2 1 2)/(1 1 2), decomposition only: the primary rule's fallback (no C4-C9 passed): FOAM_SET [], DECOMP_N [4=2 1 2,2=1 1 2]
