@@ -30,3 +30,4 @@ That is a small item. Take it only if cheap.
 ## Notes log
 - 2026-12-13 13:34 UTC aniruddh: created
 - 2026-12-13 14:55 UTC aniruddh: claimed
+- 2026-12-13 14:58 UTC aniruddh: branch aniruddh/A-043-mg-agg-group a793dfe: MgOptions::aggGroup / poisson.mg_agg_group (default 2 = as before), aggSteps(), test_mg 3j. lab-2 job 389 queued (ctest, mpicount agg 2 vs 4 at 4x1x2 np 8 and 4x1x4 np 16, restart.bin agg 4 vs 2 and default vs main a674e2a)
