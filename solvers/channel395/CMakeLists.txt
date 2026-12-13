@@ -23,6 +23,11 @@ endif()
 if(CH395_NATIVE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   list(APPEND CH395_FLAGS -march=native)
 endif()
+# `#pragma omp simd` in the solver's kernels (A-005) without the OpenMP runtime: GCC, Clang and Intel's LLVM compiler honour it under -fopenmp-simd
+set(CH395_OMP_SIMD "")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|IntelLLVM")
+  set(CH395_OMP_SIMD -fopenmp-simd)
+endif()
 
 # --- build provenance baked into the binary (ends up in run.json)
 execute_process(COMMAND git describe --always --dirty --abbrev=10
@@ -61,10 +66,18 @@ find_library(FFTW3_LIBRARY fftw3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_library(chan_solver
   src/core/decomp.cpp src/core/comm.cpp src/core/fieldio.cpp src/core/transpose.cpp src/core/poisson_fft.cpp src/core/poisson_mg.cpp src/core/procgrid.cpp
-  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/stats.cpp)
+  src/case/grid.cpp src/case/pressure.cpp src/case/channel.cpp src/case/channel_rhs.cpp src/case/stats.cpp)
+# GCC only (tested with GCC 15.2): its PRE pass blocks vectorising the third `omp simd` loop of Channel::rhs ("latch block not empty");
+# off for that one file, all three vectorise (A-005, record a005-rhs-split-lab-12900k-4; results bitwise unchanged against main). Off for
+# the whole solver it slows WALE by ~24 %, so it is scoped to the file. Other compilers do not get it: they keep the portable `omp simd`
+# loops (with GCC's PRE on, 2 of 3 vectorise: momentum -32 %, record a005-rhs-simd-lab-12900k-2). solver_golden catches a compiler that
+# changes the answer.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  set_source_files_properties(src/case/channel_rhs.cpp PROPERTIES COMPILE_OPTIONS -fno-tree-pre)
+endif()
 target_include_directories(chan_solver PUBLIC src ${FFTW3_INCLUDE_DIR})
 target_link_libraries(chan_solver PUBLIC MPI::MPI_CXX ${FFTW3_LIBRARY})
-target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} -Wshadow)
+target_compile_options(chan_solver PRIVATE ${CH395_FLAGS} ${CH395_OMP_SIMD} -Wshadow)
 add_executable(channel395 src/case/main.cpp)
 target_link_libraries(channel395 PRIVATE chan_solver ch395_core)   # ch395_core: Env, config, timers, run.json
 target_compile_options(channel395 PRIVATE ${CH395_FLAGS} -Wshadow)
