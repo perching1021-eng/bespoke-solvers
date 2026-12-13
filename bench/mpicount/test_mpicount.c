@@ -34,6 +34,18 @@ int main(int argc, char **argv) {
         double x = 1.0, y;
         MPI_Scan(&x, &y, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     }
+    { /* A-056: a self-send pair (a local copy, not a message), a send to MPI_PROC_NULL (a no-op), and in-place collectives */
+        double s = 1.0, r = 0.0;
+        MPI_Request q[2];
+        MPI_Irecv(&r, 1, MPI_DOUBLE, rank, 2, MPI_COMM_WORLD, &q[0]);
+        MPI_Isend(&s, 1, MPI_DOUBLE, rank, 2, MPI_COMM_WORLD, &q[1]);
+        MPI_Waitall(2, q, MPI_STATUSES_IGNORE);
+        MPI_Send(&s, 1, MPI_DOUBLE, MPI_PROC_NULL, 3, MPI_COMM_WORLD);
+        int g[2 * 64] = {0}, mine[3] = {1, 2, 3}, all[3 * 64] = {0};
+        MPI_Allgather(MPI_IN_PLACE, 0, MPI_DATATYPE_NULL, g, 2, MPI_INT, MPI_COMM_WORLD);   /* 2 ints of own block */
+        MPI_Gather(rank == 0 ? MPI_IN_PLACE : mine, 3, MPI_INT, all, 3, MPI_INT, 0, MPI_COMM_WORLD);   /* root: 0 bytes */
+        MPI_Scatter(all, 3, MPI_INT, rank == 0 ? MPI_IN_PLACE : mine, 3, MPI_INT, 0, MPI_COMM_WORLD);  /* root: 0 bytes */
+    }
     free(a);
     free(b);
     MPI_Finalize();
