@@ -231,6 +231,7 @@ int run(Env& env) {
         P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
         P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
         P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
+        P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     o.init = cfg.get<std::string>("run.init", "laminar");
@@ -355,6 +356,7 @@ int run(Env& env) {
         env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
         env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
+        env.info["poisson_mg_ghost_interp"] = P.mg.ghostInterp ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
