@@ -8,7 +8,8 @@
 # before (function objects on, runTimeModifiable true, log through tee). The header line records the mode (hygiene=1/0).
 # Env FOAM_SET: dictionary edits for the tuned-OpenFOAM screen (ADR-0004 rule 2; external review ITEM 2), as in run_accuracy.sh:
 # ';'-separated FILE:ENTRY=VALUE, e.g. "system/fvSolution:solvers/pFinal/relTol=0.05;system/fvSolution:PIMPLE/nCorrectors=1".
-# Env DECOMP_N: the simple decomposition's (nx ny nz), e.g. "2 1 2" (default: 1 x py x pz as below). Both are echoed as
+# Env DECOMP_N: the simple decomposition's (nx ny nz), e.g. "2 1 2" (default: 1 x py x pz as below), or a per-NP map for a series
+# over several NP, e.g. "4=2 1 2,2=2 1 1" (an NP not listed takes the default). Both are echoed as
 # '# run_baseline: set ...' and '# run_baseline: decomposition ...' lines on stdout, so each run's stdout.txt records them.
 set -euo pipefail
 NP="${1:?NP}"; STEPS="${2:?STEPS}"; TAG="${3:-run}"
@@ -81,6 +82,11 @@ if [ "$NP" -gt 1 ]; then
   if [ "$METHOD" = simple ]; then
     read -r PY PZ < <(python3 -c "import math;n=$NP;pz=max(d for d in range(1,int(math.isqrt(n))+1) if n%d==0);print(n//pz,pz)")
     DN="${DECOMP_N:-1 $PY $PZ}"
+    if [[ "$DN" == *=* ]]; then   # per-NP map: pick this NP's entry, else the default
+      DM="$DN"; DN="1 $PY $PZ"
+      IFS=',' read -ra DMS <<< "$DM"
+      for e in "${DMS[@]}"; do [ "${e%%=*}" = "$NP" ] && DN="${e#*=}"; done
+    fi
     read -r DX DY DZ <<< "$DN"
     [ "$((DX * DY * DZ))" = "$NP" ] || { echo "run_baseline: DECOMP_N '$DN' is not $NP subdomains" >&2; exit 2; }
     # v2606 ships 'coeffs', and '-set simpleCoeffs/n' fails if simpleCoeffs is absent; simpleCoeffs wins over coeffs.
