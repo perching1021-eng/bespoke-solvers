@@ -1,0 +1,24 @@
+---
+id: A-054
+title: Fix (ITEM 3): FP64 multigrid levels where FP32 loses the x-z shift (poisson.mg_fp64_shift, default 2^-20; bitwise on scorecard meshes)
+status: open
+owner: 
+phase: 1d
+module: solvers/channel395/src/core
+depends: []
+created: 2026-12-13 by aniruddh
+updated: 2026-12-13
+---
+
+External review ITEM 3, the fix (orch's plan, 2026-12-13). The probe confirmed the problem: record item3-fp32-coarse-shift-probe. At p = 1e6 the mixed 2-cycle residual is 256x / 1331x the FP64 one, then the cycles diverge. The onset is at p = 1e5.
+
+**Change.** In the mixed multigrid, a level whose $\min_j |diag/b_j| = 2(c_x + c_z)/\max_j |b_j|$ is below `poisson.mg_fp64_shift` (default $2^{-20}$; 0 = off) runs in FP64, and so does every coarser level. The FP32 V-cycle hands off to the FP64 sub-hierarchy at the first such level: copy the rhs and phi in, run the FP64 cycle, copy phi out. If level 0 trips, the solve is FP64 throughout (mixed off).
+
+**Bitwise requirement.** No level trips on the scorecard meshes (stock / x4 / x16 at np 1, 2, 4). The code path is then unchanged: restart.bin is bitwise equal to the base, and the check runs on a lab.
+
+**Test.** test_mg: on an emulated weak-problem mesh where levels trip, mixed matches FP64 convergence. The threshold set to 0 reproduces the stall.
+
+**Accept.** Bitwise on the scorecard meshes; the probe's p = 1e5 / 1e6 rows within 2x of FP64 with the fix. Otherwise it lands opt-in.
+
+## Notes log
+- 2026-12-13 20:27 UTC aniruddh: created
