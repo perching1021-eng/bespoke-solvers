@@ -28,18 +28,49 @@
 > fewer passes (A-032). It is **CLAIMABLE, replicated: 1.72× and 1.76× at x16 on 4 cores** (disagreement 2 %). The step ratio against
 > v5 was predicted (0.877) before the runs and measured at 0.880 and 0.874.
 >
+> **Then scorecard v7** (`scorecard-v7-a036`, §7). Ours runs on a coarser mesh: 40×50×48 per box, i.e. 1.60× pimpleFoam's cells
+> instead of 6.84×. The mesh was selected in A-036 and confirmed on an independent realisation, and every gate was rerun with the face
+> statistic (disclosed, §1). The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
+> from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. The at-scale
+> projection on this mesh (v9) is pending.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
-> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×) and v6 (1.72× /
-> 1.76×), each replicated on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
+> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
+> 1.76×) and v7 (15.39× / 15.93×), each replicated on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
-- **Measured, replicated on 2 identical desktops (same model): 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
+- **Measured, replicated on 2 identical desktops (same model): 15.39× and 15.93×** (scorecard v7, `scorecard-v7-a036`, §7).
+  - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
+    accuracy (3 % apart). Every one of the 18 points is above 7× (stock 7.0–8.6×, x4 8.5–13.1×, x16 9.8–15.9×).
+  - **How the number is made** (x16, 4 cores, measured; $c$ = time per step ÷ cells):
+    $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
+    = \frac{1003\ \mathrm{ns}}{57.8\ \mathrm{ns}} \cdot \frac{1}{1.60} \cdot \frac{0.2839}{0.2} = 17.4 \times 0.625 \times 1.420 = 15.39$$
+    On the second desktop: 18.0 × 0.625 × 1.420 = 15.93.
+  - **What changed from v6 (1.72×): mostly the mesh, not new code.** Ours now runs on 40×50×48 per box, 1.60× pimpleFoam's cells
+    instead of 6.84× (O-019, A-036; the cell-ratio bullet below). The jump from v6, ×8.95, has three factors:
+    - fewer cells, ×4.28;
+    - a larger stable time step on the coarser mesh, ×1.62;
+    - a cheaper cell-step on the smaller blocks, ×1.29.
+  - **Accuracy:** every gate was rerun on 40×50×48 with the face statistic. The card uses an independent confirmation realisation,
+    `a036-c1-confirmation-noise029`; the selection realisation also passes. The binding quantity is $w'^+$, 0.106 against a bar of
+    0.145.
+  - **Disclosed in the card:**
+    - The first build (`scorecard-v7-a036-r0`) failed one spread point on the first desktop (5.7 % > 5 %) while its CPU was
+      thermally throttling. One re-time of that size had its outcome rule fixed beforehand and passed (spread ≤ 2.2 %,
+      `a036-v7-retime-d1-lab-12900k`).
+    - The pre-registered prediction, 11.9× / 12.2×, missed by 23–24 % on the fast side. About three quarters of the miss is the
+      pressure solve on the new mesh; about a fifth is a known change (A-034) that the prediction left out.
+    - The smallest runs last about 9 s.
+  - **Scope:** two desktops, at most 4 cores. **At-scale projection pending (v9).** The multigrid projections below were calibrated
+    on the old 60×76×90 mesh and do not describe v7.
+  - The six replicated or single-machine CLAIMABLE scorecards are in the table below.
+- **Before v7, on the 60×76×90 mesh: 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
   - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (2 % apart). Scorecard v5 had 1.51× and 1.54×, and v4 1.43× on both.
   - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel and fewer passes over
     memory.
-  - The five CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
+  - The CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
 
     | scorecard | pressure solve and changes | machines | x16 np 1 / 2 / 4 | headline |
     |---|---|---|---|---|
@@ -47,14 +78,16 @@
     | v3 (`scorecard-v3-a014`) | multigrid, FP64, 2 fixed V(2,1) cycles (ADR-0009) | 1 (d1), NOT REPLICATED | 0.81 / 0.93 / 0.96× | 0.96× (a 4 % slowdown) |
     | v4 (`scorecard-v4-a025`) | multigrid, FP32 cycles (amendment 2) + vectorised momentum (A-005) | 2 identical desktops (same model), 1 % apart | 1.22 / 1.42 / 1.43× (d1) | 1.43× |
     | v5 (`scorecard-v5-a029`) | v4 + fused FP32-cycle outer loop (A-026) + block chooser (A-028) | 2 identical desktops (same model), 2 % apart | 1.25 / 1.47 / 1.51× (d1) | 1.51× / 1.54× |
-    | **v6 (`scorecard-v6-a033`)** | **v5 + smoother sweep pair in one pass (A-030) + row-by-row restriction (A-031) + projection in fewer passes (A-032)** | **2 identical desktops (same model), 2 % apart** | **1.32 / 1.61 / 1.72×** (d1) | **1.72× / 1.76×** |
+    | v6 (`scorecard-v6-a033`) | v5 + smoother sweep pair in one pass (A-030) + row-by-row restriction (A-031) + projection in fewer passes (A-032) | 2 identical desktops (same model), 2 % apart | 1.32 / 1.61 / 1.72× (d1) | 1.72× / 1.76× |
+    | **v7 (`scorecard-v7-a036`)** | **v6 + WALE under `omp simd` (A-034); MESH 40×50×48 (cell ratio 1.60, was 6.84), all gates rerun** | **2 identical desktops (same model), 3 % apart** | **10.18 / 13.18 / 15.39×** (d1) | **15.39× / 15.93×** |
 
-    v3 to v6 use the same meshes, windows, restarts and pimpleFoam timings as v2. v4 adds pimpleFoam re-timed on the second desktop;
+    v3 to v6 use the same meshes, windows, restarts and pimpleFoam timings as v2. v7 changes ours' mesh and reruns every gate; its
+    pimpleFoam timings are v6's, re-checked within 0.41 %. v4 adds pimpleFoam re-timed on the second desktop;
     v5 and v6 re-check it at x16 on 4 cores, within 0.33 %. At the smallest size ours stays below 1× (v6: 0.78–0.95×; §7).
 - **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
-- **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
+- **PROJECTED, network ASSUMED, on the 60×76×90 mesh of scorecards v2–v6 (v7's projection, v9, is pending): with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
   - Multigrid (`o017-layout-projection-v8c`). Ours is calibrated on the multigrid runs themselves, on the build of scorecard v4, on blocks of the shape
     a run sized for the hierarchy has, and with the multigrid's own measured latency exposure:
@@ -78,7 +111,7 @@
     0.97× / 0.59× / 0.40× (strong) and 0.90× / 0.79× / 0.63× (weak) (`scorecard-v2-sens-bw2x`). The deficit narrows but stays: it
     is not an artefact of the assumption.
 
-**Why the measured speedup is modest.**
+**Why the measured speedup was modest up to v6** (and what changed in v7).
 - Per cell and time step, ours is 6.7× (1 core) to 9.9× (4 cores) cheaper than pimpleFoam at x16 (`scorecard-v2-o014`).
 - But the scorecard mesh has 6.84× pimpleFoam's cells per box (60×76×90 against 40×50×30), and our time step is 1.15× smaller
   (0.174 against 0.2). So on 1 core ours comes out at about 0.85×; the 1.26× on 4 cores comes from pimpleFoam scaling worse on this
@@ -100,7 +133,7 @@
     (initial-noise amplitude `run.noise` 0.29 instead of 0.3), drawn once under a rule fixed beforehand, passed every gate again
     (`a036-c1-confirmation-noise029`); its refinement change in $u'^+$ was +0.013, against +0.016 in the first. The probability we had
     put on it passing was about 0.4. Scorecard v7 times 40×50×48 under its own pre-registration; both realisations are reported.
-  - **No speedup is claimed from this.** A scorecard on 40×50×48 needs its own pre-registration (in preparation).
+  - **Scorecard v7 is that pre-registered card:** CLAIMABLE, 15.39× / 15.93× (the headline above, §7).
 - **B.3b stays as it is (decision A, Aniruddh, 13 December).** Dropping part (a) after seeing that pimpleFoam passes it and ours does not
   on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
   window-halves σ, 40×50×60 → 60×76×90 will be re-tested for both codes under the same rule.
@@ -662,6 +695,29 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   - **Predicted, then measured** (ours' step, v6 ÷ v5): x16 on 4 cores 0.877 predicted, 0.880 and 0.874 measured. Each predicted point
     is within ±2 % on both desktops. The three changes compose as their separate same-binary tests said. They help the largest
     problem most, because there the arrays are furthest out of cache.
+- **Scorecard v7** (A-036, `scorecard-v7-a036`).
+  - **What it changes:** ours' mesh. The spec change is `box_cells` only, 60×76×90 → 40×50×48 (PR #120), and no gate or threshold
+    changed. The code is v6's build plus A-034 (WALE under `omp simd`, rounding-level, checked by A-035) and the face-statistics output.
+    Pre-registered with the other agent (A-036, draft 1), including a predicted time for each point.
+  - **Gates:** all rerun on the confirmation realisation (`a036-c1-confirmation-noise029`): accuracy on 40×50×48, refinement on
+    60×76×72, and the 590 hold-out. Face statistic, own $u_	au$. The selection realisation also passes (`cell-ratio.md`).
+  - **Timing:**
+    - `a036-v7perf-lab-12900k` and `a036-v7perf-lab-12900k-4`.
+    - The first desktop's stock size comes from the one pre-approved re-time, `a036-v7-retime-d1-lab-12900k`. The first build,
+      `scorecard-v7-a036-r0`, was NOT CLAIMABLE on that point under thermal throttling and stays registered.
+    - The pimpleFoam controls were −0.25 %, −0.41 % and +0.19 % from the series.
+  - **Verdict:** **CLAIMABLE, replicated on 2 identical machines (same model)**. Headline x16 np 4: **15.39× and 15.93×** (3 % apart).
+
+    | size | np 1 | np 2 | np 4 | np 1 / 2 / 4, second desktop |
+    |---|---|---|---|---|
+    | stock | 7.09× | 7.53× | 8.11× | 7.04 / 7.47 / 8.58× |
+    | x4 | 8.55× | 10.74× | 12.27× | 8.52 / 10.73 / 13.09× |
+    | x16 | 10.18× | 13.18× | **15.39×** | 9.76 / 13.18 / **15.93×** |
+
+  - **Predicted, then measured:** x16 on 4 cores, 115.1 / 111.5 ms predicted, 88.85 / 85.25 ms measured: a miss of 23–24 % on the
+    fast side, outside the ±10 % band. The per-kernel timers place about three quarters of the miss in the pressure solve, mostly
+    from the new mesh (smaller $N_y$, shorter rows), with the grid pick worth only 3–7 %. About a fifth is SGS: A-034's known effect
+    was left out of the prediction.
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
