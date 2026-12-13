@@ -1,0 +1,38 @@
+== 381-X-a041-check2-d1 slot X start 2026-12-13T14:20:16Z load 0.72
+db7adf6 solver(poisson_mg): A-041 2-deep sweeps only on levels with even global x and z counts (odd:
+== build native () 2026-12-13T14:20:17Z
+ctest rc=0
+100% tests passed out of 12
+PASS  mg-ca-smooth-mg      ranks=1  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 10.2857143 vs 10.2857143)
+PASS  mg-ca-smooth-mg      ranks=4  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 115.285714 vs 127.285714)
+PASS  mg-ca-smooth-mg-last ranks=4  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 41.2857143 vs 45.2857143)
+m2 rc=0
+native stock np 4 px auto: restart.bin IDENTICAL | grid  1 x 1 x 4 | halo exchanges/step 115.1 vs 163.1
+native stock np 4 px 2: restart.bin IDENTICAL | grid  2 x 1 x 2 | halo exchanges/step 109.1 vs 157.1
+native x16 np 4 px auto: restart.bin IDENTICAL | grid  1 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+native x16 np 8 px auto: restart.bin IDENTICAL | grid  2 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+native x16 np 8 px 4: restart.bin IDENTICAL | grid  4 x 1 x 2 | halo exchanges/step 163.1 vs 235.1
+== mpicount 2026-12-13T14:22:08Z
+mpc-x16-n8-pxauto: per rank (mean) per step, ca_smooth true vs false
+  Allreduce  calls      7.00 vs      7.00 (+0.0 %)   bytes           56 vs           56 (+0.0 %)
+  Gather     calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Irecv      calls    592.00 vs    856.00 (-30.8 %)   bytes      7896650 vs      7210200 (+9.5 %)
+  Isend      calls    592.00 vs    856.00 (-30.8 %)   bytes      7896650 vs      7210200 (+9.5 %)
+  Scatter    calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Waitall    calls    294.00 vs    426.00 (-31.0 %)   bytes            0 vs            0 (+0.0 %)
+mpc-x16-n8-px4: per rank (mean) per step, ca_smooth true vs false
+  Allreduce  calls      7.00 vs      7.00 (+0.0 %)   bytes           56 vs           56 (+0.0 %)
+  Gather     calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Irecv      calls    592.00 vs    856.00 (-30.8 %)   bytes      7631050 vs      7016650 (+8.8 %)
+  Isend      calls    592.00 vs    856.00 (-30.8 %)   bytes      7631050 vs      7016650 (+8.8 %)
+  Scatter    calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Waitall    calls    294.00 vs    426.00 (-31.0 %)   bytes            0 vs            0 (+0.0 %)
+== build generic (-DCH395_NATIVE=OFF) 2026-12-13T14:22:28Z
+m2 rc=0
+generic stock np 4 px auto: restart.bin IDENTICAL | grid  1 x 1 x 4 | halo exchanges/step 115.1 vs 163.1
+generic stock np 4 px 2: restart.bin IDENTICAL | grid  2 x 1 x 2 | halo exchanges/step 109.1 vs 157.1
+generic x16 np 4 px auto: restart.bin IDENTICAL | grid  1 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+generic x16 np 8 px auto: restart.bin IDENTICAL | grid  2 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+generic x16 np 8 px 4: restart.bin IDENTICAL | grid  4 x 1 x 2 | halo exchanges/step 163.1 vs 235.1
+end 2026-12-13T14:24:57Z
+== 381-X-a041-check2-d1 end 2026-12-13T14:24:57Z rc=0

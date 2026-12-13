@@ -1,0 +1,70 @@
+== 380-X-a041-check-d1 slot X start 2026-12-13T14:13:55Z load 0.00
+ff53a43 solver(poisson_mg): A-041 smoothPairCA parameter named exch (no -Wshadow risk with core::exc
+== build native () 2026-12-13T14:13:56Z
+ctest rc=8
+83% tests passed, 2 tests failed out of 12
+FAIL  m2-mg-1      ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-1.log)
+FAIL  m2-mg-2      ranks=2  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-2.log)
+FAIL  m2-mg-3      ranks=3  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-3.log)
+FAIL  m2-mg-6      ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-6.log)
+FAIL  m2-mg90-1    ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90-1.log)
+FAIL  m2-mg90-5    ranks=5  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90-5.log)
+FAIL  m2-mgxz-4    ranks=4  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-4.log)
+FAIL  m2-mgxz-6    ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-6.log)
+FAIL  m2-mgxz-8    ranks=8  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-8.log)
+FAIL  m2-mg90xz-6  ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90xz-6.log)
+FAIL  mg-ca-smooth-mg      ranks=1  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/restart/ca-np1-mg/on vs /home/aniruddhs/bespoke-solvers/results/build-a041-
+FAIL  mg-ca-smooth-mg      ranks=4  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/restart/ca-np4-mg/on vs /home/aniruddhs/bespoke-solvers/results/build-a041-
+FAIL  mg-ca-smooth-mg-last ranks=4  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/restart/ca-np4-mg-last/on vs /home/aniruddhs/bespoke-solvers/results/build-
+m2 rc=8
+      1 FAIL  m2-mg-1      ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-1.log)
+      1 FAIL  m2-mg-2      ranks=2  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-2.log)
+      1 FAIL  m2-mg-3      ranks=3  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-3.log)
+      1 FAIL  m2-mg-6      ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg-6.log)
+      1 FAIL  m2-mg90-1    ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90-1.log)
+      1 FAIL  m2-mg90-5    ranks=5  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90-5.log)
+      1 FAIL  m2-mg90xz-6  ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mg90xz-6.log)
+      1 FAIL  m2-mgxz-4    ranks=4  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-4.log)
+      1 FAIL  m2-mgxz-6    ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-6.log)
+      1 FAIL  m2-mgxz-8    ranks=8  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-native/test-out/m2-mgxz-8.log)
+      1 The following tests FAILED:
+native stock np 4 px auto: restart.bin DIFFERS | grid  1 x 1 x 4 | halo exchanges/step 115.1 vs 163.1
+native stock np 4 px 2: restart.bin DIFFERS | grid  2 x 1 x 2 | halo exchanges/step 109.1 vs 157.1
+native x16 np 4 px auto: restart.bin DIFFERS | grid  1 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+native x16 np 8 px auto: restart.bin DIFFERS | grid  2 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+native x16 np 8 px 4: restart.bin DIFFERS | grid  4 x 1 x 2 | halo exchanges/step 163.1 vs 235.1
+== mpicount 2026-12-13T14:15:50Z
+mpc-x16-n8-pxauto: per rank (mean) per step, ca_smooth true vs false
+  Allreduce  calls      7.00 vs      7.00 (+0.0 %)   bytes           56 vs           56 (+0.0 %)
+  Gather     calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Irecv      calls    592.00 vs    856.00 (-30.8 %)   bytes      7896650 vs      7210200 (+9.5 %)
+  Isend      calls    592.00 vs    856.00 (-30.8 %)   bytes      7896650 vs      7210200 (+9.5 %)
+  Scatter    calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Waitall    calls    294.00 vs    426.00 (-31.0 %)   bytes            0 vs            0 (+0.0 %)
+mpc-x16-n8-px4: per rank (mean) per step, ca_smooth true vs false
+  Allreduce  calls      7.00 vs      7.00 (+0.0 %)   bytes           56 vs           56 (+0.0 %)
+  Gather     calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Irecv      calls    592.00 vs    856.00 (-30.8 %)   bytes      7631050 vs      7016650 (+8.8 %)
+  Isend      calls    592.00 vs    856.00 (-30.8 %)   bytes      7631050 vs      7016650 (+8.8 %)
+  Scatter    calls      9.00 vs      9.00 (+0.0 %)   bytes        45000 vs        45000 (+0.0 %)
+  Waitall    calls    294.00 vs    426.00 (-31.0 %)   bytes            0 vs            0 (+0.0 %)
+== build generic (-DCH395_NATIVE=OFF) 2026-12-13T14:16:10Z
+m2 rc=8
+      1 FAIL  m2-mg-1      ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg-1.log)
+      1 FAIL  m2-mg-2      ranks=2  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg-2.log)
+      1 FAIL  m2-mg-3      ranks=3  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg-3.log)
+      1 FAIL  m2-mg-6      ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg-6.log)
+      1 FAIL  m2-mg90-1    ranks=1  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg90-1.log)
+      1 FAIL  m2-mg90-5    ranks=5  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg90-5.log)
+      1 FAIL  m2-mg90xz-6  ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mg90xz-6.log)
+      1 FAIL  m2-mgxz-4    ranks=4  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mgxz-4.log)
+      1 FAIL  m2-mgxz-6    ranks=6  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mgxz-6.log)
+      1 FAIL  m2-mgxz-8    ranks=8  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a041-generic/test-out/m2-mgxz-8.log)
+      1 The following tests FAILED:
+generic stock np 4 px auto: restart.bin DIFFERS | grid  1 x 1 x 4 | halo exchanges/step 115.1 vs 163.1
+generic stock np 4 px 2: restart.bin DIFFERS | grid  2 x 1 x 2 | halo exchanges/step 109.1 vs 157.1
+generic x16 np 4 px auto: restart.bin DIFFERS | grid  1 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+generic x16 np 8 px auto: restart.bin DIFFERS | grid  2 x 1 x 4 | halo exchanges/step 163.1 vs 235.1
+generic x16 np 8 px 4: restart.bin DIFFERS | grid  4 x 1 x 2 | halo exchanges/step 163.1 vs 235.1
+end 2026-12-13T14:18:41Z
+== 380-X-a041-check-d1 end 2026-12-13T14:18:41Z rc=0
