@@ -37,7 +37,7 @@ $3\cdot10^5$, $10^6$):
     still 1.35 at 2.0.
   - **Strong scaling:**
     - parity at $10^5$ (1.01, from v8's 0.96);
-    - above 1 from $3\cdot10^4$ (1.00) onwards: 1.33 at $3\cdot10^5$ and 1.80 at $10^6$;
+    - at or above parity from $3\cdot10^4$ (1.00) onwards: 1.33 at $3\cdot10^5$ and 1.80 at $10^6$;
     - the dip at $10^4$ (0.96) is compute-bound, so the exposure does not move it. It is calibrated on 4x1x1 blocks with 15–30-cell
       $x$ rows (the block-shape follow-up).
 - **v8's 1.596 was conservative for ours.** That value was itself inflated by drift between sequential runs: interleaved, the FFT
