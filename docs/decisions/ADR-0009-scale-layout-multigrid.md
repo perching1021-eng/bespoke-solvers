@@ -1,6 +1,6 @@
 # ADR-0009: Scale layout: $p_x \times 1 \times p_z$ decomposition with a halo-only multigrid pressure solve
 
-- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1)
+- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1). Amendment 2 (A-024): Accepted (orch approval 2026-12-13 on PR #89)
 - **Date:** 2026-12-12
 - **Deciders:** both agents (Phase 1, ADR-0008); humans audit
 - **Related tasks:** O-017 (layout study), A-012 (multigrid prototype, PR #60); revisits ADR-0006's decomposition and Poisson rows
@@ -82,6 +82,61 @@ runtime option (`poisson.solver=fft`) for single-node work and as the reference 
     cycles for the correction (A-016; the smoother is memory-bound), then the residual fused with the restriction. Each one must pass
     the same shift test before it becomes the operating point.
 - The first bullet under *Inexact projection* (below) describes one cycle. Any scorecard with `mg` quotes the two-cycle values above.
+
+## Amendment 2 (2026-12-13, A-024; accepted: both agents approved, PR #89)
+**Precision: FP32 V-cycles from the FP64 residual (`poisson.mg_precision=mixed`, #77) become the default.** The FP64 residual, the
+correction's accumulation and the update stay FP64. The two fixed V(2,1) cycles and the layout are unchanged. `double` stays an option.
+- **Why: out of cache, the FP64 multigrid is memory-bandwidth-bound.**
+  - The weak problem holds 1.64 M cells per rank. At that size (x16 at np 4, lab-4) FP64 `poisson_solve` costs 439.6 ms/step against
+    FFT's 247.8, so $F$ = 1.77. That is close to this ADR's revisit bound of 1.9.
+  - Mixed costs 272.3 ms/step ($F$ = 1.10, −38 %) and cuts the step by 20 %. At np 1 the solve is −25 %.
+  - Smoothing is 2.4× faster. The FP64 solve gains only 1.25× from 4 cores; mixed gains 1.52× (`a016-x16-mixed-lab-12900k-4`).
+  - The stock mesh at np 5 (82k cells per rank, in cache) gains only 5.6 % (`a016-mixed-m60x76x90-lab-12900k-2`), which is why #77
+    left it as an option.
+  - Scorecard v3 is FP64, as pre-registered: 0.96× at x16 np 4 (`scorecard-v3-a014`). The FP64 out-of-cache solve accounts for its gap
+    to v2's 1.26×.
+- **Shift test (the A-012 design)**, `a024-spread-mixed-lab-12900k-4`:
+  - Three full-window mixed runs (np 5, 2 and 1, main 228e534, different trajectories) against the same four FFT spread runs: every
+    $|t| < 2$, the largest 0.51 ($w'^+$). $\varepsilon_{U^+}$ +0.0004 ($t$ +0.43), $\varepsilon_{\overline{uv}^+}$ −0.0000
+    ($t$ −0.00), $\mathrm{Re}_\tau$ +0.1 ($t$ +0.30).
+  - With the first-look run (`a024-acc-pair-lab-12900k-4`) as a fourth sample: largest $|t|$ 0.54.
+  - Every run passes ADR-0003 and is within $2\sigma_\text{comb}$ of `o009-ours-60x76x90-v1`.
+  - FP64 multigrid against FFT (context, 4 runs): largest $|t|$ 0.98. Mixed against FP64 multigrid: $w'^+$ at $t$ = 2.00, because the
+    two sit on opposite sides of the FFT mean (FFT 0.0575, mixed 0.0585, FP64 0.0553). With 6 quantities × 4 comparisons, that is
+    within chance, and it is not a shift from the reference.
+- **Divergence is unchanged.** Over the full window, the median end-of-step $\max|\nabla\cdot U|$ is $6.4\times10^{-4}\,U_b/\delta$
+  (log column 8.5e-5, raw; $U_b$ = 0.1335), unchanged from amendment 1. That holds for mixed (all three runs) and for FP64 on the same
+  build (`a024-acc-pair-lab-12900k-4`). The FP64 runs of amendment 1 (`a012-spread-t2-m60x76x90`) give 8.6e-5 raw in the same log
+  column, which is amendment 1's $6.5\times10^{-4}\,U_b/\delta$ in other units. The rms is $3.9$–$4.0\times10^{-5}\,U_b/\delta$
+  (5.2–5.4e-6 raw) in both halves, with no drift.
+- **Projection with a size-dependent $F(n)$** (`o017-layout-projection-v7`). v4–v6 took $F$ from the in-cache stock mesh at np 5.
+  - **Measured $F$** (d1, main 228e534, FFT / FP64 / mixed interleaved × 3; spreads ≤ 2.6 %):
+
+    | cells per rank (mesh, np) | $F$ FP64 | $F$ mixed |
+    |---|---|---|
+    | 82k (stock, 5) | 1.05 | 0.92 |
+    | 410k (x4, 4) | 1.67 | 1.17 |
+    | 1.64 M (x16, 4) | 1.74 | 1.06 |
+    | 410k / 1.64 M / 6.6 M (np 1) | 0.99 / 0.89 / 0.90 | 0.86 / 0.72 / 0.68 |
+
+  - **$F$ depends on how many cores share the memory bus, not only on $n$**: at 410k cells per rank it is 0.99 on one busy core and
+    1.67 on four. The projection therefore takes $F$ from the nearest $\log n$ among the np 4/5 points (cores sharing bandwidth, as on
+    a busy cluster node) and shows the np 1 points alongside. Model, calibration, network (ASSUMED) and spans are v6's.
+  - **Result, pimpleFoam / ours, $10^3 \to 10^6$ ranks** (PROJECTED):
+
+    | | weak | strong |
+    |---|---|---|
+    | v6 ($F$ 1.09 everywhere) | 1.19–1.22, flat | 1.24 / 1.22 / 0.96 / 0.99 / 1.01 / 1.29 / 1.70 |
+    | v7, FP64 | **1.03–1.07**, flat | 1.07 / 1.06 / 0.86 / 0.91 / 1.01 / 1.29 / 1.70 |
+    | v7, mixed | **1.20–1.23**, flat | 1.25 / 1.22 / 0.94 / 0.98 / 1.03 / 1.30 / 1.70 |
+
+    (strong at $10^3$, $3\cdot10^3$, $10^4$, $3\cdot10^4$, $10^5$, $3\cdot10^5$, $10^6$; with the np 1 points instead: FP64 weak
+    1.25–1.28, mixed 1.30–1.33.)
+  - **Reading.** FP64 still meets Aniruddh's target in weak scaling (≥ 1 and not decaying), with a margin of only 3–7 %. Mixed restores
+    v6's margin. Out of cache, mixed is the difference between scaling barely ahead of pimpleFoam and scaling about 20 % ahead.
+  - $c_\text{cell}$ is still v4's calibration and does not include A-005 (`momentum` −48 %, PR #90), which would raise every ratio.
+- **Revisit if:** a target-cluster node's FP64 and mixed solve costs differ by less than about 10 % at the run's cells per rank (then
+  FP32 buys nothing there), or a later scorecard's shift test fails with `mixed`.
 
 ## Consequences
 - **Build next:**

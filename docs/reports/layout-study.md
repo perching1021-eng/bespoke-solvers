@@ -5,6 +5,16 @@ with the network and the model's layout parameters ASSUMED. The multigrid inputs
 **measured** (A-012). Nothing here is a speedup against pimpleFoam. Records: `o017-layout-projection-v2`, and `o017-layout-projection-v3`
 (multigrid with the measured inputs; O-016 dropped, since it is not adopted)._
 
+> **Superseded in part by v7 (2026-12-13, `o017-layout-projection-v7`):** v3 here, and v4–v6 in ledger §4, took $F$ from the stock mesh at
+> np 5. That is 82k cells per rank, which fits in cache. v7 measures $F$ at 82k–6.6 M cells per rank (FFT, FP64 and mixed multigrid; d1,
+> main 228e534) and picks it per $p$ from the points with 4–5 busy cores:
+> - Out of cache, the FP64 multigrid is bandwidth-bound: $F$ is 1.67 at 410k cells per rank and 1.74 at 1.64 M, against 1.05 in cache.
+> - So the FP64 ratio drops to weak **1.03–1.07** (still flat, still $\ge 1$) and strong 0.86 at $10^4$.
+> - With `poisson.mg_precision=mixed` ($F$ 1.06–1.17 out of cache), it is weak **1.20–1.23** and strong 0.94 at $10^4$, close to v6.
+>
+> The conclusion of this study holds for both precisions: the ratio is flat and at least 1 at large $p$. The FP64 margin is thin, which is
+> why ADR-0009 amendment 2 (A-024, PR #89, proposed) makes mixed the default.
+
 ## 1. Question
 Aniruddh (2026-12-12): the solver must at least **project** to be asymptotically better than pimpleFoam. Its cost ratio
 (pimpleFoam ÷ ours, per unit simulated time) must be $\ge 1$ at the large-$p$ end and not still falling, in strong and weak scaling.

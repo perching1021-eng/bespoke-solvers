@@ -14,6 +14,9 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
   5. bench/run_scaling.py --parser runjson and cases/channel395/validate/compare.py --halves run on the output.
   6. Adaptive dt (time.cfl = 1, A-007), 1 rank: run.json reports the mean dt and dt_min < dt_max <= time.dt_max, the solver tag
      says adaptive, and the full window is the *time*-weighted mean of the halves (weights t1 - t0).
+  7. Multigrid span warning (A-022), 2 ranks, poisson.solver=mg: on 1 x 1 x 2 (span 1.24 on 40x50x30) run.json's mg_span_ratio
+     is above 1.10 and the log has the WARN line; on 2 x 1 x 1 (span 1.02) neither. Neither run sets poisson.mg_precision, so
+     run.json must report the default, mixed (ADR-0009 amendment 2, A-024).
 Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
 """
 import json
@@ -195,6 +198,23 @@ def main():
         # t0/t1 carry 6 decimals, so the weights are good to ~1e-7 relative over this short window
         check(maxrel(d["U"], um) < 1e-6 and abs(ut2 / ut(meta) ** 2 - 1) < 1e-6,
               f"adaptive: full U and u_tau^2 are the time-weighted means of the halves (w {w1:.3f}, {w2:.3f})")
+    # 7. multigrid span warning (A-022): explicit grids, so the check does not depend on the auto chooser
+    for tag, grid_set, want in (("1x1x2", "run.dims=1,2", True), ("2x1x1", "run.px=2", False)):
+        od = OUT / f"span-{tag}"
+        od.mkdir(parents=True, exist_ok=True)
+        for f in od.glob("*"):
+            f.unlink()
+        p = run(mpicmd(2, "-grid", GRID, "-steps", "4", "-stats", "2", "-every", "1", "-log", "2", "-save", "1000",
+                       "-out", str(od), "--set", "poisson.solver=mg", "--set", "poisson.mg_tol=0",
+                       "--set", "poisson.mg_max_cycles=2", "--set", grid_set))
+        if check(p.returncode == 0, f"span {tag}: channel395 runs with poisson.solver=mg and {grid_set}"):
+            sp = json.loads((od / "run.json").read_text())["results"]["mg_span_ratio"]
+            warned = any("WARN" in ln and "multigrid span" in ln for ln in (p.stdout + p.stderr).splitlines())
+            check(warned == want and (sp > 1.10) == want,
+                  f"span {tag}: mg_span_ratio {sp:.3f}, warning {'printed' if warned else 'absent'} "
+                  f"(expected {'a warning' if want else 'none'})")
+            pr = json.loads((od / "run.json").read_text())["results"].get("poisson_mg_precision")
+            check(pr == "mixed", f"span {tag}: default poisson.mg_precision is mixed (run.json says {pr})")
     print(f"{'FAILED' if fails else 'OK'}: {len(fails)} failure(s)")
     return 1 if fails else 0
 

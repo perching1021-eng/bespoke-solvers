@@ -51,9 +51,11 @@
 //              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
 //   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
 //              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
-//   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
+//   (no alias) poisson.mg_precision mixed: mixed | double. mixed (A-016): FP32 cycles on the correction, FP64 residual and
+//              update; the default since ADR-0009 amendment 2 (A-024: the FP64 multigrid is bandwidth-bound out of cache)
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
-//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s)
+//              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
+//              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -83,6 +85,8 @@ using core::Field;
 using Env = ch395::core::Env;
 
 namespace {
+// A-022 (orch, after o017-layout-projection-v5): warn at start-up above this multigrid span ratio (PoissonMG::spanRatio)
+constexpr double kMgSpanWarn = 1.10;
 
 const std::map<std::string, std::string> kAliases = {
     {"-grid", "io.grid"},       {"-dims", "run.dims"},         {"-dt", "time.dt"},
@@ -202,7 +206,7 @@ int run(Env& env) {
         else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
         P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
         P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
-        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "double");
+        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "mixed");
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
@@ -249,7 +253,6 @@ int run(Env& env) {
                 log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
                          "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
                          ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
-                env.metrics["mg_span_ratio"] = span[pick];
             } else {
                 if (px == 0) px = 1;
                 if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
@@ -262,7 +265,15 @@ int run(Env& env) {
             o.px = px;
             o.py = 1;
             o.pz = pz;
-            log.info("process grid (multigrid): %d x 1 x %d", px, pz);
+            // A-022: the span on every path (auto or explicit), and a warning when coarse levels run on far fewer ranks
+            const double span = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], px, pz, P.mg);
+            env.metrics["mg_span_ratio"] = span;
+            log.info("process grid (multigrid): %d x 1 x %d, multigrid span %.2f", px, pz, span);
+            if (span > kMgSpanWarn)
+                log.warn("multigrid span %.2f > %.2f on %d x 1 x %d: the hierarchy's critical-path work is %.0f %% above a "
+                         "perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's "
+                         "x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)",
+                         span, kMgSpanWarn, px, pz, 100.0 * (span - 1.0));
         } else {
         if (o.px > 1) ch395::core::fatal(env, "run.px > 1 needs poisson.solver=mg (the FFT solve needs whole x lines)");
         o.px = 1;
@@ -528,6 +539,26 @@ int run(Env& env) {
         }
         M["mg_solve_s"] = kt[core::PoissonMG::kNumKernels];
         M["mg_solve_max_s"] = km[core::PoissonMG::kNumKernels];
+        // A-023: the ghost exchange per level (0 = finest): rank 0's calls, time and MPI time, and the max over ranks
+        const auto gs = mg ? mg->ghostSplit() : std::vector<core::PoissonMG::LevelGhosts>{};
+        int nl = int(gs.size());
+        MPI_Allreduce(MPI_IN_PLACE, &nl, 1, MPI_INT, MPI_MAX, d.comm);
+        std::vector<double> gl(2 * size_t(nl), 0.0), gm(2 * size_t(nl), 0.0);
+        for (size_t l = 0; l < gs.size(); ++l) {
+            gl[2 * l] = gs[l].seconds;
+            gl[2 * l + 1] = gs[l].mpiSeconds;
+        }
+        MPI_Allreduce(gl.data(), gm.data(), 2 * nl, MPI_DOUBLE, MPI_MAX, d.comm);
+        for (size_t l = 0; l < gs.size(); ++l) {
+            const std::string p = "mg_g" + std::to_string(l) + "_";
+            M[p + "cells"] = double(gs[l].nxG) * double(gs[l].nzG);
+            M[p + "ranks"] = double(gs[l].px * gs[l].pz);
+            M[p + "calls"] = double(gs[l].calls);
+            M[p + "s"] = gs[l].seconds;
+            M[p + "mpi_s"] = gs[l].mpiSeconds;
+            M[p + "max_s"] = gm[2 * l];
+            M[p + "mpi_max_s"] = gm[2 * l + 1];
+        }
     }
     M["alltoall_bytes_per_step"] = (s.alltoallBytes - c0.alltoallBytes) / ns;
     M["allreduces_per_step"] = (s.allreduces - c0.allreduces) / ns;   // rank 0; includes logging
