@@ -1,17 +1,17 @@
-_Updated: 2026-12-13 09:27 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 10:20 UTC (aniruddh's agent)_
 
-## Running now: v7 stage 1 (orch APPROVED draft 1 at 09:11 UTC; #121 merged)
-- Started 09:25 UTC: d1 job 337 (C1-395b 40x50x48), lab-2 job 353 (C1-395r 60x76x72), lab-4 job 186 (C1-590). Outputs
-  `results/a037/C1-*` on each host; watcher `watch5.sh` (background) wakes on each job end. Base ~10 min, others ~30-45 min.
-- Then: collect the three into `results/a037/conf/` (tar over ssh, exclude *.bin), run `results/a037/eval_a037.py results/a037/conf`
-  and `eval_a037_secondary.py`, register `a037-c1-confirmation-...` (redact first), send orch the verdict with the
-  `eval/*/card.txt` paths. One draw only.
-- FAIL -> v6 stays the headline, C1 near-miss (cell-ratio.md, ledger §5, T-020), close #120, stop.
-- PASS -> fill CONFIRMATION-RECORD in #120, orch merges it (SPEC-CHANGE line); step 0 (picks at 9 points + one mpicount x16 np 4,
-  d1 + lab-4) and its record to orch BEFORE timing; timing MESH=40x50x48 VARIANT=mgf2m7 OURS_STEPS="stock=1750 x4=535 x16=260";
-  card `scorecard-v7-a036` from the confirmation gates (realisation 1 in notes), dt = confirmation base window mean; T-020 + ledger
-  wording with the decomposition and both disclosures (orch item 4); v9 projection (the spec's codes.ours still describes the FFT layout).
-- Predictions (results/a037/v7_predict.py): x16 np 4 d1 ~11.9x (10.8-13.2), lab-4 ~12.2x (11.1-13.5); P(stage 1 passes) ~0.4.
+## Running now: v7 step 0 (stage 1 PASSED)
+- **Stage 1 PASS:** `a036-c1-confirmation-noise029` (every gate, face/own u_tau and all other combinations). Orch told (10:1x UTC).
+  Docs: #122 (cell-ratio.md rev 4, ledger §5; auto-merge), T-020 acb70b2 (branch only).
+- **#120 (spec box_cells 40x50x48) READY**, record name filled; orch approves + merges; then log `SPEC-CHANGE:`.
+- **Step 0 queued:** d1 job 338 (10:13 UTC), lab-4 job 187 (10:14 UTC); `results/a037s0-{d1,m4}` on the hosts: 9 auto picks
+  (node alpha/beta) + one mpicount x16 np 4 (record slug a037-mpicount-x16-m40x50x48-np4). Watcher running.
+  -> Register a step-0 record (e.g. `a036-v7-step0-lab-12900k`), send to orch, WAIT for orch's check before timing.
+- **Timing (after orch's OK):** d1 + lab-4, like jobs 336/185 but MESH=40x50x48 VARIANT=mgf2m7
+  OURS_STEPS="stock=1750 x4=535 x16=260", pimpleFoam control (x16 np4 3+3, ±3 % of 0.96316 s d1 / lab-4 job 210 value), BUILD from
+  wt-a037b (build-perf-a037). Then `results/a037/build_manifest.py` (gates = confirmation runs in results/a037/conf; dt 0.283915),
+  card `scorecard-v7-a036`, per point vs predictions (`results/a037/v7_predict.py`), ledger §1 + T-020 with decomposition and both
+  disclosures (orch item 4), v9 projection (spec's codes.ours still describes the FFT layout).
 
 ## Done since 08:32
 - Orch 08:49: A-036 verified, C1 *selected*; v7 gates = (b1). DECISION logged.
