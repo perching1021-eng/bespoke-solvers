@@ -1,8 +1,8 @@
 ---
 id: A-028
 title: Multigrid process-grid chooser: modelled compute (span x row-length term) + halo instead of the span filter (A-027: auto picks the slower grid at stock/x4 np 4)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: [A-027]
@@ -37,3 +37,4 @@ It goes into a later card (scorecard v5, pre-registered).
 
 ## Notes log
 - 2026-12-13 02:24 UTC aniruddh: created
+- 2026-12-13 02:24 UTC aniruddh: claimed
