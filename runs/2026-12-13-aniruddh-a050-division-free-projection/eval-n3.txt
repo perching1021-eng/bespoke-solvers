@@ -1,0 +1,9 @@
+== a050 both (n=3) vs all, CFL 1.0 (n=5): mean shift / tolerance 2 sqrt(s^2/n + s^2/5)
+  U+         0.0532 ->    0.0525  shift -0.0007 / 0.0033  ok
+  urms+      0.0582 ->    0.0609  shift +0.0026 / 0.0037  ok
+  vrms+      0.0726 ->    0.0695  shift -0.0032 / 0.0081  ok
+  wrms+      0.0802 ->    0.0788  shift -0.0014 / 0.0111  ok
+  uv+        0.0218 ->    0.0216  shift -0.0002 / 0.0013  ok
+  Re_tau   400.7696 ->  400.5182  shift -0.2514 / 1.4963  ok
+  B.1 per run: ['PASS', 'PASS', 'PASS']; mean dt 0.2836
+  verdict both: SURVIVES
