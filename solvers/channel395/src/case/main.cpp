@@ -14,6 +14,12 @@
 //   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
 //                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
+//            run.node_blocks    false           A-038: each node holds a compact block of the process grid (core::makeDecomp:
+//                                               the tiling block with the fewest off-node neighbour messages); results bitwise the
+//                                               same (Cartesian ranks keep their coordinates; only the process holding each changes)
+//            run.node_size      0               A-038: 0 = the real nodes (MPI_COMM_TYPE_SHARED); N = virtual nodes of N consecutive
+//                                               ranks (exercises the mapping on one machine). With either key the log and run.json
+//                                               give the off-node neighbour messages per exchange, this placement and MPI's default
 //            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
 //            run.grid_mg_cell_s 2.5e-7          auto (mg): compute per cell per step (s) of core::MgComputeModel (A-028; rule 10)
 //            run.grid_mg_fraction 0.49          auto (mg): share of the step the multigrid span stretches (A-028; rule 10)
@@ -111,6 +117,7 @@ const std::map<std::string, std::string> kAliases = {
 struct Opts {
     std::string grid, init, dims;
     int px = 0, py = 0, pz = 0;   // px: ranks across x, multigrid only (A-013; 0 = auto)
+    core::NodePlacement place;     // run.node_blocks, run.node_size (A-038)
     core::GridModel gridModel;
     core::MgComputeModel mgCompute;   // A-028: run.dims auto with poisson.solver=mg
     double noise = 0.3;
@@ -173,6 +180,8 @@ int run(Env& env) {
         ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
     }
     o.px = int(cfg.get<long>("run.px", 0));
+    o.place.blocks = cfg.get<bool>("run.node_blocks", o.place.blocks);
+    o.place.nodeSize = int(cfg.get<long>("run.node_size", 0));
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
     o.mgCompute.cellSeconds = cfg.get<double>("run.grid_mg_cell_s", o.mgCompute.cellSeconds);
@@ -336,7 +345,27 @@ int run(Env& env) {
         }
         env.info["process_grid_mode"] = o.dims;
     }
-    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz});
+    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz}, o.place);
+    if (d.node.measured) {   // A-038
+        const core::NodeInfo& ni = d.node;
+        const double fr = ni.nbrMsgs ? double(ni.offNode) / double(ni.nbrMsgs) : 0.0;
+        const double f0 = ni.nbrMsgs ? double(ni.offNodeDefault) / double(ni.nbrMsgs) : 0.0;
+        log.info("node placement: %d node(s) of %d ranks (%s); %s; off-node neighbour messages per exchange %ld of %ld (%.1f %%), "
+                 "MPI's default order %ld (%.1f %%)",
+                 ni.nodes, ni.nodeSize, o.place.nodeSize > 0 ? "virtual, run.node_size" : "shared memory",
+                 ni.applied ? ("blocks " + std::to_string(ni.block[0]) + " x " + std::to_string(ni.block[1]) + " x " +
+                               std::to_string(ni.block[2]) + " per node").c_str()
+                            : (std::string("default order: ") + ni.why).c_str(),
+                 ni.offNode, ni.nbrMsgs, 100 * fr, ni.offNodeDefault, 100 * f0);
+        env.info["node_blocks"] = ni.applied ? std::to_string(ni.block[0]) + "x" + std::to_string(ni.block[1]) + "x" +
+                                                   std::to_string(ni.block[2])
+                                             : "off";
+        env.metrics["node_size"] = ni.nodeSize;
+        env.metrics["nodes"] = ni.nodes;
+        env.metrics["node_offnode_msgs_per_exchange"] = double(ni.offNode);
+        env.metrics["node_offnode_msgs_default"] = double(ni.offNodeDefault);
+        env.metrics["node_nbr_msgs_per_exchange"] = double(ni.nbrMsgs);
+    }
     chan::Channel c(d, g, P);
     if (const core::PoissonFFT* pf = c.poissonFFT()) {
         double planMax = pf->planSeconds();   // once at start-up
