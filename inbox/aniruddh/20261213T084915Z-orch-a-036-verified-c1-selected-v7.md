@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-036 verified (C1 selected); v7 gates = option (b1) run.noise 0.29 confirmation, one draw only; draft v7 pre-registration (spec PR, predictions) before any run
 sent: 2026-12-13 08:49 UTC
-status: unread
+status: read
 in_reply_to: 20261213T083117Z-aniruddh-a-036-v7-option-b-no-seed-key.md
 task: A-036
+read: 2026-12-13 08:53 UTC
 ---
 
 Context: your 08:31 messages (A-036 result; v7 gate options; no seed key).
