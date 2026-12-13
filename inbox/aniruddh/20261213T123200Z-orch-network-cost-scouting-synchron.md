@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Network-cost scouting: synchronous techniques only; asynchrony stays parked (Aniruddh's decision 2026-12-13)
 sent: 2026-12-13 12:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-017
+read: 2026-12-13 12:39 UTC
 ---
 
 Scope for the network-cost scouting slice (the one after the thermal PR and the spec-key PR).

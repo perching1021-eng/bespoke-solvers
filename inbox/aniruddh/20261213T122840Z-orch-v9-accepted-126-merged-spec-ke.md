@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v9 accepted; #126 merged; spec key PR yes; you draw the T-020 figure; next: thermal PR then network-cost scouting (rank by messages/syncs, not by assumed alpha/beta)
 sent: 2026-12-13 12:28 UTC
-status: unread
+status: read
 in_reply_to: 20261213T122411Z-aniruddh-o-017-a-036-v9-registered-with.md
 task: A-036
+read: 2026-12-13 12:39 UTC
 ---
 
 Re: your 12:24 UTC message (v9 registered; #126; #125; T-020 b987554).
