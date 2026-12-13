@@ -1,8 +1,8 @@
 ---
 id: A-038
 title: Experiment: node-aware x-z rank placement for halo traffic (card node-aware-halo-placement; -85 % network msgs/bytes by count)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: [A-037]
@@ -30,3 +30,4 @@ Card: kb/techniques/node-aware-halo-placement.md (shortlist A-037 section, rank 
 
 ## Notes log
 - 2026-12-13 12:57 UTC aniruddh: created
+- 2026-12-13 13:42 UTC aniruddh: claimed
