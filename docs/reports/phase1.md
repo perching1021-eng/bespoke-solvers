@@ -433,7 +433,12 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   | per-kernel timers (A-020) | found the grid transfers at 29 % of the solve; the interpolation loop did not vectorise | diagnostic | `a020-mg-kernels-lab-12900k-2` |
   | **vectorisable transfers (A-021)** | **1.09** (0.99 on 1 core); the time step is level with FFT's | adopted | `a021-mg-transfers-lab-12900k-2` |
 
-  What is left at 5 cores: smoothing 36 %, ghost exchange 23 %, residual 13 %. The ghost exchange is next (A-023, running).
+  What is left at 5 cores: smoothing 36 %, ghost exchange 23 %, residual 13 %. Exchanging with both neighbours at once and skipping the
+  exchange of a zero-filled level (A-023) took $F$ to 1.03 (`a023-mg-ghosts-lab-12900k-2`).
+  - **Out of cache the picture changes.** At 1.64 M cells per core on 4 cores, the FP64 solve is memory-bandwidth-bound ($F$ 1.74).
+    FP32 cycles from the FP64 residual (A-024) bring it to 1.06 (`o017-layout-projection-v7`) and leave the statistics unchanged
+    (`a024-spread-mixed-lab-12900k-4`: three full-window runs against four FFT runs, every $|t| < 2$). ADR-0009 amendment 2 (#89,
+    proposed) makes them the default.
 - **Process grid** (A-019). Coarse multigrid levels that do not divide among the ranks are gathered onto fewer ranks (agglomeration).
   On a badly chosen grid the critical path of the hierarchy grows, and the solve stopped scaling on the desktop
   (`a019-v3oldgrids-lab-12900k`).
@@ -491,9 +496,11 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       mesh.
   - **Measured since v3's build, not in the card:**
     - ghost exchange (A-023): solve −4.9 %;
-    - vectorised momentum kernel (A-005): `momentum` −32 to −48 %;
-    - FP32 multigrid cycles (A-024): solve −38 % at x16 on 4 cores; accuracy spread test running.
-    - Together they target that gap. A new claim needs a new pre-registered scorecard.
+    - vectorised momentum kernel (A-005, PR #90): `momentum` −43 to −48 %, results bitwise identical (`a005-rhs-split-lab-12900k-4`);
+    - FP32 multigrid cycles (A-024): solve −38 % at x16 on 4 cores (`a016-x16-mixed-lab-12900k-4`), statistics unchanged
+      (`a024-spread-mixed-lab-12900k-4`).
+    - Together they target that gap. A new claim needs a new pre-registered scorecard: **scorecard v4** (A-025) runs both, timed on
+      two desktops so that it can be replicated.
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
