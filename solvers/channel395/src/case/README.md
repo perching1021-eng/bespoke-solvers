@@ -78,7 +78,7 @@ This checks the explicit terms with $x$ split.
 `tests/restart_test.sh` (ctest `solver_restart`): 20 steps equal 10 + restart + 10 **bitwise** on 1 and 4 ranks, with fixed and with
 adaptive $\Delta t$ (A-007; the adaptive case also checks that $\Delta t$ moved), each also with `time.pressure_stages=last` and the
 `previous` guess (O-016; and `last` must give a different field than `all`). The `extrapolated` guess is not covered: a restart starts it
-from $p^n$ by design. The same script checks A-032: `poisson.projection_fused` true and false give the same `restart.bin` bitwise after 12
+from $p^n$ by design. The same script checks A-041: `poisson.mg_ca_smooth` (2-deep multigrid ghosts, one exchange per smoothing sweep; `run.json` `results.poisson_mg_ca_smooth`) true and false give the same `restart.bin` bitwise after 12 steps on 1 and 4 ranks, and with `last` on 4; on 4 ranks the halo exchanges per step must drop. It also checks A-032: `poisson.projection_fused` true and false give the same `restart.bin` bitwise after 12
 steps, with FFT, with multigrid, and with multigrid and `last`, on 1 and 4 ranks. It also checks A-034 (`sgs.wale_simd`), which is *not*
 bitwise: the vector loop contracts different multiply-adds than the scalar loop under GCC's default `-ffp-contract=fast` (identical with
 `off`, lab-2 job 345). The test requires the key to take effect and the two `restart.bin` to agree to $10^{-12}$ (absolute, all of $u, v, w, p$)

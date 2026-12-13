@@ -6,6 +6,7 @@
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
+# Also (A-041): poisson.mg_ca_smooth true == false, bitwise, with multigrid (below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
@@ -124,6 +125,37 @@ PY
       printf 'FAIL  wale-simd ranks=%-2s (restart.bin max |diff| %s > 1e-12: %s/on vs %s/off)\n' "$n" "$diff" "$d" "$d"
       fail=1
     fi
+  fi
+done
+# A-041: poisson.mg_ca_smooth (2-deep multigrid ghosts, one exchange per smoothing sweep) on and off give the same restart.bin, bitwise,
+# on 1 and 4 ranks (all three projections, and the last-stage one on 4); on 4 ranks halo exchanges per step must drop.
+for c in 1:mg 4:mg 4:mg-last; do
+  IFS=: read -r n sv <<< "$c"
+  d=$out/ca-np$n-$sv
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2)
+  [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.mg_ca_smooth=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  hx=$(python3 -c "import json,sys; r=[json.load(open(x + '/run.json')) for x in sys.argv[1:3]]; print(' '.join(str(j['results']['halo_exchanges_per_step']) + ':' + str(j['results'].get('poisson_mg_ca_smooth', '?')) for j in r))" "$d/on" "$d/off" 2>/dev/null)
+  read -r hon hoff <<< "$hx"
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  mg-ca-smooth-%-7s ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$sv" "$n" "$d"
+    fail=1
+  elif [ "${hon#*:}" != true ] || [ "${hoff#*:}" != false ] || { [ "$n" -gt 1 ] && ! python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) < float(sys.argv[2]) else 1)" "${hon%%:*}" "${hoff%%:*}"; }; then
+    printf 'FAIL  mg-ca-smooth-%-7s ranks=%-2s (the key did not take effect: halo exchanges per step %s on, %s off)\n' "$sv" "$n" "$hon" "$hoff"
+    fail=1
+  elif cmp -s "$d/on/restart.bin" "$d/off/restart.bin"; then
+    printf 'PASS  mg-ca-smooth-%-7s ranks=%-2s (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step %s vs %s)\n' "$sv" "$n" "${hon%%:*}" "${hoff%%:*}"
+  else
+    printf 'FAIL  mg-ca-smooth-%-7s ranks=%-2s (restart.bin differs: %s/on vs %s/off)\n' "$sv" "$n" "$d" "$d"
+    fail=1
   fi
 done
 exit $fail

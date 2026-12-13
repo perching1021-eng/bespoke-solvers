@@ -57,6 +57,12 @@ struct MgOptions {
     bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
     bool ghostInterp = true;   // A-039: the coarse correction is interpolated into the fine ghosts too, so the first post-smoothing
                                // sweep needs no exchange (one fewer per level visit; bitwise identical; false: exchange as before)
+    bool caSmooth = false;     // A-041: 2-deep x-z ghosts; a sweep (colour c, then 1 - c) takes one exchange: colour c is smoothed in the
+                               // first ghost ring too (the neighbour's lines, same operands and arithmetic), so colour 1 - c needs none.
+                               // The rhs ring goes in the first sweep's slot (phi zero there), the residual's exchange is 2 deep and,
+                               // with ghostInterp, the interpolation fills both rings, so the first post sweep needs none. 4 exchanges per
+                               // level visit instead of 6 (V(2,1)); bitwise identical. Levels with fewer than 2 cells across x or z on a
+                               // rank sweep as before
 };
 
 class PoissonMG {
@@ -119,8 +125,9 @@ private:
         int ioff = 0, koff = 0;                  // first global x and z index of this rank's block
         int fx = 1, fz = 1;                      // coarsening factors to the next level
         double cx = 0, cz = 0;                   // 1/dx^2, 1/dz^2 (0 when that global count is 1)
-        long sx = 0, sp = 0;                     // strides: row (nx + 2), plane (sx * Ny)
-        long at(int i, int j, int k) const { return (i + 1) + sx * j + sp * (k + 1); }
+        int G = 1;                               // ghost depth in x and z (A-041: 2 with MgOptions::caSmooth)
+        long sx = 0, sp = 0;                     // strides: row (nx + 2 G), plane (sx * Ny)
+        long at(int i, int j, int k) const { return (i + G) + sx * j + sp * (k + G); }
         // where the level lives (A-015)
         bool active = true;                      // this rank holds a block of it (false: agglomerated onto another rank)
         bool agg = false;                        // made by agglomerating the level above: the same grid on fewer ranks
@@ -140,16 +147,25 @@ private:
         // A-023: phi, ghosts included, was zero-filled on every rank holding the level and is not smoothed yet, so the first
         // pre-smoothing pass needs no exchange (its ghosts are zeros already)
         bool phiZero = false;
+        bool rhsRing = false;                    // A-041: the rhs's first ghost ring holds the neighbours' current rhs
     };
     Level<double> agglomerate(const Level<double>& L, int gx, int gz);
-    template <class T> void ghosts(Level<T>& L, std::vector<T>& f);
+    template <class T> void ghosts(Level<T>& L, std::vector<T>& f, int depth = 1);   // depth <= L.G cells (A-041)
     template <class T> void smooth(Level<T>& L, int colour, bool ghostsKnown = false);
     template <class T> void smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi);
     template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
-    template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
+    template <class T> void smoothPairCA(Level<T>& L, int c, bool exchange);   // A-041: the same sweep with one 2-deep exchange
+    bool caLevel(const Geom& L) const { return o_.caSmooth && L.G >= 2 && L.nx >= 2 && L.nz >= 2; }
+    // Fine ghost rings prolongFrom(F <- C) interpolates too: 0 without ghostInterp or from an agglomerated level; 2 when F sweeps with
+    // caSmooth and C can send 2 rings; else 1
+    int interpRings(const Geom& F, const Geom& C) const {
+        if (!o_.ghostInterp || C.agg) return 0;
+        return caLevel(F) && C.G >= 2 && C.nx >= 2 && C.nz >= 2 ? 2 : 1;
+    }
+    template <class T, class U> void residual(Level<T>& L, std::vector<U>& out, int depth = 1);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
-    template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l);   // A-031: residual + restrictTo, one pass
-    template <class T> bool prolongFrom(std::vector<Level<T>>& lv, int l);   // true: the fine ghosts were updated too (A-039)
+    template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l, int depth = 1);   // A-031: residual + restrictTo
+    template <class T> int prolongFrom(std::vector<Level<T>>& lv, int l);   // fine ghost rings updated too (A-039, A-041): 0, 1 or 2
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
     template <class T> T* faceBuf(bool recv);   // packed x faces (send or receive), both sides
