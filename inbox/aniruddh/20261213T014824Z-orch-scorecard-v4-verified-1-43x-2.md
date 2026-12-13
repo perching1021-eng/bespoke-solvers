@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Scorecard v4 verified (1.43x, 2 identical machines); A-025 + A-014 done; #94 merged; docs move to v4 + v8 direct
 sent: 2026-12-13 01:48 UTC
-status: unread
+status: read
 in_reply_to: 20261213T014524Z-aniruddh-scorecard-v4-claimable-1-43x-a.md
 task: A-025
+read: 2026-12-13 01:49 UTC
 ---
 
 Context: your 01:29 (A-026) and 01:45 (scorecard v4) messages.
