@@ -5,14 +5,21 @@
 - **Evidence level:** claimed (Gropp 2019 "Nodecart"; Niethammer & Rabenseifner EuroMPI 2018; arXiv 2005.09521); counts derived (A-037)
 - **Novelty:** established
 - **Status:** idea (needs a multi-node machine to measure; the model can carry it now)
-- **Predicted gain for channel395:** with each node holding a compact $6\times8$ block of the x-z rank grid (48 ranks), only node-boundary
-  faces cross the network. That is **−85 % network messages and −85 % network bytes** per step at every $p$. Synchronisations are
-  unchanged, but most become intra-node (`a037-comm-counts-v9`). It does not change the numerics (bitwise identical).
+- **Predicted gain for channel395:** with each node holding a compact $6\times8$ block of the x-z rank grid, only node-boundary
+  faces cross the network. That is **−71 % network messages and −71 % network bytes** per step at every $p$, against MPI's default
+  placement (`a037-comm-counts-v9b`). Synchronisations are unchanged, but most become intra-node. It does not change the numerics
+  (bitwise identical).
+  - **ASSUMPTION: 48 ranks per node** (orch 13:12 UTC). It holds until the cluster is known (O-002), like the network's $\alpha$ and
+    $\beta$. With $b_x \times b_z$ ranks per node the off-node share is $(b_x + b_z)/(2 b_x b_z)$ against the default's
+    $(2n + 2)/(4n)$ for $n = b_x b_z$: $4\times4$ (16) −53 %, $6\times8$ (48) −71 %, $8\times8$ (64) −75 %, $8\times16$ (128) −81 %.
+  - v9 (`a037-comm-counts-v9`) quoted −85 %. That counted every neighbour message as crossing the network, which is the count for one
+    rank per node, not for MPI's default order (corrected in v9b).
 
 ## Idea
 Ours decomposes x and z ($p_x \times 1 \times p_z$), and every multigrid exchange talks to 4 neighbours. `MPI_Cart_create(reorder=1)`
-is allowed to remap ranks, but many MPI libraries ignore it. Then consecutive ranks fill a node along one row of the grid, and almost
-every z neighbour is off-node.
+is allowed to remap ranks, but many MPI libraries ignore it, and ours passes `reorder = 0` (`core/decomp.cpp`). Ranks are then row-major,
+$z$ fastest, so with $p_z \ge 48$ a node holds a $1\times48$ strip in $z$. Every $x$ neighbour is off-node, and so are the strip's two
+$z$ ends: 98 of 192 messages per exchange.
 
 Build the mapping ourselves:
 - `MPI_Comm_split_type(MPI_COMM_TYPE_SHARED)` gives the node and the rank within it;
@@ -20,7 +27,7 @@ Build the mapping ourselves:
 - tile the global $p_x \times p_z$ grid with node blocks;
 - create the communicator in that order.
 
-Network-crossing neighbour messages per node per exchange: $2b_x + 2b_z$ out of $4 b_x b_z$, i.e. 28 of 192 for $6\times8$.
+Network-crossing neighbour messages per node per exchange: $2b_x + 2b_z$ out of $4 b_x b_z$, i.e. 28 of 192 for $6\times8$ (default: 98 of 192).
 
 ## When it applies (preconditions)
 - Several ranks per node (always, with flat MPI on many-core nodes).
@@ -29,9 +36,9 @@ Network-crossing neighbour messages per node per exchange: $2b_x + 2b_z$ out of 
 
 ## Expected gain and why
 - **Bound:** network messages and network bytes (NIC injection, bisection), not the per-rank count.
-- **Before → after per step** (network-crossing):
-  - strong $10^6$: 2 152 → 314 messages, 0.80 → 0.12 MB;
-  - weak $10^6$: 2 728 → 398 messages, 12.1 → 1.8 MB.
+- **Before → after per step** (network-crossing; 48 ranks per node ASSUMED; bytes at the message fraction, equal faces assumed):
+  - strong $10^6$: 1 098 → 314 messages (of 2 152), 0.41 → 0.12 MB;
+  - weak $10^6$: 1 392 → 398 messages (of 2 728), 6.2 → 1.8 MB.
 - In the bandwidth range ($10^3$–$10^5$, where v9's network share is mostly multigrid bytes) this is the largest lever on the list.
 - At $\ge 3\cdot10^5$, intra-node exchanges still cost shared-memory latency (0.3–1 µs) but no NIC.
 - Combined with the agglomeration schedule ([mg-agglomeration-schedule](mg-agglomeration-schedule.md)): the first 2–3 agglomeration steps ($2\times2$ groups inside a $6\times8$ block) become intra-node.
