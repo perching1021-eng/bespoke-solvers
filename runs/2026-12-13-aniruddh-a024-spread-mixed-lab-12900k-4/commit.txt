@@ -1,0 +1,1 @@
+228e534 solver(core,case): PoissonMG ghost exchange: both neighbours at once, skip zero-filled exchanges; per-level ghost split (A-023): F 1.09 -> 1.03 at np 5 (#86)

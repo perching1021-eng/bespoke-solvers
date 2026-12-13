@@ -1,0 +1,13 @@
+== 164-X-a024-spread-mixed-m4 slot X start 2026-12-12T23:23:07Z load 0.76
+228e534 solver(core,case): PoissonMG ghost exchange: both neighbours at once, skip zero-filled exchanges; per-level ghost split (A-023): F 1.09 -> 1.03 at np 5 (#86)
+== ctest 2026-12-12T23:23:13Z
+ctest rc=0
+100% tests passed out of 12
+== mix-np5 start 2026-12-12T23:23:45Z load 0.91
+== mix-np1 start 2026-12-12T23:23:45Z load 0.91
+== mix-np2 start 2026-12-12T23:23:45Z load 0.91
+mix-np5 rc=0 3252.3613019736345 18923 0.17546278547527014 2026-12-12T23:34:54Z
+mix-np2 rc=0 3258.4046199900927 18923 0.18379558153573339 2026-12-12T23:47:19Z
+mix-np1 rc=0 3272.4774947858846 18923 0.15431380058000047 2026-12-12T23:58:56Z
+end 2026-12-13T00:00:01Z
+== 164-X-a024-spread-mixed-m4 end 2026-12-13T00:00:01Z rc=0

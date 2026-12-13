@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                 mix-np1
+------------------------------
+eps_U+                  0.0478
+eps_urms+               0.0939
+eps_vrms+               0.0441
+eps_wrms+               0.0596
+eps_uv+                 0.0155
+urms+_peak              2.6233
+urms+_peak_y+          12.8324
+Re_tau                398.9776
+Re_tau_rel_err          0.0101
+sigma_U+                0.0007
+sigma_urms+             0.0060
+sigma_vrms+             0.0032
+sigma_wrms+             0.0058
+sigma_uv+               0.0031
+avg window [tau]          24.5
+(DNS Re_tau from file: 392.24)
+wrote /home/bespoke/bespoke-solvers/results/a024-spread/mix-np1/errors.json/errors.json
