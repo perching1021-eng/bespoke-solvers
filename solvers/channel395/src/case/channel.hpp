@@ -41,6 +41,7 @@ struct Params {
     core::MgOptions mg;                                    // poisson.mg_* (A-012; used with Mg only)
     bool mgGuessScaled = false;                            // poisson.mg_guess=scaled: previous phi x (this a dt / last a dt)
     bool projectionFused = true;                           // poisson.projection_fused (A-032): fewer passes, bitwise the same
+    bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -99,6 +100,7 @@ public:
 
 private:
     void rhs(core::VecField& R);       // R = -convection + viscous stress (+ G), §3
+    void updateNutRows();              // A-034: updateNut's arithmetic by rows under omp simd (channel_sgs.cpp)
     double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
     double whi(int j) const { return whi_[j + 1]; } // ... and of cell j
 
