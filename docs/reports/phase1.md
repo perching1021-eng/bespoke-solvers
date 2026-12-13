@@ -23,27 +23,34 @@
 > process-grid chooser that picks the multigrid's blocks by modelled cost (A-028). It is **CLAIMABLE, replicated: 1.51× and 1.54× at x16
 > on 4 cores** (disagreement 2 %). Its gates are v4's, reused because the same grids give bitwise-identical results.
 >
+> **Then scorecard v6** (`scorecard-v6-a033`, §7). It adds three changes that cut memory traffic and leave the results bitwise
+> identical: the multigrid smoother's sweep pair in one pass (A-030), the residual restricted row by row (A-031) and the projection in
+> fewer passes (A-032). It is **CLAIMABLE, replicated: 1.72× and 1.76× at x16 on 4 cores** (disagreement 2 %). The step ratio against
+> v5 was predicted (0.877) before the runs and measured at 0.880 and 0.874.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
-> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×) and v5 (1.51× / 1.54×), each replicated
-> on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
+> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×) and v6 (1.72× /
+> 1.76×), each replicated on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
-- **Measured, replicated on 2 identical desktops (same model): 1.51× and 1.54×** (scorecard v5, `scorecard-v5-a029`, §7).
-  - At x16 on 4 cores, ours costs 1.51× (first desktop) and 1.54× (second) less per eddy turnover than pimpleFoam at matched
-    accuracy (2 % apart). Scorecard v4 had 1.43× on both.
-  - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel.
-  - The four CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
+- **Measured, replicated on 2 identical desktops (same model): 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
+  - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
+    accuracy (2 % apart). Scorecard v5 had 1.51× and 1.54×, and v4 1.43× on both.
+  - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel and fewer passes over
+    memory.
+  - The five CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
 
     | scorecard | pressure solve and changes | machines | x16 np 1 / 2 / 4 | headline |
     |---|---|---|---|---|
     | v2 (`scorecard-v2-o014`) | FFT (all-to-all transposes) | 1 (d1), NOT REPLICATED | 0.85 / 1.05 / 1.26× | 1.26× |
     | v3 (`scorecard-v3-a014`) | multigrid, FP64, 2 fixed V(2,1) cycles (ADR-0009) | 1 (d1), NOT REPLICATED | 0.81 / 0.93 / 0.96× | 0.96× (a 4 % slowdown) |
     | v4 (`scorecard-v4-a025`) | multigrid, FP32 cycles (amendment 2) + vectorised momentum (A-005) | 2 identical desktops (same model), 1 % apart | 1.22 / 1.42 / 1.43× (d1) | 1.43× |
-    | **v5 (`scorecard-v5-a029`)** | **v4 + fused FP32-cycle outer loop (A-026) + block chooser (A-028)** | **2 identical desktops (same model), 2 % apart** | **1.25 / 1.47 / 1.51×** (d1) | **1.51× / 1.54×** |
+    | v5 (`scorecard-v5-a029`) | v4 + fused FP32-cycle outer loop (A-026) + block chooser (A-028) | 2 identical desktops (same model), 2 % apart | 1.25 / 1.47 / 1.51× (d1) | 1.51× / 1.54× |
+    | **v6 (`scorecard-v6-a033`)** | **v5 + smoother sweep pair in one pass (A-030) + row-by-row restriction (A-031) + projection in fewer passes (A-032)** | **2 identical desktops (same model), 2 % apart** | **1.32 / 1.61 / 1.72×** (d1) | **1.72× / 1.76×** |
 
-    v3, v4 and v5 use the same meshes, windows, restarts and pimpleFoam timings as v2 (v4 adds pimpleFoam re-timed on the second
-    desktop; v5 re-checks it at x16 on 4 cores, within 0.33 %). At the smallest size ours stays below 1× (v5: 0.75–0.92×; §7).
+    v3 to v6 use the same meshes, windows, restarts and pimpleFoam timings as v2. v4 adds pimpleFoam re-timed on the second desktop;
+    v5 and v6 re-check it at x16 on 4 cores, within 0.33 %. At the smallest size ours stays below 1× (v6: 0.78–0.95×; §7).
 - **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
@@ -113,7 +120,7 @@
    combination of the cuts reaches 1 at scale. The layout study (O-017) then chose a halo-only multigrid pressure solve with no
    all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve costs 1.03× the FFT solve on
    5 cores of a desktop (FP64). With FP32 cycles and the vectorised momentum kernel, scorecard v4 measures 1.43× at x16 on 4 cores,
-   replicated, and scorecard v5 1.51× / 1.54× (§7).
+   replicated, scorecard v5 1.51× / 1.54×, and scorecard v6 1.72× / 1.76× (§7).
 6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
    The measurements it would take are listed in §6.
 
@@ -619,6 +626,29 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
     - At x4 on 4 cores the new blocks give −10 % of the step (the $x$ halo falls by two thirds), and A-026 gives −3 to −4 %. Together
       they lift that point from 0.97× to 1.12–1.14×.
     - The stock mesh gains −3 % from the blocks.
+- **Scorecard v6** (A-033, `scorecard-v6-a033`).
+  - **What it adds to v5:** three changes that read and write memory fewer times, with bitwise-identical results:
+    - the multigrid smoother's red-black sweep pair in one pass over each large level (A-030);
+    - the residual restricted row by row, so the fine residual is never stored (A-031);
+    - the divergence computed straight into the solver's right-hand side, with the pressure update and the flow-rate sum folded
+      into the velocity correction (A-032).
+
+    Build main 4ce3d82; pre-registered with the other agent, including a predicted step ratio for each point.
+  - **Gates:** v4's records, reused because the same grids give bitwise-identical restarts with the v6 build
+    (`a033-v6-step0-lab-12900k`).
+  - **Timing:** `a033-v6perf-lab-12900k` and `a033-v6perf-lab-12900k-4`. The pimpleFoam control was within −0.33 % and +0.22 % of the
+    series used.
+  - **Verdict:** **CLAIMABLE, replicated on 2 identical machines (same model)**. Headline x16 np 4: **1.72× and 1.76×** (2 % apart).
+
+    | size | np 1 | np 2 | np 4 | np 1 / 2 / 4, second desktop |
+    |---|---|---|---|---|
+    | stock | 0.95× | 0.88× | 0.78× | 0.95 / 0.87 / 0.79× |
+    | x4 | 1.10× | 1.17× | 1.18× | 1.09 / 1.16 / 1.20× |
+    | x16 | 1.32× | 1.61× | **1.72×** | 1.27 / 1.61 / **1.76×** |
+
+  - **Predicted, then measured** (ours' step, v6 ÷ v5): x16 on 4 cores 0.877 predicted, 0.880 and 0.874 measured. Each predicted point
+    is within ±2 % on both desktops. The three changes compose as their separate same-binary tests said. They help the largest
+    problem most, because there the arrays are furthest out of cache.
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
@@ -642,7 +672,13 @@ multiplied by $1/0.874 = 1.144$, and part of their deficit is hidden. In the DNS
 
 **Consequence for the scorecard mesh.** In its own wall units, ours fails $w'^+$ on pimpleFoam's mesh. That and a refinement test
 (`cell-ratio.md`) are why our accuracy mesh is 60×76×90, i.e. 6.84× pimpleFoam's cells. That factor divides the speedup. In the DNS's
-units ours passes on pimpleFoam's mesh (the refinement test would still need its own run).
+units ours passes on pimpleFoam's mesh. An exploratory refinement run (60×76×45, not claimed; `o019-x45-exploratory-lab-12900k-2`)
+also passes the refinement test there in the DNS's units. In the gate's own units the same pair fails it on the mean velocity $U^+$, only
+because our $\mathrm{Re}_\tau$ moves from 389 to 397 between the two meshes.
+
+**The same question for the mean profile.** On our scorecard mesh (60×76×90), our $U^+$ error is 0.048 against pimpleFoam's 0.014 in
+each code's own units, and 0.032 for both in the DNS's units (`o019-secondary-normalisation`). The difference is the wall shear
+($\mathrm{Re}_\tau$ 399 against 385), not the shape of the profile.
 
 **The question.** Should fluctuation errors be judged in each code's own wall units (what we pre-registered), or in the DNS's wall units,
 which separate the fluctuation error from the wall-shear error? If you prefer the DNS's units, we would adopt them from the next scorecard
@@ -670,6 +706,7 @@ onward, pre-registered before any run, with a spec change and an ADR-0003 amendm
   `o017-layout-projection-v4` to `-v8` (v8 calibration `o017-v8-calib-lab-12900k-4`); scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`,
   timing `a021-v3perf-lab-12900k`); **scorecard v4** `scorecard-v4-a025` (gates `a025-v4-*`, timing `a025-v4perf-lab-12900k{,-4}`,
   second-desktop pimpleFoam `perf-of-*-aniruddh-lab-12900k-4`); **scorecard v5** `scorecard-v5-a029` (identity check
-  `a029-v5-step0-lab-12900k`, timing and pimpleFoam controls `a029-v5perf-lab-12900k{,-4}`; the block pairs `a027-blockshape-lab-12900k-4`,
+  `a029-v5-step0-lab-12900k`, timing and pimpleFoam controls `a029-v5perf-lab-12900k{,-4}`; **scorecard v6** `scorecard-v6-a033` (identity check
+  `a033-v6-step0-lab-12900k`, timing and controls `a033-v6perf-lab-12900k{,-4}`); the block pairs `a027-blockshape-lab-12900k-4`,
   `a028-gridpairs-lab-12900k-4`). The ledger `performance-ledger.md` has one row per
   change.
