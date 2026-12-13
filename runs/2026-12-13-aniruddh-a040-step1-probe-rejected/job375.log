@@ -1,0 +1,18 @@
+== 375-X-a040-probe-d1 slot X start 2026-12-13T13:56:53Z load 0.00
+6d10881 solver(poisson_mg, channel): A-040 step 1 probe (poisson.mg_probe): before each cold stage s
+== ctest 2026-12-13T13:56:59Z
+ctest rc=0
+100% tests passed out of 12
+      7 PASS probe (A-040 step 1) changes no result, bitwise; its ratios match the 2-cycle residual (largest difference 0.0e+00; FP64: 2-cycle residual 0.0001141, same 0.0001141 / best 0.0001141, prev of r/2 1 / best 0.0001141; mixed: 0.0001141, 0.0001141 / 0.0001141, 1 / 0.0001141)
+      3 PASS probe (A-040 step 1) changes no result, bitwise; its ratios match the 2-cycle residual (largest difference 0.0e+00; FP64: 2-cycle residual 0.0001785, same 0.0001785 / best 0.0001783, prev of r/2 1 / best 0.0001783; mixed: 0.0001785, 0.0001785 / 0.0001783, 1 / 0.0001783)
+from: 8039.0697649801214 28454 0.30424641543784403 (time, step, dt)
+== probe run 2026-12-13T13:57:36Z
+[     2.007s r0 INFO ] A-040 probe: 1197 solves; ||r - L g|| / ||r||, median (q25-q75): same stage a step earlier 0.547 (0.51-0.811), best-scaled 0.523; previous solve 2.91, best-scaled 0.81; one cold V(2,1) cycle: about 0.12
+1199 probed solves
+  same      all: q25 0.5097 median 0.5469 q75 0.8106 (n 1197) | stage 0: 0.8555 | stage 1: 0.5175 | stage 2: 0.5282
+  same_opt  all: q25 0.4948 median 0.5233 q75 0.7433 (n 1197) | stage 0: 0.7721 | stage 1: 0.5011 | stage 2: 0.5085
+  prev      all: q25 0.928 median 2.908 q75 4.171 (n 1199) | stage 0: 4.303 | stage 1: 0.9258 | stage 2: 2.908
+  prev_opt  all: q25 0.2542 median 0.8097 q75 0.8277 (n 1199) | stage 0: 0.8268 | stage 1: 0.8175 | stage 2: 0.2455
+verdict (task rule: reject if the median same-stage ratio > 0.12): median 0.5469 -> REJECT
+end 2026-12-13T13:57:38Z
+== 375-X-a040-probe-d1 end 2026-12-13T13:57:38Z rc=0
