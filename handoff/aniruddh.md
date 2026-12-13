@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 22:05 UTC (aniruddh)_
+_Updated: 2026-12-13 23:05 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -20,27 +20,36 @@ No change to defaults, cards or the headline unless stated.
     are up to ~3 % generous; the headline is unaffected. Reported to orch 22:02.
   - Desk bracket `item2-tunedOF-projection-desk`: D\* moves v10 ~−4 %; C4 narrows strong p ≥ 1e5 to 2.9–4.4× (1e5), 1.8–5.1× (1e6).
 
+  - **Sensitivities (reported, not the baseline; both fail the primary accuracy rule):** S1 = C4 (pFinal relTol 0.05): series
+    `item2-oftuned-series-c4-d1/-m4` (paired 0.794 / 0.797), cards `scorecard-v7-vs-tunedOF-S1-c4` **11.66× / 12.10×**,
+    `scorecard-v8cand-vs-tunedOF-S1-c4` 7.26× / 7.34×. S2 = C8 (nCorrectors 1): series `-c8-d1/-m4` (0.834 / 0.833), cards
+    `scorecard-v7-vs-tunedOF-S2-c8` **12.24× / 12.67×**, `scorecard-v8cand-vs-tunedOF-S2-c8` 7.61× / 7.69×. **ITEM 2 complete**, reported
+    to orch 23:03 (table of all baselines; headline choice is orch's / Aniruddh's).
+- **#166 CI fixed** (402c67d9: comm_plan_test keeps the FFT all-to-all plan itself); green; needs orch's approval.
+- **kb #171 merged** (kb/solvers/openfoam.md §6.1: FPCG, PPCG/PPCR, GAMG processorAgglomerator; the model's fixed OF k0). Counts-only
+  k0(p) probe drafted for A-055: `results/a055/prereg-k0p-draft.md` (not sent, not run: tomorrow).
+
 ### In flight
-- **ITEM 2 sensitivities S1 = C4 (pFinal relTol 0.05), S2 = C8 (nCorrectors 1):** d1 461 → 463, lab-4 462 → 464; c4 done ~22:35, c8 ~23:05 UTC.
-  Per tid and machine: `bash results/oftuned/fetch_series.sh <c4|c8> <d1|m4>`; check PAIRED + ±3 % control lines;
-  `python3 results/oftuned/series_notes.py <tid> <m>`; redact; register `item2-oftuned-series-<tid>-<d1|m4>`. Cards:
-  `python3 results/oftuned/build_cards.py "<desc>" results/oftuned/series-<tid>-d1/out/series results/oftuned/series-<tid>-m4/out/series S1-c4|S2-c8`,
-  then `python3 results/oftuned/card_notes.py <tid> S1-c4|S2-c8`, register, report to orch as **reported sensitivities** (not headline).
-- **A-058 (lab-2, pre-registered and sent to orch 21:34 / 21:40):** 465 native build (`linux64GccDPInt32OptNative`, started 21:30) → 466
-  native eval (rounding check, ABBA x16/stock, accuracy with T_HALF 1500; out `results/of-native-eval-m2`) → 467 SPDP build
-  (`linux64GccSPDPInt32Opt`; here scalar = float, solveScalar = double). Pre-regs: `results/of-native/prereg-a058-{native,spdp}.md`.
-  The SPDP eval job is NOT written yet: mirror 466 with the solve check (no maxIter hits, continuity within 10× DP) instead of rounding.
-- **A-056 robustness batch:** draft PR **#170** (branch `aniruddh/A-056-robustness`, worktree `results/wt-a056`). Lab check job **468**
-  queued on lab-4 behind 462/464 (bitwise restart on c1/d1/x16, ctest with -Werror, ABBA io timing, mpicount old vs new).
-  After it: register `a056-check-m4`, list which records' mpicount counts change (self/null p2p now split out), mark #170 ready, A-056 → review.
+- **A-058 (lab-2):** lab-2's OF tree had no `applications/` (only d1's has it): 465 / 467 built src libraries only (native 104 libs,
+  SPDP 104 libs, 0 errors; SPDP verified Field<float> on the binary); 466 stopped at its first check before any run. `applications/`
+  copied from d1 at 23:02 (manifest md5 equal). Queue: **470** (top-level Allwmake for OptNative + SPDP; binaries checked; DP Opt md5) →
+  **471** (= 466 native eval unchanged: rounding check, ABBA x16/stock, accuracy T_HALF 1500; out `results/of-native-eval-m2`) → **472**
+  (SPDP eval: solve check (both continuity maxima <= 10x DP, no maxIter hit), ABBA, accuracy; out `results/of-spdp-eval-m2`).
+  Pre-regs `results/of-native/prereg-a058-{native,spdp}.md`. Judge accuracy on the laptop:
+  `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent native=<fetched native-prof> --out <dir>`.
+  Decision per pre-reg: adopt as sensitivity series (d1 + lab-4 builds needed: their trees lack applications/ too) iff checks pass and x16 ratio <= 0.97.
+- **A-056 robustness batch:** draft PR **#170** (CI green; worktree `results/wt-a056`). Lab check job **468** now running on lab-4
+  (bitwise restart c1/d1/x16, ctest -Werror, ABBA io timing, mpicount old vs new; out `results/a056-check-m4`). After it: register
+  `a056-check-m4`, add the addendum `/tmp/.../pr170-addendum.md` content (copy in `results/a056/self-null-analysis.md`) to the PR body,
+  mark #170 ready, A-056 → review, message orch.
 
 ## Waiting on orch
-- Reviews: #164, #165, #166 (protected), #167, #168, later #170.
+- Reviews: #164, #165, #166 (protected; CI now green), #167, #168, later #170. Post-review of kb #171.
 - The headline-card choice (v7 stock 15.39×/15.93× stays the headline until Aniruddh picks among stock / -ofhyg / -vs-tunedOF).
 - Setting A-053 / A-054 done after the merges.
 
 ## Next
-- Ledger (O-018; draft `results/morning/ledger-item12-draft.md`, ITEM 2 rows to fill) + T-020 #32 once orch picks the cards.
+- Ledger (O-018; draft `results/morning/ledger-item12-draft.md`, all rows filled) + T-020 #32 (draft block `results/morning/t020-item12-draft.md`) once orch picks the card.
 - Morning summary for Aniruddh: `results/morning/draft.md`.
 - Tomorrow: A-055 (v11, protected; include the tuned-OF sensitivity), A-057 (bitwise speed-ups).
 
