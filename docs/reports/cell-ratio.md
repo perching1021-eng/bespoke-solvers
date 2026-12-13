@@ -1,8 +1,8 @@
 # Why our solver needs more cells than pimpleFoam for the same gates (O-019)
 
 _O-019, 2026-12-13, aniruddh's agent; revision 3. Steps 1–3 are done, and the proposal (step 4, task A-036) has run: **C1 (40×50×48)
-passes every gate with the face statistic and is adopted** (`a036-cell-ratio-candidates-lab-12900k-2`). No speedup follows until a
-pre-registered scorecard v7. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
+passes every gate with the face statistic and is selected, pending independent confirmation** (`a036-cell-ratio-candidates-lab-12900k-2`):
+one further realisation decides it (orch's decision, below). No speedup follows until a pre-registered scorecard v7. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
 
 ## The question
 Scorecard v5 (CLAIMABLE, 1.51× on d1) decomposes as
@@ -27,7 +27,8 @@ coarser mesh while we are not. The cell ratio is now the largest factor left, so
    looks better than the refined one. This is not a box-size effect (tested), and more SGS dissipation does not help (tested).
 4. **Result (A-036):** of two pre-registered coarser meshes, both judged with the face statistic (Aniruddh's decision), **40×50×48
    passes everything**: B.1, B.3b (a)+(b) against 60×76×72, and the 590 hold-out. Its cell ratio is **1.60** (60×76×90: 6.84). 40×50×40
-   fails B.3b(a) on $U^+$, as predicted. C1's $u'^+$ refinement test passes by a margin of only 0.0004.
+   fails B.3b(a) on $U^+$, as predicted. C1's $u'^+$ refinement test passes by a margin of only 0.0004, so C1 is selected pending one
+   independent confirmation run.
 5. **In the gate's normalisation the refinement test is sensitive to $u_\tau$.** Our $\mathrm{Re}_\tau$ moves by 1–3 % between meshes,
    and the $U^+$ error moves with it far more than its $\sigma$. So B.3b(a) on $U^+$ can fail although the mean profile's shape does not
    get worse (exploratory 60×76×45 below).
@@ -108,25 +109,29 @@ gate attached. It was built before VVF, so its face statistic has $v$ centred. $
 ## Result (step 4; task A-036; `a036-cell-ratio-candidates-lab-12900k-2`)
 Pre-registered before any run (v2, approved by orch): two candidates, both judged with the **face statistic** ($u$, $v$, $w$ each at
 its own faces). That statistic was adopted after O-019 found that the centre average filters the variance, and it was fixed before any
-A-036 run. The centre statistic is reported side by side. The coarsest candidate that passes everything is adopted.
+A-036 run. The centre statistic is reported side by side. The coarsest candidate that passes everything is selected.
 - Each run starts from laminar and discards $t \ge 5000$ (590: 3000) exactly.
 - The windows are 21.7–27.2 eddy turnovers.
 - Lab-2, np 4, main 75d812b with the accuracy keys of v4–v6.
 
 | candidate | statistic | B.1 | B.3b (a) + (b) | 590 hold-out | verdict |
 |---|---|---|---|---|---|
-| **C1** 40×50×48 → 60×76×72 | **face** | PASS ($w'^+$ ε + 2σ 0.091 / 0.145) | **PASS** ($u'^+$ +0.0162 / 0.0166; $U^+$ −0.0074) | PASS | **adopted, cell ratio 1.60** |
+| **C1** 40×50×48 → 60×76×72 | **face** | PASS ($w'^+$ ε + 2σ 0.091 / 0.145) | **PASS** ($u'^+$ +0.0162 / 0.0166; $U^+$ −0.0074) | PASS | **selected, pending independent confirmation; cell ratio 1.60** |
 | C1 | centre | PASS | FAIL ($u'^+$ +0.0217 / 0.0175) | PASS | — |
-| C2 40×50×40 → 60×76×60 | face | PASS ($w'^+$ 0.113) | FAIL ($U^+$ +0.0057 / 0.0043; $\mathrm{Re}_\tau$ 397.0 → 399.7) | PASS | not adopted |
+| C2 40×50×40 → 60×76×60 | face | PASS ($w'^+$ 0.113) | FAIL ($U^+$ +0.0057 / 0.0043; $\mathrm{Re}_\tau$ 397.0 → 399.7) | PASS | not selected |
 | C2 | centre | FAIL ($w'^+$ 0.148) | FAIL ($U^+$) | PASS | — |
 
 - **Against the predictions:**
-  - C2's $U^+$ failure was predicted; C1's adoption was put at about 0.6.
+  - C2's $U^+$ failure was predicted; C1 passing was put at about 0.6.
   - C1's $u'^+$ landed on the stated risk case (+0.017 if $u'^+$ falls with nz as fast as $w'^+$) and passed by 0.0004.
   - C1's $U^+$ passed because its base came out at $\mathrm{Re}_\tau$ 400.9 (not ~397) and fell on refinement.
 - **The thin $u'^+$ margin:** the halves' σ underestimates the run-to-run spread (§ Facts, A-011), so another realisation could fall on
-  either side. The runs are deterministic: re-running the same recipe reproduces them bit for bit and is not an independent test. How
-  scorecard v7 handles this is pre-registered with orch before any v7 run.
+  either side. The runs are deterministic: re-running the same recipe reproduces them bit for bit and is not an independent test.
+- **Confirmation (orch's decision, 13 Dec 08:49 UTC):** one independent realisation of C1, made by changing the initial-noise amplitude
+  `run.noise` from 0.3 to 0.29 (no code change), for the base 40×50×48, the refined 60×76×72 and the 590 run, drawn once.
+  - If it passes every gate (face statistic, own $u_\tau$), scorecard v7 times C1.
+  - If it fails any gate, v6 stays the headline and C1 is reported as a near-miss.
+  - Both realisations are reported side by side, whatever the second shows.
 - **590:** both pass with room. $\mathrm{Re}_\tau$ is 628 / 623, 6–7 % high, as on 60×76×90.
 - **DNS $u_\tau$ (secondary, not claimed):** C1 face, C2 face and C2 centre pass every gate.
 - **What it would change** (not a claim): 96 000 cells per box instead of 410 400, and Δt about 0.28 instead of 0.175, i.e. about 6.8×
