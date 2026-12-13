@@ -192,7 +192,8 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - **Fairness:** d1's pimpleFoam stock series had no cool-down, so d1's stock speedups may carry a small favourable bias. The x16
     headline is unaffected.
   - **Short runs:** the stock runs last about 9 s.
-  - **Scope:** np ≤ 4 on two desktops. The at-scale projection on this mesh is v9 (its own record).
+  - **Scope:** np ≤ 4 on two desktops. **At-scale projection pending (v9).** v8c's ratios below (§4) were calibrated on the old
+    60×76×90 mesh and do not describe v7 (orch, 12:09 UTC).
 
 Notes on the scorecards:
 - **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
@@ -303,6 +304,9 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 - **Open, not built, no record:** A-005 fused RK-stage kernel, A-010 lagged Iallreduce, O-010 FP32 solver.
 
 ## 4. At scale (PROJECTED, network ASSUMED; not measured)
+> **Every projection below (v1–v8c) is calibrated on 60×76×90, the mesh of scorecards v2–v6.** None of them describes scorecard v7
+> (40×50×48). v7's at-scale projection is v9, pending orch's review.
+>
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
 > 0.99; ours' FFT 1.60 up to v8, ours' multigrid 1.137 from v8b on), unless stated. v8 recalibrates ours on lab-4 (`o017-v8-calib-lab-12900k-4`). Communication counts are complete (`o008-coverage-of`). Not modelled: overlap, GAMG coarse levels, contention.
