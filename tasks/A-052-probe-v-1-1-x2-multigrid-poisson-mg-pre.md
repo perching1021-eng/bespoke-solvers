@@ -35,3 +35,4 @@ shifts of ~2σ, which is weaker than ADR-0009's dedicated 4 + 4 test. A pass is 
 - 2026-12-13 19:31 UTC aniruddh: created
 - 2026-12-13 19:32 UTC aniruddh: claimed
 - 2026-12-13 19:32 UTC aniruddh: Precision fix (before any run): the C1 prediction's '70 %' is the share of poisson (solve + divergence + correction) in the C1 step (2.615 / 3.673 ms, job 440 tF), not of the solve alone. The predictions are unchanged.
+- 2026-12-13 19:33 UTC aniruddh: Jobs queued 19:33 UTC: lab-4 444 (timing, A=V(2,1)x2 vs B=V(1,1)x2, ABBA x 3 at x16 and C1 np 4, build c80c439), 447 (lab-4 accuracy, after 444); 445 d1 / 446 lab-2 accuracy (C1 base, all keys + mg_pre=1, noise 0.30/0.29).
