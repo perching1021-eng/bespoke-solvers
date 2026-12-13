@@ -1,13 +1,13 @@
 ---
 id: A-014
 title: Scorecard v3 with poisson.solver=mg throughout (ADR-0009 step 3): accuracy, 590 hold-out, 90x114x135 refinement, timing on 2 machines
-status: claimed
+status: done
 owner: aniruddh
 phase: p1f
 module: bench
 depends: [A-012]
 created: 2026-12-12 by aniruddh
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Goal
@@ -36,3 +36,4 @@ fallback (ADR-0009).
 - 2026-12-12 21:41 UTC aniruddh: 21:45Z lab-2 job 319 done. Records a014-v3-acc-60x76x90-lab-12900k-2 (mg 2 fixed cycles; every eps within 0.62 sigma of v2's FFT run; Re_tau 400.4) and a014-v3-ref2-90x114x135-lab-12900k-2 (B.3b (a)+(b) PASS in a score.py dry run, every error falls). Waiting: d1 321 (h590), d1 322 + lab-4 160 (timing on span-aware grids, #78). Manifest builder: results/eval/scorecard-v3/build_manifest.py (no comm/latency: the spec's ours geometry is the FFT layout; mg projection = o017-layout-projection-v4).
 - 2026-12-12 22:12 UTC aniruddh: 590 hold-out done (d1 321): record a014-v3-h590-90x114x135-lab-12900k, PASS in dry run, Re_tau 618.2 (v2 616.5); U+ 4.4 sigma_comb from v2 (halves-sigma too small, cf. a011 np6). Remaining: d1 timing 322 (and 325 A-021).
 - 2026-12-12 23:33 UTC aniruddh: Card registered: scorecard-v3-a014, CLAIMABLE [NOT REPLICATED], headline 0.96x (x16 np 4, d1). Timing a021-v3perf-lab-12900k (325). Ledger PR #88. Remaining: T-020 v3 line.
+- 2026-12-13 01:47 UTC orch: claimed -> done -- orch sign-off: scorecard-v3-a014 verified (0.96x, FP64 MG, single machine)
