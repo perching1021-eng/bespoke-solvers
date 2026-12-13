@@ -1,20 +1,24 @@
-_Updated: 2026-12-13 17:19 UTC (aniruddh)_
+_Updated: 2026-12-13 17:30 UTC (aniruddh)_
 
 ## Now (overnight; STOP 01:30 UTC, orch places `.collab/coord/STOP`)
-### 1. Scorecard v8 CANDIDATE on D0 (Aniruddh's request via orch 16:35 UTC; lab priority; headline stays v7)
-- Pre-registration sent 17:01 UTC (`results/v8/prereg-v8.md`). Spec: DRAFT PR #150 (box_cells 50x50x48, sha 6cccb21b032d). Do NOT merge it.
-- Gates, the confirmation realisation (run.noise 0.26), lab-2:
-  - 413 base: done. B.1 PASS, Re_τ 398.3, window dt 0.25175.
-  - 414 refined 75x76x72, then 415 the 590 on 75x76x72: running.
-  - Fetch into `results/v8/conf/D0-395b|D0-395r|D0-590` (profile*.csv, run.json, restart.txt) from lab-2's `results/v8conf/`.
-- Step 0 PASSED (d1 + lab-4: picks 1x1x1/1x1x2/1x1x4 as in v7, no all-to-alls, ctest 12/12).
-- Timing: d1 job 417, lab-4 job 418 (controls pre: −0.1 % / +0.05 %). Perf dirs are on each lab under `results/wt-v8/results/bench/perf-<MACHINE>-m50x50x48-mgf2m7`, plus `results/v8perf-{d1,m4}/` (ofctl, step 0).
-  - Fetch the perf dirs to `results/v8/perf-d1/` and `results/v8/perf-m4/`.
-  - Then run `python3 results/v8/build_manifest_v8.py` (it scores with `--spec results/wt-spec-v8/...`).
-  - Then write notes (v7's structure plus disclosures), register `scorecard-v8-candidate-D0`, and message orch.
-### 2. Probes (lab-2 after the gates, d1 after its timing)
-- **A-049:** timing passed (record `a049-division-free-momentum`); the rounding question is settled (job 412). Accuracy 408 and 410 are done, in tolerance (n = 2 preview). The 3rd is job **416** on lab-2 (renumbered from 409). Then `python3 results/a049/eval_a049.py results/a049/fetch a049 rcp` → record, then the code PR (body draft in the scratchpad `pr-a049.md`), then the kb branch `aniruddh/A-049-results-kb` (worktree `results/wt-kb-a049`).
-- **A-050:** timing passes (−4.4 % over A-049). The ctest failure was a test-config bug, fixed in 19090ea; recheck job **419** on lab-2.
-- **A-048:** the refined AMD run went NaN at t ≈ 644–855 (CFL 1.0). Discriminator job **420** on d1 after 417: AMD CFL 1/0.5 and a WALE control. Under the spec, refinement cannot change time.cfl.
+### 1. Scorecard v8 CANDIDATE = D1 (60x50x48) + momentum.reciprocal (Aniruddh's REPLACE via orch 17:19; lab priority; headline stays v7)
+- The D0 v8 jobs were stopped at 17:23 (log line). Draft #150 is closed.
+- **Spec:** DRAFT #152 (box_cells [60,50,48], sha c5c499156873). Never merge it.
+- **A-049 opt-in PR #151:** orch reviews and merges. The build is d8b53e4 (branch `aniruddh/v8-d1-preview` = main 505b3bc + 3ce2381).
+  - Card rule: build the card only if merged main's `solvers/ bench/ cases/` equal d8b53e4's (`git diff --quiet`).
+- **Pre-registration:** `results/v8d1/prereg-v8d1.md`, sent 17:26.
+- **Gates (lab-2):** 426 base, 427 refined 90x76x72, 428 the 590 on 90x76x72. Noise 0.34, the key on. Output is in lab-2's `results/v8d1conf/`.
+  - 421–423 stopped at the tree check before any run (lab-2 lacked 3ce2381).
+  - Fetch into `results/v8d1/conf/D1-395b|D1-395r|D1-590`.
+- **Timing:** d1 424, lab-4 425 (step 0 + timing, VARIANT mgf2m7rcp).
+  - Perf dirs are on each lab: `results/wt-v8d1/results/bench/perf-<MACHINE>-m60x50x48-mgf2m7rcp`, plus `results/v8d1perf-{d1,m4}/`.
+  - Fetch them to `results/v8d1/perf-d1|perf-m4/`.
+- **Card:** `python3 results/v8d1/build_manifest_v8d1.py`. It scores with `--spec results/wt-spec-d1/...`.
+  - Then write the notes: v7's structure plus the disclosures in the prereg, including D0 "reduced, not removed".
+  - Register `scorecard-v8-candidate-D1-recip`, then message orch.
+### 2. Parked, after the card ("or not at all" per orch)
+- A-049 ensemble #3 (416, parked on lab-2).
+- A-050 ctest recheck (419, parked on lab-2; fix 19090ea).
+- A-048 discriminator (420, parked on d1; the refined AMD run went NaN at CFL 1.0).
 
 ## Morning handoff draft: `results/morning/draft.md`
