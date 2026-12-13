@@ -1,0 +1,7 @@
+strong problem: 129 x 129 boxes; ours 60x76x90 per box -> 7740 x 76 x 11610 = 6.83e+09 cells
+  ranks    MPI default  valid   T_mpi us         auto  T_auto us  ratio
+   1000     40x25        True  7.204e+06     1x1000    2.074e+06   3.47
+   4096     64x64        True  2.497e+06     4x1024    8.472e+05   2.95
+  10000    100x100      False        nan     8x1250     4.45e+05    nan
+  32768    256x128      False        nan    16x2048    2.141e+05    nan
+ 100000    400x250      False        nan    40x2500    1.322e+05    nan
