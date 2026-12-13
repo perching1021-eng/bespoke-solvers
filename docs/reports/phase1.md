@@ -57,6 +57,11 @@
       solver's automatic process grid picks those blocks (A-028, with a test on the target meshes). pimpleFoam's side has 3 measured
       sizes against ours' 10;
     - all FP64: weak 1.08–1.09×. Out of cache the FP64 multigrid is limited by memory bandwidth, so FP32 cycles give the margin.
+    - **Aniruddh's target as a rule (decision B, 13 December; ADR-0009 amendment 3):** $R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$,
+      with $R$ = pimpleFoam ÷ ours, on both an injection-bound and a bisection-bound network, for weak and strong scaling. **All 8 cells
+      pass** for FP32 cycles and for FP64 (`o017-v8c-decisionB-networks`). For example, FP32 cycles: $R(10^6)$ 1.84 strong and 1.37
+      weak, last-decade ratios 1.62 and 1.00. The two networks give the same numbers because neither code has an all-to-all on this
+      route; on the FFT layout the bisection network cuts weak $R(10^6)$ from 0.28 to 0.15.
     - These are projections, not speedup claims. They rest on costs measured on one desktop and an assumed network. Earlier
       projections (v4–v7) used a cost model that missed part of the multigrid layout's compute, and were 10–40 % optimistic in it (§7).
   - FFT, as in scorecard v2: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak) at $10^3$ / $10^4$ / $10^5$ cores.
@@ -76,6 +81,9 @@
 - **Gate B.3b on pimpleFoam (answered since).** pimpleFoam passes B.3b on both of its refinement pairs (A-011: `a011-of-60x76x45`, `a011-of-40x50x60`, `a011-of-60x76x90`).
   Its run-to-run spread in $U^+$ is larger than the window-halves σ suggests (`a011-of-60x76x90-np6`), which matters for reading
   small $U^+$ differences (§7).
+- **B.3b stays as it is (decision A, Aniruddh, 13 December).** Dropping part (a) after seeing that pimpleFoam passes it and ours does not
+  on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
+  window-halves σ, 40×50×60 → 60×76×90 will be re-tested for both codes under the same rule.
 
 1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (60×76×90 per box) it meets
    the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24.7-turnover
