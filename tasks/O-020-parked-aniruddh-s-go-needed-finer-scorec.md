@@ -1,7 +1,7 @@
 ---
 id: O-020
 title: PARKED (Aniruddh's go needed): finer scorecard mesh than C1, 3 realisations, to remove the urms+ refinement cancellation
-status: open
+status: blocked
 owner: 
 phase: pp1f
 module: 
@@ -29,3 +29,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 14:49 UTC orch: created
+- 2026-12-13 14:49 UTC orch: open -> blocked -- parked: waits for Aniruddh's go (13 Dec ~14:55 UTC). Do not start.
