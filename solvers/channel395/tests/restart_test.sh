@@ -6,6 +6,7 @@
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
+# Also (A-038): run.node_blocks true == false, bitwise (virtual nodes, multigrid; below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
@@ -124,6 +125,36 @@ PY
       printf 'FAIL  wale-simd ranks=%-2s (restart.bin max |diff| %s > 1e-12: %s/on vs %s/off)\n' "$n" "$diff" "$d" "$d"
       fail=1
     fi
+  fi
+done
+# A-038: run.node_blocks (node-aware placement) on and off give the same restart.bin, bitwise: Cartesian ranks keep their coordinates
+# and every reduction its order; only the process holding each rank changes. Virtual nodes (run.node_size) on one machine, multigrid
+# on a px x 1 x pz grid: np 4 as 2 x 1 x 2 with 2 ranks per node (blocks 2 x 1 x 1) and np 6 as 2 x 1 x 3 with 2 per node.
+for c in 4:2:2 6:2:2; do
+  IFS=: read -r n px ns <<< "$c"
+  d=$out/node-np$n
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar --set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 \
+      --set run.px=$px --set run.dims=1,0 --set run.node_size=$ns --set run.node_blocks=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  line=$(grep -ho "node placement: .*" "$d/on/stdout.txt" | head -n 1)
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  node-blocks ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$n" "$d"
+    fail=1
+  elif [[ "$line" != *"blocks "* ]] || ! grep -q "default order: run.node_blocks off" "$d/off/stdout.txt"; then
+    printf 'FAIL  node-blocks ranks=%-2s (the key did not take effect: %s)\n' "$n" "$line"
+    fail=1
+  elif cmp -s "$d/on/restart.bin" "$d/off/restart.bin"; then
+    printf 'PASS  node-blocks ranks=%-2s (node-block placement == default order after 12 steps, bitwise; %s)\n' "$n" "${line#node placement: }"
+  else
+    printf 'FAIL  node-blocks ranks=%-2s (restart.bin differs: %s/on vs %s/off)\n' "$n" "$d" "$d"
+    fail=1
   fi
 done
 exit $fail

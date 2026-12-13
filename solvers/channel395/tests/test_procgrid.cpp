@@ -1,8 +1,10 @@
 // Unit tests of the process-grid chooser (core/procgrid.hpp, A-003; the multigrid grid, A-015). Serial; no MPI communication.
+#include <array>
 #include <cmath>
 #include <utility>
 #include <vector>
 #include "check.hpp"
+#include "core/decomp.hpp"
 #include "core/poisson_mg.hpp"
 #include "core/procgrid.hpp"
 
@@ -135,6 +137,52 @@ int main(int argc, char** argv) {
                                  k < rk.size() ? rk[k].px : 0, k < rk.size() ? rk[k].pz : 0, k < rk.size() ? sp[k] : 0.0);
             CHECK(ok);
         }
+    }
+
+    // A-038: node-aware placement (core/decomp.hpp), pure functions. Off-node neighbour messages per exchange against the card's
+    // formula: a b_x x b_z node block sends 2 b_x + 2 b_z of its 4 b_x b_z messages off-node; MPI's default order (row-major, z
+    // fastest) with p_z >= n makes a node a 1 x n strip in z: 2 n + 2 of 4 n.
+    {
+        const std::array<bool, 3> per = {true, false, true};
+        auto offFrac = [&](std::array<int, 3> gd, std::array<int, 3> gb, int nodeSize, bool useBlocks) {
+            const int nr = gd[0] * gd[1] * gd[2];
+            std::vector<int> nodeOf(static_cast<size_t>(nr));
+            for (int q = 0; q < nr; ++q) nodeOf[size_t(q)] = q / nodeSize;   // default: Cartesian rank = world rank, nodes consecutive
+            if (useBlocks)
+                for (int nd = 0; nd < nr / nodeSize; ++nd)
+                    for (int lr = 0; lr < nodeSize; ++lr) nodeOf[size_t(nodeBlockRank(gd, gb, nd, lr))] = nd;
+            long all = 0;
+            const long cut = offNodeMessages(gd, per, nodeOf.data(), &all);
+            return double(cut) / double(all);
+        };
+        // 48 ranks per node on a 24 x 1 x 96 grid (48 nodes): the best block is 6 x 8 (or 8 x 6, the same cost), 28 / 192 off-node
+        std::array<int, 3> blk{};
+        CHECK(chooseNodeBlock({24, 1, 96}, per, 48, blk));
+        CHECK(blk[1] == 1 && blk[0] * blk[2] == 48 && (blk[0] == 6 || blk[0] == 8));
+        CHECK_NEAR(offFrac({24, 1, 96}, blk, 48, true), 28.0 / 192, 1e-15);
+        CHECK_NEAR(offFrac({24, 1, 96}, blk, 48, false), 98.0 / 192, 1e-15);   // the default: -71 % with blocks (A-037 v9b)
+        // a direction that fits on the node whole sends nothing off-node across it: 8 x 1 x 96 with 48 per node -> 8 x 6, 16 / 192
+        CHECK(chooseNodeBlock({8, 1, 96}, per, 48, blk));
+        CHECK(blk[0] == 8 && blk[2] == 6);
+        CHECK_NEAR(offFrac({8, 1, 96}, blk, 48, true), 16.0 / 192, 1e-15);
+        // the desktop check: 8 ranks as 2 virtual nodes of 4 on 2 x 1 x 4 -> 2 x 2 blocks, 8 of 32 off-node; default 1 x 4: 16 of 32
+        CHECK(chooseNodeBlock({2, 1, 4}, per, 4, blk));
+        CHECK(blk[0] == 2 && blk[2] == 2);
+        CHECK_NEAR(offFrac({2, 1, 4}, blk, 4, true), 8.0 / 32, 1e-15);
+        CHECK_NEAR(offFrac({2, 1, 4}, blk, 4, false), 16.0 / 32, 1e-15);
+        // the mapping is a bijection, and node 0's local rank 0 is Cartesian rank 0 (world rank 0 keeps rank 0)
+        {
+            std::vector<int> seen(24 * 96, 0);
+            CHECK(chooseNodeBlock({24, 1, 96}, per, 48, blk));
+            for (int nd = 0; nd < 48; ++nd)
+                for (int lr = 0; lr < 48; ++lr) ++seen[size_t(nodeBlockRank({24, 1, 96}, blk, nd, lr))];
+            bool once = true;
+            for (int hits : seen) once = once && hits == 1;
+            CHECK(once);
+            CHECK(nodeBlockRank({24, 1, 96}, blk, 0, 0) == 0);
+        }
+        // no tiling block: 6 ranks per node on 4 x 1 x 4
+        CHECK(!chooseNodeBlock({4, 1, 4}, per, 6, blk));
     }
 
     if (g_failures == 0) std::printf("test_procgrid: all checks passed\n");
