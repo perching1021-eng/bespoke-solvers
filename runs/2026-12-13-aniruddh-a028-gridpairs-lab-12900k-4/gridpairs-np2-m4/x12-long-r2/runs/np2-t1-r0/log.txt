@@ -1,0 +1,9 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=2 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/gridpairs-np2-m4/x12-long-r2/runs/np2-t1-r0
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 2, multigrid span 1.09
+[     0.048s r0 INFO ] Poisson: multigrid, levels 120x76x180 > 120x76x90 > [1x1x2 -> 1x1x1 ranks] > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed)
+[     0.048s r0 INFO ] channel395: mesh 120x76x180, ranks 2 (process grid 1x1x2), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.098s r0 INFO ] initial: bulk 0.133500  max|div| 1.55e-02  rms|div| 1.57e-03  CFL 1.684
+[     0.098s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    22.439s r0 INFO ]      125      29.23  1.008  0.1335000  8.0153e-06  0.002831  0.002842  5.06e-05  4.96e-06   178.73
+[    22.525s r0 INFO ] time per step 179.481 ms over 120 measured steps (max over ranks); per step, rank 0: 91.0 halo exchanges, 214.1 messages, 21774.6 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    22.541s r0 INFO ] done in 22.541 s; wrote /home/aniruddhs/bespoke-solvers/results/gridpairs-np2-m4/x12-long-r2/runs/np2-t1-r0/run.json

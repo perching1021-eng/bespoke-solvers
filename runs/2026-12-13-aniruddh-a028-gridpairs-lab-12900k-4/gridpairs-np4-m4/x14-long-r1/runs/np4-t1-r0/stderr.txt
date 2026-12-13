@@ -1,0 +1,1 @@
+[     0.000s r0 WARN ] multigrid span 1.58 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 58 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)

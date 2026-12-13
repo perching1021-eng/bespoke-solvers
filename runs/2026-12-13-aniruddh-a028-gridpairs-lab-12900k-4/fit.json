@@ -1,0 +1,94 @@
+{
+ "model": "step ratio = T(q)/T(p), T = ((1-f) + f span)(1 + r0/nx)",
+ "fit": {
+  "f": 0.49,
+  "r0": 8,
+  "rms_log": 0.026115285951692907
+ },
+ "pairs": [
+  {
+   "from": "s41",
+   "to": "s22",
+   "step_ratio": 0.9705,
+   "solve_ratio": 1.09,
+   "rest_ratio": 0.8897,
+   "span_from": 1.0867,
+   "span_to": 1.3988,
+   "nx_from": 15.0,
+   "nx_to": 30.0,
+   "pred": 0.9473
+  },
+  {
+   "from": "x41",
+   "to": "x22",
+   "step_ratio": 0.9024,
+   "solve_ratio": 1.0474,
+   "rest_ratio": 0.8178,
+   "span_from": 1.021,
+   "span_to": 1.0968,
+   "nx_from": 30.0,
+   "nx_to": 60.0,
+   "pred": 0.9276
+  },
+  {
+   "from": "s21",
+   "to": "s12",
+   "step_ratio": 1.0104,
+   "solve_ratio": 1.1749,
+   "rest_ratio": 0.9123,
+   "span_from": 1.0116,
+   "span_to": 1.3757,
+   "nx_from": 30.0,
+   "nx_to": 60.0,
+   "pred": 1.0535
+  },
+  {
+   "from": "x21",
+   "to": "x12",
+   "step_ratio": 1.0172,
+   "solve_ratio": 1.1117,
+   "rest_ratio": 0.963,
+   "span_from": 1.0028,
+   "span_to": 1.0912,
+   "nx_from": 60.0,
+   "nx_to": 120.0,
+   "pred": 0.9819
+  },
+  {
+   "from": "y21",
+   "to": "y12",
+   "step_ratio": 0.9907,
+   "solve_ratio": 1.0204,
+   "rest_ratio": 0.9745,
+   "span_from": 1.0007,
+   "span_to": 1.0226,
+   "nx_from": 120.0,
+   "nx_to": 240.0,
+   "pred": 0.9792
+  },
+  {
+   "from": "x22",
+   "to": "x14",
+   "step_ratio": 1.1679,
+   "solve_ratio": 1.4199,
+   "rest_ratio": 0.9785,
+   "span_from": 1.0968,
+   "span_to": 1.5764,
+   "nx_from": 60.0,
+   "nx_to": 120.0,
+   "pred": 1.1524
+  },
+  {
+   "from": "y22",
+   "to": "y14",
+   "step_ratio": 1.0357,
+   "solve_ratio": 1.0816,
+   "rest_ratio": 1.0021,
+   "span_from": 1.024,
+   "span_to": 1.1431,
+   "nx_from": 120.0,
+   "nx_to": 240.0,
+   "pred": 1.0246
+  }
+ ]
+}
