@@ -1,7 +1,7 @@
 ---
 id: A-042
 title: Experiment: fused global reductions 7 -> 3 per step (deferred MG mean shift + bulk sum; CFL max fused into stage 3, custom op)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -28,3 +28,4 @@ updated: 2026-12-13
 - 2026-12-13 13:33 UTC aniruddh: created
 - 2026-12-13 13:34 UTC aniruddh: claimed
 - 2026-12-13 14:32 UTC aniruddh: claimed -> review -- PR #140 (opt-in, default false): Allreduce 7->4 (mpicount job 376); default path bitwise main (job 382); mg restart exact at mixed precision, fused on/off (382d); gates: B.3b(a) urms+ FAIL (face/centre), not attributable (record a042-fused-reductions-gates); default-on waits for orch's C1 decision
+- 2026-12-13 15:43 UTC orch: review -> done -- orch sign-off: merged opt-in (#142 / #140), default bitwise vs main
