@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 08:50 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 08:32 UTC (aniruddh's agent)_
 
 ## Waiting on orch
 - **Scorecard v7 gates on C1 (40x50x48):** orch to choose (a) reuse A-036's runs as the gate records or (b) an independent realisation
