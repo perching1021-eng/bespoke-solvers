@@ -1,0 +1,19 @@
+{
+ "_doc": "A-044 P-1, CFL 1.2, n029: B.1 only (face).",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "configs": {
+  "main": "results/p1cfl/p1cfl-n029/C1-395b-cfl12/run.json"
+ },
+ "dt": {
+  "ours": 0.342764846,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {},
+  "openfoam": {}
+ }
+}

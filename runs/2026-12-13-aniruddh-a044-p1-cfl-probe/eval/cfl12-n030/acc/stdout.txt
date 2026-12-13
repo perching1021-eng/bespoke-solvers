@@ -1,0 +1,21 @@
+/usr/bin/python3 /home/bespoke/bespoke-solvers/cases/channel395/validate/compare.py --out results/p1cfl/eval/cfl12-n030/acc --sim results/p1cfl/p1cfl-n030/C1-395b-cfl12/profile_face.csv --label ours --sim /home/bespoke/bespoke-solvers/results/o007/consistent-prof/profile.csv --label OF --halves ours results/p1cfl/p1cfl-n030/C1-395b-cfl12/profile_face_h1.csv results/p1cfl/p1cfl-n030/C1-395b-cfl12/profile_face_h2.csv --halves OF /home/bespoke/bespoke-solvers/results/o007/consistent-prof/profile_h1.csv /home/bespoke/bespoke-solvers/results/o007/consistent-prof/profile_h2.csv
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                    ours            OF
+--------------------------------------------
+eps_U+                  0.0514        0.1050
+eps_urms+               0.0579        0.1788
+eps_vrms+               0.0743        0.1861
+eps_wrms+               0.0825        0.1347
+eps_uv+                 0.0208        0.0723
+urms+_peak              2.9644        3.4275
+urms+_peak_y+          10.4174       17.9190
+Re_tau                399.9754      345.0601
+Re_tau_rel_err          0.0126        0.1264
+sigma_U+                0.0005        0.0016
+sigma_urms+             0.0076        0.0094
+sigma_vrms+             0.0066        0.0175
+sigma_wrms+             0.0067        0.0161
+sigma_uv+               0.0047        0.0111
+avg window [tau]          22.5          20.7
+(DNS Re_tau from file: 392.24)
+wrote results/p1cfl/eval/cfl12-n030/acc/errors.json

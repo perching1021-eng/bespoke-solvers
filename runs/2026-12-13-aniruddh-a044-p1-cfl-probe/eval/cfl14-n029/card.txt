@@ -1,0 +1,32 @@
+spec v1 sha256:aed6dc8d5f11
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0470   0.0009    0.0488   0.1150  PASS
+  urms+      0.0568   0.0042    0.0652   0.1888  PASS
+  vrms+      0.0805   0.0070    0.0946   0.1961  PASS
+  wrms+      0.0863   0.0057    0.0977   0.1447  PASS
+  uv+        0.0189   0.0115    0.0418   0.0823  PASS
+  Re_tau: ours 398.0, OF 345.1, |err| 3.0 <= 53.9  PASS
+  averaging window: 24.873537634598666 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590: missing (required)
+  chan180: missing (optional)
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  missing (no 'refinement' entry in the manifest)
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: no records with --mpicount profiles
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy PASS | holdout INCOMPLETE | refinement INCOMPLETE | perf+replication INCOMPLETE
+  NOT CLAIMABLE (INCOMPLETE); measured speedup so far = n/a (do not quote)
+   - [holdout] chan590 missing
+   - [refinement] no refined-mesh evidence
+   - [perf] no matching (size, machine) pairs
