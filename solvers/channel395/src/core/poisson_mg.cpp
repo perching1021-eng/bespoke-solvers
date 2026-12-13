@@ -583,6 +583,16 @@ static inline void restrictRowAny(T* acc, const T* E, int cnx, int fx) {
         acc[I] = s;
     }
 }
+// w1 a + w2 b with one explicit rounding pattern, fma(w1, a, w2 b), in every copy of every loop (A-039). Written as a * b + c * d the
+// compiler may contract it to an FMA one way in a vectorised loop and another way (or not at all) in scalar code (GCC's default for
+// C++ is -ffp-contract=fast): job 358 found the interpolated ghosts 1e-12 off the neighbour's interior cells on lab-2, and a
+// -ffp-contract=off build identical (job 359). std::fma leaves the compiler nothing to choose; with -march=native it is one
+// instruction on every x86-64-v3 and ARMv8 core.
+template <class T>
+static inline T lerp2(T w1, T a, T w2, T b) {
+    return std::fma(w1, a, w2 * b);
+}
+
 // P[I FX + p] += linear interpolation in x of t (a coarse row, t[-1] and t[cnx] its ghosts): fine cell p of coarse cell I sits at
 // ox = (p + 1/2) / FX - 1/2 coarse cells from its centre, so it takes 1 - |ox| of t[I] and |ox| of the neighbour on that side.
 template <int FX, class T>
@@ -591,7 +601,7 @@ static inline void prolongRow(T* P, const T* t, int cnx) {
         for (int p = 0; p < FX; ++p) {
             const double ox = (p + 0.5) / FX - 0.5;
             const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
-            P[I * FX + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+            P[I * FX + p] += lerp2(w1, t[I], w2, t[ox < 0 ? I - 1 : I + 1]);
         }
 }
 template <class T>
@@ -600,7 +610,7 @@ static inline void prolongRowAny(T* P, const T* t, int cnx, int fx) {
         for (int p = 0; p < fx; ++p) {
             const double ox = (p + 0.5) / fx - 0.5;
             const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
-            P[I * fx + p] += w1 * t[I] + w2 * t[ox < 0 ? I - 1 : I + 1];
+            P[I * fx + p] += lerp2(w1, t[I], w2, t[ox < 0 ? I - 1 : I + 1]);
         }
 }
 
@@ -702,15 +712,16 @@ void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l) {
 
 // Level l's phi -> added to level l-1's phi, by linear interpolation in x and z between coarse cell centres. From an
 // agglomerated level: its blocks are scattered back to the merge group (the same grid, added as they are).
-// One fine cell's interpolated correction by prolongRow's arithmetic (A-039: the fine ghosts). I2 is clamped only where its weight is
-// 0 (factor 1), so the value is the same as the interior's: x + 0 * y == x + 0 * x for finite values.
+// One fine cell's interpolated correction by prolongRow's arithmetic (A-039: the fine ghosts; lerp2 makes it the same rounding as
+// the vectorised interior's). I2 is clamped only where its weight is 0 (factor 1), so the value is the same as the interior's:
+// fma(1, x, 0 * y) == fma(1, x, 0 * x) == x for finite values.
 template <class T>
 static inline T prolongCell(const T* t, int I, int p, int fx, int lo, int hi) {
     const double ox = (p + 0.5) / fx - 0.5;
     const T w2 = T(std::fabs(ox)), w1 = T(1.0 - std::fabs(ox));
     int I2 = ox < 0 ? I - 1 : I + 1;
     if (I2 < lo || I2 > hi) I2 = I;
-    return w1 * t[I] + w2 * t[I2];
+    return lerp2(w1, t[I], w2, t[I2]);
 }
 
 // Level l's correction -> level l-1's phi. Returns true when it also updated level l-1's ghosts (A-039, MgOptions::ghostInterp):
@@ -766,7 +777,7 @@ bool PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
         for (int j = 0; j < Ny_; ++j) {
             const T* C1 = C.phi.data() + C.at(0, j, K);
             const T* C2 = C.phi.data() + C.at(0, j, K2);
-            for (int I = -1; I <= cnx; ++I) t[I] = wz1 * C1[I] + wz2 * C2[I];
+            for (int I = -1; I <= cnx; ++I) t[I] = lerp2(wz1, C1[I], wz2, C2[I]);
             T* P = F.phi.data() + F.at(0, j, k);
             switch (fx) {
                 case 1: prolongRow<1>(P, t, cnx); break;
