@@ -27,3 +27,4 @@ experiment tasks for the top items (each with its one change, measurement, accur
 ## Notes log
 - 2026-12-13 12:35 UTC aniruddh: created
 - 2026-12-13 12:35 UTC aniruddh: claimed
+- 2026-12-13 12:58 UTC aniruddh: Slice done: PR #130 (8 cards + shortlist section), record a037-comm-counts-v9, experiments A-038 (node-aware), A-039 (CA smoothing), A-040 (warm start). Searched: node-aware/Nodecart, CA deep ghosts (miniGMG, Singh, Basu), mixed-precision halos, Le&Moin pressure-once, overlap, coarse redistribution (BoxMG, PETSc, HPGMG), hybrid MPI+OpenMP, neighbourhood/persistent collectives (Comb), async MG (parked). Future v*proj scripts: assert equal weak boxes per rank (orch #126 item 2).
