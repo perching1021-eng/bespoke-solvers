@@ -353,6 +353,13 @@ def comm_and_projection(card, spec, man, base):
     if "ours" in T and "openfoam" in T and T["ours"][1] and T["openfoam"][1]:
         card.p("  PROJECTED speedup (cost per unit simulated time):")
         for kind in ("strong", "weak"):
+            if kind == "weak":
+                # the weak ratio compares equal problems per rank only: an integer tiling inferred per code can differ (orch, #126)
+                kw = [T[c][0].get("boxes", {}).get("weak_per_rank") for c in ("ours", "openfoam")]
+                if None not in kw and abs(kw[0] - kw[1]) > 1e-9 * max(kw):
+                    card.p(f"    weak: NOT FORMED: stock boxes per rank differ (ours {kw[0]:.3g}, openfoam {kw[1]:.3g}); "
+                           "set spec projection.weak_boxes_per_rank")
+                    continue
             row = []
             for ro, rf in zip(T["ours"][0][kind], T["openfoam"][0][kind]):
                 s = (rf["T"] / T["openfoam"][1]) / (ro["T"] / T["ours"][1])
@@ -488,6 +495,18 @@ def self_test():
         line = next(x for x in c2.lines if x.strip().startswith("weak: p="))
         s_w = (pr["openfoam"]["weak"][0]["T"] / 0.2) / (pr["ours"]["weak"][0]["T"] / 0.27)
         assert f"{s_w:.2f}x" in line, (line, s_w)                         # manifest dt wins over the record's
+        # weak boxes per rank must match: ours inferred from x16 (a 4 x 4 tiling) on 2 ranks (8 per rank), openfoam from x16 on 4
+        # (4 per rank); both pass the tiling guard, so only the equality check stops the weak ratio (spec key absent, as before #128)
+        g16 = geometry._synthetic("g16", 2, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
+        (td / "g16.json").write_text(json.dumps(g16))
+        man["comm"]["ours"] = {"x16": str(td / "g16.json")}
+        sp_nokey = json.loads(json.dumps(spec)); sp_nokey["projection"].pop("weak_boxes_per_rank", None)
+        c4 = score(sp_nokey, man, td)
+        p4 = c4.data["projection"]
+        assert p4["ours"]["boxes"]["weak_per_rank"] == 8 and p4["openfoam"]["boxes"]["weak_per_rank"] == 4, p4
+        assert any("weak: NOT FORMED" in x for x in c4.lines) and not any(x.strip().startswith("weak: p=") for x in c4.lines), c4.lines
+        assert any(x.strip().startswith("strong: p=") for x in c4.lines), c4.lines
+        man["comm"]["ours"] = {"x16": str(td / "go.json")}
         gbad = geometry._synthetic("gb", 4, (160, 50, 120), 0.24, 1, 1, 1)
         (td / "gb.json").write_text(json.dumps(gbad))
         man["comm"]["ours"] = {"x16": str(td / "gb.json")}                 # OpenFOAM's mesh passed off as ours
