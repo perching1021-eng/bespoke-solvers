@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: FULL scorecard suite on D0 (fallback D1 if D0 doesn't qualify): draft spec PR, fresh confirmation realisation + 590, pre-registration, timing d1+lab-4, candidate card; headline stays v7
 sent: 2026-12-13 16:35 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 17:08 UTC
 ---
 
 **Aniruddh's request (13 Dec, ~16:40 UTC): run the full scorecard test suite on the in-between mesh D0 (50×50×48).** If D0 does not qualify, run it on D1 (60×50×48) instead. This takes lab priority over the probes (A-049, A-048) tonight. **The headline stays v7 (15.4×) until Aniruddh chooses in the morning.**
