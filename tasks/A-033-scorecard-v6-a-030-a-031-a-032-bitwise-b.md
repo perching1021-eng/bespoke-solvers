@@ -25,7 +25,9 @@ None of them is in v5 (`scorecard-v5-a029`, CLAIMABLE 1.51× d1 / 1.54× lab-4).
 ## Pre-registration (drafted by aniruddh's agent 2026-12-13 ~05:40 UTC)
 
 **Build.**
-- The first main whose `solvers/` tree contains all three, i.e. after #104 and #107 merge. Its commit is recorded in step 0.
+- The first main whose `solvers/` tree contains all three (#104 merged 2026-12-13; #107 in review). Its commit is recorded in step 0.
+- **A-034** (WALE by rows under `omp simd`, bitwise identical, key `sgs.wale_simd`; lab-4 job 183 running) is included if it is adopted
+  and merged before step 0. If not, v6 is A-030..A-032 only. Which of the two it is will be fixed in step 0's record before any timing.
 - Against v5's build (main 4a55a18, `solvers/` = b428d5a), `solvers/` differs only by the three changes. Each is bitwise identical, each
   is behind a default-on key, and each is checked by ctest:
   - A-030: `test_mg` 3e, 10 layouts, plus restart identity on 5 paths (`a030-smooth-fused-lab-12900k-4`);
@@ -55,6 +57,13 @@ card.
   `a025-v4-ref2-90x114x135-lab-12900k-2` and `a025-v4-h590-90x114x135-lab-12900k`.
 - If identity fails on a gate, that gate is rerun with v4's recipe.
 
+**pimpleFoam control** (orch's addition to v5, kept for v6):
+- On each machine, time pimpleFoam x16 np 4 with v4's recipe and 3 repeats, once before our series and once after.
+- If the median of the 6 runs is within **±3 %** of the series value used, the series stands.
+- If not, re-time that machine's whole pimpleFoam series in the same session, use the new series in the card, and say so in the card
+  notes.
+- The control goes into the timing record.
+
 **Timing.** v5's harness and procedure exactly (d1 and lab-4 jobs as A-029's):
 - stock / x4 / x16 at np 1, 2, 4; 5 repeats; `VARIANT=mgf2m5`;
 - the same pimpleFoam series (d1's v2 series, lab-4's job 210);
@@ -76,6 +85,8 @@ since the effects were measured separately and the binaries differ.
 
 - The other points were not measured. Expect between the np 1 and np 4 values of the same size, and about 0.96–0.97 for stock np 1 and 2.
 - **Headline:** x16 np 4, v5 × 1/0.877, i.e. about 1.72× on d1 and 1.76× on lab-4 (range 1.68–1.79×). Quote whatever the card shows.
+- **If A-034 is in v6,** multiply every product above by its own pre-registered step change: −2.5 to −4.5 % at every point, centre
+  0.965. The x16 np 4 product is then about 0.846, a headline of about 1.78× on d1 and 1.82× on lab-4 (range 1.72–1.87×).
 - The card being CLAIMABLE or not is not predicted. It depends on the gates (reused) and on replication (d1 vs lab-4, limit 25 %).
 
 ## Done when
