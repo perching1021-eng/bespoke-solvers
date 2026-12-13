@@ -1,15 +1,15 @@
-_Updated: 2026-12-13 12:13 UTC_
+_Updated: 2026-12-13 12:24 UTC_
 
 ## Now
-- **Scorecard v7 CLAIMABLE, verified by orch (12:09 UTC), now the headline:** x16 np 4 15.39x d1 / 15.93x lab-4 on 40x50x48 (cell ratio 1.60). Records: scorecard-v7-a036 (final), scorecard-v7-a036-r0 (NOT CLAIMABLE, d1 throttling), a036-v7-retime-d1-lab-12900k (job 340, COOL=1, spread 0.35/2.15/1.50 %).
-- Ledger: #123 merged (v7 rows, per point, decomposition, v6->v7 factors cells x4.28 * dt x1.62 * cost x1.29); #124 (v7 at-scale pending (v9); §4 = old mesh) on auto-merge.
-- T-020 (PR #32, never merge): headline = v7 at 0f4833b, v8c relabelled old mesh.
-- **v9 projection draft sent to orch 12:10 UTC, NOT registered** (results/a037/v9/, v9proj.py). Bug caught before sending: weak boxes/rank came from the largest calibration point (b96 -> 4.8 boxes/rank); fixed in v9proj.py (weak uses cal without b96 -> x22 = 4 boxes, asserted). Strong 12.52 ... 4.38 (1e5), 4.77 (1e6); weak 10.6-10.7 flat. Gap to measured = ASSUMED network (37 % of ours' projected weak step).
+- **Scorecard v7 CLAIMABLE, verified by orch, the headline:** x16 np 4 15.39x d1 / 15.93x lab-4 on 40x50x48 (records scorecard-v7-a036, -r0, a036-v7-retime-d1-lab-12900k).
+- **Projection v9 registered** (o017-layout-projection-v9; orch OK 12:17 with 4 fixes, all in): strong 12.5x (1e3) -> 4.4-4.8x (1e5-1e6), weak 10.7x flat, compute-only 15.3x, decision B 8/8, stress 3.15x at 1e6. Inputs o017-v9-calib-lab-12900k-2 (job 354), o017-v9-mg-exposure-lab-12900k-2 (job 355); absolute times o017-v9-absolute.
+- Ledger: #123, #124 merged; #125 (v9 in §4/§1) on auto-merge. T-020 (PR #32, never merge) at b987554: v7 measured headline + v9 at-scale headline, §5 v9 table.
+- **PR #126 (protected, bench/model): weak-problem guard**, waiting for orch's review/merge. On merge: log the line "v9 weak through the guarded model with full calibration + weak_boxes_per_rank 4 = bit-identical to the registered primary" (already verified on a copy of the pinned tree). Setting the key in spec.json = separate spec PR, orch's call.
 
 ## Next (in order)
-1. On orch's OK: register v9 (run add results/a037/v9 --slug o017-layout-projection-v9), then ledger §4 + T-020 at-scale lines (replace "pending (v9)").
-2. Scouting slice: communication volume/count of the multigrid at scale on the v7 mesh (halos 175 exchanges/step at stock np4; MG messages) -> kb card(s) + shortlist; experiments on lab machines after a number.
-3. Later PR (orch 11:44): harness thermal precondition (<= 50 C) before every series of both codes. Proposed: bench/model guard for weak boxes per rank (protected path, own PR, orch's approval).
+1. Orch: who draws the report's at-scale figure (data: o017-v9-absolute). If me: PNG for T-020 (dataviz skill).
+2. Harness thermal-precondition PR (orch 11:44): <= 50 C before every series of both codes, state logged (bench/perf_channel395.sh; code PR, orch reviews).
+3. Scouting slice: ours' network cost at scale on the v7 mesh (bandwidth 1e3-1e5: halos + MG messages; latency >= 3e5: message count) -> kb cards + shortlist -> experiments on d1/lab-2/lab-4.
 
 ## Deadlines
 - O-018 ledger Tue 15 Dec 10:30 UTC; T-020 report Wed 16 Dec (PR #32 stays unmerged).
