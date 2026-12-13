@@ -59,6 +59,8 @@
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
 //              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
+//   (no alias) poisson.mg_smooth_fused true: each smoothing sweep's two colours in one pass over the level (A-030; bitwise
+//              identical to false, which makes two passes; true halves the smoother's bytes out of cache)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -217,6 +219,7 @@ int run(Env& env) {
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
+        P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
     }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
@@ -330,12 +333,13 @@ int run(Env& env) {
                  planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
         env.metrics["fft_plan_s"] = planMax;
     } else {
-        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s",
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s, %s sweeps",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
                  P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
-                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64");
+                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
+        env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
