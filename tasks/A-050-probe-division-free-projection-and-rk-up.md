@@ -1,7 +1,7 @@
 ---
 id: A-050
 title: Probe: division-free projection and RK update (projection.reciprocal, opt-in), on top of A-049: step -4..-8 % predicted
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/case
@@ -41,3 +41,4 @@ updated: 2026-12-13
 - 2026-12-13 17:05 UTC aniruddh: Job 411 (lab-4, 16:54-16:57): timing PASSES the 3 % bar: step both/rcp 0.9564 (-4.4 %; pred -4..-8 %), both/def 0.7388; default bitwise vs main. ctest 11/12: m3-dprc-mg-4 aborted because the test asked for mg on 1x2x2 (mg needs px x 1 x pz) - test config bug, fixed in 19090ea (2x1x2); re-check job 419 on lab-2 (after the v8 gates). Accuracy (both keys) only after A-049's accuracy passes.
 - 2026-12-13 18:24 UTC aniruddh: Run record a050-division-free-projection (job 411 timing: both/rcp 0.9564, -4.4 %, ranges disjoint; default bitwise; ctest 11/12 test-config error fixed in 19090ea, recheck 419 queued on lab-2 behind 416).
 - 2026-12-13 18:32 UTC aniruddh: claimed -> review -- PR #155 (opt-in projection.reciprocal; main + 185e83b + 19090ea cherry-picked, tree == 19090ea ctest 12/12 job 419). Timing -4.4 % over A-049 (a050-division-free-projection); accuracy n=3 SURVIVES (433/434/435).
+- 2026-12-13 19:04 UTC orch: review -> done -- orch sign-off: #155 merged opt-in; accuracy n=3 SURVIVES
