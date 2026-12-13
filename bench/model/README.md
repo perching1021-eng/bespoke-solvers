@@ -35,6 +35,8 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
   - `reductions_per_cycle`: default 2; the build does 1.
   - `agglomeration: {"group": g, "coarse_ranks": c}`: per cycle, $\lceil \log(p/c) / \log g \rceil$ agglomerations, each a gather and a
     scatter of $\lceil\log_2 g\rceil\,\alpha_\text{p2p}$, plus the coarsest grid's all-gather over $\min(p, c)$ ranks.
+  - `halo_msgs` (A-041, O-017 v10): the exchanges' messages per cycle and level, when they differ from the planes they carry. A
+    2-deep exchange is one message of two planes. Latency counts `halo_msgs`, bytes count `halo_planes`. Absent, they are equal.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.

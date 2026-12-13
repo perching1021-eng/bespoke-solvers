@@ -47,6 +47,8 @@ spec codes.<code>.geometry:
              c_cell n (1 + phi (F - 1)); per solve I_eff = I + d max(0, log10(p / 1e3)) V-cycles, each H one-scalar plane exchanges
              on every level (bytes x 4/3 over levels), levels = ceil(log2(n)/3) local + ceil(log2(p)/3) global, R reductions per cycle
              at ceil(log2 p) alpha_coll each (optional "reductions_per_cycle": R, default 2).
+             Optional "halo_msgs": Hm (A-041, O-017 v10): the exchanges' MESSAGES per cycle and level, when they differ from the
+             planes they carry (a 2-deep exchange is one message of two planes); latency counts Hm, bytes count H. Absent: Hm = H.
              Optional "agglomeration": {"group": g, "coarse_ranks": c} (A-015, as built): the hierarchy is the 1-rank one, and
              where a rank's block no longer divides, groups of g ranks merge onto a leader. Per cycle: A = ceil(log(p / c) / log g)
              agglomerations (0 if p <= c), each a gather and a scatter of ceil(log2 g) alpha_p2p; plus the coarsest grid's
@@ -238,7 +240,8 @@ def step(cal, geom, p, k, net, x_lat, P):
         cyc = pr["solves_per_step"] * (pr["iters"] + pr.get("iters_per_decade", 0.0) * max(0.0, math.log10(p / 1e3)))
         levels = math.ceil(math.log2(max(n, 2.0)) / 3) + math.ceil(math.log2(p) / 3)
         red = pr.get("reductions_per_cycle", 2)
-        lat += cyc * (pr["halo_planes"] * nn * levels * net["alpha_p2p_s"] + red * net["alpha_coll_s"] * math.ceil(math.log2(p)))
+        hm_mg = pr.get("halo_msgs", pr["halo_planes"])   # messages; the bytes below count planes (A-041)
+        lat += cyc * (hm_mg * nn * levels * net["alpha_p2p_s"] + red * net["alpha_coll_s"] * math.ceil(math.log2(p)))
         ag = pr.get("agglomeration")
         if ag:   # A-015: gather + scatter per agglomeration, then the coarsest all-gather over the ranks still holding it
             grp, nco = ag["group"], ag["coarse_ranks"]
@@ -443,6 +446,17 @@ def self_test():
     A = math.ceil(math.log(1000 / 25) / math.log(4))
     dl = 4 * (-1 * net["alpha_coll_s"] * math.ceil(math.log2(1000)) + 2 * A * 2 * net["alpha_p2p_s"] + net["alpha_coll_s"] * 5)
     assert abs((r10["t_lat"] - r9["t_lat"]) - dl) < 1e-15 and r10["t_comp"] == r9["t_comp"] and r10["bytes"] == r9["bytes"], (r9, r10)
+    # 14. halo_msgs (A-041): messages apart from planes. Equal to halo_planes: the same step exactly; fewer messages: the latency
+    #     drops by exactly cyc * (H - Hm) * nn * levels * alpha_p2p, compute and bytes are unchanged
+    m14 = json.loads(json.dumps(mga)); m14["pressure"]["halo_msgs"] = m14["pressure"]["halo_planes"]
+    assert step(cal_o, m14, 10 ** 3, 4 * 10 ** 3, net, 1.0, (10, 1, 100)) == r10
+    m14["pressure"]["halo_msgs"] = 4
+    r14 = step(cal_o, m14, 10 ** 3, 4 * 10 ** 3, net, 1.0, (10, 1, 100))
+    _, _, nbr14, self14 = faces(r10["N"], (10, 1, 100))
+    nn14 = sum(nbr14[d] for d in "xyz" if not self14[d])
+    lev14 = math.ceil(math.log2(max(r10["n_per_rank"], 2.0)) / 3) + math.ceil(math.log2(10 ** 3) / 3)
+    d14 = 1 * 4 * (6 - 4) * nn14 * lev14 * net["alpha_p2p_s"]
+    assert abs((r10["t_lat"] - r14["t_lat"]) - d14) < 1e-15 and r14["t_comp"] == r10["t_comp"] and r14["bytes"] == r10["bytes"], (r10, r14)
     # 11. weak problem from the spec (projection.weak_boxes_per_rank): 4, as the x16-on-4-ranks records imply, gives the same rows
     sp11 = json.loads(json.dumps(sp9)); sp11["projection"]["weak_boxes_per_rank"] = 4
     w11 = project(cal_o, sp11, "ours")["weak"]
