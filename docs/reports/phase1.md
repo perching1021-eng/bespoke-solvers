@@ -29,7 +29,16 @@
   - At x16 on 4 cores, ours costs 1.43× less per eddy turnover than pimpleFoam at matched accuracy, on both desktops (1 %
     apart).
   - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel.
-  - The earlier claims, below, are kept for the record: v2 (FFT, single machine) 1.26×, and v3 (FP64 multigrid) 0.96×.
+  - The three CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
+
+    | scorecard | pressure solve and changes | machines | x16 np 1 / 2 / 4 | headline |
+    |---|---|---|---|---|
+    | v2 (`scorecard-v2-o014`) | FFT (all-to-all transposes) | 1 (d1), NOT REPLICATED | 0.85 / 1.05 / 1.26× | 1.26× |
+    | v3 (`scorecard-v3-a014`) | multigrid, FP64, 2 fixed V(2,1) cycles (ADR-0009) | 1 (d1), NOT REPLICATED | 0.81 / 0.93 / 0.96× | 0.96× (a 4 % slowdown) |
+    | **v4 (`scorecard-v4-a025`)** | **multigrid, FP32 cycles (amendment 2) + vectorised momentum (A-005)** | **2 identical desktops (same model), 1 % apart** | **1.22 / 1.42 / 1.43×** (d1) | **1.43×** |
+
+    v3 and v4 use the same meshes, windows, restarts and pimpleFoam timings as v2 (v4 adds pimpleFoam re-timed on the second desktop).
+    At the smallest size on 4 cores v4 is 0.72× (15-cell $x$ rows; §7).
 - **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
