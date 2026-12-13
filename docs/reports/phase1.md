@@ -19,26 +19,31 @@
 > amendment 2) and the vectorised momentum kernel (A-005). It is **CLAIMABLE, replicated on 2 identical machines (same model)**:
 > **1.43× at x16 on 4 cores on both desktops** (disagreement 1 %). This is the first replicated claim, and it uses the multigrid route.
 >
+> **Then scorecard v5** (`scorecard-v5-a029`, §7). It adds two changes measured after v4: a fused FP32-cycle outer loop (A-026) and a
+> process-grid chooser that picks the multigrid's blocks by modelled cost (A-028). It is **CLAIMABLE, replicated: 1.51× and 1.54× at x16
+> on 4 cores** (disagreement 2 %). Its gates are v4's, reused because the same grids give bitwise-identical results.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
-> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×, replicated on 2 identical machines)
-> (ADR-0007). Projected numbers are labelled PROJECTED.
+> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×) and v5 (1.51× / 1.54×), each replicated
+> on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
-- **Measured, replicated on 2 identical desktops (same model): 1.43×** (scorecard v4, `scorecard-v4-a025`, §7).
-  - At x16 on 4 cores, ours costs 1.43× less per eddy turnover than pimpleFoam at matched accuracy, on both desktops (1 %
-    apart).
+- **Measured, replicated on 2 identical desktops (same model): 1.51× and 1.54×** (scorecard v5, `scorecard-v5-a029`, §7).
+  - At x16 on 4 cores, ours costs 1.51× (first desktop) and 1.54× (second) less per eddy turnover than pimpleFoam at matched
+    accuracy (2 % apart). Scorecard v4 had 1.43× on both.
   - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel.
-  - The three CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
+  - The four CLAIMABLE scorecards side by side (x16, 4 cores, cost per eddy turnover, pimpleFoam ÷ ours; ADR-0007):
 
     | scorecard | pressure solve and changes | machines | x16 np 1 / 2 / 4 | headline |
     |---|---|---|---|---|
     | v2 (`scorecard-v2-o014`) | FFT (all-to-all transposes) | 1 (d1), NOT REPLICATED | 0.85 / 1.05 / 1.26× | 1.26× |
     | v3 (`scorecard-v3-a014`) | multigrid, FP64, 2 fixed V(2,1) cycles (ADR-0009) | 1 (d1), NOT REPLICATED | 0.81 / 0.93 / 0.96× | 0.96× (a 4 % slowdown) |
-    | **v4 (`scorecard-v4-a025`)** | **multigrid, FP32 cycles (amendment 2) + vectorised momentum (A-005)** | **2 identical desktops (same model), 1 % apart** | **1.22 / 1.42 / 1.43×** (d1) | **1.43×** |
+    | v4 (`scorecard-v4-a025`) | multigrid, FP32 cycles (amendment 2) + vectorised momentum (A-005) | 2 identical desktops (same model), 1 % apart | 1.22 / 1.42 / 1.43× (d1) | 1.43× |
+    | **v5 (`scorecard-v5-a029`)** | **v4 + fused FP32-cycle outer loop (A-026) + block chooser (A-028)** | **2 identical desktops (same model), 2 % apart** | **1.25 / 1.47 / 1.51×** (d1) | **1.51× / 1.54×** |
 
-    v3 and v4 use the same meshes, windows, restarts and pimpleFoam timings as v2 (v4 adds pimpleFoam re-timed on the second desktop).
-    At the smallest size on 4 cores v4 is 0.72× (15-cell $x$ rows; §7).
+    v3, v4 and v5 use the same meshes, windows, restarts and pimpleFoam timings as v2 (v4 adds pimpleFoam re-timed on the second
+    desktop; v5 re-checks it at x16 on 4 cores, within 0.33 %). At the smallest size ours stays below 1× (v5: 0.75–0.92×; §7).
 - **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
@@ -100,7 +105,7 @@
    combination of the cuts reaches 1 at scale. The layout study (O-017) then chose a halo-only multigrid pressure solve with no
    all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve costs 1.03× the FFT solve on
    5 cores of a desktop (FP64). With FP32 cycles and the vectorised momentum kernel, scorecard v4 measures 1.43× at x16 on 4 cores,
-   replicated (§7).
+   replicated, and scorecard v5 1.51× / 1.54× (§7).
 6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
    The measurements it would take are listed in §6.
 
@@ -583,7 +588,29 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
     unchanged. That takes the multigrid route past v2's FFT result (1.26×).
   - **Still below 1×:** the stock mesh on 4 cores (0.72×). It has 15-cell rows, so it is the block-shape question again.
   - **Since v4, not in it:** fusing three passes of the FP32 cycles' outer loop (A-026, PR #94). Results are bitwise identical, and the
-    solve is −10.9 % at x16 on 4 cores (`a026-mg-fuse-lab-12900k-2`).
+    solve is −10.9 % at x16 on 4 cores (`a026-mg-fuse-lab-12900k-2`). Both are in scorecard v5.
+- **Scorecard v5** (A-029, `scorecard-v5-a029`).
+  - **What it adds to v4:** A-026, and A-028's process-grid chooser. That chooser picks the multigrid blocks by modelled compute plus
+    halo, and it is given the desktop's own latency and bandwidth as machine config. On 4 cores it now picks 2x1x2 blocks for every
+    size; v4 ran stock and x4 on 4x1x1 (short $x$ rows). Build main 4a55a18; pre-registered with the other agent.
+  - **Gates:** v4's records, reused because the same grids give bitwise-identical restarts with the v5 build
+    (`a029-v5-step0-lab-12900k`).
+  - **Timing:** `a029-v5perf-lab-12900k` and `a029-v5perf-lab-12900k-4`. A control re-timed pimpleFoam at x16 on 4 cores before and
+    after ours' series: within 0.33 % and 0.14 % of the series used.
+  - **Verdict:** **CLAIMABLE, replicated on 2 identical machines (same model)**. Headline x16 np 4: **1.51× and 1.54×** (2 % apart).
+
+    | size | np 1 | np 2 | np 4 | np 1 / 2 / 4, second desktop |
+    |---|---|---|---|---|
+    | stock | 0.92× | 0.83× | 0.75× | 0.91 / 0.83 / 0.76× |
+    | x4 | 1.06× | 1.12× | 1.12× | 1.06 / 1.12 / 1.14× |
+    | x16 | 1.25× | 1.47× | **1.51×** | 1.21 / 1.46 / **1.54×** |
+
+  - **What moved what:**
+    - At x16 on 4 cores the grid did not change. So the step's −5.1 % (587.3 → 557.1 ms, first desktop) is A-026 alone, as
+      predicted (−5 %).
+    - At x4 on 4 cores the new blocks give −10 % of the step (the $x$ halo falls by two thirds), and A-026 gives −3 to −4 %. Together
+      they lift that point from 0.97× to 1.12–1.14×.
+    - The stock mesh gains −3 % from the blocks.
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
@@ -610,5 +637,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   `a018-*`, `a019-*`, `a020-mg-kernels-lab-12900k-2` and `a021-mg-transfers-lab-12900k-2`; the projections
   `o017-layout-projection-v4` to `-v8` (v8 calibration `o017-v8-calib-lab-12900k-4`); scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`,
   timing `a021-v3perf-lab-12900k`); **scorecard v4** `scorecard-v4-a025` (gates `a025-v4-*`, timing `a025-v4perf-lab-12900k{,-4}`,
-  second-desktop pimpleFoam `perf-of-*-aniruddh-lab-12900k-4`). The ledger `performance-ledger.md` has one row per
+  second-desktop pimpleFoam `perf-of-*-aniruddh-lab-12900k-4`); **scorecard v5** `scorecard-v5-a029` (identity check
+  `a029-v5-step0-lab-12900k`, timing and pimpleFoam controls `a029-v5perf-lab-12900k{,-4}`; the block pairs `a027-blockshape-lab-12900k-4`,
+  `a028-gridpairs-lab-12900k-4`). The ledger `performance-ledger.md` has one row per
   change.
