@@ -1,0 +1,5 @@
+np=4   t=1  rep=0  wall=56.7100s  per-step=0.923898s
+
+record: /home/aniruddhs/bespoke-solvers/results/oftuned-mpicount-d1/C0-s60/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.923898      0.0    1.000   1.00

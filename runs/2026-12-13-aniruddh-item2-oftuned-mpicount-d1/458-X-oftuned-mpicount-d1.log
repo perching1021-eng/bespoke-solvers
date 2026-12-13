@@ -1,0 +1,16 @@
+== 458-X-oftuned-mpicount-d1 slot X start 2026-12-13T21:02:00Z load 0.28
+9e781b22 bench(openfoam): run_baseline.sh FOAM_SET (dictionary edits) and DECOMP_N (simple decomposi
+== start 2026-12-13T21:02:01Z
+C0 done 21:03:51
+Dstar done 21:05:39
+C4 done 21:07:13
+C9 done 21:08:49
+C8 done 21:10:27
+pimpleFoam x16 np 4, per rank per step = (60-step run - 20-step run) / 40 (mean over ranks)
+C0     Allreduce     0.0/step; Isend 2379.1, Test 2379.1, Irecv 2379.1, Waitall 793.0, Allreduce 413.1, Allgather 0.0; total bytes/step 63.460 MB
+Dstar  Allreduce     0.0/step; Isend 4882.8, Test 4882.8, Irecv 4882.8, Waitall 813.8, Allreduce 416.9, Allgather 0.0; total bytes/step 47.489 MB
+C4     Allreduce     0.0/step; Isend 1459.0, Test 1459.0, Irecv 1459.0, Waitall 243.2, Allreduce 99.5, Allgather 0.0; total bytes/step 30.796 MB
+C9     Allreduce     0.0/step; Isend 1153.5, Test 1153.5, Irecv 1153.5, Waitall 192.2, Allreduce 99.8, Allgather 0.0; total bytes/step 29.214 MB
+C8     Allreduce     0.0/step; Isend 5070.9, Test 5070.9, Irecv 5070.9, Waitall 845.1, Allreduce 435.4, Allgather 0.0; total bytes/step 43.683 MB
+end 2026-12-13T21:10:27Z
+== 458-X-oftuned-mpicount-d1 end 2026-12-13T21:10:27Z rc=0

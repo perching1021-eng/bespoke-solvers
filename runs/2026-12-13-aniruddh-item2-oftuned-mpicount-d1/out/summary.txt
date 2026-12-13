@@ -1,0 +1,6 @@
+pimpleFoam x16 np 4, per rank per step = (60-step run - 20-step run) / 40 (mean over ranks)
+C0     Allreduce     0.0/step; Isend 2379.1, Test 2379.1, Irecv 2379.1, Waitall 793.0, Allreduce 413.1, Allgather 0.0; total bytes/step 63.460 MB
+Dstar  Allreduce     0.0/step; Isend 4882.8, Test 4882.8, Irecv 4882.8, Waitall 813.8, Allreduce 416.9, Allgather 0.0; total bytes/step 47.489 MB
+C4     Allreduce     0.0/step; Isend 1459.0, Test 1459.0, Irecv 1459.0, Waitall 243.2, Allreduce 99.5, Allgather 0.0; total bytes/step 30.796 MB
+C9     Allreduce     0.0/step; Isend 1153.5, Test 1153.5, Irecv 1153.5, Waitall 192.2, Allreduce 99.8, Allgather 0.0; total bytes/step 29.214 MB
+C8     Allreduce     0.0/step; Isend 5070.9, Test 5070.9, Irecv 5070.9, Waitall 845.1, Allreduce 435.4, Allgather 0.0; total bytes/step 43.683 MB
