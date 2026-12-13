@@ -1,4 +1,4 @@
-# A-049: division-free momentum stencils (`momentum.reciprocal`, opt-in). Timing PASSES the pre-registered bar; accuracy pending
+# A-049: division-free momentum stencils (`momentum.reciprocal`, opt-in). Timing PASSES the pre-registered bar; accuracy SURVIVES (n = 3)
 
 **Question (pre-registered in task A-049, 16:03 UTC, before any run):** is `Channel::rhs` division-throughput-bound? It does 48 divisions per cell per
 stage by row-invariant scalars (`/dx`, `/dz`, `/dy(j)`, `/h(j)`, `/h(j+1)`), kept as `vdivpd` (no `-ffast-math`). The opt-in key multiplies by reciprocals
@@ -45,4 +45,19 @@ The ranges do not overlap (the pre-registered condition for any claim).
   So the reciprocals themselves change the fields at FP64 rounding level, as predicted (≤ 1e-12). The mixed-precision multigrid's FP32 correction amplifies any FP64 rounding difference to about 1e-10 within 40 steps. It would do the same to any rounding-level change, which is why such changes are judged by the accuracy rule against the realisation ensemble, not bitwise.
 - **Not a claim:** this is a component timing on one machine. A speedup goes into the headline only through a CLAIMABLE scorecard, and making the key the default is Aniruddh's decision.
 
-**Accuracy (pending):** jobs 408 (d1, run.noise 0.30), 416 (lab-2, 0.29; queued as 409, renumbered at 17:00 UTC to run after the v8 gates), 410 (lab-4, 0.31): C1 base with the key on, v7 recipe, untimed, against the R1–R5 ensemble with A-044's rule (`eval_a049.py`).
+**Accuracy (n = 3, `acc/`, `eval-n3.txt`, `eval_a049.py`):** jobs 408 (d1, run.noise 0.30), 416 (lab-2, 0.29; renumbered from 409 to run
+after the v8 gates) and 410 (lab-4, 0.31): C1 base with the key on, v7 recipe, untimed, against the R1–R5 CFL-1.0 ensemble by A-044's rule
+(|mean shift| ≤ 2√(s²/n + s²/5)):
+
+| q | ensemble mean (n = 5) | key on (n = 3) | shift / tolerance |
+|---|---|---|---|
+| $U^+$ ε | 0.0532 | 0.0525 | −0.0007 / 0.0033 |
+| $u'^+$ ε | 0.0582 | 0.0601 | +0.0019 / 0.0037 |
+| $v'^+$ ε | 0.0726 | 0.0708 | −0.0019 / 0.0081 |
+| $w'^+$ ε | 0.0802 | 0.0838 | +0.0036 / 0.0111 |
+| $uv^+$ ε | 0.0218 | 0.0222 | +0.0005 / 0.0013 |
+| $\mathrm{Re}_\tau$ | 400.77 | 400.61 | −0.16 / 1.50 |
+
+B.1 passes in all three; mean Δt 0.2850. **Verdict: SURVIVES** (every shift inside its tolerance). A-049 therefore meets its adoption rule
+as an opt-in (timing ≥ 25 % on `momentum` and the accuracy rule passes); it is merged opt-in (#151) and ON in the v8 candidate card
+(`scorecard-v8-candidate-d1-recip`), whose own gates also pass with it. Making it the default is Aniruddh's choice.

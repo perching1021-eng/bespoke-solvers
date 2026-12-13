@@ -1,0 +1,9 @@
+== a049 rcp (n=3) vs all, CFL 1.0 (n=5): mean shift / tolerance 2 sqrt(s^2/n + s^2/5)
+  U+         0.0532 ->    0.0525  shift -0.0007 / 0.0033  ok
+  urms+      0.0582 ->    0.0601  shift +0.0019 / 0.0037  ok
+  vrms+      0.0726 ->    0.0708  shift -0.0019 / 0.0081  ok
+  wrms+      0.0802 ->    0.0838  shift +0.0036 / 0.0111  ok
+  uv+        0.0218 ->    0.0222  shift +0.0005 / 0.0013  ok
+  Re_tau   400.7696 ->  400.6119  shift -0.1577 / 1.4963  ok
+  B.1 per run: ['PASS', 'PASS', 'PASS']; mean dt 0.2850
+  verdict rcp: SURVIVES
