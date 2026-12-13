@@ -1,0 +1,386 @@
+{
+ "_doc": "o017-v9-absolute (orch 12:17 UTC item 5; as o017-v8c-absolute): v9's projection UNCHANGED (the registered record's v9proj.py executed as\nis, its outputs redirected to results/a037/v9abs/v9-), exporting absolute numbers for every p, strong and weak, both codes:\nT_step and its parts t_comp, t_lat, t_bw; dt; T per unit simulated time = T_step / dt; cells per rank; the dominant term.\nCheck: R(p) recomputed from these equals v9's registered rows (proj.json) exactly. PROJECTED, network ASSUMED (O-002 open).\nRun from the repo root: python3 results/a037/v9abs/proj_abs.py <v9 record dir>",
+ "P": [
+  1000,
+  3000,
+  10000,
+  30000,
+  100000,
+  300000,
+  1000000
+ ],
+ "dt": {
+  "ours": 0.283915126,
+  "openfoam": 0.2
+ },
+ "xo_ours": 1.137,
+ "strong": [
+  {
+   "p": 1000,
+   "ours": {
+    "cells_per_rank": 1600000.0000000002,
+    "T_step_s": 0.46720940192164695,
+    "t_comp_s": 0.36622900936011904,
+    "t_lat_s": 0.006114786,
+    "t_bw_s": 0.0948656065615279,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 1.6455953175303768,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 1000000.0000000001,
+    "T_step_s": 4.119253662766853,
+    "t_comp_s": 3.9055840345029242,
+    "t_lat_s": 0.017844221322325205,
+    "t_bw_s": 0.1958254069416032,
+    "dt": 0.2,
+    "T_per_unit_time_s": 20.596268313834262,
+    "dominant": "compute"
+   },
+   "R": 12.515998371181599,
+   "R_registered_v9": 12.515998371181599,
+   "identical": true
+  },
+  {
+   "p": 3000,
+   "ours": {
+    "cells_per_rank": 533333.3333333334,
+    "T_step_s": 0.18319878683572713,
+    "t_comp_s": 0.12207633645337301,
+    "t_lat_s": 0.006360378,
+    "t_bw_s": 0.054762072382354116,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.6452589878417648,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 333333.3333333334,
+    "T_step_s": 1.4355579622298078,
+    "t_comp_s": 1.3018613448343082,
+    "t_lat_s": 0.0203028565828399,
+    "t_bw_s": 0.11339376081265976,
+    "dt": 0.2,
+    "T_per_unit_time_s": 7.177789811149038,
+    "dominant": "compute"
+   },
+   "R": 11.12388970381801,
+   "R_registered_v9": 11.12388970381801,
+   "identical": true
+  },
+  {
+   "p": 10000,
+   "ours": {
+    "cells_per_rank": 160000.00000000003,
+    "T_step_s": 0.06996569620419076,
+    "t_comp_s": 0.03332499619429349,
+    "t_lat_s": 0.006605969999999999,
+    "t_bw_s": 0.030034730009897273,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.24643173186972345,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 100000.00000000001,
+    "T_step_s": 0.3478521778871944,
+    "t_comp_s": 0.2634656522393163,
+    "t_lat_s": 0.022437393617318613,
+    "t_bw_s": 0.06194913203055954,
+    "dt": 0.2,
+    "T_per_unit_time_s": 1.739260889435972,
+    "dominant": "compute"
+   },
+   "R": 7.057779760097759,
+   "R_registered_v9": 7.057779760097759,
+   "identical": true
+  },
+  {
+   "p": 30000,
+   "ours": {
+    "cells_per_rank": 53333.33333333334,
+    "T_step_s": 0.03329652350323517,
+    "t_comp_s": 0.00917875004050926,
+    "t_lat_s": 0.006756054,
+    "t_bw_s": 0.01736171946272591,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.11727632821942417,
+    "dominant": "bandwidth"
+   },
+   "openfoam": {
+    "cells_per_rank": 33333.333333333336,
+    "T_step_s": 0.14722432879164168,
+    "t_comp_s": 0.0878218840797721,
+    "t_lat_s": 0.02364356137428767,
+    "t_bw_s": 0.03575888333758193,
+    "dt": 0.2,
+    "T_per_unit_time_s": 0.7361216439582083,
+    "dominant": "compute"
+   },
+   "R": 6.276813532061848,
+   "R_registered_v9": 6.276813532061848,
+   "identical": true
+  },
+  {
+   "p": 100000,
+   "ours": {
+    "cells_per_rank": 16000.000000000002,
+    "T_step_s": 0.019601744870830343,
+    "t_comp_s": 0.003068726101642336,
+    "t_lat_s": 0.00694707,
+    "t_bw_s": 0.009585948769188005,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.06904086142571475,
+    "dominant": "bandwidth"
+   },
+   "openfoam": {
+    "cells_per_rank": 10000.000000000002,
+    "T_step_s": 0.06049034251981421,
+    "t_comp_s": 0.017442483673299668,
+    "t_lat_s": 0.02644465207280009,
+    "t_bw_s": 0.016603206773714452,
+    "dt": 0.2,
+    "T_per_unit_time_s": 0.302451712599071,
+    "dominant": "latency"
+   },
+   "R": 4.38076388899778,
+   "R_registered_v9": 4.38076388899778,
+   "identical": true
+  },
+  {
+   "p": 300000,
+   "ours": {
+    "cells_per_rank": 5333.333333333334,
+    "T_step_s": 0.014267165924922191,
+    "t_comp_s": 0.0011032646189840115,
+    "t_lat_s": 0.0076292700000000005,
+    "t_bw_s": 0.005534631305938179,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.050251517507813905,
+    "dominant": "latency"
+   },
+   "openfoam": {
+    "cells_per_rank": 3333.333333333334,
+    "T_step_s": 0.043406151855303735,
+    "t_comp_s": 0.005814161224433222,
+    "t_lat_s": 0.02920204454579239,
+    "t_bw_s": 0.008389946085078117,
+    "dt": 0.2,
+    "T_per_unit_time_s": 0.21703075927651866,
+    "dominant": "latency"
+   },
+   "R": 4.318889658262982,
+   "R_registered_v9": 4.318889658262982,
+   "identical": true
+  },
+  {
+   "p": 1000000,
+   "ours": {
+    "cells_per_rank": 1600.0000000000002,
+    "T_step_s": 0.010774761813432883,
+    "t_comp_s": 0.00037155051807017547,
+    "t_lat_s": 0.007342745999999999,
+    "t_bw_s": 0.0030604652953627087,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.03795064379004901,
+    "dominant": "latency"
+   },
+   "openfoam": {
+    "cells_per_rank": 1000.0000000000001,
+    "T_step_s": 0.0362341910588469,
+    "t_comp_s": 0.0017442483673299665,
+    "t_lat_s": 0.030349447239798884,
+    "t_bw_s": 0.004140495451718046,
+    "dt": 0.2,
+    "T_per_unit_time_s": 0.1811709552942345,
+    "dominant": "latency"
+   },
+   "R": 4.7738572314217,
+   "R_registered_v9": 4.7738572314217,
+   "identical": true
+  }
+ ],
+ "weak": [
+  {
+   "p": 1000,
+   "ours": {
+    "cells_per_rank": 383999.99999999994,
+    "T_step_s": 0.13966066302631963,
+    "t_comp_s": 0.08724880579285714,
+    "t_lat_s": 0.005910125999999999,
+    "t_bw_s": 0.04650173123346249,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.49190990629474113,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.0,
+    "T_step_s": 1.0512868233599924,
+    "t_comp_s": 0.9373401682807018,
+    "t_lat_s": 0.017844221322325205,
+    "t_bw_s": 0.09610243375696534,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.256434116799961,
+    "dominant": "compute"
+   },
+   "R": 10.685765928955345,
+   "R_registered_v9": 10.685765928955345,
+   "identical": true
+  },
+  {
+   "p": 3000,
+   "ours": {
+    "cells_per_rank": 384000.00000000006,
+    "T_step_s": 0.1398404297614127,
+    "t_comp_s": 0.08724880579285717,
+    "t_lat_s": 0.006114786,
+    "t_bw_s": 0.046476837968555534,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.49254307698073363,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.00000000003,
+    "T_step_s": 1.0535884158620006,
+    "t_comp_s": 0.9373401682807019,
+    "t_lat_s": 0.0203028565828399,
+    "t_bw_s": 0.09594539099845874,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.267942079310003,
+    "dominant": "compute"
+   },
+   "R": 10.69539361227498,
+   "R_registered_v9": 10.69539361227498,
+   "identical": true
+  },
+  {
+   "p": 10000,
+   "ours": {
+    "cells_per_rank": 384000.0,
+    "T_step_s": 0.14049937131105938,
+    "t_comp_s": 0.08724880579285715,
+    "t_lat_s": 0.006756054000000001,
+    "t_bw_s": 0.04649451151820224,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.49486398731379805,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.0,
+    "T_step_s": 1.056004561477339,
+    "t_comp_s": 0.9373401682807018,
+    "t_lat_s": 0.02276149184335459,
+    "t_bw_s": 0.0959029013532825,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.280022807386695,
+    "dominant": "compute"
+   },
+   "R": 10.669644473519917,
+   "R_registered_v9": 10.669644473519917,
+   "identical": true
+  },
+  {
+   "p": 30000,
+   "ours": {
+    "cells_per_rank": 383999.99999999994,
+    "T_step_s": 0.14061330205014175,
+    "t_comp_s": 0.08724880579285714,
+    "t_lat_s": 0.006885672,
+    "t_bw_s": 0.046478824257284605,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.49526527181275204,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 239999.99999999997,
+    "T_step_s": 1.0573153827577637,
+    "t_comp_s": 0.9373401682807017,
+    "t_lat_s": 0.023990809473611936,
+    "t_bw_s": 0.09598440500345003,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.286576913788818,
+    "dominant": "compute"
+   },
+   "R": 10.674233011410392,
+   "R_registered_v9": 10.674233011410392,
+   "identical": true
+  },
+  {
+   "p": 100000,
+   "ours": {
+    "cells_per_rank": 384000.00000000006,
+    "T_step_s": 0.14139304486144466,
+    "t_comp_s": 0.08724880579285717,
+    "t_lat_s": 0.007472364,
+    "t_bw_s": 0.04667187506858751,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.49801166585765017,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.00000000003,
+    "T_step_s": 1.0598920467717938,
+    "t_comp_s": 0.9373401682807019,
+    "t_lat_s": 0.02644944473412663,
+    "t_bw_s": 0.09610243375696535,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.2994602338589685,
+    "dominant": "compute"
+   },
+   "R": 10.641237137954409,
+   "R_registered_v9": 10.641237137954409,
+   "identical": true
+  },
+  {
+   "p": 300000,
+   "ours": {
+    "cells_per_rank": 384000.00000000006,
+    "T_step_s": 0.14184977520847983,
+    "t_comp_s": 0.08724880579285717,
+    "t_lat_s": 0.008113632,
+    "t_bw_s": 0.04648733741562266,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.4996203520642286,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.0,
+    "T_step_s": 1.0621691689789126,
+    "t_comp_s": 0.9373401682807018,
+    "t_lat_s": 0.02890807999464132,
+    "t_bw_s": 0.09592092070356942,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.310845844894563,
+    "dominant": "compute"
+   },
+   "R": 10.629762824817488,
+   "R_registered_v9": 10.629762824817488,
+   "identical": true
+  },
+  {
+   "p": 1000000,
+   "ours": {
+    "cells_per_rank": 384000.0,
+    "T_step_s": 0.14201512596428573,
+    "t_comp_s": 0.08724880579285715,
+    "t_lat_s": 0.008243249999999999,
+    "t_bw_s": 0.04652307017142857,
+    "dt": 0.283915126,
+    "T_per_unit_time_s": 0.5002027470853586,
+    "dominant": "compute"
+   },
+   "openfoam": {
+    "cells_per_rank": 240000.0,
+    "T_step_s": 1.0633368465288136,
+    "t_comp_s": 0.9373401682807018,
+    "t_lat_s": 0.03013739762489866,
+    "t_bw_s": 0.09585928062321307,
+    "dt": 0.2,
+    "T_per_unit_time_s": 5.316684232644067,
+    "dominant": "compute"
+   },
+   "R": 10.62905844404886,
+   "R_registered_v9": 10.62905844404886,
+   "identical": true
+  }
+ ],
+ "reproduces_v9_exactly": true
+}
