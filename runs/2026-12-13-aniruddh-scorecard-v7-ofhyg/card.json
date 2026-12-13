@@ -1,0 +1,59 @@
+{
+  "thermal_warnings": [
+    "stock/aniruddh-lab-12900k/OF: of-stock: package throttle count rose 291708 -> 293585 during the series (heating inside it)",
+    "x4/aniruddh-lab-12900k/OF: of-x4: package throttle count rose 293585 -> 297181 during the series (heating inside it)",
+    "x16/aniruddh-lab-12900k/OF: of-x16: package throttle count rose 297181 -> 306789 during the series (heating inside it)"
+  ],
+  "spec_sha": "aed6dc8d5f11",
+  "accuracy": "PASS",
+  "holdout": "PASS",
+  "refinement": "PASS",
+  "perf": "PASS",
+  "overall": "PASS",
+  "claimable": true,
+  "replicated": true,
+  "machines": [
+    "aniruddh-lab-12900k",
+    "aniruddh-lab-12900k-4"
+  ],
+  "speedups": {
+    "stock": {
+      "aniruddh-lab-12900k": {
+        "1": 6.872934542871975,
+        "2": 7.174275645094034,
+        "4": 7.619904879524915
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 6.898674727873181,
+        "2": 7.36979627512479,
+        "4": 8.064061345112032
+      }
+    },
+    "x4": {
+      "aniruddh-lab-12900k": {
+        "1": 8.275261850668707,
+        "2": 10.210492321292488,
+        "4": 11.5452715882755
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 8.264232038665318,
+        "2": 10.234656491659825,
+        "4": 12.30963883526581
+      }
+    },
+    "x16": {
+      "aniruddh-lab-12900k": {
+        "1": 9.61925599150729,
+        "2": 12.644283192364874,
+        "4": 14.674123413407733
+      },
+      "aniruddh-lab-12900k-4": {
+        "1": 9.571079609300702,
+        "2": 12.676090454962084,
+        "4": 15.19771224187175
+      }
+    }
+  },
+  "reasons": [],
+  "projection": {}
+}
