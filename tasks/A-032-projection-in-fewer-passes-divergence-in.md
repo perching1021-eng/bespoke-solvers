@@ -1,8 +1,8 @@
 ---
 id: A-032
 title: Projection in fewer passes: divergence into the multigrid rhs, p += phi in the correction loop, bulk summed there; bitwise identical
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
 depends: []
@@ -52,3 +52,4 @@ is no gain beyond noise at x16 np 4.
 
 ## Notes log
 - 2026-12-13 05:07 UTC aniruddh: created
+- 2026-12-13 05:08 UTC aniruddh: claimed
