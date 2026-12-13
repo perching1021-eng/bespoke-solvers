@@ -1,0 +1,2 @@
+e4ad257 docs(report): A-036 result: 40x50x48 passes every gate with the face statistic (cell ratio 1.60, no speedup claimed); 40x50x40 fails B.3b(a) U+ as predicted (cell-ratio.md rev 3, ledger §5) (A-036, O-019) (#118)
+solvers/ tree equals 75d812b (A-036's build)
