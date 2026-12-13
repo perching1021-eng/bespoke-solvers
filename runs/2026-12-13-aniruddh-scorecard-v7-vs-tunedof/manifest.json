@@ -1,0 +1,57 @@
+{
+ "_doc": "Scorecard scorecard-v7-vs-tunedOF (external review ITEM 2, ADR-0004 rule 2: vs TUNED OpenFOAM = Dstar = hygiene + decomposition (2 1 2) at np 4, (1 1 2) at np 2, PRIMARY (the selected tuned OpenFOAM); selected by the pre-registered rule (results/oftuned/prereg-item2.md + the 20:57 UTC amendment, both sent to orch before any accuracy result)): the v7 card (scorecard-v7) with ONLY the OpenFOAM perf records replaced by the tuned series (hygiene mode + the tuned settings, all 9 points x 5 repeats on each machine, COOL_C 50, paired in-session controls). Ours' records, accuracy (bars = stock OpenFOAM's), hold-outs, refinement, dt, spec and gates unchanged. The old card stays. Previous _doc: Scorecard v7 (A-036; pre-registration approved by orch 2026-12-13 09:11 UTC): ours on 40x50x48 boxes (cell ratio 1.60 against pimpleFoam's 40x50x30; v2-v6: 60x76x90, 6.84). Solver = main 75d812b's solvers/ tree (v6's build + A-034 WALE omp simd + the face statistics output #111), v6's keys: poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2, mg_precision=mixed, time.cfl=1.0, run.dims auto with the node alpha/beta for timing. STATISTIC: the face statistic (u, v, w variances at their own faces), Aniruddh's decision after O-019 found that the centre average filters the variance, fixed before any A-036 run; v2-v6 used the centre statistic and stay as published. SELECTION: two candidates pre-registered (A-036: 40x50x48, 40x50x40); 40x50x48 selected on realisation 1 (a036-cell-ratio-candidates-lab-12900k-2) and confirmed on an independent realisation 2 (run.noise 0.29, one draw, orch's decision b1); the gates below are realisation 2's, realisation 1's are in the card notes. accuracy = C1-395b 40x50x48 (d1 job 337) vs o007-of-consistent; refinement = C1-395r 60x76x72 (lab-2 job 353); hold-out = C1-590 590 on 60x76x72 (lab-4 job 186); builds {'C1-395b': 'e4ad257468', 'C1-395r': 'e4ad257468', 'C1-590': 'e4ad257468'}. dt.ours = results.dt (window mean) of the confirmation base run (0.283915126); dt.openfoam stock 0.2. Timing: d1 and lab-4, MESH 40x50x48, VARIANT mgf2m7, OURS_STEPS stock=1750 x4=535 x16=260 (v6's cell-steps per run), timing build 3b9111d856. Grid per point: aniruddh-lab-12900k stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k stock np4 1x1x4 (span 1.04, mixed); aniruddh-lab-12900k x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k x16 np4 1x1x4 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k-4 stock np4 1x1x4 (span 1.04, mixed); aniruddh-lab-12900k-4 x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k-4 x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np4 1x1x4 (span 1.00, mixed). pimpleFoam: v6's series (d1 v2 jobs 130/137; lab-4 job 210), confirmed by the pre-registered controls; d1 ours stock = the ONE pre-approved re-time (VARIANT mgf2m7r, job 340, one <= 50 C package cool-down before the stock series, orch 11:44 UTC) after job 339's d1 stock np 4 failed the 5 % spread rule under package throttling (card r0, scorecard-v7-a036-r0); d1 x4/x16 and all lab-4 points are job 339/188's. comm/latency left out on purpose, as in v3-v6; the at-scale projection is v9 (own record).",
+ "accuracy": {
+  "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v7/acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v7/h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/a037/conf/C1-395b/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/a037/conf/C1-590/run.json"
+ },
+ "refinement": {
+  "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v7/ref/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/a037/conf/C1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.283915126,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "results/a037retime-d1/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r/ours-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a037perf-m4/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/a037perf-d1/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7/ours-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a037perf-m4/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/a037perf-d1/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7/ours-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a037perf-m4/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-x16/record/record.json"
+   ]
+  }
+ }
+}
