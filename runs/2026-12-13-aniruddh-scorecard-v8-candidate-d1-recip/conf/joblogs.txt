@@ -1,0 +1,39 @@
+== 426-X-v8d1conf-D1-395b-m2 slot X start 2026-12-13T17:28:22Z load 0.05
+d8b53e4 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz
+solvers/ tree equals 3ce2381 (A-049)
+== ctest 2026-12-13T17:28:29Z
+ctest rc=0
+100% tests passed out of 12
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-395b start 2026-12-13T17:29:22Z load 1.26
+-- D1-395b start 17:29:22
+-- D1-395b spin: 1 chunks, restart 5445.0145487479649 24000 0.25422300600779113; window 12588 steps (3200 units at dt 0.25422300600779113) 17:31:12
+-- D1-395b rc=0 8323.6724410045699 36588 0.25034612707239901 end 17:32:11
+# averaging: t0=5445.014549, t1=8323.672441, samples=1798, steps=12588
+run.noise: 0.34 | momentum.reciprocal: true | case.re_tau_target: None
+end 2026-12-13T17:32:11Z
+== 426-X-v8d1conf-D1-395b-m2 end 2026-12-13T17:32:11Z rc=0
+== 427-X-v8d1conf-D1-395r-m2 slot X start 2026-12-13T17:33:42Z load 0.90
+d8b53e4 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz
+solvers/ tree equals 3ce2381 (A-049)
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-395r start 2026-12-13T17:33:43Z load 0.90
+-- D1-395r start 17:33:43
+-- D1-395r spin: 1 chunks, restart 5514.0946989252552 36000 0.16367284788821279; window 19552 steps (3200 units at dt 0.16367284788821279) 17:46:43
+-- D1-395r rc=0 8506.8095987391207 55552 0.15971881664653007 end 17:53:50
+# averaging: t0=5514.094699, t1=8506.809599, samples=2793, steps=19552
+run.noise: 0.34 | momentum.reciprocal: true | case.re_tau_target: None
+end 2026-12-13T17:53:50Z
+== 427-X-v8d1conf-D1-395r-m2 end 2026-12-13T17:53:50Z rc=0
+== 428-X-v8d1conf-D1-590-m2 slot X start 2026-12-13T17:55:24Z load 0.88
+d8b53e4 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, dz
+solvers/ tree equals 3ce2381 (A-049)
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-590 start 2026-12-13T17:55:25Z load 0.88
+-- D1-590 start 17:55:25
+-- D1-590 spin: 2 chunks, restart 3018.3913155470173 36000 0.084064499145591887; window 23792 steps (2000 units at dt 0.084064499145591887) 18:08:23
+-- D1-590 rc=0 5013.6945584084133 59792 0.088796047580500206 end 18:17:02
+# averaging: t0=3018.391316, t1=5013.694558, samples=3398, steps=23792
+run.noise: 0.34 | momentum.reciprocal: true | case.re_tau_target: None
+end 2026-12-13T18:17:02Z
+== 428-X-v8d1conf-D1-590-m2 end 2026-12-13T18:17:02Z rc=0

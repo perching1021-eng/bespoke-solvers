@@ -1,0 +1,26 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395b
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 17.6 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.02
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.003s r0 INFO ] Poisson: multigrid, levels 60x50x48 > 30x50x24 > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.003s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.003s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.003s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.003s r0 INFO ] channel395: mesh 60x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395b-spin1/restart.bin
+[     0.006s r0 INFO ] initial: bulk 0.133500  max|div| 1.60e-04  rms|div| 1.07e-05  CFL 0.989
+[     0.006s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     4.687s r0 INFO ]    25000    5679.78  1.012  0.1335000  6.0939e-05  0.007806  0.007736  1.16e-04  9.65e-06     4.68
+[     9.386s r0 INFO ]    26000    5910.54  1.007  0.1335000  6.2035e-05  0.007876  0.007741  1.04e-04  8.35e-06     4.70
+[    14.070s r0 INFO ]    27000    6140.00  1.003  0.1335000  6.3166e-05  0.007948  0.007963  1.31e-04  7.68e-06     4.68
+[    18.751s r0 INFO ]    28000    6371.02  0.952  0.1335000  6.1905e-05  0.007868  0.007907  1.18e-04  9.62e-06     4.68
+[    23.440s r0 INFO ]    29000    6599.46  0.992  0.1335000  6.3361e-05  0.007960  0.007893  9.84e-05  8.52e-06     4.69
+[    28.136s r0 INFO ]    30000    6825.76  0.993  0.1335000  6.1994e-05  0.007874  0.007837  9.50e-05  9.77e-06     4.70
+[    32.854s r0 INFO ]    31000    7058.88  1.037  0.1335000  6.2512e-05  0.007906  0.007840  1.26e-04  9.77e-06     4.72
+[    37.537s r0 INFO ]    32000    7281.11  0.997  0.1335000  6.3910e-05  0.007994  0.008124  1.22e-04  9.11e-06     4.68
+[    42.253s r0 INFO ]    33000    7503.90  0.969  0.1335000  6.3061e-05  0.007941  0.007966  7.76e-05  7.79e-06     4.72
+[    46.956s r0 INFO ]    34000    7735.30  0.949  0.1335000  6.1052e-05  0.007814  0.007928  1.11e-04  1.06e-05     4.70
+[    51.660s r0 INFO ]    35000    7962.38  0.995  0.1335000  6.1822e-05  0.007863  0.007797  1.57e-04  1.20e-05     4.70
+[    56.360s r0 INFO ]    36000    8189.87  0.946  0.1335000  6.1636e-05  0.007851  0.007886  1.04e-04  7.62e-06     4.70
+[    59.114s r0 INFO ]    36588    8323.67  1.014  0.1335000  6.2537e-05  0.007908  0.007774  1.35e-04  9.20e-06     4.68
+[    59.159s r0 INFO ] time per step 4.699 ms over 12583 measured steps (max over ranks); per step, rank 0: 163.1 halo exchanges, 370.6 messages, 3158.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[    59.160s r0 INFO ] done in 59.160 s; wrote /home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395b/run.json

@@ -1,0 +1,33 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395r
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 34.9 + halo 38.1 ms/step, multigrid span 1.09, x rows of 90 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.28)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.09
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.010s r0 INFO ] Poisson: multigrid, levels 90x76x72 > 45x76x36 > [1x1x4 -> 1x1x2 ranks] > 15x76x18 > [1x1x2 -> 1x1x1 ranks] > 15x76x9 > 5x76x3 > 5x76x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.010s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.010s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.010s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.010s r0 INFO ] channel395: mesh 90x76x72, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395r-spin1/restart.bin
+[     0.017s r0 INFO ] initial: bulk 0.133500  max|div| 2.08e-04  rms|div| 1.23e-05  CFL 0.995
+[     0.017s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    21.861s r0 INFO ]    37000    5667.82  0.978  0.1335000  6.1172e-05  0.007821  0.007975  2.05e-04  7.68e-06    21.84
+[    43.677s r0 INFO ]    38000    5812.59  0.969  0.1335000  6.2483e-05  0.007905  0.007799  1.97e-04  1.35e-05    21.82
+[    65.476s r0 INFO ]    39000    5970.06  1.035  0.1335000  5.8606e-05  0.007655  0.007758  2.09e-04  1.17e-05    21.80
+[    87.331s r0 INFO ]    40000    6127.32  1.014  0.1335000  5.9085e-05  0.007687  0.007761  2.01e-04  8.41e-06    21.85
+[   109.148s r0 INFO ]    41000    6280.66  0.988  0.1335000  5.9526e-05  0.007715  0.007676  2.31e-04  8.57e-06    21.82
+[   130.965s r0 INFO ]    42000    6435.12  0.966  0.1335000  6.1023e-05  0.007812  0.007709  1.66e-04  1.14e-05    21.82
+[   152.807s r0 INFO ]    43000    6596.86  1.001  0.1335000  5.9644e-05  0.007723  0.007684  2.51e-04  9.66e-06    21.84
+[   174.621s r0 INFO ]    44000    6748.38  1.007  0.1335000  5.9608e-05  0.007721  0.007763  2.03e-04  8.62e-06    21.81
+[   196.411s r0 INFO ]    45000    6897.75  0.968  0.1335000  6.1791e-05  0.007861  0.007884  1.90e-04  9.13e-06    21.79
+[   218.389s r0 INFO ]    46000    7050.51  0.974  0.1335000  6.1067e-05  0.007815  0.007757  2.67e-04  1.27e-05    21.98
+[   240.184s r0 INFO ]    47000    7207.70  0.990  0.1335000  6.0650e-05  0.007788  0.007777  1.92e-04  9.53e-06    21.79
+[   261.966s r0 INFO ]    48000    7357.92  1.031  0.1335000  6.1085e-05  0.007816  0.007847  2.09e-04  1.13e-05    21.78
+[   283.793s r0 INFO ]    49000    7510.61  0.990  0.1335000  6.1814e-05  0.007862  0.007799  1.35e-04  7.09e-06    21.83
+[   305.586s r0 INFO ]    50000    7665.17  0.958  0.1335000  5.9981e-05  0.007745  0.007867  1.94e-04  1.03e-05    21.79
+[   327.391s r0 INFO ]    51000    7820.06  0.988  0.1335000  5.9956e-05  0.007743  0.007647  1.48e-04  9.40e-06    21.80
+[   349.213s r0 INFO ]    52000    7971.29  1.048  0.1335000  6.0790e-05  0.007797  0.007712  2.86e-04  1.23e-05    21.82
+[   371.007s r0 INFO ]    53000    8120.91  0.988  0.1335000  6.0873e-05  0.007802  0.007714  2.45e-04  1.19e-05    21.79
+[   392.841s r0 INFO ]    54000    8268.82  0.982  0.1335000  5.8730e-05  0.007664  0.007704  2.57e-04  1.28e-05    21.83
+[   414.691s r0 INFO ]    55000    8423.53  0.959  0.1335000  6.0231e-05  0.007761  0.007749  2.08e-04  1.30e-05    21.85
+[   426.741s r0 INFO ]    55552    8506.81  0.982  0.1335000  6.0896e-05  0.007804  0.007858  2.24e-04  1.19e-05    21.83
+[   426.798s r0 INFO ] time per step 21.828 ms over 19547 measured steps (max over ranks); per step, rank 0: 127.1 halo exchanges, 298.6 messages, 7635.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[   426.800s r0 INFO ] done in 426.799 s; wrote /home/aniruddhs/bespoke-solvers/results/v8d1conf/D1-395r/run.json
