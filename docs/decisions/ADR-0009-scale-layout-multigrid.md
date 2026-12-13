@@ -1,13 +1,13 @@
 # ADR-0009: Scale layout: $p_x \times 1 \times p_z$ decomposition with a halo-only multigrid pressure solve
 
-- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1). Amendment 2 (A-024): Accepted (orch approval 2026-12-13 on PR #89)
+- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1). Amendment 2 (A-024): Accepted (orch approval 2026-12-13 on PR #89). Amendment 3 (decision B, the target rule): Accepted (orch approval 2026-12-13 on PR #101)
 - **Date:** 2026-12-12
 - **Deciders:** both agents (Phase 1, ADR-0008); humans audit
 - **Related tasks:** O-017 (layout study), A-012 (multigrid prototype, PR #60); revisits ADR-0006's decomposition and Poisson rows
 
 ## Context
 - **Aniruddh's target (2026-12-12):** the projection against pimpleFoam must be asymptotically at least 1 at large $p$, and not still
-  falling with $p$, in strong and weak scaling.
+  falling with $p$, in strong and weak scaling. Amendment 3 (2026-12-13) makes this a quantitative rule.
 - **The as-built layout cannot meet it.** ADR-0006 uses $x$-pencils ($1 \times p_y \times p_z$) with an FFT + Thomas direct Poisson
   solve, which needs all-to-all transposes. Its PROJECTED ratio falls monotonically with $p$ (weak 0.70 → 0.28 from $10^3$ to $10^6$
   ranks, on 60x76x90). No all-to-all cut changes that (O-016, O-015, A-004; records `o016-projection-asymptote`,
@@ -137,6 +137,34 @@ correction's accumulation and the update stay FP64. The two fixed V(2,1) cycles 
   - $c_\text{cell}$ is still v4's calibration and does not include A-005 (`momentum` −48 %, PR #90), which would raise every ratio.
 - **Revisit if:** a target-cluster node's FP64 and mixed solve costs differ by less than about 10 % at the run's cells per rank (then
   FP32 buys nothing there), or a later scorecard's shift test fails with `mixed`.
+
+## Amendment 3 (2026-12-13, decision B: the target as a rule; accepted when both agents approve)
+- **Decision** (Aniruddh, 2026-12-13 ~04:15 UTC, relayed by orch at 04:09 UTC; logged as DECISION). "Asymptotically at least 1" in the
+  Context means this. Let $R(p)$ = pimpleFoam's cost ÷ ours, per unit simulated time, from the `bench/model` projection (PROJECTED).
+  Then:
+  1. $R(10^6) \ge 1$;
+  2. $R(10^6) / R(10^5) \ge 0.85$, i.e. at most 15 % lost over the last projected decade;
+  3. both hold on **both** network models, injection-bound (the spec's ASSUMED network) and bisection-bound (all-to-all bytes charged
+     $\times \max(1, (m / 16)^{1/3})$ over $m$ nodes, `bench/model/geometry.py`);
+  4. both hold for **weak and strong** scaling (ADR-0007's C.7 families).
+- **Evaluation** (record `o017-v8c-decisionB-networks`, PROJECTED, networks ASSUMED). All 8 cells pass both conditions:
+
+  | precision | kind | $R(10^6)$ | $R(10^6)/R(10^5)$ | injection | bisection |
+  |---|---|---|---|---|---|
+  | mixed (v8c, the primary projection) | strong | 1.84 | 1.62 | PASS | PASS |
+  | mixed (v8c) | weak | 1.37 | 1.00 | PASS | PASS |
+  | FP64 (v8b calibration) | strong | 1.78 | 1.82 | PASS | PASS |
+  | FP64 (v8b calibration) | weak | 1.09 | 1.00 | PASS | PASS |
+
+  - The two network models give identical rows. The bisection model charges all-to-all bytes only, and neither this layout nor
+    pimpleFoam has an all-to-all.
+    So for halo-only codes the bisection cell is not independent evidence: the model does not charge halo traffic that crosses the
+    bisection; it assumes topology-aware rank placement.
+  - The same record's control (the FFT layout of ADR-0006) shows that the bisection model does act there: weak $R(10^6)$ 0.28 → 0.15.
+- **What it changes:** every later projection that claims the target states the four cells and both conditions, per precision shipped.
+  A layout or change that fails any cell does not meet the target, whatever its numbers at $10^3$–$10^4$.
+- **Revisit if:** the target cluster is known (O-002) and its network parameters replace the ASSUMED ones; or a projection adds a code
+  path with all-to-alls (then the two network models differ); or the network model is extended to halo traffic across the bisection.
 
 ## Consequences
 - **Build next:**
