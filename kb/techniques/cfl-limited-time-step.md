@@ -108,3 +108,15 @@ A-007), with time-weighted statistics and $\Delta t$ in `restart.txt` (bitwise c
 - CaNS: Costa, P. (2018), "A FFT-based finite-difference solver for massively-parallel direct numerical simulations of turbulent flows",
   *Comput. Math. Appl.* 76, 1853–1862. Source: github.com/CaNS-World/CaNS @ 494a2419.
 - Spalart, Moser & Rogers (1991), *J. Comput. Phys.* 96, 297–324 (the low-storage RK3 we use).
+
+## What limits Δt on the v7 mesh (overnight 13–14 Dec, desktop levers)
+- **Convective accuracy, not stability.** SMR-RK3 with second-order central convection is stable to a CFL sum of $\sqrt3 \approx 1.73$; we run
+  at 1.0 because 1.2 moved $\mathrm{Re}_\tau$ by −2 and $\varepsilon_{U^+}$ by 0.006 on the stock mesh (`a007-cfl1-2`). That test used the old
+  code, the centre statistic and the half-window σ, which underestimates run-to-run spread (C1: `c1-r4-r5-realisations`).
+- **Diffusion is not binding** (explicit, RK3 real-axis limit ≈ 2.5): $4\nu/\Delta y_\text{min}^2$ gives Δt ≤ 2.9 (ny 50), 1.3 (ny 76), 0.58 (ny 114),
+  against the run Δt 0.28 / 0.18 / 0.12: a margin of 4.8–10×. **IMEX or implicit wall-normal diffusion gains nothing here** (G = 0).
+- **A larger stability region gains nothing either** while accuracy binds at CFL ≈ 1 (e.g. a 5-stage RK4 costs 5/3 per step and would need
+  CFL > 1.67 at equal accuracy).
+- $\Delta t^+ \approx 0.9$ at C1 ($u_\tau^2/\nu \approx 3.1$): already large for wall turbulence.
+- **Cheapest lever:** re-test CFL 1.2 and 1.4 on C1 against the 5-realisation CFL-1.0 ensemble (shortlist "Desktop levers", row 1).
+
