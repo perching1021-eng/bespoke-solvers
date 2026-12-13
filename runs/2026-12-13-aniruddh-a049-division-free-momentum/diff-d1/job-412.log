@@ -1,0 +1,6 @@
+== 412-X-a049-diff-d1 slot X start 2026-12-13T16:55:52Z load 0.75
+3ce23815 solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by 
+mgmixed: recip vs default, max|diff|/max|value| per field: f0 6.11e-11, f1 9.92e-11, f2 1.69e-10, f3 9.94e-09
+mgdouble: recip vs default, max|diff|/max|value| per field: f0 2.20e-15, f1 5.89e-15, f2 7.27e-15, f3 6.70e-14
+fft: recip vs default, max|diff|/max|value| per field: f0 2.56e-15, f1 5.51e-15, f2 7.27e-15, f3 5.38e-14
+== 412-X-a049-diff-d1 end 2026-12-13T16:55:55Z rc=0

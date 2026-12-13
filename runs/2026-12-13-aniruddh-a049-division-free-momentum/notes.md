@@ -31,10 +31,18 @@ The ranges do not overlap (the pre-registered condition for any claim).
 | step, C1 np 4 | −18 to −26 % | **−22.3 %** | in range |
 | P(`momentum` ≥ 40 % lower) | 0.6 | yes | |
 | default bitwise vs main | yes | yes | |
-| recip vs default after 40 steps | rounding level, < 1e-12 relative | **6e-11 to 1.7e-10** relative (velocity), 1e-8 (pressure) | **missed**: see below |
+| recip vs default after 40 steps | rounding level, < 1e-12 relative | **6e-11 to 1.7e-10** relative (velocity), 1e-8 (pressure); 2–7e-15 with FP64 multigrid or FFT | **missed** with the v7 keys (mixed multigrid); held with FP64 solves: see below |
 
 - **Reading:** the kernel was division-bound. Removing the divisions took 14.4 ns of the 22.3 ns per cell per stage, against the 19.6 ns that 48 divisions at 2 cycles each would cost at 4.9 GHz. So about three quarters of the division time was exposed.
-- **The difference after 40 steps is larger than predicted.** The pressure differs by about 1e-8 relative, which is the size of an FP32 rounding. The hypothesis, written before testing it: the mixed-precision multigrid (FP32 correction) turns 1-ulp FP64 differences into FP32 rounding flips. Job 412 (d1) tests it with `mg_precision=double` and the FFT solver. Result: (pending).
+- **The difference after 40 steps is larger than predicted.** The pressure differs by about 1e-8 relative, which is the size of an FP32 rounding. The hypothesis, written before testing it: the mixed-precision multigrid (FP32 correction) turns 1-ulp FP64 differences into FP32 rounding flips. Job 412 (d1, 16:55 UTC, `diff-d1/`) tested it: **confirmed**.
+
+  | Poisson solver | max\|diff\|/max\|value\|, u / v / w / p |
+  |---|---|
+  | multigrid, mixed (v7) | 6.1e-11 / 9.9e-11 / 1.7e-10 / 9.9e-9 (as 407) |
+  | multigrid, FP64 | 2.2e-15 / 5.9e-15 / 7.3e-15 / 6.7e-14 |
+  | FFT | 2.6e-15 / 5.5e-15 / 7.3e-15 / 5.4e-14 |
+
+  So the reciprocals themselves change the fields at FP64 rounding level, as predicted (≤ 1e-12). The mixed-precision multigrid's FP32 correction amplifies any FP64 rounding difference to about 1e-10 within 40 steps. It would do the same to any rounding-level change, which is why such changes are judged by the accuracy rule against the realisation ensemble, not bitwise.
 - **Not a claim:** this is a component timing on one machine. A speedup goes into the headline only through a CLAIMABLE scorecard, and making the key the default is Aniruddh's decision.
 
-**Accuracy (pending):** jobs 408 (d1, run.noise 0.30), 409 (lab-2, 0.29), 410 (lab-4, 0.31): C1 base with the key on, v7 recipe, untimed, against the R1–R5 ensemble with A-044's rule (`eval_a049.py`).
+**Accuracy (pending):** jobs 408 (d1, run.noise 0.30), 416 (lab-2, 0.29; queued as 409, renumbered at 17:00 UTC to run after the v8 gates), 410 (lab-4, 0.31): C1 base with the key on, v7 recipe, untimed, against the R1–R5 ensemble with A-044's rule (`eval_a049.py`).
