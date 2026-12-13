@@ -72,10 +72,12 @@ struct MgOptions {
                                // all of them). 2: the smallest divisible group (default, as before); 4: 4 x 4 groups, half the
                                // agglomeration steps (gathers and scatters per cycle), each gathering 16 blocks. Same hierarchy and
                                // arithmetic; only which rank holds a coarse block changes (poisson.mg_agg_group)
-    double fp64Shift = 0x1p-20;   // A-054 (external review ITEM 3): mixed only. The first level whose x-z shift is below this
+    double fp64Shift = 0x1p-16;   // A-054 (external review ITEM 3): mixed only. The first level whose x-z shift is below this
                                   // fraction of the largest y diagonal, 2 (cx + cz) / max_j |b_j|, and every coarser level run in FP64:
                                   // FP32 keeps 24 bits, so below 2^-24 the shift is lost from the operator and the line factors, and
                                   // coarse levels of a large weak problem then stall or diverge (record item3-fp32-coarse-shift-probe).
+                                  // 2^-16 keeps at least 8 bits of the shift; 2^-20 (4 bits) left a level-0-only FP32 solve 2x FP64's
+                                  // 2-cycle residual at p = 1e6 (record a054-check-d1).
                                   // The FP32 cycle hands that level's rhs and phi to the FP64 hierarchy and takes phi back (copies on
                                   // the rank, no messages). Level 0 below it: the whole solve in FP64 (mixed off). The coarsest level
                                   // is not tested (coarseSolve is FP64 anyway). The scorecard meshes have no such level, so their

@@ -92,7 +92,7 @@
 //   (no alias) poisson.mg_e1_fp32 true: with mg_precision mixed, mg_guess zero, mg_tol 0 and mg_max_cycles 2, the first cycle's
 //              correction stays in FP32 and the FP64 phi = 0 + e1 is never formed (one full-array pass fewer per solve; A-053;
 //              bitwise identical to false; other settings never use it)
-//   (no alias) poisson.mg_fp64_shift 9.5367431640625e-07 (2^-20): with mg_precision mixed, the first multigrid level whose x-z
+//   (no alias) poisson.mg_fp64_shift 1.52587890625e-05 (2^-16): with mg_precision mixed, the first multigrid level whose x-z
 //              shift 2 (cx + cz) is below this fraction of max |b_j|, and every coarser level, run in FP64 (A-054, external review
 //              ITEM 3: FP32 loses the shift on the coarse levels of a large weak problem and the cycles stall or diverge). No level
 //              of the scorecard meshes is below it, so their runs are unchanged. 0: off. The log's hierarchy line names the level

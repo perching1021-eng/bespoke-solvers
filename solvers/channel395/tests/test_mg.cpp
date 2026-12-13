@@ -614,8 +614,8 @@ static int run(int argc, char** argv) {
 
     // 3l. A-054 (external review ITEM 3): the levels whose x-z shift FP32 cannot carry run in FP64. (i) This mesh has none (fp64From
     // -1), so every mixed solve above takes the code path as before. (ii) The weak problem at large p, emulated by scaling dx and dz
-    // by s so that level 0's ratio 2 (cx + cz) / max |b_j| is 2^-19 (coarser levels fall below mg_fp64_shift = 2^-20): a hand-off
-    // level exists; the mixed residual after 2 and 8 cycles is within 1.5x and 4x of FP64's; 2 fixed mixed cycles give the 1-rank
+    // by s so that level 0's ratio 2 (cx + cz) / max |b_j| is 2 x mg_fp64_shift (coarser levels fall below it): a hand-off level
+    // exists (on rank 0, which holds the whole chain; a rank whose chain ends before it never visits it); the mixed residual after 2 and 8 cycles is within 1.5x and 4x of FP64's; 2 fixed mixed cycles give the 1-rank
     // solver's result on this layout (the FP64 levels' halos match on every rank). Without the fix (mg_fp64_shift 0) the residuals
     // are printed for information. (iii) mg_fp64_shift 1 puts level 0 below it: mixed off, bitwise the FP64 solver's result.
     {
@@ -629,7 +629,7 @@ static int run(int argc, char** argv) {
         fm.mixed = true;
         PoissonMG m0(d, dx, dz, a, b, c, fm);
         const bool none = m0.fp64From() == -1 && m0.mixed();
-        const double s = std::sqrt(2.0 * (1.0 / (dx * dx) + 1.0 / (dz * dz)) / (bmax * std::ldexp(1.0, -19)));
+        const double s = std::sqrt(2.0 * (1.0 / (dx * dx) + 1.0 / (dz * dz)) / (bmax * 2.0 * fm.fp64Shift));
         const double sx = s * dx, sz = s * dz;
         auto relres = [&](bool mixed, double shift, int cycles, int* from) {   // residual after exactly `cycles` cycles from zero
             MgOptions o2;
@@ -651,7 +651,7 @@ static int run(int argc, char** argv) {
         if (d.rank == 0)
             std::printf("info: A-054 dx, dz x %.1f: residual after 2 / 8 cycles: FP64 %.3e / %.3e, mixed %.3e / %.3e (FP64 from "
                         "level %d), mixed without the fix %.3e / %.3e\n", s, d2, d8, x2, x8, from, o2r, o8r);
-        const bool conv = from > 0 && from0 == -1 && x2 <= 1.5 * d2 && x8 <= 4.0 * d8 + 1e-15;
+        const bool conv = (d.rank != 0 || from > 0) && from0 == -1 && x2 <= 1.5 * d2 && x8 <= 4.0 * d8 + 1e-15;
         // layout independence of the hand-off: 2 fixed mixed cycles here = the 1-rank solver's
         MgOptions fs = fm;
         PoissonMG mx(d, sx, sz, a, b, c, fs);
