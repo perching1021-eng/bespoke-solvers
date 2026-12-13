@@ -1,7 +1,8 @@
 # Why our solver needs more cells than pimpleFoam for the same gates (O-019)
 
-_O-019, 2026-12-13, aniruddh's agent. **In progress:** steps 1–3 are done; the proposal (step 4) is task A-036, pre-registered and waiting
-for orch's OK. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
+_O-019, 2026-12-13, aniruddh's agent; revision 2. **In progress:** steps 1–3 are done. The proposal (step 4) is task A-036: its
+pre-registration v2 judges both candidates with the face statistic (Aniruddh's decision) and waits for orch's OK. Every number cites a run
+record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
 
 ## The question
 Scorecard v5 (CLAIMABLE, 1.51× on d1) decomposes as
@@ -19,12 +20,17 @@ coarser mesh while we are not. The cell ratio is now the largest factor left, so
 2. **Our statistic cost us part of $w'^+$.** We sampled $u$ and $w$ averaged to cell centres, a two-point filter that removes up to half of
    $\langle w'w'\rangle$ in the first rows at $\Delta z^+ = 26$. The variance of the face values themselves (the solver's own unknowns)
    lowers our $w'^+$ error on pimpleFoam's mesh from 0.199 to 0.140. That is not quite enough: with $2\sigma$ it is 0.150 against the bar
-   0.145 (`o019-h1-h3-h4-lab-12900k-2`).
+   0.145 (`o019-h1-h3-h4-lab-12900k-2`). With $v$ at its own faces too (#111), $v'^+$ falls from 0.156 to 0.135 and $w'^+$ is unchanged
+   (`o019-vvf-identity-lab-12900k-2`).
 3. **The refinement gate (B.3b) failed through error cancellation, not because our solver gets worse.** On refined meshes both codes
    converge to $u'^+$ about 0.1 below the DNS for $y^+ > 30$. On 40×50×60, our near-wall overshoot offsets that deficit, so the coarse mesh
    looks better than the refined one. This is not a box-size effect (tested), and more SGS dissipation does not help (tested).
-4. **Proposal (A-036):** two pre-registered coarser meshes, 40×50×48 with today's statistic (cell ratio 1.60) and 40×50×40 with the face
-   statistic (1.33), each through the full gates unchanged, including B.3b and the 590 hold-out.
+4. **Proposal (A-036):** two pre-registered coarser meshes, 40×50×48 (cell ratio 1.60) and 40×50×40 (1.33), both judged with the face
+   statistic (Aniruddh's decision), each through the full gates unchanged, including B.3b and the 590 hold-out. The coarsest that passes
+   everything is adopted.
+5. **In the gate's normalisation the refinement test is sensitive to $u_\tau$.** Our $\mathrm{Re}_\tau$ moves by 1–3 % between meshes,
+   and the $U^+$ error moves with it far more than its $\sigma$. So B.3b(a) on $U^+$ can fail although the mean profile's shape does not
+   get worse (exploratory 60×76×45 below).
 
 ## Facts (step 1; `o019-facts-from-records`)
 ε is the relative $L_2$ error against MKM over $y/\delta$; σ is the half-window spread; the bar is pimpleFoam's ε + 0.01 (ADR-0007).
@@ -41,6 +47,13 @@ coarser mesh while we are not. The cell ratio is now the largest factor left, so
 The same errors with $u_\tau$ fixed to the DNS value (`facts.json` in the record), 40×50×30: pimpleFoam $w'^+$ 0.238, $v'^+$ 0.278,
 $-\overline{u'v'}^+$ 0.252; ours 0.207, 0.157, 0.036.
 
+**The mean profile** (#112 follow-up i). On 60×76×90, our $U^+$ error (0.048) is larger than pimpleFoam's (0.014). The mean profile was
+Prof. Konduri's own correctness check, so this matters even though $U^+$ is not the binding gate. In the DNS's $u_\tau$ the two are the
+same (0.0316 against 0.0317; `o019-secondary-normalisation`). The difference comes from $u_\tau$: our $\mathrm{Re}_\tau$ is 399 (+1.7 %),
+pimpleFoam's 384.8 (−1.9 %). In own units a 2 % error in $u_\tau$ scales $U^+$ by 2 % across the whole outer region, and that dominates
+the $U^+$ error. pimpleFoam's low $u_\tau$ happens to bring its profile closer to the DNS in its own units (0.014, against 0.032 in the
+DNS's $u_\tau$). The gap is not in the shape of our mean profile.
+
 **Which gate binds.** 40×50×30: $w'^+$ (B.1). 40×50×60: passes B.1, fails B.3b(a) on $u'^+$ against 60×76×90 (+0.0255 against
 $2\sigma_\text{comb}$ = 0.0208, scorecard v1; again +0.0216 against 0.0167 in `o019-h1-h3-h4-lab-12900k-2`). 60×76×90 → 90×114×135 improves
 every quantity, so 60×76×90 is the coarsest mesh that has passed everything so far.
@@ -50,7 +63,7 @@ Each test was pre-registered in the O-019 task note before it ran.
 
 | | hypothesis | test | verdict |
 |---|---|---|---|
-| H1 | our centre-averaged statistic filters $\langle u'u'\rangle$, $\langle w'w'\rangle$ | face-variance accumulators in `Stats` (PR #111); rerun of 40×50×30, 40×50×60, and v4's acc gate run (bitwise the same trajectory) | **material, not sufficient alone:** $w'^+$ at 40×50×30 0.1986 → 0.1397 (ε + 2σ 0.150 against bar 0.145); does not fix B.3b(a) |
+| H1 | our centre-averaged statistic filters $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$ | face-variance accumulators in `Stats` (PR #111, merged); rerun of 40×50×30, 40×50×60, and v4's acc gate run (bitwise the same trajectory) | **material, not sufficient alone:** $w'^+$ at 40×50×30 0.1986 → 0.1397 (ε + 2σ 0.150 against bar 0.145); $v'^+$ 0.156 → 0.135 (VVF); does not fix B.3b(a) |
 | H2 | WALE set up differently | line-by-line comparison with the tutorial's `turbulenceProperties` | **no difference:** same model, $\Delta = V^{1/3}$, $C_k = 0.094$, $C_w = 0.325$ |
 | H3 | pimpleFoam's extra numerical dissipation helps; would more help ours? | $C_w$ 0.2 and 0.5 at 40×50×30 (diagnostic) | **rejected for $w'^+$:** $C_w$ 0.5 worse by 0.021 (> $2\sigma_\text{comb}$ 0.015), although its $\mathrm{Re}_\tau$ drops to 376; no SGS at all gives 0.191 |
 | H4 | the tutorial's $4\delta\times2\delta$ box truncates the outer scales ($u'^+$ deficit) | 40×50×60 spacing in a $6.4\times2\times3.2$ box (≈ MKM's $2\pi\times\pi$), from laminar, against the same in $4\times2\times2$ | **rejected:** outer $u'^+$ band −0.110 against −0.100; matches Lozano-Durán & Jiménez (2014) |
@@ -73,20 +86,49 @@ Mean signed $u'^+$ error by $y^+$ band, own $u_\tau$:
 - The ensemble σ would roughly double the B.3b(a) tolerance (known; ADR after the report). The v1 failure would then pass, but decision A
   keeps the gate as it is.
 
-## Proposal (step 4; task A-036, pre-registered, runs wait for orch)
+## Exploratory: 60×76×45 (post hoc, NOT CLAIMED; `o019-x45-exploratory-lab-12900k-2`)
+The refinement partner of pimpleFoam's own mesh (1.5× in every direction). It is the optional run of Aniruddh's middle path, with no
+gate attached. It was built before VVF, so its face statistic has $v$ centred. $\mathrm{Re}_\tau$ is 397.2.
+
+| ε (σ), own $u_\tau$ | $U^+$ | $u'^+$ | $v'^+$ | $w'^+$ | $-\overline{u'v'}^+$ |
+|---|---|---|---|---|---|
+| bar | 0.1150 | 0.1888 | 0.1961 | 0.1447 | 0.0823 |
+| 60×76×45, centre | 0.0430 | 0.0737 (0.0072) | 0.0952 | 0.1363 (0.0061) **B.1 fails** | 0.0227 |
+| 60×76×45, face ($u$, $w$) | | 0.0663 (0.0071) | | 0.1006 (0.0062) | |
+| B.3b(a) from 40×50×30 (R3), centre | **+0.0189 / 0.0029 FAIL** | +0.0013 / 0.0169 | −0.0611 | −0.0623 | +0.0015 |
+
+- In the gate's normalisation the pair fails B.3b(a) on $U^+$, not on $u'^+$. The $U^+$ error goes from 0.024 to 0.043 because
+  $\mathrm{Re}_\tau$ goes from 389 to 397.
+- In the DNS's $u_\tau$ the $U^+$ error is unchanged (0.0317 → 0.0310), and the pair passes B.3b(a) on every quantity with either
+  statistic.
+- Our $\mathrm{Re}_\tau$ is not monotone in resolution. Refining z raises it (389 at 40×50×30, 402 at 40×50×60); refining x lowers it
+  (387 at 90×114×135). The halves' σ of $U^+$ is about 0.001–0.002, and the $U^+$ error moves by about 0.0024 per unit of $\mathrm{Re}_\tau$. So in own units any pair whose
+  $\mathrm{Re}_\tau$ rises by more than about 0.5 % on refinement fails B.3b(a) on $U^+$. This went into A-036's predictions before any of its runs.
+
+## Proposal (step 4; task A-036, pre-registration v2, runs wait for orch's OK)
 Keep Δx at the tutorial's (nx 40, which also keeps Δt large) and refine only z, as far as the measured $w'^+$ trend requires:
 
 | candidate | statistic | base (395) | B.3b refined | 590 hold-out | cells / pimpleFoam |
 |---|---|---|---|---|---|
-| C1 | centre (as today) | 40×50×48 | 60×76×72 | 60×76×72 | 1.60 |
-| C2 | face (needs approval as our reported statistic) | 40×50×40 | 60×76×60 | 60×76×60 | 1.33 |
+| C1 | face | 40×50×48 | 60×76×72 | 60×76×72 (`grid_policy.py --nz395 48`) | 1.60 |
+| C2 | face | 40×50×40 | 60×76×60 | 60×76×60 (`--nz395 40`) | 1.33 |
 
-- Predicted: both pass B.1 with $w'^+$ binding. C1's B.3b(a) on $u'^+$ is a coin flip (the same cancellation); C2 is likely to pass.
-  The 590 hold-out is unknown.
+- **Statistic:** the face statistic judges both: $u$, $v$, $w$ each at its own faces (Aniruddh's decision, 2026-12-13). Every quantity is
+  also reported with the centre statistic side by side, and in the DNS's $u_\tau$ as secondary.
+- **Selection:** the coarsest candidate that passes everything is adopted. If neither passes, 60×76×90 stays. Both are run in full.
+- **Predicted:**
+  - Both pass B.1 with $w'^+$ binding (margin about 0.03 for C1, 0.013 for C2).
+  - **C2 is likely to fail B.3b(a) on $U^+$** (+0.009 against a tolerance of 0.005, from the $\mathrm{Re}_\tau$ rise of about 4).
+  - C1 is a coin flip leaning pass on $U^+$ (+0.0015 against 0.003–0.005); its $u'^+$ is likely to pass.
+  - The 590 hold-out is likely to pass for both (thin $w'^+$ margin for C2).
+  - Overall about 0.6 that C1 is adopted.
 - Adopted only if every gate passes unchanged. If adopted, a new scorecard times the solver on the new accuracy mesh. A speedup is quoted
   only from that scorecard. For scale only: the cell-ratio factor would fall from 6.84 to 1.60 or 1.33, and Δt would rise by about 1.5×.
 
 ## Open
 - The common outer $u'^+$ deficit of refined LES in this case, in both codes.
 - Our $\mathrm{Re}_\tau$ runs about 3 % high at 60×76×90 (399) against the converged 387 (90×114×135) and pimpleFoam's 385. At 590 it is
-  631 against 587 (`o001-ours-590-v1`). Wall shear on intermediate meshes is a candidate for the next investigation.
+  631 against 587 (`o001-ours-590-v1`). Wall shear on intermediate meshes is a candidate for the next investigation. It is also what makes
+  the own-units $U^+$ refinement test fragile (60×76×45 above).
+- The normalisation question for Prof. Konduri (T-020 §8): with the DNS's $u_\tau$, ours passes B.1 on pimpleFoam's own mesh, and
+  40×50×30 → 60×76×45 passes B.3b. Not claimed. A change would apply only from a new, pre-registered card.
