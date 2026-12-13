@@ -6,7 +6,7 @@
 - **Novelty:** recent (systematic studies 2024–2025: Karp et al.; Siklósi et al.). Planned in the project notes as idea "3b" (FP32
   instead of FP64), this card adds the literature and the safeguards.
 - **Status:** slice 2 measured (A-046): the FP32 RK tendencies (the SPDP-like variant) **pass** their bar, opt-in key
-  `momentum.tendency_fp32` (PR #158). The full FP32 state is not tried.
+  `momentum.tendency_fp32` (merged #158). The full FP32 state is not tried.
 - **Predicted gain for channel395:** bytes everywhere: memory traffic of the bandwidth-bound kernels and all-to-all volume both halve,
   SIMD width doubles. Up to about 2x in the weak-scaling regime; $G \approx 0.3$ at $p = 10^3$–$10^4$ (estimate, basis below). About zero
   where the step is all-to-all latency (stock mesh strong-scaled). Testable on the laptop.
@@ -64,7 +64,7 @@ CPU numbers in Siklósi et al. (Xeon 8592+, EPYC Genoa) are for half-precision v
 DRAM-bound at x16 np 4 on lab-4. It costs 23.3 core-ns per cell-stage against an in-cache floor of 7.6–8.0, implying 84–96 % of the
 measured triad. In cache it is compute-bound, so this card's bytes lever applies only out of cache.
 
-**A-046 slice 2** (record `a046-fp32-rk-tendencies`, PR #158; opt-in `momentum.tendency_fp32`): only the RK tendencies $R^{new}$, $R^{old}$
+**A-046 slice 2** (record `a046-fp32-rk-tendencies`, merged #158; opt-in `momentum.tendency_fp32`): only the RK tendencies $R^{new}$, $R^{old}$
 are FP32 (`core::FieldT<float>`); u, v, w, p, ν and all arithmetic stay FP64. That removes 48 of `momentum`'s ~184 B per cell-stage.
 - lab-4, np 4, b f f b × 3: x16 step **−9.0 %**, `momentum` **−26.3 %** (pre-registered −7..−9 % / −20..−26 %: the fast edge). C1 (in cache)
   +1.1 %, inside ±3 %.
