@@ -7,7 +7,7 @@ before the PDF._
 **How to read it**
 - **Records** are directories under `.collab/coord/runs/`, cited without the `2026-12-1x-aniruddh-` prefix. `collab.py run add` cuts names
   at 40 characters, so some directories are truncated (e.g. `o016-timers-last-x16-m60x76x90-lab-12900`); `*` stands for a family.
-- **Machines:** laptop = `aniruddh-laptop` (i5-12450H); d1 = `aniruddh-lab-12900k` (i9-12900K); lab-2 = `aniruddh-lab-12900k-2` (same model).
+- **Machines:** laptop = `aniruddh-laptop` (i5-12450H); d1 = `aniruddh-lab-12900k` (i9-12900K); lab-2 = `aniruddh-lab-12900k-2` and lab-4 = `aniruddh-lab-12900k-4` (same model).
 - **MEASURED** numbers come from runs. **PROJECTED** numbers come from `bench/model` with an **ASSUMED** network and are kept in §4 or
   marked as such. A **component effect** is an internal change of our solver's cost, not a speedup against pimpleFoam.
 - **Cost ratio** = pimpleFoam ÷ ours, per unit of simulated time (ADR-0005). Above 1 means ours is cheaper.
@@ -25,6 +25,7 @@ before the PDF._
 | build cross-check (`crosscheck-x16-o014`), laptop vs d1 | 40×50×60 / 40×50×30 | NOT CLAIMABLE (INCOMPLETE, perf-only by design); replication line PASS (2 machines, disagreement 6 %, limit 25 %) | not quotable (40×50×60 fails B.3b) | `crosscheck-x16-o014/card.txt` §3 | INCOMPLETE / INCOMPLETE / INCOMPLETE / PASS |
 | v2, node bandwidth ×2, scratch spec (`scorecard-v2-sens-bw2x`) | as v2 | as v2 (measured part identical; only §4 changes) | as v2 | `card-bw2x.txt` §3 | as v2 |
 | **v3, multigrid throughout, d1, 2026-12-12 23:40 UTC (`scorecard-v3-a014`)** | **60×76×90 / 40×50×30** | **CLAIMABLE [NOT REPLICATED: 1 machine; quote as single-machine]** | **x16, np 4, 0.96× (d1)**: ours 4 % slower | `scorecard-v3-a014/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
+| **v4, multigrid mixed + vectorised `rhs`, d1 and lab-4, 2026-12-13 01:44 UTC (`scorecard-v4-a025`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %)** | **x16, np 4, 1.43× (d1), 1.43× (lab-4)** | `scorecard-v4-a025/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -49,9 +50,34 @@ main b02603a as pre-registered (timing `a021-v3perf-lab-12900k`), ours at $\Delt
   projection at $10^3$–$10^6$ ranks (no all-to-all), not for one node.
 - **Stock np 4** runs on 4x1x1 ($x$ rows of 15 cells, span 1.09): the sizing rule at desktop scale. At np 8 only 4x1x2 is valid (span 1.55).
   Multigrid needs its block sizes chosen with the mesh. The pre-registered configuration was not changed.
-- **Measured after v3's build, not in the card:** A-023 (solve −4.9 % at np 5), A-005 (`momentum` −32 %, in review), A-024 (FP32
-  multigrid cycles: x16 np 4 solve −38 %; accuracy spread test running). They target the 1.26 → 0.96 gap. Any new claim needs a new
-  pre-registered card.
+- **Measured after v3's build, not in that card:** A-023 (solve −4.9 % at np 5), A-005 (`momentum` −43 to −48 %), A-024 (FP32
+  multigrid cycles: x16 np 4 solve −38 %). All three are in scorecard v4.
+
+**Scorecard v4 per point** (CLAIMABLE, replicated on 2 identical machines of the same model; `scorecard-v4-a025/card.txt` §3).
+- **What it runs:** the multigrid at the ADR-0009 operating point (2 fixed V(2,1) cycles) in mixed precision (amendment 2, the
+  default since #92), with A-005's vectorised `rhs`. That includes A-023.
+- **Build:** main 665ced3, whose `solvers/` tree equals the pre-registered candidate a43b709 (orch verified).
+- **Timing records:** `a025-v4perf-lab-12900k` (d1) and `a025-v4perf-lab-12900k-4` (lab-4).
+- **pimpleFoam:** v2's d1 series; lab-4's own `perf-of-*-aniruddh-lab-12900k-4` (within 4 % of d1).
+- **Time steps:** ours at $\Delta t$ 0.1748 (the accuracy run's mean), pimpleFoam at 0.2.
+
+| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+|---|---|---|---|---|
+| stock | 0.90× | 0.82× | 0.72× | 0.90 / 0.81 / 0.73× |
+| x4 | 1.04× | 1.12× | 0.97× | 1.03 / 1.11 / 0.99× |
+| x16 | 1.22× | 1.42× | **1.43×** | 1.17 / 1.42 / **1.43×** |
+
+- **v3 → v4 at the headline point:** ours went from 866.4 to 587.3 ms/step on d1 (−32 %). pimpleFoam, the meshes, the windows and the
+  gates are unchanged. The two levers were measured separately:
+  - A-024: solve −38 % at x16 np 4 (`a016-x16-mixed-lab-12900k-4`);
+  - A-005: `momentum` −48 % at stock np 1 (`a005-rhs-split-lab-12900k-4`).
+
+  Their split of the step is not separated in the card.
+- **v4 is above v2's FFT card (1.26×)** at the headline point, now with the asymptotic route (no all-to-all). On one node there is no
+  longer a trade between node speed and scaling class.
+- **Stock np 4 is still below 1×** (0.72–0.73×). It is the 4x1x1 layout with 15-cell $x$ rows, as in v3. A block-shape test is approved
+  next.
+- **Not in the card:** A-026 (PR #94, §2). Any new claim needs a new pre-registered card.
 
 Notes on the scorecards:
 - **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
@@ -69,6 +95,15 @@ Notes on the scorecards:
   - hold-out at $\mathrm{Re}_\tau$ 590: every quantity far inside its bar (the largest, $u'^+$, at 0.101 of 0.189), $\mathrm{Re}_\tau$ 618.2 against v2's 616.5
     (`a014-v3-h590-90x114x135-lab-12900k`).
   Timing: d1 job 325 on main b02603a (`a021-v3perf-lab-12900k`); context: #78's code on d1, `a019-v3perf-lab-12900k`.
+- **Scorecard v4 (A-025), done** (`scorecard-v4-a025`, table above). Pre-registered with orch: the same meshes, windows and restarts as
+  v3; timing on d1 with lab-4 as the cross-check. Its gates:
+  - accuracy on 60×76×90: every $\varepsilon$ within $1.7\,\sigma_\text{comb}$ of v3, and the largest moves are toward the DNS.
+    $\mathrm{Re}_\tau$ 399.0; every $\varepsilon + k\sigma$ at most 0.51 of its bar (`a025-v4-acc-60x76x90-lab-12900k-2`);
+  - refinement against 90×114×135: PASS, every error falls (`a025-v4-ref2-90x114x135-lab-12900k-2`);
+  - hold-out at $\mathrm{Re}_\tau$ 590: at most 0.64 of the bar ($u'^+$). $\mathrm{Re}_\tau$ 614.6 (v3 618.2). $U^+$ moves
+    $3.3\,\sigma_\text{comb}$ from v3 toward the DNS and $u'^+$ 2.3 away from it, with v2 between the two: the trajectory spread of §5
+    (`a025-v4-h590-90x114x135-lab-12900k`).
+  - divergence unchanged from v3.
 
 ## 2. Changes implemented (since the salvaged solver, 2026-12-11)
 Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure solve per stage (12 all-to-alls per step), WALE, fixed $\Delta t$.
@@ -90,8 +125,9 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | A-021 / #82 | Vectorisable multigrid transfers: prolongation through a $z$-blended coarse row with a compile-time $x$ factor; restriction along the row | flops, bytes (scalar loops → SIMD) | Component effect: $F$ 1.32 → 0.99 (np 1), 1.30 → 1.09 (np 5); prolongation 5.3× and restriction 2× faster; step 97.9 vs FFT 98.5 ms (np 1), 28.0 vs 27.8 ms (np 5); residual after 2 cycles identical to 11 digits ($5.7961270500\times10^{-3}$; restriction keeps its summation order, prolongation rounds in a new order); 60×76×90, lab-2, `a021-mg-transfers-lab-12900k-2` | weak 1.13–1.16 → 1.19–1.22 (flat), strong at $10^4$ 0.92 → 0.96 (`o017-layout-projection-v6`; PROVISIONAL: in-cache $F$, see §4) | adopted (merged b02603a, orch's review) |
 | A-022 / #85 | Multigrid span ratio reported on every grid; start-up warning above 1.10; sizing rule in the case README (each rank's $x$–$z$ block coarsens at least 3 times before agglomerating) | load balance (a guard, not a speed-up) | ctest 12/12; the warning fires on 1x1x2 and not on 2x1x1 (lab-2 job 326) | keeps v5/v6's sized-runs condition visible to users | adopted (merged 870ddee) |
 | A-023 / #86 | Multigrid ghost exchange: both neighbours at once (Irecv/Isend/Waitall per axis), no exchange before the first smoothing of a zero-filled level, per-level ghost timers | messages (latency) | Component effect: $F$ 1.09 → 1.03 at np 5 (solve −4.9 %), step level with FFT (27.5 vs 27.7 ms); results identical; 60×76×90, lab-2, `a023-mg-ghosts-lab-12900k-2` | v7 is measured on 228e534, so it includes A-023 (§4) | adopted (merged 228e534); after scorecard v3, which stays on b02603a as pre-registered |
-| A-005 / #90 | `Channel::rhs` per $(j,k)$ row: `__restrict` row pointers, three `#pragma omp simd` loops (u, v, w); in its own file, compiled with `-fno-tree-pre` under GCC only (GCC's PRE blocks the third loop); `-fopenmp-simd` instead of linking OpenMP | flops (scalar → SIMD; the kernel is compute-bound: same ns per cell at stock and x4) | Component effect, `momentum` ms/step: 52.47 → 27.30 (**−48.0 %**) stock np 1, 12.28 → 6.99 (−43.1 %) stock np 5, 212.10 → 111.52 (−47.4 %) x4 np 1; step −25.5 / −18.9 / −24.3 %; `sgs` unchanged; `restart.bin` after 100 steps IDENTICAL to main; lab-4, `a005-rhs-split-lab-12900k-4`. With GCC's PRE on, 2 of 3 loops vectorise: `momentum` −32 % (`a005-rhs-simd-lab-12900k-2`) | not re-projected: lowers $c_\text{cell}$ (Gaps; v8) | adopted (merged 5c439b5) |
-| A-024 / #89 | `poisson.mg_precision=mixed` as the multigrid default (ADR-0009 amendment 2) | bytes (out-of-cache multigrid levels) | Cost: as A-016 at x16 (`poisson_solve` −38 % at np 4). Accuracy, A-012's shift test: 3 full-window mixed runs (np 5, 2, 1; different trajectories) against the 4 FFT runs, every $|t| < 2$, largest 0.51 ($w'^+$); all pass ADR-0003; median end-of-step $\max|\nabla\cdot U|$ $6.4\times10^{-4}\,U_b/\delta$ (log column 8.5e-5, raw), unchanged from FP64 and from ADR-0009 amendment 1; lab-4, `a024-spread-mixed-lab-12900k-4`, `a024-acc-pair-lab-12900k-4` | strong 0.86 → 0.94; weak 1.03–1.07 → 1.20–1.23 (`o017-layout-projection-v7`) | accepted: ADR-0009 amendment 2 (#89, approved by orch 2026-12-13); the default flips in #92 |
+| A-005 / #90 | `Channel::rhs` per $(j,k)$ row: `__restrict` row pointers, three `#pragma omp simd` loops (u, v, w); in its own file, compiled with `-fno-tree-pre` under GCC only (GCC's PRE blocks the third loop); `-fopenmp-simd` instead of linking OpenMP | flops (scalar → SIMD; the kernel is compute-bound: same ns per cell at stock and x4) | Component effect, `momentum` ms/step: 52.47 → 27.30 (**−48.0 %**) stock np 1, 12.28 → 6.99 (−43.1 %) stock np 5, 212.10 → 111.52 (−47.4 %) x4 np 1; step −25.5 / −18.9 / −24.3 %; `sgs` unchanged; `restart.bin` after 100 steps IDENTICAL to main; lab-4, `a005-rhs-split-lab-12900k-4`. With GCC's PRE on, 2 of 3 loops vectorise: `momentum` −32 % (`a005-rhs-simd-lab-12900k-2`) | v8 recalibrates ours on the A-005 build: direct, mixed, weak 1.35–1.36 flat (`o017-layout-projection-v8`, §4) | adopted (merged 5c439b5); in scorecard v4 |
+| A-024 / #89 | `poisson.mg_precision=mixed` as the multigrid default (ADR-0009 amendment 2) | bytes (out-of-cache multigrid levels) | Cost: as A-016 at x16 (`poisson_solve` −38 % at np 4). Accuracy, A-012's shift test: 3 full-window mixed runs (np 5, 2, 1; different trajectories) against the 4 FFT runs, every $|t| < 2$, largest 0.51 ($w'^+$); all pass ADR-0003; median end-of-step $\max|\nabla\cdot U|$ $6.4\times10^{-4}\,U_b/\delta$ (log column 8.5e-5, raw), unchanged from FP64 and from ADR-0009 amendment 1; lab-4, `a024-spread-mixed-lab-12900k-4`, `a024-acc-pair-lab-12900k-4` | strong 0.86 → 0.94; weak 1.03–1.07 → 1.20–1.23 (`o017-layout-projection-v7`) | accepted: ADR-0009 amendment 2 (#89, approved by orch 2026-12-13); default since #92 (merged 665ced3); in scorecard v4 |
+| A-026 / #94 | Mixed multigrid outer loop: with a zero guess the first FP32 cycle's rhs is converted in the rhs copy loop, its correction is assigned instead of zero-fill + add, and at fixed cycles the last cycle's $\phi \mathrel{+}= e$ is folded into the final shift-and-copy | bytes (three fewer full-array FP64 passes per solve) | Component effect at x16 np 4: `poisson_solve` −10.9 %, step −5.3 % (575.9 → 545.5 ms); x16 np 1 −6.2 / −2.2 %; stock np 5 −3.6 / −2.1 %; `other` (solve outside the V-cycle) 4.55 → 2.75 s, the other kernels unchanged; `restart.bin` IDENTICAL on six paths; medians of 3, spreads ≤ 0.6 %; lab-2, `a026-mg-fuse-lab-12900k-2`. Basis: `other` was 26 % of the mixed solve (`a025-mg-kernels-x16-lab-12900k-4`) | not projected (lowers $c_\text{cell}$ by about the step change) | in review (PR #94); not in scorecard v4 |
 
 ## 3. Tried and rejected / dead ends
 - **O-016 `last` at CFL 1:** $\varepsilon_{U^+}$ shift −0.021 (2σ_comb 0.008), $\mathrm{Re}_\tau$ 399.7 → 391.1. The shift shrinks ≈8× at CFL 0.5, so it is a
@@ -133,7 +169,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 ## 4. At scale (PROJECTED, network ASSUMED; not measured)
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure ours 1.60, pimpleFoam
-> 0.99), unless stated. Communication counts are complete (`o008-coverage-of`). Not modelled: overlap, GAMG coarse levels, contention.
+> 0.99), unless stated. v8 recalibrates ours on lab-4 (`o017-v8-calib-lab-12900k-4`). Communication counts are complete (`o008-coverage-of`). Not modelled: overlap, GAMG coarse levels, contention.
 
 | projection | record | cost ratio (pimpleFoam ÷ ours) | bound / note |
 |---|---|---|---|
@@ -147,11 +183,14 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | **O-017 v2, multigrid** $F$ = 4 / 10, O-016+ & O-015 | `o017-layout-projection-v2` | weak 1.28 / 1.29 / 1.29 and 0.87 / 0.88 / 0.88 at $10^3$ / $10^5$ / $10^6$ | flat; $F$ ASSUMED (CaNS-EIGEN, claimed 4–14) |
 | O-017 v2, break-even $F$ (weak, 60×76×90) | `o017-layout-projection-v2` | $F \lesssim 6.7$ with O-016+; $F \lesssim 1.9$ with three solves per step | O-016 not adopted, so the 1.9 threshold applies unless recomputed |
 | O-017 v3, multigrid with A-012's measured inputs (superseded by v4: one cycle per solve shifts the statistics) ($F$ 0.85, 1 cycle per solve, 8 halo planes per cycle per level, three solves per step) | `o017-layout-projection-v3` | weak 1.37 / 1.38 / 1.38 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.37 / 1.13 / 1.39 / 2.75 at $10^3$ / $10^4$ / $10^5$ / $10^6$; with +1 cycle per decade of $p$: weak 1.37 → 1.13 | compute-bound; unchanged under the bisection-limited network; assumes an $x$-$z$ decomposition (A-013, #66) with coarse-level agglomeration (not built) |
-| **O-017 v4, multigrid at the amended operating point** (superseded by v7: in-cache $F$) (2 fixed V(2,1) cycles per solve, $F$ 1.32; multigrid term as built: 1 reduction per solve, agglomeration, coarsest all-gather over ≤ 25 ranks; model #72) | `o017-layout-projection-v4` | weak 1.15 / 1.16 / 1.16 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.18 / 0.92 / 0.99 / 1.69 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound; the as-built terms move the ratios by ≤ 0.02, the second cycle accounts for the drop from v3; a lower $F$ (A-016, mixed precision) is the lever for strong scaling at $10^4$–$10^5$ |
+| O-017 v4, multigrid at the amended operating point (superseded by v7: in-cache $F$; and by v8: optimistic by the layout effect) (2 fixed V(2,1) cycles per solve, $F$ 1.32; multigrid term as built: 1 reduction per solve, agglomeration, coarsest all-gather over ≤ 25 ranks; model #72) | `o017-layout-projection-v4` | weak 1.15 / 1.16 / 1.16 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.18 / 0.92 / 0.99 / 1.69 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound; the as-built terms move the ratios by ≤ 0.02, the second cycle accounts for the drop from v3; a lower $F$ (A-016, mixed precision) is the lever for strong scaling at $10^4$–$10^5$ |
 | O-017 v5: v4 with the hierarchy's span ratio at the projected grids ($F_\text{eff} = F \times$ span; A-019 follow-up) | `o017-layout-projection-v5` | runs sized for the hierarchy (blocks of $2^a$ cells per side): as v4 within 0.02, so **v4 and v6 hold only under that sizing rule** (case README; the solver warns at start-up above span 1.10, A-022). Naive rank counts ($2^k \cdot 3$; span 2.0–3.2 at $\ge 10^5$): strong 0.87 / 1.17 / 1.56 at $10^5$ / $3\times10^5$ / $10^6$ (v4 0.99 / 1.27 / 1.69), weak 0.90 at $10^5$ (v4 1.16) | run-sizing rule: pick the mesh and rank count so the hierarchy divides; first-order span model |
-| **O-017 v6: v5 with A-021's $F$ 1.09** — **superseded by v7**: $F$ from an in-cache size (82k cells per rank, stock np 5), but the weak problem holds 1.64 M cells per rank, where the FP64 $F$ is 1.77 (x16 np 4, `a016-x16-mixed-lab-12900k-4`), and strong holds 6.8 M / 684k / 68k / 6.8k at $10^3$–$10^6$; superseded by v7's size-dependent $F(n)$ (np 5; sized runs; naive rank counts as in v5: strong 0.91 / 1.20 / 1.59 at $10^5$ / $3\times10^5$ / $10^6$, weak 0.97 at $10^5$) | `o017-layout-projection-v6` | weak 1.19 / 1.22 / 1.22 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.24 / 0.96 / 1.01 / 1.70 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound to $3\times10^4$, where the gain is 5–6 % ($\approx \phi_\text{solve}\,\Delta F$); the strong dip at $10^4$–$3\times10^4$ is unchanged; $F$ is a one-desktop number (A-021 in review) |
-| **O-017 v7, FP64: v6 with a size-dependent $F(n)$** ($F$ measured at 82k–6.6 M cells per rank: 1.05 at 82k, np 5; 1.67 at 410k and 1.74 at 1.64 M, np 4, out of cache, so bandwidth-bound; picked per $p$ by the nearest $\log n$ among the np 4/5 points; d1, main 228e534) | `o017-layout-projection-v7` | weak **1.03 / 1.06 / 1.07** at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.07 / 0.86 / 1.01 / 1.70 at $10^3$ / $10^4$ / $10^5$ / $10^6$. With the np 1 points instead (one busy core, no bandwidth sharing): weak 1.25–1.28 | still $\ge 1$ and flat in weak scaling, with a 3–7 % margin; $F$ depends on how many cores share the bus (410k: 0.99 at np 1, 1.67 at np 4), so a full cluster node may sit above the np 4 points; $c_\text{cell}$ is still v4's and does not include A-005 |
-| **O-017 v7, mixed** (`poisson.mg_precision=mixed`; $F$ 0.92 / 1.17 / 1.06 at 82k / 410k / 1.64 M) | `o017-layout-projection-v7` | weak **1.20 / 1.23 / 1.23** at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.25 / 0.94 / 1.03 / 1.70. np 1 points: weak 1.30–1.33 | restores v6's margin; the basis of ADR-0009 amendment 2 (A-024, PR #89, proposed) |
+| O-017 v6: v5 with A-021's $F$ 1.09 — superseded by v7 (and v8): $F$ from an in-cache size (82k cells per rank, stock np 5), but the weak problem holds 1.64 M cells per rank, where the FP64 $F$ is 1.77 (x16 np 4, `a016-x16-mixed-lab-12900k-4`), and strong holds 6.8 M / 684k / 68k / 6.8k at $10^3$–$10^6$; superseded by v7's size-dependent $F(n)$ (np 5; sized runs; naive rank counts as in v5: strong 0.91 / 1.20 / 1.59 at $10^5$ / $3\times10^5$ / $10^6$, weak 0.97 at $10^5$) | `o017-layout-projection-v6` | weak 1.19 / 1.22 / 1.22 at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.24 / 0.96 / 1.01 / 1.70 at $10^3$ / $10^4$ / $10^5$ / $10^6$ | compute-bound to $3\times10^4$, where the gain is 5–6 % ($\approx \phi_\text{solve}\,\Delta F$); the strong dip at $10^4$–$3\times10^4$ is unchanged; $F$ is a one-desktop number (A-021 in review) |
+| O-017 v7, FP64: v6 with a size-dependent $F(n)$ — **superseded by v8 direct**: optimistic by the layout effect, 10–40 % in ours' compute ($F$ measured at 82k–6.6 M cells per rank: 1.05 at 82k, np 5; 1.67 at 410k and 1.74 at 1.64 M, np 4, out of cache, so bandwidth-bound; picked per $p$ by the nearest $\log n$ among the np 4/5 points; d1, main 228e534) | `o017-layout-projection-v7` | weak **1.03 / 1.06 / 1.07** at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.07 / 0.86 / 1.01 / 1.70 at $10^3$ / $10^4$ / $10^5$ / $10^6$. With the np 1 points instead (one busy core, no bandwidth sharing): weak 1.25–1.28 | still $\ge 1$ and flat in weak scaling, with a 3–7 % margin; $F$ depends on how many cores share the bus (410k: 0.99 at np 1, 1.67 at np 4), so a full cluster node may sit above the np 4 points; $c_\text{cell}$ is still v4's and does not include A-005 |
+| O-017 v7, mixed (`poisson.mg_precision=mixed`; $F$ 0.92 / 1.17 / 1.06 at 82k / 410k / 1.64 M) — superseded by v8 direct, as v7 FP64 | `o017-layout-projection-v7` | weak **1.20 / 1.23 / 1.23** at $10^3$ / $10^5$ / $10^6$ (flat); strong 1.25 / 0.94 / 1.03 / 1.70. np 1 points: weak 1.30–1.33 | restores v6's margin; the basis of ADR-0009 amendment 2 (A-024, PR #89, proposed) |
+| **O-017 v8 direct, mixed (primary; orch agreed 2026-12-13 01:26 UTC).** Ours is calibrated on the multigrid runs themselves at np 4 (cost factor 1), on the A-005 build (main 665ced3's solvers tree), so $c_\text{cell}$ holds the solve and every layout effect. The weak problem's 1.64 M cells per rank is the x16 2x1x2 block, measured as is | `o017-layout-projection-v8` (calibration `o017-v8-calib-lab-12900k-4`) | weak **1.35–1.36** at $10^3$–$10^6$ (flat); strong 1.41 / 1.37 / **0.95** / 0.98 / 0.96 / 1.20 / 1.52 at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$. **Strong from $10^5$ up and weak at $10^6$: pending the multigrid latency exposure** | the F-based model (v4–v7) under-counts the multigrid layout's compute at np 4 by 10 % (x16 mixed) to 40 % (stock): short $x$ rows and $x$ halos, not only the solve. The strong dip at $10^4$–$10^5$ is calibrated on 4x1x1 blocks with 15–30-cell rows (probably pessimistic; block-shape test approved). Latency exposure is still v2's FFT value 1.596 (the lab-4 FFT pair gives 0.843; cause under test). Multigrid exposure: lab-4 job 170, d1 job 330 |
+| O-017 v8 direct, FP64 | `o017-layout-projection-v8` | weak 1.08–1.09 (flat); strong 1.10 / 1.08 / 0.85 / 0.89 / 0.92 / 1.17 / 1.51 | mixed precision is what gives the margin |
+| O-017 v8 F-based (v4–v7's method, for continuity) | `o017-layout-projection-v8` | mixed: weak 1.42–1.47, strong 1.52 / 1.47 / 1.11 / 1.12 / 1.12 / 1.37 / 1.75; FP64: weak 1.18–1.23 | optimistic by the layout effect, as v4–v7 |
 
 ## 5. Baseline facts that changed a number
 
@@ -167,5 +206,10 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | The tutorial runs 3.0 % below the DNS flow rate (O-001) | read $\mathrm{Re}_\tau$ errors against ≈382 (ESTIMATE), not 392 | $\mathrm{Re}_b$ 13350 vs 13764 | record: MISSING (log 2026-12-11 18:57 UTC) |
 
 ## Gaps before the PDF
-- **Projections and A-005:** v4–v7 use v4's $c_\text{cell}$, calibrated with the scalar `rhs`. A-005 (#90, merged 5c439b5) cuts `momentum` by 43–48 %. v8 re-projects with $c_\text{cell}$ recalibrated on main with #90, in both precisions.
+- **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
+- **Multigrid latency exposure** (orch, required before quoting strong at $\ge 10^5$ or weak at $10^6$): interleaved base and inj-20 µs
+  pairs at stock and x16, np 4. Lab-4 job 170 is running; d1 job 330 is queued.
+- **FFT latency exposure, 1.596 (v2, d1) vs 0.843 (v8, lab-4):** same mesh, `run.dims`, message counts and injected time, and the
+  repeat spreads are 10× below the gap. Job 330 separates order/drift, build and machine (both old pairs ran base ×3 then inj ×3).
+  Explain it before the report.
 - Register or drop: A-001's "before" ratio (salvaged scheme), the A-003 "~3×" projection, the OpenMP layout test, the flow-rate estimate.
