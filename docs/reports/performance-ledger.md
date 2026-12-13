@@ -352,6 +352,10 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 - **Temporal blocking across RK stages:** rejected at scouting, no run: every stage ends in a global solve (card `temporal-blocking-across-rk-stages`).
 - **Multigrid cycle shapes (A-017, config only):** no shape reaches the operating point's residual at a lower $F$. V(1,1)×2 has $F$ 1.14
   but 3.6× the residual; W(2,1)×1 has $F$ 1.41 and a residual no better than V(2,1)×1 (`a017-shapes-m60x76x90-lab-12900k-2`).
+- **V(1,1)×2 against the statistics (A-052, config only, 13 Dec; `a052-mg-v11x2-probe`):** A-017's residual criterion is not the accuracy rule,
+  so V(1,1)×2 was run through A-044's (3 realisations, all four opt-in keys on). Not shifted beyond tolerance (largest $u'^+$ +0.0025 / 0.0037;
+  B.1 3/3), but the end-of-step divergence is ~5× larger. lab-4 np 4: x16 step −3.9 % (pre-registered −4..−8 %, a miss), C1 −13.2 %
+  (−3..−7 %, a miss on the fast side); halo exchanges −30 %. A config option for Aniruddh; the operating point stays ADR-0009's.
 - **Smoother layout with $y$ slowest (A-018, micro-benchmark):** one colour pass gains 0–13 % (the gate was 2×). The smoothing arithmetic
   was not what made $F > 1$; A-020's split found the transfers (`a018-smooth-layout-bench-lab-12900k`).
 - **Warm-started pressure correction (A-040):** the same stage a step earlier as the multigrid guess leaves a median relative residual of
