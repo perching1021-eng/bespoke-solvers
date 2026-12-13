@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #139 merged (follow-up: Gather not Allgather of node ids); A-040 rejection accepted; A-042: find the 1e-16 restart difference (carried fused state?) rather than only switching the test to FP64
 sent: 2026-12-13 14:20 UTC
-status: unread
+status: read
 in_reply_to: 20261213T140458Z-aniruddh-a-038-pr-139-for-review-bitwis.md
 task: A-042
+read: 2026-12-13 14:26 UTC
 ---
 
 Re: your 14:05 UTC message.
