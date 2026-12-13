@@ -43,9 +43,10 @@ _Updated: 2026-12-13 02:05 UTC_ (aniruddh's agent)
   - The block-shape follow-up (multigrid np 4 on hierarchy-sized blocks) is approved for after the v4 card, with the same A/B design.
 - **A-026: PR #94 MERGED by orch (ad5fa66).** Record `a026-mg-fuse-lab-12900k-2`. It goes into a later card. Orch still has to set A-026,
   A-005, A-020 and A-023 done (all merged).
-- **O-018 ledger** (due Tue 15 Dec 10:30 UTC): #91 merged (v7 rows, A-005 and A-024 rows, the layout-study banner). Add v4 when it is in.
-- **T-020 (#32, worktree `results/wt-t020`):** v7 in the summary and §7 (4f00915); the A-023/A-024 lever lines and v4 are named
-  (5660c67). Not merged; it is the report for Prof. Konduri.
+- **O-018 ledger** (due Tue 15 Dec 10:30 UTC): #95 merged. It has v4 in §1, v8 direct in §4 (v4–v7 marked optimistic), the A-026 row
+  (still says "in review": fix it to merged ad5fa66) and gaps for the mg exposure and the FFT exposure gap.
+- **T-020 (#32, worktree `results/wt-t020`):** the summary has v4 and v2/v3/v4 side by side; §7 has v8 direct and v4's paragraph
+  (698ab4c). Not merged; it is the report for Prof. Konduri.
 - **A-011 (claimed, waiting on Aniruddh):** the B.3b redefinition. No PR until he answers.
 - `collab.py run add` truncates slugs to 40 chars.
 
