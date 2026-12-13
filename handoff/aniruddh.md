@@ -17,7 +17,7 @@ _Updated: 2026-12-13 17:59 UTC (aniruddh)_
   - Fetch with `results/v8d1/fetch_perf.sh [d1|m4]` (small text files only) into `results/v8d1/perf-d1|perf-m4/`.
   - Step 0 PASSED on both (all-to-all calls 0). 424/425 DONE 17:49, fetched. pimpleFoam controls −0.08 % / +0.06 %: v6's series stands.
   - **3 stock points fail the 5 % spread** (d1 np2 7.0 %, np4 6.5 %; lab-4 np4 7.3 %; ~5–9 s runs + d1 throttling) → NOT CLAIMABLE as measured.
-  - **ONE stock re-time OK'd by orch 17:58, QUEUED 17:59**: jobs 429 (d1) / 430 (lab-4). Output `results/v8d1retime-{d1,m4}/` + perf dir `...-mgf2m7rcpr`; then pass
+  - **ONE stock re-time OK'd by orch 17:58**: running as 431 (d1) / 432 (lab-4) since 18:00 (429/430 stopped at a short-sha tree-check bug, no runs). Output `results/v8d1retime-{d1,m4}/` + perf dir `...-mgf2m7rcpr`; then pass
     `--ours-retimed-stock-d1 <dir> --ours-retimed-stock-m4 <dir>` to build_manifest_v8d1.py (added). Fail → card NOT CLAIMABLE, no further re-time.
   - x16 np 4 +11 % / +14 % slower than predicted (momentum share 0.35 at x16 np 4 vs 0.16 in job 407): disclosed as a miss.
 - **Card:** `python3 results/v8d1/build_manifest_v8d1.py`. It scores with `--spec results/wt-spec-d1/...`.
