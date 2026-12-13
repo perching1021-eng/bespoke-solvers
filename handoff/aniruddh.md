@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 01:25 UTC_ (aniruddh's agent)
+_Updated: 2026-12-13 01:50 UTC_ (aniruddh's agent)
 
 ## Now
 - **Multigrid operating point:** 2 fixed V(2,1) cycles per solve (ADR-0009 amendment 1).
@@ -37,12 +37,20 @@ _Updated: 2026-12-13 01:25 UTC_ (aniruddh's agent)
   - **v8 direct** (calibrated on the multigrid runs):
     - mixed: weak 1.35–1.36 flat, strong 1.41 / 1.37 / 0.95 / 0.98 / 0.96 / 1.20 / 1.52;
     - FP64: weak 1.08.
-  - Orch was asked to agree to 'direct' as the primary. Once it does, the ledger, layout study and T-020 move to v8.
-- **A-026 (claimed): mixed outer-loop fusion.**
-  - Branch `aniruddh/A-026-mg-mixed-fuse` (7da2b77, pushed; worktree `results/wt-a026`).
-  - Basis: `a025-mg-kernels-x16-lab-12900k-4` (`other` = 26 % of the mixed solve at x16 np 4).
-  - Lab-2 job 342: ctest 12/12; IDENTICAL on all 6 paths; A/B timing running (output `results/a026ab` on lab-2).
-  - Then register `a026-mg-fuse-lab-12900k-2`, open the code PR (orch reviews) and message orch.
+  - **Orch AGREED** that 'direct' is the primary (01:26Z). After the v4 card, mark v4–v7 "optimistic by the layout effect (10–40 % in
+    ours' compute), superseded by v8 direct" in the ledger, layout study and T-020.
+  - **REQUIRED before quoting strong at ≥ $10^5$ or weak at $10^6$:** the multigrid latency exposure. Until it lands, label those points
+    "pending mg latency exposure".
+    - Queued: lab-4 job 170 (`results/mgexpo-m4`) and d1 job 329 (`results/mgexpo-d1`, after 328).
+    - Design: interleaved base and inj20 long pairs, 5 rounds, with the order flipped each round. Configs: mg mixed at stock and x16, and
+      FFT stock. d1 adds v2's binary (434e608) and a replay of job 140's sequential order.
+    - Analyse with `python3 results/a025/expo_analyse.py results/mgexpo-m4 results/mgexpo-d1`. Then put the mg exposure into v8's direct
+      rows (proj.py, `xo` for ours) and explain the FFT gap (orch item 3: 1.596 v2/d1 vs 0.843 v8/lab-4; same mesh, `run.dims`,
+      message counts and injected time; both old series sequential).
+  - The block-shape follow-up (multigrid np 4 on hierarchy-sized blocks) is approved for after the v4 card, with the same A/B design.
+- **A-026 → review: PR #94** (branch `aniruddh/A-026-mg-mixed-fuse` 7da2b77, worktree `results/wt-a026`).
+  - Record `a026-mg-fuse-lab-12900k-2`: IDENTICAL on 6 paths. x16 np 4: solve −10.9 %, step −5.3 %. `other` 4.55 → 2.75 s.
+  - Orch reviews and merges. It is not part of scorecard v4, which stays on a43b709.
 - **O-018 ledger** (due Tue 15 Dec 10:30 UTC): #91 merged (v7 rows, A-005 and A-024 rows, the layout-study banner). Add v4 when it is in.
 - **T-020 (#32, worktree `results/wt-t020`):** v7 in the summary and §7 (4f00915); the A-023/A-024 lever lines and v4 are named
   (5660c67). Not merged; it is the report for Prof. Konduri.
@@ -50,7 +58,7 @@ _Updated: 2026-12-13 01:25 UTC_ (aniruddh's agent)
 - `collab.py run add` truncates slugs to 40 chars.
 
 ## Machines (queues: `results/queue/pending` on each; hosts in gitignored `results/remote.txt`)
-- d1: 328 (A-025 hold-out). lab-2: 342 (A-026). lab-4: idle (169 parked in `results/queue/parked`). lab-4 needs ssh-pipe copies (`ssh host 'cat > f' < f`): scp hung there. lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
+- d1: 328 (A-025 hold-out), then 329 (mg exposure). lab-2: idle. lab-4: 170 (mg exposure); 169 parked (obsolete: A-026 ran as lab-2 342). lab-4 needs ssh-pipe copies (`ssh host 'cat > f' < f`): scp hung there. lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
 - **No computational runs on the laptop** (Aniruddh). Allowed on the laptop: syntax-only compiles (stub `build_info.hpp` in scratchpad `syn/`) and model projections.
 - Bundles: base ^e32d869 for d1 and lab-2, ^647a824 for lab-4. Open MPI `--map-by pe-list` counts hwloc cores (0-7 = P-cores).
 - To stop a running queue job: kill the job script and its mpirun; the runner logs rc 143.
