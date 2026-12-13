@@ -1,8 +1,8 @@
 ---
 id: O-019
 title: Investigation: why ours needs ~6.8x pimpleFoam's cells to pass the accuracy gates (w'+ at 40x50x30; u'+ refinement at 40x50x60), and how to cut the cell ratio
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: cases/channel395
 depends: []
@@ -75,3 +75,4 @@ pre-registered test plan. Or the evidence that the cell ratio can't be cut witho
 
 ## Notes log
 - 2026-12-13 05:44 UTC orch: created
+- 2026-12-13 05:48 UTC aniruddh: claimed
