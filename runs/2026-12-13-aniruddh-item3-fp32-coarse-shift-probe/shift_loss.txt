@@ -1,0 +1,18 @@
+Ny 50: |b_j| min 194.1, max 1.781e+04
+  box 40x50x48: first p with a lost shift on an FP32 level (emulation k=8): 1504.1281723651064
+  box 60x50x48: first p with a lost shift on an FP32 level (emulation k=8): 1504.1281723651064
+  box 60x50x90: first p with a lost shift on an FP32 level (emulation k=8): 8013.797639650159
+  p      1000: Lx    253.0 Lz    126.5; emulated mesh 320x50x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 1.07e-07 (level 7, 5x3); FP32 levels with lost rows: 0 (rows lost on the worst: 0)
+  p      1504: Lx    310.3 Lz    155.1; emulated mesh 320x50x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 7.12e-08 (level 7, 5x3); FP32 levels with lost rows: 0 (rows lost on the worst: 0)
+  p     10000: Lx    800.0 Lz    400.0; emulated mesh 320x50x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 1.07e-08 (level 7, 5x3); FP32 levels with lost rows: 2 (rows lost on the worst: 12)
+  p    100000: Lx   2529.8 Lz   1264.9; emulated mesh 320x50x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 1.07e-09 (level 7, 5x3); FP32 levels with lost rows: 4 (rows lost on the worst: 40)
+  p   1000000: Lx   8000.0 Lz   4000.0; emulated mesh 320x50x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 1.07e-10 (level 7, 5x3); FP32 levels with lost rows: 5 (rows lost on the worst: 50)
+Ny 76: |b_j| min 439.2, max 4.356e+04
+  box 40x76x48: first p with a lost shift on an FP32 level (emulation k=8): 632.5504816520668
+  box 60x76x48: first p with a lost shift on an FP32 level (emulation k=8): 632.5504816520668
+  box 60x76x90: first p with a lost shift on an FP32 level (emulation k=8): 3370.146008801994
+  p      1000: Lx    253.0 Lz    126.5; emulated mesh 320x76x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 4.38e-08 (level 7, 5x3); FP32 levels with lost rows: 1 (rows lost on the worst: 4)
+  p      1504: Lx    310.3 Lz    155.1; emulated mesh 320x76x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 2.91e-08 (level 7, 5x3); FP32 levels with lost rows: 1 (rows lost on the worst: 12)
+  p     10000: Lx    800.0 Lz    400.0; emulated mesh 320x76x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 4.38e-09 (level 7, 5x3); FP32 levels with lost rows: 2 (rows lost on the worst: 36)
+  p    100000: Lx   2529.8 Lz   1264.9; emulated mesh 320x76x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 4.38e-10 (level 7, 5x3); FP32 levels with lost rows: 4 (rows lost on the worst: 66)
+  p   1000000: Lx   8000.0 Lz   4000.0; emulated mesh 320x76x384, 9 levels, coarsest 5x1; min |diag/b| on FP32 levels 4.38e-11 (level 7, 5x3); FP32 levels with lost rows: 6 (rows lost on the worst: 76)

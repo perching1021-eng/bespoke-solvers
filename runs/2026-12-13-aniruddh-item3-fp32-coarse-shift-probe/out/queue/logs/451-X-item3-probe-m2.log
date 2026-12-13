@@ -1,0 +1,66 @@
+== 451-X-item3-probe-m2 slot X start 2026-12-13T20:12:03Z load 0.21
+52785b5 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 step
+fe8c63e74ad4fa294111e5579e7ff1a7  results/item3/probe_mg_fp32.cpp
+== start 2026-12-13T20:12:10Z
+== Ny 50 p 16 (Lx 32.0, Lz 16.0) 20:12:10
+FP64  cycles  2 relres 9.8229e-05 factor 0.0589
+FP64  cycles 10 relres 1.0817e-11 factor 0.1852
+mixed cycles  2 relres 9.8229e-05 factor 0.0589
+mixed cycles 10 relres 1.0817e-11 factor 0.1852
+== Ny 50 p 1000 (Lx 252.98221281347034, Lz 126.49110640673517) 20:12:14
+FP64  cycles  2 relres 7.8706e-07 factor 0.0676
+FP64  cycles 10 relres 1.6287e-13 factor 0.1897
+mixed cycles  2 relres 7.8704e-07 factor 0.0676
+mixed cycles 10 relres 1.6273e-13 factor 0.1897
+== Ny 50 p 1504 (Lx 310.2515108746451, Lz 155.12575543732254) 20:12:19
+FP64  cycles  2 relres 4.9973e-07 factor 0.0689
+FP64  cycles 10 relres 1.0834e-13 factor 0.1897
+mixed cycles  2 relres 4.9972e-07 factor 0.0689
+mixed cycles 10 relres 1.0821e-13 factor 0.1897
+== Ny 50 p 10000 (Lx 800.0, Lz 400.0) 20:12:24
+FP64  cycles  2 relres 6.5490e-08 factor 0.0814
+FP64  cycles 10 relres 1.6308e-14 factor 0.1897
+mixed cycles  2 relres 6.5481e-08 factor 0.0812
+mixed cycles 10 relres 1.6156e-14 factor 0.1894
+== Ny 50 p 100000 (Lx 2529.8221281347037, Lz 1264.9110640673518) 20:12:29
+FP64  cycles  2 relres 6.5435e-09 factor 0.0876
+FP64  cycles 10 relres 1.6350e-15 factor 0.1902
+mixed cycles  2 relres 6.5582e-09 factor 0.0705
+mixed cycles 10 relres 3.8047e-12 factor 0.8112
+== Ny 50 p 1000000 (Lx 8000.0, Lz 4000.0) 20:12:33
+FP64  cycles  2 relres 6.5436e-10 factor 0.0876
+FP64  cycles 10 relres 1.9817e-16 factor 0.2286
+mixed cycles  2 relres 1.6769e-07 factor 1.3738
+mixed cycles 10 relres 3.2003e+10 factor 90.1707
+== Ny 76 p 16 (Lx 32.0, Lz 16.0) 20:12:38
+FP64  cycles  2 relres 3.5466e-05 factor 0.0573
+FP64  cycles 10 relres 3.8852e-12 factor 0.1845
+mixed cycles  2 relres 3.5466e-05 factor 0.0573
+mixed cycles 10 relres 3.8853e-12 factor 0.1845
+== Ny 76 p 1000 (Lx 252.98221281347034, Lz 126.49110640673517) 20:12:45
+FP64  cycles  2 relres 2.7347e-07 factor 0.0676
+FP64  cycles 10 relres 5.5227e-14 factor 0.1897
+mixed cycles  2 relres 2.7348e-07 factor 0.0676
+mixed cycles 10 relres 5.5348e-14 factor 0.1898
+== Ny 76 p 1504 (Lx 310.2515108746451, Lz 155.12575543732254) 20:12:53
+FP64  cycles  2 relres 1.7373e-07 factor 0.0689
+FP64  cycles 10 relres 3.6728e-14 factor 0.1898
+mixed cycles  2 relres 1.7374e-07 factor 0.0689
+mixed cycles 10 relres 3.6798e-14 factor 0.1898
+== Ny 76 p 10000 (Lx 800.0, Lz 400.0) 20:13:01
+FP64  cycles  2 relres 2.2830e-08 factor 0.0816
+FP64  cycles 10 relres 5.5269e-15 factor 0.1898
+mixed cycles  2 relres 2.2838e-08 factor 0.0799
+mixed cycles 10 relres 5.9256e-15 factor 0.1963
+== Ny 76 p 100000 (Lx 2529.8221281347037, Lz 1264.9110640673518) 20:13:08
+FP64  cycles  2 relres 2.2810e-09 factor 0.0876
+FP64  cycles 10 relres 5.6398e-16 factor 0.1935
+mixed cycles  2 relres 2.3102e-09 factor 0.0365
+mixed cycles 10 relres 1.8622e-13 factor 0.5539
+== Ny 76 p 1000000 (Lx 8000.0, Lz 4000.0) 20:13:16
+FP64  cycles  2 relres 2.2810e-10 factor 0.0876
+FP64  cycles 10 relres 1.2845e-16 factor 0.4099
+mixed cycles  2 relres 3.0360e-07 factor 1.1891
+mixed cycles 10 relres 5.5908e+07 factor 121.5127
+end 2026-12-13T20:13:23Z
+== 451-X-item3-probe-m2 end 2026-12-13T20:13:23Z rc=0
