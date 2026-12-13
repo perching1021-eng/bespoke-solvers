@@ -11,5 +11,5 @@ for spec in host:n030 host2:n029 host4:n031; do
     timeout 120 ssh -o BatchMode=yes "$H" "cd ~/bespoke-solvers/results/$PFX-$n/$c && tar cf - profile*.csv run.json restart.txt" 2>/dev/null | tar xf - -C $L
     echo "$PFX-$n/$c: $(ls $L | wc -l) files"
   done
-  timeout 30 ssh -o BatchMode=yes "$H" "cat ~/bespoke-solvers/results/$PFX-$n/commit.txt; cat ~/bespoke-solvers/results/queue/logs/*-X-${PFX}*.log 2>/dev/null | grep -E '^--|^==|run.noise|end'" 2>/dev/null | sed -E 's/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/<ip>/g; s/admin-[0-9]+(\.iisclab\.internal)?/<host>/g' > results/o020/fetch/$PFX-$n/joblog.txt
+  timeout 30 ssh -o BatchMode=yes "$H" "cat ~/bespoke-solvers/results/$PFX-$n/commit.txt; cat ~/bespoke-solvers/results/queue/logs/*-X-${PFX}*.log 2>/dev/null | grep -E '^--|^==|run.noise|end'" 2>/dev/null | sed -E 's/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/<ip>/g; s/<host-pattern, see results/remote.txt>/<host>/g' > results/o020/fetch/$PFX-$n/joblog.txt
 done
