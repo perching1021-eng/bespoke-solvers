@@ -1,0 +1,19 @@
+{
+  "tool": "mpicount", "ranks": 4,
+  "injected": {"alpha_us": 0, "beta_ns_per_byte": 0},
+  "totals_per_rank": {
+    "wall_s": {"min": 4.46975794, "mean": 4.46982329, "max": 4.46985827},
+    "mpi_time_s": {"min": 0.274613787, "mean": 0.324419091, "max": 0.371443131},
+    "injected_delay_s": {"min": 0, "mean": 0, "max": 0}
+  },
+  "functions": {
+    "Isend": {"category": "p2p_send", "calls": {"min": 165224, "mean": 173218, "max": 181212}, "bytes": {"mean": 1.10385e+09, "max": 1.10865e+09}, "time_s": {"mean": 0.0180352, "max": 0.0189166}},
+    "Irecv": {"category": "p2p_recv", "calls": {"min": 165224, "mean": 173218, "max": 181212}, "bytes": {"mean": 1.10385e+09, "max": 1.10865e+09}, "time_s": {"mean": 0.0156273, "max": 0.0180002}},
+    "Waitall": {"category": "wait", "calls": {"min": 82231, "mean": 86228, "max": 90225}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 0.234899, "max": 0.24308}},
+    "Allreduce": {"category": "collective", "calls": {"min": 1347, "mean": 1347, "max": 1347}, "bytes": {"mean": 10992, "max": 10992}, "time_s": {"mean": 0.0339418, "max": 0.0620305}},
+    "Bcast": {"category": "collective", "calls": {"min": 5, "mean": 5, "max": 5}, "bytes": {"mean": 1980, "max": 1980}, "time_s": {"mean": 0.000197932, "max": 0.000278837}},
+    "Barrier": {"category": "collective", "calls": {"min": 1, "mean": 1, "max": 1}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 2.77772e-05, "max": 4.1634e-05}},
+    "Gather": {"category": "collective", "calls": {"min": 1142, "mean": 1713, "max": 2284}, "bytes": {"mean": 5.139e+06, "max": 6.1668e+06}, "time_s": {"mean": 0.00215932, "max": 0.00260076}},
+    "Scatter": {"category": "collective", "calls": {"min": 1142, "mean": 1713, "max": 2284}, "bytes": {"mean": 5.139e+06, "max": 6.1668e+06}, "time_s": {"mean": 0.0195307, "max": 0.0328288}}
+  }
+}
