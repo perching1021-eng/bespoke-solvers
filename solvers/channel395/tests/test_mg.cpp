@@ -305,6 +305,7 @@ static int run(int argc, char** argv) {
             MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
             f0.fusedSmooth = w0.fusedSmooth = false;
             f1.fusedSmooth = w1.fusedSmooth = true;
+            f1.fuseMinBytes = w1.fuseMinBytes = 0;   // every level that can be fused is (the test meshes are small)
             PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
                 t1(d, dx, dz, a, b, c, w1);
             Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);

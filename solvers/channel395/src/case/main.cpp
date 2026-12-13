@@ -61,6 +61,8 @@
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
 //   (no alias) poisson.mg_smooth_fused true: each smoothing sweep's two colours in one pass over the level (A-030; bitwise
 //              identical to false, which makes two passes; true halves the smoother's bytes out of cache)
+//   (no alias) poisson.mg_fuse_min_bytes 4194304: fuse a level's sweeps only when its phi + rhs on a rank reach this many bytes
+//              (A-030; hardware-dependent, about the last-level cache per rank: in cache two passes are cheaper; rule 10)
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -220,6 +222,7 @@ int run(Env& env) {
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
         P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
+        P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
     }
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
@@ -340,6 +343,7 @@ int run(Env& env) {
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
         env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
+        env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];

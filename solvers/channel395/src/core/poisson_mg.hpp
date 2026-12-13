@@ -50,6 +50,8 @@ struct MgOptions {
     bool mixed = false;        // FP32 cycles on the correction, FP64 residual and update on the finest level (A-016)
     bool timers = false;       // per-kernel wall-time split, kernelSeconds() (A-020); off: no clock reads beyond commSeconds()
     bool fusedSmooth = true;   // A-030: each sweep's two colours in one pass over the level (bitwise identical; false: two passes)
+    double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
+                                     // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
 };
 
 class PoissonMG {

@@ -501,11 +501,14 @@ void PoissonMG::smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi) {
 //   - the exchange sends the boundary cells (i = 0, nx - 1; planes 0, nz - 1) and plane ghosts, whose colour 1 - c values are
 //     all still deferred: the same values as before smooth(1 - c);
 //   - lines of one colour are independent, so their order does not matter; each line's arithmetic is smoothLines().
-// The same exchanges as the two calls, in the same places.
+// The same exchanges as the two calls, in the same places. Only on levels whose phi + rhs on this rank reach
+// MgOptions::fuseMinBytes: in cache the second pass is cheap, and the deferred lines (single lines across i) cost more than it
+// saves (A-030: stock np 4, 0.8 MB per rank, solve +3 %; x16 np 4, 13 MB, solve -12 %).
 template <class T>
 void PoissonMG::smoothPair(Level<T>& L, int c, bool ghostsKnown) {
     const int nx = L.nx, nz = L.nz;
-    if (nx < 3 || nz < 3) {   // no line reads no ghost
+    const double bytes = double(L.phi.size() + L.rhs.size()) * double(sizeof(T));
+    if (nx < 3 || nz < 3 || bytes < o_.fuseMinBytes) {   // no line reads no ghost, or the level is small: two passes
         smooth(L, c, ghostsKnown);
         smooth(L, 1 - c);
         return;
