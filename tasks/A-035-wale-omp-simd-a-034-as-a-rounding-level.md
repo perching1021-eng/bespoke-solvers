@@ -1,8 +1,8 @@
 ---
 id: A-035
 title: WALE omp simd (A-034) as a rounding-level change: ADR-0003 accuracy gate (v4 acc recipe) and consistency with v4's acc run
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
 depends: [A-034]
@@ -47,3 +47,4 @@ If either fails, A-034 stays out and the card records why.
 
 ## Notes log
 - 2026-12-13 05:47 UTC aniruddh: created
+- 2026-12-13 05:48 UTC aniruddh: claimed
