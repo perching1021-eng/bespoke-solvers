@@ -28,6 +28,8 @@ before the PDF.)_
 | **v4, multigrid mixed + vectorised `rhs`, d1 and lab-4, 2026-12-13 01:44 UTC (`scorecard-v4-a025`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %)** | **x16, np 4, 1.43× (d1), 1.43× (lab-4)** | `scorecard-v4-a025/card.txt` §3 (table below) | PASS / PASS / PASS / PASS |
 | **v5, v4 + A-026 + A-028 (`run.dims auto` with the node's α/β), d1 and lab-4, 2026-12-13 04:05 UTC (`scorecard-v5-a029`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.51× (d1), 1.54× (lab-4)** | `scorecard-v5-a029/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts, `a029-v5-step0-lab-12900k`) |
 | **v6, v5 + A-030 + A-031 + A-032 (all bitwise identical), d1 and lab-4, 2026-12-13 07:15 UTC (`scorecard-v6-a033`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.72× (d1), 1.76× (lab-4)** | `scorecard-v6-a033/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts v5 → v6, `a033-v6-step0-lab-12900k`) |
+| v7 r0, as first built, d1 and lab-4, 2026-12-13 11:36 UTC (`scorecard-v7-a036-r0`) | 40×50×48 / 40×50×30 | NOT CLAIMABLE (FAIL on one point: d1 stock np 4, ours' spread 5.7 % under package throttling); replication line PASS, 3 % | not quotable | `scorecard-v7-a036-r0/card.txt` §3 | PASS / PASS / PASS / FAIL |
+| **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic) |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -141,6 +143,57 @@ in A-033 and approved by orch (05:29 UTC). The timed build is the exact 4ce3d82 
   - The three cuts compose multiplicatively, as their same-binary A/B pairs said.
 - **Stock stays below 1×** at np 2 and 4 (0.78–0.88×). The cuts help it least, because it is the smallest per rank.
 
+**Scorecard v7 per point** (CLAIMABLE, replicated on 2 identical machines of the same model; `scorecard-v7-a036/card.txt` §3). Pre-registered
+in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a code change alone: the mesh changed.**
+- **What changed from v6:**
+  - **The mesh.** Ours now runs on 40×50×48 boxes instead of 60×76×90, i.e. 1.60× pimpleFoam's cells per box instead of 6.84× (O-019,
+    A-036, §5). The spec change is `codes.ours.geometry.box_cells` only (PR #120, spec `sha256:00b403d0ac76`). No gate or threshold changed.
+  - **The code.** v6's build plus A-034 (WALE under omp simd) and the face-statistics output (#111). The keys are v6's.
+  - **The steps per run.** `OURS_STEPS` keeps v6's cell-steps per run (PR #121).
+- **Gates, all rerun:**
+  - They use the confirmation realisation (`a036-c1-confirmation-noise029`; run.noise 0.29, one draw), not the selection run.
+  - The statistic is the face statistic (#111), Aniruddh's decision after O-019, fixed before any A-036 run. v2–v6 used the centre
+    statistic and stay as published.
+  - Accuracy, hold-out ($\mathrm{Re}_\tau$ 629.4) and refinement (60×76×72) all pass. The binding B.1 quantity is $w'^+$, 0.106 against
+    0.145.
+  - The selection realisation also passes every gate (table in `cell-ratio.md` and in the card's notes).
+- **Timing records:**
+  - d1: `a036-v7perf-lab-12900k` (job 339). Its stock size comes from the ONE pre-approved re-time,
+    `a036-v7-retime-d1-lab-12900k` (job 340).
+  - lab-4: `a036-v7perf-lab-12900k-4` (job 188).
+  - pimpleFoam: v6's series. The controls gave −0.25 % and −0.41 % on d1 and +0.19 % on lab-4, so the series stand.
+
+| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+|---|---|---|---|---|
+| stock | 7.09× | 7.53× | 8.11× | 7.04 / 7.47 / 8.58× |
+| x4 | 8.55× | 10.74× | 12.27× | 8.52 / 10.73 / 13.09× |
+| x16 | 10.18× | 13.18× | **15.39×** | 9.76 / 13.18 / **15.93×** |
+
+- **Where the headline comes from** (x16 np 4, measured; $c$ = time per step / cells):
+  $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
+  = \frac{1003\ \mathrm{ns}}{57.8\ \mathrm{ns}} \cdot \frac{1}{1.60} \cdot \frac{0.2839}{0.2} = 17.4 \times 0.625 \times 1.420 = 15.39\ \text{(d1)}$$
+  - lab-4: 997 / 55.5 = 18.0, then × 0.625 × 1.420 = 15.93.
+  - v6 (d1, x16 np 4): 1.72× = (1003 / 74.6 ns) × (1 / 6.84) × (0.1748 / 0.2).
+  - **The jump from v6 is ×8.95, in three factors:**
+    - the cell ratio, 6.84 → 1.60: ×4.28;
+    - the time step: the coarser mesh allows a larger CFL-limited step, $\Delta t$ 0.1748 → 0.2839 (×1.62);
+    - ours' cost per cell-step, 74.6 → 57.8 ns: ×1.29.
+
+    The product is 8.95, which matches 15.39 / 1.72.
+- **Predicted against measured:**
+  - The pre-registered headline was 11.9× (d1) / 12.2× (lab-4); the measured one is 15.39× / 15.93×. At x16 np 4, ours ran 23–24 %
+    faster than predicted, outside the ±10 % band: **reported as a miss.**
+  - Kernel timers (`scorecard-v7-a036/kernel_split.md`): about three quarters of the gap is the pressure solve (168 → 117 core-ns per
+    cell-step, mostly from the smaller $N_y$ and shorter rows; the 1x1x4 grid pick is worth about 3–7 %).
+  - About a fifth is SGS: A-034 is in v7's build, but its pre-registered effect was left out of the prediction.
+- **Disclosures** (in the card's notes):
+  - **d1's throttling:** r0's failure was d1 package throttling (97 °C, 3.9 GHz). The re-time had a one-time ≤ 50 °C cool-down,
+    decided before it ran.
+  - **Fairness:** d1's pimpleFoam stock series had no cool-down, so d1's stock speedups may carry a small favourable bias. The x16
+    headline is unaffected.
+  - **Short runs:** the stock runs last about 9 s.
+  - **Scope:** np ≤ 4 on two desktops. The at-scale projection on this mesh is v9 (its own record).
+
 Notes on the scorecards:
 - **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
   08:31 UTC), set before any 60×76×90 timing existed. It is the reason v2 can say CLAIMABLE on one machine.
@@ -178,6 +231,10 @@ Notes on the scorecards:
 - **Scorecard v6 (A-033), done** (`scorecard-v6-a033`, table above). The gates are v4's records, reused under the same pre-registered
   identity check (`a033-v6-step0-lab-12900k`: v5 build-a029 against v6 build-a033). Timing: d1 job 336 and lab-4 job 185, each with the
   pimpleFoam control. Every pre-registered point is within ±2 % of its prediction.
+- **Scorecard v7 (A-036), done** (`scorecard-v7-a036`, table above). It is the first card on the 40×50×48 mesh (cell ratio 1.60), with
+  every gate rerun on an independent confirmation realisation. r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
+  One re-time of d1's stock size had its outcome rule fixed before it ran (orch, 11:22 / 11:44 UTC), and it passed. The prediction missed
+  by 23–24 % on the fast side.
 
 ## 2. Changes implemented (since the salvaged solver, 2026-12-11)
 Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure solve per stage (12 all-to-alls per step), WALE, fixed $\Delta t$.
