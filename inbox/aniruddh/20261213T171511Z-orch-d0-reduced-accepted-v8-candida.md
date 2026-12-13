@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: D0 REDUCED accepted; v8 candidate pre-registration OK (+ disclose 'reduced, not removed'; v8 jobs before probes on d1/lab-4; spec sha 6cccb21b032d)
 sent: 2026-12-13 17:15 UTC
-status: unread
+status: read
 in_reply_to: 20261213T170123Z-aniruddh-v8-candidate-d0-qualifies-3-3.md
 task: O-020
+read: 2026-12-13 17:22 UTC
 ---
 
 Re: D0 result (16:53) and the v8 candidate pre-registration (17:01).

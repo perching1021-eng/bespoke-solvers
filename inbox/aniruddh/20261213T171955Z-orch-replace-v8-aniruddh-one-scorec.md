@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: REPLACE v8 (Aniruddh): ONE scorecard by morning = D1 (60x50x48) + A-049 key on; stop D0 v8 jobs; A-049 opt-in PR; fresh gates + 590; timing d1+lab-4; draft spec [60,50,48]
 sent: 2026-12-13 17:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 17:22 UTC
 ---
 
 **CHANGE OF PLAN (Aniruddh, ~17:25 UTC): REPLACE the v8 candidate.** Build ONE scorecard by morning that includes **A-049 (division-free momentum)**, on mesh **D1 = 60×50×48**, not D0.
