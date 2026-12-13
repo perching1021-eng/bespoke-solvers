@@ -8,7 +8,7 @@
 | `model/project.py` | performance model: measured comm + compute, ASSUMED network → projected step time at $10^3$–$10^5$ ranks |
 | `mpicount/` | PMPI `LD_PRELOAD` library: MPI calls, bytes and time per step, plus optional injected latency (`make -C bench/mpicount`) |
 | `eval/spec.json` | the frozen definition of "better" (ADR-0007); changes need both humans |
-| `score.py` | the scorecard: evidence manifest → CLAIMABLE / NOT CLAIMABLE, with reasons |
+| `score.py` | the scorecard: evidence manifest → CLAIMABLE / NOT CLAIMABLE, with reasons. §3 also shows each perf record's thermal state (`state.txt` next to `record.json`, written by `perf_channel395.sh` since #127) and prints a WARN when the package throttle count rose inside a series or a cool-down timed out; a WARN never changes a gate |
 
 Examples (more in `docs/performance-methodology.md` and the `/record-run` skill):
 ```bash
