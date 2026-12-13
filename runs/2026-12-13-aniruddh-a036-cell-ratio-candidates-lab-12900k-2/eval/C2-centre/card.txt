@@ -1,0 +1,53 @@
+spec v1 sha256:97270f69751e
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0436   0.0014    0.0465   0.1150  PASS
+  urms+      0.0633   0.0060    0.0753   0.1888  PASS
+  vrms+      0.1125   0.0103    0.1331   0.1961  PASS
+  wrms+      0.1398   0.0041    0.1481   0.1447  FAIL
+  uv+        0.0219   0.0129    0.0478   0.0823  PASS
+  Re_tau: ours 397.0, OF 345.1, |err| 2.0 <= 53.9  PASS
+  averaging window: 23.529443723980123 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590 (bar = the absolute 395 bar):
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0586   0.0012    0.0610   0.1150  PASS
+  urms+      0.0931   0.0107    0.1146   0.1888  PASS
+  vrms+      0.0719   0.0021    0.0760   0.1961  PASS
+  wrms+      0.1182   0.0058    0.1297   0.1447  PASS
+  uv+        0.0238   0.0097    0.0433   0.0823  PASS
+  chan180: missing (optional)
+  config diff main vs holdout_chan590: 8 keys differ, disallowed: none  PASS
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  smallest refinement factor over x, y, z: 1.5 (>= 1.5)  PASS
+  config diff scorecard run vs refined run: 7 keys differ, disallowed: none  PASS
+  q         eps_base   eps_ref    change  k*s_comb  not worse?
+  U+          0.0436    0.0493   +0.0057    0.0043  FAIL
+  urms+       0.0633    0.0810   +0.0177    0.0213  PASS
+  vrms+       0.1125    0.0589   -0.0536    0.0231  PASS
+  wrms+       0.1398    0.0877   -0.0521    0.0205  PASS
+  uv+         0.0219    0.0187   -0.0032    0.0310  PASS
+  refined run against the bar:
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0493   0.0016    0.0525   0.1150  PASS
+  urms+      0.0810   0.0088    0.0986   0.1888  PASS
+  vrms+      0.0589   0.0052    0.0693   0.1961  PASS
+  wrms+      0.0877   0.0094    0.1064   0.1447  PASS
+  uv+        0.0187   0.0085    0.0357   0.0823  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: no records with --mpicount profiles
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy FAIL | holdout PASS | refinement FAIL | perf+replication INCOMPLETE
+  NOT CLAIMABLE (FAIL); measured speedup so far = n/a (do not quote)
+   - [accuracy] wrms+: eps+k*sigma=0.1481 > bar 0.1447
+   - [refinement] U+: error grows under refinement by 0.0057 > 0.0043
+   - [perf] no matching (size, machine) pairs

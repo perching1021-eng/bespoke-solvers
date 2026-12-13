@@ -1,0 +1,1 @@
+75d812b docs(report): ledger §1: scorecard v6 CLAIMABLE 1.72x / 1.76x (A-030 + A-031 + A-032), per point vs predictions (A-033, O-018) (#116)

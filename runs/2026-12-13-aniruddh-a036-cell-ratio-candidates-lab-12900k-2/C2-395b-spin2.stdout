@@ -1,0 +1,13 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a036/C2-395b-spin2
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 6.24 + halo 11.9 ms/step, multigrid span 1.08, x rows of 40 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.08)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.08
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x40 > 20x50x20 > [1x1x4 -> 1x1x2 ranks] > 10x50x10 > [1x1x2 -> 1x1x1 ranks] > 5x50x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x40, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a036/C2-395b-spin1/restart.bin
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 1.19e-04  rms|div| 1.15e-05  CFL 0.972
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     4.951s r0 INFO ]    18000    5200.96  1.045  0.1335000  6.3068e-05  0.007942  0.007849  1.04e-04  1.24e-05     4.95
+[     9.907s r0 INFO ]    19000    5486.79  1.048  0.1335000  6.2688e-05  0.007918  0.007870  1.49e-04  1.03e-05     4.96
+[     9.921s r0 INFO ] time per step 4.959 ms over 1995 measured steps (max over ranks); per step, rank 0: 133.0 halo exchanges, 310.0 messages, 2366.5 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[     9.922s r0 INFO ] done in 9.922 s; wrote /home/aniruddhs/bespoke-solvers/results/a036/C2-395b-spin2/run.json

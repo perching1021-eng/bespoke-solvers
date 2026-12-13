@@ -1,0 +1,14 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a036/C1-590-spin2
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 24.9 + halo 26.1 ms/step, multigrid span 1.14, x rows of 60 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.14
+[     0.000s r0 WARN ] multigrid span 1.14 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 14 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.012s r0 INFO ] Poisson: multigrid, levels 60x76x72 > 60x76x36 > [1x1x4 -> 1x1x2 ranks] > 30x76x18 > [1x1x2 -> 1x1x1 ranks] > 15x76x9 > 5x76x3 > 5x76x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.012s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.012s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.012s r0 INFO ] channel395: mesh 60x76x72, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a036/C1-590-spin1/restart.bin
+[     0.019s r0 INFO ] initial: bulk 0.219070  max|div| 6.23e-05  rms|div| 4.83e-06  CFL 1.001
+[     0.019s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    29.287s r0 INFO ]    24000    2418.82  1.072  0.2190700  1.5914e-04  0.012615  0.012639  6.03e-05  4.09e-06    29.27
+[    58.606s r0 INFO ]    25000    2525.48  1.032  0.2190700  1.5576e-04  0.012480  0.012679  8.58e-05  3.78e-06    29.32
+[    58.660s r0 INFO ] time per step 29.321 ms over 1995 measured steps (max over ranks); per step, rank 0: 133.0 halo exchanges, 310.0 messages, 7592.5 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    58.662s r0 INFO ] done in 58.662 s; wrote /home/aniruddhs/bespoke-solvers/results/a036/C1-590-spin2/run.json

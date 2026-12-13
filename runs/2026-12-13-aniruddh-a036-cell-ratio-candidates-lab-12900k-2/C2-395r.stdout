@@ -1,0 +1,30 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a036/C2-395r
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 22.7 + halo 25.7 ms/step, multigrid span 1.35, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.35)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.35
+[     0.000s r0 WARN ] multigrid span 1.35 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 35 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.011s r0 INFO ] Poisson: multigrid, levels 60x76x60 > [1x1x4 -> 1x1x2 ranks] > 30x76x30 > [1x1x2 -> 1x1x1 ranks] > 15x76x15 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.011s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.011s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.011s r0 INFO ] channel395: mesh 60x76x60, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a036/C2-395r-spin3/restart.bin
+[     0.018s r0 INFO ] initial: bulk 0.133500  max|div| 1.11e-04  rms|div| 1.07e-05  CFL 0.988
+[     0.018s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    26.098s r0 INFO ]    29000    5259.70  1.026  0.1335000  6.4189e-05  0.008012  0.007923  1.51e-04  1.39e-05    26.08
+[    52.272s r0 INFO ]    30000    5442.27  0.982  0.1335000  6.3027e-05  0.007939  0.007994  1.38e-04  7.80e-06    26.17
+[    78.445s r0 INFO ]    31000    5617.41  1.010  0.1335000  6.3497e-05  0.007969  0.008030  1.62e-04  8.40e-06    26.17
+[   104.689s r0 INFO ]    32000    5799.36  0.973  0.1335000  6.4638e-05  0.008040  0.007948  1.38e-04  1.23e-05    26.24
+[   130.859s r0 INFO ]    33000    5983.02  0.942  0.1335000  6.4475e-05  0.008030  0.008073  2.16e-04  1.01e-05    26.17
+[   156.997s r0 INFO ]    34000    6155.61  0.961  0.1335000  6.5044e-05  0.008065  0.007845  1.27e-04  8.50e-06    26.14
+[   183.182s r0 INFO ]    35000    6335.66  1.004  0.1335000  6.3688e-05  0.007980  0.007860  1.71e-04  1.41e-05    26.19
+[   209.295s r0 INFO ]    36000    6517.46  1.003  0.1335000  6.3373e-05  0.007961  0.008039  1.76e-04  7.38e-06    26.11
+[   235.476s r0 INFO ]    37000    6688.71  0.964  0.1335000  6.3809e-05  0.007988  0.008208  1.86e-04  1.24e-05    26.18
+[   261.656s r0 INFO ]    38000    6867.71  1.035  0.1335000  6.5608e-05  0.008100  0.008091  1.88e-04  1.02e-05    26.18
+[   287.803s r0 INFO ]    39000    7047.56  0.962  0.1335000  6.4689e-05  0.008043  0.008110  1.85e-04  8.52e-06    26.15
+[   313.943s r0 INFO ]    40000    7222.49  0.966  0.1335000  6.5150e-05  0.008072  0.008183  1.28e-04  1.05e-05    26.14
+[   340.115s r0 INFO ]    41000    7409.03  0.991  0.1335000  6.3743e-05  0.007984  0.007919  1.86e-04  1.28e-05    26.17
+[   366.273s r0 INFO ]    42000    7596.02  0.950  0.1335000  6.2556e-05  0.007909  0.007848  1.57e-04  1.22e-05    26.16
+[   392.432s r0 INFO ]    43000    7776.11  0.980  0.1335000  6.3564e-05  0.007973  0.007983  6.79e-05  4.23e-06    26.16
+[   418.571s r0 INFO ]    44000    7956.33  0.929  0.1335000  6.2960e-05  0.007935  0.008010  2.31e-04  1.18e-05    26.14
+[   444.738s r0 INFO ]    45000    8135.24  0.975  0.1335000  6.3433e-05  0.007964  0.007910  1.89e-04  1.15e-05    26.17
+[   453.638s r0 INFO ]    45340    8199.33  0.983  0.1335000  6.2577e-05  0.007911  0.007753  1.51e-04  1.19e-05    26.18
+[   453.692s r0 INFO ] time per step 26.164 ms over 17335 measured steps (max over ranks); per step, rank 0: 91.1 halo exchanges, 226.6 messages, 6954.9 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[   453.693s r0 INFO ] done in 453.693 s; wrote /home/aniruddhs/bespoke-solvers/results/a036/C2-395r/run.json

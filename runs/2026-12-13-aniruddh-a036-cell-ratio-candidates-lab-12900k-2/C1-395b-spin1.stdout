@@ -1,0 +1,28 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a036/C1-395b-spin1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.003s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.003s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.003s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.003s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.006s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.006s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     5.380s r0 INFO ]     1000     257.02  1.037  0.1335000  4.7036e-05  0.006858  0.008222  2.62e-05  2.98e-06     5.37
+[    10.767s r0 INFO ]     2000     527.64  1.023  0.1335000  6.7297e-05  0.008203  0.008102  2.54e-05  2.72e-06     5.39
+[    16.161s r0 INFO ]     3000     813.99  0.949  0.1335000  6.4140e-05  0.008009  0.008043  3.45e-05  3.01e-06     5.39
+[    21.546s r0 INFO ]     4000    1088.89  1.002  0.1335000  6.4721e-05  0.008045  0.008064  2.99e-05  2.66e-06     5.38
+[    26.924s r0 INFO ]     5000    1385.20  1.002  0.1335000  6.3379e-05  0.007961  0.007666  3.61e-05  3.60e-06     5.38
+[    32.336s r0 INFO ]     6000    1661.24  1.010  0.1335000  6.4018e-05  0.008001  0.008041  1.75e-05  1.33e-06     5.41
+[    38.355s r0 INFO ]     7000    1941.64  0.957  0.1335000  6.5593e-05  0.008099  0.007983  3.04e-05  2.68e-06     6.02
+[    44.413s r0 INFO ]     8000    2219.94  1.044  0.1335000  6.4783e-05  0.008049  0.008112  3.63e-05  2.30e-06     6.06
+[    50.468s r0 INFO ]     9000    2498.50  0.985  0.1335000  6.5200e-05  0.008075  0.007923  3.12e-05  2.56e-06     6.06
+[    56.529s r0 INFO ]    10000    2783.63  1.041  0.1335000  6.3891e-05  0.007993  0.008032  3.15e-05  2.51e-06     6.06
+[    62.600s r0 INFO ]    11000    3064.33  0.945  0.1335000  6.5032e-05  0.008064  0.008068  1.94e-05  2.16e-06     6.07
+[    68.656s r0 INFO ]    12000    3347.49  1.062  0.1335000  6.6380e-05  0.008147  0.008109  3.17e-05  2.57e-06     6.06
+[    74.713s r0 INFO ]    13000    3629.91  0.997  0.1335000  6.3782e-05  0.007986  0.007934  2.89e-05  2.49e-06     6.06
+[    80.766s r0 INFO ]    14000    3914.03  1.006  0.1335000  6.4477e-05  0.008030  0.008023  3.15e-05  3.29e-06     6.05
+[    86.809s r0 INFO ]    15000    4191.99  0.983  0.1335000  6.3354e-05  0.007960  0.007973  2.93e-05  2.36e-06     6.04
+[    92.846s r0 INFO ]    16000    4478.91  0.985  0.1335000  6.5008e-05  0.008063  0.008070  2.99e-05  2.76e-06     6.04
+[    98.904s r0 INFO ]    17000    4765.69  0.988  0.1335000  6.4367e-05  0.008023  0.008145  3.92e-05  3.08e-06     6.06
+[    98.947s r0 INFO ] time per step 5.820 ms over 16995 measured steps (max over ranks); per step, rank 0: 175.0 halo exchanges, 394.0 messages, 3035.3 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    98.948s r0 INFO ] done in 98.948 s; wrote /home/aniruddhs/bespoke-solvers/results/a036/C1-395b-spin1/run.json

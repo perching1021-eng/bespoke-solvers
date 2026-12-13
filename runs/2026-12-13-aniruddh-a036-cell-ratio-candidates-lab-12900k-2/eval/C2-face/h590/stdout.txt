@@ -1,0 +1,21 @@
+/usr/bin/python3 /home/bespoke/bespoke-solvers/cases/channel395/validate/compare.py --out results/a036/eval/C2-face/h590 --sim results/a036/C2-590/profile_face.csv --label sim --halves sim results/a036/C2-590/profile_face_h1.csv results/a036/C2-590/profile_face_h2.csv --re-target 590 --ref /home/bespoke/bespoke-solvers/cases/channel395/reference/data-590
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     sim
+------------------------------
+eps_U+                  0.0586
+eps_urms+               0.0820
+eps_vrms+               0.0584
+eps_wrms+               0.0913
+eps_uv+                 0.0238
+urms+_peak              3.1020
+urms+_peak_y+          10.4300
+Re_tau                622.9409
+Re_tau_rel_err          0.0558
+sigma_U+                0.0012
+sigma_urms+             0.0105
+sigma_vrms+             0.0022
+sigma_wrms+             0.0057
+sigma_uv+               0.0097
+avg window [tau]          25.7
+(DNS Re_tau from file: 587.19)
+wrote results/a036/eval/C2-face/h590/errors.json

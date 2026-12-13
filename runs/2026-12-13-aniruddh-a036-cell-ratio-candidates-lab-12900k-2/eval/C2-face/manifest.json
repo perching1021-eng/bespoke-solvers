@@ -1,0 +1,31 @@
+{
+ "_doc": "A-036 C2, face statistic (the judging statistic, Aniruddh 2026-12-13): base C2-395b, refined C2-395r, 590 hold-out C2-590; gates only, no perf.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "results/a036/C2-395b/run.json",
+  "holdout_chan590": "results/a036/C2-590/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "results/a036/C2-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.287438215,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {},
+  "openfoam": {}
+ }
+}
