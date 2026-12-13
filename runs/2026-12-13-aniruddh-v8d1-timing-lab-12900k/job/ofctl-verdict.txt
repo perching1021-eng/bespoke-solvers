@@ -1,0 +1,1 @@
+control runs [0.9605, 0.9626, 0.9632, 0.9621, 0.9621, 0.9632] median 0.96237 s/step vs series 0.96316: -0.08 % -> SERIES STANDS

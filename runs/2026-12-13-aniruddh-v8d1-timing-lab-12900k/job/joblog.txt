@@ -1,0 +1,64 @@
+== 424-X-v8d1perf-d1 slot X start 2026-12-13T17:26:55Z load 0.11
+d8b53e4e solver(channel): A-049 momentum.reciprocal (opt-in): rhs multiplies by reciprocals of dx, d
+solvers/ tree equals 3ce2381 (A-049; the gates' build)
+== ctest 2026-12-13T17:27:02Z
+ctest rc=0
+100% tests passed out of 12
+== step 0 picks 2026-12-13T17:28:56Z load 0.73
+pick stock-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 40.8 + halo 0 ms/step, multigrid span 1.00, x rows of 60 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick stock-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 20.5 + halo 2.3 ms/step, multigrid span 1.01, x rows of 60 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.06)
+pick stock-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 2.3 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+pick x4-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 154 + halo 0 ms/step, multigrid span 1.00, x rows of 120 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x4-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 76.8 + halo 4.3 ms/step, multigrid span 1.00, x rows of 120 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.01)
+pick x4-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 38.5 + halo 4.3 ms/step, multigrid span 1.01, x rows of 120 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.09)
+pick x16-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 595 + halo 0 ms/step, multigrid span 1.00, x rows of 240 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x16-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 298 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.00)
+pick x16-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 149 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.02)
+== step 0 mpicount x16 np 4 2026-12-13T17:29:00Z
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.116862      0.0    1.000   1.00
+step0 mpi per rank per step (30 steps): Allreduce 7.6, Barrier 0.0, Bcast 0.2, Gather 9.1, Irecv 453.5, Isend 453.5, Scatter 9.1, Waitall 224.7; all-to-all calls 0
+STEP0 ALLTOALL NONE
+-- pimpleFoam control pre 17:29:04 load 0.75
+4x1          0.962632      0.1    1.000   1.00
+== perf start 2026-12-13T17:32:40Z load 0.85
+perf rc=0
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.013317      0.5    1.000   1.00
+2x1          0.007593      7.0    1.754   0.88
+4x1          0.005015      6.5    2.656   0.66
+state ours-stock-end 2026-12-13T17:35:15Z load 2.39 governor powersave cpu0-3_MHz 1159 pkg_C 75 pkg_throttle_count 254548
+cool-down <= 50 C: ok after 10 s (ours-x4)
+state ours-x4-start 2026-12-13T17:35:26Z load 1.99 governor powersave cpu0-3_MHz 828 pkg_C 50 pkg_throttle_count 254633
+-- ours x4 17:35:26 load 1.99
+record: results/bench/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcp/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.054010      1.2    1.000   1.00
+2x1          0.032123      4.8    1.681   0.84
+4x1          0.023440      1.6    2.304   0.58
+state ours-x4-end 2026-12-13T17:38:45Z load 2.79 governor powersave cpu0-3_MHz 1996 pkg_C 74 pkg_throttle_count 254944
+cool-down <= 50 C: ok after 10 s (ours-x16)
+state ours-x16-start 2026-12-13T17:38:59Z load 2.24 governor powersave cpu0-3_MHz 800 pkg_C 48 pkg_throttle_count 255089
+-- ours x16 17:38:59 load 2.24
+record: results/bench/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcp/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.222882      0.5    1.000   1.00
+2x1          0.145836      2.3    1.528   0.76
+4x1          0.114991      0.7    1.938   0.48
+state ours-x16-end 2026-12-13T17:46:02Z load 3.61 governor powersave cpu0-3_MHz 2816 pkg_C 73 pkg_throttle_count 259446
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcp/manifest-perf.json
+== done 2026-12-13T17:46:02Z load 3.61 2.30 1.80
+ours-stock np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 40.8 + halo 0 ms/step, multigrid span 1.00, x rows of 60 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-stock np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 20.5 + halo 2.3 ms/step, multigrid span 1.01, x rows of 60 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.06)
+ours-stock np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 2.3 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+ours-x16 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 595 + halo 0 ms/step, multigrid span 1.00, x rows of 240 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x16 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 298 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.00)
+ours-x16 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 149 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.02)
+ours-x4 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 154 + halo 0 ms/step, multigrid span 1.00, x rows of 120 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x4 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 76.8 + halo 4.3 ms/step, multigrid span 1.00, x rows of 120 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.01)
+ours-x4 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 38.5 + halo 4.3 ms/step, multigrid span 1.01, x rows of 120 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.09)
+-- pimpleFoam control post 17:47:32 load 0.80
+4x1          0.962105      0.9    1.000   1.00
+control runs [0.9605, 0.9626, 0.9632, 0.9621, 0.9621, 0.9632] median 0.96237 s/step vs series 0.96316: -0.08 % -> SERIES STANDS
+end 2026-12-13T17:49:38Z
+== 424-X-v8d1perf-d1 end 2026-12-13T17:49:38Z rc=0
