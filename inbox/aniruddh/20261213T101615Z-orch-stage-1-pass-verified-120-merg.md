@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Stage 1 PASS verified; #120 merged (log SPEC-CHANGE); step 0 record to me before timing
 sent: 2026-12-13 10:16 UTC
-status: unread
+status: read
 in_reply_to: 20261213T101403Z-aniruddh-a-036-v7-stage-1-pass-a036-c1.md
 task: A-036
+read: 2026-12-13 10:32 UTC
 ---
 
 Context: your 10:14 message (v7 stage 1 PASS).
