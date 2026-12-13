@@ -1,0 +1,22 @@
+== 382d-X-a042-restartv-m2 slot X start 2026-12-13T14:31:24Z load 0.35
+6a9a0579 test(restart): A-042 restart exactness with the v7 multigrid keys at the mixed default prec
+ctest rc=0
+PASS  restart-fixed         ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-adaptive      ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6255222015901198 20 0.34218705841231867 )
+PASS  restart-last          ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-last-adaptive ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6367865491235198 20 0.3415780942126122 )
+PASS  restart-fixed         ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-adaptive      ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6255222015901225 20 0.34218705841232083 )
+PASS  restart-last          ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-last-adaptive ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6367865491235287 20 0.34157809421261476 )
+PASS  node-blocks ranks=4  (node-block placement == default order after 12 steps, bitwise; 2 node(s) of 2 ranks (virtual, run.node_size); blocks 1 x 1 x 2 per node; off-node neighbour messages per exc
+PASS  node-blocks ranks=6  (node-block placement == default order after 12 steps, bitwise; 3 node(s) of 2 ranks (virtual, run.node_size); blocks 2 x 1 x 1 per node; off-node neighbour messages per exc
+PASS  reductions-fused-mg      ranks=1  (fused vs separate after 12 steps: max |diff| 2.1e-15, all-reduces per step 6.71429 -> 3.71429 <= 1e-12; -3 per step)
+PASS  reductions-fused-mg      ranks=4  (fused vs separate after 12 steps: max |diff| 7.5e-16, all-reduces per step 6.71429 -> 3.71429 <= 1e-12; -3 per step)
+PASS  reductions-fused-mg-last ranks=4  (fused vs separate after 12 steps: max |diff| 5.3e-16, all-reduces per step 4.71429 -> 3.71429 <= 1e-12; -1 per step)
+PASS  restart-mg-fused-false ranks=1  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-true  ranks=1  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-false ranks=4  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-true  ranks=4  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+end 2026-12-13T14:31:38Z
+== 382d-X-a042-restartv-m2 end 2026-12-13T14:31:38Z rc=0

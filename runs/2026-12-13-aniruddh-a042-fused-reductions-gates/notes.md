@@ -72,8 +72,22 @@ realisation of the same physics, not a different scheme.
 - It does say that C1's B.3b(a) pass on urms+ is marginal. v7 calls the scorecard mesh "passes every gate ... on two independent realisations".
 - The gate is not changed here (ADR-0007). Whether C1 stays the scorecard mesh is for orch to decide. It is reported to orch with this record.
 
+## 4. Bitwise vs main, and restart exactness
+- Job 382 (lab-2) compares the merge tip cd4aa62 (origin/main d5b3e50 merged in) with main d5b3e50: Release builds, -march=native, 40 steps of the v7 keys.
+  - With the key unset or false: restart.bin IDENTICAL to main at stock np 4 and x16 np 8.
+  - With the key true: 2.0e-11 / 1.6e-11 difference (mixed precision), and allreduces_per_step 7.14 -> 4.14.
+  - Full ctest at cd4aa62: 100 %.
+- Restart exactness (orch's review). The 1e-11 of job 376 compared fused vs separate in two continuous runs; it was never a restart comparison.
+  - No reduction result crosses a stage: `bulkGlobal_` is written in `project()`, consumed by the same stage's flow-rate shift, and its fresh flag is reset at each stage.
+  - New restart_test block (6a9a057): v7 multigrid keys at mixed precision, key false and true, np 1 and 4, 20 steps == 10 + restart + 10, bitwise.
+  - Result: job 382c (full ctest 100 %) and 382d (verbose): restart-mg-fused-false and -true, ranks 1 and 4, all PASS bitwise. logs/382d-m2.log.
+
+## Decision
+The PR lands opt-in: `poisson.reductions_fused` defaults to false, so the default path is bitwise main.
+Turning it on by default waits for orch's decision on the C1 gate question (section 3).
+
 ## Files
 - `C1-395b/`, `C1-395r/`, `C1-590/`: profiles (full and h1/h2), run.json, restart.txt and log.txt for the window runs. No restart.bin.
 - `eval/`: cards and summary.
-- `logs/`: jobs 376, 376c, 377, 378, 379 (redacted).
+- `logs/`: jobs 376, 376c, 377, 377b, 378, 379, 382, 382d (redacted).
 - `scripts/`: a042-acc.inc and the job scripts.

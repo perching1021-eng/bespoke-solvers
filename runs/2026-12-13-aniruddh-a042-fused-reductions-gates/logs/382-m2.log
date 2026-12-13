@@ -1,0 +1,20 @@
+== 382-X-a042-vsmain-m2 slot X start 2026-12-13T14:25:43Z load 0.01
+cd4aa62 Merge origin/main (A-038 #139, A-039 #137, A-040 kb #138) into A-042
+d5b3e50 solver(decomp): A-038 node-aware placement (run.node_blocks, default on): compact process-gr
+== ctest a042m 2026-12-13T14:25:54Z
+ctest rc=0
+100% tests passed out of 12
+stock np 4: main vs PR key unset: restart.bin IDENTICAL (max |diff| 0.0e+00)
+stock np 4: main vs PR key off: restart.bin IDENTICAL (max |diff| 0.0e+00)
+stock np 4: main vs PR key on: restart.bin DIFFERS (max |diff| 2.0e-11)
+  main-stock: allreduces_per_step 7.14285714
+  a042m-stock-unset: allreduces_per_step 7.14285714
+  a042m-stock-on: allreduces_per_step 4.14285714
+x16 np 8: main vs PR key unset: restart.bin IDENTICAL (max |diff| 0.0e+00)
+x16 np 8: main vs PR key off: restart.bin IDENTICAL (max |diff| 0.0e+00)
+x16 np 8: main vs PR key on: restart.bin DIFFERS (max |diff| 1.6e-11)
+  main-x16: allreduces_per_step 7.14285714
+  a042m-x16-unset: allreduces_per_step 7.14285714
+  a042m-x16-on: allreduces_per_step 4.14285714
+end 2026-12-13T14:26:47Z
+== 382-X-a042-vsmain-m2 end 2026-12-13T14:26:47Z rc=0

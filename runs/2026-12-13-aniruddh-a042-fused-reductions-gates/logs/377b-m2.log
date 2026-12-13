@@ -1,0 +1,10 @@
+== 377b-X-a042-ctest-m2 slot X start 2026-12-13T14:20:02Z load 0.82
+ce2d247 test(restart): A-042 reductions-fused compared with an FP64 multigrid (lab-2 job 376c: FP64 
+== ctest 2026-12-13T14:20:08Z
+ctest rc=0
+100% tests passed out of 12
+PASS  reductions-fused-mg      ranks=1  (fused vs separate after 12 steps: max |diff| 2.1e-15, all-reduces per step 6.71429 -> 3.71429 <= 1e-12; -3 per step)
+PASS  reductions-fused-mg      ranks=4  (fused vs separate after 12 steps: max |diff| 7.5e-16, all-reduces per step 6.71429 -> 3.71429 <= 1e-12; -3 per step)
+PASS  reductions-fused-mg-last ranks=4  (fused vs separate after 12 steps: max |diff| 5.3e-16, all-reduces per step 4.71429 -> 3.71429 <= 1e-12; -1 per step)
+end 2026-12-13T14:20:43Z
+== 377b-X-a042-ctest-m2 end 2026-12-13T14:20:43Z rc=0
