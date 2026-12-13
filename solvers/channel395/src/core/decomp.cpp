@@ -120,9 +120,12 @@ Decomp makeDecomp(MPI_Comm world, std::array<int, 3> gn,
         ni.measured = true;
         ni.nodeSize = size;
         ni.nodes = nodes;
-        std::vector<int> nodeOf(static_cast<size_t>(wsize));   // MPI's default order: Cartesian rank = world rank
-        MPI_Allgather(&node, 1, MPI_INT, nodeOf.data(), 1, MPI_INT, world);
-        ni.offNodeDefault = offNodeMessages(da, periodic, nodeOf.data(), &ni.nbrMsgs);
+        // The off-node counts are a diagnostic (rank 0's log line and metrics), so the node of every rank is gathered to world
+        // rank 0 only: one int per rank there, nothing elsewhere (an all-gather would hold p ints on every rank: 4 MB each at 10^6).
+        // MPI's default order: Cartesian rank = world rank.
+        std::vector<int> nodeOf(wrank == 0 ? static_cast<size_t>(wsize) : 0);
+        MPI_Gather(&node, 1, MPI_INT, nodeOf.data(), 1, MPI_INT, 0, world);
+        if (wrank == 0) ni.offNodeDefault = offNodeMessages(da, periodic, nodeOf.data(), &ni.nbrMsgs);
         ni.offNode = ni.offNodeDefault;
         if (!place.blocks)
             ni.why = "run.node_blocks off";
@@ -133,9 +136,11 @@ Decomp makeDecomp(MPI_Comm world, std::array<int, 3> gn,
         else {
             const int key = nodeBlockRank(da, ni.block, node, local);
             MPI_Comm_split(world, 0, key, &base);
-            for (int n = 0; n < nodes; ++n)
-                for (int l = 0; l < size; ++l) nodeOf[size_t(nodeBlockRank(da, ni.block, n, l))] = n;
-            ni.offNode = offNodeMessages(da, periodic, nodeOf.data());
+            if (wrank == 0) {
+                for (int n = 0; n < nodes; ++n)
+                    for (int l = 0; l < size; ++l) nodeOf[size_t(nodeBlockRank(da, ni.block, n, l))] = n;
+                ni.offNode = offNodeMessages(da, periodic, nodeOf.data());
+            }
             ni.applied = true;
         }
     }
