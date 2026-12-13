@@ -1,0 +1,23 @@
+== 401-X-a045-check-m4 slot X start 2026-12-13T15:48:26Z load 0.71
+b61af7b solver(channel): A-045 time.pressure_stages=13 (opt-in): projections at RK3 stages 1 and 3 o
+8fb25f5 kb: desktop levers (overnight 13-14 Dec, O-013): shortlist section ranked by factor x P / E 
+== ctest a045 2026-12-13T15:48:33Z
+ctest rc=0
+100% tests passed out of 12
+      2 PASS 13: two projections per step (stages 1 and 3) (40 in 20 steps)
+      2 time.pressure_stages 13, dt 0.30
+      2 PASS 13: two projections per step (stages 1 and 3) (40 in 20 steps)
+      1 PASS decomp: same velocity as the 1-rank run (max diff 1.67e-15, max |U| 0.220)
+      1 PASS decomp: still divergence-free after 20 steps (3.1e-16)
+      1 PASS decomp: still divergence-free after 20 steps (3.3e-16)
+      1 PASS last: bulk velocity held after every step (max error 3.14e-15)
+      1 PASS last: bulk velocity held after every step (max error 5.27e-16)
+      1 PASS last: div U at round-off after every step (max 3.61e-16)
+      1 PASS last: div U at round-off after every step (max 3.89e-16)
+      2 PASS last: stable (CFL stays below 1.2) (max CFL 0.775)
+branch default vs main 8fb25f5 (= a674e2a + kb only): restart.bin IDENTICAL
+pressure_stages all: ms/step median 4.659 (n=6, 4.614-4.768), poisson share 0.557, projections/step 3
+pressure_stages 13: ms/step median 3.810 (n=6, 3.775-3.874), poisson share 0.455, projections/step 2
+step 13 / all = 0.8178
+end 2026-12-13T15:50:43Z
+== 401-X-a045-check-m4 end 2026-12-13T15:50:43Z rc=0
