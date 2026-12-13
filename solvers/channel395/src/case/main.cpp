@@ -63,6 +63,8 @@
 //              identical to false, which makes two passes; true halves the smoother's bytes out of cache)
 //   (no alias) poisson.mg_fuse_min_bytes 4194304: fuse a level's sweeps only when its phi + rhs on a rank reach this many bytes
 //              (A-030; hardware-dependent, about the last-level cache per rank: in cache two passes are cheaper; rule 10)
+//   (no alias) poisson.mg_restrict_fused true: each fine row's residual restricted at once, no fine residual array (A-031;
+//              bitwise identical to false: residual pass, then restriction pass)
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
@@ -226,6 +228,7 @@ int run(Env& env) {
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
         P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
         P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
+        P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     o.init = cfg.get<std::string>("run.init", "laminar");
@@ -340,14 +343,16 @@ int run(Env& env) {
                  planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
         env.metrics["fft_plan_s"] = planMax;
     } else {
-        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s, %s sweeps",
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s, %s sweeps, %s restriction",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
                  P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
-                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass");
+                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass",
+                 P.mg.fusedRestrict ? "fused" : "two-pass");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
         env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
+        env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";

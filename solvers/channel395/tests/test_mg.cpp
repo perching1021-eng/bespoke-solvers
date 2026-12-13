@@ -253,7 +253,8 @@ static int run(int argc, char** argv) {
         }
         const double tot = m1.solveSeconds();
         const bool seen = m1.kernelSeconds(PoissonMG::kGhosts) > 0 && m1.kernelSeconds(PoissonMG::kSmooth) > 0 &&
-                          m1.kernelSeconds(PoissonMG::kResidual) > 0 && m1.kernelSeconds(PoissonMG::kRestrict) > 0 &&
+                          m1.kernelSeconds(PoissonMG::kResidual) > 0 &&
+                          (f.fusedRestrict || m1.kernelSeconds(PoissonMG::kRestrict) > 0) &&   // A-031: fused into kResidual
                           m1.kernelSeconds(PoissonMG::kProlong) > 0;
         std::snprintf(buf, sizeof buf, " (difference %.1e, smallest kernel %.1e s, kernels %.6f s vs solve %.6f s)", e, mn, sum, tot);
         report(d, "kernel timers: same values, exclusive, sum to the solve time, zero when off",
@@ -327,6 +328,48 @@ static int run(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld fused, %ld two-pass)", worst, calls[1],
                       calls[0]);
         report(d, "fused smoothing (A-030) = two-pass smoothing, bitwise, same exchanges", same && calls[0] == calls[1], buf);
+    }
+
+    // 3f. A-031: the residual restricted row by row (fusedRestrict) gives bitwise the two-pass result, with the same exchanges
+    // (FP64 and mixed, 2 fixed cycles from zero, then warm solves to a tolerance; agglomerated levels keep two passes).
+    {
+        bool same = true;
+        long calls[2] = {0, 0};
+        double worst = 0;
+        for (int mixed = 0; mixed < 2; ++mixed) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mixed == 1;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f0.fusedRestrict = w0.fusedRestrict = false;
+            f1.fusedRestrict = w1.fusedRestrict = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            same = same && e == 0 && t1.cycles() == t0.cycles();
+        }
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld fused, %ld two-pass)", worst, calls[1],
+                      calls[0]);
+        report(d, "fused residual-restriction (A-031) = two passes, bitwise, same exchanges", same && calls[0] == calls[1], buf);
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.

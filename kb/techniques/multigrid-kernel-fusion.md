@@ -11,7 +11,10 @@
     $\phi$ + rhs per rank (default 4 MiB).
     - Measured at x16 np 4: `smooth` −29 %, solve −12.3 %, step −5.5 % (predicted −25 to −45 %, −10 to −18 %, −5 to −8 %).
     - In cache, with the threshold, there is no change (stock np 4 +0.1 %, within noise). Without it there was a small loss (+1.6 %).
-  - (b) the residual fused into restriction is an idea, the next one after (a).
+  - (b) the residual fused into restriction: **adopted (A-031)**, on every level that is not agglomerated.
+    - Measured at x16 np 4: `residual` + `restrict` −31 %, solve −8.8 %, step −3.6 % (predicted −20 to −40 %, −4 to −9 %, −2 to −4 %).
+    - It costs nothing in cache (stock np 4 −0.8 %), so it needs no threshold.
+  - Both together at x16 np 4: step −8.9 %, solve −20 %.
 - **Predicted gain for channel395:**
   - Bound: DRAM bytes of the fine levels of the FP32 multigrid cycles.
   - (a) at the x16 np 4 block (the weak problem's 1.64 M cells per rank): `smooth` −25 to −45 %, solve −10 to −18 %, step −5 to −8 %.
@@ -56,6 +59,21 @@ the fine-level residual array is never written or read back.
 - The in-cache loss came from the deferred colour-B lines. They are done one line at a time, so they are not vectorised across $i$.
 - The threshold is a runtime key (rule 10): a machine with a different cache per core sets its own.
 
+(b) A-031, record `a031-residual-restrict-lab-12900k-4`. Three-way A/B, all × 3 interleaved, median spreads ≤ 0.3 % except one stock repeat:
+T0 = both off, T1 = (a) only, T2 = (a) + (b).
+
+| point | step T2/T1 (b) | solve T2/T1 | step T2/T0 (a) + (b) |
+|---|---|---|---|
+| x16 np 4 | 0.964 | 0.912 | 0.911 |
+| x16 np 1 | 0.980 | 0.941 | 0.967 |
+| x4 np 4 | 0.980 | 0.952 | 0.983 |
+| stock np 4 | 0.992 | 0.996 | 0.994 |
+
+- At x16 np 4, `residual` + `restrict` goes from 3.71 to 2.56 s (−31 %).
+- What is left in `restrict` (0.40 s) is the agglomerated levels, which keep two passes.
+- Unlike (a), (b) adds no work in cache: the same row loop, minus one store and one reload.
+- Next on the kernel table: `other` (2.75 s at x16 np 4: norms, copies, coarse set-up) is now larger than `residual`.
+
 ## Expected gain and why
 - Measured on our code: at x16, the smoother's time per cell at np 4 is 2.1× that at np 1 (`a025-mg-kernels-x16-lab-12900k-4`: 6.20 s
   for a quarter of the cells, against 11.87 s). That is 4 ranks sharing the memory bus, so it is bandwidth-bound.
@@ -99,6 +117,7 @@ the fine-level residual array is never written or read back.
 ## Used in our solvers
 - (a): `solvers/channel395/src/core/poisson_mg.cpp`, `PoissonMG::smoothPair` / `smoothLines` (A-030); keys `poisson.mg_smooth_fused`
   and `poisson.mg_fuse_min_bytes`.
+- (b): `PoissonMG::residualRestrict` / `residualRow` (A-031); key `poisson.mg_restrict_fused`.
 
 ## References
 - S. Williams, D. Kalamkar, A. Singh, A. Deshpande, B. Van Straalen, M. Smelyanskiy, A. Almgren, P. Dubey, J. Shalf and L. Oliker,
