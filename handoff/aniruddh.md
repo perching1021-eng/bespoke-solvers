@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 23:05 UTC (aniruddh)_
+_Updated: 2026-12-13 23:19 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -37,13 +37,17 @@ No change to defaults, cards or the headline unless stated.
   Pre-regs `results/of-native/prereg-a058-{native,spdp}.md`. Judge accuracy on the laptop:
   `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent native=<fetched native-prof> --out <dir>`.
   Decision per pre-reg: adopt as sensitivity series (d1 + lab-4 builds needed; lab-4's tree lacks applications/ too, d1's has it) iff checks pass and x16 ratio <= 0.97.
-- **A-056 robustness batch:** draft PR **#170** (CI green; worktree `results/wt-a056`). Lab check job **468** now running on lab-4
-  (bitwise restart c1/d1/x16, ctest -Werror, ABBA io timing, mpicount old vs new; out `results/a056-check-m4`). After it: register
-  `a056-check-m4`, add the addendum `/tmp/.../pr170-addendum.md` content (copy in `results/a056/self-null-analysis.md`) to the PR body,
-  mark #170 ready, A-056 → review, message orch.
+- **Speculative untimed builds** (only used if 471 / 472 pass): **473** on d1 and **474** on lab-4 build SPDP + OptNative platforms
+  (lab-4 got applications/ from d1 at 23:16, manifest md5 equal). Outputs `results/of-builds-{d1,m4}`.
+
+### Done since 23:05
+- **A-056 → review:** PR **#170** ready (CI green). Record `a056-check-m4`: ctest 13/13 -Werror, restart.bin IDENTICAL (c1, d1, 240x50x192),
+  step branch/main 1.0009. mpicount old vs new: 514 self-messages per rank at x16 np 4 (desktop auto grid 1x1x4: momentum x halo,
+  20/step; −4.5 % Isend, −7 % bytes); in-place Gather/Scatter bytes halved; pimpleFoam unaffected. Item for A-055 noted (calibrations
+  fitted from old send counts). Messaged orch 23:16.
 
 ## Waiting on orch
-- Reviews: #164, #165, #166 (protected; CI now green), #167, #168, later #170. Post-review of kb #171.
+- Reviews: #164, #165, #166 (protected; CI now green), #167, #168, #170 (A-056). Post-review of kb #171.
 - The headline-card choice (v7 stock 15.39×/15.93× stays the headline until Aniruddh picks among stock / -ofhyg / -vs-tunedOF).
 - Setting A-053 / A-054 done after the merges.
 
