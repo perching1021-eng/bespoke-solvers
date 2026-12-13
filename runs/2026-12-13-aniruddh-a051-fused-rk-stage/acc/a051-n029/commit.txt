@@ -1,0 +1,1 @@
+c80c439 solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep over k planes, R updated in place

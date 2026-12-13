@@ -1,0 +1,2 @@
+c80c439f solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep ov
+01e86a96 docs(report)+kb: ledger rows A-050 (#155, opt-in) and A-046 slice 2 (#158, FP32 RK tendenci

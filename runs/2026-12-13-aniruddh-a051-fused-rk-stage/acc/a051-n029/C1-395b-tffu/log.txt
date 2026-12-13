@@ -1,0 +1,27 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a051-n029/C1-395b-tffu
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.002s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.002s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.002s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a051-n029/C1-395b-tffu-spin2/restart.bin
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 3.55e-05  rms|div| 3.14e-06  CFL 0.995
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     3.708s r0 INFO ]    20000    5657.97  0.981  0.1335000  6.5728e-05  0.008107  0.008059  2.79e-05  2.40e-06     3.70
+[     7.447s r0 INFO ]    21000    5950.93  1.003  0.1335000  6.3375e-05  0.007961  0.008069  3.25e-05  2.40e-06     3.74
+[    11.186s r0 INFO ]    22000    6236.67  1.035  0.1335000  6.4764e-05  0.008048  0.008050  3.29e-05  2.67e-06     3.74
+[    14.926s r0 INFO ]    23000    6531.51  1.046  0.1335000  6.4102e-05  0.008006  0.007812  3.36e-05  2.56e-06     3.74
+[    18.665s r0 INFO ]    24000    6816.39  1.009  0.1335000  6.3182e-05  0.007949  0.007963  3.16e-05  3.25e-06     3.74
+[    22.419s r0 INFO ]    25000    7106.62  1.002  0.1335000  6.2722e-05  0.007920  0.007969  3.42e-05  2.73e-06     3.75
+[    26.176s r0 INFO ]    26000    7401.04  1.001  0.1335000  6.4408e-05  0.008025  0.007931  3.24e-05  3.04e-06     3.76
+[    29.914s r0 INFO ]    27000    7685.39  0.945  0.1335000  6.3506e-05  0.007969  0.008113  2.41e-05  2.32e-06     3.74
+[    33.656s r0 INFO ]    28000    7968.45  0.983  0.1335000  6.4433e-05  0.008027  0.008026  3.83e-05  3.05e-06     3.74
+[    37.395s r0 INFO ]    29000    8256.71  1.031  0.1335000  6.4781e-05  0.008049  0.007961  2.44e-05  2.68e-06     3.74
+[    38.802s r0 INFO ]    29376    8367.60  1.045  0.1335000  6.2091e-05  0.007880  0.007960  2.44e-05  2.29e-06     3.74
+[    38.846s r0 INFO ] time per step 3.743 ms over 10371 measured steps (max over ranks); per step, rank 0: 163.1 halo exchanges, 370.6 messages, 2852.8 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[    38.846s r0 INFO ] done in 38.846 s; wrote /home/aniruddhs/bespoke-solvers/results/a051-n029/C1-395b-tffu/run.json

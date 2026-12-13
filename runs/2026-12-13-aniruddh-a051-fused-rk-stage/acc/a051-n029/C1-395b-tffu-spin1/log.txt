@@ -1,0 +1,33 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a051-n029/C1-395b-tffu-spin1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.001s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.003s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.003s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.003s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.003s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.003s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.003s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.003s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.005s r0 INFO ] initial: bulk 0.133500  max|div| 4.75e-03  rms|div| 6.30e-04  CFL 0.973
+[     0.005s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     3.522s r0 INFO ]     1000     261.30  1.009  0.1335000  4.6807e-05  0.006842  0.008477  2.61e-05  3.24e-06     3.52
+[     7.045s r0 INFO ]     2000     522.99  1.015  0.1335000  6.7421e-05  0.008211  0.007962  4.85e-05  3.11e-06     3.52
+[    10.559s r0 INFO ]     3000     819.34  1.013  0.1335000  6.3039e-05  0.007940  0.008191  2.62e-05  2.64e-06     3.51
+[    14.080s r0 INFO ]     4000    1103.35  1.014  0.1335000  6.4260e-05  0.008016  0.008133  2.58e-05  2.38e-06     3.52
+[    17.593s r0 INFO ]     5000    1393.19  0.971  0.1335000  6.5210e-05  0.008075  0.008062  4.06e-05  2.79e-06     3.51
+[    21.107s r0 INFO ]     6000    1680.83  0.952  0.1335000  6.4499e-05  0.008031  0.008087  2.58e-05  2.56e-06     3.51
+[    24.633s r0 INFO ]     7000    1957.26  1.003  0.1335000  6.5672e-05  0.008104  0.008008  3.31e-05  2.62e-06     3.53
+[    28.146s r0 INFO ]     8000    2246.85  1.005  0.1335000  6.3434e-05  0.007965  0.008015  2.56e-05  1.84e-06     3.51
+[    31.661s r0 INFO ]     9000    2528.06  1.010  0.1335000  6.5048e-05  0.008065  0.008003  1.93e-05  1.90e-06     3.51
+[    35.183s r0 INFO ]    10000    2816.65  1.041  0.1335000  6.2664e-05  0.007916  0.007873  3.95e-05  3.07e-06     3.52
+[    38.922s r0 INFO ]    11000    3106.67  0.983  0.1335000  6.3464e-05  0.007966  0.008102  2.01e-05  1.68e-06     3.74
+[    42.715s r0 INFO ]    12000    3386.38  1.012  0.1335000  6.4639e-05  0.008040  0.007972  3.23e-05  3.02e-06     3.79
+[    46.518s r0 INFO ]    13000    3671.06  1.001  0.1335000  6.3785e-05  0.007987  0.007982  2.50e-05  2.84e-06     3.80
+[    50.311s r0 INFO ]    14000    3953.01  0.971  0.1335000  6.5288e-05  0.008080  0.008225  2.59e-05  2.16e-06     3.79
+[    54.108s r0 INFO ]    15000    4240.62  1.030  0.1335000  6.3517e-05  0.007970  0.007979  2.56e-05  1.95e-06     3.80
+[    57.946s r0 INFO ]    16000    4526.95  1.036  0.1335000  6.3467e-05  0.007967  0.007984  2.32e-05  2.99e-06     3.84
+[    61.779s r0 INFO ]    17000    4810.65  0.998  0.1335000  6.4139e-05  0.008009  0.008076  2.98e-05  2.18e-06     3.83
+[    61.823s r0 INFO ] time per step 3.636 ms over 16995 measured steps (max over ranks); per step, rank 0: 163.0 halo exchanges, 370.0 messages, 2833.7 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    61.823s r0 INFO ] done in 61.823 s; wrote /home/aniruddhs/bespoke-solvers/results/a051-n029/C1-395b-tffu-spin1/run.json

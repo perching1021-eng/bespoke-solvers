@@ -1,0 +1,37 @@
+== 440-X-a051-check-m4 slot X start 2026-12-13T19:06:04Z load 0.02
+c80c439f solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep ov
+01e86a96 docs(report)+kb: ledger rows A-050 (#155, opt-in) and A-046 slice 2 (#158, FP32 RK tendenci
+== ctest a051 2026-12-13T19:06:17Z
+ctest rc=0
+100% tests passed out of 12
+      1 PASS decomp: same velocity as the 1-rank run (max diff 0.00e+00, max |U| 0.220)
+      1 PASS decomp: same velocity as the 1-rank run (max diff 1.08e-15, max |U| 0.219)
+      1 PASS decomp: same velocity as the 1-rank run (max diff 5.31e-15, max |U| 0.220)
+      1 PASS decomp: same velocity as the 1-rank run within FP32 tendency rounding (max diff 5.38e-10, max |U| 0.219)
+      1 PASS decomp: still divergence-free after 20 steps (1.2e-15)
+      3 PASS decomp: still divergence-free after 20 steps (3.1e-16)
+branch default vs main 01e86a9: restart.bin IDENTICAL
+fused vs unfused, v7 keys (FP64): restart.bin IDENTICAL
+fused vs unfused, both reciprocal keys (FP64): restart.bin IDENTICAL
+fused vs unfused, both keys + tf32: restart.bin DIFFERS (expected DIFFERS)
+tffu vs tf: 1518673 of 3072000 bytes differ
+tf vs both: 1504761 of 3072000 bytes differ
+[     0.003s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+== timing start 2026-12-13T19:07:46Z load 0.77
+== timing end 2026-12-13T19:22:44Z
+c1 b: ms/step median 3.651 (n=6, 3.600-3.741, spread 3.9 %), momentum 0.562
+c1 bF: ms/step median 3.678 (n=6, 3.611-3.757, spread 4.0 %), momentum 0.604
+c1 t: ms/step median 3.630 (n=6, 3.534-3.654, spread 3.3 %), momentum 0.569
+c1 tF: ms/step median 3.673 (n=6, 3.595-3.778, spread 5.0 %), momentum 0.588
+x16 b: ms/step median 112.705 (n=6, 112.480-113.298, spread 0.7 %), momentum 39.872
+x16 bF: ms/step median 102.528 (n=6, 102.292-102.780, spread 0.5 %), momentum 28.745
+x16 t: ms/step median 102.493 (n=6, 101.989-102.773, spread 0.8 %), momentum 29.350
+x16 tF: ms/step median 97.035 (n=6, 96.907-97.354, spread 0.5 %), momentum 23.204
+x16: step bF/b = 0.9097; momentum bF/b = 0.7209
+x16: step tF/t = 0.9468; momentum tF/t = 0.7906
+x16: step tF/b = 0.8610; momentum tF/b = 0.5820
+c1: step bF/b = 1.0075; momentum bF/b = 1.0757
+c1: step tF/t = 1.0118; momentum tF/t = 1.0338
+c1: step tF/b = 1.0062; momentum tF/b = 1.0462
+end 2026-12-13T19:22:45Z
+== 440-X-a051-check-m4 end 2026-12-13T19:22:45Z rc=0
