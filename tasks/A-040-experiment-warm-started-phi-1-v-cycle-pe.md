@@ -29,3 +29,4 @@ Card: kb/techniques/warm-start-pressure-correction.md (shortlist A-037 section, 
 
 ## Notes log
 - 2026-12-13 12:57 UTC aniruddh: created
+- 2026-12-13 13:05 UTC aniruddh: LOW PRIOR (2026-12-13 13:20 UTC): A-012 measured the existing warm starts (poisson.mg_guess previous/scaled = previous STAGE's increment) as worse than zero: 1.67 cycles to tol 1e-1 vs 1.00 (a012-mg-round3-m60x76x90-lab-12900k-2). Only the same-stage previous-step guess is untested; it needs one stored phi per stage. Step 1 (residual ratio) decides cheaply; expect a rejection. Re-ranked 4th (PR #133).
