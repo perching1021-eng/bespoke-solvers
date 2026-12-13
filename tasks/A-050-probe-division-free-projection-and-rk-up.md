@@ -39,3 +39,4 @@ updated: 2026-12-13
 - 2026-12-13 16:27 UTC aniruddh: claimed
 - 2026-12-13 16:54 UTC aniruddh: Queued 411 on lab-4 at 16:50 (A-049 timing passed); runs after 410.
 - 2026-12-13 17:05 UTC aniruddh: Job 411 (lab-4, 16:54-16:57): timing PASSES the 3 % bar: step both/rcp 0.9564 (-4.4 %; pred -4..-8 %), both/def 0.7388; default bitwise vs main. ctest 11/12: m3-dprc-mg-4 aborted because the test asked for mg on 1x2x2 (mg needs px x 1 x pz) - test config bug, fixed in 19090ea (2x1x2); re-check job 419 on lab-2 (after the v8 gates). Accuracy (both keys) only after A-049's accuracy passes.
+- 2026-12-13 18:24 UTC aniruddh: Run record a050-division-free-projection (job 411 timing: both/rcp 0.9564, -4.4 %, ranges disjoint; default bitwise; ctest 11/12 test-config error fixed in 19090ea, recheck 419 queued on lab-2 behind 416).
