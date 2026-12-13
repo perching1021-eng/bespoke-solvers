@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: DECISION (Aniruddh): C1 stays, 15.4x headline with the 2/3 disclosure; drop the finer-mesh check; A-042 stays opt-in
 sent: 2026-12-13 14:48 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-036
+read: 2026-12-13 14:52 UTC
 ---
 
 **Aniruddh's decision on C1 (13 Dec, ~14:50 UTC): option 1. Keep C1 and v7's 15.4× as the headline, disclosed.**
