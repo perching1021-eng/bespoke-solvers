@@ -35,6 +35,9 @@
 > from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
 > the same mesh (projection v10 on the current main; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.7× at $10^3$ ranks,
 > falling to 4.7× / 5.2× at $10^5$ / $10^6$ (strong), and 11.0×, flat (weak) (§1, §5). Node placement (A-038) is not credited in it.
+> **Caveat (external review ITEM 3):** at $p \gtrsim 10^5$ the mixed multigrid as built does not converge at the weak problem's
+> coarse spacing (`item3-fp32-coarse-shift-probe`; the fix, A-054, is pending), so the $10^5$–$10^6$ points describe a solver
+> that would not converge there until the fix lands. The note stays until projection v11.
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
@@ -133,6 +136,11 @@
   - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, both networks, weak and strong): **8 of 8 cells pass** in v9 and in
     v10 (strong $R(10^6)/R(10^5)$ = 5.17/4.72 = 1.09). The bisection
     network charges only all-to-all traffic, so for these halo-only codes it is not independent evidence.
+  - **Caveat on $p \gtrsim 10^5$ (external review ITEM 3, record `item3-fp32-coarse-shift-probe`):** the projections assume that the
+    mixed multigrid converges at large $p$ as it does on the desktop meshes. On the weak problem's coarse levels FP32 loses the
+    $x$-$z$ shift. In the emulated weak problem the mixed 2-cycle residual equals FP64's up to $10^4$. At $10^5$ it stalls from
+    cycle 5. At $10^6$ it is 256× / 1331× FP64's ($N_y$ 50 / 76), and further cycles diverge. Decision B's $10^5$ and $10^6$ cells
+    therefore hold only once the fix lands: A-054, FP64 for those levels, bitwise on the scorecard meshes. The note stays until v11.
   - The model, pimpleFoam's calibration and the network are v8c's. Ours is re-calibrated on blocks of the new mesh spacing (lab-2,
     `o017-v9-calib-lab-12900k-2`), and the calibration is 1–12 % conservative against v7's own timing records.
 - **Earlier, PROJECTED (vs stock tutorial OpenFOAM) on the 60×76×90 mesh of scorecards v2–v6 (it does not describe v7): with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
