@@ -38,3 +38,4 @@ updated: 2026-12-13
 - 2026-12-13 16:25 UTC aniruddh: D1 verdict: REMOVED (u'+ pooled -0.0036; B.3b 3/3 face, 3/3 centre; B.1 3/3); dt 0.229-0.230 vs predicted 0.187 (missed: CFL not x-limited). Record o020-finer-scorecard-mesh. D0 queued 16:23 UTC (402-404).
 - 2026-12-13 16:54 UTC aniruddh: D0 done 16:48 UTC: REDUCED (pooled u'+ +0.0050); record o020-finer-scorecard-mesh updated; table sent to orch 16:54. Nothing further queued for O-020.
 - 2026-12-13 17:02 UTC aniruddh: v8 candidate on D0 (Aniruddh via orch 16:35): prereg 17:01 (results/v8/prereg-v8.md); spec DRAFT PR #150; jobs lab-2 413/414/415 (gates, noise 0.26), d1 417 + lab-4 418 (step 0 + timing).
+- 2026-12-13 17:27 UTC aniruddh: 17:23 D0 v8 jobs stopped; 17:26 D1+recip candidate: prereg results/v8d1/prereg-v8d1.md; spec draft #152; jobs 421-425.
