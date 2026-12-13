@@ -1,0 +1,99 @@
+== 390-X-a043-check2-m2 slot X start 2026-12-13T15:04:48Z load 0.10
+5f1e230a solver(poisson_mg): A-043 test 3j: require no more agglomeration steps (fewer needs >= 4 ra
+a674e2a2 docs(report): ledger: v7/C1 refinement disclosure (2 of 3 realisations), §2 A-039/A-038/A-0
+== ctest a043 2026-12-13T15:04:52Z
+ctest rc=0
+100% tests passed out of 12
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [1x1x6 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 1x1x1 ranks] > 10x50x5 > 5x50x5
+      2 info: A-043 levels, aggGroup 4: 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+      1 info: A-043 levels, aggGroup 4: 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5
+     10 PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.34e-17 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 2.68e-17 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.10e-16 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.38e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      3 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 0 with aggGroup 4 vs 0)
+      3 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 1 with aggGroup 4 vs 1)
+      1 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 1 with aggGroup 4 vs 2)
+      2 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 2 with aggGroup 4 vs 2)
+      1 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 2 with aggGroup 4 vs 3)
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.00
+[     0.025s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.01
+[     0.023s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+x16 np 8 (4x1x2): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+[     0.001s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.01
+[     0.020s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+[     0.040s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.02
+[     0.058s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x4 -> 1x1x1 ranks] > 10x50x6 > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+x16 np 16 (4x1x4): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.06
+[     0.003s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.10
+[     0.003s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+stock np 8 (4x1x2): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.15
+[     0.000s r0 WARN ] multigrid span 1.15 > 1.10 on 4 x 1 x 4: the hierarchy's critical-path work is 15 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.38
+[     0.000s r0 WARN ] multigrid span 1.38 > 1.10 on 4 x 1 x 4: the hierarchy's critical-path work is 38 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 
+stock np 16 (4x1x4): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+x16-np8: per rank per step (mean calls, max calls over ranks, mean bytes), mg_agg_group 4 vs 2
+  Allreduce    calls     7.00 vs     7.00  max     7.00 vs     7.00  bytes           56 vs           56
+  Gather       calls     7.50 vs     9.00  max    12.00 vs    12.00  bytes        45000 vs        45000
+  Irecv        calls   793.00 vs   856.00  max   856.00 vs   940.00  bytes      6983050 vs      7016650
+  Isend        calls   793.00 vs   856.00  max   856.00 vs   940.00  bytes      6983050 vs      7016650
+  Scatter      calls     7.50 vs     9.00  max    12.00 vs    12.00  bytes        45000 vs        45000
+  Waitall      calls   394.50 vs   426.00  max   426.00 vs   468.00  bytes            0 vs            0
+x16-np16: per rank per step (mean calls, max calls over ranks, mean bytes), mg_agg_group 4 vs 2
+  Allreduce    calls     7.00 vs     7.00  max     7.00 vs     7.00  bytes           56 vs           56
+  Gather       calls     6.00 vs     7.50  max     6.00 vs    12.00  bytes        18000 vs        22500
+  Irecv        calls   772.00 vs   814.00  max   772.00 vs   940.00  bytes      4741420 vs      4783420
+  Isend        calls   772.00 vs   814.00  max   772.00 vs   940.00  bytes      4741420 vs      4783420
+  Scatter      calls     6.00 vs     7.50  max     6.00 vs    12.00  bytes        18000 vs        22500
+  Waitall      calls   384.00 vs   405.00  max   384.00 vs   468.00  bytes            0 vs            0
+stock-np8: per rank per step (mean calls, max calls over ranks, mean bytes), mg_agg_group 4 vs 2
+  Allreduce    calls     7.00 vs     7.00  max     7.00 vs     7.00  bytes           56 vs           56
+  Gather       calls     7.50 vs     9.00  max    12.00 vs    12.00  bytes        45000 vs        45000
+  Irecv        calls   505.00 vs   568.00  max   568.00 vs   652.00  bytes      1751040 vs      1784640
+  Isend        calls   505.00 vs   568.00  max   568.00 vs   652.00  bytes      1751040 vs      1784640
+  Scatter      calls     7.50 vs     9.00  max    12.00 vs    12.00  bytes        45000 vs        45000
+  Waitall      calls   250.50 vs   282.00  max   282.00 vs   324.00  bytes            0 vs            0
+stock-np16: per rank per step (mean calls, max calls over ranks, mean bytes), mg_agg_group 4 vs 2
+  Allreduce    calls     7.00 vs     7.00  max     7.00 vs     7.00  bytes           56 vs           56
+  Gather       calls     6.00 vs     7.50  max     6.00 vs    12.00  bytes        18000 vs        22500
+  Irecv        calls   484.00 vs   526.00  max   484.00 vs   652.00  bytes      1179840 vs      1221840
+  Isend        calls   484.00 vs   526.00  max   484.00 vs   652.00  bytes      1179840 vs      1221840
+  Scatter      calls     6.00 vs     7.50  max     6.00 vs    12.00  bytes        18000 vs        22500
+  Waitall      calls   240.00 vs   261.00  max   240.00 vs   324.00  bytes            0 vs            0
+  x16-np8 agg 2: levels None info.agg None span 1.00390625 grid None
+  x16-np8 agg 4: levels None info.agg None span 1.00625 grid None
+  x16-np16 agg 2: levels None info.agg None span 1.009375 grid None
+  x16-np16 agg 4: levels None info.agg None span 1.0234375 grid None
+  stock-np8 agg 2: levels None info.agg None span 1.0625 grid None
+  stock-np8 agg 4: levels None info.agg None span 1.1 grid None
+  stock-np16 agg 2: levels None info.agg None span 1.15 grid None
+  stock-np16 agg 4: levels None info.agg None span 1.375 grid None
+end 2026-12-13T15:06:28Z
+== 390-X-a043-check2-m2 end 2026-12-13T15:06:28Z rc=0

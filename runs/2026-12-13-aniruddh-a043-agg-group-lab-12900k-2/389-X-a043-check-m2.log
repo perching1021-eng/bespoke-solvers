@@ -1,0 +1,71 @@
+== 389-X-a043-check-m2 slot X start 2026-12-13T14:58:47Z load 0.00
+a793dfed solver(poisson_mg): A-043 poisson.mg_agg_group (opt-in, default 2): the smallest merge grou
+a674e2a2 docs(report): ledger: v7/C1 refinement disclosure (2 of 3 realisations), §2 A-039/A-038/A-0
+== ctest a043 2026-12-13T14:58:59Z
+ctest rc=8
+ 5/12 Test  #5: solver_m2 ........................***Failed   20.01 sec
+92% tests passed, 1 tests failed out of 12
+      2 FAIL merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 2 with aggGroup 4 vs 2)
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [1x1x6 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 info: A-043 levels, aggGroup 4: 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 1x1x1 ranks] > 10x50x5 > 5x50x5
+      2 info: A-043 levels, aggGroup 4: 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5
+      1 info: A-043 levels, aggGroup 4: 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5
+     10 PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.34e-17 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 1.37e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 2.68e-17 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > [1x1x2 -> 1x1x1 ranks] > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 40x50x30 > 20x50x15 > [2x1x3 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 0.00e+00 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [1x1x6 -> 1x1x3 ranks] > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > 20x50x15 > [1x1x3 -> 1x1x1 ranks] > 10x50x5 > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [2x1x2 -> 2x1x1 ranks] > 20x50x15 > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.10e-16 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > [2x1x3 -> 1x1x1 ranks] > 15x76x5 > 5x76x5)
+      1 PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.38e-17 relative; levels 60x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5)
+      3 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 0 with aggGroup 4 vs 0)
+      3 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 1 with aggGroup 4 vs 1)
+      1 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 1 with aggGroup 4 vs 2)
+      1 PASS merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps (largest difference 0.0e+00; agglomeration steps on rank 0: 2 with aggGroup 4 vs 3)
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.00
+[     0.022s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.01
+[     0.023s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+x16 np 8 (4x1x2): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.01
+[     0.019s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP
+[     0.001s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.02
+[     0.019s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [4x1x4 -> 1x1x1 ranks] > 10x50x6 > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+x16 np 16 (4x1x4): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.06
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 2, multigrid span 1.10
+[     0.004s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [4x1x2 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual
+stock np 8 (4x1x2): agg 4 vs 2: restart.bin IDENTICAL; branch default vs main: IDENTICAL; agg 2 (explicit) vs main: IDENTICAL
+x16-np8 2 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-x16-np8-agg2-s40/mpc/mpicount.json'
+x16-np8 4 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-x16-np8-agg4-s40/mpc/mpicount.json'
+x16-np16 2 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-x16-np16-agg2-s40/mpc/mpicount.json'
+x16-np16 4 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-x16-np16-agg4-s40/mpc/mpicount.json'
+stock-np8 2 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-stock-np8-agg2-s40/mpc/mpicount.json'
+stock-np8 4 missing [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a043-check-m2/run-a043-stock-np8-agg4-s40/mpc/mpicount.json'
+  x16-np8 agg 2: levels None info.agg None span 1.00390625 grid None
+  x16-np8 agg 4: levels None info.agg None span 1.00625 grid None
+  x16-np16 agg 2: levels None info.agg None span 1.009375 grid None
+  x16-np16 agg 4: levels None info.agg None span 1.0234375 grid None
+  stock-np8 agg 2: levels None info.agg None span 1.0625 grid None
+  stock-np8 agg 4: levels None info.agg None span 1.1 grid None
+end 2026-12-13T15:00:33Z
+== 389-X-a043-check-m2 end 2026-12-13T15:00:33Z rc=0
