@@ -41,3 +41,9 @@ does each point move as predicted?
 - The stock size is still slower than pimpleFoam at np 2 and 4 (0.78–0.88). The cuts help it least, because it is the smallest per
   rank. The headline is quoted at x16, as pre-registered since v2.
 - Speedups above are this card's. Nothing outside this card is a speedup claim.
+
+**Record fix (2026-12-13 20:05 UTC, ITEM 4 of the external review).** `card.json` was 0 bytes as recorded (the local copy too). It was
+regenerated from the same inputs: `bench/score.py` and `bench/eval/spec.json` at v6's main 4ce3d82 (worktree), this `manifest.json`,
+and `acc/`, `h590/`, `ref2/` = the `errors.json` of v4's gate records named above. The run's text output is **byte-identical** to
+`card.txt` (cmp), so `card.json` is the `--json` form of this card: spec 97270f69751e, overall PASS, claimable, replicated. No verdict,
+number or gate changed.
