@@ -1,0 +1,30 @@
+== 452-X-ofhyg-retime-d1 slot X start 2026-12-13T20:15:17Z load 0.00
+26064b08 bench(openfoam): timing hygiene mode in run_baseline.sh (OF_TIMING_HYGIENE, default 1): no 
+== controls pre 2026-12-13T20:15:17Z
+-- control pre-stock (hygiene 0) 20:15:17 load 0.08 pkg 36 C
+4x1          0.958947      1.0    1.000   1.00
+-- control pre-hyg (hygiene 1) 20:17:22 load 2.80 pkg 70 C
+4x1          0.918421      0.7    1.000   1.00
+== hygiene series start 2026-12-13T20:20:55Z load 0.68
+perf rc=0
+4x1          0.918421      0.7    1.651   0.41
+state of-x16-end 2026-12-13T20:41:43Z load 2.97 governor powersave cpu0-3_MHz 1554 pkg_C 72 pkg_throttle_count 306789
+manifest fragment: results/bench/perf-aniruddh-lab-12900k/manifest-perf.json
+== done 2026-12-13T20:41:43Z load 2.97 2.18 1.58
+== controls post 2026-12-13T20:43:13Z
+-- control post-hyg (hygiene 1) 20:43:13 load 0.66 pkg 42 C
+4x1          0.917895      0.2    1.000   1.00
+-- control post-stock (hygiene 0) 20:45:16 load 2.86 pkg 73 C
+4x1          0.962105      0.3    1.000   1.00
+control pre-stock: of_hygiene 0, s/step [0.95789, 0.95895, 0.96263], median 0.95895
+control pre-hyg: of_hygiene 1, s/step [0.91526, 0.91895, 0.91842], median 0.91842
+control post-hyg: of_hygiene 1, s/step [0.91789, 0.91737, 0.91789], median 0.91789
+control post-stock: of_hygiene 0, s/step [0.96316, 0.96211, 0.96211], median 0.96211
+PAIRED x16 np 4 (6 + 6): hygiene / stock = 0.9540  (stock median 0.96211, hygiene 0.91789)
+control pre-hyg vs series x16 np 4 0.91842: +0.00 % (rule +-3 %)
+control post-hyg vs series x16 np 4 0.91842: -0.06 % (rule +-3 %)
+series stock: np 1 0.06886 s (spread 0.7 %, of_hygiene 1), np 2 0.03976 s (spread 2.6 %, of_hygiene 1), np 4 0.02749 s (spread 1.8 %, of_hygiene 1)
+series x4: np 1 0.31897 s (spread 0.7 %, of_hygiene 1), np 2 0.21359 s (spread 1.3 %, of_hygiene 1), np 4 0.15590 s (spread 1.9 %, of_hygiene 1)
+series x16: np 1 1.51632 s (spread 0.3 %, of_hygiene 1), np 2 1.16053 s (spread 0.5 %, of_hygiene 1), np 4 0.91842 s (spread 0.7 %, of_hygiene 1)
+end 2026-12-13T20:47:23Z
+== 452-X-ofhyg-retime-d1 end 2026-12-13T20:47:23Z rc=0

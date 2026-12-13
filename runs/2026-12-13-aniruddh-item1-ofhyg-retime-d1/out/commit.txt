@@ -1,0 +1,1 @@
+26064b08 bench(openfoam): timing hygiene mode in run_baseline.sh (OF_TIMING_HYGIENE, default 1): no 
