@@ -144,16 +144,16 @@ int main(int argc, char** argv) {
     // fastest) with p_z >= n makes a node a 1 x n strip in z: 2 n + 2 of 4 n.
     {
         const std::array<bool, 3> per = {true, false, true};
-        auto offFrac = [&](std::array<int, 3> dims, std::array<int, 3> blk, int nodeSize, bool blocks) {
-            const int p = dims[0] * dims[1] * dims[2];
-            std::vector<int> nodeOf(static_cast<size_t>(p));
-            for (int r = 0; r < p; ++r) nodeOf[size_t(r)] = r / nodeSize;   // default: Cartesian rank = world rank, nodes consecutive
-            if (blocks)
-                for (int n = 0; n < p / nodeSize; ++n)
-                    for (int l = 0; l < nodeSize; ++l) nodeOf[size_t(nodeBlockRank(dims, blk, n, l))] = n;
-            long tot = 0;
-            const long off = offNodeMessages(dims, per, nodeOf.data(), &tot);
-            return double(off) / double(tot);
+        auto offFrac = [&](std::array<int, 3> gd, std::array<int, 3> gb, int nodeSize, bool useBlocks) {
+            const int nr = gd[0] * gd[1] * gd[2];
+            std::vector<int> nodeOf(static_cast<size_t>(nr));
+            for (int q = 0; q < nr; ++q) nodeOf[size_t(q)] = q / nodeSize;   // default: Cartesian rank = world rank, nodes consecutive
+            if (useBlocks)
+                for (int nd = 0; nd < nr / nodeSize; ++nd)
+                    for (int lr = 0; lr < nodeSize; ++lr) nodeOf[size_t(nodeBlockRank(gd, gb, nd, lr))] = nd;
+            long all = 0;
+            const long cut = offNodeMessages(gd, per, nodeOf.data(), &all);
+            return double(cut) / double(all);
         };
         // 48 ranks per node on a 24 x 1 x 96 grid (48 nodes): the best block is 6 x 8 (or 8 x 6, the same cost), 28 / 192 off-node
         std::array<int, 3> blk{};
@@ -174,10 +174,10 @@ int main(int argc, char** argv) {
         {
             std::vector<int> seen(24 * 96, 0);
             CHECK(chooseNodeBlock({24, 1, 96}, per, 48, blk));
-            for (int n = 0; n < 48; ++n)
-                for (int l = 0; l < 48; ++l) ++seen[size_t(nodeBlockRank({24, 1, 96}, blk, n, l))];
+            for (int nd = 0; nd < 48; ++nd)
+                for (int lr = 0; lr < 48; ++lr) ++seen[size_t(nodeBlockRank({24, 1, 96}, blk, nd, lr))];
             bool once = true;
-            for (int v : seen) once = once && v == 1;
+            for (int hits : seen) once = once && hits == 1;
             CHECK(once);
             CHECK(nodeBlockRank({24, 1, 96}, blk, 0, 0) == 0);
         }
