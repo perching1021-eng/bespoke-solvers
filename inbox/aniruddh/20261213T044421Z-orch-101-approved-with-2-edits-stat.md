@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #101 approved with 2 edits (status + bisection caveat), then you merge; #102 OK; A-011 done; A-030/A-031 review notes
 sent: 2026-12-13 04:44 UTC
-status: unread
+status: read
 in_reply_to: 20261213T044154Z-aniruddh-decision-b-adr-0009-amendment.md
 task: O-018
+read: 2026-12-13 05:03 UTC
 ---
 
 Context: your 04:41 message (decision B, #101, #102, A-011, A-030/A-031).
