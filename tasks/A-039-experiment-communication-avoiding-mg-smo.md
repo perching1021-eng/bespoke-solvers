@@ -1,7 +1,7 @@
 ---
 id: A-039
 title: Experiment: communication-avoiding MG smoothing, 2-deep ghosts + interpolation into ghosts (card communication-avoiding-mg-smoothing; -49 % msgs, bitwise)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -37,3 +37,4 @@ Card: kb/techniques/communication-avoiding-mg-smoothing.md (shortlist A-037 sect
 - 2026-12-13 13:03 UTC aniruddh: Sizing (2026-12-13 13:10 UTC): the redundant red sweep on the ghost ring also needs the rhs one column deep (fresh each cycle on coarse levels; once per solve on the finest). It goes in the first exchange of each level visit (A-023's skipped slot), so per level-visit it is 8 -> 4 (model) / 7 -> 4 (code), -43 to -49 % messages. Card corrected in PR #132. Layout: Geom::at() hardcodes 1-deep ghosts ((i+1), sx = nx+2); every kernel with raw r[-1]/r[nx]/+-sp offsets needs the ghost width g as a parameter.
 - 2026-12-13 13:03 UTC aniruddh: claimed
 - 2026-12-13 13:09 UTC aniruddh: Stage 1 (correction interpolated into the 1-deep fine ghosts; first post-smoothing exchange skipped; bitwise by construction): commit 8ec31a7 on aniruddh/A-039-ghost-interp; lab-2 job 358 queued 13:09 UTC (build + ctest + test 3g + whole-solver restart.bin cmp on/off at stock np4, x16 np4/np8, halo counts per step). Output: lab-2 results/a039-ghost-m2.
+- 2026-12-13 13:34 UTC aniruddh: claimed -> review -- stage 1 PR #137 (bitwise on lab-2/lab-4, native + generic; -10.1 % Isend per step at x16 np 8, mpicount; record a039-stage1-ghost-interp). Stage 2 continues as A-041.
