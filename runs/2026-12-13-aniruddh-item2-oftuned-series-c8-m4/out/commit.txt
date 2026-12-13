@@ -1,0 +1,2 @@
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned C8 = D* + nCorrectors 1: the S2 (point estimate) selection: FOAM_SET [system/fvSolution:PIMPLE/nCorrectors=1], DECOMP_N [4=2 1 2,2=1 1 2]
