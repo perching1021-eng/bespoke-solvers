@@ -40,7 +40,7 @@ builds the manifest from registered records only, pre-registered with orch (A-02
 1. **What moved the headline from 0.96× (v3) to 1.43×:** ours at x16 np 4 went from 866.4 to 587.3 ms/step on d1 (−32 %). pimpleFoam,
    the meshes, the windows and the gates are unchanged. Two changes were measured separately:
    - mixed-precision cycles (A-024): x16 np 4 solve −38 %, `a016-x16-mixed-lab-12900k-4`;
-   - A-005's vectorised rhs: `momentum` −48 %, `a005-rhs-split-lab-12900k-4`.
+   - A-005's vectorised rhs: `momentum` −48 % at stock np 1, `a005-rhs-split-lab-12900k-4`.
 
    Their effects on the full step are not separated in this card.
 2. **v4 beats v2's FFT card (1.26×) at the headline point on one desktop.** The pressure solve is the multigrid, the asymptotic route
