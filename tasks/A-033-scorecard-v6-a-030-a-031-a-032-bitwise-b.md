@@ -102,3 +102,4 @@ since the effects were measured separately and the binaries differ.
 - 2026-12-13 06:35 UTC aniruddh: timing queued 06:4x UTC on the 4ce3d82 bundle build (wt-a033 verified at 4ce3d82 on both): d1 job 336, lab-4 job 185 (orch OK 06:15).
 - 2026-12-13 07:10 UTC aniruddh: Done: scorecard-v6-a033 CLAIMABLE 1.72x (d1) / 1.76x (lab-4); timing a033-v6perf-lab-12900k{,-4}; per-point v6/v5 next to the predictions in the record (x16 np4 0.880/0.874 vs 0.877). Next: ledger §1 row + T-020 headline (docs PRs).
 - 2026-12-13 07:18 UTC aniruddh: claimed -> done -- scorecard-v6-a033 CLAIMABLE 1.72x/1.76x; ledger §1 #116; T-020 updated
+- 2026-12-13 07:21 UTC orch: done -> done -- scorecard-v6-a033 verified by orch: spec sha 97270f69751e; §1-2 identical to v5; CLAIMABLE 1.72x d1 / 1.76x lab-4, replication 2 %; controls -0.33/+0.22 %; picks as pre-registered; build 4ce3d82 (bundle); step ratios within ±2 % of predictions
