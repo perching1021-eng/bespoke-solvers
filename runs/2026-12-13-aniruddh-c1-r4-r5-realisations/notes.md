@@ -31,7 +31,7 @@ B.3b rows exactly (face +0.0148 / 0.0121, centre +0.0258 / 0.0128).
   Per-run tolerance 2√(σ_b² + σ_r²) = 0.0136: R1 and R3 exceed it, R2, R4 and R5 do not. For the mean change, 2√((σ_b² + σ_r²)/5) = 0.0061 < +0.0107:
   the worsening is real at this resolution (the cancellation of `cell-ratio.md`), and the spec's per-run test catches it in 1 of 5 realisations.
 - Centre statistic: passes in 1 of 5 (R2), pooled +0.0227 ± 0.0019 (se).
-- $\mathrm{Re}_\tau$ base / refined: R4 400.2 / 399.5, R5 400.1 / 399.7 (R1 400.9 / 398.3, R2 402.1 / 399.6).
+- $\mathrm{Re}_\tau$ base / refined: R4 399.5 / 400.2, R5 400.1 / 399.7 (corrected 15:19 UTC: R4 was first written swapped) (R1 400.9 / 398.3, R2 402.1 / 399.6).
 
 Files: `R4/`, `R5/` (profiles, run.json, restart.txt, log.txt, `eval/` with cards and manifests), `pooled_r1_r5.json` (all five, both statistics),
 `job-386.log`, `job-387.log`, `scripts/`.
