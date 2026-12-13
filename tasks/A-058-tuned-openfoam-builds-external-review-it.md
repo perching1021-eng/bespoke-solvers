@@ -24,3 +24,4 @@ A card vs the tuned build only if it passes the accuracy gate. A build takes abo
 - 2026-12-13 21:30 UTC aniruddh: claimed
 - 2026-12-13 21:30 UTC aniruddh: lab-2 job 465 (started ~21:33 UTC): -march=native build as separate platform linux64GccDPInt32OptNative (rules c++OptNative/cOptNative like OptKNL); output results/of-native-build-m2 on lab-2; Opt platform md5-checked unchanged. Evaluation (accuracy + paired timing) to be pre-registered before any run.
 - 2026-12-13 21:37 UTC aniruddh: pre-registration results/of-native/prereg-a058-native.md sent to orch 21:36 UTC; evaluation = lab-2 job 466 (queued behind build 465): rounding check, ABBA paired timing x16/stock np 4, run_accuracy native; output results/of-native-eval-m2 on lab-2
+- 2026-12-13 21:40 UTC aniruddh: SPDP pre-registration results/of-native/prereg-a058-spdp.md sent to orch 21:41 UTC (v2606 SPDP = FP32 scalar + FP64 solveScalar); build = lab-2 job 467 after 466, output results/of-spdp-build-m2
