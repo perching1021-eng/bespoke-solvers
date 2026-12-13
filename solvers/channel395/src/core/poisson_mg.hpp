@@ -31,6 +31,7 @@
 #include <mpi.h>
 #include <array>
 #include <complex>
+#include <functional>
 #include <string>
 #include <vector>
 #include "decomp.hpp"
@@ -52,6 +53,7 @@ struct MgOptions {
     bool fusedSmooth = true;   // A-030: each sweep's two colours in one pass over the level (bitwise identical; false: two passes)
     double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
                                      // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
+    bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
 };
 
 class PoissonMG {
@@ -66,6 +68,11 @@ public:
     // rhs: interior read (X layout). phi: interior set; ghosts untouched (exchange them after). guessScale: with warm, the first
     // iterate is guessScale x the previous solution (e.g. the ratio of RK stage lengths for a pressure increment).
     void solve(const Field& rhs, Field& phi, double guessScale = 1.0);
+    // A-032: the same solve with the rhs produced one x row at a time: rhsRow(j, k, row) writes the n[0] interior values of row
+    // (j, k) into row, in place of rhs(0..n[0]-1, j, k). Lets the caller compute the rhs straight into the solver's own array (no
+    // rhs Field written and read back). Results are bitwise those of solve(Field) on a Field holding the same values.
+    using RowFn = std::function<void(int j, int k, double* row)>;
+    void solve(const RowFn& rhsRow, Field& phi, double guessScale = 1.0);
 
     // Counters over all solves so far (this rank).
     long solves() const { return solves_; }
@@ -137,6 +144,7 @@ private:
     template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
+    template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l);   // A-031: residual + restrictTo, one pass
     template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);

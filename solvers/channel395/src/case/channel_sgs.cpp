@@ -3,8 +3,11 @@
 // CMakeLists.txt): with errno semantics std::sqrt keeps a call path for negative arguments and the loop stays scalar; without them it is
 // one vector square root. The flag changes no result (sqrt is correctly rounded either way; only errno is not set).
 //
-// The expressions are updateNut's, term for term and in the same order: the accessors below take the same absolute (i, j, k) indices,
-// so the results are bitwise those of updateNut (checked by tests/restart_test.sh and the A-034 identity runs).
+// The expressions are updateNut's, term for term and in the same order: the accessors below take the same absolute (i, j, k) indices.
+// The results are NOT bitwise those of updateNut under GCC's default -ffp-contract=fast: the vector loop contracts different
+// multiply-adds into FMAs than the scalar loop (with -ffp-contract=off the two are identical, lab-2 job 345). The difference is
+// rounding (~4e-16 after 12 steps); tests/restart_test.sh checks it to 1e-12, and the accuracy gate passed on it (A-035,
+// run record a035-wale-simd-acc-60x76x90-lab-12900k-2).
 #include <cmath>
 #include "channel.hpp"
 

@@ -95,38 +95,74 @@ void Channel::nuGhosts() {
 }
 
 // §4 steps 3-4: L phi = div(U)/adt, U -= adt * G phi, p += phi.
+// A-032 (P_.projectionFused): the same arithmetic in fewer passes over memory, bitwise identical results:
+//  - with multigrid the divergence is computed row by row straight into the solver's rhs (no div_ written and read back);
+//  - p += phi on the interior is done in the correction loop, which already reads phi (the ghosts get it in a thin loop after);
+//  - with flow-rate forcing, this rank's bulk() sum is taken row by row right after each corrected row of u is written, in
+//    bulk()'s order (k, j, i), so step() can skip bulk()'s separate pass over u.
 void Channel::project(double adt) {
     core::exchange(U, d_);   // the divergence needs the +1 neighbours (faces only)
     const Field &u = U[0], &v = U[1], &w = U[2];
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
-    for (int k = 0; k < n2; ++k)
-        for (int j = 0; j < n1; ++j) {
-            const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
-            for (int i = 0; i < n0; ++i) {
-                const double vt = topRow ? 0.0 : v(i, j + 1, k);
-                div_(i, j, k) = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
-                                 (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
-            }
+    const bool fused = P_.projectionFused;
+    auto divRow = [&](int j, int k, double* D) {
+        const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
+        for (int i = 0; i < n0; ++i) {
+            const double vt = topRow ? 0.0 : v(i, j + 1, k);
+            D[i] = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) + (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
         }
+    };
+    if (!(fused && mg_))
+        for (int k = 0; k < n2; ++k)
+            for (int j = 0; j < n1; ++j) divRow(j, k, &div_(0, j, k));
     const double ts = MPI_Wtime();
     if (mg_) {   // phi is the pressure increment over the stage: scale the previous one by the stage-length ratio
-        mg_->solve(div_, phi_, P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0);
+        const double gs = P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0;
+        if (fused) mg_->solve(core::PoissonMG::RowFn(divRow), phi_, gs);
+        else mg_->solve(div_, phi_, gs);
         mgLastAdt_ = adt;
     }
     else poisson_->solve(div_, phi_);
     timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);
     Field &uu = U[0], &vv = U[1], &ww = U[2];
+    const bool sumBulk = fused && P_.forcing == Forcing::FlowRate;
+    double bs = 0;
     for (int k = 0; k < n2; ++k)
-        for (int j = 0; j < n1; ++j)
+        for (int j = 0; j < n1; ++j) {
             for (int i = 0; i < n0; ++i) {
                 uu(i, j, k) -= adt * (phi_(i, j, k) - phi_(i - 1, j, k)) / dx_;
                 if (j >= j0v_) vv(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j - 1, k)) / h(j);
                 ww(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j, k - 1)) / dz_;
             }
+            if (fused) {
+                double* P = &p(0, j, k);
+                const double* F = &phi_(0, j, k);
+                for (int i = 0; i < n0; ++i) P[i] += F[i];
+            }
+            if (sumBulk) {
+                const double* U0 = &uu(0, j, k);
+                for (int i = 0; i < n0; ++i) bs += U0[i] * dy(j);
+            }
+        }
     // p += phi everywhere, ghosts included, so p's ghosts stay current without
     // another exchange (only face ghosts are ever read).
-    for (size_t n = 0; n < p.v.size(); ++n) p.v[n] += phi_.v[n];
+    if (!fused)
+        for (size_t n = 0; n < p.v.size(); ++n) p.v[n] += phi_.v[n];
+    else   // the interior is done above; here the ghost cells: whole rows outside [0, n1) x [0, n2), else i = -1 and i = n0
+        for (int k = -1; k <= n2; ++k)
+            for (int j = -1; j <= n1; ++j) {
+                double* P = &p(-1, j, k);
+                const double* F = &phi_(-1, j, k);
+                if (j < 0 || j >= n1 || k < 0 || k >= n2)
+                    for (int i = 0; i < n0 + 2; ++i) P[i] += F[i];
+                else {
+                    P[0] += F[0];
+                    P[n0 + 1] += F[n0 + 1];
+                }
+            }
+    bulkSum_ = bs;
+    bulkFresh_ = sumBulk;
 }
 
 // §7: WALE (Nicoud & Ducros 1999) in OpenFOAM's form (WALE.C):
@@ -220,6 +256,7 @@ void Channel::step() {
     if (last) pressureGuess(dt);
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
+        bulkFresh_ = false;   // A-032: only a projection in this stage makes bulkSum_ current (init's project() included)
         double t0 = MPI_Wtime();
         fillGhosts();
         double t1 = MPI_Wtime();
@@ -258,7 +295,9 @@ void Channel::step() {
             ++timers.projections;
         }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
-            const double shift = P_.Ubar - bulk();
+            // A-032: if this stage projected, project() already summed bulk()'s terms in bulk()'s order
+            const double shift = P_.Ubar - (bulkFresh_ ? bulkOf(bulkSum_) : bulk());
+            bulkFresh_ = false;
             for (double& x : U[0].v) x += shift;
             shiftSum += shift;
         }
@@ -277,7 +316,11 @@ double Channel::bulk() {
     for (int k = 0; k < d_.n[2]; ++k)
         for (int j = 0; j < d_.n[1]; ++j)
             for (int i = 0; i < d_.n[0]; ++i) s += U[0](i, j, k) * dy(j);
-    return core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length);
+    return bulkOf(s);
+}
+
+double Channel::bulkOf(double localSum) {
+    return core::gSum(localSum, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length);
 }
 
 double Channel::maxDiv() {
