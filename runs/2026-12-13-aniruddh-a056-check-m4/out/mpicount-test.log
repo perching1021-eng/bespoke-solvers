@@ -1,0 +1,4 @@
+make: Entering directory '/home/aniruddhs/bespoke-solvers/results/wt-a056/bench/mpicount'
+python3 check_mpicount.py
+check_mpicount: passed (injected 80.2 ms, wall +73.6 ms)
+make: Leaving directory '/home/aniruddhs/bespoke-solvers/results/wt-a056/bench/mpicount'

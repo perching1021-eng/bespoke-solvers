@@ -1,0 +1,2 @@
+cfc4b3e1 solver(decomp): A-056 do not free the communicator while an exception unwinds (collective f
+0c58ca06 docs(report): ledger: ITEM 3 caveat on the v9/v10 projections at p >= 1e5 (mixed multigrid 

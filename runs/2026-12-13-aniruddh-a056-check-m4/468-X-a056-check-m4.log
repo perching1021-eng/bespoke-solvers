@@ -1,0 +1,41 @@
+== 468-X-a056-check-m4 slot X start 2026-12-13T23:02:06Z load 0.89
+cfc4b3e1 solver(decomp): A-056 do not free the communicator while an exception unwinds (collective f
+0c58ca06 docs(report): ledger: ITEM 3 caveat on the v9/v10 projections at p >= 1e5 (mixed multigrid 
+== ctest a056 2026-12-13T23:02:20Z
+ctest rc=0
+100% tests passed out of 13
+mpicount test rc=0 make: Leaving directory '/home/aniruddhs/bespoke-solvers/results/wt-a056/bench/mpicount'
+== bitwise 2026-12-13T23:03:22Z
+restart.bin c1 (40 steps, np 4) branch vs main: IDENTICAL
+restart.bin d1 (40 steps, np 4) branch vs main: IDENTICAL
+restart.bin x16 (40 steps, np 4) branch vs main: IDENTICAL
+format ch395-restart 2
+fields u v w p
+mesh 40 50 48 4 2 2
+grid 0316f866e92fcb41
+decomp 1 1 4
+precision momentum.tendency_fp32=0 poisson.mg_precision=mixed
+commit cfc4b3e1a6
+checksum b0850fa4f229b821
+bytes 3072000
+tmp files left: 0
+== timing start 2026-12-13T23:04:35Z load 0.79
+== timing end 2026-12-13T23:12:20Z
+a056: ms/step median 126.577 (n=6, 126.395-126.807), io per step 0.4570 ms (per run 137.1 ms), step-io 126.122
+main56: ms/step median 126.460 (n=6, 126.409-127.079), io per step 0.4135 ms (per run 124.0 ms), step-io 126.052
+branch/main: step 1.0009; step-io 1.0006; io per run +13.0 ms
+== mpicount 2026-12-13T23:12:20Z
+Allreduce    calls/rank old      193.0 new      193.0   bytes/rank old           1760 new           1760
+Barrier      calls/rank old        1.0 new        1.0   bytes/rank old              0 new              0
+Bcast        calls/rank old        6.0 new        6.0   bytes/rank old           3908 new           3908
+Gather       calls/rank old      229.0 new      229.0   bytes/rank old        1596000 new         798004  <- changed
+Irecv        calls/rank old    11364.0 new    10850.0   bytes/rank old      308841000 new      287069000  <- changed
+Isend        calls/rank old    11364.0 new    10850.0   bytes/rank old      308841000 new      287069000  <- changed
+Scatter      calls/rank old      228.0 new      228.0   bytes/rank old        1596000 new         798000  <- changed
+Self_recv    calls/rank old        0.0 new      514.0   bytes/rank old              0 new       21772800  <- changed
+Self_send    calls/rank old        0.0 new      514.0   bytes/rank old              0 new       21772800  <- changed
+Waitall      calls/rank old     5631.0 new     5631.0   bytes/rank old              0 new              0
+of mpicount rc=0
+pimpleFoam x16 np 4, new library: Self_send 0 Null_p2p 0 Isend 27069
+end 2026-12-13T23:12:54Z
+== 468-X-a056-check-m4 end 2026-12-13T23:12:54Z rc=0
