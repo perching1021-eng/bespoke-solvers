@@ -19,7 +19,6 @@ No change to defaults, cards or the headline unless stated.
     (slug truncated to `...-vs-tuned`) **8.90× / 8.99×**. Caveat disclosed in the notes: D\* is 1–3 % slower at stock size, so stock points
     are up to ~3 % generous; the headline is unaffected. Reported to orch 22:02.
   - Desk bracket `item2-tunedOF-projection-desk`: D\* moves v10 ~−4 %; C4 narrows strong p ≥ 1e5 to 2.9–4.4× (1e5), 1.8–5.1× (1e6).
-
   - **Sensitivities (reported, not the baseline; both fail the primary accuracy rule):** S1 = C4 (pFinal relTol 0.05): series
     `item2-oftuned-series-c4-d1/-m4` (paired 0.794 / 0.797), cards `scorecard-v7-vs-tunedOF-S1-c4` **11.66× / 12.10×**,
     `scorecard-v8cand-vs-tunedOF-S1-c4` 7.26× / 7.34×. S2 = C8 (nCorrectors 1): series `-c8-d1/-m4` (0.834 / 0.833), cards
@@ -37,7 +36,7 @@ No change to defaults, cards or the headline unless stated.
   (SPDP eval: solve check (both continuity maxima <= 10x DP, no maxIter hit), ABBA, accuracy; out `results/of-spdp-eval-m2`).
   Pre-regs `results/of-native/prereg-a058-{native,spdp}.md`. Judge accuracy on the laptop:
   `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent native=<fetched native-prof> --out <dir>`.
-  Decision per pre-reg: adopt as sensitivity series (d1 + lab-4 builds needed: their trees lack applications/ too) iff checks pass and x16 ratio <= 0.97.
+  Decision per pre-reg: adopt as sensitivity series (d1 + lab-4 builds needed; lab-4's tree lacks applications/ too, d1's has it) iff checks pass and x16 ratio <= 0.97.
 - **A-056 robustness batch:** draft PR **#170** (CI green; worktree `results/wt-a056`). Lab check job **468** now running on lab-4
   (bitwise restart c1/d1/x16, ctest -Werror, ABBA io timing, mpicount old vs new; out `results/a056-check-m4`). After it: register
   `a056-check-m4`, add the addendum `/tmp/.../pr170-addendum.md` content (copy in `results/a056/self-null-analysis.md`) to the PR body,
