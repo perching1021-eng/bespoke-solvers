@@ -269,7 +269,9 @@ Notes on the scorecards:
   - x16 np 4: 9.58× (d1) / 9.66× (lab-4) $= 20.1 / 20.3 \cdot \frac{1}{2.40} \cdot \frac{0.2287}{0.2}$. Cost per cell-step is 12–14 % lower than v7's,
     but the cell ratio (2.40 against 1.60) and Δt (0.2287 against 0.2839) give back more.
   - Pre-registered 10.68× / 11.05× (±10 %): **missed on the slow side**. A-049's step factor (0.777 at C1 np 4) does not hold at x16 np 4,
-    where `momentum` is still 35 % of the step (hypothesis, untested: DRAM-bound with 4 ranks at x16).
+    where `momentum` is still 35 % of the step. A-046 step 1 (run record `a046-momentum-roofline`) explains it: with the key on, `momentum`
+    at x16 np 4 costs 23.3 core-ns per cell-stage against an in-cache floor of 7.6–8.0, implying 84–96 % of lab-4's measured triad bandwidth.
+    With the divisions gone, DRAM bandwidth bounds it there, so the key saves less (29.6 → 23.3 core-ns, −21 %, against −60 % at x16 np 1).
   - Three stock points first failed the 5 % spread rule (short ~5 s runs; d1 throttling). One stock re-time on both machines, with the
     rule fixed before it ran (orch, 17:52 / 17:58 UTC), passed; both series are registered.
   - Verified by orch (18:21 UTC) as a CLAIMABLE candidate. Side by side; the decision is Aniruddh's, and draft #152 stays unmerged until then:
