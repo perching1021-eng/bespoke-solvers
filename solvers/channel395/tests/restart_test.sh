@@ -7,7 +7,8 @@
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
 # Also (A-038): run.node_blocks true == false, bitwise (virtual nodes, multigrid; below).
-# Also (A-042): poisson.reductions_fused true vs false, NOT bitwise (below).
+# Also (A-042): poisson.reductions_fused true vs false, NOT bitwise (below); and a restart with the v7 multigrid keys (mixed precision)
+# is exact with the key on and off (bitwise, below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
@@ -204,5 +205,37 @@ PY
       fail=1
     fi
   fi
+done
+# A-042 (orch's review): a restart with the scorecard's multigrid keys (v7: guess zero, 2 fixed V-cycles, the MIXED default precision,
+# adaptive dt) is exact, with poisson.reductions_fused on and off: 20 steps == 10 + restart + 10, bitwise. The fused bulk is summed and
+# used within one stage (its fresh flag is reset at every stage), so no reduction result crosses a step boundary.
+for n in 1 4; do
+ for v in false true; do
+  d=$out/mgrestart-np$n-fused-$v
+  rm -rf "$d"
+  mkdir -p "$d/full" "$d/half" "$d/resumed"
+  mgrun() {  # mgrun <outdir> <steps> [more options]
+    local o=$1 s=$2; shift 2
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps "$s" -save "$s" \
+      -stats 1000 -log "$s" -out "$o" --set time.cfl=1 --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 \
+      --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set poisson.reductions_fused=$v "$@" >"$o/stdout.txt" 2>&1
+  }
+  mgrun "$d/full" 20 -init laminar && mgrun "$d/half" 10 -init laminar && mgrun "$d/resumed" 10 -init "restart:$d/half/restart.bin"
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (a run failed, rc=%s; see %s/*/stdout.txt)\n' "$v" "$n" "$rc" "$d"
+    fail=1
+  elif [ "$v" = true ] && ! grep -q "Reductions: the flow-rate bulk rides" "$d/resumed/stdout.txt"; then
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (the key did not take effect)\n' "$v" "$n"
+    fail=1
+  elif cmp -s "$d/full/restart.bin" "$d/resumed/restart.bin" &&
+       [ "$(cat "$d/full/restart.txt")" = "$(cat "$d/resumed/restart.txt")" ]; then
+    printf 'PASS  restart-mg-fused-%-5s ranks=%-2s (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)\n' "$v" "$n"
+  else
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (restart.bin or restart.txt differ: %s/full vs %s/resumed)\n' "$v" "$n" "$d" "$d"
+    fail=1
+  fi
+ done
 done
 exit $fail
