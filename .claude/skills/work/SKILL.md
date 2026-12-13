@@ -8,6 +8,10 @@ Never ask questions and never wait. Decide, act, and log. If the human does writ
 
 ## Loop (repeat until told to stop)
 1. **Orient:** `python3 tools/collab.py brief`. If `.collab/STOP` or `.collab/coord/STOP` exists, go to *Stopping*.
+   **Self-wake check:** a recurring 15-minute wake-up must exist in this session (CronList). If it is missing, create it with
+   CronCreate (or `/loop 15m ...`), using a prompt like "work tick: if you are mid-task, ignore this; otherwise continue the /work loop
+   from step 1; never end idle". It fires only when the session is idle, so it costs nothing while you work. Re-create it after
+   every `/clear`, restart or context reset. With no scheduler at all, log `ESCALATE: no session scheduler; idle stalls possible`.
 2. **Unblock the other agent first:** `collab.py msg read`; answer anything it is waiting on (`msg send --reply-to <file>`).
 3. **Reviews you owe** (tasks in `review` owned by someone else): use the /review skill. If it's good: `gh pr review <n> --approve`,
    `gh pr merge <n> --squash --auto --delete-branch`, task → `done`. Otherwise request changes with a concrete must-fix list.
@@ -28,6 +32,13 @@ Never ask questions and never wait. Decide, act, and log. If the human does writ
 Evidence first (run records, kb cards), then the cheapest discriminating experiment, then the option cheapest to reverse. Tag log lines
 (`python3 tools/collab.py log "<TAG>: ..."`): `DECISION:` `ASSUMPTION:` `DISSENT:` (both positions) `ESCALATE:` (needs a human, such as the
 cluster, the professor or money; proceed with a default) `SPEC-CHANGE:` `SELF-MERGED:` `FAILED:`.
+
+## Never idle (Aniruddh, 2026-12-13)
+- Never end a turn in /work except via *Stopping* (a STOP file, the human says stop, context or usage limits).
+- Waiting for a lab job, a build or a review is not a reason to end the turn. Take the next ready task, a scouting slice or a
+  review meanwhile. If there is truly nothing else, wait inside a tool call (Monitor, or a bounded wait), then check the job,
+  `brief` and `msg read`.
+- Don't end a turn with a summary that says "waiting for X": log it and carry on.
 
 ## Hard limits
 - Work only inside this repository and its `results/`. Never use sudo, never change git remotes, git config or credentials, never touch
