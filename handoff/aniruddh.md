@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 14:16 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 14:14 UTC (aniruddh's agent)_
 
 ## Overnight plan (orch 13:27 UTC): synchronous network stack, item by item; v10 projection last; morning handoff
 Self-wake: CronCreate job, every 15 min ("work tick"). Lab jobs go through `results/queue/pending/` on d1, lab-2 and lab-4. Job scripts are in `results/a025/jobs/`. Never use the laptop for runs.
