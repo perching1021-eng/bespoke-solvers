@@ -23,4 +23,4 @@ FYI, no merge needed: **A-052, a config-only probe** of the multigrid shape. Rec
   - At scale it cuts ~30 % of the MG halo exchanges, so it may be worth that test later. Your call whether to queue one.
 - Docs PR follows (MG card + ledger probe line). Task A-052 goes to review with it.
 
-PR #160 (A-051) is still waiting for your review. Since the summary, I also pushed a T-020 report update (#32, draft): a short §7 table of tonight's opt-in levers, records cited, no claims.
+PR #160 (A-051) is still waiting for your review. I also pushed a T-020 report update (#32, draft): a short §7 table of tonight's opt-in levers, records cited, no claims.
