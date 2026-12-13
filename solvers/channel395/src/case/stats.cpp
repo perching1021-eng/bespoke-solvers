@@ -57,6 +57,8 @@ void Stats::sample(Channel& c, double wt) {
                 s[NUT] += wt * (c.nu(i, j, k) - nu0);
                 s[UUF] += wt * (u(i, j, k) * u(i, j, k));   // u's own face i - 1/2: same y as the centre
                 s[WWF] += wt * (w(i, j, k) * w(i, j, k));   // w's own face k - 1/2: same y as the centre
+                s[VF] += wt * v(i, j, k);                    // v's own face j - 1/2 (the wall face holds 0)
+                s[VVF] += wt * (v(i, j, k) * v(i, j, k));
             }
         }
     win.wallSum += wt * c.wallShear();
@@ -68,8 +70,11 @@ void Stats::sample(Channel& c, double wt) {
 // (<u'u'> = <uu> - <u>^2, ...), then the two halves of the channel are folded onto the lower wall:
 // U, uu, vv, ww, nut are symmetric about the centreline, uv is antisymmetric (it keeps the lower wall's
 // sign, as in the DNS files).
-// face (O-019): uu and ww are the variances of the face values themselves. Their plane means equal the centre means (periodic in x
-// for u, in z for w), so they are centred with the same <u>, <w>. v's faces sit at other y, so vv (and U, uv, nut) are unchanged.
+// face (O-019): uu, vv, ww are the variances of the face values themselves. u's and w's plane means equal the centre means (periodic
+// in x for u, in z for w), so they are centred with the same <u>, <w>. v's faces sit at the y-faces: its variance is formed there
+// (centred with the face mean) and the *profile* is interpolated linearly in y to the centres (the top wall face, not sampled, has
+// v = 0), as compare.py interpolates every profile to MKM's points. U, uv and nut are as in profile.csv: uv needs u and v at one
+// point, so each is averaged once, as there.
 void Stats::writeCsv(const std::string& path, const double* all, const Window& w, const Channel& c,
                      const std::string& solver, const char* label, bool face) const {
     FILE* f = std::fopen(path.c_str(), "w");
@@ -92,20 +97,27 @@ void Stats::writeCsv(const std::string& path, const double* all, const Window& w
     std::fprintf(f, "# averaging: t0=%.6f, t1=%.6f, samples=%ld, steps=%ld\n", w.t0, w.t1, w.nSample, w.nForce);
     std::fprintf(f, "# window: %s\n", label);
     if (face)
-        std::fprintf(f, "# statistic: uu, ww = variances of u and w at their own faces (no centre average, O-019); U, vv, uv, nut "
-                        "as profile.csv\n");
+        std::fprintf(f, "# statistic: uu, vv, ww = variances of u, v, w at their own faces (no centre average; vv formed at the "
+                        "y-faces, profile interpolated linearly to the centres; O-019); U, uv, nut as profile.csv\n");
     std::fprintf(f, "# columns: y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy "
                     "viscosity (extra)\n");
     std::fprintf(f, "y_over_delta,U,uu,vv,ww,uv,nut\n");
     auto m = [&](int j, int q) { return all[size_t(j) * NQ + q] / n; };
     auto centred = [&](int j, int qq, int a, int b) { return m(j, qq) - m(j, a) * m(j, b); };
+    // face: v's variance at face j (node[j]); face Ny is the top wall (v = 0), then linear in y to centre j
+    auto vvFace = [&](int jf) { return jf >= Ny ? 0.0 : centred(jf, VVF, VF, VF); };
+    auto vvAt = [&](int j) {
+        if (!face) return centred(j, VV, V, V);
+        const double t = (ay.centre[j] - ay.node[j]) / (ay.node[j + 1] - ay.node[j]);
+        return (1 - t) * vvFace(j) + t * vvFace(j + 1);
+    };
     for (int j = 0; j < (Ny + 1) / 2; ++j) {
         const int jp = Ny - 1 - j;   // mirror row (== j for the middle row of an odd Ny)
         const double yod = 0.5 * ((ay.centre[j] - y0) + (y1 - ay.centre[jp])) / h;
         const double U_ = 0.5 * (m(j, U) + m(jp, U));
         const int qu = face ? UUF : UU, qw = face ? WWF : WW;
         const double uu = 0.5 * (centred(j, qu, U, U) + centred(jp, qu, U, U));
-        const double vv = 0.5 * (centred(j, VV, V, V) + centred(jp, VV, V, V));
+        const double vv = 0.5 * (vvAt(j) + vvAt(jp));
         const double ww = 0.5 * (centred(j, qw, W, W) + centred(jp, qw, W, W));
         const double uv = 0.5 * (centred(j, UV, U, V) - centred(jp, UV, U, V));
         const double nut = 0.5 * (m(j, NUT) + m(jp, NUT));
@@ -157,11 +169,12 @@ bool Stats::write(const std::string& dir, const Channel& c, const std::string& s
         std::fprintf(f, "# mean_force %.8e  utau_force %.8e   (utau^2 = force * h)\n", fMean, std::sqrt(fMean * h));
         std::fprintf(f, "# mean_wall_shear %.8e  utau_wall %.8e   (utau^2 = nu dU/dy at the wall)\n", tauW,
                      std::sqrt(std::fabs(tauW)));
-        std::fprintf(f, "# j y U V W uu vv ww uv uw vw nut uuf wwf   (raw means: second moments not centred; uuf, wwf at the faces)\n");
+        std::fprintf(f, "# j y U V W uu vv ww uv uw vw nut uuf wwf vf vvf yf   (raw means: second moments not centred; uuf, wwf, vf, "
+                        "vvf at the faces; vf, vvf at the y-face yf = node j, below centre j)\n");
         for (int j = 0; j < Ny; ++j) {
             std::fprintf(f, "%d %.10e", j, g_.ax[1].centre[j]);
             for (int q = 0; q < NQ; ++q) std::fprintf(f, " %.10e", sum[size_t(j) * NQ + q] / nPlane);
-            std::fprintf(f, "\n");
+            std::fprintf(f, " %.10e\n", g_.ax[1].node[j]);
         }
         std::fclose(f);
     }

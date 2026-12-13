@@ -17,8 +17,9 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
   7. Multigrid span warning (A-022), 2 ranks, poisson.solver=mg: on 1 x 1 x 2 (span 1.24 on 40x50x30) run.json's mg_span_ratio
      is above 1.10 and the log has the WARN line; on 2 x 1 x 1 (span 1.02) neither. Neither run sets poisson.mg_precision, so
      run.json must report the default, mixed (ADR-0009 amendment 2, A-024).
-  8. profile_face.csv (O-019), 1 and 4 ranks: uu and ww equal a re-derivation from profiles.dat's face columns uuf, wwf; U, vv, uv
-     and nut equal profile.csv's; uu and ww differ from profile.csv's (the centre average filters them); the face halves exist.
+  8. profile_face.csv (O-019), 1 and 4 ranks: uu, vv, ww equal a re-derivation from profiles.dat's face columns (uuf, wwf; vf, vvf at
+     the y-faces yf, interpolated linearly to the centres, v = 0 on the top wall); U, uv and nut equal profile.csv's; uu, vv, ww differ
+     from profile.csv's (the centre average filters them); the face halves exist.
 Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
 """
 import json
@@ -82,11 +83,14 @@ def refold(dat_path, face=False):
     ny = len(rows)
     y = [r[1] for r in rows]
     y0, y1 = 0.0, 2.0                                 # the case's walls (tools/make_grid.py default)
-    col = {n: [r[2 + i] for r in rows] for i, n in enumerate("U V W uu vv ww uv uw vw nut uuf wwf".split())}
+    col = {n: [r[2 + i] for r in rows] for i, n in enumerate("U V W uu vv ww uv uw vw nut uuf wwf vf vvf yf".split())}
     qu, qw = ("uuf", "wwf") if face else ("uu", "ww")
+    vvf = [a - b * b for a, b in zip(col["vvf"], col["vf"])] + [0.0]   # face j (yf[j]); the top wall face: v = 0
+    yf = col["yf"] + [y1]
+    vvc = [vvf[j] + (vvf[j + 1] - vvf[j]) * (y[j] - yf[j]) / (yf[j + 1] - yf[j]) for j in range(ny)]
     c = {"U": col["U"], "nut": col["nut"],
          "uu": [a - b * b for a, b in zip(col[qu], col["U"])],
-         "vv": [a - b * b for a, b in zip(col["vv"], col["V"])],
+         "vv": vvc if face else [a - b * b for a, b in zip(col["vv"], col["V"])],
          "ww": [a - b * b for a, b in zip(col[qw], col["W"])],
          "uv": [a - b * d for a, b, d in zip(col["uv"], col["U"], col["V"])]}
     out = {k: [] for k in ["y_over_delta", "U", "uu", "vv", "ww", "uv", "nut"]}
@@ -142,13 +146,13 @@ def main():
         # 8. face-variance profile (O-019)
         fm, fd = read_csv(od / "profile_face.csv")
         fref = refold(od / "profiles.dat", face=True)
-        fworst = max(maxrel(fref[k], fd[k]) for k in ("uu", "ww"))
-        same = max(maxrel(d[k], fd[k]) for k in ("y_over_delta", "U", "vv", "uv", "nut"))
+        fworst = max(maxrel(fref[k], fd[k]) for k in ("uu", "vv", "ww"))
+        same = max(maxrel(d[k], fd[k]) for k in ("y_over_delta", "U", "uv", "nut"))
         check(fworst < 1e-6 and same == 0 and "statistic" in fm,
-              f"np{n}: profile_face.csv uu, ww == profiles.dat uuf, wwf (max rel {fworst:.1e}); U, vv, uv, nut as profile.csv")
-        check(maxrel(fd["uu"], d["uu"]) > 1e-6 and maxrel(fd["ww"], d["ww"]) > 1e-6
+              f"np{n}: profile_face.csv uu, vv, ww == profiles.dat face moments (max rel {fworst:.1e}); U, uv, nut as profile.csv")
+        check(all(maxrel(fd[k], d[k]) > 1e-6 for k in ("uu", "vv", "ww"))
               and (od / "profile_face_h1.csv").exists() and (od / "profile_face_h2.csv").exists(),
-              f"np{n}: face uu, ww differ from the centre-averaged ones; face halves written")
+              f"np{n}: face uu, vv, ww differ from the centre-averaged ones; face halves written")
         # 3. halves vs full window
         m1, h1 = read_csv(od / "profile_h1.csv")
         m2, h2 = read_csv(od / "profile_h2.csv")
