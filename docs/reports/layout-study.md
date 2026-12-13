@@ -5,6 +5,15 @@ with the network and the model's layout parameters ASSUMED. The multigrid inputs
 **measured** (A-012). Nothing here is a speedup against pimpleFoam. Records: `o017-layout-projection-v2`, and `o017-layout-projection-v3`
 (multigrid with the measured inputs; O-016 dropped, since it is not adopted)._
 
+> **Superseded by v8 direct (2026-12-13, `o017-layout-projection-v8`; ledger §4).** All projections here and v4–v7 used the F-based
+> model: ours' FFT $c_\text{cell}$ × $(1 + \phi(F - 1))$. Calibrating ours on the multigrid runs themselves
+> (`o017-v8-calib-lab-12900k-4`, A-005 build) shows that this under-counts the multigrid layout's compute at np 4 by 10–40 %: short $x$
+> rows and $x$ halos, not only the solve. So v3–v7 are **optimistic by the layout effect**.
+> - **v8 direct, mixed:** weak **1.35–1.36** (flat); strong 1.41 / 1.37 / 0.95 / 0.98 / 0.96 / 1.20 / 1.52 at $10^3$–$10^6$.
+> - **v8 direct, FP64:** weak 1.08–1.09.
+> - Strong from $10^5$ up and weak at $10^6$ are **pending the multigrid latency exposure** (orch; lab-4 job 170, d1 job 330).
+> - The block-shape test for the strong dip at $10^4$–$10^5$ is approved.
+>
 > **Superseded in part by v7 (2026-12-13, `o017-layout-projection-v7`):** v3 here, and v4–v6 in ledger §4, took $F$ from the stock mesh at
 > np 5. That is 82k cells per rank, which fits in cache. v7 measures $F$ at 82k–6.6 M cells per rank (FFT, FP64 and mixed multigrid; d1,
 > main 228e534) and picks it per $p$ from the points with 4–5 busy cores:
