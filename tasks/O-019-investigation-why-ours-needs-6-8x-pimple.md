@@ -76,3 +76,19 @@ pre-registered test plan. Or the evidence that the cell ratio can't be cut witho
 ## Notes log
 - 2026-12-13 05:44 UTC orch: created
 - 2026-12-13 05:48 UTC aniruddh: claimed
+- 2026-12-13 06:06 UTC aniruddh: PRE-REGISTRATION (06:2x UTC, before lab-2 job 348 is queued). Build: branch aniruddh/O-019-face-variance 03e8e12 = main 4ce3d82 + Stats face
+accumulators (profile.csv unchanged; profile_face*.csv adds uu, ww from u, w at their own faces). Untimed, lab-2, two lanes of 3 P-cores.
+E1 (H1, statistic): R1 = v4 acc recipe exactly (60x76x90 np3 1x1x3, o016 restart, 18923 steps, stats 1183/12, mg keys). Expect profile.csv
+BYTE-IDENTICAL to a025-v4-acc-60x76x90-lab-12900k-2 (step 0 showed v6 == v4 on this config); then profile_face.csv is the face statistic of
+the gate run itself. R2 = 40x50x60 from t017 z2-s1, 11030 steps every 7, cfl 1, defaults (fresh sample of t017-z2-w24). R3 = 40x50x30 from
+t017 stock-s1, 13540 steps, stats from 3390 (1000-unit discard) every 7. Prediction from snapshots: face ww lowers eps_w'+ (R3 ~0.20 -> ~0.14,
+R2 ~0.07 -> ~0.058, R1 0.059 -> ~0.052); face uu lowers eps_u'+ by ~0.015-0.02. Verdict: H1 is MATERIAL if R3's face eps_w'+ is lower by
+>= 0.04; it EXPLAINS the 40x50x30 w'+ failure only if face eps+2sigma <= 0.1447 (snapshots predict ~0.157: not fully).
+E2 (H4, box size; why u'+ gets worse with refinement): R4 = 40x50x60 in 4x2x2, R5 = 64x50x96 in 6.4x2x3.2 (same dx, dz, y grid; ~MKM's
+2pi x pi box). Both from laminar (deterministic noise 0.3), 29600 steps, stats from 18500 every 7 (>= 5000 units discard, ~3000-unit window),
+cfl 1, defaults. Prediction if the box truncates the outer large scales: mean signed u'+ error over y+ >= 100 rises by >= 0.05 in R5 vs R4
+(R4 ~ -0.10). |change| < 0.03: box size rejected as the cause.
+E3 (H3, Cw diagnostic, not a fix): R6, R7 = R3 with sgs.cw 0.5 and 0.2. H3 (extra dissipation helps w'+) predicts eps_w'+ better at
+Cw 0.5. Existing Cw=0 (o007-ours-nosgs 0.191 vs 0.202) suggests the opposite; my prediction: Cw 0.5 is worse or equal on w'+. H3 is
+supported only if Cw 0.5 improves eps_w'+ by > 2 sigma_comb vs R3.
+No gate or spec use of any of this; a result-changing proposal comes later as its own pre-registered card.
