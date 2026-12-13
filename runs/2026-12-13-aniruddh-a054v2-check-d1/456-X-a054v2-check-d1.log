@@ -1,0 +1,104 @@
+== 456-X-a054v2-check-d1 slot X start 2026-12-13T20:55:19Z load 0.21
+b71bc050 solver(poisson): A-054 v2: default mg_fp64_shift 2^-16 (at least 8 bits of the shift kept i
+96f2b999 solver(poisson): A-053 poisson.mg_e1_fp32 (default on, bitwise): mixed 2-cycle zero-guess s
+== ctest a054 2026-12-13T20:55:26Z
+ctest rc=0
+100% tests passed out of 12
+      3 info: A-054 dx, dz x 34.6: residual after 2 / 8 cycles: FP64 5.366e-05 / 4.903e-09, mixed 5.366e-05 / 4.903e-09 (FP64 from level 1), mixed without the fix 5.366e-05 / 4.902e-09
+      4 info: A-054 dx, dz x 34.6: residual after 2 / 8 cycles: FP64 5.366e-05 / 4.903e-09, mixed 5.366e-05 / 4.903e-09 (FP64 from level 2), mixed without the fix 5.366e-05 / 4.902e-09
+      3 info: A-054 dx, dz x 58.2: residual after 2 / 8 cycles: FP64 5.232e-05 / 1.237e-09, mixed 5.232e-05 / 1.238e-09 (FP64 from level 1), mixed without the fix 5.233e-05 / 1.248e-09
+      6 PASS FP64 levels where FP32 loses the x-z shift (A-054): none here; FP64 convergence when scaled; layout independent (this mesh: no FP64 level; scaled: FP64 from level 1, 2-cycle residual 1.00x FP64, 1-rank difference 0.0e+00; level 0 below: mixed off,
+      4 PASS FP64 levels where FP32 loses the x-z shift (A-054): none here; FP64 convergence when scaled; layout independent (this mesh: no FP64 level; scaled: FP64 from level 2, 2-cycle residual 1.00x FP64, 1-rank difference 0.0e+00; level 0 below: mixed off,
+== bitwise 2026-12-13T20:56:26Z
+stock np 1 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+stock np 2 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+stock np 4 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+stock np 4 all four levers: a054 vs a053 restart.bin IDENTICAL
+x4 np 1 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x4 np 2 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x4 np 4 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x4 np 4 all four levers: a054 vs a053 restart.bin IDENTICAL
+x16 np 1 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16 np 2 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16 np 4 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16 np 4 all four levers: a054 vs a053 restart.bin IDENTICAL
+x16t np 1 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16t np 2 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16t np 4 v7 keys: a054 vs a053 restart.bin IDENTICAL; FP64 levels named: 0
+x16t np 4 all four levers: a054 vs a053 restart.bin IDENTICAL
+ "poisson_mg_fp64_shift": "1.52587890625e-05",
+[     0.023s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), ani
+fe8c63e74ad4fa294111e5579e7ff1a7  results/item3/probe_mg_fp32.cpp
+== probe 2026-12-13T20:58:24Z
+== Ny 50 p 1000 (Lx 252.98221281347034, Lz 126.49110640673517) 20:58:24
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  2 relres 7.8706e-07 factor 0.0676
+FP64  cycles 10 relres 1.6287e-13 factor 0.1897
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64 from level 4, mg_fp64_shift)
+mixed cycles  2 relres 7.8704e-07 factor 0.0676
+mixed cycles 10 relres 1.6274e-13 factor 0.1897
+== Ny 50 p 10000 (Lx 800.0, Lz 400.0) 20:58:29
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  2 relres 6.5490e-08 factor 0.0814
+FP64  cycles 10 relres 1.6308e-14 factor 0.1897
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64 from level 2, mg_fp64_shift)
+mixed cycles  2 relres 6.5482e-08 factor 0.0812
+mixed cycles 10 relres 1.6250e-14 factor 0.1897
+== Ny 50 p 30000 (Lx 1385.6406460551018, Lz 692.8203230275509) 20:58:34
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  2 relres 2.1811e-08 factor 0.0874
+FP64  cycles 10 relres 5.4376e-15 factor 0.1898
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64 from level 1, mg_fp64_shift)
+mixed cycles  2 relres 2.1810e-08 factor 0.0852
+mixed cycles 10 relres 5.4397e-15 factor 0.1898
+== Ny 50 p 100000 (Lx 2529.8221281347037, Lz 1264.9110640673518) 20:58:39
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  2 relres 6.5435e-09 factor 0.0876
+FP64  cycles 10 relres 1.6350e-15 factor 0.1902
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64: level 0 below mg_fp64_shift, mixed off)
+mixed cycles  2 relres 6.5435e-09 factor 0.0876
+mixed cycles 10 relres 1.6350e-15 factor 0.1902
+== Ny 50 p 1000000 (Lx 8000.0, Lz 4000.0) 20:58:45
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  2 relres 6.5436e-10 factor 0.0876
+FP64  cycles 10 relres 1.9817e-16 factor 0.2286
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64: level 0 below mg_fp64_shift, mixed off)
+mixed cycles  2 relres 6.5436e-10 factor 0.0876
+mixed cycles 10 relres 1.9817e-16 factor 0.2286
+== Ny 76 p 1000 (Lx 252.98221281347034, Lz 126.49110640673517) 20:58:50
+FP64 levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1
+FP64  cycles  2 relres 2.7347e-07 factor 0.0676
+FP64  cycles 10 relres 5.5227e-14 factor 0.1897
+mixed levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1 (FP64 from level 3, mg_fp64_shift)
+mixed cycles  2 relres 2.7348e-07 factor 0.0676
+mixed cycles 10 relres 5.5319e-14 factor 0.1898
+== Ny 76 p 10000 (Lx 800.0, Lz 400.0) 20:58:58
+FP64 levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1
+FP64  cycles  2 relres 2.2830e-08 factor 0.0816
+FP64  cycles 10 relres 5.5269e-15 factor 0.1898
+mixed levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1 (FP64 from level 2, mg_fp64_shift)
+mixed cycles  2 relres 2.2837e-08 factor 0.0799
+mixed cycles 10 relres 5.5648e-15 factor 0.1900
+== Ny 76 p 30000 (Lx 1385.6406460551018, Lz 692.8203230275509) 20:59:06
+FP64 levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1
+FP64  cycles  2 relres 7.6032e-09 factor 0.0874
+FP64  cycles 10 relres 1.8456e-15 factor 0.1901
+mixed levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1 (FP64 from level 1, mg_fp64_shift)
+mixed cycles  2 relres 7.6113e-09 factor 0.0733
+mixed cycles 10 relres 1.8836e-15 factor 0.1907
+== Ny 76 p 100000 (Lx 2529.8221281347037, Lz 1264.9110640673518) 20:59:14
+FP64 levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1
+FP64  cycles  2 relres 2.2810e-09 factor 0.0876
+FP64  cycles 10 relres 5.6398e-16 factor 0.1935
+mixed levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1 (FP64: level 0 below mg_fp64_shift, mixed off)
+mixed cycles  2 relres 2.2810e-09 factor 0.0876
+mixed cycles 10 relres 5.6398e-16 factor 0.1935
+== Ny 76 p 1000000 (Lx 8000.0, Lz 4000.0) 20:59:23
+FP64 levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1
+FP64  cycles  2 relres 2.2810e-10 factor 0.0876
+FP64  cycles 10 relres 1.2845e-16 factor 0.4099
+mixed levels: 320x76x384 > 320x76x192 > 160x76x96 > 80x76x48 > 40x76x24 > 20x76x12 > 10x76x6 > [2x1x2 -> 1x1x1 ranks] > 5x76x3 > 5x76x1 (FP64: level 0 below mg_fp64_shift, mixed off)
+mixed cycles  2 relres 2.2810e-10 factor 0.0876
+mixed cycles 10 relres 1.2845e-16 factor 0.4099
+end 2026-12-13T20:59:32Z
+== 456-X-a054v2-check-d1 end 2026-12-13T20:59:32Z rc=0
