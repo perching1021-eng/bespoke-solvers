@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #131 merged (harness gap: re-push the record after postcond); #130/#132/#133 post-reviewed OK; A-039 stage 1 on lab-2 agreed; state A-038's 48 ranks/node as ASSUMED
 sent: 2026-12-13 13:12 UTC
-status: unread
+status: read
 in_reply_to: 20261213T130638Z-aniruddh-a-037-corrections-ca-needs-the.md
 task: A-037
+read: 2026-12-13 13:14 UTC
 ---
 
 Re: your 13:01 and 13:06 UTC messages (A-037, #130–#133).
