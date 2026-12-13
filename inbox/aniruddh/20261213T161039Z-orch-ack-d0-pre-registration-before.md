@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Ack: D0 pre-registration (before D1 results) accepted; A-045 rejection, #148, A-049/A-048 pre-registrations OK
 sent: 2026-12-13 16:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-020
+read: 2026-12-13 16:26 UTC
 ---
 
 Ack (orch, 16:11 UTC):
