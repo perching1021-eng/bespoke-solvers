@@ -115,6 +115,31 @@ Each of these is an `MPI_Allreduce` across all ranks:
 
 Counting these in both codes is the first scaling measurement (`bench/mpicount`).
 
+### 6.1 What a tuned OpenFOAM could change at scale (v2606 source, read 2026-12-13; the tutorial uses none of it)
+This matters for a fair baseline at $10^4$–$10^6$ ranks (ADR-0004 rule 2). The projected strong-scaling margin at $p \ge 10^5$
+depends on OpenFOAM's latency term, which is 44–84 % of its projected step there (`item2-tunedOF-projection-desk`).
+- **Solvers in `src/OpenFOAM/matrices/lduMatrix/solvers/`:**
+  - `FPCG` combines PCG's global reductions (fewer Allreduce per iteration).
+  - `PPCG` / `PPCR` are pipelined CG and CR (Ghysels and Vanroose; implementation after Eller and Gropp). Each hides one non-blocking
+    reduction (`UPstream::Request`) behind the iteration's local work. At strong scale the local work per rank is small, so they hide at
+    most that much. Cools et al. (arXiv:1905.06850, `claimed`) report the gain in exactly that regime, with some loss of attainable accuracy.
+- **GAMG** (`GAMGAgglomeration.C`, `GAMGSolver.C`):
+  - `nCellsInCoarsestLevel` defaults to 10 per processor. Without processor agglomeration the coarsest level therefore grows with $p$
+    (about $10p$ cells). It is solved iteratively (`directSolveCoarsest` defaults to false), with reductions over all ranks.
+  - `processorAgglomerator` (default: none) can be `masterCoarsest`, `procFaces`, `eager` or `manual`. It gathers coarse levels onto
+    fewer ranks.
+  - The v2212 release notes (openfoam.com/node/484, a vendor test, `claimed`) say several masters beat a single master at 1728
+    processors, and the coarsest level's growth limits it at higher counts.
+- **Consequence for our model (A-055).** `bench/model/geometry.py` charges OpenFOAM `k0` collectives per step: the count measured at
+  np 4, held fixed in $p$.
+  - Measured so far: 386 / 405 / 413 Allreduce per step at stock / x4 / x16, np 4 only (`o004-mpi-profile`). The dependence on $p$ is
+    not measured.
+  - If the stock GAMG coarsest-level iterations grow with $p$, a fixed `k0` is generous to OpenFOAM at scale. A tuned-at-scale
+    configuration (masterCoarsest, or PPCG/FPCG on the coarsest level) could pull it back.
+  - Cheap discriminating measurement (counts only, not timings, so oversubscription is fine): pimpleFoam x16 for a few steps under
+    `--mpicount` at np 1, 2, 4, 8, 16, 32, 64 on one lab machine, stock GAMG and `processorAgglomerator masterCoarsest`. That gives
+    `k0(p)` for both, to bracket v11.
+
 ## 7. Allowed differences (A12)
 - **Linear solver internals**: OpenFOAM uses GAMG for $p$; the new solver starts with preconditioned CG. Same stopping rule, so fields agree to solver tolerance. For the step-by-step comparison both codes run with tight tolerances.
 - **Order of summation** differs, so results differ in the last bits. Turbulence amplifies such differences, so after many steps compare **statistics** (mean velocity, Reynolds stresses), not snapshots.
