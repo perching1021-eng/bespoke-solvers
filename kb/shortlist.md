@@ -108,6 +108,22 @@ O-012 (recent and novel; merged into the ranking on 2026-12-12): its earlier han
 Rejected: [temporal-blocking-across-rk-stages](techniques/temporal-blocking-across-rk-stages.md) (the per-stage pressure solve is a global dependency).
 P/E-core placement is already a rule (`docs/performance-methodology.md` §3; Intel's guidance agrees: P-cores only with static splits).
 
+## Multigrid route (2026-12-13): kernel levers at the target
+Since ADR-0009 and scorecards v4/v5 the pressure solve is the halo-only multigrid. The FFT-era rows above (transposes, all-to-alls)
+no longer act on the shipped configuration.
+
+Projection v8c (`o017-layout-projection-v8c`, PROJECTED, network ASSUMED) is compute-dominated from $10^3$ to $3 \cdot 10^4$ ranks,
+strong and weak. Its weak point is the x16 block (1.64 M cells per rank), measured as is. There the solve is 44 % of the step
+(`a029-v5perf-lab-12900k`), and its fine-level kernels are DRAM-bandwidth-bound (`a025-mg-kernels-x16-lab-12900k-4`). So $G$ below is
+Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong range at $10^3$–$3 \cdot 10^4$. In cache
+($\ge 10^5$ ranks strong) it is about 0.
+
+| Card | Novelty | Bound | $G$ | $C$ | $E$ | $R$ | Score | Status |
+|---|---|---|---|---|---|---|---|---|
+| [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (a): one pass per red-black sweep | established | bytes (fine-level smoother) | 0.06 | 0.5 | 1 | 1 | 0.030 | queued (A-030) |
+| [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (b): residual into restriction | established | bytes (fine-level residual write + read) | 0.04 | 0.5 | 1 | 1 | 0.020 | idea (after A-030) |
+| projection passes (divergence, correction, $p \mathrel{+}= \phi$, flow-rate shift and bulk; not carded) | our idea | bytes: 74 of 511 ms per step at x16 np 4, about 14 full-array FP64 passes per projection | 0.03 | 0.5 | 2 | 0.7 | 0.005 | idea: the bulk is invariant under the $x$-gradient correction, so it can be summed in the RK update and its all-reduce overlapped with the solve; not bitwise (sum order) |
+
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |
 |---|---|---|---|---|---|
