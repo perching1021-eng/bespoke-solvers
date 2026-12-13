@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 21:36 UTC (aniruddh)_
+_Updated: 2026-12-13 21:32 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
