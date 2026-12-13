@@ -60,6 +60,11 @@
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
 //              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
+//   (no alias) poisson.mg_probe false: A-040 step 1 diagnostic, cold solves only (poisson.mg_guess zero): before each stage's
+//              solve, ||r - L g|| / ||r|| for g = the same stage's phi one step earlier (same) and the previous solve's phi
+//              (prev, what mg_guess previous starts from), each also with g scaled by the best scalar for that r (_opt).
+//              Results unchanged (bitwise); extra exchanges and reductions, so not for timing. mg_probe.csv (one row per
+//              probed solve) and results.mg_probe_{same,same_opt,prev,prev_opt}_{median,q25,q75}, mg_probe_n
 //   (no alias) poisson.mg_smooth_fused true: each smoothing sweep's two colours in one pass over the level (A-030; bitwise
 //              identical to false, which makes two passes; true halves the smoother's bytes out of cache)
 //   (no alias) poisson.mg_fuse_min_bytes 4194304: fuse a level's sweeps only when its phi + rhs on a rank reach this many bytes
@@ -85,6 +90,7 @@
 #include <cstdlib>
 #include <map>
 #include <string>
+#include <vector>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
 #include "../core/procgrid.hpp"
@@ -228,6 +234,8 @@ int run(Env& env) {
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
+        P.mg.probe = cfg.get<bool>("poisson.mg_probe", false);   // A-040 step 1
+        if (P.mg.probe && P.mg.warm) ch395::core::fatal(env, "poisson.mg_probe needs poisson.mg_guess zero (it probes cold solves)");
         P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
         P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
         P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
@@ -353,6 +361,7 @@ int run(Env& env) {
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
         env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
+        env.info["poisson_mg_probe"] = P.mg.probe ? "true" : "false";
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
         env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
     }
@@ -555,6 +564,40 @@ int run(Env& env) {
         M["mg_capped_solves"] = double(mg->capped());
         M["mg_last_residual"] = mg->lastResidual();
         M["mg_comm_s"] = mg->commSeconds();
+        if (P.mg.probe) {   // A-040 step 1: every rank holds the same (all-reduced) ratios; rank 0 writes them
+            const auto& pr = mg->probes();
+            if (rank == 0) {
+                FILE* f = std::fopen((out + "/mg_probe.csv").c_str(), "w");
+                if (f) {
+                    std::fprintf(f, "n,slot,same,same_opt,prev,prev_opt\n");
+                    for (size_t q = 0; q < pr.size(); ++q)
+                        std::fprintf(f, "%zu,%d,%.6e,%.6e,%.6e,%.6e\n", q, pr[q].slot, pr[q].same, pr[q].sameOpt, pr[q].prev,
+                                     pr[q].prevOpt);
+                    std::fclose(f);
+                }
+            }
+            auto quart = [&](double core::PoissonMG::Probe::*m, const std::string& name) {
+                std::vector<double> v;
+                for (const auto& x : pr)
+                    if (x.*m >= 0) v.push_back(x.*m);
+                M["mg_probe_" + name + "_n"] = double(v.size());
+                if (v.empty()) return;
+                std::sort(v.begin(), v.end());
+                auto at = [&](double f) { return v[size_t(f * double(v.size() - 1) + 0.5)]; };
+                M["mg_probe_" + name + "_q25"] = at(0.25);
+                M["mg_probe_" + name + "_median"] = at(0.5);
+                M["mg_probe_" + name + "_q75"] = at(0.75);
+            };
+            quart(&core::PoissonMG::Probe::same, "same");
+            quart(&core::PoissonMG::Probe::sameOpt, "same_opt");
+            quart(&core::PoissonMG::Probe::prev, "prev");
+            quart(&core::PoissonMG::Probe::prevOpt, "prev_opt");
+            if (M["mg_probe_same_n"] > 0)
+                log.info("A-040 probe: %.0f solves; ||r - L g|| / ||r||, median (q25-q75): same stage a step earlier %.3g (%.3g-%.3g), "
+                         "best-scaled %.3g; previous solve %.3g, best-scaled %.3g; one cold V(2,1) cycle: about 0.12",
+                         M["mg_probe_same_n"], M["mg_probe_same_median"], M["mg_probe_same_q25"], M["mg_probe_same_q75"],
+                         M["mg_probe_same_opt_median"], M["mg_probe_prev_median"], M["mg_probe_prev_opt_median"]);
+        }
     }
     if (P.poissonSolver == chan::PoissonSolver::Mg && P.mg.timers) {   // A-020: every rank holds a PoissonMG; the max is collective
         const core::PoissonMG* mg = c.poissonMG();

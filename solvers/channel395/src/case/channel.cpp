@@ -289,7 +289,9 @@ void Channel::step() {
         if (!last || s == 2) {
             t1 = MPI_Wtime();
             const double tr0 = poisson_ ? poisson_->transposeSeconds() : 0.0;
+            if (mg_) mg_->setSlot(s);   // A-040 step 1: the probe compares each stage with the same stage a step earlier
             project(last ? dt : a * dt);
+            if (mg_) mg_->setSlot(-1);
             timers.solve += MPI_Wtime() - t1;
             if (poisson_) timers.transpose += poisson_->transposeSeconds() - tr0;
             ++timers.projections;

@@ -95,7 +95,7 @@ static int run(int argc, char** argv) {
     mg.solve(r, pm);
     const long cyc = mg.cycles(), red = stats.allreduces - r0, halos = stats.haloCalls - h0, a2a = stats.alltoalls - a0;
     const double rho = std::pow(mg.lastResidual(), 1.0 / double(cyc));   // mean residual reduction per V-cycle
-    char buf[200];
+    char buf[400];
     const double err = maxAbsDiff(pm, d, gpf) / scale;
     std::snprintf(buf, sizeof buf, " (%ld cycles to %.1e, max |phi_mg - phi_fft| %.2e relative)", cyc, mg.lastResidual(), err);
     report(d, "multigrid converges to the direct solution", mg.capped() == 0 && err < 1e-6, buf);
@@ -370,6 +370,58 @@ static int run(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld fused, %ld two-pass)", worst, calls[1],
                       calls[0]);
         report(d, "fused residual-restriction (A-031) = two passes, bitwise, same exchanges", same && calls[0] == calls[1], buf);
+    }
+
+    // 3g. A-040 step 1: the probe (MgOptions::probe) changes no result (bitwise; FP64 and mixed, 2 fixed cycles from zero), and its
+    // ratios are right. Solves: slot 0 with r, slot 1 with r / 2, slot 0 with r. The third solve's same-slot guess is the first
+    // solve's phi for the same rhs, so its ratio is the 2-cycle relative residual (lastResidual() of a capped solve); the second
+    // solve's previous-solve guess, unscaled, leaves about half of r (ratio ~1), and best-scaled (a ~ 1/2) at most that residual.
+    {
+        bool same = true, right = true;
+        double worst = 0, r2s[2] = {0, 0}, got[2][4] = {};
+        Field rh(d.n);
+        for (size_t q = 0; q < r.v.size(); ++q) rh.v[q] = 0.5 * r.v[q];
+        for (int mixed = 0; mixed < 2; ++mixed) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mixed == 1;
+            MgOptions fp = f, ft = f;
+            fp.probe = true;
+            ft.tol = 1e-30;   // capped after 2 cycles: lastResidual() is the 2-cycle relative residual
+            PoissonMG s0(d, dx, dz, a, b, c, f), s1(d, dx, dz, a, b, c, fp), st(d, dx, dz, a, b, c, ft);
+            Field p0(d.n), p1(d.n), pc(d.n);
+            for (int n = 0; n < 3; ++n) {
+                const Field& rn = n == 1 ? rh : r;
+                s1.setSlot(n == 1 ? 1 : 0);
+                s0.solve(rn, p0);
+                s1.solve(rn, p1);
+                const double e = maxAbsDiff(p1, d, toGlobal(p0, d));
+                worst = std::max(worst, e);
+                same = same && e == 0;
+            }
+            st.solve(r, pc);
+            const double r2 = st.lastResidual();
+            const auto& pr = s1.probes();
+            const bool ok = pr.size() == 2 && pr[0].slot == 1 && pr[0].same < 0 && std::fabs(pr[0].prev - 1.0) < 0.1 &&
+                            pr[0].prevOpt > 0 && pr[0].prevOpt <= r2 * (1 + 1e-6) && pr[1].slot == 0 &&
+                            std::fabs(pr[1].same - r2) <= 1e-6 * r2 && pr[1].sameOpt <= pr[1].same * (1 + 1e-12) &&
+                            std::fabs(pr[1].prev - 0.5) < 0.1;
+            right = right && ok;
+            r2s[mixed] = r2;
+            if (pr.size() == 2) {
+                got[mixed][0] = pr[1].same;
+                got[mixed][1] = pr[1].sameOpt;
+                got[mixed][2] = pr[0].prev;
+                got[mixed][3] = pr[0].prevOpt;
+            }
+        }
+        std::snprintf(buf, sizeof buf,
+                      " (largest difference %.1e; FP64: 2-cycle residual %.4g, same %.4g / best %.4g, prev of r/2 %.3g / best %.4g;"
+                      " mixed: %.4g, %.4g / %.4g, %.3g / %.4g)",
+                      worst, r2s[0], got[0][0], got[0][1], got[0][2], got[0][3], r2s[1], got[1][0], got[1][1], got[1][2], got[1][3]);
+        report(d, "probe (A-040 step 1) changes no result, bitwise; its ratios match the 2-cycle residual", same && right, buf);
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.

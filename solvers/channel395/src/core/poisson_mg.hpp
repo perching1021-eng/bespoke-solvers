@@ -54,6 +54,8 @@ struct MgOptions {
     double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
                                      // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
     bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
+    bool probe = false;        // A-040 step 1 (diagnostic): before each cold solve, the residual of the guesses a warm start could
+                               // use (probes()); results unchanged, but extra exchanges and reductions: not for timing. Not with warm
 };
 
 class PoissonMG {
@@ -108,6 +110,17 @@ public:
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
+    // A-040 step 1 (MgOptions::probe): how far a warm start could get before any cycle. The caller names the slot of the next solves
+    // (e.g. the RK stage; -1: neither probed nor kept). Each probed solve records ||r - L g|| / ||r|| for g = the last solution of the
+    // same slot (same) and the last solution of any slot (prev, what MgOptions::warm starts from), plus the same ratio with g scaled
+    // by the best scalar for this r (the floor of any rescaling, e.g. the stage-length ratio of poisson.mg_guess scaled). One cold
+    // cycle (V(2,1)) contracts the residual about 0.12x (A-015); a warm guess needs a ratio below that to save a cycle.
+    struct Probe {
+        int slot = -1;
+        double same = -1, sameOpt = -1, prev = -1, prevOpt = -1;   // -1: that guess did not exist yet
+    };
+    void setSlot(int s) { slot_ = s; }
+    const std::vector<Probe>& probes() const { return probes_; }
 
 private:
     struct Geom {
@@ -168,6 +181,14 @@ private:
     std::vector<std::complex<double>> cA_, cB_;
     long solves_ = 0, cycles_ = 0, capped_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
+    // A-040 step 1 (probe): the slot of the next solves, the last solution per slot and of any slot (level-0 layout, interior set),
+    // a residual buffer, and the records
+    int slot_ = -1;
+    std::vector<std::vector<double>> keepSlot_;
+    std::vector<double> keepPrev_, probeRes_;
+    std::vector<Probe> probes_;
+    void probeGuesses(double rr);   // before the cycles of a cold solve: L.rhs set, rr = sum of rhs^2 on this rank
+    void keepSolution(const Field& phi);
     std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
     double solveSeconds_ = 0;
     double tic() const { return o_.timers ? MPI_Wtime() : 0.0; }

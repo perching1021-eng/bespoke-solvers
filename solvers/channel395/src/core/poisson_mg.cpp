@@ -4,6 +4,7 @@
 #include <complex>
 #include <cstdio>
 #include <initializer_list>
+#include <stdexcept>
 #include <type_traits>
 #include "comm.hpp"
 
@@ -899,6 +900,54 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     }
 }
 
+// A-040 step 1: ||r - L g|| / ||r|| for the kept guesses g, and the same with g scaled by the best scalar a for this r: with
+// q = L g = r - res, ||r - a q||^2 is least at a = <r, q> / <q, q>, where it is ||r||^2 (1 - <r, q>^2 / (||r||^2 ||q||^2)).
+// The residual() of a kept g exchanges its ghosts; one all-reduce of 3 sums per guess. The cold solve that follows is unchanged.
+void PoissonMG::probeGuesses(double rr) {
+    Level<double>& L = lv_[0];
+    if (slot_ < 0) return;
+    Probe pr;
+    pr.slot = slot_;
+    probeRes_.resize(L.phi.size());
+    auto ratio = [&](const std::vector<double>& g, double& plain, double& best) {
+        std::copy(g.begin(), g.end(), L.phi.begin());
+        residual(L, probeRes_);
+        double red[3] = {0, rr, 0};   // ||res||^2, ||r||^2, <r, res>
+        for (int k = 0; k < L.nz; ++k)
+            for (int j = 0; j < Ny_; ++j) {
+                const double* E = probeRes_.data() + L.at(0, j, k);
+                const double* R = L.rhs.data() + L.at(0, j, k);
+                for (int i = 0; i < L.nx; ++i) {
+                    red[0] += E[i] * E[i];
+                    red[2] += R[i] * E[i];
+                }
+            }
+        const double t0 = MPI_Wtime();
+        gSumN(red, 3, d_);
+        commSeconds_ += MPI_Wtime() - t0;
+        if (red[1] <= 0) { plain = best = 0; return; }
+        plain = std::sqrt(red[0] / red[1]);
+        const double rq = red[1] - red[2], qq = red[1] - 2 * red[2] + red[0];   // <r, q>, <q, q>
+        best = qq > 0 ? std::sqrt(std::max(0.0, 1.0 - rq * rq / (red[1] * qq))) : 1.0;
+    };
+    if (size_t(slot_) < keepSlot_.size() && !keepSlot_[size_t(slot_)].empty()) ratio(keepSlot_[size_t(slot_)], pr.same, pr.sameOpt);
+    if (!keepPrev_.empty()) ratio(keepPrev_, pr.prev, pr.prevOpt);
+    if (pr.same >= 0 || pr.prev >= 0) probes_.push_back(pr);
+    std::fill(L.phi.begin(), L.phi.end(), 0.0);
+}
+
+void PoissonMG::keepSolution(const Field& phi) {
+    if (slot_ < 0) return;
+    const Level<double>& L = lv_[0];
+    if (keepSlot_.size() <= size_t(slot_)) keepSlot_.resize(size_t(slot_) + 1);
+    std::vector<double>& K = keepSlot_[size_t(slot_)];
+    K.assign(L.phi.size(), 0.0);
+    for (int k = 0; k < L.nz; ++k)
+        for (int j = 0; j < Ny_; ++j)
+            for (int i = 0; i < L.nx; ++i) K[size_t(L.at(i, j, k))] = phi(i, j, k);
+    keepPrev_ = K;
+}
+
 void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
     solve(RowFn([&rhs](int j, int k, double* row) {
               const double* r = rhs.v.data() + rhs.idx(0, j, k);
@@ -926,6 +975,10 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
             if (RF)
                 for (int i = 0; i < nx; ++i) RF[i] = float(R[i]);
         }
+    if (o_.probe) {
+        if (o_.warm) throw std::invalid_argument("PoissonMG: MgOptions::probe needs a cold start (warm false)");
+        probeGuesses(rr);   // leaves L.phi zero-filled; the zero-guess path below sets or assigns it anyway
+    }
     if (zero) {
         if (!o_.mixed) std::fill(L.phi.begin(), L.phi.end(), 0.0);   // mixed: the first cycle assigns phi (2)
         L.phiZero = true;
@@ -1035,6 +1088,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
             }
         if (keep && pendingZeroBase) L.phiZero = false;
     }
+    if (o_.probe) keepSolution(phi);
     cycles_ += c;
     ++solves_;
     if (o_.timers) {

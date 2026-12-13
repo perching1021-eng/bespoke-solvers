@@ -6,6 +6,7 @@
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
+# Also (A-040 step 1): poisson.mg_probe true == false, bitwise, with multigrid (all three projections and the last-stage one).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
@@ -125,5 +126,38 @@ PY
       fail=1
     fi
   fi
+done
+# A-040 step 1: poisson.mg_probe true (the residual of the guesses a warm start could use, before each cold solve) changes no result:
+# restart.bin bitwise the same as without it, multigrid with all three projections and the last-stage one, on 1 and 4 ranks; the
+# probe must have run (its log line, and mg_probe.csv with a row per solve that had a guess: every solve but the first).
+for n in 1 4; do
+ for sv in mg:35 mg-last:11; do
+  IFS=: read -r sv want <<< "$sv"
+  d=$out/probe-np$n-$sv
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2)
+  [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.mg_probe=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  rows=$(($(wc -l < "$d/on/mg_probe.csv" 2>/dev/null || echo 1) - 1))
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  mg-probe-%-8s ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$sv" "$n" "$d"
+    fail=1
+  elif ! grep -q "A-040 probe:" "$d/on/stdout.txt" || [ "$rows" != "$want" ]; then
+    printf 'FAIL  mg-probe-%-8s ranks=%-2s (the probe did not run as expected: %s rows in mg_probe.csv, want %s)\n' "$sv" "$n" "$rows" "$want"
+    fail=1
+  elif cmp -s "$d/on/restart.bin" "$d/off/restart.bin"; then
+    printf 'PASS  mg-probe-%-8s ranks=%-2s (probe on == off after 12 steps, bitwise; %s probed solves)\n' "$sv" "$n" "$rows"
+  else
+    printf 'FAIL  mg-probe-%-8s ranks=%-2s (restart.bin differs: %s/on vs %s/off)\n' "$sv" "$n" "$d" "$d"
+    fail=1
+  fi
+ done
 done
 exit $fail
