@@ -1,0 +1,14 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a034ab/id-last-fix2-mixed-n4-B
+[     0.000s r0 INFO ] process grid (multigrid) auto: 2 x 1 x 2, modelled compute 38.8 + halo 2.08 ms/step, multigrid span 1.40, x rows of 30 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.40)
+[     0.000s r0 INFO ] process grid (multigrid): 2 x 1 x 2, multigrid span 1.40
+[     0.000s r0 WARN ] multigrid span 1.40 > 1.10 on 2 x 1 x 2: the hierarchy's critical-path work is 40 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.011s r0 INFO ] Poisson: multigrid, levels 60x76x90 > [2x1x2 -> 2x1x1 ranks] > 60x76x45 > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps
+[     0.011s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.011s r0 INFO ] channel395: mesh 60x76x90, ranks 4 (process grid 2x1x2), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/o016/in/restart.bin
+[     0.020s r0 WARN ] no /home/aniruddhs/bespoke-solvers/results/o016/in/restart.txt, clock starts at 0
+[     0.021s r0 INFO ] initial: bulk 0.133500  max|div| 5.83e-16  rms|div| 1.57e-16  CFL 1.650
+[     0.021s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.886s r0 INFO ]       50       9.24  1.004  0.1335000  6.3987e-05  0.007999  0.007995  4.65e-04  2.23e-05    17.30
+[     1.743s r0 INFO ]      100      18.68  0.997  0.1335000  6.3751e-05  0.007984  0.007976  3.87e-04  2.01e-05    17.14
+[     1.799s r0 INFO ] time per step 17.754 ms over 95 measured steps (max over ranks); per step, rank 0: 47.0 halo exchanges, 140.2 messages, 3446.8 kB; 0.0 all-to-alls (0.0 kB); 5.1 global reductions (incl. logging)
+[     1.800s r0 INFO ] done in 1.800 s; wrote /home/aniruddhs/bespoke-solvers/results/a034ab/id-last-fix2-mixed-n4-B/run.json

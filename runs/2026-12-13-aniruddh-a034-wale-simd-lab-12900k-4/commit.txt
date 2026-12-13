@@ -1,0 +1,1 @@
+0dbf183 solver(case): WALE by rows under omp simd (A-034), bitwise identical; channel_sgs.cpp with -fno-math-errno; sgs.wale_simd

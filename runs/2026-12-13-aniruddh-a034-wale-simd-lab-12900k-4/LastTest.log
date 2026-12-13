@@ -1,0 +1,318 @@
+Start testing: Dec 13 10:59 IST
+----------------------------------------------------------
+1/12 Testing: test_config_np1
+1/12 Test: test_config_np1
+Command: "/home/aniruddhs/bespoke-solvers/results/deps/prefix/bin/mpiexec" "-n" "1" "/home/aniruddhs/bespoke-solvers/results/build-a034/test_config"
+Directory: /home/aniruddhs/bespoke-solvers/results/build-a034
+"test_config_np1" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+test_config: passed (0 failures)
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"test_config_np1" end time: Dec 13 10:59 IST
+"test_config_np1" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/12 Testing: test_core_mpi_np2
+2/12 Test: test_core_mpi_np2
+Command: "/home/aniruddhs/bespoke-solvers/results/deps/prefix/bin/mpiexec" "-n" "2" "/home/aniruddhs/bespoke-solvers/results/build-a034/test_core_mpi"
+Directory: /home/aniruddhs/bespoke-solvers/results/build-a034
+"test_core_mpi_np2" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+[     0.000s r0 INFO ] hello from 0
+test_core_mpi: passed (0 failures)
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"test_core_mpi_np2" end time: Dec 13 10:59 IST
+"test_core_mpi_np2" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/12 Testing: test_procgrid
+3/12 Test: test_procgrid
+Command: "/home/aniruddhs/bespoke-solvers/results/build-a034/test_procgrid"
+Directory: /home/aniruddhs/bespoke-solvers/results/build-a034
+"test_procgrid" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+test_procgrid: all checks passed
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"test_procgrid" end time: Dec 13 10:59 IST
+"test_procgrid" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/12 Testing: solver_m1
+4/12 Test: solver_m1
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/run_tests.sh" "m1"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_m1" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  m1-1         ranks=1  (x fastest)
+PASS  m1-2         ranks=2  (x fastest)
+PASS  m1-3         ranks=3  (x fastest)
+PASS  m1-4         ranks=4  (x fastest)
+PASS  m1-4y        ranks=4  (x fastest)
+PASS  m1-6         ranks=6  (x fastest)
+PASS  m1-8         ranks=8  (x fastest)
+PASS  m1-8x        ranks=8  (x fastest)
+<end of output>
+Test time =   1.27 sec
+----------------------------------------------------------
+Test Passed.
+"solver_m1" end time: Dec 13 10:59 IST
+"solver_m1" time elapsed: 00:00:01
+----------------------------------------------------------
+
+5/12 Testing: solver_m2
+5/12 Test: solver_m2
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/run_tests.sh" "m2"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_m2" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  m2-1         ranks=1  (max error 3.13e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-2y        ranks=2  (max error 1.53e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-2z        ranks=2  (max error 1.54e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-4         ranks=4  (max error 1.48e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-3y        ranks=3  (max error 1.72e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-6         ranks=6  (max error 1.57e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-6b        ranks=6  (max error 1.49e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-8         ranks=8  (max error 1.54e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-8b        ranks=8  (max error 1.50e-14 relative) (max residual 5.32e-16 relative)
+PASS  m2-mg-1      ranks=1  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg-2      ranks=2  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg-3      ranks=3  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg-6      ranks=6  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg90-1    ranks=1  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS  m2-mg90-5    ranks=5  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+PASS  m2-mgxz-4    ranks=4  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mgxz-6    ranks=6  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mgxz-8    ranks=8  (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative) (max residual 3.19e-12 relative)
+PASS  m2-mg90xz-6  ranks=6  (12 cycles to 4.3e-12, max |phi_mg - phi_fft| 3.04e-09 relative) (max residual 6.66e-12 relative)
+<end of output>
+Test time =   6.31 sec
+----------------------------------------------------------
+Test Passed.
+"solver_m2" end time: Dec 13 10:59 IST
+"solver_m2" time elapsed: 00:00:06
+----------------------------------------------------------
+
+6/12 Testing: solver_m3
+6/12 Test: solver_m3
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/run_tests.sh" "m3"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_m3" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  m3-proj-1    ranks=1  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-proj-4    ranks=4  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-proj-8    ranks=8  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-lam-1     ranks=1  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+PASS  m3-lam-4     ranks=4  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+PASS  m3-inv-1     ranks=1  (-1.4e-17, -9.0e-18 of sum|u|V) (RK3)
+PASS  m3-inv-4     ranks=4  (-1.9e-17, 3.8e-18 of sum|u|V) (RK3)
+PASS  m3-inv-g-1   ranks=1  (1.1e-17, -1.4e-17 of sum|u|V) (RK3)
+PASS  m3-inv-g-4   ranks=4  (1.2e-17, 4.7e-17 of sum|u|V) (RK3)
+PASS  m3-dec-1     ranks=1  (3.1e-16)
+PASS  m3-dec-2y    ranks=2  (3.1e-16) (max diff 8.88e-16, max |U| 0.220)
+PASS  m3-dec-2z    ranks=2  (3.1e-16) (max diff 4.44e-16, max |U| 0.220)
+PASS  m3-dec-4     ranks=4  (3.3e-16) (max diff 1.03e-15, max |U| 0.220)
+PASS  m3-dec-6     ranks=6  (3.1e-16) (max diff 1.17e-15, max |U| 0.220)
+PASS  m3-dec-8     ranks=8  (3.3e-16) (max diff 1.19e-15, max |U| 0.220)
+PASS  m3-lastp-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-lastp-4   ranks=4  (3.3e-16) (20 in 20 steps)
+PASS  m3-laste-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-laste-4   ranks=4  (3.1e-16) (20 in 20 steps)
+PASS  m3-lastz-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-lastz-4   ranks=4  (3.3e-16) (20 in 20 steps)
+PASS  m3-dxz-1     ranks=1  (1.2e-15) (max diff 4.97e-15, max |U| 0.220)
+PASS  m3-dxz-2     ranks=2  (1.2e-15) (max diff 5.31e-15, max |U| 0.220)
+PASS  m3-dxz-6     ranks=6  (1.2e-15) (max diff 5.53e-15, max |U| 0.220)
+PASS  m3-dxz-8     ranks=8  (1.2e-15) (max diff 5.42e-15, max |U| 0.220)
+<end of output>
+Test time =   9.52 sec
+----------------------------------------------------------
+Test Passed.
+"solver_m3" end time: Dec 13 10:59 IST
+"solver_m3" time elapsed: 00:00:09
+----------------------------------------------------------
+
+7/12 Testing: solver_m4
+7/12 Test: solver_m4
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/run_tests.sh" "m4"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_m4" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  m4-wale-1    ranks=1  (max rel. error) (9.265e-14)
+PASS  m4-wale-4    ranks=4  (max rel. error) (9.265e-14)
+PASS  m4-wale-8    ranks=8  (max rel. error) (9.265e-14)
+PASS  m4-dles-1    ranks=1  (3.6e-16)
+PASS  m4-dles-2y   ranks=2  (3.1e-16) (max diff 8.60e-16, max |U| 0.219)
+PASS  m4-dles-4    ranks=4  (3.1e-16) (max diff 1.08e-15, max |U| 0.219)
+PASS  m4-dles-6    ranks=6  (3.1e-16) (max diff 7.49e-16, max |U| 0.219)
+PASS  m4-dles-8    ranks=8  (3.1e-16) (max diff 1.14e-15, max |U| 0.219)
+PASS  m4-dlxz-6    ranks=6  (1.2e-15) (max diff 5.15e-15, max |U| 0.219)
+PASS  m4-dlxz-8    ranks=8  (1.2e-15) (max diff 5.15e-15, max |U| 0.219)
+<end of output>
+Test time =   2.79 sec
+----------------------------------------------------------
+Test Passed.
+"solver_m4" end time: Dec 13 10:59 IST
+"solver_m4" time elapsed: 00:00:02
+----------------------------------------------------------
+
+8/12 Testing: solver_restart
+8/12 Test: solver_restart
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/restart_test.sh"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_restart" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  restart-fixed         ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-adaptive      ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6255222015901198 20 0.34218705841231867 )
+PASS  restart-last          ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-last-adaptive ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6367865491235198 20 0.3415780942126122 )
+PASS  restart-fixed         ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-adaptive      ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6255222015901225 20 0.34218705841232083 )
+PASS  restart-last          ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999 )
+PASS  restart-last-adaptive ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.6367865491235287 20 0.34157809421261476 )
+FAIL  wale-simd ranks=1  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a034/test-out/restart/wale-np1/on vs /home/aniruddhs/bespoke-solvers/results/build-a034/test-out/restart/wale-np1/off)
+FAIL  wale-simd ranks=4  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a034/test-out/restart/wale-np4/on vs /home/aniruddhs/bespoke-solvers/results/build-a034/test-out/restart/wale-np4/off)
+<end of output>
+Test time =   6.14 sec
+----------------------------------------------------------
+Test Failed.
+"solver_restart" end time: Dec 13 10:59 IST
+"solver_restart" time elapsed: 00:00:06
+----------------------------------------------------------
+
+9/12 Testing: solver_golden
+9/12 Test: solver_golden
+Command: "/home/aniruddhs/bespoke-solvers/results/venv/bin/python3.14" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/golden_test.py"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_golden" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  golden ranks=1
+PASS  golden ranks=4
+<end of output>
+Test time =   0.93 sec
+----------------------------------------------------------
+Test Passed.
+"solver_golden" end time: Dec 13 10:59 IST
+"solver_golden" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/12 Testing: solver_fftw_plan
+10/12 Test: solver_fftw_plan
+Command: "/usr/bin/bash" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/fftw_plan_test.sh"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_fftw_plan" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  measure + new wisdom file: written (6471 bytes)
+PASS  measure + existing wisdom: read, not rewritten; two runs bitwise identical
+PASS  unknown plan name: stops with a message
+<end of output>
+Test time =   0.70 sec
+----------------------------------------------------------
+Test Passed.
+"solver_fftw_plan" end time: Dec 13 10:59 IST
+"solver_fftw_plan" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/12 Testing: solver_outputs
+11/12 Test: solver_outputs
+Command: "/home/aniruddhs/bespoke-solvers/results/venv/bin/python3.14" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/outputs_test.py"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_outputs" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  np1: channel395 runs
+PASS  np1: run.json results steps/dt/cells/time_per_step_s/status
+PASS  np1: run.json timers ['halo', 'io', 'momentum', 'poisson', 'reduction', 'sgs', 'stats', 'step', 'transpose']; 'step' counts the measured steps
+PASS  np1: phase timers sum to <= step (0.2952 <= 0.2989 s)
+PASS  np1: transpose is part of poisson (0.0153 <= 0.1357 s)
+PASS  np1: run.json config records grid geometry and settings
+PASS  np1: profile.csv == centred+folded profiles.dat (max rel diff 1.7e-08)
+PASS  np1: profile.csv header has case/solver/nu/delta/u_tau/averaging
+PASS  np1: uv has the lower wall's sign (negative)
+PASS  np1: half windows partition the full window (3+3 samples, 15+15 steps)
+PASS  np1: full U and u_tau^2 are the weighted means of the halves
+PASS  np4: channel395 runs
+PASS  np4: run.json results steps/dt/cells/time_per_step_s/status
+PASS  np4: run.json timers ['halo', 'io', 'momentum', 'poisson', 'reduction', 'sgs', 'stats', 'step', 'transpose']; 'step' counts the measured steps
+PASS  np4: phase timers sum to <= step (0.0879 <= 0.0895 s)
+PASS  np4: transpose is part of poisson (0.0069 <= 0.0424 s)
+PASS  np4: run.json config records grid geometry and settings
+PASS  np4: profile.csv == centred+folded profiles.dat (max rel diff 1.7e-08)
+PASS  np4: profile.csv header has case/solver/nu/delta/u_tau/averaging
+PASS  np4: uv has the lower wall's sign (negative)
+PASS  np4: half windows partition the full window (3+3 samples, 15+15 steps)
+PASS  np4: full U and u_tau^2 are the weighted means of the halves
+PASS  1 vs 4 ranks: same profiles (max rel diff 0.0e+00)
+PASS  bench/run_scaling.py --parser runjson runs on channel395
+PASS  record.json: steps, cells, dt, time_per_step_s from run.json at np 1 and 2
+PASS  compare.py --sim profile.csv --halves h1 h2 runs
+PASS  errors.json has sigma for every quantity and the averaging window
+PASS  adaptive: channel395 runs with time.cfl=1
+PASS  adaptive: run.json dt is the mean step (0.3445), dt_min < dt_max <= time.dt_max
+PASS  adaptive: profile.csv solver tag says so (channel395 0dbf183314 (40x50x30, 1 ranks, dt adaptive CFL 1, WALE))
+PASS  adaptive: full U and u_tau^2 are the time-weighted means of the halves (w 5.131, 5.416)
+PASS  span 1x1x2: channel395 runs with poisson.solver=mg and run.dims=1,2
+PASS  span 1x1x2: mg_span_ratio 1.238, warning printed (expected a warning)
+PASS  span 1x1x2: default poisson.mg_precision is mixed (run.json says mixed)
+PASS  span 2x1x1: channel395 runs with poisson.solver=mg and run.px=2
+PASS  span 2x1x1: mg_span_ratio 1.016, warning absent (expected none)
+PASS  span 2x1x1: default poisson.mg_precision is mixed (run.json says mixed)
+OK: 0 failure(s)
+<end of output>
+Test time =   2.08 sec
+----------------------------------------------------------
+Test Passed.
+"solver_outputs" end time: Dec 13 10:59 IST
+"solver_outputs" time elapsed: 00:00:02
+----------------------------------------------------------
+
+12/12 Testing: solver_comm_plan
+12/12 Test: solver_comm_plan
+Command: "/home/aniruddhs/bespoke-solvers/results/venv/bin/python3.14" "/home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395/tests/comm_plan_test.py"
+Directory: /home/aniruddhs/bespoke-solvers/results/wt-a034/solvers/channel395
+"solver_comm_plan" start time: Dec 13 10:59 IST
+Output:
+----------------------------------------------------------
+PASS  grid 1x2x2: exchange calls per step 10 == spec 10
+PASS  grid 1x2x2: halo messages per step 50 == model 50
+PASS  grid 1x2x2: halo bytes per step 143232 == model 143232
+PASS  grid 1x2x2: all-to-alls per step 12 == spec 12
+PASS  grid 1x2x2: all-to-all bytes per step 92160 == model 92160
+PASS  grid 1x1x4: exchange calls per step 10 == spec 10
+PASS  grid 1x1x4: halo messages per step 40 == model 40
+PASS  grid 1x1x4: halo bytes per step 167040 == model 167040
+PASS  grid 1x1x4: all-to-alls per step 12 == spec 12
+PASS  grid 1x1x4: all-to-all bytes per step 69120 == model 69120
+PASS  auto chose 1x4x1: grid_model_s 0.000742823 == spec model 0.000742823
+PASS  MPI default 1x2x2: grid_model_mpi_default_s 0.000825704 == spec model 0.000825704
+PASS  auto's grid 1x4x1 is the cheapest by the spec model (1x4x1)
+PASS  the auto run used the default alpha and beta (the checks above then test GridModel's defaults)
+
+all checks passed
+<end of output>
+Test time =   0.69 sec
+----------------------------------------------------------
+Test Passed.
+"solver_comm_plan" end time: Dec 13 10:59 IST
+"solver_comm_plan" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 13 10:59 IST

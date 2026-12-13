@@ -1,0 +1,43 @@
+== 183-X-a034-m4 slot X start 2026-12-13T05:29:03Z load 0.09
+0dbf183 solver(case): WALE by rows under omp simd (A-034), bitwise identical; channel_sgs.cpp with -fno-math-errno; sgs.wale_simd
+== ctest 2026-12-13T05:29:08Z
+ctest rc=8
+ 8/12 Test  #8: solver_restart ...................***Failed    6.14 sec
+92% tests passed, 1 tests failed out of 12
+FAIL  wale-simd ranks=1  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a034/te
+FAIL  wale-simd ranks=4  (restart.bin differs: /home/aniruddhs/bespoke-solvers/results/build-a034/te
+== identity 2026-12-13T05:30:19Z
+identity fix2-mixed-n1: restart.bin DIFFERS (/home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-mixed-n1-A/restart.bin /home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-mixed-n1-B/restart.bin differ: byte 1, line 1)
+identity fix2-mixed-n4: restart.bin DIFFERS (/home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-mixed-n4-A/restart.bin /home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-mixed-n4-B/restart.bin differ: byte 1, line 1)
+identity fix2-double-n4: restart.bin DIFFERS (/home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-double-n4-A/restart.bin /home/aniruddhs/bespoke-solvers/results/a034ab/id-fix2-double-n4-B/restart.bin differ: byte 1, line 1)
+identity fft-n4: restart.bin DIFFERS (/home/aniruddhs/bespoke-solvers/results/a034ab/id-fft-n4-A/restart.bin /home/aniruddhs/bespoke-solvers/results/a034ab/id-fft-n4-B/restart.bin differ: byte 1, line 1)
+identity last-fix2-mixed-n4: restart.bin DIFFERS (/home/aniruddhs/bespoke-solvers/results/a034ab/id-last-fix2-mixed-n4-A/restart.bin /home/aniruddhs/bespoke-solvers/results/a034ab/id-last-fix2-mixed-n4-B/restart.bin differ: byte 1, line 1)
+[     0.012s r0 INFO ] WALE: scalar loop (sgs.wale_simd)
+[     0.012s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+== timing 2026-12-13T05:31:57Z load 0.81
+x16-n4-T0-r1 rc=0 05:32:28
+x16-n1-T0-r1 rc=0 05:33:13
+x4-n4-T0-r1 rc=0 05:33:32
+st-n4-T0-r1 rc=0 05:33:46
+x16-n4-T1-r1 rc=0 05:34:16
+x16-n1-T1-r1 rc=0 05:34:58
+x4-n4-T1-r1 rc=0 05:35:16
+st-n4-T1-r1 rc=0 05:35:29
+x16-n4-T0-r2 rc=0 05:36:00
+x16-n1-T0-r2 rc=0 05:36:45
+x4-n4-T0-r2 rc=0 05:37:04
+st-n4-T0-r2 rc=0 05:37:17
+x16-n4-T1-r2 rc=0 05:37:47
+x16-n1-T1-r2 rc=0 05:38:30
+x4-n4-T1-r2 rc=0 05:38:48
+st-n4-T1-r2 rc=0 05:39:01
+x16-n4-T0-r3 rc=0 05:39:32
+x16-n1-T0-r3 rc=0 05:40:17
+x4-n4-T0-r3 rc=0 05:40:36
+st-n4-T0-r3 rc=0 05:40:49
+x16-n4-T1-r3 rc=0 05:41:19
+x16-n1-T1-r3 rc=0 05:42:02
+x4-n4-T1-r3 rc=0 05:42:20
+st-n4-T1-r3 rc=0 05:42:33
+end 2026-12-13T05:42:33Z
+== 183-X-a034-m4 end 2026-12-13T05:42:33Z rc=0
