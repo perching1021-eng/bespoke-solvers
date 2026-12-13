@@ -1,0 +1,24 @@
+{
+ "_doc": "C1 extra realisation c1-r5, face statistic: base C1-395b, refined C1-395r; B.1 and B.3b only (no 590 hold-out run, so holdout is INCOMPLETE by construction); no perf.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "configs": {
+  "main": "results/c1real/c1-r5/C1-395b/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "results/c1real/c1-r5/C1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.285991334,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {},
+  "openfoam": {}
+ }
+}

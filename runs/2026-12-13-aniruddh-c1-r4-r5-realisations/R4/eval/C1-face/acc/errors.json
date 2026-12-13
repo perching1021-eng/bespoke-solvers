@@ -1,0 +1,84 @@
+{
+  "reference": {
+    "dir": "/home/bespoke/bespoke-solvers/cases/channel395/reference/data",
+    "Re_tau": 392.24
+  },
+  "runs": {
+    "ours": {
+      "U+": 0.05060564153921697,
+      "urms+": 0.060559669384934504,
+      "vrms+": 0.08136708575144291,
+      "wrms+": 0.09134729017025658,
+      "uv+": 0.021472643037388633,
+      "urms+_peak": 2.9858548499009157,
+      "urms+_peak_y+": 10.404731689764114,
+      "y_range_compared": [
+        0.0048153,
+        0.93868
+      ],
+      "u_tau": 0.007989813766,
+      "Re_tau": 399.49068829999993,
+      "Re_tau_rel_err": 0.011368831139240332,
+      "note": "",
+      "file": "results/c1real/c1-r4/C1-395b/profile_face.csv",
+      "meta": {
+        "case": "channel395",
+        "solver": "channel395 d5b3e5077d (40x50x48, 4 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.007989813766   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.007989593184   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=5321.291503, t1=8815.027219, samples=1733, steps=12135",
+        "window": "full",
+        "statistic": "uu, vv, ww = variances of u, v, w at their own faces (no centre average; vv formed at the y-faces, profile interpolated linearly to the centres; O-019); U, uv, nut as profile.csv",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+      },
+      "avg_window_eddy_turnovers": 27.91429771846266,
+      "sigma": {
+        "U+": 0.0004751179008964763,
+        "urms+": 0.005047304142628006,
+        "vrms+": 0.005546261688495553,
+        "wrms+": 0.012926428489518933,
+        "uv+": 0.004165163960814883
+      }
+    },
+    "OF": {
+      "U+": 0.10500281021896057,
+      "urms+": 0.17878652448432153,
+      "vrms+": 0.18608899404845003,
+      "wrms+": 0.13467521706046937,
+      "uv+": 0.07229940295125857,
+      "urms+_peak": 3.4275338560509314,
+      "urms+_peak_y+": 17.91896377973527,
+      "y_range_compared": [
+        0.0048153,
+        0.93868
+      ],
+      "u_tau": 0.006901202821,
+      "Re_tau": 345.0601420851804,
+      "Re_tau_rel_err": 0.12643002003751794,
+      "note": "",
+      "file": "/home/bespoke/bespoke-solvers/results/o007/consistent-prof/profile.csv",
+      "meta": {
+        "case": "channel395",
+        "solver": "pimpleFoam OpenFOAM-2606 (o007-consistent, 4 ranks)",
+        "nu": "2e-05",
+        "delta": "1.000000003",
+        "u_tau": "0.006901202821   (mean meanVelocityForce gradient G: u_tau^2 = G delta)",
+        "u_tau_wall": "0.006900311818   (nu dU/dy from the first cell centre; viscous part of the wall stress only)",
+        "averaging": "t0=1500.000000, t1=4500.000000, samples=15000, steps=15000",
+        "window": "full",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred over x, z, t; simulation units",
+        "nut_wall_over_nu": "0.0001863   (first cell rows, instantaneous at the write time(s); wall BC zeroGradient)"
+      },
+      "avg_window_eddy_turnovers": 20.703608400889177,
+      "sigma": {
+        "U+": 0.0016103109220584279,
+        "urms+": 0.00942877358412721,
+        "vrms+": 0.017496494615274808,
+        "wrms+": 0.016084406867980905,
+        "uv+": 0.011069249427536336
+      }
+    }
+  }
+}

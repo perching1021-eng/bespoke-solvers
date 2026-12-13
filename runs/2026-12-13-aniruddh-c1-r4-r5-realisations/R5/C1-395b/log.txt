@@ -1,0 +1,24 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395b
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395b-spin2/restart.bin
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 3.95e-05  rms|div| 2.51e-06  CFL 0.987
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     4.745s r0 INFO ]    20000    5646.51  1.045  0.1335000  6.4194e-05  0.008012  0.008142  3.78e-05  3.22e-06     4.74
+[     9.516s r0 INFO ]    21000    5934.62  0.996  0.1335000  6.4323e-05  0.008020  0.007919  2.75e-05  3.24e-06     4.77
+[    14.294s r0 INFO ]    22000    6227.83  0.984  0.1335000  6.2225e-05  0.007888  0.008007  2.90e-05  2.77e-06     4.78
+[    19.059s r0 INFO ]    23000    6523.88  1.042  0.1335000  6.3851e-05  0.007991  0.008099  4.18e-05  3.03e-06     4.77
+[    23.824s r0 INFO ]    24000    6800.69  1.004  0.1335000  6.4404e-05  0.008025  0.008018  3.19e-05  3.16e-06     4.76
+[    28.596s r0 INFO ]    25000    7089.82  0.967  0.1335000  6.2812e-05  0.007925  0.007955  2.45e-05  2.37e-06     4.77
+[    33.367s r0 INFO ]    26000    7384.90  0.989  0.1335000  6.3004e-05  0.007938  0.007998  3.19e-05  3.02e-06     4.77
+[    38.151s r0 INFO ]    27000    7665.32  0.993  0.1335000  6.4648e-05  0.008040  0.008013  2.73e-05  2.44e-06     4.78
+[    42.918s r0 INFO ]    28000    7947.03  0.965  0.1335000  6.5216e-05  0.008076  0.007994  2.31e-05  1.95e-06     4.77
+[    47.689s r0 INFO ]    29000    8227.64  0.999  0.1335000  6.5633e-05  0.008101  0.008104  3.35e-05  2.75e-06     4.77
+[    52.454s r0 INFO ]    30000    8507.19  0.975  0.1335000  6.4602e-05  0.008038  0.008217  3.13e-05  2.54e-06     4.77
+[    54.528s r0 INFO ]    30435    8633.19  1.015  0.1335000  6.4213e-05  0.008013  0.007958  2.49e-05  2.38e-06     4.77
+[    54.571s r0 INFO ] time per step 4.772 ms over 11430 measured steps (max over ranks); per step, rank 0: 163.1 halo exchanges, 370.6 messages, 2852.8 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[    54.572s r0 INFO ] done in 54.572 s; wrote /home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395b/run.json

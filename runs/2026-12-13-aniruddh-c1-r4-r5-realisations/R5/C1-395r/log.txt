@@ -1,0 +1,30 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395r
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 24.9 + halo 26.1 ms/step, multigrid span 1.14, x rows of 60 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.14
+[     0.000s r0 WARN ] multigrid span 1.14 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 14 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.008s r0 INFO ] Poisson: multigrid, levels 60x76x72 > 60x76x36 > [1x1x4 -> 1x1x2 ranks] > 30x76x18 > [1x1x2 -> 1x1x1 ranks] > 15x76x9 > 5x76x3 > 5x76x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.008s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.008s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.008s r0 INFO ] channel395: mesh 60x76x72, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395r-spin3/restart.bin
+[     0.013s r0 INFO ] initial: bulk 0.133500  max|div| 5.60e-05  rms|div| 3.63e-06  CFL 0.985
+[     0.013s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    18.015s r0 INFO ]    29000    5191.56  0.948  0.1335000  6.5541e-05  0.008096  0.008130  4.11e-05  3.33e-06    18.00
+[    36.019s r0 INFO ]    30000    5371.88  1.013  0.1335000  6.3642e-05  0.007978  0.007951  5.51e-05  3.90e-06    18.00
+[    54.029s r0 INFO ]    31000    5544.91  0.985  0.1335000  6.3406e-05  0.007963  0.008134  6.11e-05  3.72e-06    18.01
+[    72.034s r0 INFO ]    32000    5733.03  0.970  0.1335000  6.3041e-05  0.007940  0.007969  5.55e-05  3.61e-06    18.00
+[    90.038s r0 INFO ]    33000    5915.57  0.956  0.1335000  6.3386e-05  0.007962  0.007801  4.57e-05  3.30e-06    18.00
+[   108.052s r0 INFO ]    34000    6098.86  0.990  0.1335000  6.4143e-05  0.008009  0.008014  5.17e-05  3.26e-06    18.01
+[   126.055s r0 INFO ]    35000    6280.44  1.020  0.1335000  6.3150e-05  0.007947  0.007843  4.65e-05  2.77e-06    18.00
+[   144.087s r0 INFO ]    36000    6445.68  0.971  0.1335000  6.5584e-05  0.008098  0.008034  4.19e-05  2.48e-06    18.03
+[   162.095s r0 INFO ]    37000    6622.89  1.044  0.1335000  6.4768e-05  0.008048  0.008049  4.44e-05  3.03e-06    18.01
+[   180.108s r0 INFO ]    38000    6804.15  1.066  0.1335000  6.3830e-05  0.007989  0.008068  5.47e-05  3.93e-06    18.01
+[   198.115s r0 INFO ]    39000    6980.03  0.981  0.1335000  6.4008e-05  0.008000  0.008184  4.62e-05  2.89e-06    18.01
+[   216.155s r0 INFO ]    40000    7160.96  0.982  0.1335000  6.2988e-05  0.007936  0.007937  5.32e-05  3.10e-06    18.04
+[   234.165s r0 INFO ]    41000    7339.93  0.999  0.1335000  6.3265e-05  0.007954  0.007809  5.27e-05  3.57e-06    18.01
+[   252.199s r0 INFO ]    42000    7516.36  0.981  0.1335000  6.2663e-05  0.007916  0.007908  6.74e-05  2.67e-06    18.03
+[   270.212s r0 INFO ]    43000    7695.68  0.969  0.1335000  6.4131e-05  0.008008  0.007928  3.97e-05  2.51e-06    18.01
+[   288.220s r0 INFO ]    44000    7873.00  0.971  0.1335000  6.4512e-05  0.008032  0.008096  3.92e-05  2.85e-06    18.01
+[   295.270s r0 INFO ]    44391    7942.15  1.018  0.1335000  6.6340e-05  0.008145  0.008272  4.01e-05  3.39e-06    18.03
+[   295.322s r0 INFO ] time per step 18.017 ms over 16386 measured steps (max over ranks); per step, rank 0: 127.1 halo exchanges, 298.6 messages, 7408.8 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[   295.323s r0 INFO ] done in 295.323 s; wrote /home/aniruddhs/bespoke-solvers/results/c1-r5/C1-395r/run.json

@@ -1,0 +1,17 @@
+== 386-X-c1real-d1 slot X start 2026-12-13T14:43:39Z load 0.03
+d5b3e50 solver(decomp): A-038 node-aware placement (run.node_blocks, default on): compact process-grid blocks per node, bitwise results; off-node neighbour messages 28 vs 98 of 192 at 48 ranks/node (ASSUMED) (#139)
+== C1-395b start 2026-12-13T14:43:46Z load 0.11
+-- C1-395b start 14:43:46
+-- C1-395b spin: 2 chunks, restart 5321.2915032088586 19000 0.26370123834184417; window 12135 steps (3200 units at dt 0.26370123834184417) 14:45:20
+-- C1-395b rc=0 8815.0272185801514 31135 0.25925073121741526 end 14:46:22
+# averaging: t0=5321.291503, t1=8815.027219, samples=1733, steps=12135
+run.noise: 0.31 | reductions_fused: None
+end 2026-12-13T14:46:22Z
+== C1-395r start 2026-12-13T14:46:22Z load 3.71
+-- C1-395r start 14:46:22
+-- C1-395r spin: 3 chunks, restart 5020.3035800638781 28000 0.19923077363919606; window 16062 steps (3200 units at dt 0.19923077363919606) 14:55:17
+-- C1-395r rc=0 7860.4834577368065 44062 0.17167032022061038 end 15:00:27
+# averaging: t0=5020.303580, t1=7860.483458, samples=2294, steps=16062
+run.noise: 0.31 | reductions_fused: None
+end 2026-12-13T15:00:27Z
+== 386-X-c1real-d1 end 2026-12-13T15:00:27Z rc=0

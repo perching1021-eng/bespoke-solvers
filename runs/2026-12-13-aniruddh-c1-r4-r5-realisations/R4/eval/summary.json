@@ -1,0 +1,86 @@
+{
+ "C1-face": {
+  "verdict_line": "accuracy PASS | holdout INCOMPLETE | refinement PASS | perf+replication INCOMPLETE",
+  "accuracy": "PASS",
+  "refinement": "PASS",
+  "b3b_a": {
+   "U+": {
+    "eps_base": 0.0506,
+    "eps_ref": 0.0506,
+    "change": 0.0,
+    "k_s_comb": 0.0057,
+    "state": "PASS"
+   },
+   "urms+": {
+    "eps_base": 0.0606,
+    "eps_ref": 0.0683,
+    "change": 0.0077,
+    "k_s_comb": 0.0116,
+    "state": "PASS"
+   },
+   "vrms+": {
+    "eps_base": 0.0814,
+    "eps_ref": 0.039,
+    "change": -0.0424,
+    "k_s_comb": 0.0162,
+    "state": "PASS"
+   },
+   "wrms+": {
+    "eps_base": 0.0913,
+    "eps_ref": 0.058,
+    "change": -0.0333,
+    "k_s_comb": 0.0296,
+    "state": "PASS"
+   },
+   "uv+": {
+    "eps_base": 0.0215,
+    "eps_ref": 0.0163,
+    "change": -0.0052,
+    "k_s_comb": 0.0112,
+    "state": "PASS"
+   }
+  }
+ },
+ "C1-centre": {
+  "verdict_line": "accuracy PASS | holdout INCOMPLETE | refinement FAIL | perf+replication INCOMPLETE",
+  "accuracy": "PASS",
+  "refinement": "FAIL",
+  "b3b_a": {
+   "U+": {
+    "eps_base": 0.0506,
+    "eps_ref": 0.0506,
+    "change": 0.0,
+    "k_s_comb": 0.0057,
+    "state": "PASS"
+   },
+   "urms+": {
+    "eps_base": 0.0618,
+    "eps_ref": 0.0843,
+    "change": 0.0226,
+    "k_s_comb": 0.0115,
+    "state": "FAIL"
+   },
+   "vrms+": {
+    "eps_base": 0.1015,
+    "eps_ref": 0.048,
+    "change": -0.0535,
+    "k_s_comb": 0.0158,
+    "state": "PASS"
+   },
+   "wrms+": {
+    "eps_base": 0.1157,
+    "eps_ref": 0.07,
+    "change": -0.0458,
+    "k_s_comb": 0.0297,
+    "state": "PASS"
+   },
+   "uv+": {
+    "eps_base": 0.0215,
+    "eps_ref": 0.0163,
+    "change": -0.0052,
+    "k_s_comb": 0.0112,
+    "state": "PASS"
+   }
+  }
+ }
+}
