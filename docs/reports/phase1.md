@@ -59,7 +59,8 @@
     0.145. Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). R3, the A-042 gate run (`a042-fused-reductions-gates`, a rounding-level change,
     so an independent realisation), fails B.3b(a) on $u'^+$: +0.0148 > $k\sigma_\text{comb}$ 0.0121. Under the spec's estimator v7 stays
     CLAIMABLE (pre-registered on R2; R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189. The worsening itself is real; O-020
-    tests a finer scorecard mesh against it (diagnostic only, overnight 13–14 Dec).
+    tested finer scorecard meshes against it: 60×50×48 removes it (pooled −0.0036), 50×50×48 reduces it (+0.0050)
+    (`o020-finer-scorecard-mesh`). The candidate card on 60×50×48 is below.
   - **Disclosed in the card:**
     - The first build (`scorecard-v7-a036-r0`) failed one spread point on the first desktop (5.7 % > 5 %) while its CPU was
       thermally throttling. One re-time of that size had its outcome rule fixed beforehand and passed (spread ≤ 2.2 %,
@@ -69,6 +70,19 @@
     - The smallest runs last about 9 s.
   - **Scope:** two desktops, at most 4 cores. The at-scale projection on this mesh is the second headline, below.
   - The six replicated or single-machine CLAIMABLE scorecards are in the table below.
+- **Candidate, pending Aniruddh's choice (NOT the headline): 9.58× and 9.66×** (scorecard v8 candidate, `scorecard-v8-candidate-d1-recip`).
+  - Ours on 60×50×48 per box (cell ratio 2.40) with A-049's opt-in `momentum.reciprocal` on (#151: no divisions in the momentum
+    stencils, step −22.3 % at C1 np 4, `a049-division-free-momentum`). It is scored on a DRAFT spec (#152: box_cells only, no threshold).
+  - Every gate passes on a fresh confirmation realisation, and **every error falls under refinement**: $u'^+$ by −0.0189, so the
+    refinement disclosure above does not apply to it.
+  - $S = 20.1 \cdot \frac{1}{2.40} \cdot \frac{0.2287}{0.2} = 9.58$ (first desktop): cost per cell-step 12–14 % below v7's, but 1.5× more cells than v7 and a
+    19 % smaller Δt.
+  - The pre-registered 10.7× / 11.1× (±10 %) missed on the slow side: A-049's gain is smaller at x16 on 4 cores, where the momentum
+    kernel is still 35 % of the step (hypothesis, untested: memory-bandwidth-bound there).
+  - The smallest size was re-timed once (both desktops), under a rule fixed before it ran, after three of its points failed the spread
+    rule with ~5 s runs.
+  - The trade-off for Aniruddh: v7 is faster (15.4×) with a disclosed refinement weakness; the candidate is slower (9.6×) and refines
+    monotonically.
 - **Before v7, on the 60×76×90 mesh: 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
   - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (2 % apart). Scorecard v5 had 1.51× and 1.54×, and v4 1.43× on both.
