@@ -32,7 +32,8 @@
 #   COOL_WAIT  the longest wait in s (default 600); on timeout the series runs anyway and the state line says TIMEOUT
 #   Every series logs its machine state before and after (load, governor, mean MHz of the cores used, package C, package throttle
 #   count) to <out>/state.txt and to its record as record/state.txt
-#   RECORD=1   push every record to coord (collab.py run add)
+#   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
+#              a series that crosses 00:00 UTC leaves its start-only push under the earlier date, and the scorecard reads the local record)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
 # Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
@@ -94,8 +95,9 @@ main() {
   local NCORE=0 n_
   for n_ in ${NPS//,/ }; do [ "$n_" -gt "$NCORE" ] && NCORE=$n_; done
   : > "$OUT/state.txt"
-  # $1 = series tag (ours-<size> / of-<size>), $2 = its record dir. The start lines go into the record BEFORE the series, so a
-  # RECORD=1 push carries them; the end line follows in <out>/state.txt and the local record.
+  # $1 = series tag (ours-<size> / of-<size>), $2 = its record dir, $3 (postcond) = its record slug. The start lines go into the
+  # record BEFORE the series, so run_scaling.py's RECORD=1 push carries them; the end line follows in <out>/state.txt and the
+  # local record, and with RECORD=1 postcond pushes the record again under the same slug, so coord's copy has it too (orch, #131).
   precond() {
     local rc=0 t0=$SECONDS msg
     : > "$2/state.txt"
@@ -107,7 +109,10 @@ main() {
     fi
     thermal_state "$1-start" "$NCORE" | tee -a "$OUT/state.txt" "$2/state.txt"
   }
-  postcond() { thermal_state "$1-end" "$NCORE" | tee -a "$OUT/state.txt" "$2/state.txt"; }
+  postcond() {
+    thermal_state "$1-end" "$NCORE" | tee -a "$OUT/state.txt" "$2/state.txt"
+    if [ "${RECORD:-0}" = 1 ]; then python3 tools/collab.py run add "$2" --slug "$3" 2>&1 | tail -n 1; fi
+  }
   local size ax az steps_ours steps_of
   for size in $SIZES; do
     case $size in
@@ -139,7 +144,7 @@ main() {
         --outdir "$OUT/ours-$size" "${REC[@]}" \
         --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
         2>&1 | tail -n 5
-      postcond "ours-$size" "$OUT/ours-$size/record"
+      postcond "ours-$size" "$OUT/ours-$size/record" "perf-ours-$size$MSUF$VSUF"
     fi
     if [ "${OURS_ONLY:-0}" != 1 ]; then
       mkdir -p "$OUT/of-$size/record" && cp "$BIND" "$OUT/of-$size/record/bindings.txt"
@@ -149,7 +154,7 @@ main() {
         --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
         --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start) time per step at $size, $MACHINE" \
         --cmd "SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
-      postcond "of-$size" "$OUT/of-$size/record"
+      postcond "of-$size" "$OUT/of-$size/record" "perf-of-$size"
     fi
   done
   python3 - "$OUT" "$MACHINE" "$SIZES" <<'PY'
