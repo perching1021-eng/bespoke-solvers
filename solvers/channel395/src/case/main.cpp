@@ -75,6 +75,9 @@
 //              bitwise identical to false: residual pass, then restriction pass)
 //   (no alias) poisson.mg_ghost_interp true: the coarse correction is interpolated into the fine ghosts too, so the first
 //              post-smoothing sweep needs no halo exchange (A-039; bitwise identical to false, one exchange fewer per level visit)
+//   (no alias) poisson.mg_ca_smooth false: 2-deep ghosts on the multigrid levels, one exchange per smoothing sweep (the first colour
+//              is smoothed in the ghost ring too), the rhs ring in the first sweep's free slot, and with mg_ghost_interp both rings
+//              interpolated (A-041; bitwise identical to false; 4 exchanges per V(2,1) level visit instead of 6)
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
@@ -247,6 +250,7 @@ int run(Env& env) {
         P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
         P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
         P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
+        P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     P.reductionsFused = cfg.get<bool>("poisson.reductions_fused", P.reductionsFused);   // A-042
@@ -393,6 +397,7 @@ int run(Env& env) {
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
         env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
         env.info["poisson_mg_ghost_interp"] = P.mg.ghostInterp ? "true" : "false";
+        env.info["poisson_mg_ca_smooth"] = P.mg.caSmooth ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";

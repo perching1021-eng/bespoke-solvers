@@ -169,11 +169,12 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
         Level<double>& L = lv_[l];
         L.cx = L.NxG > 1 ? 1.0 / (hxs[l] * hxs[l]) : 0.0;
         L.cz = L.NzG > 1 ? 1.0 / (hzs[l] * hzs[l]) : 0.0;
+        L.G = o_.caSmooth ? 2 : 1;   // A-041
         if (!L.active) continue;
-        L.sx = L.nx + 2;
+        L.sx = L.nx + 2 * L.G;
         L.sp = L.sx * Ny_;
-        maxFace = std::max(maxFace, size_t(Ny_) * size_t(L.nz));
-        const size_t n = size_t(L.sp) * size_t(L.nz + 2);
+        maxFace = std::max(maxFace, size_t(L.G) * size_t(Ny_) * size_t(L.nz));
+        const size_t n = size_t(L.sp) * size_t(L.nz + 2 * L.G);
         L.phi.assign(n, 0.0);
         L.rhs.assign(n, 0.0);
         L.res.assign(n, 0.0);
@@ -387,27 +388,31 @@ T* PoissonMG::faceBuf(bool recv) {
 }
 
 template <class T>
-void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
+void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f, int depth) {
     const double tk = tic();
-    const int nx = L.nx;
+    const int nx = L.nx, D = depth;   // D <= L.G ghost cells on each side; D <= nx and D <= nz (A-041)
     bool comm = false;
     double t0 = 0, mpiS = 0;
     if (L.px == 1) {
         for (int k = 0; k < L.nz; ++k)
             for (int j = 0; j < Ny_; ++j) {
                 T* r = f.data() + L.at(0, j, k);
-                r[-1] = r[nx - 1];
-                r[nx] = r[0];
+                for (int g = 1; g <= D; ++g) {
+                    r[-g] = r[nx - g];
+                    r[nx - 1 + g] = r[g - 1];
+                }
             }
     } else {
-        const long m = long(Ny_) * L.nz;   // values per x face
+        const long m = long(D) * Ny_ * L.nz;   // values per x face
         T *sLo = faceBuf<T>(false), *sHi = sLo + m, *rLo = faceBuf<T>(true), *rHi = rLo + m;
         long q = 0;
         for (int k = 0; k < L.nz; ++k)
-            for (int j = 0; j < Ny_; ++j, ++q) {
+            for (int j = 0; j < Ny_; ++j, q += D) {
                 const T* r = f.data() + L.at(0, j, k);
-                sLo[q] = r[0];
-                sHi[q] = r[nx - 1];
+                for (int g = 0; g < D; ++g) {
+                    sLo[q + g] = r[g];
+                    sHi[q + g] = r[nx - D + g];
+                }
             }
         t0 = MPI_Wtime();
         exchange2(sHi, rLo, sLo, rHi, m, L.nbr[0][0], L.nbr[0][1], 23, 24, L.comm);   // A-023: both sides at once
@@ -416,31 +421,35 @@ void PoissonMG::ghosts(Level<T>& L, std::vector<T>& f) {
         mpiS += dt;
         q = 0;
         for (int k = 0; k < L.nz; ++k)
-            for (int j = 0; j < Ny_; ++j, ++q) {
+            for (int j = 0; j < Ny_; ++j, q += D) {
                 T* r = f.data() + L.at(0, j, k);
-                r[-1] = rLo[q];
-                r[nx] = rHi[q];
+                for (int g = 0; g < D; ++g) {
+                    r[-D + g] = rLo[q + g];
+                    r[nx + g] = rHi[q + g];
+                }
             }
         comm = true;
         stats.haloMsgs += 2;
         stats.haloBytes += 2 * m * long(sizeof(T));
     }
-    T* lowGhost = f.data() + L.at(-1, 0, -1);
-    T* first = f.data() + L.at(-1, 0, 0);
-    T* lastP = f.data() + L.at(-1, 0, L.nz - 1);
-    T* highGhost = f.data() + L.at(-1, 0, L.nz);
+    const int G = L.G;   // whole planes, all G x ghost columns included (corners)
+    T* lowGhost = f.data() + L.at(-G, 0, -D);
+    T* first = f.data() + L.at(-G, 0, 0);
+    T* lastP = f.data() + L.at(-G, 0, L.nz - D);
+    T* highGhost = f.data() + L.at(-G, 0, L.nz);
+    const long np = long(D) * L.sp;
     if (L.pz == 1) {
-        std::copy(lastP, lastP + L.sp, lowGhost);
-        std::copy(first, first + L.sp, highGhost);
+        std::copy(lastP, lastP + np, lowGhost);
+        std::copy(first, first + np, highGhost);
     } else {
         t0 = MPI_Wtime();
-        exchange2(lastP, lowGhost, first, highGhost, L.sp, L.nbr[1][0], L.nbr[1][1], 21, 22, L.comm);
+        exchange2(lastP, lowGhost, first, highGhost, np, L.nbr[1][0], L.nbr[1][1], 21, 22, L.comm);
         const double dt = MPI_Wtime() - t0;
         commSeconds_ += dt;
         mpiS += dt;
         comm = true;
         stats.haloMsgs += 2;
-        stats.haloBytes += 2 * L.sp * long(sizeof(T));
+        stats.haloBytes += 2 * np * long(sizeof(T));
     }
     if (comm) stats.haloCalls++;
     L.ghostCalls++;
@@ -533,6 +542,25 @@ void PoissonMG::smoothPair(Level<T>& L, int c, bool ghostsKnown) {
     toc(kSmooth, tk);
 }
 
+// A-041: the same sweep (colour c, then 1 - c) with one exchange, 2 deep. Colour c is smoothed on the interior and in the first ghost
+// ring (x cells -1 and nx, z planes -1 and nz, corners included): those are the neighbours' boundary lines, with the same operands
+// (their colour 1 - c neighbours, still old: the second ring and the interior; the rhs ring) and the same line arithmetic
+// (smoothLines), so the same values. Colour 1 - c then needs no exchange: its ghost neighbours are final. Plane by plane: colour c at
+// plane k, then colour 1 - c at plane k - 1, whose colour-c neighbours (planes k - 2, k, and plane k - 1 itself) are all final, while
+// colour c at plane k still reads the old colour 1 - c at planes k +- 1. Lines of one colour are independent, so this is two passes'
+// result, bitwise. exch false: phi's two rings are known (zero-filled, or interpolated by prolongFrom).
+template <class T>
+void PoissonMG::smoothPairCA(Level<T>& L, int c, bool exch) {
+    if (exch) ghosts(L, L.phi, 2);
+    const double tk = tic();
+    const int nx = L.nx, nz = L.nz;
+    for (int k = -1; k <= nz; ++k) {
+        smoothLines(L, c, k, -1, nx + 1);
+        if (k >= 1) smoothLines(L, 1 - c, k - 1, 0, nx);
+    }
+    toc(kSmooth, tk);
+}
+
 // One row of rhs - L phi (residual() and residualRestrict() share it, so a cell's arithmetic is the same in both; A-031).
 template <class T, class U>
 static inline void residualRow(const T* P, const T* R, U* E, int nx, long sx, long sp, T cx, T cz, T aj, T bj, T cj, bool lo,
@@ -547,8 +575,8 @@ static inline void residualRow(const T* P, const T* R, U* E, int nx, long sx, lo
 
 // rhs - L phi on level L, into out (L's layout; U: its precision, e.g. the FP32 correction's rhs from the FP64 level).
 template <class T, class U>
-void PoissonMG::residual(Level<T>& L, std::vector<U>& out) {
-    ghosts(L, L.phi);
+void PoissonMG::residual(Level<T>& L, std::vector<U>& out, int depth) {
+    ghosts(L, L.phi, depth);   // A-041: 2 deep when prolongFrom will interpolate into both rings
     const double tk = tic();
     const int nx = L.nx;
     const long sx = L.sx, sp = L.sp;
@@ -640,6 +668,7 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
         if (!C.active) return;
         std::fill(C.phi.begin(), C.phi.end(), T(0));
         C.phiZero = true;
+        C.rhsRing = false;
         for (int q = 0; q < C.gx * C.gz; ++q) {   // member q = mx gz + mz sits at (mx mnx, mz mnz) in the merged block
             const int i0 = (q / C.gz) * C.mnx, k0 = (q % C.gz) * C.mnz;
             const T* B = tb + size_t(q) * size_t(blk);
@@ -654,6 +683,7 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
     const T w = T(1.0 / (fx * fz));
     std::fill(C.phi.begin(), C.phi.end(), T(0));
     C.phiZero = true;
+    C.rhsRing = false;
     std::vector<T> acc(static_cast<size_t>(cnx));
     for (int K = 0; K < C.nz; ++K)
         for (int j = 0; j < Ny_; ++j) {
@@ -677,10 +707,10 @@ void PoissonMG::restrictTo(std::vector<Level<T>>& lv, int l) {
 // cache: one write and one read of the fine level fewer per visit). The same rows in the same order through the same row
 // kernels (residualRow, restrictRow): bitwise the two calls' result. The fused time is counted in kResidual.
 template <class T>
-void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l) {
+void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l, int depth) {
     Level<T>& F = lv[size_t(l)];
     Level<T>& C = lv[size_t(l) + 1];
-    ghosts(F, F.phi);
+    ghosts(F, F.phi, depth);
     const double tk = tic();
     const int nx = F.nx, fx = F.fx, fz = F.fz, cnx = C.nx;   // F.nx == cnx fx
     const long sx = F.sx, sp = F.sp;
@@ -689,6 +719,7 @@ void PoissonMG::residualRestrict(std::vector<Level<T>>& lv, int l) {
     const T w = T(1.0 / (fx * fz));
     std::fill(C.phi.begin(), C.phi.end(), T(0));
     C.phiZero = true;
+    C.rhsRing = false;
     std::vector<T> acc(static_cast<size_t>(cnx)), row(static_cast<size_t>(nx));
     for (int K = 0; K < C.nz; ++K)
         for (int j = 0; j < Ny_; ++j) {
@@ -732,7 +763,7 @@ static inline T prolongCell(const T* t, int I, int p, int fx, int lo, int hi) {
 // coarse cell -1) and nx (cell 0 of coarse cell cnx), z planes k = -1 and nz the same way, x ghosts included (corners: the
 // coarse z ghosts carry the coarse x ghosts).
 template <class T>
-bool PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
+int PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
     Level<T>& F = lv[size_t(l) - 1];
     Level<T>& C = lv[size_t(l)];
     if (C.agg) {
@@ -762,23 +793,24 @@ bool PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
                 const T* B = tb + long(F.nx) * (j + long(Ny_) * k);
                 for (int i = 0; i < F.nx; ++i) P[i] += B[i];
             }
-        return false;   // the agglomerated path writes the interior only
+        return 0;   // the agglomerated path writes the interior only
     }
-    ghosts(C, C.phi);
+    const int R = interpRings(F, C);   // fine ghost rings to interpolate too (A-039: 1; A-041: 2, from 2 coarse rings)
+    ghosts(C, C.phi, R > 1 ? R : 1);
     const int fx = F.fx, fz = F.fz, cnx = C.nx;   // a coarsened (not agglomerated) level: F.nx == cnx fx
-    const bool gi = o_.ghostInterp;
-    std::vector<T> row(static_cast<size_t>(cnx) + 2);
-    T* t = row.data() + 1;   // t[-1 .. cnx]: the coarse row blended in z, x ghosts included
-    for (int k = gi ? -1 : 0; k < (gi ? F.nz + 1 : F.nz); ++k) {
-        const int K = k >= 0 ? k / fz : -1, q = k - K * fz;   // k = -1: the last fine plane of coarse plane -1
+    const int cr = R > 1 ? R : 1;   // coarse ghost cells in t and in the z blend
+    std::vector<T> row(static_cast<size_t>(cnx) + 2 * size_t(cr));
+    T* t = row.data() + cr;   // t[-cr .. cnx + cr - 1]: the coarse row blended in z, x ghosts included
+    for (int k = -R; k < F.nz + R; ++k) {
+        const int K = k >= 0 ? k / fz : -((-k - 1) / fz) - 1, q = k - K * fz;   // floor: k = -1 is the last fine plane of coarse plane -1
         const double oz = (q + 0.5) / fz - 0.5;   // offset from the coarse centre, in coarse cells: |oz| < 1/2
         int K2 = oz < 0 ? K - 1 : K + 1;
-        if (K2 > C.nz) K2 = K;                    // the ghost plane nz with factor 1: weight 0, same value (see prolongCell)
+        if (K2 < -cr || K2 > C.nz + cr - 1) K2 = K;   // beyond the coarse ghosts only with factor 1: weight 0, same value (prolongCell)
         const T wz2 = T(std::fabs(oz)), wz1 = T(1.0 - std::fabs(oz));
         for (int j = 0; j < Ny_; ++j) {
             const T* C1 = C.phi.data() + C.at(0, j, K);
             const T* C2 = C.phi.data() + C.at(0, j, K2);
-            for (int I = -1; I <= cnx; ++I) t[I] = lerp2(wz1, C1[I], wz2, C2[I]);
+            for (int I = -cr; I < cnx + cr; ++I) t[I] = lerp2(wz1, C1[I], wz2, C2[I]);
             T* P = F.phi.data() + F.at(0, j, k);
             switch (fx) {
                 case 1: prolongRow<1>(P, t, cnx); break;
@@ -786,13 +818,15 @@ bool PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
                 case 3: prolongRow<3>(P, t, cnx); break;
                 default: prolongRowAny(P, t, cnx, fx);
             }
-            if (gi) {
-                P[-1] += prolongCell(t, -1, fx - 1, fx, -1, cnx);
-                P[F.nx] += prolongCell(t, cnx, 0, fx, -1, cnx);
+            for (int g = 1; g <= R; ++g) {   // fine x ghosts -g and nx - 1 + g: cell p of coarse cell I (floor division)
+                const int il = -g, ih = F.nx - 1 + g;
+                const int Il = -((g - 1) / fx) - 1, Ih = ih / fx;
+                P[il] += prolongCell(t, Il, il - Il * fx, fx, -cr, cnx + cr - 1);
+                P[ih] += prolongCell(t, Ih, ih - Ih * fx, fx, -cr, cnx + cr - 1);
             }
         }
     }
-    return gi;
+    return R;
 }
 
 // The coarsest level: gather its rhs on every rank, then a separable DFT (x, then z), one tridiagonal solve in y per mode
@@ -906,9 +940,17 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         timed(kProlong, [&] { prolongFrom(lv, l + 1); });
         return;
     }
+    const bool ca = caLevel(L);   // A-041: one 2-deep exchange per sweep
+    auto rhsRing = [&]() {         // A-041: the rhs's first ring, once per new rhs (W-cycles revisit a level with the same rhs)
+        if (!L.rhsRing) ghosts(L, L.rhs, 1);
+        L.rhsRing = true;
+    };
     for (int s = 0; s < o_.pre; ++s) {
         const bool known = s == 0 && L.phiZero;   // A-023: a zero-filled phi has zero ghosts on every rank: no exchange needed
-        if (o_.fusedSmooth)
+        if (ca) {
+            rhsRing();   // in the first sweep with a zero phi, the slot its exchange leaves free
+            smoothPairCA(L, 0, !known);
+        } else if (o_.fusedSmooth)
             smoothPair(L, 0, known);
         else {
             smooth(L, 0, known);
@@ -916,20 +958,24 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
         }
     }
     L.phiZero = false;
+    const int rings = interpRings(L, lv[size_t(l) + 1]);   // A-041: 2 rings to be interpolated need them fresh 2 deep first
     if (o_.fusedRestrict && !lv[size_t(l) + 1].agg)
-        residualRestrict(lv, l);   // A-031
+        residualRestrict(lv, l, rings > 1 ? 2 : 1);   // A-031
     else {
-        residual(L, L.res);
+        residual(L, L.res, rings > 1 ? 2 : 1);
         timed(kRestrict, [&] { restrictTo(lv, l); });
     }
     const int visits = lv[size_t(l) + 1].agg ? 1 : o_.gamma;   // an agglomerated level repeats the gamma visits itself
     for (int g = 0; g < visits; ++g) vcycle(lv, l + 1);
-    bool ghostsFresh = false;   // A-039: the interpolation updated this level's ghosts as well
-    timed(kProlong, [&] { ghostsFresh = prolongFrom(lv, l + 1); });
+    int fresh = 0;   // A-039 / A-041: ghost rings of this level the interpolation updated as well
+    timed(kProlong, [&] { fresh = prolongFrom(lv, l + 1); });
     for (int s = 0; s < o_.post; ++s) {
-        const bool known = s == 0 && ghostsFresh;
+        const bool known = s == 0 && fresh >= (ca ? 2 : 1);
         if (known && (L.px > 1 || L.pz > 1)) ++ghostSkips_;   // an exchange that would have sent messages (ghosts(): comm)
-        if (o_.fusedSmooth)
+        if (ca) {
+            rhsRing();
+            smoothPairCA(L, 1, !known);
+        } else if (o_.fusedSmooth)
             smoothPair(L, 1, known);
         else {
             smooth(L, 1, known);
@@ -966,6 +1012,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
             if (RF)
                 for (int i = 0; i < nx; ++i) RF[i] = float(R[i]);
         }
+    L.rhsRing = false;   // A-041: a new rhs (the FP32 one is new every cycle, below)
     if (zero) {
         if (!o_.mixed) std::fill(L.phi.begin(), L.phi.end(), 0.0);   // mixed: the first cycle assigns phi (2)
         L.phiZero = true;
@@ -1011,6 +1058,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
                 residual(L, F.rhs);
             std::fill(F.phi.begin(), F.phi.end(), 0.0f);
             F.phiZero = true;
+            F.rhsRing = false;
             vcycle(lf_, 0);
             const bool first = c == 0 && zero;
             if (o_.tol <= 0 && c + 1 >= o_.maxCycles) {   // the last fixed cycle: phi += e happens in the final copy (3)

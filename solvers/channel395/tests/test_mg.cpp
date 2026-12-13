@@ -463,6 +463,57 @@ static int run(int argc, char** argv) {
                same && worst == 0 && sumErr == 0 && calls[0] - calls[1] == 4, buf);
     }
 
+    // 3i. A-041: 2-deep ghosts with one exchange per sweep (caSmooth) give bitwise the 1-deep result. Every mode of 3g (FP64 and mixed;
+    // the reference fused or two-pass; V- and W-cycles), with and without ghostInterp; 2 fixed cycles from zero, then warm solves to a
+    // tolerance. Exchanges with MPI, summed over the ranks: fewer with caSmooth wherever a level has MPI neighbours, equal on 1 rank.
+    {
+        bool same = true;
+        double worst = 0, tot[2] = {0, 0};
+        for (int mode = 0; mode < 16; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            f.fusedSmooth = (mode / 2) % 2 == 0;
+            f.fuseMinBytes = 0;
+            if ((mode / 4) % 2 == 1) f.gamma = 2;
+            f.ghostInterp = mode / 8 == 0;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f1.caSmooth = w1.caSmooth = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            tot[0] += double(g1 - g0);
+            tot[1] += double(g2 - g1);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-041 mode %d rank %d: difference %.1e, cycles %ld 1-deep, %ld 2-deep\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+        }
+        const double all0 = gSum(tot[0], d), all1 = gSum(tot[1], d);
+        const bool fewer = d.dims[0] * d.dims[2] > 1 ? all1 < all0 : all1 == all0;
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; exchanges with MPI, all ranks: %.0f 2-deep vs %.0f 1-deep, %.1f %%)",
+                      worst, all1, all0, all0 > 0 ? 100.0 * (all1 - all0) / all0 : 0.0);
+        report(d, "2-deep ghosts, one exchange per sweep (A-041) = 1-deep, bitwise, fewer exchanges", same && fewer, buf);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;
