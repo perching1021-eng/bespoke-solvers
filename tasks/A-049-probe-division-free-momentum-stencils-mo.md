@@ -1,8 +1,8 @@
 ---
 id: A-049
 title: Probe: division-free momentum stencils (momentum.reciprocal, opt-in): rhs is division-throughput-bound? momentum -50..-75 %, step -18..-26 % predicted
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/case
 depends: []
@@ -45,3 +45,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 16:03 UTC aniruddh: created
+- 2026-12-13 16:03 UTC aniruddh: claimed
