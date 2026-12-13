@@ -96,6 +96,9 @@
   - **Result:** with that statistic, a pre-registered coarser mesh, 40×50×48 (1.60× pimpleFoam's cells instead of 6.84×), passes every
     gate: the bar, refinement (a)+(b) and the 590 hold-out (`a036-cell-ratio-candidates-lab-12900k-2`). Its refinement margin on $u'^+$
     is thin: 0.0004 of a 0.0166 tolerance. The other candidate, 40×50×40, fails refinement on $U^+$, as predicted.
+  - **Selected, pending independent confirmation.** The runs are deterministic, so re-running them is no test. One further realisation
+    (initial-noise amplitude `run.noise` 0.29 instead of 0.3), drawn once, decides: if it passes every gate, scorecard v7 times
+    40×50×48; if not, v6 stays the headline and 40×50×48 is reported as a near-miss. Both realisations are reported side by side.
   - **No speedup is claimed from this.** A scorecard on 40×50×48 needs its own pre-registration (in preparation).
 - **B.3b stays as it is (decision A, Aniruddh, 13 December).** Dropping part (a) after seeing that pimpleFoam passes it and ours does not
   on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
