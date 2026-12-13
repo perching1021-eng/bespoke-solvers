@@ -1,0 +1,321 @@
+== run-a039-stock-gi0.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-stock-gi0
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.190s r0 INFO ]       40      12.98  1.013  0.1335000  7.8499e-06  0.002802  0.002827  2.70e-05  4.11e-06     4.65
+[     0.191s r0 INFO ] time per step 4.674 ms over 35 measured steps (max over ranks); per step, rank 0: 175.1 halo exchanges, 394.2 messages, 3042.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     0.192s r0 INFO ] done in 0.192 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-stock-gi0/run.json
+== run-a039-stock-gi1.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-stock-gi1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.189s r0 INFO ]       40      12.98  1.013  0.1335000  7.8499e-06  0.002802  0.002827  2.70e-05  4.11e-06     4.62
+[     0.191s r0 INFO ] time per step 4.656 ms over 35 measured steps (max over ranks); per step, rank 0: 163.1 halo exchanges, 370.2 messages, 2840.8 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     0.191s r0 INFO ] done in 0.191 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-stock-gi1/run.json
+== run-a039-x16-gi0.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=8 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-x16-gi0
+[     0.000s r0 INFO ] process grid (multigrid) auto: 2 x 1 x 4, modelled compute 52.9 + halo 37.6 ms/step, multigrid span 1.00, x rows of 80 (4 valid grids; fewest-halo grid 2 x 1 x 4, span 1.00)
+[     0.000s r0 INFO ] process grid (multigrid): 2 x 1 x 4, multigrid span 1.00
+[     0.020s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [2x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.020s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.020s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.020s r0 INFO ] channel395: mesh 160x50x192, ranks 8 (process grid 2x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.044s r0 INFO ] initial: bulk 0.133500  max|div| 6.22e-03  rms|div| 6.68e-04  CFL 1.042
+[     0.044s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     2.813s r0 INFO ]       40      12.13  0.988  0.1335000  7.9029e-06  0.002811  0.002831  3.80e-05  3.83e-06    69.23
+[     2.898s r0 INFO ] time per step 71.688 ms over 35 measured steps (max over ranks); per step, rank 0: 259.1 halo exchanges, 1084.2 messages, 8165.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     2.901s r0 INFO ] done in 2.901 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-x16-gi0/run.json
+== run-a039-x16-gi1.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=8 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-x16-gi1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 2 x 1 x 4, modelled compute 52.9 + halo 37.6 ms/step, multigrid span 1.00, x rows of 80 (4 valid grids; fewest-halo grid 2 x 1 x 4, span 1.00)
+[     0.000s r0 INFO ] process grid (multigrid): 2 x 1 x 4, multigrid span 1.00
+[     0.023s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [2x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.023s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.023s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.023s r0 INFO ] channel395: mesh 160x50x192, ranks 8 (process grid 2x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.047s r0 INFO ] initial: bulk 0.133500  max|div| 6.22e-03  rms|div| 6.68e-04  CFL 1.042
+[     0.047s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     2.800s r0 INFO ]       40      12.13  0.988  0.1335000  7.9029e-06  0.002811  0.002831  3.80e-05  3.83e-06    68.83
+[     2.900s r0 INFO ] time per step 71.694 ms over 35 measured steps (max over ranks); per step, rank 0: 235.1 halo exchanges, 988.2 messages, 7402.2 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     2.903s r0 INFO ] done in 2.903 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-a039-x16-gi1/run.json
+== run-main-stock.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-main-stock
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.003s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.003s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.003s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.003s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.005s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.005s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.192s r0 INFO ]       40      12.98  1.013  0.1335000  7.8499e-06  0.002802  0.002827  2.70e-05  4.11e-06     4.68
+[     0.194s r0 INFO ] time per step 4.697 ms over 35 measured steps (max over ranks); per step, rank 0: 175.1 halo exchanges, 394.2 messages, 3042.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     0.194s r0 INFO ] done in 0.194 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-main-stock/run.json
+== run-main-x16.stdout
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=8 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-main-x16
+[     0.000s r0 INFO ] process grid (multigrid) auto: 2 x 1 x 4, modelled compute 52.9 + halo 37.6 ms/step, multigrid span 1.00, x rows of 80 (4 valid grids; fewest-halo grid 2 x 1 x 4, span 1.00)
+[     0.000s r0 INFO ] process grid (multigrid): 2 x 1 x 4, multigrid span 1.00
+[     0.019s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [2x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.019s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.019s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.019s r0 INFO ] channel395: mesh 160x50x192, ranks 8 (process grid 2x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.043s r0 INFO ] initial: bulk 0.133500  max|div| 6.22e-03  rms|div| 6.68e-04  CFL 1.042
+[     0.043s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     2.805s r0 INFO ]       40      12.13  0.988  0.1335000  7.9029e-06  0.002811  0.002831  3.80e-05  3.83e-06    69.05
+[     2.907s r0 INFO ] time per step 71.950 ms over 35 measured steps (max over ranks); per step, rank 0: 259.1 halo exchanges, 1084.2 messages, 8165.4 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[     2.909s r0 INFO ] done in 2.909 s; wrote /home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/run-main-x16/run.json
+== run-main-x16/run.json
+{
+  "schema": 1,
+  "solver": "ch395",
+  "mode": "channel395",
+  "finished_utc": "2026-12-13T13:50:34Z",
+  "hostname": "<host>",
+  "git": "7d496b3a20",
+  "build": {"type": "Release", "compiler": "GNU 15.2.0", "flags": " -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -march=native"},
+  "mpi": {"ranks": 8, "thread_level": 1, "library": "Open MPI v5.0.11, package: Open MPI aniruddhs@<host> Distribution, ident: 5.0.11, repo rev: v5.0.11rc1, Sep 16, 2026 "},
+  "omp_threads": 1,
+  "wall_s": 2.90915951,
+  "config": {
+    "case.Lx": "16  (grid file)",
+    "case.Ly": "2  (grid file)",
+    "case.Lz": "8  (grid file)",
+    "case.Ubulk": "0.1335  (default)",
+    "case.nu": "2e-05  (default)",
+    "grid.nx": "160  (grid file)",
+    "grid.ny": "50  (grid file)",
+    "grid.nz": "192  (grid file)",
+    "grid.y_ratio": "10.7028  (grid file: centre / wall cell height)",
+    "io.grid": "/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/grid-x16.dat",
+    "io.save_every": "40",
+    "poisson.fftw_plan": "estimate  (default)",
+    "poisson.fftw_wisdom": "  (default)",
+    "poisson.mg_aniso": "2  (default)",
+    "poisson.mg_cycle": "v  (default)",
+    "poisson.mg_fuse_min_bytes": "4.1943e+06  (default)",
+    "poisson.mg_guess": "zero",
+    "poisson.mg_max_cycles": "2",
+    "poisson.mg_max_factor": "3  (default)",
+    "poisson.mg_post": "1  (default)",
+    "poisson.mg_pre": "2  (default)",
+    "poisson.mg_precision": "mixed",
+    "poisson.mg_restrict_fused": "1  (default)",
+    "poisson.mg_smooth_fused": "1  (default)",
+    "poisson.mg_timers": "0  (default)",
+    "poisson.mg_tol": "0",
+    "poisson.projection_fused": "1  (default)",
+    "poisson.solver": "mg",
+    "run.dims": "auto",
+    "run.grid_alpha_s": "2e-06  (default)",
+    "run.grid_beta_s_per_byte": "3.84e-09  (default)",
+    "run.grid_mg_cell_s": "2.5e-07  (default)",
+    "run.grid_mg_fraction": "0.49  (default)",
+    "run.grid_mg_row_cells": "8  (default)",
+    "run.init": "laminar",
+    "run.log_all_ranks": "0  (default)",
+    "run.log_every": "1000000000",
+    "run.log_level": "info  (default)",
+    "run.noise": "0.3  (default)",
+    "run.px": "0  (default)",
+    "run.warmup_steps": "5",
+    "sgs.ck": "0.094  (default)",
+    "sgs.cw": "0.325  (default)",
+    "sgs.wale": "1  (default)",
+    "sgs.wale_simd": "1  (default)",
+    "stats.every": "10  (default)",
+    "stats.start": "1000000000",
+    "time.cfl": "1.0",
+    "time.cfl_every": "1  (default)",
+    "time.dt": "0.3  (default)",
+    "time.dt_max": "1  (default)",
+    "time.pressure_guess": "previous  (default)",
+    "time.pressure_stages": "all  (default)",
+    "time.steps": "40"
+  },
+  "timers": {
+    "halo": {"min": 0.073111668, "mean": 0.0743273615, "max": 0.075665952, "calls": 35},
+    "io": {"min": 0.067374278, "mean": 0.0835318849, "max": 0.10148783, "calls": 1},
+    "momentum": {"min": 0.86706588, "mean": 0.869657402, "max": 0.871824763, "calls": 35},
+    "poisson": {"min": 1.30893078, "mean": 1.31110343, "max": 1.31344641, "calls": 35},
+    "poisson_solve": {"min": 0.87107365, "mean": 0.873271679, "max": 0.874120388, "calls": 35},
+    "reduction": {"min": 0.036968734, "mean": 0.0372136409, "max": 0.037540963, "calls": 36},
+    "sgs": {"min": 0.056432769, "mean": 0.0567799134, "max": 0.058123863, "calls": 35},
+    "stats": {"min": 0, "mean": 0, "max": 0, "calls": 0},
+    "step": {"min": 2.48408635, "mean": 2.50025653, "max": 2.51820671, "calls": 35},
+    "transpose": {"min": 0, "mean": 0, "max": 0, "calls": 35}
+  },
+  "results": {
+    "allreduces_per_step": 7.14285714,
+    "alltoall_bytes_per_step": 0,
+    "alltoalls_per_step": 0,
+    "cells": 1536000,
+    "dt": 0.303311021,
+    "dt_max": 0.327169291,
+    "dt_min": 0.279076512,
+    "grid_mg_compute_model_s": 0.0529010625,
+    "halo_bytes_per_step": 8165356.34,
+    "halo_exchanges_per_step": 259.057143,
+    "halo_msgs_per_step": 1084.22857,
+    "mg_capped_solves": 0,
+    "mg_comm_s": 0.089060934,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "mg_solves": 121,
+    "mg_span_ratio": 1.00390625,
+    "poisson_mg_fuse_min_bytes": 4194304,
+    "projections_per_step": 3,
+    "sim_time_end": 12.1324408,
+    "stats_samples": 0,
+    "step_end": 40,
+    "steps": 40,
+    "time_per_step_s": 0.0719496531,
+    "warmup_steps": 5,
+    "mesh": "160x50x192",
+    "poisson_mg_levels": "160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [2x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1",
+    "poisson_mg_precision": "mixed",
+    "poisson_mg_restrict_fused": "true",
+    "poisson_mg_smooth_fused": "true",
+    "poisson_projection_fused": "true",
+    "poisson_solver": "mg",
+    "process_grid": "2x1x4",
+    "process_grid_mode": "auto",
+    "sgs_wale_simd": "true",
+    "status": "ok"
+  }
+}
+== run-a039-x16-gi1/run.json
+{
+  "schema": 1,
+  "solver": "ch395",
+  "mode": "channel395",
+  "finished_utc": "2026-12-13T13:50:37Z",
+  "hostname": "<host>",
+  "git": "2570d029a9",
+  "build": {"type": "Release", "compiler": "GNU 15.2.0", "flags": " -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -march=native"},
+  "mpi": {"ranks": 8, "thread_level": 1, "library": "Open MPI v5.0.11, package: Open MPI aniruddhs@<host> Distribution, ident: 5.0.11, repo rev: v5.0.11rc1, Sep 16, 2026 "},
+  "omp_threads": 1,
+  "wall_s": 2.90253506,
+  "config": {
+    "case.Lx": "16  (grid file)",
+    "case.Ly": "2  (grid file)",
+    "case.Lz": "8  (grid file)",
+    "case.Ubulk": "0.1335  (default)",
+    "case.nu": "2e-05  (default)",
+    "grid.nx": "160  (grid file)",
+    "grid.ny": "50  (grid file)",
+    "grid.nz": "192  (grid file)",
+    "grid.y_ratio": "10.7028  (grid file: centre / wall cell height)",
+    "io.grid": "/home/aniruddhs/bespoke-solvers/results/a039-vsmain-m2/grid-x16.dat",
+    "io.save_every": "40",
+    "poisson.fftw_plan": "estimate  (default)",
+    "poisson.fftw_wisdom": "  (default)",
+    "poisson.mg_aniso": "2  (default)",
+    "poisson.mg_cycle": "v  (default)",
+    "poisson.mg_fuse_min_bytes": "4.1943e+06  (default)",
+    "poisson.mg_ghost_interp": "true",
+    "poisson.mg_guess": "zero",
+    "poisson.mg_max_cycles": "2",
+    "poisson.mg_max_factor": "3  (default)",
+    "poisson.mg_post": "1  (default)",
+    "poisson.mg_pre": "2  (default)",
+    "poisson.mg_precision": "mixed",
+    "poisson.mg_restrict_fused": "1  (default)",
+    "poisson.mg_smooth_fused": "1  (default)",
+    "poisson.mg_timers": "0  (default)",
+    "poisson.mg_tol": "0",
+    "poisson.projection_fused": "1  (default)",
+    "poisson.solver": "mg",
+    "run.dims": "auto",
+    "run.grid_alpha_s": "2e-06  (default)",
+    "run.grid_beta_s_per_byte": "3.84e-09  (default)",
+    "run.grid_mg_cell_s": "2.5e-07  (default)",
+    "run.grid_mg_fraction": "0.49  (default)",
+    "run.grid_mg_row_cells": "8  (default)",
+    "run.init": "laminar",
+    "run.log_all_ranks": "0  (default)",
+    "run.log_every": "1000000000",
+    "run.log_level": "info  (default)",
+    "run.noise": "0.3  (default)",
+    "run.px": "0  (default)",
+    "run.warmup_steps": "5",
+    "sgs.ck": "0.094  (default)",
+    "sgs.cw": "0.325  (default)",
+    "sgs.wale": "1  (default)",
+    "sgs.wale_simd": "1  (default)",
+    "stats.every": "10  (default)",
+    "stats.start": "1000000000",
+    "time.cfl": "1.0",
+    "time.cfl_every": "1  (default)",
+    "time.dt": "0.3  (default)",
+    "time.dt_max": "1  (default)",
+    "time.pressure_guess": "previous  (default)",
+    "time.pressure_stages": "all  (default)",
+    "time.steps": "40"
+  },
+  "timers": {
+    "halo": {"min": 0.073024285, "mean": 0.0741015641, "max": 0.07502013, "calls": 35},
+    "io": {"min": 0.02506371, "mean": 0.079339932, "max": 0.100013076, "calls": 1},
+    "momentum": {"min": 0.866598918, "mean": 0.868764497, "max": 0.870704799, "calls": 35},
+    "poisson": {"min": 1.30218234, "mean": 1.30379805, "max": 1.30705266, "calls": 35},
+    "poisson_solve": {"min": 0.866367753, "mean": 0.86837604, "max": 0.869610082, "calls": 35},
+    "reduction": {"min": 0.037279421, "mean": 0.0375142963, "max": 0.037959994, "calls": 36},
+    "sgs": {"min": 0.056215296, "mean": 0.0568302557, "max": 0.05724325, "calls": 35},
+    "stats": {"min": 0, "mean": 0, "max": 0, "calls": 0},
+    "step": {"min": 2.4343194, "mean": 2.48860211, "max": 2.50926492, "calls": 35},
+    "transpose": {"min": 0, "mean": 0, "max": 0, "calls": 35}
+  },
+  "results": {
+    "allreduces_per_step": 7.14285714,
+    "alltoall_bytes_per_step": 0,
+    "alltoalls_per_step": 0,
+    "cells": 1536000,
+    "dt": 0.303311021,
+    "dt_max": 0.327169291,
+    "dt_min": 0.279076512,
+    "grid_mg_compute_model_s": 0.0529010625,
+    "halo_bytes_per_step": 7402156.34,
+    "halo_exchanges_per_step": 235.057143,
+    "halo_msgs_per_step": 988.228571,
+    "mg_capped_solves": 0,
+    "mg_comm_s": 0.080062177,
+    "mg_cycles_per_solve": 2,
+    "mg_last_residual": 0,
+    "mg_solves": 121,
+    "mg_span_ratio": 1.00390625,
+    "poisson_mg_fuse_min_bytes": 4194304,
+    "projections_per_step": 3,
+    "sim_time_end": 12.1324408,
+    "stats_samples": 0,
+    "step_end": 40,
+    "steps": 40,
+    "time_per_step_s": 0.0716940451,
+    "warmup_steps": 5,
+    "mesh": "160x50x192",
+    "poisson_mg_ghost_interp": "true",
+    "poisson_mg_levels": "160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > [2x1x4 -> 2x1x2 ranks] > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1",
+    "poisson_mg_precision": "mixed",
+    "poisson_mg_restrict_fused": "true",
+    "poisson_mg_smooth_fused": "true",
+    "poisson_projection_fused": "true",
+    "poisson_solver": "mg",
+    "process_grid": "2x1x4",
+    "process_grid_mode": "auto",
+    "sgs_wale_simd": "true",
+    "status": "ok"
+  }
+}
+2570d02 Merge remote-tracking branch 'origin/main' into aniruddh/A-039-ghost-interp
+7d496b3 bench(perf): with RECORD=1, postcond pushes each record again after its series' end line (sa
+Model name:                              12th Gen Intel(R) Core(TM) i9-12900K
