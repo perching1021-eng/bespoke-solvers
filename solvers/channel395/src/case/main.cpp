@@ -51,7 +51,8 @@
 //              the previous increment, or it x the ratio of the stage lengths a dt (A-012: previous is worse than zero)
 //   (no alias) poisson.mg_cycle v: v | w;  poisson.mg_aniso 2: coarsen x or z only while its spacing is < this x the other's;
 //              poisson.mg_max_factor 3: coarsening factors allowed (2, 3; 5 and 7 above that)
-//   (no alias) poisson.mg_precision double: double | mixed (A-016: FP32 cycles on the correction, FP64 residual and update)
+//   (no alias) poisson.mg_precision mixed: mixed | double. mixed (A-016): FP32 cycles on the correction, FP64 residual and
+//              update; the default since ADR-0009 amendment 2 (A-024: the FP64 multigrid is bandwidth-bound out of cache)
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
 //              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
@@ -205,7 +206,7 @@ int run(Env& env) {
         else ch395::core::fatal(env, "poisson.mg_cycle: expected v or w (got '" + cy + "')");
         P.mg.aniso = cfg.get<double>("poisson.mg_aniso", P.mg.aniso);
         P.mg.maxFactor = int(cfg.get<long>("poisson.mg_max_factor", P.mg.maxFactor));
-        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "double");
+        const std::string pr = cfg.get<std::string>("poisson.mg_precision", "mixed");
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);

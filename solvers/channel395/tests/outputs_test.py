@@ -15,7 +15,8 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
   6. Adaptive dt (time.cfl = 1, A-007), 1 rank: run.json reports the mean dt and dt_min < dt_max <= time.dt_max, the solver tag
      says adaptive, and the full window is the *time*-weighted mean of the halves (weights t1 - t0).
   7. Multigrid span warning (A-022), 2 ranks, poisson.solver=mg: on 1 x 1 x 2 (span 1.24 on 40x50x30) run.json's mg_span_ratio
-     is above 1.10 and the log has the WARN line; on 2 x 1 x 1 (span 1.02) neither.
+     is above 1.10 and the log has the WARN line; on 2 x 1 x 1 (span 1.02) neither. Neither run sets poisson.mg_precision, so
+     run.json must report the default, mixed (ADR-0009 amendment 2, A-024).
 Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
 """
 import json
@@ -212,6 +213,8 @@ def main():
             check(warned == want and (sp > 1.10) == want,
                   f"span {tag}: mg_span_ratio {sp:.3f}, warning {'printed' if warned else 'absent'} "
                   f"(expected {'a warning' if want else 'none'})")
+            pr = json.loads((od / "run.json").read_text())["results"].get("poisson_mg_precision")
+            check(pr == "mixed", f"span {tag}: default poisson.mg_precision is mixed (run.json says {pr})")
     print(f"{'FAILED' if fails else 'OK'}: {len(fails)} failure(s)")
     return 1 if fails else 0
 
