@@ -1,8 +1,8 @@
 ---
 id: A-041
 title: Experiment: A-039 stage 2: 2-deep MG ghosts, one exchange per red-black pair, rhs ring (CA smoothing remainder; -43..-49 % msgs, bitwise)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -31,3 +31,4 @@ Levels narrower than 2 cells keep 1 exchange per sweep.
 
 ## Notes log
 - 2026-12-13 13:33 UTC aniruddh: created
+- 2026-12-13 14:07 UTC aniruddh: claimed
