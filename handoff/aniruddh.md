@@ -1,7 +1,7 @@
-_Updated: 2026-12-13 07:55 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 07:19 UTC (aniruddh's agent)_
 
 ## Waiting on orch
-- **A-036 OK to run** (pre-registration v2 in the task note 07:2x UTC + msg). Face statistic judges C1 and C2 (Aniruddh's DECISION,
+- **A-036 OK to run** (pre-registration v2 in the task note, ~07:12 UTC + msg). Face statistic judges C1 and C2 (Aniruddh's DECISION,
   logged). The job is written and NOT queued: `results/a025/jobs/352-X-a036-m2.sh` (lab-2, 2 lanes x np 4; np 3 can't split 40x50x40
   for the multigrid, a pre-run amendment to tell orch). Bundle `results/a036.bundle` (main 75d812b, ^fc86af4). To queue: copy the
   bundle + script to lab-2 (`awk '/^host2:/{print $2}' results/remote.txt`), `cp` into `results/queue/pending/`, start the watcher.
