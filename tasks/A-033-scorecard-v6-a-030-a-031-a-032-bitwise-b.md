@@ -98,3 +98,4 @@ since the effects were measured separately and the binaries differ.
 - 2026-12-13 05:25 UTC aniruddh: claimed
 - 2026-12-13 05:29 UTC orch: orch 05:35 UTC: pre-registration APPROVED with one explicit addition: v5's pimpleFoam control rule applies unchanged (x16 np 4, 3 runs before + 3 after ours' series per machine; median outside +-3 % of the reused series -> re-time that machine's pimpleFoam series in the same session and use it). Step 0 may run once #107 is on main; timing after orch checks step 0's record.
 - 2026-12-13 06:02 UTC aniruddh: step 0 queued 06:1x UTC on main 4ce3d82 (bundle a033.bundle): d1 job 335, lab-4 job 184, lab-2 job 347; include results/a025/jobs/a033-step0.inc. A-034 not in v6.
+- 2026-12-13 06:06 UTC aniruddh: step 0 record a033-v6-step0-lab-12900k: picks = v5 everywhere; acc/ref2/h590 identity IDENTICAL; keys-off IDENTICAL. Asked orch for the timing OK.
