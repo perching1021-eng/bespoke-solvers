@@ -1,0 +1,7 @@
+== 448-X-mgsplit-m4 slot X start 2026-12-13T19:50:29Z load 0.06
+c80c439f solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep ov
+== start 2026-12-13T19:50:30Z load 0.06
+x16 solve shares (median of 3 ): {'coarse': 0.001, 'ghosts': 0.04, 'other': 0.405, 'prolong': 0.03, 'residual': 0.201, 'restrict': 0.003, 'smooth': 0.321}
+c1 solve shares (median of 3 ): {'coarse': 0.011, 'ghosts': 0.218, 'other': 0.059, 'prolong': 0.098, 'residual': 0.157, 'restrict': 0.034, 'smooth': 0.424}
+end 2026-12-13T19:52:15Z
+== 448-X-mgsplit-m4 end 2026-12-13T19:52:15Z rc=0

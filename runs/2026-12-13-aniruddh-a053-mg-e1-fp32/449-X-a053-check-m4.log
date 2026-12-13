@@ -1,0 +1,31 @@
+== 449-X-a053-check-m4 slot X start 2026-12-13T19:59:30Z load 0.02
+96f2b999 solver(poisson): A-053 poisson.mg_e1_fp32 (default on, bitwise): mixed 2-cycle zero-guess s
+52785b57 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 ste
+== ctest a053 2026-12-13T19:59:44Z
+ctest rc=0
+100% tests passed out of 12
+      2 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 0 vs 0; halo bytes 0 FP32 e1 vs 0)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 12384 vs 12384; halo bytes 330829824 FP32 e1 vs 338184192)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 20720 vs 20720; halo bytes 409937920 FP32 e1 vs 416066560)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 2976 vs 2976; halo bytes 46502400 FP32 e1 vs 48153600)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 4128 vs 4128; halo bytes 84979200 FP32 e1 vs 88281600)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 4896 vs 4896; halo bytes 54412800 FP32 e1 vs 56358400)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 704 vs 704; halo bytes 29670400 FP32 e1 vs 30771200)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 7744 vs 7744; halo bytes 80985600 FP32 e1 vs 83852800)
+      1 PASS first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges (largest difference 0.0e+00; exchanges with MPI 8192 vs 8192; halo bytes 73932800 FP32 e1 vs 76467200)
+branch default (e1 on) vs main 52785b5, v7 keys: restart.bin IDENTICAL
+e1 off vs main, v7 keys: restart.bin IDENTICAL
+all four levers, e1 on vs main: restart.bin IDENTICAL
+all four levers, e1 on vs off: restart.bin IDENTICAL
+ "poisson_mg_e1_fp32": "true",
+ "poisson_mg_e1_fp32": "false",
+== timing start 2026-12-13T20:01:14Z load 0.79
+== timing end 2026-12-13T20:08:10Z
+c1 e: ms/step median 3.647 (n=6, 3.613-3.737, spread 3.4 %), solve 2.221, poisson 2.578, step-io 3.621, halo B/step 2783212
+c1 o: ms/step median 3.658 (n=6, 3.605-3.740, spread 3.7 %), solve 2.224, poisson 2.580, step-io 3.633, halo B/step 2833612
+x16 e: ms/step median 92.913 (n=6, 92.574-93.104, spread 0.6 %), solve 37.973, poisson 57.306, step-io 92.503, halo B/step 11946941
+x16 o: ms/step median 96.036 (n=6, 95.687-96.094, spread 0.4 %), solve 41.099, poisson 60.335, step-io 95.631, halo B/step 12237341
+x16: e/o step 0.9675; solve 0.9239; poisson 0.9498; step-io 0.9673
+c1: e/o step 0.9969; solve 0.9983; poisson 0.9993; step-io 0.9965
+end 2026-12-13T20:08:10Z
+== 449-X-a053-check-m4 end 2026-12-13T20:08:10Z rc=0
