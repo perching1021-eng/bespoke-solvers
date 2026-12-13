@@ -57,3 +57,6 @@ R recomputed from these absolute numbers equals v8c's published rows bit for bit
   (7.8 ms each).
 - Weak: flat for both codes, within 0.4 % (ours) and 1.2 % (pimpleFoam) from $10^3$ to $10^6$.
 - Caveats as in v8c: one desktop at np 4 calibrates the compute, and the network is assumed.
+- **Kinks:** the per-cell compute cost is taken from the measured block size nearest in $\log n$ (v8c's picking), so the strong curves have
+  small kinks between calibration points. For example, $3\times10^3 \to 10^4$ looks slightly superlinear for both codes. Read the
+  curve between points as piecewise, not as a fitted trend.
