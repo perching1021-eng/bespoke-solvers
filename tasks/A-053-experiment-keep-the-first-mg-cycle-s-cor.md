@@ -1,8 +1,8 @@
 ---
 id: A-053
 title: Experiment: keep the first MG cycle's correction in FP32 (no FP64 phi = 0 + e1 pass; poisson.mg_e1_fp32, bitwise): x16 np 4 solve -7..-16 %, step -3..-7 % predicted
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -46,3 +46,4 @@ No accuracy runs: bitwise identical by construction and by test.
 
 ## Notes log
 - 2026-12-13 19:55 UTC aniruddh: created
+- 2026-12-13 19:56 UTC aniruddh: claimed
