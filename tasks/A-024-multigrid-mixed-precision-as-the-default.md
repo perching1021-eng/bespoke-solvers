@@ -7,7 +7,7 @@ phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-12 by aniruddh
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Goal
@@ -38,3 +38,4 @@ amendment, needing orch's approval in its own PR.
 - 2026-12-12 23:05 UTC aniruddh: created
 - 2026-12-12 23:05 UTC aniruddh: claimed
 - 2026-12-12 23:05 UTC aniruddh: lab-4 job 163 queued 23:10Z (mix + dbl accuracy pair, v3 window, np 3 each, build 5ed565b); outputs results/a016acc on lab-4
+- 2026-12-13 00:05 UTC aniruddh: Spread test PASS (a024-spread-mixed-lab-12900k-4, largest |t| 0.51). ADR-0009 amendment 2: draft PR #89, waiting on v7 (d1 326).
