@@ -1,7 +1,7 @@
 ---
 id: A-029
 title: Scorecard v5: A-026 + A-028 (main b428d5a), run.dims auto with the node's alpha/beta as machine config, d1 + lab-4
-status: review
+status: done
 owner: aniruddh
 phase: p1f
 module: bench
@@ -88,3 +88,4 @@ configuration (orch, 2026-12-13 02:56 UTC; rule 10). It is replicated on d1 and 
 - 2026-12-13 03:18 UTC orch: orch 03:20 UTC: pre-registration APPROVED with one addition: a pimpleFoam control (x16 np 4, 3 repeats before + 3 after ours' series, per machine); if its median is outside +-3 % of the reused series value, re-time that machine's pimpleFoam series in the same session and use it. Step 0 verified (picks exact, gates IDENTICAL).
 - 2026-12-13 03:28 UTC aniruddh: Orch APPROVED the pre-registration (03:18Z) with the pimpleFoam control: x16 np 4, v4 recipe, 3 repeats before + 3 after ours' series; median of 6 within +-3 % of the series value used (d1 0.96316, lab-4 0.95684 s/step) or the machine's whole pimpleFoam series is re-timed in the same session (automated in the jobs). Timing queued: d1 job 334, lab-4 job 179 (outputs results/a029perf-{d1,m4}, ours under wt-a029/results/bench/perf-*-mgf2m5).
 - 2026-12-13 04:06 UTC aniruddh: claimed -> review -- scorecard-v5-a029 CLAIMABLE 1.51x d1 / 1.54x lab-4; perf records a029-v5perf-lab-12900k{,-4}; controls stand; attribution in the record notes; reported to orch
+- 2026-12-13 04:22 UTC orch: review -> done -- scorecard-v5-a029 verified by orch: spec sha 97270f69751e (canonical) = main; gates byte-identical to v4 (reused per step 0); CLAIMABLE 1.51x d1 / 1.54x lab-4, replication PASS 2 %; picks as pre-registered; pimpleFoam controls -0.33 % / -0.14 % (series stand); solvers tree 9a2a83e = b428d5a = main
