@@ -44,6 +44,8 @@ struct Params {
     bool reductionsFused = false;                          // poisson.reductions_fused (A-042): the bulk sum rides on the MG solve's
                                                            // last reduction (mg + flow-rate forcing; rounding-level change)
     bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
+    bool momentumReciprocal = false;                       // momentum.reciprocal (A-049, opt-in): rhs multiplies by reciprocals of
+                                                           // the row-invariant lengths instead of dividing (rounding-level)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -103,6 +105,8 @@ public:
 
 private:
     void rhs(core::VecField& R);       // R = -convection + viscous stress (+ G), §3
+    template <bool Recip>
+    void rhsT(core::VecField& R);      // rhs's body (channel_rhs.cpp); Recip: A-049's reciprocals (Params::momentumReciprocal)
     void updateNutRows();              // A-034: updateNut's arithmetic by rows under omp simd (channel_sgs.cpp)
     double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
     double whi(int j) const { return whi_[j + 1]; } // ... and of cell j

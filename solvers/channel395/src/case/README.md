@@ -40,6 +40,14 @@ then all three vectorise. `momentum` (rhs + RK update) costs ~22 ns per cell per
 `a005-rhs-split-lab-12900k-4`; 2 of 3 loops without the flag: ~29 ns). Before and after it is the same at the
 stock and x4 sizes: the kernel is compute-bound, not bytes-bound, so fusing it with the update (card `fused-rk-stage-kernel`) is not
 the lever (run record `a005-rhs-simd-lab-12900k-2`).
+
+**Reciprocals (opt-in, A-049).** The kernel divides by row-invariant lengths 48 times per cell per stage (`/dx`, `/dz`, `/dy(j)`,
+`/dy(j-1)`, `/h(j)`, `/h(j+1)`; 16 per component), and without `-ffast-math` the compiler keeps them as vector divisions, about
+2 cycles per element on current x86 cores. That alone is close to the measured ~22 ns. With `momentum.reciprocal=true` (default false;
+`info.momentum_reciprocal`, log line `Momentum: reciprocals instead of divisions`), `rhsT<true>` multiplies by reciprocals computed once
+per call or row instead. That is a rounding-level change (≤ 1 ulp per operation; `test_m3 decomp ... recip` compares it with the
+default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). The default instantiates `rhsT<false>`, the
+original expressions term for term.
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows

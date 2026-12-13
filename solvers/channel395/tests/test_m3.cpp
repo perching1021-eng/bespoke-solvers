@@ -4,7 +4,7 @@
 //   test_m3 laminar  <grid16> <grid32> <dims>         steady laminar channel, 2nd order, forcing
 //   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
-//   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg]   20 steps; same result on every layout
+//   test_m3 decomp   <grid> <dims> <outdir> <label> [les] [mg] [recip]   20 steps; same result on every layout (recip: A-049)
 //                    (label 1, or les1 with WALE on, is the 1-rank reference). With mg: poisson.solver=mg solved to 1e-12 on a
 //                    px x 1 x pz grid (x split too, A-013), compared with the same 1-rank FFT reference to 1e-10 of max |U|,
 //                    like the FFT layouts (A-015: the multigrid hierarchy and cycle are the same on every layout)
@@ -233,12 +233,13 @@ static void testInviscid(const char* grid, const char* dims, double mgTol) {
 
 // ---------------------------------------------------------------- decomp
 static void testDecomp(const char* grid, const char* dims, const char* outdir, const char* label, bool les,
-                       const char* lastGuess = nullptr, bool mg = false) {
+                       const char* lastGuess = nullptr, bool mg = false, bool recip = false) {
     chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
     Decomp d = decompFor(g, dims);
     banner(d, lastGuess ? "last" : "decomp");
     chan::Params P;   // channel395 defaults: nu 2e-5, dt 0.2, flow rate 0.1335
     P.les = les;      // M4: with WALE, nu_t must also be layout independent
+    P.momentumReciprocal = recip;   // A-049: compared with the default 1-rank run ("1" or "les1"): rounding level, any layout
     if (lastGuess) {  // O-016
         P.pressureStages = chan::PressureStages::Last;
         const std::string gs = lastGuess;
@@ -325,12 +326,13 @@ static int run(int argc, char** argv) {
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
     else if (cmd == "decomp" && argc >= 6) {
-        bool les = false, mg = false;
+        bool les = false, mg = false, recip = false;
         for (int a = 6; a < argc; ++a) {
             les = les || std::string(argv[a]) == "les";
             mg = mg || std::string(argv[a]) == "mg";
+            recip = recip || std::string(argv[a]) == "recip";   // A-049
         }
-        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg);
+        testDecomp(argv[2], argv[3], argv[4], argv[5], les, nullptr, mg, recip);
     }
     else if (cmd == "last" && argc >= 7)
         testDecomp(argv[2], argv[3], argv[4], argv[5], false, argv[6]);
