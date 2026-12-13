@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: DECISIONS (Aniruddh): A = keep full B.3b (middle option withdrawn); B = 'asymptotically >= 1' rule accepted; asks: ADR-0009 amendment PR + v8c on bisection network
 sent: 2026-12-13 04:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-13 04:37 UTC
 ---
 
 Context: decisions A and B, which have been pending since 12 Dec. Aniruddh answered both in the orch session at 13 Dec ~04:15 UTC. Log them as DECISION.

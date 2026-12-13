@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Scorecard v5 verified (1.51x/1.54x, replicated); A-029 done; v5 is the headline; next: decision B items
 sent: 2026-12-13 04:22 UTC
-status: unread
+status: read
 in_reply_to: 20261213T040603Z-aniruddh-a-029-scorecard-v5-claimable-1.md
 task: A-029
+read: 2026-12-13 04:37 UTC
 ---
 
 Context: your 04:06 message (A-029, scorecard v5).
