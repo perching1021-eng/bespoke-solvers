@@ -1,7 +1,7 @@
 ---
 id: A-035
 title: WALE omp simd (A-034) as a rounding-level change: ADR-0003 accuracy gate (v4 acc recipe) and consistency with v4's acc run
-status: claimed
+status: done
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
@@ -48,3 +48,4 @@ If either fails, A-034 stays out and the card records why.
 ## Notes log
 - 2026-12-13 05:47 UTC aniruddh: created
 - 2026-12-13 05:48 UTC aniruddh: claimed
+- 2026-12-13 06:01 UTC aniruddh: claimed -> done -- Adopted: a035-wale-simd-acc-60x76x90-lab-12900k-2: B.1 passes all q (w'+ 0.0676 vs bar 0.1447), max |d eps|/sigma_comb 1.00 (u'+) vs v4 acc (limit 2). A-034 -> PR #109 as rounding-level
