@@ -33,3 +33,4 @@ updated: 2026-12-13
 - 2026-12-13 02:03 UTC aniruddh: created
 - 2026-12-13 02:03 UTC aniruddh: claimed
 - 2026-12-13 02:03 UTC aniruddh: lab-4 job 172 queued (results/blockshape-m4); ~10 min
+- 2026-12-13 02:09 UTC aniruddh: job 172 done (results/blockshape-m4): ns/cell/step at np4: stock 4x1x1 329 vs 2x1x2 320 (-2.9 %); x4 4x1x1 351 vs 2x1x2 317 (-9.8 %): auto picks the slower grid (span filter); hierarchy-sized c32 (32x76x32) 220, c48 246 but their meshes had dx/dz 2 (hierarchy coarsens x,z together). Job 173 repeats with the box spacing (b32, b36 = 36x76x36, b48).
