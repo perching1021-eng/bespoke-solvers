@@ -50,7 +50,9 @@ $a/d$ by $a\cdot(1/d)$, so every one is a vector division. Multiplying by recipr
   within tolerance (largest: $u'^+$ +0.0019 / 0.0037), and B.1 passes in all three. The v8 candidate scorecard (`scorecard-v8-candidate-d1-recip`,
   verified by orch) runs with the key on, and its gates pass too.
 - **At x16 np 4 the gain is smaller.** The v8 candidate's per-point timers show `momentum` still at 35 % of the step there, against 16 % at C1
-  np 4. Hypothesis, not tested: with the divisions gone, the kernel is DRAM-bound when 4 ranks share memory at x16.
+  np 4. A-046 step 1 (run record `a046-momentum-roofline`) confirms why: with the divisions gone, the kernel costs 23.3 core-ns per cell-stage
+  at x16 np 4 against an in-cache floor of 7.6–8.0, an implied 27–32 GB/s against 32.9 GB/s triad (84–96 %): DRAM-bound when 4 ranks share
+  memory. Out of cache the next lever is bytes, not divisions (A-046's FP32 RK tendencies, opt-in, in test).
 - **Not a claim:** a component timing on one machine. A speedup is quoted only from a CLAIMABLE scorecard; the default is Aniruddh's choice.
 
 ## A-050: the other per-cell divisions (`projection.reciprocal`, opt-in, PR #155; record `a050-division-free-projection`)
