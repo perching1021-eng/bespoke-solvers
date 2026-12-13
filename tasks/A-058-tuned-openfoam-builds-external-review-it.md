@@ -1,0 +1,23 @@
+---
+id: A-058
+title: Tuned OpenFOAM builds (external review ITEM 2 extension): -march=native and SPDP installs (separate), accuracy + paired timing
+status: open
+owner: 
+phase: 1f
+module: cases/channel395/openfoam
+depends: []
+created: 2026-12-13 by aniruddh
+updated: 2026-12-13
+---
+
+External review ITEM 2 extension (orch, 2026-12-13: "only if lab time allows, separate installs; otherwise make them tasks"): tuned-OpenFOAM builds as the fairer baseline.
+
+1. openfoam.com v2606 built with `-march=native` (WM_COMPILE_OPTION Opt, plus a `c++ARCH` override), in a separate install under `results/deps/`. It must not touch the stock install the cards use.
+2. The SPDP build (WM_PRECISION_OPTION=SPDP: single-precision fields, double-precision solve).
+
+For each: the same accuracy gate as ITEM 2's tuned configs (run_accuracy.sh, np 4, T_HALF 1500), then x16 np 4 timing paired against the stock build in-session. Pre-register the expected change first: the review cites literature for SPDP and a few % for -march=native on OpenFOAM's memory-bound kernels.
+
+A card vs the tuned build only if it passes the accuracy gate. A build takes about 1-2 h per machine, so it needs a lab slot with nothing timed running.
+
+## Notes log
+- 2026-12-13 20:51 UTC aniruddh: created
