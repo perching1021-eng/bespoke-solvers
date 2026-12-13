@@ -49,10 +49,11 @@
   },
 
   "projection": {
-    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere. With codes.<code>.geometry (bench/model/geometry.py) the problem is PHYSICAL: strong_cells counts cells of the baseline (openfoam) mesh, i.e. strong_cells / prod(openfoam box_cells) replicated stock boxes, and each code gets the cells its own box mesh needs; weak keeps the boxes per rank of the largest comm record.",
+    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere. With codes.<code>.geometry (bench/model/geometry.py) the problem is PHYSICAL: strong_cells counts cells of the baseline (openfoam) mesh, i.e. strong_cells / prod(openfoam box_cells) replicated stock boxes, and each code gets the cells its own box mesh needs; weak gives every code weak_boxes_per_rank stock boxes per rank (geometry.project raises if a code's calibration does not cover it). weak_boxes_per_rank 4 = the x16-on-4-ranks comm records (O-017, set after v9 found the inference from the largest record giving 4.8).",
     "ranks": [1000, 10000, 100000],
     "strong_cells": 1e9,
-    "weak_cells_per_rank": null
+    "weak_cells_per_rank": null,
+    "weak_boxes_per_rank": 4
   },
 
   "codes": {

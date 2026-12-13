@@ -429,6 +429,7 @@ def self_test():
     c9 = law.pick(cal_o["cs"], r9["n_per_rank"])["c_cell"] * r9["n_per_rank"]
     assert abs(r9["t_comp"] / c9 - 1.8) < 1e-9, r9
     sp9 = json.loads(json.dumps(sp))
+    sp9["projection"].pop("weak_boxes_per_rank", None)   # 9-12 exercise the inferred weak problem; 11 and 13 set the key themselves
     sp9["codes"]["ours"]["geometry"] = mg
     sp9["projection"]["ranks"] = [1000, 10 ** 6]
     w9 = project(cal_o, sp9, "ours")["weak"]
