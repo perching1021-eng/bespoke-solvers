@@ -1,0 +1,21 @@
+== perf_channel395 aniruddh-lab-12900k-4 mesh 40x50x48 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10, ours steps [stock=1750 x4=535 x16=260], sizes [stock x4 x16] np 1,2,4 x5  start 2026-12-13T10:38:29Z load 0.98 governor powersave
+-- ours stock 10:38:30 load 0.98
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.014220      0.6    1.000   1.00
+2x1          0.007840      0.6    1.814   0.91
+4x1          0.004639      2.9    3.065   0.77
+-- ours x4 10:42:27 load 2.82
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.054747      0.4    1.000   1.00
+2x1          0.029412      0.4    1.861   0.93
+4x1          0.017742      1.8    3.086   0.77
+-- ours x16 10:47:05 load 2.82
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.223884      0.4    1.000   1.00
+2x1          0.129376      0.2    1.730   0.87
+4x1          0.085246      0.6    2.626   0.66
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/manifest-perf.json
+== done 2026-12-13T10:56:39Z load 3.70 2.39 1.54

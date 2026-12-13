@@ -1,0 +1,41 @@
+== 188-X-a037-perf-m4 slot X start 2026-12-13T10:35:24Z load 0.00
+3b9111d bench(perf): OURS_STEPS env overrides our steps per run by size (scorecard v7 on 40x50x48 keeps v6's cell-steps per run) (#121)
+-- pimpleFoam control pre 10:35:25 load 0.00
+4x1          0.958421      0.2    1.000   1.00
+== perf start 2026-12-13T10:38:29Z load 0.98
+perf rc=0
+== perf_channel395 aniruddh-lab-12900k-4 mesh 40x50x48 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10, ours steps [stock=1750 x4=535 x16=260], sizes [stock x4 x16] np 1,2,4 x5  start 2026-12-13T10:38:29Z load 0.98 governor powersave
+-- ours stock 10:38:30 load 0.98
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.014220      0.6    1.000   1.00
+2x1          0.007840      0.6    1.814   0.91
+4x1          0.004639      2.9    3.065   0.77
+-- ours x4 10:42:27 load 2.82
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.054747      0.4    1.000   1.00
+2x1          0.029412      0.4    1.861   0.93
+4x1          0.017742      1.8    3.086   0.77
+-- ours x16 10:47:05 load 2.82
+record: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.223884      0.4    1.000   1.00
+2x1          0.129376      0.2    1.730   0.87
+4x1          0.085246      0.6    2.626   0.66
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m40x50x48-mgf2m7/manifest-perf.json
+== done 2026-12-13T10:56:39Z load 3.70 2.39 1.54
+ours-stock np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 28.8 + halo 0 ms/step, multigrid span 1.00, x rows of 40 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-stock np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 14.4 + halo 1.65 ms/step, multigrid span 1.01, x rows of 40 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.01)
+ours-stock np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 1.65 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+ours-x16 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 403 + halo 0 ms/step, multigrid span 1.00, x rows of 160 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x16 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 202 + halo 5.65 ms/step, multigrid span 1.00, x rows of 160 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.00)
+ours-x16 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 101 + halo 5.65 ms/step, multigrid span 1.00, x rows of 160 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.00)
+ours-x4 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 106 + halo 0 ms/step, multigrid span 1.00, x rows of 80 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x4 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 52.8 + halo 3 ms/step, multigrid span 1.00, x rows of 80 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.00)
+ours-x4 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 26.5 + halo 3 ms/step, multigrid span 1.01, x rows of 80 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.01)
+-- pimpleFoam control post 10:58:09 load 0.82
+4x1          0.959474      0.6    1.000   1.00
+control runs [0.9589, 0.9584, 0.9579, 0.9595, 0.9579, 0.9663] median 0.95868 s/step vs series 0.95684: +0.19 % -> SERIES STANDS
+end 2026-12-13T11:00:14Z
+== 188-X-a037-perf-m4 end 2026-12-13T11:00:14Z rc=0
