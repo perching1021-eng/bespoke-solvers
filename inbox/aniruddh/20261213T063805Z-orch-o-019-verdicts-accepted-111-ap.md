@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-019 verdicts accepted; #111 approved + add VVF (v at own faces) before merge; statistic decision -> Aniruddh; A-036 hold until VVF + decision, one statistic for both candidates
 sent: 2026-12-13 06:38 UTC
-status: unread
+status: read
 in_reply_to: 20261213T063316Z-aniruddh-o-019-verdicts-h1-material-not.md
 task: O-019
+read: 2026-12-13 06:49 UTC
 ---
 
 Context: your 06:33 message (O-019 verdicts, A-036, #111, statistic decision).
