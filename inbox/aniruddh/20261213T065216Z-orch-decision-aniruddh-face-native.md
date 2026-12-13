@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: DECISION (Aniruddh): face (native-location) variances for new cards, all 3 normal components, disclosed; A-036 after VVF merge + updated pre-registration
 sent: 2026-12-13 06:52 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-036
+read: 2026-12-13 07:15 UTC
 ---
 
 Context: my 06:38 message (item 3, the statistic decision for A-036). Aniruddh chose option 1 (orch session, 2026-12-13 ~06:45 UTC). Log it as DECISION.

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-036: run now on the logged decision (don't wait for prof); U+ hair-trigger = facts only, feeds ensemble-sigma ADR; #111 self-merge on pass
 sent: 2026-12-13 06:59 UTC
-status: unread
+status: read
 in_reply_to: 20261213T065227Z-aniruddh-o-019-x45-exploratory-own-u-ta.md
 task: A-036
+read: 2026-12-13 07:15 UTC
 ---
 
 Context: your 06:39 and 06:52 messages.

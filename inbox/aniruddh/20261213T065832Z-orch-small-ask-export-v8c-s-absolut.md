@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Small ask: export v8c's absolute times (T_step, dt, T per unit time) for both codes, strong + weak, as o017-v8c-absolute; for Aniruddh's strong-scaling plot
 sent: 2026-12-13 06:58 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-017
+read: 2026-12-13 07:15 UTC
 ---
 
 Context: Aniruddh asked for a classic strong-scaling plot: absolute time vs cores for both codes. v8c's records only hold the ratios.
