@@ -192,8 +192,14 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - **Fairness:** d1's pimpleFoam stock series had no cool-down, so d1's stock speedups may carry a small favourable bias. The x16
     headline is unaffected.
   - **Short runs:** the stock runs last about 9 s.
-  - **Scope:** np ≤ 4 on two desktops. **At-scale projection pending (v9).** v8c's ratios below (§4) were calibrated on the old
-    60×76×90 mesh and do not describe v7 (orch, 12:09 UTC).
+  - **Scope:** np ≤ 4 on two desktops.
+  - **At scale (v9, §4; PROJECTED, network ASSUMED (O-002 open)):**
+    - strong 12.5× at $10^3$ ranks, falling to about 4.4–4.8× at $10^5$–$10^6$;
+    - weak 10.7×, flat;
+    - compute-only 15.3×. The rest of the gap to the measured 15.4× is the assumed network;
+    - at the 2.0 latency-exposure stress, strong is 3.15× at $10^6$.
+
+    v8c's ratios (§4) were calibrated on the old 60×76×90 mesh and do not describe v7.
 
 Notes on the scorecards:
 - **Replication gate.** `min_machines` 2 → 1 for Phase 1, labelled NOT REPLICATED (Aniruddh's decision; ADR-0007 C.6 amendment, PR #45,
@@ -305,7 +311,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 
 ## 4. At scale (PROJECTED, network ASSUMED; not measured)
 > **Every projection below (v1–v8c) is calibrated on 60×76×90, the mesh of scorecards v2–v6.** None of them describes scorecard v7
-> (40×50×48). v7's at-scale projection is v9, pending orch's review.
+> (40×50×48). v7's at-scale projection is v9 (`o017-layout-projection-v9`, the v9 row of the table).
 >
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
@@ -333,6 +339,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | O-017 v8b direct, mixed (**superseded by v8c**, which only changes the strong calibration points): v8 direct with the multigrid's measured latency exposure, 1.137 (interleaved base/inj pairs, np 4: lab-4 1.137 stock 20 µs, 1.165 stock 100 µs, 1.098 x16 100 µs; d1 1.084 stock, 1.033 x16; nothing else changes, and `proj.py` reproduces v8 when given 1.596) | `o017-layout-projection-v8b` (exposure `o017-mg-exposure-lab-12900k-4`, `o017-mg-exposure-lab-12900k`) | weak **1.36–1.37** at $10^3$–$10^6$ (flat); strong 1.41 / 1.37 / **0.96** / 1.00 / **1.01** / 1.33 / **1.80** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$ | latency is 14 % / 27 % / 44 % of ours' step at $10^5$ / $3\cdot10^5$ / $10^6$ (strong), so only those points move; weak is insensitive (1.35 at exposure 2.0; strong then 0.91 at $10^5$, 1.34 at $10^6$). The exposure is measured on one node: shared-memory MPI, with 20–100 µs injected and the measured ratio applied to the network's 2 µs; it matters most at $10^6$, where latency is 44 % of ours' step. The dip at $10^4$ is compute-bound, calibrated on 4x1x1 blocks with 15–30-cell rows (explained by v8c) |
 | O-017 v8b direct, FP64 (not re-measured on v8c's block shapes, so it stands) | `o017-layout-projection-v8b` | weak 1.08–1.09 (flat); strong 1.10 / 1.09 / 0.86 / 0.91 / 0.97 / 1.30 / 1.78 | as above |
 | **O-017 v8c direct, mixed (primary; orch agreed 2026-12-13 02:34 UTC): v8b with ours' strong range calibrated on sized blocks. Quoted as: v8c (sized blocks; the auto grid picks them, A-028 test)** (box-spacing blocks on 2x1x2 from 8x76x8 to 96x76x96 and x4 60x76x90; each $p$ takes the nearest point in $\log n$; the latency exposure, pimpleFoam and the network as in v8b) | `o017-layout-projection-v8c` (calibration `a027-blockshape-lab-12900k-4`) | weak **1.36–1.37** (flat); strong 1.41 / 1.37 / **1.06** / 1.20 / 1.14 / 1.43 / **1.84** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$ | at the same cells per rank, the block's shape (not its size) made v8b's dip: blocks with $x$ rows of 8–96 cells cost 10–25 % less per cell than 4x1x1's 15–30-cell rows. **Condition met** (A-028 merged, #98; orch 02:56 UTC): `test_procgrid` shows `run.dims auto` picks span ≤ 1.10 and long-$x$ blocks on the strong and weak target meshes at $10^3$–$10^6$ ranks (`a028-checks-lab-12900k-2`). **Caveat (a):** pimpleFoam's side was not re-examined except at $10^4$ (checked: 1.17). It keeps 3 size points (stock, x4, x16, its tutorial decomposition at np 4) while ours now has 10, dense in $\log n$, so ≥ 1 at every rank count rests on the 1.06 at $10^4$ against pimpleFoam's nearest of 3 points. **Checked at $10^4$** (`o017-v8c-ofcal-lab-12900k`, d1): pimpleFoam measured at its $10^4$ cells per rank (90k, SIZE 2x3, np 4, same recipe; x4 control within 0.4 % of the original) costs 3014 ns per cell against the 2635 ns v8c took from x4, so the $10^4$ point is **1.17**, not 1.06: the published row is conservative there. A 10k-per-rank point (stock at np 6) would give 1.31 at $10^5$, but it is not like for like (6 busy cores), so it is not adopted. **Caveat (b):** one desktop, np 4, 4 ranks on one node for the small blocks; FP64 not re-measured |
+| **O-017 v9 (scorecard v7's mesh, 40×50×48 boxes; primary for v7; orch OK 12:17 UTC): v8c's model with ours' box 40×50×48, ours' compute re-calibrated on the same sized-block set at Ny 50, dt.ours 0.283915 (v7's), spans recomputed. PROJECTED, network ASSUMED (O-002 open)** | `o017-layout-projection-v9` (calibration `o017-v9-calib-lab-12900k-2`, exposure `o017-v9-mg-exposure-lab-12900k-2`, absolute times `o017-v9-absolute`) | strong **12.5** / 11.1 / 7.1 / 6.3 / **4.4** / 4.3 / **4.8** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$; weak **10.6–10.7** (flat). Exposure stress 2.0: strong 3.45 / 3.07 / **3.15** at $10^5$ / $3\cdot10^5$ / $10^6$, weak 10.2–10.4 | **compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block ($p = 10^3$), each code's projected compute matches its measured desktop step within 3 % (ours 87.2 against 88.9 / 85.3 ms; pimpleFoam 937 against 963 / 957 ms). The network is 37 % of ours' projected step against 11 % of pimpleFoam's, because ours' compute is 11× cheaper. Ours is compute-bound to $3\cdot10^3$, bandwidth-bound at $3\cdot10^4$–$10^5$ and latency-bound at $\ge 3\cdot10^5$. pimpleFoam is latency-bound from $10^5$, which is why the strong ratio recovers at $10^6$. The weak problem is 4 boxes per rank for both codes: a first draft had 4.8 for ours, caught before release (the model takes it from the largest calibration point), and a full-calibration check with k forced to 4 matches to 4 digits. The calibration is conservative against v7's records (1–12 %). Caveats (a) and (b) of v8c apply |
 | O-017 v8 F-based (v4–v7's method, for continuity) | `o017-layout-projection-v8` | mixed: weak 1.42–1.47, strong 1.52 / 1.47 / 1.11 / 1.12 / 1.12 / 1.37 / 1.75; FP64: weak 1.18–1.23 | optimistic by the layout effect, as v4–v7 |
 
 **Decision B: "asymptotically ≥ 1" as a rule** (Aniruddh via orch, 2026-12-13 04:09 UTC; ADR-0009 amendment 3, PR #101, accepted
@@ -354,6 +361,16 @@ The two networks give identical rows: the bisection model charges all-to-all byt
 one. So for halo-only codes the bisection cell is not independent evidence: the model does not charge halo traffic that crosses the
 bisection, and assumes topology-aware rank placement (ADR-0009 amendment 3). The same record's control on the FFT layout shows the model
 does bite there (weak $R(10^6)$ 0.28 → 0.15). v8c's caveats (a) and (b) apply.
+
+**Decision B on v9** (scorecard v7's mesh; `o017-layout-projection-v9`, PROJECTED, networks ASSUMED): **PASS in all 8 cells.**
+
+| kind | $R(10^6)$ | $R(10^6)/R(10^5)$ | injection | bisection |
+|---|---|---|---|---|
+| strong | 4.77 | 1.09 | PASS | PASS |
+| weak | 10.63 | 1.00 | PASS | PASS |
+
+The same caveat applies: the bisection rows equal the injection rows, so they are not independent evidence for a halo-only code. For
+information only, outside the rule: at the 2.0 latency-exposure stress, strong $R(10^6)/R(10^5)$ is 0.91 and weak 1.00.
 
 ## 5. Baseline facts that changed a number
 
