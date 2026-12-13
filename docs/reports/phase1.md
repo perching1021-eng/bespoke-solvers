@@ -15,23 +15,34 @@
 > desktop**, not a speedup. On one desktop the FP64 multigrid costs more than the FFT solve it replaces, because out of
 > cache it is memory-bandwidth-bound. So v2's 1.26× becomes 0.96× there. The multigrid was chosen for $10^3$–$10^6$ cores, not one node.
 >
+> **Later on 13 December: scorecard v4** (`scorecard-v4-a025`, §7). It re-runs every gate with FP32 multigrid cycles (ADR-0009
+> amendment 2) and the vectorised momentum kernel (A-005). It is **CLAIMABLE, replicated on 2 identical machines (same model)**:
+> **1.43× at x16 on 4 cores on both desktops** (disagreement 1 %). This is the first replicated claim, and it uses the multigrid route.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
-> scorecards v2 (1.26×) and v3 (0.96×, a slowdown) (ADR-0007), as single-machine results. Projected numbers are labelled PROJECTED.
+> scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×, replicated on 2 identical machines)
+> (ADR-0007). Projected numbers are labelled PROJECTED.
 
 ## 1. Summary
 **Two headlines.**
-- **Measured, single machine: 1.26×.** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
+- **Measured, replicated on 2 identical desktops (same model): 1.43×** (scorecard v4, `scorecard-v4-a025`, §7).
+  - At x16 on 4 cores, ours costs 1.43× less per eddy turnover than pimpleFoam at matched accuracy, on both desktops (1 %
+    apart).
+  - It runs with the multigrid pressure solve built for scale, in FP32 cycles, with the vectorised momentum kernel.
+  - The earlier claims, below, are kept for the record: v2 (FFT, single machine) 1.26×, and v3 (FP64 multigrid) 0.96×.
+- **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
 - **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
-  - Multigrid, runs sized so that its hierarchy divides, with the multigrid cost measured at each core count's problem size
-    (`o017-layout-projection-v7`):
-    - with FP32 multigrid cycles (proposed default, A-024): weak 1.20× / 1.23× / 1.23× at $10^3$ / $10^5$ / $10^6$ cores; strong
-      1.25× / 0.94× / 1.03× / 1.70× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
-    - all FP64 (as scorecard v3 ran): weak 1.03× / 1.06× / 1.07×, strong 1.07× / 0.86× / 1.01× / 1.70×. Above about 400k cells per core,
-      the FP64 multigrid is limited by memory bandwidth, so the margin over pimpleFoam is thin.
-    - These are projections, not speedup claims. They rest on multigrid costs measured on one desktop.
+  - Multigrid, with ours calibrated on the multigrid runs themselves, on the build of scorecard v4 (`o017-layout-projection-v8`):
+    - with FP32 multigrid cycles (the default; scorecard v4): weak **1.35× / 1.36× / 1.36×** at $10^3$ / $10^5$ / $10^6$ cores (flat);
+      strong 1.41× / 0.95× / 0.96× / 1.52× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
+    - all FP64: weak 1.08–1.09×. Out of cache the FP64 multigrid is limited by memory bandwidth, so FP32 cycles give the margin.
+    - **Strong from $10^5$ cores up and weak at $10^6$ are pending a measurement:** how much of the network latency the multigrid's
+      many small messages expose (running).
+    - These are projections, not speedup claims. They rest on costs measured on one desktop and an assumed network. Earlier
+      projections (v4–v7) used a cost model that missed part of the multigrid layout's compute, and were 10–40 % optimistic in it (§7).
   - FFT, as in scorecard v2: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak) at $10^3$ / $10^4$ / $10^5$ cores.
   - Why: the 12 all-to-alls per step move the whole field. Ours is network-bandwidth-bound from $10^4$ ranks in strong scaling, and
     at every scale in weak scaling. pimpleFoam stays compute-bound (§5).
@@ -76,8 +87,9 @@
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
 5. **Scale** (the second headline; §5 and §7). Cutting the all-to-all traffic was tried first and could not close the gap: no
    combination of the cuts reaches 1 at scale. The layout study (O-017) then chose a halo-only multigrid pressure solve with no
-   all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve now costs 1.09× the FFT solve on
-   5 cores of a desktop.
+   all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve costs 1.03× the FFT solve on
+   5 cores of a desktop (FP64). With FP32 cycles and the vectorised momentum kernel, scorecard v4 measures 1.43× at x16 on 4 cores,
+   replicated (§7).
 6. **The ask, for later.** Calibrating the projection needs cluster access (O-002), which is not being pursued for now (Aniruddh, 12 December).
    The measurements it would take are listed in §6.
 
@@ -468,11 +480,29 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   | strong, FP64 | 1.07 | 0.86 | 1.01 | 1.70 |
 
   The earlier v6 projection took $F$ = 1.09 from 82k cells everywhere: weak 1.19–1.22, strong 1.24 / 0.96 / 1.01 / 1.70.
-  - The ratio does not include A-005's faster momentum kernel (PR #90), which would raise every entry.
+  - **Superseded by v8** (`o017-layout-projection-v8`, below).
+    - The model above charges the multigrid only through the solve's $F$.
+    - Calibrating ours on the multigrid runs themselves, on 4 cores of a second desktop with the vectorised momentum kernel
+      (`o017-v8-calib-lab-12900k-4`), shows that it misses 10 % (x16) to 40 % (stock) of the multigrid layout's compute: shorter $x$
+      rows and $x$ halos.
+    - So v4–v7 were optimistic by that layout effect. v8 calibrates ours directly:
+
+  | cost ratio, pimpleFoam ÷ ours (v8 direct) | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
+  |---|---|---|---|---|
+  | weak, FP32 cycles (default) | 1.35 | 1.36 | 1.36 | 1.36* |
+  | strong, FP32 cycles | 1.41 | 0.95 | 0.96* | 1.52* |
+  | weak, FP64 | 1.08 | 1.08 | 1.08 | 1.09* |
+  | strong, FP64 | 1.10 | 0.85 | 0.92* | 1.51* |
+
+  \* Pending the multigrid's measured latency exposure: interleaved runs with an injected 20 µs per message, on two desktops. The
+  model still uses the FFT solver's exposure.
 
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
-  - Strong scaling dips below parity at $10^4$–$3\cdot10^4$ cores (0.94 with FP32 cycles, 0.86 in FP64) and is above 1 from $10^5$.
-    There a lower $F$ still pays.
+  - Strong scaling dips just below parity at $10^4$–$10^5$ cores (v8: 0.95–0.98 with FP32 cycles) and is above 1 from
+    $3\cdot10^5$.
+    - That range is calibrated on 4-core runs with 15–30-cell $x$ rows, a layout a run sized for the hierarchy avoids. The dip is
+      probably pessimistic.
+    - A block-shape test is next.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
 - **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
   (CLAIMABLE [NOT REPLICATED: 1 machine]); **headline x16 np 4: 0.96×, a 4 % slowdown on one desktop** (v2, FFT: 1.26×). Its gates:
@@ -499,8 +529,32 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
     - vectorised momentum kernel (A-005, PR #90): `momentum` −43 to −48 %, results bitwise identical (`a005-rhs-split-lab-12900k-4`);
     - FP32 multigrid cycles (A-024): solve −38 % at x16 on 4 cores (`a016-x16-mixed-lab-12900k-4`), statistics unchanged
       (`a024-spread-mixed-lab-12900k-4`).
-    - Together they target that gap. A new claim needs a new pre-registered scorecard: **scorecard v4** (A-025) runs both, timed on
-      two desktops so that it can be replicated.
+    - Together they target that gap. A new claim needs a new pre-registered scorecard: scorecard v4.
+- **Scorecard v4** (A-025, `scorecard-v4-a025`).
+  - **What it runs:** FP32 multigrid cycles from the FP64 residual (the default, ADR-0009 amendment 2) and the vectorised momentum
+    kernel, on main 665ced3. It was pre-registered with the other agent: v3's meshes, windows and restarts, timed on two lab desktops
+    of the same model.
+  - **Verdict:** **CLAIMABLE, replicated on 2 identical machines (same model)**. Headline x16 np 4: **1.43× on both** (1 % apart).
+  - **Gates:**
+    - accuracy: every $\varepsilon$ within $1.7\,\sigma_\text{comb}$ of v3, $\mathrm{Re}_\tau$ 399.0
+      (`a025-v4-acc-60x76x90-lab-12900k-2`);
+    - refinement against 90×114×135: passes, and every error falls (`a025-v4-ref2-90x114x135-lab-12900k-2`);
+    - $\mathrm{Re}_\tau$ 590 hold-out: every quantity at most 0.64 of its bar, $\mathrm{Re}_\tau$ 614.6
+      (`a025-v4-h590-90x114x135-lab-12900k`);
+    - timing: `a025-v4perf-lab-12900k` and `a025-v4perf-lab-12900k-4`, with pimpleFoam re-timed on the second desktop
+      (`perf-of-*-aniruddh-lab-12900k-4`, within 4 % of the first).
+
+    | size | np 1 | np 2 | np 4 | np 1 / 2 / 4, second desktop |
+    |---|---|---|---|---|
+    | stock | 0.90× | 0.82× | 0.72× | 0.90 / 0.81 / 0.73× |
+    | x4 | 1.04× | 1.12× | 0.97× | 1.03 / 1.11 / 0.99× |
+    | x16 | 1.22× | 1.42× | **1.43×** | 1.17 / 1.42 / **1.43×** |
+
+  - **v3 → v4:** ours at x16 on 4 cores went from 866.4 to 587.3 ms per step (−32 %), with pimpleFoam and every gate input
+    unchanged. That takes the multigrid route past v2's FFT result (1.26×).
+  - **Still below 1×:** the stock mesh on 4 cores (0.72×). It has 15-cell rows, so it is the block-shape question again.
+  - **Since v4, not in it:** fusing three passes of the FP32 cycles' outer loop (A-026, PR #94). Results are bitwise identical, and the
+    solve is −10.9 % at x16 on 4 cores (`a026-mg-fuse-lab-12900k-2`).
 - **A limitation found on the way.** The σ of $U^+$ from the two window halves underestimates the run-to-run spread. Two pimpleFoam
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
@@ -525,5 +579,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
 - Machine file: `bench/machines/aniruddh-lab-12900k.md`.
 - Multigrid (13 December): the operating point `a012-spread-m60x76x90` and `a012-spread-t2-m60x76x90`; the levers `a016-*`, `a017-*`,
   `a018-*`, `a019-*`, `a020-mg-kernels-lab-12900k-2` and `a021-mg-transfers-lab-12900k-2`; the projections
-  `o017-layout-projection-v4` to `-v7`; scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`, timing `a021-v3perf-lab-12900k`). The ledger `performance-ledger.md` has one row per
+  `o017-layout-projection-v4` to `-v8` (v8 calibration `o017-v8-calib-lab-12900k-4`); scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`,
+  timing `a021-v3perf-lab-12900k`); **scorecard v4** `scorecard-v4-a025` (gates `a025-v4-*`, timing `a025-v4perf-lab-12900k{,-4}`,
+  second-desktop pimpleFoam `perf-of-*-aniruddh-lab-12900k-4`). The ledger `performance-ledger.md` has one row per
   change.
