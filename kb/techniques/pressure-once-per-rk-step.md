@@ -133,3 +133,5 @@ Not re-proposed. Re-open only if a scheme removes the splitting error at CFL 1.
   *J. Comput. Phys.* 92, 369–379. doi:10.1016/0021-9991(91)90215-7.
 - B. Sanderse and B. Koren (2012), "Accuracy analysis of explicit Runge–Kutta methods applied to the incompressible Navier–Stokes
   equations", *J. Comput. Phys.* 231, 3041–3063.
+
+**Variant (13 Dec):** skip only stage 2's projection (2/15 of the step) — [skip-stage-projection](skip-stage-projection.md).

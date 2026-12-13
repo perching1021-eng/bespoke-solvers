@@ -166,6 +166,32 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 - Persistent MPI requests: per-message overhead, not counts (noted on rank 4's card).
 - Redundant coarse solve on every rank: at $10^6$ ranks the coarse problem at the end of the local levels is about $5\cdot10^7$ unknowns, far too big to replicate.
 
+## Desktop levers (overnight 13–14 Dec; O-013): cells, cost per cell-step, Δt
+Aniruddh via orch (14:55 UTC): the measured headline decomposes as $15.39 = 17.4$ (pimpleFoam ÷ ours, cost per cell-step, 1003 vs 57.8 ns)
+$\times\, 1/1.60$ (cell ratio) $\times\, 1.42$ (Δt ratio). The v7 step at np 4 (`a036-v7perf-lab-12900k-4`, 4.60 ms on 96k cells) splits as `poisson`
+55 % (the multigrid solve 47 %), `momentum` 35 %, `sgs` 4 %, `halo` 4 %, `reduction` 1 %. Δt is set by convective **accuracy** at CFL 1.0
+(stable to 1.73; diffusion has a 4.8–10× margin, [cfl-limited-time-step](techniques/cfl-limited-time-step.md)).
+
+Score = (headline factor − 1) × probability / effort (agent-days). Probabilities are the author's priors, written before any probe.
+Accuracy risk is judged against B.1, B.3b and the 590 hold-out; probes compare against our own 5-realisation CFL-1.0 ensemble
+(`c1-r4-r5-realisations`) where they test numerics, and never tune constants toward the DNS.
+
+| # | Lever (card) | Factor moved | Predicted headline factor | P | E | Score | Accuracy risk | Cheapest discriminating probe | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | CFL 1.2 / 1.4 on C1 ([cfl-limited-time-step](techniques/cfl-limited-time-step.md)) | Δt | ×1.2 / ×1.4 | 0.5 / 0.2 | 0.25 | **0.7** | Re_τ drift (A-007: −2 at 1.2, stock) | C1 base, 3 realisations per CFL against the CFL-1.0 ensemble (≈ 3 min a run, config only) | A-044 (probe P-1) |
+| 2 | Skip stage 2's projection ([skip-stage-projection](techniques/skip-stage-projection.md)) | cost per cell-step | ×1.22 (step −18 %) | 0.4 | 1 | **0.09** | splitting error ≈ 0.2 of O-016's (ε_U⁺ ≈ −0.004) | opt-in stage mask; C1, 3 realisations against the ensemble | A-045 |
+| 3 | FP32 state, FP64 accumulation ([fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md)) | cost per cell-step | ×1.25–1.4 (`momentum` is compute-bound per A-005, so the gain is SIMD width; `poisson` already mixed) | 0.5 | 6 | 0.025 | rounding-level per step; divergence $10^{-6}$ relative | no code: roofline of `momentum` (flops and bytes per cell vs achieved) on lab-4 | A-046 |
+| 4 | Wall-modelled LES ([wall-modelled-les](techniques/wall-modelled-les.md)) | cells and Δt | ×3–6 | ≤ 0.1 | 10 | 0.02–0.05 | log-layer mismatch; B.3b non-monotone; 590 | **a-priori**: recompute the gate ε with the $y^+ < 30$ band replaced (DNS / log law, zero fluctuations) on existing profiles | A-047 (analysis only) |
+| 5 | Mean-advection shift ([mean-advection-shift](techniques/mean-advection-shift.md)) | Δt (and dispersion) | ×1.3–1.5 if accuracy follows the CFL sum | 0.25 | 5 | 0.02 | changes numerics; Galilean non-invariance of FD | after row 1: if CFL 1.4 is accurate, the shift is worth building; a-priori CFL-sum ratio from a C1 restart field | idea |
+| 6 | SGS for coarse grids: AMD ([coarse-les-sgs-models](techniques/coarse-les-sgs-models.md)) | cell ratio | ×1.2 ($n_z$ 40) / ×1.6 ($n_z$ 30) | 0.15 / 0.05 | 2 | 0.02 | H3: dissipation level is not the lever | C2 pair with AMD, literature constant, one realisation | A-048 |
+| 7 | FMG single pass instead of 2 V(2,1) cycles | cost per cell-step | ×1.05–1.08 (with our 2- to 4-fold coarsening, one FMG pass costs ≈ 0.83 of two V-cycles) | 0.3 | 2 | 0.01 | divergence residual vs 2 cycles (0.015) | test_mg residual on a developed rhs (as A-040) | idea |
+| 8 | Fourth-order staggered in $x$, $z$ ([fourth-order-staggered-xz](techniques/fourth-order-staggered-xz.md)) | cell ratio (Δt ×0.73) | ×1.0–1.7 | 0.3 | 10 | 0.01 | new scheme; all gates | a-priori dispersion estimate at $n_x$ 40 → 30 | idea |
+| — | IMEX / implicit wall-normal diffusion | Δt | ×1.0 | — | — | 0 | — | — | **dead end:** diffusion is not binding (margin 4.8–10×) |
+| — | Larger-stability RK schemes | Δt | ×1.0 | — | — | 0 | — | — | **dead end** while accuracy binds at CFL ≈ 1 |
+| — | Removing C1's $u'^+$ refinement cancellation | (robustness of the headline) | — | — | — | — | — | O-020 (x-refined candidate, pre-registered) | O-020 |
+
+**Reading.** The time step is the cheapest lever by far. It is a configuration change, and its test is a self-convergence test against our own ensemble, not a fit to the DNS. The largest levers (WMLES, higher order) are research with a-priori probes. FP32 is the most certain cost lever but the costliest to build.
+
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |
 |---|---|---|---|---|---|
