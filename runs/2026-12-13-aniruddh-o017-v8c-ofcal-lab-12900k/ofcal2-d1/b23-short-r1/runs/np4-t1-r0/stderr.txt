@@ -1,0 +1,9 @@
+endTime         2.4;
+writeControl    timeStep;
+writeInterval   100000000;
+numberOfSubdomains 4;
+method          simple;
+simpleCoeffs
+{
+    n               ( 1 2 2 );
+}

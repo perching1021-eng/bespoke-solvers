@@ -1,0 +1,22 @@
+{
+  "tool": "mpicount", "ranks": 4,
+  "injected": {"alpha_us": 0, "beta_ns_per_byte": 0},
+  "totals_per_rank": {
+    "wall_s": {"min": 2.74330488, "mean": 2.74335572, "max": 2.74341643},
+    "mpi_time_s": {"min": 0.094337681, "mean": 0.117073859, "max": 0.13280198},
+    "injected_delay_s": {"min": 0, "mean": 0, "max": 0}
+  },
+  "functions": {
+    "Send": {"category": "p2p_send", "calls": {"min": 0, "mean": 0.75, "max": 1}, "bytes": {"mean": 60, "max": 80}, "time_s": {"mean": 2.38475e-06, "max": 4.396e-06}},
+    "Isend": {"category": "p2p_send", "calls": {"min": 33333, "mean": 33333, "max": 33333}, "bytes": {"mean": 1.78889e+08, "max": 1.85406e+08}, "time_s": {"mean": 0.00425595, "max": 0.00436139}},
+    "Recv": {"category": "p2p_recv", "calls": {"min": 0, "mean": 0.75, "max": 3}, "bytes": {"mean": 60, "max": 240}, "time_s": {"mean": 2.39e-07, "max": 9.56e-07}},
+    "Irecv": {"category": "p2p_recv", "calls": {"min": 33333, "mean": 33333, "max": 33333}, "bytes": {"mean": 1.78889e+08, "max": 1.85406e+08}, "time_s": {"mean": 0.00289305, "max": 0.00299573}},
+    "Waitall": {"category": "wait", "calls": {"min": 11112, "mean": 11112, "max": 11112}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 0.0938397, "max": 0.107717}},
+    "Test": {"category": "wait", "calls": {"min": 33291, "mean": 33291, "max": 33291}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 0.000754904, "max": 0.000762555}},
+    "Allreduce": {"category": "collective", "calls": {"min": 6453, "mean": 6453, "max": 6453}, "bytes": {"mean": 61147, "max": 61147}, "time_s": {"mean": 0.0138502, "max": 0.0177262}},
+    "Bcast": {"category": "collective", "calls": {"min": 60, "mean": 60, "max": 60}, "bytes": {"mean": 7849, "max": 7849}, "time_s": {"mean": 0.0013156, "max": 0.00184343}},
+    "Allgather": {"category": "collective", "calls": {"min": 2, "mean": 2, "max": 2}, "bytes": {"mean": 32, "max": 32}, "time_s": {"mean": 7.15425e-06, "max": 8.208e-06}},
+    "Alltoall": {"category": "alltoall", "calls": {"min": 3, "mean": 3, "max": 3}, "bytes": {"mean": 36, "max": 36}, "time_s": {"mean": 0.000152258, "max": 0.000302056}},
+    "Probe": {"category": "probe", "calls": {"min": 0, "mean": 0.75, "max": 3}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 2.42075e-06, "max": 9.683e-06}}
+  }
+}
