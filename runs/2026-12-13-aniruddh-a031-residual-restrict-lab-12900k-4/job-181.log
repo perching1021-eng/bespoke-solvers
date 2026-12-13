@@ -1,0 +1,59 @@
+== 181-X-a031-m4 slot X start 2026-12-13T04:36:58Z load 0.07
+4da6f39 solver(core): multigrid: residual restricted row by row, no fine residual array (A-031), bitwise identical; poisson.mg_restrict_fused
+== ctest 2026-12-13T04:37:04Z
+ctest rc=0
+100% tests passed out of 12
+     10 PASS fused residual-restriction (A-031) = two passes, bitwise, same exchanges (l
+     10 PASS fused smoothing (A-030) = two-pass smoothing, bitwise, same exchanges (larg
+== identity 2026-12-13T04:37:35Z
+identity fix2-mixed-n1: restart.bin IDENTICAL
+identity fix2-mixed-n4: restart.bin IDENTICAL
+identity fix2-double-n4: restart.bin IDENTICAL
+identity tol1e-2-mixed-n1: restart.bin IDENTICAL
+identity warm-fix2-mixed-n1: restart.bin IDENTICAL
+[     0.011s r0 INFO ] Poisson: multigrid, levels 60x76x90 >
+[     0.011s r0 INFO ] Poisson: multigrid, levels 60x76x90 >
+identity alloff-vs-default-n4: restart.bin IDENTICAL
+== timing 2026-12-13T04:39:20Z load 0.85
+x16-n4-T0-r1 rc=0 04:39:53
+x16-n1-T0-r1 rc=0 04:40:38
+x4-n4-T0-r1 rc=0 04:40:57
+st-n4-T0-r1 rc=0 04:41:11
+x16-n4-T1-r1 rc=0 04:41:42
+x16-n1-T1-r1 rc=0 04:42:27
+x4-n4-T1-r1 rc=0 04:42:46
+st-n4-T1-r1 rc=0 04:42:59
+x16-n4-T2-r1 rc=0 04:43:29
+x16-n1-T2-r1 rc=0 04:44:14
+x4-n4-T2-r1 rc=0 04:44:32
+st-n4-T2-r1 rc=0 04:44:45
+x16-n4-T0-r2 rc=0 04:45:18
+x16-n1-T0-r2 rc=0 04:46:04
+x4-n4-T0-r2 rc=0 04:46:23
+st-n4-T0-r2 rc=0 04:46:36
+x16-n4-T1-r2 rc=0 04:47:08
+x16-n1-T1-r2 rc=0 04:47:53
+x4-n4-T1-r2 rc=0 04:48:12
+st-n4-T1-r2 rc=0 04:48:25
+x16-n4-T2-r2 rc=0 04:48:55
+x16-n1-T2-r2 rc=0 04:49:40
+x4-n4-T2-r2 rc=0 04:49:58
+st-n4-T2-r2 rc=0 04:50:11
+x16-n4-T0-r3 rc=0 04:50:45
+x16-n1-T0-r3 rc=0 04:51:30
+x4-n4-T0-r3 rc=0 04:51:49
+st-n4-T0-r3 rc=0 04:52:03
+x16-n4-T1-r3 rc=0 04:52:34
+x16-n1-T1-r3 rc=0 04:53:19
+x4-n4-T1-r3 rc=0 04:53:38
+st-n4-T1-r3 rc=0 04:53:51
+x16-n4-T2-r3 rc=0 04:54:21
+x16-n1-T2-r3 rc=0 04:55:06
+x4-n4-T2-r3 rc=0 04:55:24
+st-n4-T2-r3 rc=0 04:55:37
+k-x16-n4-T1 rc=0 04:56:09
+k-st-n4-T1 rc=0 04:56:22
+k-x16-n4-T2 rc=0 04:56:52
+k-st-n4-T2 rc=0 04:57:05
+end 2026-12-13T04:57:05Z
+== 181-X-a031-m4 end 2026-12-13T04:57:05Z rc=0

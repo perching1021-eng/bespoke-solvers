@@ -1,0 +1,1 @@
+4da6f39 solver(core): multigrid: residual restricted row by row, no fine residual array (A-031), bitwise identical; poisson.mg_restrict_fused
