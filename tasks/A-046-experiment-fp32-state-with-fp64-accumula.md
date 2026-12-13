@@ -1,8 +1,8 @@
 ---
 id: A-046
 title: Experiment: FP32 state with FP64 accumulation, step 1 = momentum roofline probe (cost per cell-step x1.25-1.4 predicted)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src
 depends: []
@@ -25,3 +25,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
+- 2026-12-13 18:33 UTC aniruddh: claimed
