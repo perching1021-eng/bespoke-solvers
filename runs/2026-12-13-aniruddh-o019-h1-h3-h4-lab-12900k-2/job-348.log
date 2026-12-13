@@ -1,0 +1,26 @@
+== 348-X-o019-m2 slot X start 2026-12-13T06:08:38Z load 0.18
+03e8e12 solver(case): face-variance statistics, profile_face.csv and halves (O-019 H1 diagnostic); trajectory unchanged
+== ctest outputs+restart 2026-12-13T06:08:44Z
+ctest rc=0
+100% tests passed out of 2
+md5sum: /home/aniruddhs/bespoke-solvers/results/o019/in/stock-s1: Is a directory
+md5sum: /home/aniruddhs/bespoke-solvers/results/o019/in/z2-s1: Is a directory
+== runs start 2026-12-13T06:08:54Z load 0.92
+-- R1-acc start 06:08:54
+-- R1-acc rc=0 5352.3156787754015 30923 0.18705243920267681 end 06:19:08
+-- R5-big start 06:19:08
+-- R5-big rc=0 7444.9256142544709 29600 0.28415494294323368 end 06:28:45
+-- R2-z2 start 06:08:54
+-- R2-z2 rc=0 7758.3658595025063 27163 0.25200360694045809 end 06:10:35
+-- R3-stock start 06:10:36
+-- R3-stock rc=0 8496.2517482326894 35240 0.3070236634900565 end 06:11:31
+-- R6-cw05 start 06:11:31
+-- R6-cw05 rc=0 8861.1853211663074 35240 0.32729688949102942 end 06:12:27
+-- R7-cw02 start 06:12:27
+-- R7-cw02 rc=0 8303.9256371153406 35240 0.23270660321639036 end 06:13:23
+-- R4-ctl start 06:13:23
+-- R4-ctl rc=0 8079.9521269661554 29600 0.25961313399268388 end 06:18:01
+R1 profile.csv DIFFERS from v4 acc (/home/aniruddhs/bespoke-solvers/results/o019run/R1-acc/profile.csv /home/aniruddhs/bespoke-solvers/results/v4-m2/acc/profile.csv differ: byte 41, line 2)
+R1 restart.bin IDENTICAL to v4 acc
+end 2026-12-13T06:28:46Z
+== 348-X-o019-m2 end 2026-12-13T06:28:46Z rc=0
