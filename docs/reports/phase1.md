@@ -44,10 +44,12 @@
   (`scorecard-v2-o014`, §4.1).
 - **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
-  - Multigrid, with ours calibrated on the multigrid runs themselves, on the build of scorecard v4, and with the multigrid's own
-    measured latency exposure (`o017-layout-projection-v8b`):
+  - Multigrid (`o017-layout-projection-v8c`). Ours is calibrated on the multigrid runs themselves, on the build of scorecard v4, on blocks of the shape
+    a run sized for the hierarchy has, and with the multigrid's own measured latency exposure:
     - with FP32 multigrid cycles (the default; scorecard v4): weak **1.36× / 1.37× / 1.37×** at $10^3$ / $10^5$ / $10^6$ cores (flat);
-      strong 1.41× / 0.96× / 1.01× / 1.80× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
+      strong **1.41× / 1.06× / 1.14× / 1.84×** at $10^3$ / $10^4$ / $10^5$ / $10^6$. So ours is above pimpleFoam at every projected core
+      count; the smallest margin is 1.06× at $10^4$. This assumes the solver's grid chooser picks those blocks (A-028, in review). And
+      pimpleFoam's side has 3 measured sizes against ours' 10;
     - all FP64: weak 1.08–1.09×. Out of cache the FP64 multigrid is limited by memory bandwidth, so FP32 cycles give the margin.
     - These are projections, not speedup claims. They rest on costs measured on one desktop and an assumed network. Earlier
       projections (v4–v7) used a cost model that missed part of the multigrid layout's compute, and were 10–40 % optimistic in it (§7).
@@ -495,12 +497,13 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       rows and $x$ halos.
     - So v4–v7 were optimistic by that layout effect. v8 calibrates ours directly:
 
-  | cost ratio, pimpleFoam ÷ ours (v8b) | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
+  | cost ratio, pimpleFoam ÷ ours | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
   |---|---|---|---|---|
-  | weak, FP32 cycles (default) | 1.36 | 1.36 | 1.37 | 1.37 |
-  | strong, FP32 cycles | 1.41 | 0.96 | 1.01 | 1.80 |
-  | weak, FP64 | 1.08 | 1.08 | 1.09 | 1.09 |
-  | strong, FP64 | 1.10 | 0.86 | 0.97 | 1.78 |
+  | weak, FP32 cycles (default; v8b = v8c) | 1.36 | 1.36 | 1.37 | 1.37 |
+  | **strong, FP32 cycles (v8c, sized blocks)** | 1.41 | **1.06** | 1.14 | 1.84 |
+  | strong, FP32 cycles (v8b, 4x1x1 blocks) | 1.41 | 0.96 | 1.01 | 1.80 |
+  | weak, FP64 (v8b) | 1.08 | 1.08 | 1.09 | 1.09 |
+  | strong, FP64 (v8b; not re-measured on sized blocks) | 1.10 | 0.86 | 0.97 | 1.78 |
 
   - **Latency exposure.** The model charges each message its network latency times a measured *exposure*: the extra step time per
     unit of injected per-message delay.
@@ -513,13 +516,17 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       step there.
 
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
-  - Strong scaling (v8b, FP32 cycles):
-    - just below parity at $10^4$ cores (0.96);
-    - at parity at $3\cdot10^4$–$10^5$ (1.00–1.01);
-    - above 1 from $3\cdot10^5$ (1.33, then 1.80 at $10^6$).
-    - The $10^4$ point is compute-bound and calibrated on 4-core runs with 15–30-cell $x$ rows, a layout that a run sized for the
-      hierarchy avoids. So the dip is probably pessimistic.
-    - A block-shape test is next.
+  - Strong scaling (FP32 cycles): **above 1 at every projected core count in v8c** (1.06 at $10^4$, 1.20 at $3\cdot10^4$, 1.14 at
+    $10^5$, 1.84 at $10^6$; `o017-layout-projection-v8c`).
+    - v8b dipped to 0.96–1.01 at $10^4$–$10^5$. Those points are compute-bound, and v8b calibrates them on 4-core runs with 4x1x1
+      blocks, whose $x$ rows are 15–30 cells long.
+    - A block-shape test (A-027, `a027-blockshape-lab-12900k-4`) measured blocks of the shape a run sized for the hierarchy has
+      ($x$ rows of 8–96 cells). At the same cells per rank they cost 10–25 % less per cell. So the shape of the block, not its size,
+      made the dip.
+    - **Condition:** the solver must actually pick those blocks. The grid chooser that does so is A-028, in review. Its test checks
+      the picks on the strong and weak target meshes at $10^3$–$10^6$ ranks.
+    - **Caveats:** pimpleFoam keeps its 3 measured sizes (its tutorial decomposition, 4 cores), while ours now has 10. The
+      calibration is one desktop at 4 cores, and FP64 was not re-measured on these shapes.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
 - **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
   (CLAIMABLE [NOT REPLICATED: 1 machine]); **headline x16 np 4: 0.96×, a 4 % slowdown on one desktop** (v2, FFT: 1.26×). Its gates:
