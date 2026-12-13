@@ -30,12 +30,11 @@
 >
 > **Then scorecard v7** (`scorecard-v7-a036`, §7). Ours runs on a coarser mesh: 40×50×48 per box, i.e. 1.60× pimpleFoam's cells
 > instead of 6.84×. The mesh was selected in A-036 and confirmed on an independent realisation, and every gate was rerun with the face
-> statistic (disclosed, §1). Refinement: it passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by
-> +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`). Which mesh is the headline is
+> statistic (disclosed, §1). Refinement: it passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). Which mesh is the headline is
 > Aniruddh's decision. The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
 > from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
-> the same mesh (projection v9; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.5× at $10^3$ ranks, falling to about 4.4–4.8×
-> at $10^5$–$10^6$ (strong), and 10.7×, flat (weak) (§1, §5).
+> the same mesh (projection v10 on the current main; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.7× at $10^3$ ranks,
+> falling to 4.7× / 5.2× at $10^5$ / $10^6$ (strong), and 11.0×, flat (weak) (§1, §5). Node placement (A-038) is not credited in it.
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
@@ -57,10 +56,10 @@
     - a cheaper cell-step on the smaller blocks, ×1.29.
   - **Accuracy:** every gate was rerun on 40×50×48 with the face statistic. The card uses an independent confirmation realisation,
     `a036-c1-confirmation-noise029`; the selection realisation also passes. The binding quantity is $w'^+$, 0.106 against a bar of
-    0.145. Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under
-    refinement in all three (pooled, face statistic). R3, the A-042 gate run (`a042-fused-reductions-gates`, a rounding-level change,
+    0.145. Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). R3, the A-042 gate run (`a042-fused-reductions-gates`, a rounding-level change,
     so an independent realisation), fails B.3b(a) on $u'^+$: +0.0148 > $k\sigma_\text{comb}$ 0.0121. Under the spec's estimator v7 stays
-    CLAIMABLE (pre-registered on R2; R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189.
+    CLAIMABLE (pre-registered on R2; R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189. The worsening itself is real; O-020
+    tests a finer scorecard mesh against it (diagnostic only, overnight 13–14 Dec).
   - **Disclosed in the card:**
     - The first build (`scorecard-v7-a036-r0`) failed one spread point on the first desktop (5.7 % > 5 %) while its CPU was
       thermally throttling. One re-time of that size had its outcome rule fixed beforehand and passed (spread ≤ 2.2 %,
@@ -93,14 +92,17 @@
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
 - **PROJECTED, network ASSUMED (O-002 open), on scorecard v7's mesh: ours stays well above pimpleFoam at every projected core count**
-  (`o017-layout-projection-v9`, §5).
-  - **Strong scaling** (10⁹ pimpleFoam cells): 12.5× at $10^3$ ranks, falling to about 4.4–4.8× at $10^5$–$10^6$.
-  - **Weak scaling** (4 boxes per rank): 10.7×, flat.
-  - **Compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block, each code's projected
+  (`o017-layout-projection-v10` on the current main; v9 on v7's own binary; §5).
+  - **Strong scaling** (10⁹ pimpleFoam cells): 12.7× at $10^3$ ranks, falling to 4.7× / 5.2× at $10^5$ / $10^6$ (v9: 12.5×, 4.4× / 4.8×).
+  - **Weak scaling** (4 boxes per rank): 11.0×, flat (v9: 10.7×).
+  - **What v10 credits:** only A-039 stage 1 (fewer multigrid messages, measured with mpicount). **Node placement (A-038, −71 %
+    off-node messages) is NOT credited**: the model has no on-node fraction that applies to both codes. Compute-only, v10 gives 15.1×.
+  - **v9's compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block, each code's projected
     compute matches its measured desktop step within 3 %. The network is 37 % of ours' projected step against 11 % of pimpleFoam's,
     because ours computes 11× faster, so the same network costs it a larger share.
   - **Under stress:** with ours' latency exposure doubled (2.0), strong is 3.15× at $10^6$.
-  - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, both networks, weak and strong): **8 of 8 cells pass.** The bisection
+  - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, both networks, weak and strong): **8 of 8 cells pass** in v9 and in
+    v10 (strong $R(10^6)/R(10^5)$ = 5.17/4.72 = 1.09). The bisection
     network charges only all-to-all traffic, so for these halo-only codes it is not independent evidence.
   - The model, pimpleFoam's calibration and the network are v8c's. Ours is re-calibrated on blocks of the new mesh spacing (lab-2,
     `o017-v9-calib-lab-12900k-2`), and the calibration is 1–12 % conservative against v7's own timing records.
@@ -396,6 +398,21 @@ step, and ours' multigrid latency exposure 1.137 (re-measured on the new mesh at
 - **Why it is below the measured 15.4×:** the projected compute alone gives 15.3×, and the rest is the assumed network. This is the
   same efficiency-versus-time point as below: ours' step is so short that the network's share grows.
 - **The next bottleneck at scale is the network** (§7), not compute.
+
+**Projection v10 (primary for the current main)** (`o017-layout-projection-v10`, calibration `o017-v10-calib-lab-12900k-2`; orch
+accepted 2026-12-13 15:43 UTC). v9's model, unchanged; ours re-calibrated on main d5b3e50 (A-039 stage 1), and the multigrid halo term
+scaled by the measured message and byte ratios (sends 7.12 of 8, bytes 6.92 of 8).
+
+| PROJECTED cost ratio, v10 | $10^3$ | $3\cdot10^3$ | $10^4$ | $3\cdot10^4$ | $10^5$ | $3\cdot10^5$ | $10^6$ cores |
+|---|---|---|---|---|---|---|---|
+| strong | 12.73× | 11.45× | 7.38× | 6.73× | 4.72× | 4.68× | 5.17× |
+| weak | 11.04× | 11.05× | 11.03× | 11.03× | 11.00× | 10.99× | 10.99× |
+
+- **Only A-039 stage 1 is credited** (strong +0.2 at $10^3$ to +0.4 at $10^6$, weak +0.35 over v9). **A-038 (node placement) is not**,
+  because the model has no on-node fraction that applies to both codes. That input is open, protected model work, after O-002.
+- Against mpicount the model over-counts ours' multigrid messages 1.1–2.5× and bytes 1.07–1.34×, so it is conservative.
+- **Opt-in options** (merged, off by default): fused reductions (A-042) +0.1 % weak, +1–2 % strong at $10^5$–$10^6$; 2-deep multigrid
+  ghosts (A-041) −3.4 % weak, a gain only at $3\cdot10^5$ / $10^6$ (+4.7 % / +8.9 %), where ours is latency-bound.
 
 The rest of this section is the history on the old meshes.
 
