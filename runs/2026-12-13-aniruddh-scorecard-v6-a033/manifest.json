@@ -1,0 +1,57 @@
+{
+ "_doc": "Scorecard v6 (A-033): v5 + A-030 + A-031 + A-032, all bitwise identical (main 4ce3d82), v5's keys and run.dims auto with the node alpha/beta (run.grid_alpha_s 5e-7, run.grid_beta_s_per_byte 4.7e-10); gates reused from v4 (step 0: same grids, restarts bitwise identical v5 vs v6, a033-v6-step0-lab-12900k); timing d1 job 336 and lab-4 job 185 with pimpleFoam controls. v4 text: ours with poisson.solver=mg, 2 fixed V(2,1) cycles per solve, poisson.mg_precision=mixed (ADR-0009 amendment 2) and A-005's vectorised rhs, on the 60x76x90 box mesh; candidate a43b709 = main ef251fc + #90 + #92 branches. accuracy = 60x76x90 from the o009 s1 restart over o009's window (lab-2 job 341, np 3) vs o007-of-consistent (accuracy build a43b709eb6); hold-out = 590 on 90x114x135 from v2's stage-1 restart (d1 job 328, np 5); refinement = 90x114x135 from v2's stage-1 restart (lab-2 job 341, np 5). END OF v4 TEXT. v6 perf on two machines: ours from d1 job 336 and lab-4 job 185 (timing build 4ce3d82761; run.dims auto, A-028 chooser, node alpha/beta). Grid per point: aniruddh-lab-12900k stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k stock np2 2x1x1 (span 1.01, mixed); aniruddh-lab-12900k stock np4 2x1x2 (span 1.40, mixed); aniruddh-lab-12900k x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x4 np2 1x1x2 (span 1.09, mixed); aniruddh-lab-12900k x4 np4 2x1x2 (span 1.10, mixed); aniruddh-lab-12900k x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x16 np2 1x1x2 (span 1.02, mixed); aniruddh-lab-12900k x16 np4 2x1x2 (span 1.02, mixed); aniruddh-lab-12900k-4 stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np2 2x1x1 (span 1.01, mixed); aniruddh-lab-12900k-4 stock np4 2x1x2 (span 1.40, mixed); aniruddh-lab-12900k-4 x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np2 1x1x2 (span 1.09, mixed); aniruddh-lab-12900k-4 x4 np4 2x1x2 (span 1.10, mixed); aniruddh-lab-12900k-4 x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np2 1x1x2 (span 1.02, mixed); aniruddh-lab-12900k-4 x16 np4 2x1x2 (span 1.02, mixed). pimpleFoam: d1 from v2 (jobs 130/137), lab-4 from job 210 (perf-of-*-aniruddh-lab-12900k-4), same procedure. dt.ours = results.dt of the accuracy run (0.174837363); dt.openfoam stock 0.2. comm/latency left out on purpose: the spec's ours geometry is the FFT layout; the mg projection is o017-layout-projection-v8c.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/v4-m2/acc/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/v4-h590/s2/run.json"
+ },
+ "refinement": {
+  "file": "ref2/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/v4-m2/ref2/run.json"
+ },
+ "dt": {
+  "ours": 0.174837363,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/a033perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2m6/ours-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a033perf-m4/perf-aniruddh-lab-12900k-4-m60x76x90-mgf2m6/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/a033perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2m6/ours-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a033perf-m4/perf-aniruddh-lab-12900k-4-m60x76x90-mgf2m6/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/a033perf-d1/perf-aniruddh-lab-12900k-m60x76x90-mgf2m6/ours-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a033perf-m4/perf-aniruddh-lab-12900k-4-m60x76x90-mgf2m6/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main2/results/bench/perf-aniruddh-lab-12900k/of-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a025/of-m4/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main/results/bench/perf-aniruddh-lab-12900k/of-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a025/of-m4/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/desk/wt-main/results/bench/perf-aniruddh-lab-12900k/of-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/a025/of-m4/of-x16/record/record.json"
+   ]
+  }
+ }
+}
