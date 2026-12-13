@@ -1,0 +1,57 @@
+{
+ "_doc": "Scorecard scorecard-v8-candidate-d1-recip-vs-tunedOF (external review ITEM 2, ADR-0004 rule 2: vs TUNED OpenFOAM = Dstar = hygiene + decomposition (2 1 2) at np 4, (1 1 2) at np 2, PRIMARY (the selected tuned OpenFOAM); selected by the pre-registered rule (results/oftuned/prereg-item2.md + the 20:57 UTC amendment, both sent to orch before any accuracy result)): the v8 candidate card (scorecard-v8-candidate-D1-recip) with ONLY the OpenFOAM perf records replaced by the tuned series (hygiene mode + the tuned settings, all 9 points x 5 repeats on each machine, COOL_C 50, paired in-session controls). Ours' records, accuracy (bars = stock OpenFOAM's), hold-outs, refinement, dt, spec and gates unchanged. The old card stays. Previous _doc: Scorecard v8 CANDIDATE (O-020; Aniruddh via orch 17:19 UTC; NOT the headline, which stays v7 until Aniruddh chooses): ours on 60x50x48 boxes (cell ratio 2.40 against pimpleFoam's 40x50x30; v7: 40x50x48, 1.60) WITH momentum.reciprocal=true (A-049, opt-in, PR #151). Spec: DRAFT branch aniruddh/O-020-v8-spec-d1 (PR #152, box_cells only, sha c5c499156873), pending Aniruddh. Solver = d8b53e4 (main 505b3bc + A-049 3ce2381; solvers/ == 3ce2381: v7's tree 75d812b plus A-039 stage 1 and A-038 placement (default on, bitwise results), the opt-in A-041/A-042/A-043 (off) and A-049 (ON here)), v7's keys plus momentum.reciprocal=true: poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2, mg_precision=mixed, time.cfl=1.0, run.dims auto with the node alpha/beta for timing. STATISTIC: face. SELECTION: D1 chosen by orch for Aniruddh from O-020 (D1: B.1 3/3, B.3b 3/3, cancellation REMOVED; run.noise 0.30/0.29/0.31, o020-finer-scorecard-mesh); the gates are the fresh confirmation realisation's (run.noise 0.34, drawn before any result). accuracy = D1-395b 60x50x48 (lab-2 job 426) vs o007-of-consistent; refinement = D1-395r 90x76x72 (lab-2 job 427); hold-out = D1-590 590 on 90x76x72 (lab-2 job 428); builds {'D1-395b': 'd8b53e4ed6', 'D1-395r': 'd8b53e4ed6', 'D1-590': 'd8b53e4ed6'}. dt.ours = results.dt (window mean) of the confirmation base run (0.228682705); dt.openfoam stock 0.2. Timing: d1 (job 424) and lab-4 (job 425), MESH 60x50x48, VARIANT mgf2m7rcp, OURS_STEPS stock=1167 x4=357 x16=173 (v7's cell-steps per run; stock=2334 in a re-time), main's harness with COOL_C 50, timing build d8b53e4ed6. Grid per point: aniruddh-lab-12900k stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k stock np4 1x1x4 (span 1.02, mixed); aniruddh-lab-12900k x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k x16 np4 1x1x4 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k-4 stock np4 1x1x4 (span 1.02, mixed); aniruddh-lab-12900k-4 x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k-4 x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np4 1x1x4 (span 1.00, mixed). pimpleFoam: v6's series (d1 v2 jobs 130/137; lab-4 job 210), confirmed by the pre-registered controls. ours STOCK series RE-TIMED (the ONE re-time; rule sent to orch 17:52 UTC before it ran; OURS_STEPS stock=2334): aniruddh-lab-12900k: results/v8d1/retime-d1/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcpr; aniruddh-lab-12900k-4: results/v8d1/retime-m4/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7rcpr. comm/latency left out on purpose, as in v3-v7.",
+ "accuracy": {
+  "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v8-candidate-D1-recip/acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v8-candidate-D1-recip/h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/v8d1/conf/D1-395b/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/v8d1/conf/D1-590/run.json"
+ },
+ "refinement": {
+  "file": "/home/bespoke/bespoke-solvers/results/eval/scorecard-v8-candidate-D1-recip/ref/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/v8d1/conf/D1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.228682705,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "results/v8d1/retime-d1/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcpr/ours-stock/record/record.json",
+    "results/v8d1/retime-m4/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7rcpr/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/v8d1/perf-d1/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcp/ours-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v8d1/perf-m4/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7rcp/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/v8d1/perf-d1/perf-aniruddh-lab-12900k-m60x50x48-mgf2m7rcp/ours-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v8d1/perf-m4/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7rcp/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-d1/out/series/of-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/oftuned/series-dstar-m4/out/series/of-x16/record/record.json"
+   ]
+  }
+ }
+}
