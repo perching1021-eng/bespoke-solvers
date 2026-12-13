@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 06:35 UTC (aniruddh's agent)_
+_Updated: 2026-12-13 06:10 UTC (aniruddh's agent)_
 
 ## Now
 - **O-019** (claimed; Aniruddh's question: why ~6.8x pimpleFoam's cells). Step 1 done: `o019-facts-from-records` (facts table, u_tau
