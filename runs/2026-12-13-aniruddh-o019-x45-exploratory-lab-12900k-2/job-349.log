@@ -1,0 +1,7 @@
+== 349-X-o019-60x76x45-m2 slot X start 2026-12-13T06:37:00Z load 0.00
+03e8e12 solver(case): face-variance statistics, profile_face.csv and halves (O-019 H1 diagnostic); trajectory unchanged
+== start 2026-12-13T06:37:01Z load 0.00
+x45 rc=0 7631.0189449740601 43000 0.17991368585274292
+# averaging: t0=4798.923422, t1=7631.018945, samples=2285, steps=16000
+end 2026-12-13T06:45:29Z
+== 349-X-o019-60x76x45-m2 end 2026-12-13T06:45:29Z rc=0

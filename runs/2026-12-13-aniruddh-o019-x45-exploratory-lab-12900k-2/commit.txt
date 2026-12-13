@@ -1,0 +1,1 @@
+03e8e12 solver(case): face-variance statistics, profile_face.csv and halves (O-019 H1 diagnostic); trajectory unchanged
