@@ -44,12 +44,11 @@
   (`scorecard-v2-o014`, §4.1).
 - **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
-  - Multigrid, with ours calibrated on the multigrid runs themselves, on the build of scorecard v4 (`o017-layout-projection-v8`):
-    - with FP32 multigrid cycles (the default; scorecard v4): weak **1.35× / 1.36× / 1.36×** at $10^3$ / $10^5$ / $10^6$ cores (flat);
-      strong 1.41× / 0.95× / 0.96× / 1.52× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
+  - Multigrid, with ours calibrated on the multigrid runs themselves, on the build of scorecard v4, and with the multigrid's own
+    measured latency exposure (`o017-layout-projection-v8b`):
+    - with FP32 multigrid cycles (the default; scorecard v4): weak **1.36× / 1.37× / 1.37×** at $10^3$ / $10^5$ / $10^6$ cores (flat);
+      strong 1.41× / 0.96× / 1.01× / 1.80× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
     - all FP64: weak 1.08–1.09×. Out of cache the FP64 multigrid is limited by memory bandwidth, so FP32 cycles give the margin.
-    - **Strong from $10^5$ cores up and weak at $10^6$ are pending a measurement:** how much of the network latency the multigrid's
-      many small messages expose (running).
     - These are projections, not speedup claims. They rest on costs measured on one desktop and an assumed network. Earlier
       projections (v4–v7) used a cost model that missed part of the multigrid layout's compute, and were 10–40 % optimistic in it (§7).
   - FFT, as in scorecard v2: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak) at $10^3$ / $10^4$ / $10^5$ cores.
@@ -496,15 +495,22 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       rows and $x$ halos.
     - So v4–v7 were optimistic by that layout effect. v8 calibrates ours directly:
 
-  | cost ratio, pimpleFoam ÷ ours (v8 direct) | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
+  | cost ratio, pimpleFoam ÷ ours (v8b) | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
   |---|---|---|---|---|
-  | weak, FP32 cycles (default) | 1.35 | 1.36 | 1.36 | 1.36* |
-  | strong, FP32 cycles | 1.41 | 0.95 | 0.96* | 1.52* |
-  | weak, FP64 | 1.08 | 1.08 | 1.08 | 1.09* |
-  | strong, FP64 | 1.10 | 0.85 | 0.92* | 1.51* |
+  | weak, FP32 cycles (default) | 1.36 | 1.36 | 1.37 | 1.37 |
+  | strong, FP32 cycles | 1.41 | 0.96 | 1.01 | 1.80 |
+  | weak, FP64 | 1.08 | 1.08 | 1.09 | 1.09 |
+  | strong, FP64 | 1.10 | 0.86 | 0.97 | 1.78 |
 
-  \* Pending the multigrid's measured latency exposure: interleaved runs with an injected 20 µs per message, on two desktops. The
-  model still uses the FFT solver's exposure.
+  - **Latency exposure.** The model charges each message its network latency times a measured *exposure*: the extra step time per
+    unit of injected per-message delay.
+    - For the multigrid it is 1.03–1.17, from interleaved runs with 20 or 100 µs injected per message on two desktops
+      (`o017-mg-exposure-lab-12900k-4`, `o017-mg-exposure-lab-12900k`). v8b uses 1.137.
+    - Earlier projections used the FFT solver's 1.596. That value turned out to be inflated by thermal drift between back-to-back
+      blocks of runs; interleaved, the FFT's exposure is 0.64–0.87. So those projections were conservative for ours.
+    - pimpleFoam's 0.99 is robust to that drift.
+    - Weak scaling does not depend on the exposure (1.35 even at 2.0). Strong scaling from $10^5$ up does: latency is 14–44 % of ours'
+      step there.
 
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
   - Strong scaling dips just below parity at $10^4$–$10^5$ cores (v8: 0.95–0.98 with FP32 cycles) and is above 1 from
