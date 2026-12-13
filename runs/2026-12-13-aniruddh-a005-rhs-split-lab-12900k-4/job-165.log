@@ -1,0 +1,53 @@
+== 165-X-a005h-m4 slot X start 2026-12-13T00:00:09Z load 0.32
+8cdb1eb solver(case): Channel::rhs in channel_rhs.cpp, built with -fno-tree-pre under GCC so all three omp simd loops vectorise (A-005; code moved verbatim)
+== ctest H 2026-12-13T00:00:15Z
+ctest H rc=0
+100% tests passed out of 12
+case/channel_rhs.cpp flags: -fopenmp-simd -fno-tree-pre | 'vectorized N loops in function' lines: ['3']
+case/channel.cpp flags: -fopenmp-simd | 'vectorized N loops in function' lines: ['0', '0', '3', '0', '0', '1', '4', '0', '0', '2', '1', '2', '0', '2']
+== identity 2026-12-13T00:01:06Z
+id-n1-A rc=0
+id-n1-H rc=0
+identity np1 A vs H: restart.bin IDENTICAL
+id-n4-A rc=0
+id-n4-H rc=0
+identity np4 A vs H: restart.bin IDENTICAL
+== timing start 2026-12-13T00:01:49Z load 0.82
+s1-A-r1 rc=0 00:02:19
+s5-A-r1 rc=0 00:02:27
+x4-A-r1 rc=0 00:03:01
+s1-H-r1 rc=0 00:03:23
+s5-H-r1 rc=0 00:03:30
+x4-H-r1 rc=0 00:03:55
+s1-A-r2 rc=0 00:04:25
+s5-A-r2 rc=0 00:04:33
+x4-A-r2 rc=0 00:05:06
+s1-H-r2 rc=0 00:05:28
+s5-H-r2 rc=0 00:05:35
+x4-H-r2 rc=0 00:06:01
+s1-A-r3 rc=0 00:06:30
+s5-A-r3 rc=0 00:06:39
+x4-A-r3 rc=0 00:07:12
+s1-H-r3 rc=0 00:07:34
+s5-H-r3 rc=0 00:07:41
+x4-H-r3 rc=0 00:08:07
+s1-A-r1 step 98.20 momentum 52.43 sgs 7.70 poisson 34.59 ms
+s1-A-r2 step 98.26 momentum 52.57 sgs 7.67 poisson 34.58 ms
+s1-A-r3 step 98.30 momentum 52.47 sgs 7.72 poisson 34.68 ms
+s1-H-r1 step 73.17 momentum 27.33 sgs 7.75 poisson 34.64 ms
+s1-H-r2 step 73.00 momentum 27.25 sgs 7.67 poisson 34.61 ms
+s1-H-r3 step 73.41 momentum 27.30 sgs 7.68 poisson 34.97 ms
+s5-A-r1 step 27.53 momentum 12.27 sgs 1.60 poisson 11.95 ms
+s5-A-r2 step 27.60 momentum 12.30 sgs 1.64 poisson 11.98 ms
+s5-A-r3 step 27.61 momentum 12.28 sgs 1.62 poisson 12.06 ms
+s5-H-r1 step 22.33 momentum 6.99 sgs 1.64 poisson 11.99 ms
+s5-H-r2 step 22.39 momentum 7.01 sgs 1.62 poisson 12.03 ms
+s5-H-r3 step 22.39 momentum 6.99 sgs 1.63 poisson 12.04 ms
+x4-A-r1 step 414.99 momentum 212.02 sgs 30.48 poisson 158.92 ms
+x4-A-r2 step 415.12 momentum 212.10 sgs 30.55 poisson 158.89 ms
+x4-A-r3 step 415.10 momentum 212.34 sgs 30.54 poisson 158.64 ms
+x4-H-r1 step 314.11 momentum 111.59 sgs 30.54 poisson 158.41 ms
+x4-H-r2 step 314.47 momentum 111.39 sgs 30.65 poisson 158.90 ms
+x4-H-r3 step 314.23 momentum 111.52 sgs 30.59 poisson 158.60 ms
+end 2026-12-13T00:08:07Z
+== 165-X-a005h-m4 end 2026-12-13T00:08:07Z rc=0

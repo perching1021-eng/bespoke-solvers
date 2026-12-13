@@ -1,0 +1,1 @@
+088d813 build(channel395): chan_solver honours omp simd through -fopenmp-simd instead of linking the OpenMP runtime (A-005, orch's review)

@@ -1,0 +1,1 @@
+8cdb1eb solver(case): Channel::rhs in channel_rhs.cpp, built with -fno-tree-pre under GCC so all three omp simd loops vectorise (A-005; code moved verbatim)
