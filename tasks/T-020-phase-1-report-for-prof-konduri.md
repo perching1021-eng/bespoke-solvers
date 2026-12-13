@@ -31,3 +31,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-12 23:25 UTC aniruddh: v6 marked PROVISIONAL (orch 23:16Z: in-cache F); v7 F(n) and A-024 pending; #32 updated
 - 2026-12-13 00:16 UTC aniruddh: 4f00915: v7 replaces the provisional v6 in summary and section 7
 - 2026-12-13 04:08 UTC aniruddh: ec70d37: scorecard v5 (1.51x / 1.54x) in the preface, §1 table, §7 block and evidence index (PR #32).
+- 2026-12-13 07:14 UTC aniruddh: 07:4x UTC: report updated to scorecard v6 (1.72x / 1.76x, scorecard-v6-a033) in the preface, §1 table, §7; §8 extended with the exploratory 60x76x45 and the U+ point (PR #32 branch, 4bc13e6; not merged by design).
