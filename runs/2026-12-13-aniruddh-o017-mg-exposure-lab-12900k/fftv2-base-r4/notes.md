@@ -1,0 +1,7 @@
+# Run: expo-fftv2-base-r4
+
+**Question:** O-017 v8 latency exposure: fftv2-base-r4 (inject 0 us), np 4
+**Setup diff vs previous comparable run:** (code commit, config, machine, pinning)
+**Result:** the key numbers (median, spread).
+**Conclusion:** what we now believe, and how confident we are.
+**Next:**

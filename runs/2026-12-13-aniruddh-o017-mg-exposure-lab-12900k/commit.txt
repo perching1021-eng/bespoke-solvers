@@ -1,0 +1,2 @@
+a43b709 Merge branch 'aniruddh/A-024-mixed-default' into aniruddh/A-025-v4-candidate
+434e608 eval(spec): ours' box mesh 60x76x90 for the geometry projection (O-014 scorecard-mesh decision); score.py self-test derives its synthetic meshes from the spec (#42)
