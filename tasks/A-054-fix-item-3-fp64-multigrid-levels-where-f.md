@@ -1,8 +1,8 @@
 ---
 id: A-054
 title: Fix (ITEM 3): FP64 multigrid levels where FP32 loses the x-z shift (poisson.mg_fp64_shift, default 2^-20; bitwise on scorecard meshes)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -22,3 +22,4 @@ External review ITEM 3, the fix (orch's plan, 2026-12-13). The probe confirmed t
 
 ## Notes log
 - 2026-12-13 20:27 UTC aniruddh: created
+- 2026-12-13 20:27 UTC aniruddh: claimed
