@@ -4,7 +4,7 @@
 - **Kind:** technique
 - **Evidence level:** claimed (Reisner, Olson & Moulton, arXiv 1803.02481; PETSc at extreme scale, arXiv 1604.07163; HPGMG-FV tree agglomeration); counts derived (A-037)
 - **Novelty:** established
-- **Status:** idea
+- **Status:** measured, opt-in (A-043, `poisson.mg_agg_group`, default 2; `a043-agg-group-lab-12900k-2`)
 - **Predicted gain for channel395:** merge $4\times4$ (16) rank groups per agglomeration step instead of $2\times2$. At $3\cdot10^5$–$10^6$
   ranks the steps drop from 7–8 to 4, so **group collective calls per step go 90–102 → 54 (−40 to −47 %)**. But the **critical-path
   rounds do not shrink**: a 16-rank gather is a 4-round tree, two 4-rank gathers are 2 + 2, so the path is 0 to +2 % at
@@ -48,8 +48,20 @@ gathered block is tiny at that depth. Aligning the first groups with nodes makes
 - `--mpicount` collectives per step at 16–64 ranks (with groups of 4 vs 16 only visible when there are enough ranks to agglomerate twice): on one desktop up to 16 ranks; mostly a model / cluster item.
 - `mg_k_restrict_s` / `mg_k_prolong_s` timers per level.
 
+## Measured (A-043, lab-2 jobs 389–390, `a043-agg-group-lab-12900k-2`)
+- **Bitwise:** `restart.bin` identical with groups of 4 and of 2, and the default identical to main, on 4 layouts (x16 and stock, 4x1x2 and 4x1x4).
+- **Calls** (mpicount, per rank per step, 4 vs 2): Gather and Scatter mean −17 % (np 8) to −20 % (np 16); on rank 0 at np 16, 6 against 12.
+- **Not predicted above: fewer critical-path messages.** Rank 0's Isends fall −9 % (x16 np 8), −18 % (x16 np 16) and −26 % (stock np 16).
+  - A level merged straight onto one rank ($4\times1\times4 \to 1\times1\times1$) copies its ghosts locally.
+  - The $2\times2$ chain kept an intermediate $2\times1\times2$ level that exchanged over MPI on every visit.
+  - So skipping intermediate steps also removes those levels' halo rounds, not only the collective calls.
+- **Cost:** the multigrid span rises, because more coarse-level work sits on fewer ranks:
+  - +0.2 % and +1.4 % on x16 (np 8, np 16);
+  - +4 % and +20 % on stock (tiny blocks).
+- **Not projected:** the model's multigrid term has no per-level rank count. The default stays 2 until a cluster evaluation (O-002).
+
 ## Used in our solvers
-Agglomeration itself: A-015 (`core/poisson_mg`). The schedule is not tuned.
+Agglomeration itself: A-015 (`core/poisson_mg`). Opt-in schedule: `MgOptions::aggGroup` / `poisson.mg_agg_group` (A-043).
 
 ## References
 - A. Reisner, L. Olson, J. D. Moulton, "Scaling structured multigrid to 500K+ cores through coarse-grid redistribution", SIAM J. Sci. Comput. (2018). https://arxiv.org/pdf/1803.02481
