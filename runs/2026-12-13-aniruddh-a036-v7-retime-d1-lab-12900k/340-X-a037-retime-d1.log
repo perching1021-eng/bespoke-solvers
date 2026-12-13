@@ -1,0 +1,25 @@
+== 340-X-a037-retime-d1 slot X start 2026-12-13T11:51:34Z load 0.00
+3b9111d bench(perf): OURS_STEPS env overrides our steps per run by size (scorecard v7 on 40x50x48 keeps v6's cell-steps per run) (#121)
+state start 2026-12-13T11:51:35Z: load 0.00, governor powersave, cpu0-7 MHz 843, thermal.log: 2026-12-13T11:51:11Z 0.00 33 33 30 47 33 35 46 1068 1085 189179
+-- pimpleFoam control pre 11:51:35 load 0.00
+4x1          0.958947      1.1    1.000   1.00
+state after-ofctl-pre 2026-12-13T11:53:40Z: load 2.69, governor powersave, cpu0-7 MHz 2291, thermal.log: 2026-12-13T11:53:12Z 2.02 58 58 31 48 89 56 45 3275 2623 189257
+cool-down: package <= 50 C
+state stock-series-start 2026-12-13T11:54:40Z: load 0.99, governor powersave, cpu0-7 MHz 949, thermal.log: 2026-12-13T11:54:12Z 1.50 38 40 31 49 39 49 46 818 855 189257
+== re-time start 2026-12-13T11:54:40Z load 0.99
+perf rc=0
+state stock-series-end 2026-12-13T11:58:41Z: load 2.99, governor powersave, cpu0-7 MHz 1482, thermal.log: 2026-12-13T11:58:12Z 2.33 85 87 33 52 86 68 46 4144 3056 189260
+-- ours stock 11:54:41 load 0.99
+record: results/bench/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.014224      0.4    1.000   1.00
+2x1          0.007867      2.1    1.808   0.90
+4x1          0.005121      1.5    2.778   0.69
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r/manifest-perf.json
+== done 2026-12-13T11:58:41Z load 2.99 1.55 0.74
+-- pimpleFoam control post 12:00:12 load 0.66
+4x1          0.959474      0.6    1.000   1.00
+control runs [0.9589, 0.9568, 0.96, 0.9589, 0.9632, 0.9595] median 0.95921 s/step vs series 0.96316: -0.41 % -> SERIES STANDS
+end 2026-12-13T12:02:17Z
+== 340-X-a037-retime-d1 end 2026-12-13T12:02:17Z rc=0
+0

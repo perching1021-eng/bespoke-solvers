@@ -1,0 +1,45 @@
+== SERIES: results/a037retime-d1/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r
+  np1: harness spread 0.35 % | recomputed from wall_s 0.35 % | from time/step 0.36 % | from external wall 0.34 % | median time/step 14.224 ms
+    np1-t1-r0: wall 24.916 s ext 25.007 s  14.230 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 11:55:06  | pkg 71 C P 4222 MHz throttle 189257
+    np1-t1-r1: wall 24.933 s ext 25.040 s  14.240 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 11:55:31  | pkg 71 C P 4222 MHz throttle 189257
+    np1-t1-r2: wall 24.845 s ext 24.956 s  14.190 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 11:55:56  | pkg 72 C P 4486 MHz throttle 189257
+    np1-t1-r3: wall 24.906 s ext 24.998 s  14.224 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 11:56:21  | pkg 72 C P 4486 MHz throttle 189257
+    np1-t1-r4: wall 24.850 s ext 24.980 s  14.193 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 11:56:46  | pkg 89 C P 4395 MHz throttle 189257
+    recipe identical across repeats: True 
+  np2: harness spread 2.15 % | recomputed from wall_s 2.15 % | from time/step 2.15 % | from external wall 1.99 % | median time/step 7.867 ms
+    np2-t1-r0: wall 13.777 s ext 13.888 s  7.867 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 11:57:00  | pkg 89 C P 4395 MHz throttle 189257
+    np2-t1-r1: wall 13.703 s ext 13.814 s  7.826 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 11:57:14  | pkg 89 C P 4395 MHz throttle 189257
+    np2-t1-r2: wall 13.740 s ext 13.831 s  7.846 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 11:57:28  | pkg 89 C P 4395 MHz throttle 189257
+    np2-t1-r3: wall 13.790 s ext 13.912 s  7.875 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 11:57:42  | pkg 89 C P 4395 MHz throttle 189257
+    np2-t1-r4: wall 13.999 s ext 14.090 s  7.994 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 11:57:56  | pkg 85 C P 4144 MHz throttle 189260
+    recipe identical across repeats: True 
+  np4: harness spread 1.50 % | recomputed from wall_s 1.50 % | from time/step 1.51 % | from external wall 1.51 % | median time/step 5.121 ms
+    np4-t1-r0: wall 9.007 s ext 9.096 s  5.144 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 11:58:05  | pkg 85 C P 4144 MHz throttle 189260
+    np4-t1-r1: wall 9.065 s ext 9.159 s  5.178 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 11:58:14  | pkg 85 C P 4144 MHz throttle 189260
+    np4-t1-r2: wall 8.930 s ext 9.038 s  5.101 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 11:58:23  | pkg 85 C P 4144 MHz throttle 189260
+    np4-t1-r3: wall 8.935 s ext 9.022 s  5.102 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 11:58:32  | pkg 85 C P 4144 MHz throttle 189260
+    np4-t1-r4: wall 8.967 s ext 9.062 s  5.121 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 11:58:41  | pkg 85 C P 4144 MHz throttle 189260
+    recipe identical across repeats: True 
+== REF: results/a037perf-d1/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7
+  np1: harness spread 0.57 % | recomputed from wall_s 0.57 % | from time/step 0.57 % | from external wall 0.67 % | median time/step 14.221 ms
+    np1-t1-r0: wall 24.833 s ext 24.925 s  14.183 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 10:38:57  | pkg 33 C P 1137 MHz throttle 189179
+    np1-t1-r1: wall 24.976 s ext 25.093 s  14.264 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 10:39:22  | pkg 33 C P 1137 MHz throttle 189179
+    np1-t1-r2: wall 24.842 s ext 24.953 s  14.188 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 10:39:47  | pkg 33 C P 1137 MHz throttle 189179
+    np1-t1-r3: wall 24.948 s ext 25.061 s  14.249 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 10:40:12  | pkg 33 C P 1137 MHz throttle 189179
+    np1-t1-r4: wall 24.900 s ext 25.001 s  14.221 ms/step  steps 1750 cells 96000 grid 1x1x1 span 1  done 10:40:37  | pkg 33 C P 1137 MHz throttle 189179
+    recipe identical across repeats: True 
+  np2: harness spread 1.85 % | recomputed from wall_s 1.85 % | from time/step 1.79 % | from external wall 1.64 % | median time/step 7.912 ms
+    np2-t1-r0: wall 13.719 s ext 13.827 s  7.834 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 10:40:51  | pkg 33 C P 1137 MHz throttle 189179
+    np2-t1-r1: wall 13.799 s ext 13.914 s  7.880 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 10:41:05  | pkg 33 C P 1137 MHz throttle 189179
+    np2-t1-r2: wall 13.879 s ext 13.986 s  7.926 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 10:41:19  | pkg 33 C P 1137 MHz throttle 189179
+    np2-t1-r3: wall 13.975 s ext 14.056 s  7.976 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 10:41:33  | pkg 33 C P 1137 MHz throttle 189179
+    np2-t1-r4: wall 13.855 s ext 13.956 s  7.912 ms/step  steps 1750 cells 96000 grid 1x1x2 span 1.00625  done 10:41:47  | pkg 33 C P 1137 MHz throttle 189179
+    recipe identical across repeats: True 
+  np4: harness spread 5.70 % | recomputed from wall_s 5.70 % | from time/step 5.74 % | from external wall 5.79 % | median time/step 5.213 ms
+    np4-t1-r0: wall 8.799 s ext 8.888 s  5.024 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 10:41:56  | pkg 33 C P 1137 MHz throttle 189179
+    np4-t1-r1: wall 8.838 s ext 8.936 s  5.048 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 10:42:05  | pkg 33 C P 1137 MHz throttle 189179
+    np4-t1-r2: wall 9.247 s ext 9.345 s  5.282 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 10:42:14  | pkg 33 C P 1137 MHz throttle 189179
+    np4-t1-r3: wall 9.319 s ext 9.423 s  5.323 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 10:42:24  | pkg 33 C P 1137 MHz throttle 189179
+    np4-t1-r4: wall 9.124 s ext 9.246 s  5.213 ms/step  steps 1750 cells 96000 grid 1x1x4 span 1.0375  done 10:42:33  | pkg 33 C P 1137 MHz throttle 189179
+    recipe identical across repeats: True 
+thermal: 14 samples, pkg max 89 C, throttle count 189179 -> 190435 (+1256)

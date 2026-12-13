@@ -1,0 +1,12 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=2 threads/rank=1 config=(none) out=results/bench/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r/ours-stock/runs/np2-t1-r1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 2, modelled compute 14.4 + halo 1.65 ms/step, multigrid span 1.01, x rows of 40 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.01)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 2, multigrid span 1.01
+[     0.004s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.004s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.004s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.004s r0 INFO ] channel395: mesh 40x50x48, ranks 2 (process grid 1x1x2), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.006s r0 INFO ] initial: bulk 0.133500  max|div| 4.91e-03  rms|div| 6.52e-04  CFL 0.986
+[     0.006s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    13.658s r0 INFO ]     1750     458.95  1.020  0.1335000  5.5925e-05  0.007478  0.008031  3.18e-05  2.98e-06     7.80
+[    13.702s r0 INFO ] time per step 7.826 ms over 1745 measured steps (max over ranks); per step, rank 0: 175.0 halo exchanges, 382.0 messages, 3174.4 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    13.703s r0 INFO ] done in 13.703 s; wrote results/bench/perf-aniruddh-lab-12900k-m40x50x48-mgf2m7r/ours-stock/runs/np2-t1-r1/run.json

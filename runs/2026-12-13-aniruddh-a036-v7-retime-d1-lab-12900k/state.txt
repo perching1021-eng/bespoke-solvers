@@ -1,0 +1,4 @@
+state start 2026-12-13T11:51:35Z: load 0.00, governor powersave, cpu0-7 MHz 843, thermal.log: 2026-12-13T11:51:11Z 0.00 33 33 30 47 33 35 46 1068 1085 189179
+state after-ofctl-pre 2026-12-13T11:53:40Z: load 2.69, governor powersave, cpu0-7 MHz 2291, thermal.log: 2026-12-13T11:53:12Z 2.02 58 58 31 48 89 56 45 3275 2623 189257
+state stock-series-start 2026-12-13T11:54:40Z: load 0.99, governor powersave, cpu0-7 MHz 949, thermal.log: 2026-12-13T11:54:12Z 1.50 38 40 31 49 39 49 46 818 855 189257
+state stock-series-end 2026-12-13T11:58:41Z: load 2.99, governor powersave, cpu0-7 MHz 1482, thermal.log: 2026-12-13T11:58:12Z 2.33 85 87 33 52 86 68 46 4144 3056 189260
