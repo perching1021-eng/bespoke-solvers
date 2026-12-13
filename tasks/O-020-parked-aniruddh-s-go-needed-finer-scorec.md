@@ -30,3 +30,4 @@ updated: 2026-12-13
 ## Notes log
 - 2026-12-13 14:49 UTC orch: created
 - 2026-12-13 14:49 UTC orch: open -> blocked -- parked: waits for Aniruddh's go (13 Dec ~14:55 UTC). Do not start.
+- 2026-12-13 14:52 UTC orch: Aniruddh 13 Dec ~15:00 UTC: run overnight AFTER v10 is accepted; orch opens it then; pre-registration needs orch OK before any run.
