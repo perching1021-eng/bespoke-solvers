@@ -1,0 +1,29 @@
+Test project /home/aniruddhs/bespoke-solvers/results/build-a025
+      Start  1: test_config_np1
+ 1/12 Test  #1: test_config_np1 ..................   Passed    0.09 sec
+      Start  2: test_core_mpi_np2
+ 2/12 Test  #2: test_core_mpi_np2 ................   Passed    0.10 sec
+      Start  3: test_procgrid
+ 3/12 Test  #3: test_procgrid ....................   Passed    0.03 sec
+      Start  4: solver_m1
+ 4/12 Test  #4: solver_m1 ........................   Passed    1.30 sec
+      Start  5: solver_m2
+ 5/12 Test  #5: solver_m2 ........................   Passed    5.50 sec
+      Start  6: solver_m3
+ 6/12 Test  #6: solver_m3 ........................   Passed    9.45 sec
+      Start  7: solver_m4
+ 7/12 Test  #7: solver_m4 ........................   Passed    2.79 sec
+      Start  8: solver_restart
+ 8/12 Test  #8: solver_restart ...................   Passed    5.11 sec
+      Start  9: solver_golden
+ 9/12 Test  #9: solver_golden ....................   Passed    1.01 sec
+      Start 10: solver_fftw_plan
+10/12 Test #10: solver_fftw_plan .................   Passed    0.93 sec
+      Start 11: solver_outputs
+11/12 Test #11: solver_outputs ...................   Passed    2.24 sec
+      Start 12: solver_comm_plan
+12/12 Test #12: solver_comm_plan .................   Passed    0.72 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  29.28 sec
