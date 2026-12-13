@@ -2,11 +2,15 @@
 
 - **Category:** 4 (memory: loop fusion, cache blocking), 2 (multigrid)
 - **Kind:** technique
-- **Evidence level:** claimed (Williams et al. SC12; Basu et al. 2014), measured motivation in our code
+- **Evidence level:** (a) verified in our code (`a030-smooth-fused-lab-12900k-4`, `a031-residual-restrict-lab-12900k-4`); papers claimed
+  (Williams et al. SC12; Basu et al. 2014)
 - **Novelty:** established. Both forms are in miniGMG/HPGMG, and line-smoother variants are in tensor-product multigrid for anisotropic
   problems (Müller, Scheichl and Vainikko, arXiv 2014).
 - **Status:**
-  - (a) the wavefront red-black sweep is queued (A-030);
+  - (a) the wavefront red-black sweep: **adopted (A-030)**, fused only on levels with at least `poisson.mg_fuse_min_bytes` of
+    $\phi$ + rhs per rank (default 4 MiB).
+    - Measured at x16 np 4: `smooth` −29 %, solve −12.3 %, step −5.5 % (predicted −25 to −45 %, −10 to −18 %, −5 to −8 %).
+    - In cache, with the threshold, there is no change (stock np 4 +0.1 %, within noise). Without it there was a small loss (+1.6 %).
   - (b) the residual fused into restriction is an idea, the next one after (a).
 - **Predicted gain for channel395:**
   - Bound: DRAM bytes of the fine levels of the FP32 multigrid cycles.
@@ -36,6 +40,21 @@ the fine-level residual array is never written or read back.
 - Blocks are at least $3 \times 3$ in $x$–$z$; smaller levels keep two passes. They are in cache anyway.
 - The bound holds at the target (rule 10). A many-core socket gives each core a smaller share of DRAM bandwidth than the 12900K's 4
   busy P-cores do, so bytes per core matter at least as much there.
+
+## Measured (lab-4, 12900K, 4 ranks pinned)
+(a) A-030, records `a030-smooth-fused-lab-12900k-4` (first A/B, fused on every level) and `a031-residual-restrict-lab-12900k-4`
+(T1/T0: final, with the 4 MiB threshold). Ratios are fused / two-pass.
+
+| point | MB of $\phi$ + rhs per rank (finest level) | step, every level fused | step, with the threshold | solve, with the threshold |
+|---|---|---|---|---|
+| x16 np 4 | 13.5 | 0.947 | 0.945 | 0.877 |
+| x16 np 1 | 54 | 0.989 | 0.988 | 0.967 |
+| x4 np 4 | 3.4 | 1.005 | 1.003 (two passes, as main; within noise) | 1.005 |
+| stock np 4 | 0.8 | 1.016 | 1.001 (two passes, as main) | 0.998 |
+
+- At x16 np 4, `smooth` goes from 6.31 to 4.50 s (−29 %).
+- The in-cache loss came from the deferred colour-B lines. They are done one line at a time, so they are not vectorised across $i$.
+- The threshold is a runtime key (rule 10): a machine with a different cache per core sets its own.
 
 ## Expected gain and why
 - Measured on our code: at x16, the smoother's time per cell at np 4 is 2.1× that at np 1 (`a025-mg-kernels-x16-lab-12900k-4`: 6.20 s
@@ -78,8 +97,8 @@ the fine-level residual array is never written or read back.
 - Identity: `restart.bin` after 100 steps on the mixed, FP64, tolerance and warm paths (A-030's pre-registration).
 
 ## Used in our solvers
-- (a): `solvers/channel395/src/core/poisson_mg.cpp`, `PoissonMG::smoothPair` / `smoothLines` (A-030, branch
-  `aniruddh/A-030-mg-smooth-fused`).
+- (a): `solvers/channel395/src/core/poisson_mg.cpp`, `PoissonMG::smoothPair` / `smoothLines` (A-030); keys `poisson.mg_smooth_fused`
+  and `poisson.mg_fuse_min_bytes`.
 
 ## References
 - S. Williams, D. Kalamkar, A. Singh, A. Deshpande, B. Van Straalen, M. Smelyanskiy, A. Almgren, P. Dubey, J. Shalf and L. Oliker,
