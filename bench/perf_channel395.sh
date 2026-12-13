@@ -22,6 +22,10 @@
 #              (scorecard v3, A-014): the timed runs must use the accuracy run's keys
 #   VARIANT    a tag for a non-default OURS_SET (e.g. mg): appended to the output folder and to our slugs (perf-ours-<size>-m<MESH>-<VARIANT>),
 #              so records of different solver settings never mix; required when OURS_SET is set (the script refuses otherwise)
+#   OURS_STEPS our steps per run by size, e.g. "stock=1750 x4=535 x16=260" (default: the counts in the size table below, set for
+#              60x76x90 boxes). A smaller box needs more steps for the same run length (>= ~10 s at np 4, >= ~15 s at np 1);
+#              scorecard v7 (A-036, 40x50x48) uses the table's counts x 410400/96000, i.e. the same cell-steps per run. Each record's
+#              command line states its step count
 #   RECORD=1   push every record to coord (collab.py run add)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
@@ -55,11 +59,14 @@ main() {
     echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
   fi
   local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core} DIMS=${DIMS:-mpi}
-  local VSUF=${VARIANT:+-$VARIANT}
+  local VSUF=${VARIANT:+-$VARIANT} OURS_STEPS=${OURS_STEPS:-} kv
+  for kv in $OURS_STEPS; do   # validate before anything runs
+    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
+  done
   local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}, sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
@@ -84,6 +91,7 @@ main() {
       x16) ax=4 az=4 steps_ours=60 steps_of=25 ;;
       *) echo "unknown size $size"; return 2 ;;
     esac
+    for kv in $OURS_STEPS; do [ "${kv%%=*}" = "$size" ] && steps_ours=${kv#*=}; done
     if [ "${OF_ONLY:-0}" != 1 ]; then
       local G=$OUT/grids/ours-$size.dat
       python3 solvers/channel395/tools/make_grid.py --nx $((NX * ax)) --ny "$NY" --nz $((NZ * az)) \
