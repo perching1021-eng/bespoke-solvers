@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Goal (Aniruddh, 2026-12-12)
@@ -49,3 +49,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-12 17:43 UTC aniruddh: claimed
 - 2026-12-12 18:16 UTC aniruddh: First full version merged: PR #61 (1527cb7, docs-only, self-merged after CI). Remaining: register-or-drop the MISSING rows; keep current until Tue 15 Dec 10:30 UTC.
 - 2026-12-12 22:12 UTC aniruddh: PR #83 (docs-only): A-016..A-021 rows, v5/v6, v3 progress (acc, ref2, h590 a014-v3-h590-90x114x135-lab-12900k), U+ sigma row. Merge after CI.
+- 2026-12-13 00:15 UTC aniruddh: PR #91: ledger + layout study on v7 (FP64 weak 1.03-1.07, mixed 1.20-1.23); rows A-005, A-024; auto-merge after CI
