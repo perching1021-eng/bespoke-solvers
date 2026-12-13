@@ -1,0 +1,38 @@
+---
+id: A-050
+title: Probe: division-free projection and RK update (projection.reciprocal, opt-in), on top of A-049: step -4..-8 % predicted
+status: open
+owner: 
+phase: p1d
+module: solvers/channel395/src/case
+depends: []
+created: 2026-12-13 by aniruddh
+updated: 2026-12-13
+---
+
+**Card:** [division-free-stencils](kb/techniques/division-free-stencils.md) ("the same pattern exists elsewhere"). It extends A-049 to the remaining per-cell divisions of a stage.
+
+**Basis (desk, before any run; R4 C1 base run.json timers):**
+- `poisson` minus `poisson_solve` is 8.9 % of the step, about 6.3 ns per cell per stage (divergence, correction, exchange).
+- The RK update inside `momentum` is about 2.5 ns per cell per stage (momentum 24.5 minus the rhs's ≈ 22).
+- These loops do 10 divisions per cell per stage: 4 in the divergence (/dx, /dy(j), /dz, /adt), 3 in the correction, 3 in the update. The loops carry a per-cell `if (j >= j0v_)` and may stay scalar.
+- divsd costs about 4 cycles (scalar) or about 2 per element (vector), i.e. 4–8 ns per cell per stage, against the ≈ 8.8 ns measured.
+
+**One change:** opt-in `projection.reciprocal` (default false). Per-row reciprocal coefficients replace the divisions in those three loops. Main's loops stay in the else branches, so the default path is unchanged. Rounding-level. Branch `aniruddh/A-050-reciprocal-projection` (185e83b, on top of A-049).
+
+**Predicted:** step −4 to −8 % with both keys on, against `momentum.reciprocal` alone (C1 np 4). Probability 0.5 that it is ≥ 3 %.
+
+**Measurement (lab-4, idle, thermal precondition):**
+- Build -Werror; ctest. The new decomp tests are FFT `precip` and mg `precip recip`.
+- Default vs main: bitwise.
+- Timing: C1 base np 4, 1505 steps. Three variants (default, momentum only, both), ordered d r b b r d, × 3.
+- Medians of `step`, `momentum` and `poisson − poisson_solve`.
+
+**Accuracy:** 3 C1 base realisations with both keys on (noise 0.30 / 0.29 / 0.31) against R1–R5, by A-044's rule. Run only if the step gain is ≥ 3 % and A-049's accuracy passes.
+
+**Kill:** step gain over A-049 alone < 3 % (ranges must not overlap for any claim), or the accuracy rule fires.
+
+**Only if A-049's timing confirms the division mechanism** (momentum ≥ 25 % lower). Otherwise this is withdrawn unrun.
+
+## Notes log
+- 2026-12-13 16:27 UTC aniruddh: created
