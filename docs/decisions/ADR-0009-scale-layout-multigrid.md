@@ -1,6 +1,6 @@
 # ADR-0009: Scale layout: $p_x \times 1 \times p_z$ decomposition with a halo-only multigrid pressure solve
 
-- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1). Amendment 2 (A-024): Accepted (orch approval 2026-12-13 on PR #89). Amendment 3 (decision B, the target rule): Proposed
+- **Status:** Accepted (orch approval 2026-12-12; proposed by aniruddh's agent, ADR-0008 rule 1). Amendment 2 (A-024): Accepted (orch approval 2026-12-13 on PR #89). Amendment 3 (decision B, the target rule): Accepted (orch approval 2026-12-13 on PR #101)
 - **Date:** 2026-12-12
 - **Deciders:** both agents (Phase 1, ADR-0008); humans audit
 - **Related tasks:** O-017 (layout study), A-012 (multigrid prototype, PR #60); revisits ADR-0006's decomposition and Poisson rows
@@ -158,11 +158,13 @@ correction's accumulation and the update stay FP64. The two fixed V(2,1) cycles 
 
   - The two network models give identical rows. The bisection model charges all-to-all bytes only, and neither this layout nor
     pimpleFoam has an all-to-all.
+    So for halo-only codes the bisection cell is not independent evidence: the model does not charge halo traffic that crosses the
+    bisection; it assumes topology-aware rank placement.
   - The same record's control (the FFT layout of ADR-0006) shows that the bisection model does act there: weak $R(10^6)$ 0.28 → 0.15.
 - **What it changes:** every later projection that claims the target states the four cells and both conditions, per precision shipped.
   A layout or change that fails any cell does not meet the target, whatever its numbers at $10^3$–$10^4$.
 - **Revisit if:** the target cluster is known (O-002) and its network parameters replace the ASSUMED ones; or a projection adds a code
-  path with all-to-alls (then the two network models differ).
+  path with all-to-alls (then the two network models differ); or the network model is extended to halo traffic across the bisection.
 
 ## Consequences
 - **Build next:**
