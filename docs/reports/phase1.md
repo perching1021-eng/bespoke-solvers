@@ -25,14 +25,13 @@
   (`scorecard-v2-o014`, §4.1).
 - **PROJECTED, network ASSUMED: with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
-  - Multigrid, runs sized so that its hierarchy divides (`o017-layout-projection-v6`):
-    - weak scaling: 1.19× / 1.22× / 1.22× at $10^3$ / $10^5$ / $10^6$ cores;
-    - strong scaling: 1.24× / 0.96× / 1.01× / 1.70× at $10^3$ / $10^4$ / $10^5$ / $10^6$.
-    - These are projections, not speedup claims. They rest on a multigrid cost measured on one desktop.
-    - **PROVISIONAL:** that multigrid cost was measured at 82k cells per core, which fits in cache. The weak problem holds 1.64 M cells
-      per core, where the FP64 multigrid costs 1.77× the FFT solve, not 1.09× (`a016-x16-mixed-lab-12900k-4`). So these ratios are
-      optimistic for FP64. A re-projection with a size-dependent cost (v7) is being measured. FP32 multigrid cycles bring the cost at that
-      size back to 1.10× and are being tested for accuracy (A-024).
+  - Multigrid, runs sized so that its hierarchy divides, with the multigrid cost measured at each core count's problem size
+    (`o017-layout-projection-v7`):
+    - with FP32 multigrid cycles (proposed default, A-024): weak 1.20× / 1.23× / 1.23× at $10^3$ / $10^5$ / $10^6$ cores; strong
+      1.25× / 0.94× / 1.03× / 1.70× at $10^3$ / $10^4$ / $10^5$ / $10^6$;
+    - all FP64 (as scorecard v3 ran): weak 1.03× / 1.06× / 1.07×, strong 1.07× / 0.86× / 1.01× / 1.70×. Above about 400k cells per core,
+      the FP64 multigrid is limited by memory bandwidth, so the margin over pimpleFoam is thin.
+    - These are projections, not speedup claims. They rest on multigrid costs measured on one desktop.
   - FFT, as in scorecard v2: 0.77× / 0.44× / 0.31× (strong) and 0.70× / 0.59× / 0.45× (weak) at $10^3$ / $10^4$ / $10^5$ cores.
   - Why: the 12 all-to-alls per step move the whole field. Ours is network-bandwidth-bound from $10^4$ ranks in strong scaling, and
     at every scale in weak scaling. pimpleFoam stays compute-bound (§5).
@@ -443,17 +442,32 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   - At $10^5$–$10^6$ ranks, a naive rank count costs 10–20 % (`o017-layout-projection-v5`). Hence a **sizing rule**: choose the mesh
     and the rank count so that each rank's $x$-$z$ block coarsens at least 3 times before agglomerating (blocks of $2^a$ cells per
     side). The solver warns at start-up when a run breaks it (A-022).
-- **PROJECTED with these measured inputs** (network ASSUMED; `o017-layout-projection-v6`, sized runs). **PROVISIONAL:** $F$ comes from
-  82k cells per core (in cache). At the weak problem's 1.64 M cells per core the FP64 $F$ is 1.77, so v7 (size-dependent $F$) will
-  replace this table (`a016-x16-mixed-lab-12900k-4`):
+- **PROJECTED with these measured inputs** (network ASSUMED; `o017-layout-projection-v7`, sized runs). $F$ depends on the problem
+  size per core and on how many cores share a node's memory bandwidth:
+
+  | cells per core (mesh, cores) | $F$, FP64 | $F$, FP32 cycles |
+  |---|---|---|
+  | 82k (stock, 5) | 1.05 | 0.92 |
+  | 410k (x4, 4) | 1.67 | 1.17 |
+  | 1.64 M (x16, 4) | 1.74 | 1.06 |
+  | 410k / 1.64 M / 6.6 M (1 core) | 0.99 / 0.89 / 0.90 | 0.86 / 0.72 / 0.68 |
+
+  At the same 410k cells, $F$ is 0.99 on one busy core and 1.67 on four, because the FP64 multigrid is bandwidth-bound out of cache.
+  The projection takes $F$ from the 4–5-core points (cores sharing bandwidth, as on a busy cluster node) at the nearest size:
 
   | cost ratio, pimpleFoam ÷ ours | $10^3$ | $10^4$ | $10^5$ | $10^6$ cores |
   |---|---|---|---|---|
-  | weak | 1.19 | 1.21 | 1.22 | 1.22 |
-  | strong | 1.24 | 0.96 | 1.01 | 1.70 |
+  | weak, FP32 cycles (A-024) | 1.20 | 1.22 | 1.23 | 1.23 |
+  | strong, FP32 cycles | 1.25 | 0.94 | 1.03 | 1.70 |
+  | weak, FP64 | 1.03 | 1.06 | 1.06 | 1.07 |
+  | strong, FP64 | 1.07 | 0.86 | 1.01 | 1.70 |
+
+  The earlier v6 projection took $F$ = 1.09 from 82k cells everywhere: weak 1.19–1.22, strong 1.24 / 0.96 / 1.01 / 1.70.
+  - The ratio does not include A-005's faster momentum kernel (PR #90), which would raise every entry.
 
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
-  - Strong scaling dips to parity at $10^4$–$10^5$, where the strong problem's blocks get small. There a lower $F$ still pays.
+  - Strong scaling dips below parity at $10^4$–$3\cdot10^4$ cores (0.94 with FP32 cycles, 0.86 in FP64) and is above 1 from $10^5$.
+    There a lower $F$ still pays.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
 - **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
   (CLAIMABLE [NOT REPLICATED: 1 machine]); **headline x16 np 4: 0.96×, a 4 % slowdown on one desktop** (v2, FFT: 1.26×). Its gates:
@@ -504,5 +518,5 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
 - Machine file: `bench/machines/aniruddh-lab-12900k.md`.
 - Multigrid (13 December): the operating point `a012-spread-m60x76x90` and `a012-spread-t2-m60x76x90`; the levers `a016-*`, `a017-*`,
   `a018-*`, `a019-*`, `a020-mg-kernels-lab-12900k-2` and `a021-mg-transfers-lab-12900k-2`; the projections
-  `o017-layout-projection-v4`, `-v5` and `-v6`; scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`, timing `a021-v3perf-lab-12900k`). The ledger `performance-ledger.md` has one row per
+  `o017-layout-projection-v4` to `-v7`; scorecard v3 `scorecard-v3-a014` (gates `a014-v3-*`, timing `a021-v3perf-lab-12900k`). The ledger `performance-ledger.md` has one row per
   change.
