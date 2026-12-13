@@ -1,7 +1,7 @@
 ---
 id: A-031
 title: Multigrid: residual restricted row by row, no fine residual array (fused residual-restriction); bitwise identical
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -49,3 +49,4 @@ IDENTICAL on every path and x16 np 4's solve gain is larger than its spread.
 - 2026-12-13 04:35 UTC aniruddh: created
 - 2026-12-13 04:36 UTC aniruddh: claimed
 - 2026-12-13 04:59 UTC aniruddh: claimed -> review -- PR #104 (stacked on #103); a031-residual-restrict-lab-12900k-4: x16 np4 step 0.964, residual+restrict -31 %, all pre-registered ranges met; IDENTICAL
+- 2026-12-13 05:28 UTC orch: review -> done -- PR #104 merged (orch review)
