@@ -81,6 +81,7 @@ public:
     long solves() const { return solves_; }
     long cycles() const { return cycles_; }
     long capped() const { return capped_; }             // solves that stopped at maxCycles above tol
+    long ghostSkips() const { return ghostSkips_; }     // A-039: exchanges with MPI neighbours that ghostInterp saved (this rank)
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
     // With MgOptions::timers (A-020), exclusive wall time per kernel over all solves (this rank): ghost exchange (pack, MPI,
@@ -169,7 +170,7 @@ private:
     std::vector<double> blocks_;
     std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
     std::vector<std::complex<double>> cA_, cB_;
-    long solves_ = 0, cycles_ = 0, capped_ = 0;
+    long solves_ = 0, cycles_ = 0, capped_ = 0, ghostSkips_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
     std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
     double solveSeconds_ = 0;

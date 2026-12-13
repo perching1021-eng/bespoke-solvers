@@ -927,6 +927,7 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     timed(kProlong, [&] { ghostsFresh = prolongFrom(lv, l + 1); });
     for (int s = 0; s < o_.post; ++s) {
         const bool known = s == 0 && ghostsFresh;
+        if (known && (L.px > 1 || L.pz > 1)) ++ghostSkips_;   // an exchange that would have sent messages (ghosts(): comm)
         if (o_.fusedSmooth)
             smoothPair(L, 1, known);
         else {

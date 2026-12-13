@@ -373,11 +373,13 @@ static int run(int argc, char** argv) {
     }
 
     // 3g. A-039: the correction interpolated into the fine ghosts too (ghostInterp) gives bitwise the result of exchanging them
-    // before post-smoothing, with fewer exchanges (one per coarsened level visit with MPI neighbours; none on one rank). FP64 and
-    // mixed, fused and two-pass smoothing, 2 fixed V-cycles from zero, then warm solves to a tolerance; and W-cycles.
+    // before post-smoothing. Exchanges: on every rank, the calls with MPI drop by exactly the skips the solver counts (ghostSkips:
+    // one per post-smoothing on a level fed by a coarsened, not agglomerated, level, where the level has MPI neighbours). Ranks
+    // whose levels are all fed by agglomeration (or idle there) save nothing, so "fewer" is not required per rank. FP64 and mixed,
+    // fused and two-pass smoothing, 2 fixed V-cycles from zero, then warm solves to a tolerance; and W-cycles.
     {
         bool same = true;
-        long calls[2] = {0, 0};
+        long calls[2] = {0, 0}, skips = 0;
         double worst = 0;
         for (int mode = 0; mode < 6; ++mode) {
             MgOptions f;
@@ -409,14 +411,22 @@ static int run(int argc, char** argv) {
             const long g2 = stats.haloCalls;
             calls[0] += g1 - g0;
             calls[1] += g2 - g1;
+            skips += s1.ghostSkips() + t1.ghostSkips();
             const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
             worst = std::max(worst, e);
-            same = same && e == 0 && t1.cycles() == t0.cycles();
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-039 mode %d rank %d: difference %.1e, cycles %ld without, %ld with\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
         }
-        std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld with, %ld without)", worst, calls[1],
-                      calls[0]);
-        report(d, "correction into the ghosts (A-039) = exchange before post-smoothing, bitwise, fewer exchanges",
-               same && (calls[1] < calls[0] || calls[0] == 0), buf);
+        const double saved = gSum(double(skips), d);
+        std::snprintf(buf, sizeof buf,
+                      " (largest difference %.1e; exchanges on rank 0: %ld with, %ld without, %ld skipped;"
+                      " all ranks: %.0f skipped)",
+                      worst, calls[1], calls[0], skips, saved);
+        report(d, "correction into the ghosts (A-039) = exchange before post-smoothing, bitwise, exchanges drop by the skips",
+               same && calls[0] - calls[1] == skips && skips >= 0, buf);
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
