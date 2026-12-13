@@ -81,8 +81,12 @@
     kernel is still 35 % of the step (hypothesis, untested: memory-bandwidth-bound there).
   - The smallest size was re-timed once (both desktops), under a rule fixed before it ran, after three of its points failed the spread
     rule with ~5 s runs.
-  - The trade-off for Aniruddh: v7 is faster (15.4×) with a disclosed refinement weakness; the candidate is slower (9.6×) and refines
-    monotonically.
+  - Verified by orch as a CLAIMABLE candidate. Side by side (the decision is Aniruddh's):
+
+  | Aniruddh's choice | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
+  |---|---|---|---|---|
+  | **v7 / C1** (40×50×48), the headline | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
+  | **v8 candidate / D1 + reciprocals** (60×50×48, A-049 on) | 9.58× / 9.66× | 2.40 | clean on the 3 selection runs (3/3, pooled $u'^+$ −0.0036) and on the confirmation run ($u'^+$ −0.0189) | `scorecard-v8-candidate-d1-recip` |
 - **Before v7, on the 60×76×90 mesh: 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
   - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (2 % apart). Scorecard v5 had 1.51× and 1.54×, and v4 1.43× on both.
