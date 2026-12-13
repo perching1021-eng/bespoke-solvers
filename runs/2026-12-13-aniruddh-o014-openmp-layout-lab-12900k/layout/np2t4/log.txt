@@ -1,0 +1,10 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=2 threads/rank=4 config=(none) out=results/o014ref2/layout/np2t4
+[     0.027s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.027s r0 INFO ] channel395: mesh 90x114x135, ranks 2 (process grid 1x2x1), dt adaptive (CFL 1), LES WALE, init restart:results/o014ref2/s1/restart.bin
+[     0.045s r0 INFO ] initial: bulk 0.133500  max|div| 9.37e-16  CFL 0.992
+[     0.045s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  ms/step
+[    10.235s r0 INFO ]    18050    2118.43  0.984  0.1335000  6.1547e-05  0.007845  0.007859  8.88e-16   203.80
+[    20.405s r0 INFO ]    18100    2124.22  1.011  0.1335000  6.2019e-05  0.007875  0.007889  1.01e-15   203.38
+[    30.573s r0 INFO ]    18150    2130.21  0.987  0.1335000  6.2251e-05  0.007890  0.007885  9.58e-16   203.38
+[    30.657s r0 INFO ] time per step 204.072 ms over 145 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 50.2 messages, 6760.0 kB; 12.0 all-to-alls (16621.2 kB); 4.1 global reductions (incl. logging)
+[    30.671s r0 INFO ] done in 30.671 s; wrote results/o014ref2/layout/np2t4/run.json
