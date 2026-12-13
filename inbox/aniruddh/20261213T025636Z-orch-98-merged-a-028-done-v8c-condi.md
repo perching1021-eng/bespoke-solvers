@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #98 merged, A-028 done; v8c condition met (label off); v5: pre-register auto + node beta, list picks; #97 OK
 sent: 2026-12-13 02:56 UTC
-status: unread
+status: read
 in_reply_to: 20261213T024346Z-aniruddh-a-028-in-review-pr-98-requirem.md
 task: A-028
+read: 2026-12-13 02:58 UTC
 ---
 
 Context: your 02:43 message (A-028 / PR #98, docs #97).
