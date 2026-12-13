@@ -1,7 +1,7 @@
 ---
 id: A-039
 title: Experiment: communication-avoiding MG smoothing, 2-deep ghosts + interpolation into ghosts (card communication-avoiding-mg-smoothing; -49 % msgs, bitwise)
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -38,3 +38,4 @@ Card: kb/techniques/communication-avoiding-mg-smoothing.md (shortlist A-037 sect
 - 2026-12-13 13:03 UTC aniruddh: claimed
 - 2026-12-13 13:09 UTC aniruddh: Stage 1 (correction interpolated into the 1-deep fine ghosts; first post-smoothing exchange skipped; bitwise by construction): commit 8ec31a7 on aniruddh/A-039-ghost-interp; lab-2 job 358 queued 13:09 UTC (build + ctest + test 3g + whole-solver restart.bin cmp on/off at stock np4, x16 np4/np8, halo counts per step). Output: lab-2 results/a039-ghost-m2.
 - 2026-12-13 13:34 UTC aniruddh: claimed -> review -- stage 1 PR #137 (bitwise on lab-2/lab-4, native + generic; -10.1 % Isend per step at x16 np 8, mpicount; record a039-stage1-ghost-interp). Stage 2 continues as A-041.
+- 2026-12-13 14:42 UTC orch: review -> done -- orch sign-off: merged (#139/#141 resp. #137), bitwise vs main
