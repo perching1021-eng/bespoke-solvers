@@ -1,0 +1,10 @@
+== 445-X-a052acc-d1 slot X start 2026-12-13T19:33:10Z load 0.00
+c80c439f solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep over k planes, R updated in place
+== C1-395b-tf11 start 2026-12-13T19:33:11Z load 0.00
+-- C1-395b-tf11 start 19:33:11
+-- C1-395b-tf11 spin: 2 chunks, restart 5427.0331230670154 19000 0.28199120056025057; window 11348 steps (3200 units at dt 0.28199120056025057) 19:34:15
+-- C1-395b-tf11 rc=0 8634.5794349226544 30348 0.28423045890052706 end 19:34:54
+# averaging: t0=5427.033123, t1=8634.579435, samples=1621, steps=11348
+run.noise: 0.30 | time.cfl: 1.0 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_pre: 1
+end 2026-12-13T19:34:54Z
+== 445-X-a052acc-d1 end 2026-12-13T19:34:54Z rc=0

@@ -1,0 +1,19 @@
+{
+ "_doc": "a052 tf11, n030: B.1 only (face).",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "configs": {
+  "main": "results/a052/acc/a052-n030/C1-395b-tf11/run.json"
+ },
+ "dt": {
+  "ours": 0.282653006,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {},
+  "openfoam": {}
+ }
+}

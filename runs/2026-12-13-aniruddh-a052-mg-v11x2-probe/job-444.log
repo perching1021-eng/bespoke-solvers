@@ -1,0 +1,12 @@
+== 444-X-a052-time-m4 slot X start 2026-12-13T19:33:07Z load 0.07
+c80c439f solver(channel): A-051 momentum.fused_stage (opt-in): rhs and the RK update in one sweep ov
+== timing start 2026-12-13T19:33:08Z load 0.07
+== timing end 2026-12-13T19:40:02Z
+c1 A: ms/step median 3.683 (n=6, 3.660-3.783, spread 3.3 %), poisson_solve 2.270, halo msgs/step 370.0, mg_pre 2  (default)
+c1 B: ms/step median 3.198 (n=6, 3.193-3.285, spread 2.9 %), poisson_solve 1.759, halo msgs/step 274.0, mg_pre 1
+x16 A: ms/step median 96.818 (n=6, 96.591-97.012, spread 0.4 %), poisson_solve 41.977, halo msgs/step 514.0, mg_pre 2  (default)
+x16 B: ms/step median 93.087 (n=6, 92.756-93.166, spread 0.4 %), poisson_solve 38.183, halo msgs/step 370.0, mg_pre 1
+x16: step B/A = 0.9615; poisson_solve B/A = 0.9096
+c1: step B/A = 0.8683; poisson_solve B/A = 0.7747
+end 2026-12-13T19:40:02Z
+== 444-X-a052-time-m4 end 2026-12-13T19:40:02Z rc=0
