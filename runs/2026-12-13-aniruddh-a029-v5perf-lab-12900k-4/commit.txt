@@ -1,0 +1,1 @@
+4a55a18 docs(report): ledger + layout study: v8c caveat (a) checked at 1e4 (1.17 like for like); A-028 condition met, label off (O-018) (#99)
