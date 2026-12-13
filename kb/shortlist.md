@@ -124,8 +124,49 @@ Amdahl on the measured x16 np 4 shares, valid for the weak family and the strong
 | [multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md) (b): residual into restriction | established | bytes (fine-level residual write + read) | 0.04 | 0.5 | 1 | 1 | 0.020 | **adopted (A-031)**: x16 np 4 step −3.6 % (predicted −2 to −4 %), solve −8.8 %; stock np 4 −0.8 % (`a031-residual-restrict-lab-12900k-4`) |
 | projection passes (divergence, correction, $p \mathrel{+}= \phi$, flow-rate shift and bulk; not carded) | our idea | bytes: 74 of 511 ms per step at x16 np 4, about 14 full-array FP64 passes per projection | 0.03 | 0.5 | 2 | 0.7 | 0.005 | **adopted, bitwise part (A-032)**: divergence into the multigrid rhs, `p += phi` and the bulk sum in the correction loop; x16 np 4 step −3.7 % (predicted −1.5 to −3.5 %), stock np 4 −3.3 %, IDENTICAL on 7 paths (`a032-projection-fused-lab-12900k-4`). Left: the flow-rate shift pass (about 9 ms/step at x16 np 4), not bitwise; the bulk all-reduce overlap idea stays open |
 
+## Network at scale on the v7 mesh (A-037, 2026-12-13): ranked by counts removed at $3\cdot10^5$–$10^6$ ranks
+**Basis.**
+- Projection v9 (`o017-layout-projection-v9`) puts ours in the latency range at $\ge 3\cdot10^5$ ranks.
+- Per rank per step, ours sends 2 152–2 728 messages, 98 % of them multigrid halos, on a critical path of 1 438–1 726 synchronisation rounds:
+  - neighbour rounds, 1 076–1 364;
+  - agglomeration trees;
+  - 7 global all-reduces × 19–20 rounds.
+- Run record `a037-comm-counts-v9` (`results/scout-comm/counts.py`, model checked against mpicount: `audit.json`).
+- Per orch (2026-12-13 12:28 / 12:32 UTC), this section ranks by **counts removed, not by time under the ASSUMED α/β**:
+  - $M$ = network messages removed per step;
+  - $S$ = critical-path rounds removed;
+  - $B$ = network bytes removed (shown; it matters in the $10^3$–$10^5$ bandwidth range).
+
+  $$\text{score} = \frac{(M+S)/2 \cdot R}{E}$$
+
+  with $R$ and $E$ as in the main table.
+- **Synchronous techniques only.** Asynchronous variants (asynchronous / additive multigrid, Wolfson-Pou & Chow IPDPS 2019;
+  [asynchrony-tolerant-halos](techniques/asynchrony-tolerant-halos.md)) are parked (Aniruddh 2026-12-13).
+
+| Rank | Card | Novelty | $M$ | $S$ | $B$ | $E$ | $R$ | Score | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | [node-aware-halo-placement](techniques/node-aware-halo-placement.md): $6\times8$ x-z blocks per node | established | 0.85 | 0 (intra-node) | 0.85 | 1 | 1 | 0.43 | queued (A-038); the time gain needs a multi-node machine (O-002) |
+| 2 | [communication-avoiding-mg-smoothing](techniques/communication-avoiding-mg-smoothing.md): 2-deep ghosts, interpolation into ghosts | recent; ghost interpolation our idea | 0.49 | 0.37–0.40 | 0.10 | 2 | 1 | 0.22 | queued (A-039) |
+| 3 | [warm-start-pressure-correction](techniques/warm-start-pressure-correction.md): 1 warm V-cycle | established idea | 0.49 | 0.44–0.45 | 0.36–0.37 | 1 | 0.4 | 0.19 | queued (A-040), residual ratio first |
+| 4 | [axis-concurrent-halo-exchange](techniques/axis-concurrent-halo-exchange.md) | established | 0 | 0.32–0.35 | 0 | 1 | 1 | 0.17 | idea: an **alternative** to rank 2 (CA's 2-deep ghosts read corners); try only if A-039 is rejected |
+| 5 | [hybrid-mpi-openmp](techniques/hybrid-mpi-openmp.md), 12 threads per rank | established | ≈0.85 per node | ≈0.05 | ≈0.85 | 5 | 1 | 0.09 | idea: no OpenMP in our kernels; most of $M$ is had by rank 1 |
+| 6 | [global-reductions-per-step](techniques/global-reductions-per-step.md): fused reductions 7 → 3 | our idea (the $\pm$ CFL trick) | 0 | 0.04–0.06 | 0 | 1 | 1 | 0.025 | idea; supersedes A-010 (lagged CFL) on the multigrid route |
+| 7 | [mg-agglomeration-schedule](techniques/mg-agglomeration-schedule.md): groups of 16 | established | 0 | 0 (calls −40 to −47 %) | 0 | 2 | 1 | 0 | idea: the tree depth is fixed by $p/25$; worth it only node-aligned, with rank 1 |
+| 8 | [reduced-precision-mg-halos](techniques/reduced-precision-mg-halos.md): 16-bit payloads | recent | 0 | 0 | 0.33 | 2 | 0.7 | 0 | idea: bytes only; a $10^3$–$10^5$ lever |
+| 9 | [overlap-mg-halo-smoothing](techniques/overlap-mg-halo-smoothing.md) | established | 0 | 0 | 0 | 2 | 1 | 0 | rejected for $\ge 3\cdot10^5$: hides, removes nothing, no interior there |
+| – | [pressure-once-per-rk-step](techniques/pressure-once-per-rk-step.md) (existing `pressure_stages=last`) | established | 0.65 | 0.65 | 0.48 | – | – | – | rejected at the v7 CFL (O-016); the largest count cut if a splitting-error fix appears |
+
+**Stacks.**
+- **Exact:** ranks 1 + 2 + 6 + 7, with no numerics change. Network messages −93 %, critical-path rounds −42 to −44 %, network bytes −87 %, global all-reduces 7 → 3.
+- **Plus rank 3 (warm, 1 cycle):** −96 %, −68 to −69 %, −91 to −92 %.
+
+**Not carded.**
+- Momentum-halo aggregation across fields: 40 of 2 152–2 728 messages per step (1.5–1.9 %).
+- Persistent MPI requests: per-message overhead, not counts (noted on rank 4's card).
+- Redundant coarse solve on every rank: at $10^6$ ranks the coarse problem at the end of the local levels is about $5\cdot10^7$ unknowns, far too big to replicate.
+
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |
 |---|---|---|---|---|---|
-| [asynchrony-tolerant-halos](techniques/asynchrony-tolerant-halos.md) | recent (novel for us) | halo latency and synchronisation (not the all-to-alls) | $\ge 10^4$ ranks; only after pressure-once | Phase 1, cluster at scale | $G \approx 0.05$–$0.1$ estimated; the per-stage global pressure solve cancels SAA's benefit, so only the CAA variant fits |
+| [asynchrony-tolerant-halos](techniques/asynchrony-tolerant-halos.md) | recent (novel for us) | halo latency and synchronisation (not the all-to-alls) | $\ge 10^4$ ranks; only after pressure-once | Phase 1, cluster at scale | **parked** (Aniruddh 2026-12-11 and 2026-12-13: no asynchrony for now). $G \approx 0.05$–$0.1$ estimated; the per-stage global pressure solve cancels SAA's benefit, so only the CAA variant fits |
 | [gpu-resident-pencil-solver](techniques/gpu-resident-pencil-solver.md) | recent | node throughput, intra-node transpose bandwidth | GPU nodes, refined meshes ($10^6$+ cells per GPU) | later phase (GPU target) | raises the weight of every communication card |
