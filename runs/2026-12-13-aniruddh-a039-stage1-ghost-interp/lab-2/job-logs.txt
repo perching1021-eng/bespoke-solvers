@@ -1,0 +1,100 @@
+== 358-X-a039-ghost-m2 slot X start 2026-12-13T13:09:52Z load 0.00
+8ec31a7 solver(poisson_mg): interpolate the coarse correction into the fine ghosts too, so the first post-smoothing sweep needs no exchange (one fewer per coarsened level visit; bitwise identical by construction; MgOptions::ghostInterp, key poisson.mg_ghost_interp, default on) (A-039 stage 1)
+== ctest 2026-12-13T13:09:59Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+m2 verbose rc=8
+== solver A/B 2026-12-13T13:10:48Z
+stock np 4: restart.bin IDENTICAL | interp on: exch 163.1 msgs 370.2 bytes 2840824 grid 1x1x4 | off: exch 175.1 msgs 394.2 bytes 3042424
+x16 np 4: restart.bin IDENTICAL | interp on: exch 235.1 msgs 514.2 bytes 10888147 grid 1x1x4 | off: exch 259.1 msgs 562.2 bytes 11963347
+x16 np 8: restart.bin DIFFERS | interp on: exch 235.1 msgs 988.2 bytes 7402156 grid 2x1x4 | off: exch 259.1 msgs 1084.2 bytes 8165356
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 101 + halo 44.5 ms/step, multigrid span 1.00, x rows of 160 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.00)
+end 2026-12-13T13:11:02Z
+== 358-X-a039-ghost-m2 end 2026-12-13T13:11:02Z rc=0
+== 359-X-a039-fpc-m2 slot X start 2026-12-13T13:18:34Z load 0.02
+contract-off in cache: 1
+== test_mg 2026-12-13T13:18:41Z
+B0 np 1 dims 1,1,1 rc=1:  
+B0 np 4 dims 2,1,2 rc=1:  
+B0 np 4 dims 1,1,4 rc=1:  
+B0 np 8 dims 4,1,2 rc=1:  
+B1 np 1 dims 1,1,1 rc=1:  
+B1 np 4 dims 2,1,2 rc=1:  
+B1 np 4 dims 1,1,4 rc=1:  
+B1 np 8 dims 4,1,2 rc=1:  
+== objdump: FMA instructions in prolongFrom (default vs contract-off)
+B0: 57 fma in prolongFrom
+B1: 0 fma in prolongFrom
+== solver A/B x16 np 8 (2x1x4) with contract-off 2026-12-13T13:18:42Z
+x16 np 8 contract-off: restart.bin IDENTICAL
+end 2026-12-13T13:18:48Z
+== 359-X-a039-fpc-m2 end 2026-12-13T13:18:48Z rc=0
+== 360-X-a039-fma-m2 slot X start 2026-12-13T13:22:54Z load 0.05
+eafba8e solver(poisson_mg): every interpolation in prolongFrom as std::fma(w1, a, w2 b) (lerp2), so 
+== build native () 2026-12-13T13:22:56Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+m2 rc=8
+native stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+run native stock-n4-212 gi1 s40 rc=1
+run native stock-n4-212 gi0 s40 rc=1
+native stock np 4 dims 2,1,2: restart.bin DIFFERS | grid 
+native x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+run native x16-n8-412 gi1 s40 rc=1
+run native x16-n8-412 gi0 s40 rc=1
+native x16 np 8 dims 4,1,2: restart.bin DIFFERS | grid 
+== mpicount (native build) 2026-12-13T13:24:02Z
+native-run-mpc-x16-n8-auto: per rank (mean) per step, gi 1 vs gi 0
+  Allreduce  calls      7.00 vs      7.00 (  +0.0 %)   bytes           56 vs           56 (  +0.0 %)
+  Gather     calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Irecv      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7210200 vs      7973450 (  -9.6 %)
+  Isend      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7210200 vs      7973450 (  -9.6 %)
+  Scatter    calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Waitall    calls    426.00 vs    474.00 ( -10.1 %)   bytes            0 vs            0 (  +0.0 %)
+run native mpc-x16-n8-412 gi1 s20 rc=1
+run native mpc-x16-n8-412 gi1 s40 rc=1
+run native mpc-x16-n8-412 gi0 s20 rc=1
+run native mpc-x16-n8-412 gi0 s40 rc=1
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "<stdin>", line 5, in f
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a039-fma-m2/native-run-mpc-x16-n8-412-gi1-s40/mpicount.json'
+end 2026-12-13T13:24:12Z
+== 360-X-a039-fma-m2 end 2026-12-13T13:24:12Z rc=0
+== 362-X-a039-acct-m2 slot X start 2026-12-13T13:28:35Z load 0.03
+d145c57 test(poisson_mg): A-039 test 3g checks exact exchange accounting per rank (calls drop by Poi
+== build native () 2026-12-13T13:28:36Z
+ctest rc=0
+100% tests passed out of 12
+m2 rc=0
+native stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native stock np 4 dims 2: restart.bin IDENTICAL | grid  2 x 1 x 2
+native x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+native x16 np 8 dims 4: restart.bin IDENTICAL | grid  4 x 1 x 2
+== mpicount (native build) 2026-12-13T13:29:48Z
+native-run-mpc-x16-n8-auto: per rank (mean) per step, gi 1 vs gi 0
+  Allreduce  calls      7.00 vs      7.00 (  +0.0 %)   bytes           56 vs           56 (  +0.0 %)
+  Gather     calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Irecv      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7210200 vs      7973450 (  -9.6 %)
+  Isend      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7210200 vs      7973450 (  -9.6 %)
+  Scatter    calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Waitall    calls    426.00 vs    474.00 ( -10.1 %)   bytes            0 vs            0 (  +0.0 %)
+native-run-mpc-x16-n8-4: per rank (mean) per step, gi 1 vs gi 0
+  Allreduce  calls      7.00 vs      7.00 (  +0.0 %)   bytes           56 vs           56 (  +0.0 %)
+  Gather     calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Irecv      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7016650 vs      7731800 (  -9.2 %)
+  Isend      calls    856.00 vs    952.00 ( -10.1 %)   bytes      7016650 vs      7731800 (  -9.2 %)
+  Scatter    calls      9.00 vs      9.00 (  +0.0 %)   bytes        45000 vs        45000 (  +0.0 %)
+  Waitall    calls    426.00 vs    474.00 ( -10.1 %)   bytes            0 vs            0 (  +0.0 %)
+end 2026-12-13T13:30:07Z
+== 362-X-a039-acct-m2 end 2026-12-13T13:30:07Z rc=0

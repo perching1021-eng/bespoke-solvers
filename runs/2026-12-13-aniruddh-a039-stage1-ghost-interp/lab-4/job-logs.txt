@@ -1,0 +1,48 @@
+== 361-X-a039-fma-m4 slot X start 2026-12-13T13:22:48Z load 0.00
+eafba8e solver(poisson_mg): every interpolation in prolongFrom as std::fma(w1, a, w2 b) (lerp2), so 
+== build native () 2026-12-13T13:22:49Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+m2 rc=8
+native stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+run native stock-n4-212 gi1 s40 rc=1
+run native stock-n4-212 gi0 s40 rc=1
+native stock np 4 dims 2,1,2: restart.bin DIFFERS | grid 
+native x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+run native x16-n8-412 gi1 s40 rc=1
+run native x16-n8-412 gi0 s40 rc=1
+native x16 np 8 dims 4,1,2: restart.bin DIFFERS | grid 
+== build generic (-DCH395_NATIVE=OFF) 2026-12-13T13:24:16Z
+m2 rc=8
+generic stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+run generic stock-n4-212 gi1 s40 rc=1
+run generic stock-n4-212 gi0 s40 rc=1
+generic stock np 4 dims 2,1,2: restart.bin DIFFERS | grid 
+generic x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+generic x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+run generic x16-n8-412 gi1 s40 rc=1
+run generic x16-n8-412 gi0 s40 rc=1
+generic x16 np 8 dims 4,1,2: restart.bin DIFFERS | grid 
+end 2026-12-13T13:26:09Z
+== 361-X-a039-fma-m4 end 2026-12-13T13:26:09Z rc=0
+== 363-X-a039-acct-m4 slot X start 2026-12-13T13:28:28Z load 0.13
+d145c57 test(poisson_mg): A-039 test 3g checks exact exchange accounting per rank (calls drop by Poi
+== build native () 2026-12-13T13:28:29Z
+ctest rc=0
+100% tests passed out of 12
+m2 rc=0
+native stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native stock np 4 dims 2: restart.bin IDENTICAL | grid  2 x 1 x 2
+native x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+native x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+native x16 np 8 dims 4: restart.bin IDENTICAL | grid  4 x 1 x 2
+== build generic (-DCH395_NATIVE=OFF) 2026-12-13T13:29:41Z
+m2 rc=0
+generic stock np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+generic stock np 4 dims 2: restart.bin IDENTICAL | grid  2 x 1 x 2
+generic x16 np 4 dims auto: restart.bin IDENTICAL | grid  1 x 1 x 4
+generic x16 np 8 dims auto: restart.bin IDENTICAL | grid  2 x 1 x 4
+generic x16 np 8 dims 4: restart.bin IDENTICAL | grid  4 x 1 x 2
+end 2026-12-13T13:31:38Z
+== 363-X-a039-acct-m4 end 2026-12-13T13:31:38Z rc=0
