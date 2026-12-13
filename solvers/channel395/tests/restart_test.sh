@@ -130,13 +130,15 @@ done
 # A-042: poisson.reductions_fused (multigrid, flow-rate forcing): the bulk sum rides on the solver's last all-reduce. Not bitwise (the
 # bulk is summed from u before the projection's correction, whose periodic-x gradient sums to 0 only up to rounding), so: the key takes
 # effect, the two restart.bin agree to 1e-12 absolute after 12 steps from laminar, and all-reduces per step drop by exactly one per
-# projection (3 with a projection per stage, 1 with time.pressure_stages=last).
+# projection (3 with a projection per stage, 1 with time.pressure_stages=last). The multigrid runs in FP64 here (mg_precision double):
+# with the mixed default, a 1e-16 change in the bulk flips FP32 roundings in the cycles and the runs part by ~1e-11 after 12 steps
+# (lab-2 job 376c: FP64 2e-15, mixed 6e-12 to 2.4e-11), which hides a real error less well; the mixed path is judged by the accuracy gates.
 for c in 1:mg:3 4:mg:3 4:mg-last:1; do
   IFS=: read -r n sv want <<< "$c"
   d=$out/red-np$n-$sv
   rm -rf "$d"
   mkdir -p "$d/on" "$d/off"
-  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2)
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=double)
   [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
   ok=1
   for f in on off; do
