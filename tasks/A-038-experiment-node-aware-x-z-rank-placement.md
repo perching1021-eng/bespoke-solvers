@@ -1,7 +1,7 @@
 ---
 id: A-038
 title: Experiment: node-aware x-z rank placement for halo traffic (card node-aware-halo-placement; -85 % network msgs/bytes by count)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -31,3 +31,4 @@ Card: kb/techniques/node-aware-halo-placement.md (shortlist A-037 section, rank 
 ## Notes log
 - 2026-12-13 12:57 UTC aniruddh: created
 - 2026-12-13 13:42 UTC aniruddh: claimed
+- 2026-12-13 14:04 UTC aniruddh: claimed -> review -- PR #139 (record a038-node-blocks): bitwise on lab-4 (369) and lab-2 (376b/376d, FFT 1x1x8 and 1x2x4, mg real/virtual nodes); default on; test_procgrid 28 vs 98 of 192 off-node at 48/node (ASSUMED)
