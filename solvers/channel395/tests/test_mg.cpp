@@ -3,6 +3,7 @@
 //   mpirun -n 6 ./build/test_mg case/grid.dat 2,1,3 [bench]    (rank grid px x 1 x pz; Nx % px == 0, Nz % pz == 0; A-013)
 // The FFT reference runs on its own x-pencil grid when px > 1; the two solutions are compared by global index.
 // bench: also times cold solves to 1e-3 and 1e-6 for several cycle types, FP64 and mixed precision (information only).
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -427,6 +428,39 @@ static int run(int argc, char** argv) {
                       worst, calls[1], calls[0], skips, saved);
         report(d, "correction into the ghosts (A-039) = exchange before post-smoothing, bitwise, exchanges drop by the skips",
                same && calls[0] - calls[1] == skips && skips >= 0, buf);
+    }
+
+    // 3h. A-042: values summed over the ranks in the solve's last reduction (sumAlso) instead of all-reduces of their own: phi
+    // bitwise the same, the same global sums (exact here: small integers and quarters), the same cycles, and one all-reduce fewer per
+    // value per solve. Fixed cycles and to a tolerance.
+    {
+        bool same = true;
+        long calls[2] = {0, 0};
+        double worst = 0, sumErr = 0;
+        for (int mode = 0; mode < 2; ++mode) {
+            MgOptions mo;
+            mo.tol = mode == 0 ? 0 : 1e-8;
+            mo.maxCycles = mode == 0 ? 2 : 40;
+            PoissonMG s0(d, dx, dz, a, b, c, mo), s1(d, dx, dz, a, b, c, mo);
+            Field p0(d.n), p1(d.n);
+            const double loc[2] = {1.0 + d.rank, 0.25 * (d.rank + 1)};
+            const long g0 = stats.allreduces;
+            s0.solve(r, p0);
+            const double sep[2] = {gSum(loc[0], d), gSum(loc[1], d)};
+            const long g1 = stats.allreduces;
+            double also[2] = {loc[0], loc[1]};
+            s1.solve(r, p1, 1.0, also, 2);
+            const long g2 = stats.allreduces;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            worst = std::max(worst, maxAbsDiff(p1, d, toGlobal(p0, d)));
+            sumErr = std::max({sumErr, std::fabs(also[0] - sep[0]), std::fabs(also[1] - sep[1])});
+            same = same && s1.cycles() == s0.cycles();
+        }
+        std::snprintf(buf, sizeof buf, " (phi difference %.1e, sums difference %.1e; all-reduces %ld vs %ld separate)", worst, sumErr,
+                      calls[1], calls[0]);
+        report(d, "values summed in the solve's last reduction (A-042) = separate all-reduces, phi bitwise, 2 fewer per solve",
+               same && worst == 0 && sumErr == 0 && calls[0] - calls[1] == 4, buf);
     }
 
     // 3i. A-041: 2-deep ghosts with one exchange per sweep (caSmooth) give bitwise the 1-deep result. Every mode of 3g (FP64 and mixed;

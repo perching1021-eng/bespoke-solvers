@@ -26,6 +26,7 @@ struct NodeInfo {          // what makeDecomp found and did (set when blocks or 
     const char* why = "";            // why blocks were not applied (empty if they were or were not asked for)
     int nodeSize = 1, nodes = 1;
     std::array<int, 3> block{1, 1, 1};
+    // The counts below are set on world rank 0 only (a diagnostic; the nodes are gathered there, not to every rank); 0 elsewhere.
     long nbrMsgs = 0;                // neighbour messages per exchange over all ranks (2 per direction with more than one rank)
     long offNode = 0, offNodeDefault = 0;   // of those, between nodes: this placement; MPI's default order (Cartesian rank = world rank)
 };

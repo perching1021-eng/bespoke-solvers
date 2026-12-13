@@ -41,6 +41,8 @@ struct Params {
     core::MgOptions mg;                                    // poisson.mg_* (A-012; used with Mg only)
     bool mgGuessScaled = false;                            // poisson.mg_guess=scaled: previous phi x (this a dt / last a dt)
     bool projectionFused = true;                           // poisson.projection_fused (A-032): fewer passes, bitwise the same
+    bool reductionsFused = false;                          // poisson.reductions_fused (A-042): the bulk sum rides on the MG solve's
+                                                           // last reduction (mg + flow-rate forcing; rounding-level change)
     bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
 };
 
@@ -75,6 +77,7 @@ public:
     // Diagnostics; each costs one global reduction.
     double bulk();                     // volume average of u
     double bulkOf(double localSum);    // ... from this rank's sum of u dy in bulk()'s order (one all-reduce; A-032)
+    double bulkNorm() const;           // ... the divisor: Nx Nz Ly
     double maxDiv();                   // max |div U| over all cells
     void divNorms(double& mx, double& rms);   // max and volume-weighted rms of |div U| over all cells
     double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
@@ -118,6 +121,8 @@ private:
     double mgLastAdt_ = 0;             // the last projection's a dt (poisson.mg_guess=scaled)
     double bulkSum_ = 0;               // A-032: this rank's bulk() sum of the velocity the last projection left
     bool bulkFresh_ = false;           // ... and whether U[0] is unchanged since (step() then skips bulk()'s pass)
+    double bulkGlobal_ = 0;            // A-042: the global bulk() sum of the velocity before the last projection (its x gradient
+    bool bulkGlobalFresh_ = false;     // sums to zero over periodic x), summed in the solve's reduction; step() then needs none
     void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
     core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
     bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)

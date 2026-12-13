@@ -7,6 +7,8 @@
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
 # Also (A-038): run.node_blocks true == false, bitwise (virtual nodes, multigrid; below).
+# Also (A-042): poisson.reductions_fused true vs false, NOT bitwise (below); and a restart with the v7 multigrid keys (mixed precision)
+# is exact with the key on and off (bitwise, below).
 # Also (A-041): poisson.mg_ca_smooth true == false, bitwise, with multigrid (below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
@@ -157,6 +159,85 @@ for c in 4:2:2 6:2:2; do
     printf 'FAIL  node-blocks ranks=%-2s (restart.bin differs: %s/on vs %s/off)\n' "$n" "$d" "$d"
     fail=1
   fi
+done
+# A-042: poisson.reductions_fused (multigrid, flow-rate forcing): the bulk sum rides on the solver's last all-reduce. Not bitwise (the
+# bulk is summed from u before the projection's correction, whose periodic-x gradient sums to 0 only up to rounding), so: the key takes
+# effect, the two restart.bin agree to 1e-12 absolute after 12 steps from laminar, and all-reduces per step drop by exactly one per
+# projection (3 with a projection per stage, 1 with time.pressure_stages=last). The multigrid runs in FP64 here (mg_precision double):
+# with the mixed default, a 1e-16 change in the bulk flips FP32 roundings in the cycles and the runs part by ~1e-11 after 12 steps
+# (lab-2 job 376c: FP64 2e-15, mixed 6e-12 to 2.4e-11), which hides a real error less well; the mixed path is judged by the accuracy gates.
+for c in 1:mg:3 4:mg:3 4:mg-last:1; do
+  IFS=: read -r n sv want <<< "$c"
+  d=$out/red-np$n-$sv
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=double)
+  [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.reductions_fused=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  reductions-fused-%-7s ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$sv" "$n" "$d"
+    fail=1
+  elif ! grep -q "Reductions: the flow-rate bulk rides" "$d/on/stdout.txt" || grep -q "Reductions: the flow-rate bulk rides" "$d/off/stdout.txt"; then
+    printf 'FAIL  reductions-fused-%-7s ranks=%-2s (the key did not take effect)\n' "$sv" "$n"
+    fail=1
+  else
+    res=$(python3 - "$d/on" "$d/off" "$want" <<'PY'
+import json, sys
+from array import array
+a, b = array("d"), array("d")
+a.frombytes(open(sys.argv[1] + "/restart.bin", "rb").read())
+b.frombytes(open(sys.argv[2] + "/restart.bin", "rb").read())
+diff = max(abs(x - y) for x, y in zip(a, b)) if len(a) == len(b) and a else float("inf")
+r = [json.load(open(x + "/run.json"))["results"]["allreduces_per_step"] for x in sys.argv[1:3]]
+ok = diff <= 1e-12 and abs((r[1] - r[0]) - float(sys.argv[3])) < 1e-9
+print(("ok" if ok else "bad") + f" max |diff| {diff:.1e}, all-reduces per step {r[1]:g} -> {r[0]:g}")
+PY
+)
+    if [[ "$res" == ok* ]]; then
+      printf 'PASS  reductions-fused-%-7s ranks=%-2s (fused vs separate after 12 steps: %s <= 1e-12; -%s per step)\n' "$sv" "$n" "${res#ok }" "$want"
+    else
+      printf 'FAIL  reductions-fused-%-7s ranks=%-2s (%s; want <= 1e-12 and -%s per step: %s/on vs %s/off)\n' "$sv" "$n" "${res#bad }" "$want" "$d" "$d"
+      fail=1
+    fi
+  fi
+done
+# A-042 (orch's review): a restart with the scorecard's multigrid keys (v7: guess zero, 2 fixed V-cycles, the MIXED default precision,
+# adaptive dt) is exact, with poisson.reductions_fused on and off: 20 steps == 10 + restart + 10, bitwise. The fused bulk is summed and
+# used within one stage (its fresh flag is reset at every stage), so no reduction result crosses a step boundary.
+for n in 1 4; do
+ for v in false true; do
+  d=$out/mgrestart-np$n-fused-$v
+  rm -rf "$d"
+  mkdir -p "$d/full" "$d/half" "$d/resumed"
+  mgrun() {  # mgrun <outdir> <steps> [more options]
+    local o=$1 s=$2; shift 2
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps "$s" -save "$s" \
+      -stats 1000 -log "$s" -out "$o" --set time.cfl=1 --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 \
+      --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set poisson.reductions_fused=$v "$@" >"$o/stdout.txt" 2>&1
+  }
+  mgrun "$d/full" 20 -init laminar && mgrun "$d/half" 10 -init laminar && mgrun "$d/resumed" 10 -init "restart:$d/half/restart.bin"
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (a run failed, rc=%s; see %s/*/stdout.txt)\n' "$v" "$n" "$rc" "$d"
+    fail=1
+  elif [ "$v" = true ] && ! grep -q "Reductions: the flow-rate bulk rides" "$d/resumed/stdout.txt"; then
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (the key did not take effect)\n' "$v" "$n"
+    fail=1
+  elif cmp -s "$d/full/restart.bin" "$d/resumed/restart.bin" &&
+       [ "$(cat "$d/full/restart.txt")" = "$(cat "$d/resumed/restart.txt")" ]; then
+    printf 'PASS  restart-mg-fused-%-5s ranks=%-2s (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)\n' "$v" "$n"
+  else
+    printf 'FAIL  restart-mg-fused-%-5s ranks=%-2s (restart.bin or restart.txt differ: %s/full vs %s/resumed)\n' "$v" "$n" "$d" "$d"
+    fail=1
+  fi
+ done
 done
 # A-041: poisson.mg_ca_smooth (2-deep multigrid ghosts, one exchange per smoothing sweep) on and off give the same restart.bin, bitwise,
 # on 1 and 4 ranks (all three projections, and the last-stage one on 4); on 4 ranks halo exchanges per step must drop.
