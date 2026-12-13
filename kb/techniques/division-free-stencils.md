@@ -6,7 +6,8 @@
   reading `channel_rhs.cpp`
 - **Novelty:** established (a textbook optimisation; `-ffast-math`/`-freciprocal-math` do it globally), but **our idea** as the explanation
   of A-005's "compute-bound" momentum kernel
-- **Status:** queued (A-049)
+- **Status:** measured (A-049): timing **passes** its bar (`momentum` −64.7 %, step −22.3 % on C1 np 4, record
+  `a049-division-free-momentum`); opt-in key `momentum.reciprocal` in PR #151; accuracy judged by the v8 D1 candidate's gates (key on)
 - **Predicted gain for channel395:** cost per cell-step. `momentum` −50 to −75 %, step −18 to −26 % on the v7 mesh (C1 np 4), headline
   cost factor ×1.22–1.35 if accuracy holds (rounding-level change, so it should). At scale it acts on the compute share of ours' step
   (63 % at weak $10^3$ in v10): about +10–15 %, not projected yet.
@@ -32,6 +33,23 @@ $a/d$ by $a\cdot(1/d)$, so every one is a vector division. Multiplying by recipr
 - After the change the kernel should become bound by loads (about 40 vector loads per component per vector of cells) or by FMAs: an
   estimated 4–8 ns per cell per stage.
 
+## Measured (A-049, lab-4 job 407, record `a049-division-free-momentum`)
+| key | ms/step, C1 np 4 (median, n = 6) | `momentum` ms/step | ns per cell per stage |
+|---|---|---|---|
+| false (default) | 4.611 | 1.608 | 22.3 |
+| true | 3.585 | 0.568 | 7.9 |
+| ratio | 0.7775 (−22.3 %) | 0.3534 (−64.7 %) | |
+
+- Predicted −50 to −75 % (`momentum`) and −18 to −26 % (step): both in range. The ranges of the six ABBA repeats do not overlap.
+- Removing the divisions took 14.4 of the 22.3 ns, against 19.6 ns for 48 divisions at 2 cycles each: about three quarters of the division
+  time was exposed.
+- **Rounding:** the reciprocals change the fields at FP64 rounding level (2–7e-15 after 40 steps with the FP64 multigrid or FFT, job 412).
+  The mixed-precision multigrid (FP32 correction) amplifies that to about 1e-10 within 40 steps; it would do so for any rounding-level
+  change, so such changes are judged by the accuracy rule, not bitwise. Predicted < 1e-12 with the v7 keys: **missed** for that reason.
+- **Accuracy diagnostic** (n = 2 of 3, runs 408 / 410, C1 base, key on, A-044's rule against the R1–R5 ensemble): all six statistics in
+  tolerance, B.1 passes in both. The gates of the v8 D1 candidate scorecard run with the key on and judge it directly.
+- **Not a claim:** a component timing on one machine. A speedup is quoted only from a CLAIMABLE scorecard; the default is Aniruddh's choice.
+
 ## Costs and risks
 - Rounding: $a\cdot(1/d)$ differs from $a/d$ by at most about 1 ulp. That is a rounding-level change, judged like A-034/A-035, against
   our own realisation ensemble rather than bitwise.
@@ -50,7 +68,7 @@ The timers `momentum` and `step`, default against `momentum.reciprocal=true`, on
 Accuracy: 3 realisations against the five CFL-1.0 realisations with A-044's rule.
 
 ## Used in our solvers
-Branch `aniruddh/A-049-reciprocal-rhs` (opt-in `momentum.reciprocal`).
+Branch `aniruddh/A-049-reciprocal-rhs` (opt-in `momentum.reciprocal`), PR #151. Enabled in the v8 D1 candidate scorecard.
 
 ## References
 - Intel and AMD instruction latency/throughput tables (uops.info; Agner Fog, "Instruction tables").
