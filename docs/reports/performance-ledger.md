@@ -117,7 +117,13 @@ Notes on the scorecards:
 - **Why the margin is narrow** (derived from v2's §3, not a speedup): per cell and step, ours costs 0.25 µs against 1.67 µs at x16 on np 1
   (6.7×), and 9.9× less at np 4. But 60×76×90 has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller (0.174 against 0.2).
 - **Limitation, now answered:** B.3b was applied to ours only. A-011 has since run it on pimpleFoam, which passes (§5).
-- **Pending:** a B.3b redefinition (keep only part (b)) is a draft SPEC-CHANGE, not in the spec (logs 12:45 and 16:22 UTC). It waits for Aniruddh.
+- **B.3b: decided, unchanged** (decision A, Aniruddh via orch, 2026-12-13 04:09 UTC). The full check, parts (a) and (b), stays. The draft
+  redefinition (keep only part (b); logs 12:45 and 16:22 UTC 12 Dec) is withdrawn and no B.3b PR will be opened. The reason: pimpleFoam
+  passes the full check on both pairs (A-011, §5) and ours does not on 40×50×60, so dropping (a) after seeing that would move the
+  goalposts. v4 and v5 are claimable without it. Follow-up after the report, in the ensemble-σ ADR: part (a)'s test uses the half-window
+  σ, which underestimates $U^+$'s run-to-run spread by about 2× (§5). Once the ensemble σ is adopted, 40×50×60 → 60×76×90 is re-tested
+  for both codes under the same rule. If ours then passes, 40×50×60 can become a scorecard mesh through a pre-registered card, with no
+  spec change.
 - **Scorecard v3 (A-014), done** (`scorecard-v3-a014`, table above). It uses multigrid throughout (ADR-0009 step 3, 2 fixed V(2,1) cycles). That supersedes the FFT
   replication series of 14:40 UTC, so its numbers are dropped. Its gates:
   - accuracy on 60×76×90: every $\varepsilon$ within $0.62\,\sigma_\text{comb}$ of v2's FFT run, $\mathrm{Re}_\tau$ 400.4 (`a014-v3-acc-60x76x90-lab-12900k-2`);
@@ -228,6 +234,25 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | O-017 v8b direct, FP64 (not re-measured on v8c's block shapes, so it stands) | `o017-layout-projection-v8b` | weak 1.08–1.09 (flat); strong 1.10 / 1.09 / 0.86 / 0.91 / 0.97 / 1.30 / 1.78 | as above |
 | **O-017 v8c direct, mixed (primary; orch agreed 2026-12-13 02:34 UTC): v8b with ours' strong range calibrated on sized blocks. Quoted as: v8c (sized blocks; the auto grid picks them, A-028 test)** (box-spacing blocks on 2x1x2 from 8x76x8 to 96x76x96 and x4 60x76x90; each $p$ takes the nearest point in $\log n$; the latency exposure, pimpleFoam and the network as in v8b) | `o017-layout-projection-v8c` (calibration `a027-blockshape-lab-12900k-4`) | weak **1.36–1.37** (flat); strong 1.41 / 1.37 / **1.06** / 1.20 / 1.14 / 1.43 / **1.84** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$ | at the same cells per rank, the block's shape (not its size) made v8b's dip: blocks with $x$ rows of 8–96 cells cost 10–25 % less per cell than 4x1x1's 15–30-cell rows. **Condition met** (A-028 merged, #98; orch 02:56 UTC): `test_procgrid` shows `run.dims auto` picks span ≤ 1.10 and long-$x$ blocks on the strong and weak target meshes at $10^3$–$10^6$ ranks (`a028-checks-lab-12900k-2`). **Caveat (a):** pimpleFoam's side was not re-examined except at $10^4$ (checked: 1.17). It keeps 3 size points (stock, x4, x16, its tutorial decomposition at np 4) while ours now has 10, dense in $\log n$, so ≥ 1 at every rank count rests on the 1.06 at $10^4$ against pimpleFoam's nearest of 3 points. **Checked at $10^4$** (`o017-v8c-ofcal-lab-12900k`, d1): pimpleFoam measured at its $10^4$ cells per rank (90k, SIZE 2x3, np 4, same recipe; x4 control within 0.4 % of the original) costs 3014 ns per cell against the 2635 ns v8c took from x4, so the $10^4$ point is **1.17**, not 1.06: the published row is conservative there. A 10k-per-rank point (stock at np 6) would give 1.31 at $10^5$, but it is not like for like (6 busy cores), so it is not adopted. **Caveat (b):** one desktop, np 4, 4 ranks on one node for the small blocks; FP64 not re-measured |
 | O-017 v8 F-based (v4–v7's method, for continuity) | `o017-layout-projection-v8` | mixed: weak 1.42–1.47, strong 1.52 / 1.47 / 1.11 / 1.12 / 1.12 / 1.37 / 1.75; FP64: weak 1.18–1.23 | optimistic by the layout effect, as v4–v7 |
+
+**Decision B: "asymptotically ≥ 1" as a rule** (Aniruddh via orch, 2026-12-13 04:09 UTC; ADR-0009 amendment 3, PR #101, pending orch's
+approval). With $R$ = pimpleFoam ÷ ours (PROJECTED) the rule is:
+1. $R(10^6) \ge 1$;
+2. $R(10^6)/R(10^5) \ge 0.85$;
+3. both conditions on both network models (injection-bound and bisection-bound), for weak and strong scaling.
+
+Verdict (`o017-v8c-decisionB-networks`, PROJECTED, networks ASSUMED): **PASS in all 8 cells**.
+
+| precision | kind | $R(10^6)$ | $R(10^6)/R(10^5)$ | injection | bisection |
+|---|---|---|---|---|---|
+| mixed (v8c, primary) | strong | 1.84 | 1.62 | PASS | PASS |
+| mixed (v8c) | weak | 1.37 | 1.00 | PASS | PASS |
+| FP64 (v8b calibration) | strong | 1.78 | 1.82 | PASS | PASS |
+| FP64 (v8b calibration) | weak | 1.09 | 1.00 | PASS | PASS |
+
+The two networks give identical rows: the bisection model charges all-to-all bytes only, and neither the multigrid route nor pimpleFoam has
+one. The same record's control on the FFT layout shows the model does bite there (weak $R(10^6)$ 0.28 → 0.15). v8c's caveats (a) and (b)
+apply.
 
 ## 5. Baseline facts that changed a number
 
