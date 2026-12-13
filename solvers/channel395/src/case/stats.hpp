@@ -21,7 +21,9 @@ namespace chan {
 
 class Stats {
 public:
-    enum Q { U, V, W, UU, VV, WW, UV, UW, VW, NUT, NQ };   // columns, in this order
+    // UUF, WWF (O-019): <u u> and <w w> of the face values themselves, without the two-point centre average that the other
+    // moments use (which filters the variance); written as profile_face*.csv.
+    enum Q { U, V, W, UU, VV, WW, UV, UW, VW, NUT, UUF, WWF, NQ };   // columns, in this order
 
     Stats(const core::Decomp& d, const Grid& g);
     void begin(double t);      // start of the averaging window
@@ -44,8 +46,9 @@ private:
         double wSample = 0, wForce = 0;   // sums of the weights
     };
     // Rank 0: writes one window (global rows in `all`) as a profile CSV.
+    // face: uu and ww from the face values (UUF, WWF) instead of the centre averages; everything else is the same.
     void writeCsv(const std::string& path, const double* all, const Window& w, const Channel& c,
-                  const std::string& solver, const char* label) const;
+                  const std::string& solver, const char* label, bool face = false) const;
 
     const core::Decomp& d_;
     const Grid& g_;
