@@ -1,8 +1,8 @@
 ---
 id: A-030
 title: Multigrid smoother: fuse each red-black sweep pair into one pass (wavefront in k, ghost-reading lines after the exchange); bitwise identical
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
 depends: []
@@ -56,3 +56,4 @@ Results are IDENTICAL on every path and x16 np 4's solve gain is larger than its
 
 ## Notes log
 - 2026-12-13 04:12 UTC aniruddh: created
+- 2026-12-13 04:12 UTC aniruddh: claimed
