@@ -16,7 +16,8 @@
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
 //            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
 //            run.grid_mg_cell_s 2.5e-7          auto (mg): compute per cell per step (s) of core::MgComputeModel (A-028; rule 10)
-//            run.grid_mg_row_cells 14           auto (mg): per-x-row overhead in cells (a027-blockshape-lab-12900k-4; rule 10)
+//            run.grid_mg_fraction 0.49          auto (mg): share of the step the multigrid span stretches (A-028; rule 10)
+//            run.grid_mg_row_cells 8            auto (mg): per-x-row cost in cells (A-028 grid pairs; rule 10)
 //   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
@@ -165,6 +166,7 @@ int run(Env& env) {
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
     o.mgCompute.cellSeconds = cfg.get<double>("run.grid_mg_cell_s", o.mgCompute.cellSeconds);
+    o.mgCompute.mgFraction = cfg.get<double>("run.grid_mg_fraction", o.mgCompute.mgFraction);
     o.mgCompute.rowCells = cfg.get<double>("run.grid_mg_row_cells", o.mgCompute.rowCells);
     P.dt = cfg.get<double>("time.dt", P.dt);
     o.cfl = cfg.get<double>("time.cfl", o.cfl);

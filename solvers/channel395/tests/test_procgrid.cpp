@@ -83,28 +83,58 @@ int main(int argc, char** argv) {
         a2.alpha *= 2;
         CHECK_NEAR(mgGridCost(240, 76, 360, 8, 8, MgHaloPlan{}, a2).latency, 2 * c1.latency, 1e-15);
     }
-    {   // A-028: run.dims auto (mg) takes the least modelled compute (cells x span x (1 + rowCells / nx)) + halo (pickMgGrid)
-        auto pickOn = [&](int np, int Nx, int Nz, const MgComputeModel& c) {
-            const auto rk = rankMgGrids(np, Nx, 76, Nz);
+    {   // A-028: run.dims auto (mg) takes the least modelled compute (cells x ((1 - f) + f span) x (1 + rowCells / nx)) + halo
+        auto pickOn = [&](int np, int Nx, int Nz, const MgComputeModel& c, const GridModel& net) {
+            const auto rk = rankMgGrids(np, Nx, 76, Nz, MgHaloPlan{}, net);
             std::vector<double> sp(rk.size());
             for (size_t q = 0; q < rk.size(); ++q) sp[q] = span(Nx, Nz, rk[q].px, rk[q].pz);
             const size_t k = pickMgGrid(rk, sp, Nx, 76, Nz, c);
             return k < rk.size() ? std::make_pair(rk[k].px, rk[k].pz) : std::make_pair(0, 0);
         };
         const MgComputeModel def;
-        CHECK(pickOn(4, 60, 90, def) == std::make_pair(2, 2));     // a027: 2x1x2 3 % faster than 4x1x1 (span 1.40 vs 1.09)
-        CHECK(pickOn(4, 120, 180, def) == std::make_pair(2, 2));   // a027: 10 % faster than 4x1x1; 1x1x4 (span 1.58) never
-        // Stock np 2 (2x1x1 vs 1x1x2) and x16 np 4 (2x1x2 vs 1x1x4) are within 0.5 % on the default model: not pinned here.
-        CHECK(pickOn(2, 120, 180, def) == std::make_pair(1, 2));   // x4 and x16 np 2: halo + compute favour 1x1x2 by 8-9 %
-        CHECK(pickOn(2, 240, 360, def) == std::make_pair(1, 2));
-        CHECK(pickOn(5, 60, 90, def) == std::make_pair(1, 5));     // np 5: 1x1x5 (x rows of 60, span 1.00) over 5x1x1 (rows of 12)
+        const GridModel target;   // the default (cluster) network: halo bytes weigh as much as the compute at these block sizes
+        GridModel node;           // one node, shared-memory halo: 20x the bandwidth
+        node.beta = target.beta / 20;
+        // Only picks with a modelled margin >= 2.5 % are pinned (the model's error on the measured pairs is 2.9 % rms).
+        // Stock and x4 at np 4: 2x1x2 on either network (a027: 3 % and 10 % faster than 4x1x1; a028: x4 1x1x4, span 1.58, 17 % slower).
+        CHECK(pickOn(4, 60, 90, def, target) == std::make_pair(2, 2));
+        CHECK(pickOn(4, 60, 90, def, node) == std::make_pair(2, 2));
+        CHECK(pickOn(4, 120, 180, def, target) == std::make_pair(2, 2));
+        CHECK(pickOn(4, 120, 180, def, node) == std::make_pair(2, 2));
+        CHECK(pickOn(2, 60, 90, def, node) == std::make_pair(2, 1));     // a028 np 2: 2x1x1 1 % faster on one node (1x1x2 span 1.38)
+        CHECK(pickOn(2, 60, 90, def, target) == std::make_pair(1, 2));   //   the target network: 1x1x2's fewer halo bytes win
+        CHECK(pickOn(2, 120, 180, def, target) == std::make_pair(1, 2));
+        CHECK(pickOn(2, 240, 360, def, target) == std::make_pair(1, 2));   // a028 np 2: 1x1x2 0.9 % faster on one node
+        CHECK(pickOn(5, 60, 90, def, target) == std::make_pair(1, 5));     // np 5: 1x1x5 (x rows of 60, span 1.00) over 5x1x1
+        // Not pinned: x16 np 4 (2x1x2 by 1.9 % on one node, measured 3.5 % faster than 1x1x4; 1x1x4 by 2.6 % on the target network).
         MgComputeModel noRow;
-        noRow.rowCells = 0;   // without the row term the lower span wins (the old filter's choice at stock np 4)
-        CHECK(pickOn(4, 60, 90, noRow) == std::make_pair(4, 1));
-        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 4, 1, 1.0), 2.5e-7 * 102600 * (1 + 14.0 / 15), 1e-12);
-        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 2, 2, 2.0), 2 * mgComputeSeconds(60, 76, 90, 2, 2, 1.0), 1e-15);
+        noRow.rowCells = 0;   // without the row term the lower span wins on one node (the old filter's choice at stock np 4)
+        CHECK(pickOn(4, 60, 90, noRow, node) == std::make_pair(4, 1));
+        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 4, 1, 1.0), 2.5e-7 * 102600 * (1 + 8.0 / 15), 1e-12);
+        CHECK_NEAR(mgComputeSeconds(60, 76, 90, 2, 2, 2.0), 1.49 * mgComputeSeconds(60, 76, 90, 2, 2, 1.0), 1e-12);   // f = 0.49
         const auto r4 = rankMgGrids(4, 60, 76, 90);
         CHECK(pickMgGrid(r4, std::vector<double>(r4.size(), 0.0), 60, 76, 90) == r4.size());   // no valid span: none
+    }
+
+    {   // A-028 at the target (orch, 02:34Z): on the strong (fixed 7680x76x11520, 6.7e9 cells) and weak (1.64M cells per rank) meshes of
+        // the sized layout study (o017-layout-projection-v5), the default model picks blocks with long x rows (x length >= 0.75 of
+        // the square block's side) and span <= 1.10 (the A-022 warning threshold) at every rank count from 1e3 to 1e6.
+        struct Case { int Nx, Nz, np; };
+        const Case cases[] = {{7680, 11520, 900},    {7680, 11520, 2700},   {7680, 11520, 10800},    {7680, 11520, 21600},
+                              {7680, 11520, 86400},  {7680, 11520, 345600}, {7680, 11520, 1382400},  {3840, 5760, 1024},
+                              {6480, 9720, 2916},    {11520, 17280, 8100},  {23040, 34560, 24300},   {37500, 56250, 78125},
+                              {75000, 112500, 390625}, {135000, 202500, 1171875}};
+        for (const Case& t : cases) {
+            const auto rk = rankMgGrids(t.np, t.Nx, 76, t.Nz);
+            std::vector<double> sp(rk.size());
+            for (size_t q = 0; q < rk.size(); ++q) sp[q] = span(t.Nx, t.Nz, rk[q].px, rk[q].pz);
+            const size_t k = pickMgGrid(rk, sp, t.Nx, 76, t.Nz);
+            const bool ok = k < rk.size() && sp[k] <= 1.10 &&
+                            double(t.Nx) / rk[k].px >= 0.75 * std::sqrt(double(t.Nx) * t.Nz / t.np);
+            if (!ok) std::printf("  target pick %d x 76 x %d on %d ranks: grid %d x 1 x %d, span %.3f\n", t.Nx, t.Nz, t.np,
+                                 k < rk.size() ? rk[k].px : 0, k < rk.size() ? rk[k].pz : 0, k < rk.size() ? sp[k] : 0.0);
+            CHECK(ok);
+        }
     }
 
     if (g_failures == 0) std::printf("test_procgrid: all checks passed\n");
