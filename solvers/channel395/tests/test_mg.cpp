@@ -514,6 +514,52 @@ static int run(int argc, char** argv) {
         report(d, "2-deep ghosts, one exchange per sweep (A-041) = 1-deep, bitwise, fewer exchanges", same && fewer, buf);
     }
 
+    // 3j. A-043: merge groups of at least 4 per direction (aggGroup 4) instead of the smallest divisible group: the same hierarchy
+    // and arithmetic on fewer agglomeration steps, so 2 fixed cycles from zero and warm solves to a tolerance give the default's
+    // result (FP64 and mixed; V- and W-cycles), with the same cycle counts, and the 1-rank solver's up to round-off (3b).
+    // Agglomeration steps (rank 0: the whole chain): no more than the default's, fewer wherever the default agglomerates twice.
+    {
+        bool same = true;
+        double worst = 0;
+        int st[2] = {0, 0};
+        for (int mode = 0; mode < 4; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            if (mode / 2 == 1) f.gamma = 2;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f1 = f, w1 = w;
+            f1.aggGroup = w1.aggGroup = 4;
+            PoissonMG s0(d, dx, dz, a, b, c, f), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w), t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e < 1e-12 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-043 mode %d rank %d: difference %.1e, cycles %ld default, %ld aggGroup 4\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+            st[0] = s0.aggSteps();
+            st[1] = s1.aggSteps();
+            if (mode == 0 && d.rank == 0) std::printf("info: A-043 levels, aggGroup 4: %s\n", s1.describe().c_str());
+        }
+        const bool fewer = d.rank != 0 || (st[1] <= st[0] && (st[0] < 2 || st[1] < st[0]));   // rank 0 holds the whole chain
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; agglomeration steps on rank 0: %d with aggGroup 4 vs %d)", worst,
+                      st[1], st[0]);
+        report(d, "merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps", same && fewer, buf);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;

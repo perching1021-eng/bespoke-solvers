@@ -55,9 +55,9 @@ int PoissonMG::levelCount(int Nx, int Nz, double dx, double dz, const MgOptions&
 }
 
 // Ranks to merge across a direction with p ranks and n cells per rank so that the merged block n g divides by f: the smallest
-// divisor g > 1 of p that does it (g = p always does, since n p, the global count, divides by f).
-static int groupSize(int p, int n, int f) {
-    for (int g = 2; g < p; ++g)
+// divisor g >= gmin (MgOptions::aggGroup, at least 2) of p that does it (g = p always does, since n p, the global count, divides by f).
+static int groupSize(int p, int n, int f, int gmin) {
+    for (int g = gmin; g < p; ++g)
         if (p % g == 0 && (long(n) * g) % f == 0) return g;
     return p;
 }
@@ -74,8 +74,8 @@ double PoissonMG::spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz
         int fx = 1, fz = 1;
         nextFactors(Nx, Nz, dx, dz, o, fx, fz);
         if (fx == 1 && fz == 1) break;
-        const int gx = nx % fx ? groupSize(px, nx, fx) : 1;
-        const int gz = nz % fz ? groupSize(pz, nz, fz) : 1;
+        const int gx = nx % fx ? groupSize(px, nx, fx, o.aggGroup) : 1;
+        const int gz = nz % fz ? groupSize(pz, nz, fz, o.aggGroup) : 1;
         px /= gx;
         pz /= gz;
         nx = nx * gx / fx;
@@ -104,9 +104,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
     if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
-        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2)
+        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2 || o_.aggGroup < 2)
         fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
-                "mg_max_factor >= 2)");
+                "mg_max_factor >= 2, mg_agg_group >= 2)");
 
     // The hierarchy, from the GLOBAL counts (the 1-rank rule, so it is the same on every layout): coarsen x and/or z by their
     // smallest factor while a direction's spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the
@@ -135,8 +135,8 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
         int fx = 1, fz = 1;
         nextFactors(L.NxG, L.NzG, hx, hz, o_, fx, fz);
         if (fx == 1 && fz == 1) break;
-        const int gx = L.nx % fx ? groupSize(L.px, L.nx, fx) : 1;
-        const int gz = L.nz % fz ? groupSize(L.pz, L.nz, fz) : 1;
+        const int gx = L.nx % fx ? groupSize(L.px, L.nx, fx, o_.aggGroup) : 1;
+        const int gz = L.nz % fz ? groupSize(L.pz, L.nz, fz, o_.aggGroup) : 1;
         if (gx > 1 || gz > 1) {   // same grid, merged onto fewer ranks; then coarsen it on the next pass
             Level<double> A = agglomerate(L, gx, gz);
             hxs.push_back(hx);
