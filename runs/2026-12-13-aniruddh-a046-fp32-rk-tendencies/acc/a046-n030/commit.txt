@@ -1,0 +1,1 @@
+78a4d7df solver(channel): A-046 momentum.tendency_fp32 (opt-in): the RK tendencies stored in FP32, arithmetic FP64

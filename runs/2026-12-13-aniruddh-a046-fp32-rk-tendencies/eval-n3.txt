@@ -1,0 +1,9 @@
+== a046 tf (n=3) vs all, CFL 1.0 (n=5): mean shift / tolerance 2 sqrt(s^2/n + s^2/5)
+  U+         0.0532 ->    0.0519  shift -0.0013 / 0.0033  ok
+  urms+      0.0582 ->    0.0571  shift -0.0011 / 0.0037  ok
+  vrms+      0.0726 ->    0.0684  shift -0.0042 / 0.0081  ok
+  wrms+      0.0802 ->    0.0785  shift -0.0018 / 0.0111  ok
+  uv+        0.0218 ->    0.0220  shift +0.0003 / 0.0013  ok
+  Re_tau   400.7696 ->  400.3813  shift -0.3884 / 1.4963  ok
+  B.1 per run: ['PASS', 'PASS', 'PASS']; mean dt 0.2852
+  verdict tf: SURVIVES

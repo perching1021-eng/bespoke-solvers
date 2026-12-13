@@ -1,0 +1,32 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a046-n031/C1-395b-tf-spin1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 12.3 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.04
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.002s r0 INFO ] Poisson: multigrid, levels 40x50x48 > 40x50x24 > 20x50x12 > [1x1x4 -> 1x1x2 ranks] > 10x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.002s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.002s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.002s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.002s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.002s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.002s r0 INFO ] channel395: mesh 40x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.004s r0 INFO ] initial: bulk 0.133500  max|div| 5.07e-03  rms|div| 6.74e-04  CFL 0.999
+[     0.004s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     3.405s r0 INFO ]     1000     257.52  1.036  0.1335000  4.7813e-05  0.006915  0.008483  2.64e-05  3.26e-06     3.40
+[     6.810s r0 INFO ]     2000     530.47  1.015  0.1335000  6.7814e-05  0.008235  0.008066  3.75e-05  2.15e-06     3.40
+[    10.228s r0 INFO ]     3000     812.51  0.986  0.1335000  6.4443e-05  0.008028  0.008220  2.05e-05  1.80e-06     3.42
+[    13.649s r0 INFO ]     4000    1095.13  1.015  0.1335000  6.6072e-05  0.008128  0.008028  3.60e-05  3.08e-06     3.42
+[    17.052s r0 INFO ]     5000    1381.95  0.989  0.1335000  6.4235e-05  0.008015  0.008078  3.72e-05  2.45e-06     3.40
+[    20.467s r0 INFO ]     6000    1667.61  1.016  0.1335000  6.4139e-05  0.008009  0.007923  4.71e-05  2.77e-06     3.41
+[    23.864s r0 INFO ]     7000    1941.49  0.983  0.1335000  6.5374e-05  0.008085  0.008026  1.76e-05  1.74e-06     3.40
+[    27.259s r0 INFO ]     8000    2227.23  1.004  0.1335000  6.4406e-05  0.008025  0.007993  3.78e-05  3.40e-06     3.40
+[    30.654s r0 INFO ]     9000    2504.74  0.987  0.1335000  6.4839e-05  0.008052  0.008091  2.43e-05  2.47e-06     3.39
+[    34.070s r0 INFO ]    10000    2786.74  1.033  0.1335000  6.4570e-05  0.008036  0.007858  2.79e-05  1.98e-06     3.42
+[    37.469s r0 INFO ]    11000    3075.25  1.031  0.1335000  6.3650e-05  0.007978  0.008173  2.70e-05  2.12e-06     3.40
+[    40.889s r0 INFO ]    12000    3355.64  1.004  0.1335000  6.4150e-05  0.008009  0.008150  1.89e-05  2.32e-06     3.42
+[    44.292s r0 INFO ]    13000    3646.05  0.989  0.1335000  6.4752e-05  0.008047  0.008193  3.13e-05  3.44e-06     3.40
+[    47.701s r0 INFO ]    14000    3940.20  1.017  0.1335000  6.3306e-05  0.007956  0.007747  3.96e-05  3.03e-06     3.41
+[    51.116s r0 INFO ]    15000    4226.92  0.948  0.1335000  6.2554e-05  0.007909  0.008022  2.86e-05  2.84e-06     3.41
+[    54.538s r0 INFO ]    16000    4509.01  0.980  0.1335000  6.4906e-05  0.008056  0.007951  3.94e-05  3.30e-06     3.42
+[    57.974s r0 INFO ]    17000    4808.68  1.020  0.1335000  6.2673e-05  0.007917  0.007862  3.01e-05  2.82e-06     3.44
+[    58.017s r0 INFO ] time per step 3.412 ms over 16995 measured steps (max over ranks); per step, rank 0: 163.0 halo exchanges, 370.0 messages, 2833.7 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    58.018s r0 INFO ] done in 58.018 s; wrote /home/aniruddhs/bespoke-solvers/results/a046-n031/C1-395b-tf-spin1/run.json

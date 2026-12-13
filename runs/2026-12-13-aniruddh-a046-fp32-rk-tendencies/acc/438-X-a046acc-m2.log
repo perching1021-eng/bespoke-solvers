@@ -1,0 +1,10 @@
+== 438-X-a046acc-m2 slot X start 2026-12-13T18:44:09Z load 0.00
+78a4d7d solver(channel): A-046 momentum.tendency_fp32 (opt-in): the RK tendencies stored in FP32, arithmetic FP64
+== C1-395b-tf start 2026-12-13T18:44:16Z load 1.20
+-- C1-395b-tf start 18:44:16
+-- C1-395b-tf spin: 2 chunks, restart 5403.2552938157869 19000 0.31355701657547369; window 10206 steps (3200 units at dt 0.31355701657547369) 18:45:24
+-- C1-395b-tf rc=0 8311.05713055458 29206 0.31019467072013479 end 18:46:02
+# averaging: t0=5403.255294, t1=8311.057131, samples=1458, steps=10206
+run.noise: 0.29 | time.cfl: 1.0 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true
+end 2026-12-13T18:46:02Z
+== 438-X-a046acc-m2 end 2026-12-13T18:46:02Z rc=0

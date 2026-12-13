@@ -1,0 +1,49 @@
+== 436-X-a046-check-m4 slot X start 2026-12-13T18:43:42Z load 0.15
+78a4d7df solver(channel): A-046 momentum.tendency_fp32 (opt-in): the RK tendencies stored in FP32, a
+ffcbfbef test(channel): A-050 m3-dprc-mg-4 on a 2x1x2 grid (the multigrid needs y whole: px x 1 x pz
+6dbc5cea kb: A-049 adopted opt-in (accuracy n=3 survives), A-050 measured (-4.4 %, accuracy survives
+== ctest a046 2026-12-13T18:44:00Z
+ctest rc=0
+100% tests passed out of 12
+      1 PASS decomp: same velocity as the 1-rank run within FP32 tendency rounding (max diff 1.02e-09, max |U| 0.219)
+      1 PASS decomp: same velocity as the 1-rank run within FP32 tendency rounding (max diff 8.58e-10, max |U| 0.220)
+      1 PASS decomp: same velocity as the 1-rank run within FP32 tendency rounding (max diff 9.68e-10, max |U| 0.220)
+      1 PASS decomp: still divergence-free after 20 steps (1.3e-15)
+      2 PASS decomp: still divergence-free after 20 steps (3.1e-16)
+branch default vs main 6dbc5ce: restart.bin IDENTICAL
+branch both keys vs ffcbfbe both keys: restart.bin IDENTICAL
+[     0.002s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+== timing start 2026-12-13T18:45:57Z load 0.84
+== timing end 2026-12-13T18:53:41Z
+missing run-a046-t-c1-1-b-19351.stdout
+missing run-a046-t-c1-1-b-26566.stdout
+missing run-a046-t-c1-1-f-14683.stdout
+missing run-a046-t-c1-1-f-8574.stdout
+missing run-a046-t-c1-2-b-20694.stdout
+missing run-a046-t-c1-2-b-22761.stdout
+missing run-a046-t-c1-2-f-17299.stdout
+missing run-a046-t-c1-2-f-28797.stdout
+missing run-a046-t-c1-3-b-12818.stdout
+missing run-a046-t-c1-3-b-18715.stdout
+missing run-a046-t-c1-3-f-30087.stdout
+missing run-a046-t-c1-3-f-7557.stdout
+missing run-a046-t-x16-1-b-31239.stdout
+missing run-a046-t-x16-1-b-7666.stdout
+missing run-a046-t-x16-1-f-19166.stdout
+missing run-a046-t-x16-1-f-6778.stdout
+missing run-a046-t-x16-2-b-11337.stdout
+missing run-a046-t-x16-2-b-4966.stdout
+missing run-a046-t-x16-2-f-2936.stdout
+missing run-a046-t-x16-2-f-32448.stdout
+missing run-a046-t-x16-3-b-12334.stdout
+missing run-a046-t-x16-3-b-8584.stdout
+missing run-a046-t-x16-3-f-27280.stdout
+missing run-a046-t-x16-3-f-29176.stdout
+c1 b: ms/step median 3.650 (n=6, 3.632-3.725, spread 2.5 %), momentum 0.572 ms/step, halo 0.183
+c1 f: ms/step median 3.690 (n=6, 3.681-3.785, spread 2.8 %), momentum 0.578 ms/step, halo 0.184
+x16 b: ms/step median 112.617 (n=6, 112.522-113.013, spread 0.4 %), momentum 39.878 ms/step, halo 2.847
+x16 f: ms/step median 102.468 (n=6, 102.036-102.556, spread 0.5 %), momentum 29.381 ms/step, halo 2.861
+x16: step f/b = 0.9099; momentum f/b = 0.7368
+c1: step f/b = 1.0109; momentum f/b = 1.0109
+end 2026-12-13T18:53:41Z
+== 436-X-a046-check-m4 end 2026-12-13T18:53:41Z rc=0

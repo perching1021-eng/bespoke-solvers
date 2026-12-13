@@ -1,0 +1,16 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a046-check-m4/run-a046-t-x16-3-f-29176
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 149 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.02)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.00
+[     0.001s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.028s r0 INFO ] Poisson: multigrid, levels 240x50x192 > 120x50x96 > 60x50x48 > 30x50x24 > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.028s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.028s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.028s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.028s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.028s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.028s r0 INFO ] channel395: mesh 240x50x192, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.068s r0 INFO ] initial: bulk 0.133500  max|div| 2.26e-02  rms|div| 2.21e-03  CFL 1.406
+[     0.068s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    31.217s r0 INFO ]      305      81.18  0.998  0.1335000  8.3401e-06  0.002888  0.003046  2.90e-04  1.29e-05   102.13
+[    31.344s r0 INFO ] time per step 102.556 ms over 300 measured steps (max over ranks); per step, rank 0: 235.0 halo exchanges, 514.0 messages, 12237.3 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    31.354s r0 INFO ] done in 31.353 s; wrote /home/aniruddhs/bespoke-solvers/results/a046-check-m4/run-a046-t-x16-3-f-29176/run.json
