@@ -88,6 +88,15 @@
 - **Gate B.3b on pimpleFoam (answered since).** pimpleFoam passes B.3b on both of its refinement pairs (A-011: `a011-of-60x76x45`, `a011-of-40x50x60`, `a011-of-60x76x90`).
   Its run-to-run spread in $U^+$ is larger than the window-halves σ suggests (`a011-of-60x76x90-np6`), which matters for reading
   small $U^+$ differences (§7).
+- **The cell ratio, revisited (13 December; `cell-ratio.md`).** O-019 found that our variance statistic averaged $u$ and $w$ to cell
+  centres. That is a two-point filter, and it removed up to half of $\langle w'w'\rangle$ near the wall on coarse meshes.
+  - **Disclosure:** new cards therefore report each normal stress at its component's own faces. Aniruddh decided this after O-019's
+    finding and before any run that it judged. The centre statistic is always reported beside it. Scorecards v2–v6 stay as published,
+    under the centre statistic.
+  - **Result:** with that statistic, a pre-registered coarser mesh, 40×50×48 (1.60× pimpleFoam's cells instead of 6.84×), passes every
+    gate: the bar, refinement (a)+(b) and the 590 hold-out (`a036-cell-ratio-candidates-lab-12900k-2`). Its refinement margin on $u'^+$
+    is thin: 0.0004 of a 0.0166 tolerance. The other candidate, 40×50×40, fails refinement on $U^+$, as predicted.
+  - **No speedup is claimed from this.** A scorecard on 40×50×48 needs its own pre-registration (in preparation).
 - **B.3b stays as it is (decision A, Aniruddh, 13 December).** Dropping part (a) after seeing that pimpleFoam passes it and ours does not
   on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
   window-halves σ, 40×50×60 → 60×76×90 will be re-tested for both codes under the same rule.
