@@ -31,8 +31,9 @@
 > **Then scorecard v7** (`scorecard-v7-a036`, §7). Ours runs on a coarser mesh: 40×50×48 per box, i.e. 1.60× pimpleFoam's cells
 > instead of 6.84×. The mesh was selected in A-036 and confirmed on an independent realisation, and every gate was rerun with the face
 > statistic (disclosed, §1). The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
-> from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. The at-scale
-> projection on this mesh (v9) is pending.
+> from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
+> the same mesh (projection v9; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.5× at $10^3$ ranks, falling to about 4.4–4.8×
+> at $10^5$–$10^6$ (strong), and 10.7×, flat (weak) (§1, §5).
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
@@ -62,8 +63,7 @@
     - The pre-registered prediction, 11.9× / 12.2×, missed by 23–24 % on the fast side. About three quarters of the miss is the
       pressure solve on the new mesh; about a fifth is a known change (A-034) that the prediction left out.
     - The smallest runs last about 9 s.
-  - **Scope:** two desktops, at most 4 cores. **At-scale projection pending (v9).** The multigrid projections below were calibrated
-    on the old 60×76×90 mesh and do not describe v7.
+  - **Scope:** two desktops, at most 4 cores. The at-scale projection on this mesh is the second headline, below.
   - The six replicated or single-machine CLAIMABLE scorecards are in the table below.
 - **Before v7, on the 60×76×90 mesh: 1.72× and 1.76×** (scorecard v6, `scorecard-v6-a033`, §7).
   - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
@@ -87,7 +87,19 @@
 - **Measured, single machine: 1.26× (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
-- **PROJECTED, network ASSUMED, on the 60×76×90 mesh of scorecards v2–v6 (v7's projection, v9, is pending): with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
+- **PROJECTED, network ASSUMED (O-002 open), on scorecard v7's mesh: ours stays well above pimpleFoam at every projected core count**
+  (`o017-layout-projection-v9`, §5).
+  - **Strong scaling** (10⁹ pimpleFoam cells): 12.5× at $10^3$ ranks, falling to about 4.4–4.8× at $10^5$–$10^6$.
+  - **Weak scaling** (4 boxes per rank): 10.7×, flat.
+  - **Compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block, each code's projected
+    compute matches its measured desktop step within 3 %. The network is 37 % of ours' projected step against 11 % of pimpleFoam's,
+    because ours computes 11× faster, so the same network costs it a larger share.
+  - **Under stress:** with ours' latency exposure doubled (2.0), strong is 3.15× at $10^6$.
+  - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, both networks, weak and strong): **8 of 8 cells pass.** The bisection
+    network charges only all-to-all traffic, so for these halo-only codes it is not independent evidence.
+  - The model, pimpleFoam's calibration and the network are v8c's. Ours is re-calibrated on blocks of the new mesh spacing (lab-2,
+    `o017-v9-calib-lab-12900k-2`), and the calibration is 1–12 % conservative against v7's own timing records.
+- **Earlier, PROJECTED on the 60×76×90 mesh of scorecards v2–v6 (it does not describe v7): with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
   the multigrid pressure solve (ADR-0009, built since), it is not, and the ratio stays flat with the core count** (§7).
   - Multigrid (`o017-layout-projection-v8c`). Ours is calibrated on the multigrid runs themselves, on the build of scorecard v4, on blocks of the shape
     a run sized for the hierarchy has, and with the multigrid's own measured latency exposure:
@@ -359,6 +371,28 @@ pimpleFoam's 0.2:
 
 ## 5. Projection to $10^3$–$10^5$ cores (PROJECTED, network ASSUMED)
 [scaling-model.md](scaling-model.md), T-019, `t019-projection`.
+
+**On scorecard v7's mesh (40×50×48 boxes): projection v9** (`o017-layout-projection-v9`; absolute times `o017-v9-absolute`). It is
+v8c's model with ours' box, ours' compute re-calibrated on sized blocks of the new spacing (`o017-v9-calib-lab-12900k-2`), v7's time
+step, and ours' multigrid latency exposure 1.137 (re-measured on the new mesh at 1.108, `o017-v9-mg-exposure-lab-12900k-2`).
+
+| PROJECTED cost ratio (pimpleFoam ÷ ours, per unit simulated time) | $10^3$ | $3\cdot10^3$ | $10^4$ | $3\cdot10^4$ | $10^5$ | $3\cdot10^5$ | $10^6$ cores |
+|---|---|---|---|---|---|---|---|
+| strong (10⁹ pimpleFoam cells) | 12.5× | 11.1× | 7.1× | 6.3× | 4.4× | 4.3× | 4.8× |
+| weak (4 boxes per rank) | 10.7× | 10.7× | 10.7× | 10.7× | 10.6× | 10.6× | 10.6× |
+| strong, ours' latency exposure 2.0 (stress) | 12.4× | 10.8× | 6.6× | 5.4× | 3.45× | 3.07× | 3.15× |
+
+- **What bounds ours:**
+  - compute up to $3\cdot10^3$ ranks;
+  - network bandwidth (halos and multigrid messages) at $3\cdot10^4$–$10^5$;
+  - message latency from $3\cdot10^5$: 7.3 ms of a 10.8 ms step at $10^6$.
+
+  pimpleFoam is latency-bound from $10^5$, which is why the strong ratio recovers at $10^6$.
+- **Why it is below the measured 15.4×:** the projected compute alone gives 15.3×, and the rest is the assumed network. This is the
+  same efficiency-versus-time point as below: ours' step is so short that the network's share grows.
+- **The next bottleneck at scale is the network** (§7), not compute.
+
+The rest of this section is the history on the old meshes.
 
 **How it works.** The model takes each code's measured compute per cell and its measured communication. Communication comes from the
 real subdomain geometry: our halo traffic reproduces the measured bytes exactly, OpenFOAM's within 1.6 %. Both codes solve the same
