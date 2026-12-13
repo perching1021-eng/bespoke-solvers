@@ -1,0 +1,2 @@
+185e83b solver(channel): A-050 projection.reciprocal (opt-in): divergence, correction and RK-update 
+733b842 docs(report): ledger: v10 in §4 (A-038 not credited; decision B 8/8; open model items), C1 d

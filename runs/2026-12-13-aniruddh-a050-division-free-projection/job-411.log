@@ -1,0 +1,16 @@
+== 411-X-a050-check-m4 slot X start 2026-12-13T16:54:10Z load 0.72
+185e83b solver(channel): A-050 projection.reciprocal (opt-in): divergence, correction and RK-update 
+733b842 docs(report): ledger: v10 in §4 (A-038 not credited; decision B 8/8; open model items), C1 d
+== ctest a050 2026-12-13T16:54:18Z
+ctest rc=8
+ 6/12 Test  #6: solver_m3 ........................***Failed   10.06 sec
+92% tests passed, 1 tests failed out of 12
+      1 PASS decomp: same velocity as the 1-rank run (max diff 9.71e-16, max |U| 0.220)
+      1 PASS decomp: still divergence-free after 20 steps (3.3e-16)
+branch default vs main 733b842: restart.bin IDENTICAL
+def: ms/step median 4.693 (n=6, 4.635-4.908), momentum 1.610, poisson-solve 0.395 ms/step
+rcp: ms/step median 3.626 (n=6, 3.599-3.824), momentum 0.591, poisson-solve 0.413 ms/step
+both: ms/step median 3.468 (n=6, 3.437-3.540), momentum 0.544, poisson-solve 0.337 ms/step
+step rcp / def = 0.7725; both / rcp = 0.9564; both / def = 0.7388
+end 2026-12-13T16:57:00Z
+== 411-X-a050-check-m4 end 2026-12-13T16:57:00Z rc=0

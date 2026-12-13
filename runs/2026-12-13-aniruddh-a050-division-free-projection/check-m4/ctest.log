@@ -1,0 +1,63 @@
+Test project /home/aniruddhs/bespoke-solvers/results/build-a050c-c
+      Start  1: test_config_np1
+ 1/12 Test  #1: test_config_np1 ..................   Passed    0.11 sec
+      Start  2: test_core_mpi_np2
+ 2/12 Test  #2: test_core_mpi_np2 ................   Passed    0.11 sec
+      Start  3: test_procgrid
+ 3/12 Test  #3: test_procgrid ....................   Passed    0.03 sec
+      Start  4: solver_m1
+ 4/12 Test  #4: solver_m1 ........................   Passed    1.24 sec
+      Start  5: solver_m2
+ 5/12 Test  #5: solver_m2 ........................   Passed   19.23 sec
+      Start  6: solver_m3
+ 6/12 Test  #6: solver_m3 ........................***Failed   10.06 sec
+PASS  m3-proj-1    ranks=1  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-proj-4    ranks=4  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-proj-8    ranks=8  (max |div| 2.06e+02 -> 2.89e-13) (max change 8.88e-16)
+PASS  m3-lam-1     ranks=1  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+PASS  m3-lam-4     ranks=4  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+PASS  m3-inv-1     ranks=1  (-1.4e-17, -9.0e-18 of sum|u|V) (RK3)
+PASS  m3-inv-4     ranks=4  (-1.9e-17, 3.8e-18 of sum|u|V) (RK3)
+PASS  m3-inv-g-1   ranks=1  (1.1e-17, -1.4e-17 of sum|u|V) (RK3)
+PASS  m3-inv-g-4   ranks=4  (1.2e-17, 4.7e-17 of sum|u|V) (RK3)
+PASS  m3-dec-1     ranks=1  (3.1e-16)
+PASS  m3-dec-2y    ranks=2  (3.1e-16) (max diff 8.88e-16, max |U| 0.220)
+PASS  m3-dec-2z    ranks=2  (3.1e-16) (max diff 4.44e-16, max |U| 0.220)
+PASS  m3-dec-4     ranks=4  (3.3e-16) (max diff 1.03e-15, max |U| 0.220)
+PASS  m3-dec-6     ranks=6  (3.1e-16) (max diff 1.17e-15, max |U| 0.220)
+PASS  m3-dec-8     ranks=8  (3.3e-16) (max diff 1.19e-15, max |U| 0.220)
+PASS  m3-lastp-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-lastp-4   ranks=4  (3.3e-16) (20 in 20 steps)
+PASS  m3-laste-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-laste-4   ranks=4  (3.1e-16) (20 in 20 steps)
+PASS  m3-lastz-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-lastz-4   ranks=4  (3.3e-16) (20 in 20 steps)
+PASS  m3-drcp-1    ranks=1  (3.3e-16) (max diff 4.16e-16, max |U| 0.220)
+PASS  m3-drcp-4    ranks=4  (3.1e-16) (max diff 9.71e-16, max |U| 0.220)
+PASS  m3-dprc-4    ranks=4  (3.3e-16) (max diff 9.71e-16, max |U| 0.220)
+FAIL  m3-dprc-mg-4 ranks=4  (rc=1, see /home/aniruddhs/bespoke-solvers/results/build-a050c-c/test-out/m3-dprc-mg-4.log)
+PASS  m3-dxz-1     ranks=1  (1.2e-15) (max diff 4.97e-15, max |U| 0.220)
+PASS  m3-dxz-2     ranks=2  (1.2e-15) (max diff 5.31e-15, max |U| 0.220)
+PASS  m3-dxz-6     ranks=6  (1.2e-15) (max diff 5.53e-15, max |U| 0.220)
+PASS  m3-dxz-8     ranks=8  (1.2e-15) (max diff 5.42e-15, max |U| 0.220)
+
+      Start  7: solver_m4
+ 7/12 Test  #7: solver_m4 ........................   Passed    3.04 sec
+      Start  8: solver_restart
+ 8/12 Test  #8: solver_restart ...................   Passed   14.85 sec
+      Start  9: solver_golden
+ 9/12 Test  #9: solver_golden ....................   Passed    0.99 sec
+      Start 10: solver_fftw_plan
+10/12 Test #10: solver_fftw_plan .................   Passed    0.63 sec
+      Start 11: solver_outputs
+11/12 Test #11: solver_outputs ...................   Passed    2.08 sec
+      Start 12: solver_comm_plan
+12/12 Test #12: solver_comm_plan .................   Passed    0.68 sec
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) =  53.05 sec
+
+The following tests FAILED:
+	  6 - solver_m3 (Failed)
+Errors while running CTest
