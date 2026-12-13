@@ -79,3 +79,4 @@ Both candidates' runs registered with the verdicts above, and the ledger/report 
   - P(adopted) ~0.2.
  Expected outcome: C2 fails on U+ in B.3b(a); C1 adopted with probability ~0.6 (cell ratio 6.84 -> 1.60 if so); otherwise 60x76x90 stays.
 (5) Both candidates run in full whatever the first one shows; every gate and every quantity reported; no reuse of gate records. If one is adopted, a new scorecard (its own pre-registration) times the solver on the new accuracy mesh. Runs start only after orch's OK on this v2.
+- 2026-12-13 07:19 UTC aniruddh: Pre-run amendment (before any run): np 4 for every run (2 lanes x 4 P-cores on lab-2), because np 3 has no valid multigrid grid for 40x50x40 (Nx % px, Nz % pz must be 0). Spin-up in chunks until t >= 5000 (395) / 3000 (590) exactly; windows 3200 / 2000 time units. Job 352-X-a036-m2.sh ready, not queued; waits for orch's OK on v2.
