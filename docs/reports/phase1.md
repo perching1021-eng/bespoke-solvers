@@ -513,10 +513,12 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
       step there.
 
   - Weak scaling is flat: the ratio does not decay with the core count, which was the aim of the layout study.
-  - Strong scaling dips just below parity at $10^4$–$10^5$ cores (v8: 0.95–0.98 with FP32 cycles) and is above 1 from
-    $3\cdot10^5$.
-    - That range is calibrated on 4-core runs with 15–30-cell $x$ rows, a layout a run sized for the hierarchy avoids. The dip is
-      probably pessimistic.
+  - Strong scaling (v8b, FP32 cycles):
+    - just below parity at $10^4$ cores (0.96);
+    - at parity at $3\cdot10^4$–$10^5$ (1.00–1.01);
+    - above 1 from $3\cdot10^5$ (1.33, then 1.80 at $10^6$).
+    - The $10^4$ point is compute-bound and calibrated on 4-core runs with 15–30-cell $x$ rows, a layout that a run sized for the
+      hierarchy avoids. So the dip is probably pessimistic.
     - A block-shape test is next.
   - $F$ is a one-desktop number, and the network is assumed. A cluster run would replace both (§6).
 - **Scorecard v3** (A-014, `scorecard-v3-a014`): multigrid on every gate, 2 fixed cycles, scorecard mesh 60×76×90. Its evidence meets the gates
