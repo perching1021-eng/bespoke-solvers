@@ -1,4 +1,5 @@
 #include "decomp.hpp"
+#include <exception>
 #include <cstdio>
 #include <vector>
 
@@ -147,10 +148,12 @@ Decomp makeDecomp(MPI_Comm world, std::array<int, 3> gn,
     // reorder = 0: keep the base's ranks (the world's, or A-038's node-block order), so rank numbers mean the same thing everywhere.
     MPI_Cart_create(base, 3, dims, periods, 0, &d.comm);
     if (base != world) MPI_Comm_free(&base);
-    d.commOwner = std::shared_ptr<MPI_Comm>(new MPI_Comm(d.comm), [](MPI_Comm* c) {   // A-056: freed with the last copy
+    // A-056: freed with the last copy. Not while an exception unwinds (MPI_Comm_free is collective, and the other ranks are not
+    // freeing: main's handler aborts every rank instead), and not after MPI_Finalize.
+    d.commOwner = std::shared_ptr<MPI_Comm>(new MPI_Comm(d.comm), [](MPI_Comm* c) {
         int fin = 0;
         MPI_Finalized(&fin);
-        if (!fin && *c != MPI_COMM_NULL) MPI_Comm_free(c);
+        if (!fin && std::uncaught_exceptions() == 0 && *c != MPI_COMM_NULL) MPI_Comm_free(c);
         delete c;
     });
     MPI_Comm_rank(d.comm, &d.rank);
