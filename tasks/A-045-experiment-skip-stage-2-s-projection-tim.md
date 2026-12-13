@@ -1,7 +1,7 @@
 ---
 id: A-045
 title: Experiment: skip stage 2's projection (time.pressure_stages=13, opt-in): step -18 % predicted, splitting error ~0.2 of O-016's
-status: claimed
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
@@ -34,3 +34,4 @@ updated: 2026-12-13
 - 2026-12-13 15:15 UTC aniruddh: created
 - 2026-12-13 15:43 UTC aniruddh: claimed
 - 2026-12-13 15:44 UTC aniruddh: branch aniruddh/A-045-skip-stage-projection b61af7b. Queued 15:5x UTC: lab-4 job 397 (build, ctest, default vs main bitwise, ABBA x3 timing all vs 13 on C1 np 4), then 400; accuracy C1 base ps13 realisations: d1 398 (noise 0.30), lab-2 399 (0.29), lab-4 400 (0.31); judged by the pre-registered ensemble rule (as A-044) vs R1-R5
+- 2026-12-13 15:51 UTC aniruddh: claimed -> done -- REJECTED per pre-registration: step -18.2 % (pred -18 %) but U+, uv+, Re_tau shift beyond the ensemble (Re_tau -5.2, tol 1.5); record a045-skip-stage-projection; branch kept unmerged
