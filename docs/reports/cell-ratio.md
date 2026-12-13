@@ -1,8 +1,8 @@
 # Why our solver needs more cells than pimpleFoam for the same gates (O-019)
 
-_O-019, 2026-12-13, aniruddh's agent; revision 2. **In progress:** steps 1–3 are done. The proposal (step 4) is task A-036: its
-pre-registration v2 judges both candidates with the face statistic (Aniruddh's decision) and waits for orch's OK. Every number cites a run
-record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
+_O-019, 2026-12-13, aniruddh's agent; revision 3. Steps 1–3 are done, and the proposal (step 4, task A-036) has run: **C1 (40×50×48)
+passes every gate with the face statistic and is adopted** (`a036-cell-ratio-candidates-lab-12900k-2`). No speedup follows until a
+pre-registered scorecard v7. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
 
 ## The question
 Scorecard v5 (CLAIMABLE, 1.51× on d1) decomposes as
@@ -25,9 +25,9 @@ coarser mesh while we are not. The cell ratio is now the largest factor left, so
 3. **The refinement gate (B.3b) failed through error cancellation, not because our solver gets worse.** On refined meshes both codes
    converge to $u'^+$ about 0.1 below the DNS for $y^+ > 30$. On 40×50×60, our near-wall overshoot offsets that deficit, so the coarse mesh
    looks better than the refined one. This is not a box-size effect (tested), and more SGS dissipation does not help (tested).
-4. **Proposal (A-036):** two pre-registered coarser meshes, 40×50×48 (cell ratio 1.60) and 40×50×40 (1.33), both judged with the face
-   statistic (Aniruddh's decision), each through the full gates unchanged, including B.3b and the 590 hold-out. The coarsest that passes
-   everything is adopted.
+4. **Result (A-036):** of two pre-registered coarser meshes, both judged with the face statistic (Aniruddh's decision), **40×50×48
+   passes everything**: B.1, B.3b (a)+(b) against 60×76×72, and the 590 hold-out. Its cell ratio is **1.60** (60×76×90: 6.84). 40×50×40
+   fails B.3b(a) on $U^+$, as predicted. C1's $u'^+$ refinement test passes by a margin of only 0.0004.
 5. **In the gate's normalisation the refinement test is sensitive to $u_\tau$.** Our $\mathrm{Re}_\tau$ moves by 1–3 % between meshes,
    and the $U^+$ error moves with it far more than its $\sigma$. So B.3b(a) on $U^+$ can fail although the mean profile's shape does not
    get worse (exploratory 60×76×45 below).
@@ -105,25 +105,32 @@ gate attached. It was built before VVF, so its face statistic has $v$ centred. $
   (387 at 90×114×135). The halves' σ of $U^+$ is about 0.001–0.002, and the $U^+$ error moves by about 0.0024 per unit of $\mathrm{Re}_\tau$. So in own units any pair whose
   $\mathrm{Re}_\tau$ rises by more than about 0.5 % on refinement fails B.3b(a) on $U^+$. This went into A-036's predictions before any of its runs.
 
-## Proposal (step 4; task A-036, pre-registration v2, runs wait for orch's OK)
-Keep Δx at the tutorial's (nx 40, which also keeps Δt large) and refine only z, as far as the measured $w'^+$ trend requires:
+## Result (step 4; task A-036; `a036-cell-ratio-candidates-lab-12900k-2`)
+Pre-registered before any run (v2, approved by orch): two candidates, both judged with the **face statistic** ($u$, $v$, $w$ each at
+its own faces). That statistic was adopted after O-019 found that the centre average filters the variance, and it was fixed before any
+A-036 run. The centre statistic is reported side by side. The coarsest candidate that passes everything is adopted.
+- Each run starts from laminar and discards $t \ge 5000$ (590: 3000) exactly.
+- The windows are 21.7–27.2 eddy turnovers.
+- Lab-2, np 4, main 75d812b with the accuracy keys of v4–v6.
 
-| candidate | statistic | base (395) | B.3b refined | 590 hold-out | cells / pimpleFoam |
+| candidate | statistic | B.1 | B.3b (a) + (b) | 590 hold-out | verdict |
 |---|---|---|---|---|---|
-| C1 | face | 40×50×48 | 60×76×72 | 60×76×72 (`grid_policy.py --nz395 48`) | 1.60 |
-| C2 | face | 40×50×40 | 60×76×60 | 60×76×60 (`--nz395 40`) | 1.33 |
+| **C1** 40×50×48 → 60×76×72 | **face** | PASS ($w'^+$ ε + 2σ 0.091 / 0.145) | **PASS** ($u'^+$ +0.0162 / 0.0166; $U^+$ −0.0074) | PASS | **adopted, cell ratio 1.60** |
+| C1 | centre | PASS | FAIL ($u'^+$ +0.0217 / 0.0175) | PASS | — |
+| C2 40×50×40 → 60×76×60 | face | PASS ($w'^+$ 0.113) | FAIL ($U^+$ +0.0057 / 0.0043; $\mathrm{Re}_\tau$ 397.0 → 399.7) | PASS | not adopted |
+| C2 | centre | FAIL ($w'^+$ 0.148) | FAIL ($U^+$) | PASS | — |
 
-- **Statistic:** the face statistic judges both: $u$, $v$, $w$ each at its own faces (Aniruddh's decision, 2026-12-13). Every quantity is
-  also reported with the centre statistic side by side, and in the DNS's $u_\tau$ as secondary.
-- **Selection:** the coarsest candidate that passes everything is adopted. If neither passes, 60×76×90 stays. Both are run in full.
-- **Predicted:**
-  - Both pass B.1 with $w'^+$ binding (margin about 0.03 for C1, 0.013 for C2).
-  - **C2 is likely to fail B.3b(a) on $U^+$** (+0.009 against a tolerance of 0.005, from the $\mathrm{Re}_\tau$ rise of about 4).
-  - C1 is a coin flip leaning pass on $U^+$ (+0.0015 against 0.003–0.005); its $u'^+$ is likely to pass.
-  - The 590 hold-out is likely to pass for both (thin $w'^+$ margin for C2).
-  - Overall about 0.6 that C1 is adopted.
-- Adopted only if every gate passes unchanged. If adopted, a new scorecard times the solver on the new accuracy mesh. A speedup is quoted
-  only from that scorecard. For scale only: the cell-ratio factor would fall from 6.84 to 1.60 or 1.33, and Δt would rise by about 1.5×.
+- **Against the predictions:**
+  - C2's $U^+$ failure was predicted; C1's adoption was put at about 0.6.
+  - C1's $u'^+$ landed on the stated risk case (+0.017 if $u'^+$ falls with nz as fast as $w'^+$) and passed by 0.0004.
+  - C1's $U^+$ passed because its base came out at $\mathrm{Re}_\tau$ 400.9 (not ~397) and fell on refinement.
+- **The thin $u'^+$ margin:** the halves' σ underestimates the run-to-run spread (§ Facts, A-011), so another realisation could fall on
+  either side. The runs are deterministic: re-running the same recipe reproduces them bit for bit and is not an independent test. How
+  scorecard v7 handles this is pre-registered with orch before any v7 run.
+- **590:** both pass with room. $\mathrm{Re}_\tau$ is 628 / 623, 6–7 % high, as on 60×76×90.
+- **DNS $u_\tau$ (secondary, not claimed):** C1 face, C2 face and C2 centre pass every gate.
+- **What it would change** (not a claim): 96 000 cells per box instead of 410 400, and Δt about 0.28 instead of 0.175, i.e. about 6.8×
+  fewer cell-steps per unit of simulated time. A speedup is quoted only from scorecard v7, with its own pre-registration.
 
 ## Open
 - The common outer $u'^+$ deficit of refined LES in this case, in both codes.
