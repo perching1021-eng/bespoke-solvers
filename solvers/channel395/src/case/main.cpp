@@ -14,9 +14,10 @@
 //   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
 //                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
-//            run.node_blocks    false           A-038: each node holds a compact block of the process grid (core::makeDecomp:
+//            run.node_blocks    true            A-038: each node holds a compact block of the process grid (core::makeDecomp:
 //                                               the tiling block with the fewest off-node neighbour messages); results bitwise the
-//                                               same (Cartesian ranks keep their coordinates; only the process holding each changes)
+//                                               same (Cartesian ranks keep their coordinates; only the process holding each changes);
+//                                               one node holding the grid, or nodes of unequal size: MPI's default order
 //            run.node_size      0               A-038: 0 = the real nodes (MPI_COMM_TYPE_SHARED); N = virtual nodes of N consecutive
 //                                               ranks (exercises the mapping on one machine). With either key the log and run.json
 //                                               give the off-node neighbour messages per exchange, this placement and MPI's default
@@ -180,7 +181,7 @@ int run(Env& env) {
         ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
     }
     o.px = int(cfg.get<long>("run.px", 0));
-    o.place.blocks = cfg.get<bool>("run.node_blocks", o.place.blocks);
+    o.place.blocks = cfg.get<bool>("run.node_blocks", true);   // A-038: on by default (bitwise neutral; lab-4 job 369)
     o.place.nodeSize = int(cfg.get<long>("run.node_size", 0));
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
