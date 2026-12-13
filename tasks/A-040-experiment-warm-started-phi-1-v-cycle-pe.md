@@ -1,7 +1,7 @@
 ---
 id: A-040
 title: Experiment: warm-started phi, 1 V-cycle per solve (card warm-start-pressure-correction; residual-ratio test first, then ADR-0003 gates)
-status: claimed
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src/core
@@ -31,3 +31,4 @@ Card: kb/techniques/warm-start-pressure-correction.md (shortlist A-037 section, 
 - 2026-12-13 12:57 UTC aniruddh: created
 - 2026-12-13 13:05 UTC aniruddh: LOW PRIOR (2026-12-13 13:20 UTC): A-012 measured the existing warm starts (poisson.mg_guess previous/scaled = previous STAGE's increment) as worse than zero: 1.67 cycles to tol 1e-1 vs 1.00 (a012-mg-round3-m60x76x90-lab-12900k-2). Only the same-stage previous-step guess is untested; it needs one stored phi per stage. Step 1 (residual ratio) decides cheaply; expect a rejection. Re-ranked 4th (PR #133).
 - 2026-12-13 14:03 UTC aniruddh: claimed
+- 2026-12-13 14:03 UTC aniruddh: claimed -> done -- REJECTED at step 1 (d1 job 375, record a040-step1-probe-rejected): same-stage previous-step guess median ||r-Lg||/||r|| 0.547 (best-scaled 0.523; min 0.41 of 1197) vs 0.12 needed; previous-solve guess 2.9 (worse than zero, = A-012). Probe code on branch aniruddh/A-040-probe (6d10881), not merged; kb PR #138
