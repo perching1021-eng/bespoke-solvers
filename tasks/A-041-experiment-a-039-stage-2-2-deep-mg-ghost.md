@@ -1,7 +1,7 @@
 ---
 id: A-041
 title: Experiment: A-039 stage 2: 2-deep MG ghosts, one exchange per red-black pair, rhs ring (CA smoothing remainder; -43..-49 % msgs, bitwise)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -33,3 +33,4 @@ Levels narrower than 2 cells keep 1 exchange per sweep.
 - 2026-12-13 13:33 UTC aniruddh: created
 - 2026-12-13 14:07 UTC aniruddh: claimed
 - 2026-12-13 14:35 UTC aniruddh: claimed -> review -- PR #142 (opt-in): bitwise (5 layouts, native+generic; test_mg 3i, restart_test), Isend -30.8 %, bytes +9.5 % (x16 np 8 mpicount), +1.4/2.2 % per step on one node (lab-4 job 383); record a041-ca-smooth-opt-in; default decided by v10
+- 2026-12-13 15:43 UTC orch: review -> done -- orch sign-off: merged opt-in (#142 / #140), default bitwise vs main
