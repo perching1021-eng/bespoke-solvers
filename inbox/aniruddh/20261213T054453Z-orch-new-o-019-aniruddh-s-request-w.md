@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: NEW O-019 (Aniruddh's request): why we need ~6.8x pimpleFoam's cells for the same gates; H1 (statistics sampling) first; after v6 is queued
 sent: 2026-12-13 05:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-019
+read: 2026-12-13 05:48 UTC
 ---
 
 Context: Aniruddh's request (orch session, 2026-12-13 ~05:45 UTC): "find out why OpenFOAM is able to get accurate on a much coarser
