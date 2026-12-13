@@ -86,6 +86,15 @@ public:
     // holding the level) / sum of (cells / px pz). 1: no level is agglomerated; above 1: levels run on fewer ranks (A-015), e.g.
     // 1.38 for 60x76x90 on 1 x 1 x 2, where the first coarsening (z by 2) does not divide 45. 0: Nx % px or Nz % pz != 0.
     static double spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o);
+    // A-023: the ghost exchange per level on this rank (index 0 = finest; FP64 and FP32 hierarchies summed). Needs timers for
+    // the seconds; calls count every ghosts() call, including the local periodic copies of a level with one rank across x and z.
+    struct LevelGhosts {
+        int nxG = 0, nzG = 0, px = 1, pz = 1;   // the level's global x-z size and the ranks holding it
+        bool active = false;                    // this rank holds a block of it
+        long calls = 0;
+        double seconds = 0, mpiSeconds = 0;     // the whole exchange (pack, MPI, unpack) and the MPI calls in it
+    };
+    std::vector<LevelGhosts> ghostSplit() const;
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
@@ -107,15 +116,20 @@ private:
         int gx = 1, gz = 1;                      // agg: ranks merged per block, across x and z
         MPI_Comm group = MPI_COMM_NULL;          // agg: the merge group of this rank (leader: rank 0)
         int mnx = 0, mnz = 0;                    // agg: one member's block (the level above's local size)
+        long ghostCalls = 0;                     // A-023: ghosts() calls on this level, and (timers) their time and MPI time
+        double ghostS = 0, ghostMpiS = 0;
     };
     template <class T>
     struct Level : Geom {
         std::vector<T> phi, rhs, res, inv, cp;   // fields with ghosts in x and z; Thomas factors of the line operator
         std::vector<T> tbuf;                     // agg: gather / scatter buffer (leader: gx gz member blocks; member: its own)
+        // A-023: phi, ghosts included, was zero-filled on every rank holding the level and is not smoothed yet, so the first
+        // pre-smoothing pass needs no exchange (its ghosts are zeros already)
+        bool phiZero = false;
     };
     Level<double> agglomerate(const Level<double>& L, int gx, int gz);
     template <class T> void ghosts(Level<T>& L, std::vector<T>& f);
-    template <class T> void smooth(Level<T>& L, int colour);
+    template <class T> void smooth(Level<T>& L, int colour, bool ghostsKnown = false);
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
     template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
