@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 18:21 UTC (aniruddh)_
+_Updated: 2026-12-13 18:20 UTC (aniruddh)_
 
 ## Now (overnight; STOP 01:30 UTC, orch places `.collab/coord/STOP`)
 ### 1. Scorecard v8 CANDIDATE = D1 (60x50x48) + momentum.reciprocal: DONE, sent to orch 18:19 for verification
