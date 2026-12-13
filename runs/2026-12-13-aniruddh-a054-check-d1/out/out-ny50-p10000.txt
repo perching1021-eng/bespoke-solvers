@@ -1,0 +1,23 @@
+grid 320x50x384, Lx 800, Lz 400, dx 2.5, dz 1.04167, ranks 4 (2 x 1 x 2)
+FP64 levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1
+FP64  cycles  1 relres 8.0417e-07 factor 0.0000
+FP64  cycles  2 relres 6.5490e-08 factor 0.0814
+FP64  cycles  3 relres 7.0769e-09 factor 0.1081
+FP64  cycles  4 relres 8.1878e-10 factor 0.1157
+FP64  cycles  5 relres 1.0560e-10 factor 0.1290
+FP64  cycles  6 relres 1.5726e-11 factor 0.1489
+FP64  cycles  7 relres 2.6163e-12 factor 0.1664
+FP64  cycles  8 relres 4.6490e-13 factor 0.1777
+FP64  cycles  9 relres 8.5946e-14 factor 0.1849
+FP64  cycles 10 relres 1.6308e-14 factor 0.1897
+mixed levels: 320x50x384 > 320x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1 (FP64 from level 4, mg_fp64_shift)
+mixed cycles  1 relres 8.0605e-07 factor 0.0000
+mixed cycles  2 relres 6.5481e-08 factor 0.0812
+mixed cycles  3 relres 7.0734e-09 factor 0.1080
+mixed cycles  4 relres 8.1789e-10 factor 0.1156
+mixed cycles  5 relres 1.0539e-10 factor 0.1289
+mixed cycles  6 relres 1.5679e-11 factor 0.1488
+mixed cycles  7 relres 2.6056e-12 factor 0.1662
+mixed cycles  8 relres 4.6247e-13 factor 0.1775
+mixed cycles  9 relres 8.5397e-14 factor 0.1847
+mixed cycles 10 relres 1.6184e-14 factor 0.1895
