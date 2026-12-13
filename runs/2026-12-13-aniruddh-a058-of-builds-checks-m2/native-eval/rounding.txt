@@ -1,0 +1,2 @@
+time 4: 60000 cells, max|dU| 2.538e-06, max|U| 0.1927, ratio 1.317e-05 (rule <= 1e-6: FAIL)
+bitwise identical: False

@@ -1,0 +1,87 @@
+== of-native-build-m2/log.Allwmake (tail)
+    dep: freeSurfacePressureFvPatchScalarField.C
+    dep: freeSurfaceVelocityFvPatchVectorField.C
+    dep: pointHistory.C
+    dep: writeFreeSurface.C
+    Ctoo: interfaceTrackingFvMesh.C
+    Ctoo: freeSurfacePointDisplacement.C
+    Ctoo: freeSurfacePressureFvPatchScalarField.C
+    Ctoo: freeSurfaceVelocityFvPatchVectorField.C
+    Ctoo: pointHistory.C
+    Ctoo: writeFreeSurface.C
+    link: /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/lib/libinterfaceTrackingFvMesh.so
+========================================
+Done OpenFOAM libraries
+========================================
+./Allwmake: 70: applications/Allwmake: not found
+== of-native-build-m2/native-arch.txt
+  -march=                     		alderlake
+  -mtune=                     		alderlake
+== of-native-build-m2/opt-before.md5
+328425d7cac63048cff9f4126372312e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam
+619f361e547983fdcf43ed0958ed355e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+== of-native-build-m2/rules.txt
+c++DBUG     =
+c++OPT      = -march=native -O3
+
+ROUNDING_MATH = -frounding-math
+cDBUG       =
+cOPT        = -march=native -O3
+== of-native-build-m2/wm.txt
+WM_OPTIONS=linux64GccDPInt32OptNative
+== of-spdp-build-m2/log.Allwmake (tail)
+    dep: freeSurfacePressureFvPatchScalarField.C
+    dep: freeSurfaceVelocityFvPatchVectorField.C
+    dep: pointHistory.C
+    dep: writeFreeSurface.C
+    Ctoo: interfaceTrackingFvMesh.C
+    Ctoo: freeSurfacePointDisplacement.C
+    Ctoo: freeSurfacePressureFvPatchScalarField.C
+    Ctoo: freeSurfaceVelocityFvPatchVectorField.C
+    Ctoo: pointHistory.C
+    Ctoo: writeFreeSurface.C
+    link: /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccSPDPInt32Opt/lib/libinterfaceTrackingFvMesh.so
+========================================
+Done OpenFOAM libraries
+========================================
+./Allwmake: 70: applications/Allwmake: not found
+== of-spdp-build-m2/opt-before.md5
+328425d7cac63048cff9f4126372312e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam
+619f361e547983fdcf43ed0958ed355e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+== of-spdp-build-m2/wm.txt
+WM_OPTIONS=linux64GccSPDPInt32Opt
+== of-apps-build-m2/log.Allwmake-linux64GccDPInt32OptNative (tail)
+========================================
+
+
+2026-12-14 04:47:36 +0530
+========================================
+  OpenFOAM-v2606
+  Gcc system compiler
+  linux64GccDPInt32OptNative, with SYSTEMOPENMPI sys-openmpi
+
+  api = 2606
+  patch = 0
+  bin = 282 entries
+  lib = 145 entries
+
+========================================
+== of-apps-build-m2/log.Allwmake-linux64GccSPDPInt32Opt (tail)
+========================================
+
+
+2026-12-14 05:00:57 +0530
+========================================
+  OpenFOAM-v2606
+  Gcc system compiler
+  linux64GccSPDPInt32Opt, with SYSTEMOPENMPI sys-openmpi
+
+  api = 2606
+  patch = 0
+  bin = 282 entries
+  lib = 145 entries
+
+========================================
+== of-apps-build-m2/opt-before.md5
+328425d7cac63048cff9f4126372312e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam
+619f361e547983fdcf43ed0958ed355e  /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so

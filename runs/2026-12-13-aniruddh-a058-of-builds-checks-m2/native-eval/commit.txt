@@ -1,0 +1,2 @@
+defa82e bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned serie
+52785b5 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 step

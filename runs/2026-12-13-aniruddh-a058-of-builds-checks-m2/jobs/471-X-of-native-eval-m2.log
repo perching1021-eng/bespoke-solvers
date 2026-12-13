@@ -1,0 +1,14 @@
+== 471-X-of-native-eval-m2 slot X start 2026-12-13T23:33:02Z load 0.78
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam: OK
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so: OK
+defa82e bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned serie
+52785b5 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 step
+Opt: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+OptNative: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/lib/libfiniteVolume.so
+== (1) rounding check 2026-12-13T23:33:04Z
+rnd Opt rc=0
+rnd OptNative rc=0
+time 4: 60000 cells, max|dU| 2.538e-06, max|U| 0.1927, ratio 1.317e-05 (rule <= 1e-6: FAIL)
+bitwise identical: False
+rounding check did not pass: STOP (no timing, no accuracy)
+== 471-X-of-native-eval-m2 end 2026-12-13T23:33:10Z rc=1

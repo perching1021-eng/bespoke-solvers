@@ -1,0 +1,22 @@
+== 470-X-of-apps-build-m2 slot X start 2026-12-13T23:02:59Z load 0.02
+== linux64GccDPInt32OptNative build start 2026-12-13T23:03:00Z
+linux64GccDPInt32OptNative Allwmake rc=0
+== linux64GccDPInt32OptNative build end 2026-12-13T23:17:36Z
+linux64GccDPInt32OptNative: 282 binaries, 151 libraries (DP Opt: 282, 151)
+0
+  lib = 145 entries
+
+========================================
+== linux64GccSPDPInt32Opt build start 2026-12-13T23:17:37Z
+linux64GccSPDPInt32Opt Allwmake rc=0
+== linux64GccSPDPInt32Opt build end 2026-12-13T23:30:57Z
+linux64GccSPDPInt32Opt: 282 binaries, 151 libraries (DP Opt: 282, 151)
+0
+  lib = 145 entries
+
+========================================
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam: OK
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so: OK
+DP Opt platform unchanged
+end 2026-12-13T23:30:58Z
+== 470-X-of-apps-build-m2 end 2026-12-13T23:30:58Z rc=0

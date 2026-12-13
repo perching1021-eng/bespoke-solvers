@@ -1,0 +1,25 @@
+== 467-X-of-spdp-build-m2 slot X start 2026-12-13T22:11:54Z load 0.36
+WM_OPTIONS=linux64GccSPDPInt32Opt
+== build start 2026-12-13T22:11:55Z
+Allwmake rc=127
+== build end 2026-12-13T22:46:38Z
+ls: cannot access '/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccSPDPInt32Opt/bin/pimpleFoam': No such file or directory
+MISSING pimpleFoam
+MISSING blockMesh
+MISSING decomposePar
+MISSING renumberMesh
+MISSING foamDictionary
+MISSING reconstructPar
+MISSING mapFields
+MISSING postProcess
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam: OK
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so: OK
+DP Opt platform unchanged
+1
+    link: /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccSPDPInt32Opt/lib/libinterfaceTrackingFvMesh.so
+========================================
+Done OpenFOAM libraries
+========================================
+./Allwmake: 70: applications/Allwmake: not found
+end 2026-12-13T22:46:39Z
+== 467-X-of-spdp-build-m2 end 2026-12-13T22:46:39Z rc=0

@@ -1,0 +1,18 @@
+DP: 20 steps, 100 solves, 40 continuity lines
+  Ux: iterations max 3 median 3, final residual max 2.701e-06
+  Uy: iterations max 4 median 3, final residual max 6.186e-06
+  Uz: iterations max 4 median 3, final residual max 5.505e-06
+  p: iterations max 2 median 1, final residual max 4.676e-02
+  pFinal: iterations max 7 median 5, final residual max 9.396e-07
+  continuity sum local: max over all correctors 3.249e-05, max after the final corrector 1.224e-09, last 3.998e-10
+SPDP: 20 steps, 100 solves, 40 continuity lines
+  Ux: iterations max 3 median 3, final residual max 2.710e-06
+  Uy: iterations max 4 median 3, final residual max 6.212e-06
+  Uz: iterations max 4 median 3, final residual max 5.519e-06
+  p: iterations max 2 median 1, final residual max 4.769e-02
+  pFinal: iterations max 7 median 5, final residual max 8.753e-07
+  continuity sum local: max over all correctors 3.289e-05, max after the final corrector 1.345e-08, last 1.331e-08
+steps 20 in both: PASS (20, 20)
+SPDP solves at maxIter 1000: 0 (PASS)
+continuity max SPDP / DP: all correctors 1.01, final corrector 10.99 (rule both <= 10: FAIL)
+SOLVE CHECK: FAIL

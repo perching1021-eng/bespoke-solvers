@@ -1,0 +1,25 @@
+== 465-X-of-native-build-m2 slot X start 2026-12-13T21:30:31Z load 0.05
+WM_OPTIONS=linux64GccDPInt32OptNative
+== build start 2026-12-13T21:30:31Z
+Allwmake rc=127
+== build end 2026-12-13T22:08:02Z
+ls: cannot access '/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/bin/pimpleFoam': No such file or directo
+MISSING pimpleFoam
+MISSING blockMesh
+MISSING decomposePar
+MISSING renumberMesh
+MISSING foamDictionary
+MISSING reconstructPar
+MISSING mapFields
+MISSING postProcess
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam: OK
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so: OK
+Opt platform unchanged
+1
+    link: /home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/lib/libinterfaceTrackingFvMesh.so
+========================================
+Done OpenFOAM libraries
+========================================
+./Allwmake: 70: applications/Allwmake: not found
+end 2026-12-13T22:08:03Z
+== 465-X-of-native-build-m2 end 2026-12-13T22:08:03Z rc=0
