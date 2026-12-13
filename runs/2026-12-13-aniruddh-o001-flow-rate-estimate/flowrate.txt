@@ -1,0 +1,4 @@
+tutorial: nu 2e-05, Ubar 0.1335 -> Re_b (2 delta) 13350
+MKM: y/delta 0..1 (129 points), U_b+ 17.5448 -> Re_b 13764
+tutorial / MKM flow rate: 0.9700 (-3.0 %)
+implied Re_tau (Dean exponent 0.875, ESTIMATE): 381.9
