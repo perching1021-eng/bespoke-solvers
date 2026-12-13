@@ -26,3 +26,4 @@ updated: 2026-12-13
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
 - 2026-12-13 18:33 UTC aniruddh: claimed
+- 2026-12-13 18:35 UTC aniruddh: Step 1 SURVIVES (record a046-momentum-roofline): with momentum.reciprocal on, momentum is DRAM-bound at x16 np 4 (23.3 core-ns/cell-stage vs 7.6-8.0 in cache; implied 84-96 % of 32.9 GB/s triad at 162-184 B/cell-stage); key off it was division-bound (22-30 ns). This also explains the v8 candidate's x16 np 4 miss. Next slice (pre-registered in the record): FP32 RK tendencies only (R_new/R_old float): momentum -20..-26 % and step -7..-9 % at x16 np 4.
