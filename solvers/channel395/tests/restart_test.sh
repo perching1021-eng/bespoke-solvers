@@ -6,6 +6,7 @@
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
+# Also (A-042): poisson.reductions_fused true vs false, NOT bitwise (below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
 #   bash tests/restart_test.sh
@@ -122,6 +123,51 @@ PY
       printf 'PASS  wale-simd ranks=%-2s (rows under omp simd vs scalar loop after 12 steps: max |diff| %s <= 1e-12)\n' "$n" "$diff"
     else
       printf 'FAIL  wale-simd ranks=%-2s (restart.bin max |diff| %s > 1e-12: %s/on vs %s/off)\n' "$n" "$diff" "$d" "$d"
+      fail=1
+    fi
+  fi
+done
+# A-042: poisson.reductions_fused (multigrid, flow-rate forcing): the bulk sum rides on the solver's last all-reduce. Not bitwise (the
+# bulk is summed from u before the projection's correction, whose periodic-x gradient sums to 0 only up to rounding), so: the key takes
+# effect, the two restart.bin agree to 1e-12 absolute after 12 steps from laminar, and all-reduces per step drop by exactly one per
+# projection (3 with a projection per stage, 1 with time.pressure_stages=last).
+for c in 1:mg:3 4:mg:3 4:mg-last:1; do
+  IFS=: read -r n sv want <<< "$c"
+  d=$out/red-np$n-$sv
+  rm -rf "$d"
+  mkdir -p "$d/on" "$d/off"
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2)
+  [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
+  ok=1
+  for f in on off; do
+    v=true; [ "$f" = off ] && v=false
+    # shellcheck disable=SC2086
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+      -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.reductions_fused=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+  done
+  if [ $ok -eq 0 ]; then
+    printf 'FAIL  reductions-fused-%-7s ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$sv" "$n" "$d"
+    fail=1
+  elif ! grep -q "Reductions: the flow-rate bulk rides" "$d/on/stdout.txt" || grep -q "Reductions: the flow-rate bulk rides" "$d/off/stdout.txt"; then
+    printf 'FAIL  reductions-fused-%-7s ranks=%-2s (the key did not take effect)\n' "$sv" "$n"
+    fail=1
+  else
+    res=$(python3 - "$d/on" "$d/off" "$want" <<'PY'
+import json, sys
+from array import array
+a, b = array("d"), array("d")
+a.frombytes(open(sys.argv[1] + "/restart.bin", "rb").read())
+b.frombytes(open(sys.argv[2] + "/restart.bin", "rb").read())
+diff = max(abs(x - y) for x, y in zip(a, b)) if len(a) == len(b) and a else float("inf")
+r = [json.load(open(x + "/run.json"))["results"]["allreduces_per_step"] for x in sys.argv[1:3]]
+ok = diff <= 1e-12 and abs((r[1] - r[0]) - float(sys.argv[3])) < 1e-9
+print(("ok" if ok else "bad") + f" max |diff| {diff:.1e}, all-reduces per step {r[1]:g} -> {r[0]:g}")
+PY
+)
+    if [[ "$res" == ok* ]]; then
+      printf 'PASS  reductions-fused-%-7s ranks=%-2s (fused vs separate after 12 steps: %s <= 1e-12; -%s per step)\n' "$sv" "$n" "${res#ok }" "$want"
+    else
+      printf 'FAIL  reductions-fused-%-7s ranks=%-2s (%s; want <= 1e-12 and -%s per step: %s/on vs %s/off)\n' "$sv" "$n" "${res#bad }" "$want" "$d" "$d"
       fail=1
     fi
   fi

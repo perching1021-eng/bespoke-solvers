@@ -100,16 +100,26 @@ void Channel::nuGhosts() {
 //  - p += phi on the interior is done in the correction loop, which already reads phi (the ghosts get it in a thin loop after);
 //  - with flow-rate forcing, this rank's bulk() sum is taken row by row right after each corrected row of u is written, in
 //    bulk()'s order (k, j, i), so step() can skip bulk()'s separate pass over u.
+// A-042 (P_.reductionsFused, multigrid + flow-rate forcing): the bulk is summed from u BEFORE the correction instead, in the
+// divergence rows (the solver's row order is bulk()'s, k then j), and the solver adds it to its last reduction, so step() needs no
+// all-reduce of its own: 3 fewer per step. The correction's x gradient telescopes to 0 over periodic x, so the two sums differ
+// only by rounding; phi and the correction are bitwise unchanged.
 void Channel::project(double adt) {
     core::exchange(U, d_);   // the divergence needs the +1 neighbours (faces only)
     const Field &u = U[0], &v = U[1], &w = U[2];
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     const bool fused = P_.projectionFused;
+    const bool redBulk = P_.reductionsFused && mg_ && P_.forcing == Forcing::FlowRate;   // A-042
+    double bStar = 0;   // A-042: this rank's bulk() sum of u before the correction
     auto divRow = [&](int j, int k, double* D) {
         const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
         for (int i = 0; i < n0; ++i) {
             const double vt = topRow ? 0.0 : v(i, j + 1, k);
             D[i] = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) + (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
+        }
+        if (redBulk) {
+            const double* U0 = &u(0, j, k);
+            for (int i = 0; i < n0; ++i) bStar += U0[i] * dy(j);
         }
     };
     if (!(fused && mg_))
@@ -118,15 +128,15 @@ void Channel::project(double adt) {
     const double ts = MPI_Wtime();
     if (mg_) {   // phi is the pressure increment over the stage: scale the previous one by the stage-length ratio
         const double gs = P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0;
-        if (fused) mg_->solve(core::PoissonMG::RowFn(divRow), phi_, gs);
-        else mg_->solve(div_, phi_, gs);
+        if (fused) mg_->solve(core::PoissonMG::RowFn(divRow), phi_, gs, redBulk ? &bStar : nullptr, redBulk ? 1 : 0);
+        else mg_->solve(div_, phi_, gs, redBulk ? &bStar : nullptr, redBulk ? 1 : 0);
         mgLastAdt_ = adt;
     }
     else poisson_->solve(div_, phi_);
     timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);
     Field &uu = U[0], &vv = U[1], &ww = U[2];
-    const bool sumBulk = fused && P_.forcing == Forcing::FlowRate;
+    const bool sumBulk = fused && P_.forcing == Forcing::FlowRate && !redBulk;
     double bs = 0;
     for (int k = 0; k < n2; ++k)
         for (int j = 0; j < n1; ++j) {
@@ -163,6 +173,8 @@ void Channel::project(double adt) {
             }
     bulkSum_ = bs;
     bulkFresh_ = sumBulk;
+    bulkGlobal_ = bStar;   // the global sum after the solve (A-042)
+    bulkGlobalFresh_ = redBulk;
 }
 
 // §7: WALE (Nicoud & Ducros 1999) in OpenFOAM's form (WALE.C):
@@ -257,6 +269,7 @@ void Channel::step() {
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
         bulkFresh_ = false;   // A-032: only a projection in this stage makes bulkSum_ current (init's project() included)
+        bulkGlobalFresh_ = false;   // A-042: likewise bulkGlobal_
         double t0 = MPI_Wtime();
         fillGhosts();
         double t1 = MPI_Wtime();
@@ -296,8 +309,10 @@ void Channel::step() {
         }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
             // A-032: if this stage projected, project() already summed bulk()'s terms in bulk()'s order
-            const double shift = P_.Ubar - (bulkFresh_ ? bulkOf(bulkSum_) : bulk());
+            const double shift = P_.Ubar - (bulkGlobalFresh_ ? bulkGlobal_ / bulkNorm()
+                                                             : (bulkFresh_ ? bulkOf(bulkSum_) : bulk()));
             bulkFresh_ = false;
+            bulkGlobalFresh_ = false;
             for (double& x : U[0].v) x += shift;
             shiftSum += shift;
         }
@@ -320,7 +335,11 @@ double Channel::bulk() {
 }
 
 double Channel::bulkOf(double localSum) {
-    return core::gSum(localSum, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length);
+    return core::gSum(localSum, d_) / bulkNorm();
+}
+
+double Channel::bulkNorm() const {
+    return double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length;
 }
 
 double Channel::maxDiv() {

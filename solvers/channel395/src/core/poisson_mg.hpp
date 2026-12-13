@@ -67,12 +67,16 @@ public:
 
     // rhs: interior read (X layout). phi: interior set; ghosts untouched (exchange them after). guessScale: with warm, the first
     // iterate is guessScale x the previous solution (e.g. the ratio of RK stage lengths for a pressure increment).
-    void solve(const Field& rhs, Field& phi, double guessScale = 1.0);
+    void solve(const Field& rhs, Field& phi, double guessScale = 1.0, double* sumAlso = nullptr, int nAlso = 0);   // sumAlso: below
     // A-032: the same solve with the rhs produced one x row at a time: rhsRow(j, k, row) writes the n[0] interior values of row
     // (j, k) into row, in place of rhs(0..n[0]-1, j, k). Lets the caller compute the rhs straight into the solver's own array (no
     // rhs Field written and read back). Results are bitwise those of solve(Field) on a Field holding the same values.
     using RowFn = std::function<void(int j, int k, double* row)>;
-    void solve(const RowFn& rhsRow, Field& phi, double guessScale = 1.0);
+    // A-042: sumAlso[0..nAlso) (nAlso <= kMaxAlso) are summed over all ranks in the solve's last reduction instead of one of their own,
+    // and replaced by the global sums. They are read after the rhs rows are written (rhsRow may accumulate into them) and before the
+    // last reduction; phi is bitwise the same as without them.
+    static constexpr int kMaxAlso = 4;
+    void solve(const RowFn& rhsRow, Field& phi, double guessScale = 1.0, double* sumAlso = nullptr, int nAlso = 0);
 
     // Counters over all solves so far (this rank).
     long solves() const { return solves_; }
