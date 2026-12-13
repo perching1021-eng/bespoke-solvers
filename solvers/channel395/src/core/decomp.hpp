@@ -34,7 +34,7 @@ struct NodeInfo {          // what makeDecomp found and did (set when blocks or 
 // coordinates): each rank sends 2 per direction with dims > 1 (wrapping where periodic, none across a non-periodic boundary).
 long offNodeMessages(std::array<int, 3> dims, std::array<bool, 3> periodic, const int* nodeOfRank, long* total = nullptr);
 // The node block with the fewest off-node messages per exchange that tiles dims (b_k divides dims_k, product nodeSize); a block
-// spanning a whole periodic direction sends nothing off-node across it. false: none tiles.
+// spanning a whole direction sends nothing off-node across it (one node holding the whole grid: the default order). false: none tiles.
 bool chooseNodeBlock(std::array<int, 3> dims, std::array<bool, 3> periodic, int nodeSize, std::array<int, 3>& block);
 // The Cartesian rank of local rank l on node n with that block (nodes tile the grid row-major, local ranks the block row-major).
 int nodeBlockRank(std::array<int, 3> dims, std::array<int, 3> block, int node, int local);

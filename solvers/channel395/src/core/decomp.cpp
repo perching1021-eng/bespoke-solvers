@@ -38,6 +38,7 @@ long offNodeMessages(std::array<int, 3> dims, std::array<bool, 3> periodic, cons
 }
 
 bool chooseNodeBlock(std::array<int, 3> dims, std::array<bool, 3> periodic, int nodeSize, std::array<int, 3>& block) {
+    (void)periodic;   // the cost below holds either way (kept for callers that state the grid's periodicity)
     long best = -1;
     for (int b0 = 1; b0 <= dims[0]; ++b0) {
         if (dims[0] % b0 || nodeSize % b0) continue;
@@ -46,9 +47,10 @@ bool chooseNodeBlock(std::array<int, 3> dims, std::array<bool, 3> periodic, int 
             const int b2 = nodeSize / (b0 * b1);
             if (b2 > dims[2] || dims[2] % b2) continue;
             const int b[3] = {b0, b1, b2};
-            long cost = 0;   // off-node messages per node per exchange: 2 faces of nodeSize / b_k ranks per cut direction
+            long cost = 0;   // off-node messages per node per exchange: 2 faces of nodeSize / b_k ranks per cut direction (a block
+                             // spanning a whole direction cuts nothing: periodic neighbours wrap onto the node, walls have none)
             for (int k = 0; k < 3; ++k)
-                if (dims[k] > 1 && !(b[k] == dims[k] && periodic[k])) cost += 2L * nodeSize / b[k];
+                if (b[k] < dims[k]) cost += 2L * nodeSize / b[k];
             if (best < 0 || cost < best) {
                 best = cost;
                 block = {b0, b1, b2};
