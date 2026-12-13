@@ -1,0 +1,10 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=1 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a026ab/x16-n1-A-r1
+[     0.001s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 1, modelled halo 0 ms/step, multigrid span 1.00 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+[     0.001s r0 INFO ] process grid (multigrid): 1 x 1 x 1, multigrid span 1.00
+[     0.292s r0 INFO ] Poisson: multigrid, levels 240x76x360 > 240x76x180 > 120x76x90 > 60x76x45 > 30x76x15 > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed)
+[     0.292s r0 INFO ] channel395: mesh 240x76x360, ranks 1 (process grid 1x1x1), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.592s r0 INFO ] initial: bulk 0.133500  max|div| 1.60e-02  rms|div| 1.57e-03  CFL 1.684
+[     0.592s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    69.688s r0 INFO ]       60      12.26  0.968  0.1335000  7.9942e-06  0.002827  0.002834  5.44e-05  5.69e-06  1151.59
+[    69.894s r0 INFO ] time per step 1155.778 ms over 50 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 40.2 messages, 16241.1 kB; 0.0 all-to-alls (0.0 kB); 7.1 global reductions (incl. logging)
+[    69.941s r0 INFO ] done in 69.941 s; wrote /home/aniruddhs/bespoke-solvers/results/a026ab/x16-n1-A-r1/run.json

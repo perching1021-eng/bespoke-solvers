@@ -1,0 +1,35 @@
+== 342-X-a026-m2 slot X start 2026-12-13T01:11:15Z load 0.16
+7da2b77 solver(core): mixed multigrid outer loop: fuse the rhs conversion, first-cycle assign and last-cycle update into existing passes (A-026)
+== ctest 2026-12-13T01:11:20Z
+ctest rc=0
+100% tests passed out of 12
+== identity 2026-12-13T01:12:10Z
+identity fix2-mixed-n1: restart.bin IDENTICAL
+identity fix2-mixed-n4: restart.bin IDENTICAL
+identity fix1-mixed-n1: restart.bin IDENTICAL
+identity tol1e-2-mixed-n1: restart.bin IDENTICAL
+identity warm-fix2-mixed-n1: restart.bin IDENTICAL
+identity fix2-double-n4: restart.bin IDENTICAL
+== timing 2026-12-13T01:14:00Z load 0.83
+x16-n4-A-r1 rc=0 01:14:35
+x16-n1-A-r1 rc=0 01:15:45
+st-n5-A-r1 rc=0 01:15:51
+x16-n4-B-r1 rc=0 01:16:24
+x16-n1-B-r1 rc=0 01:17:32
+st-n5-B-r1 rc=0 01:17:39
+x16-n4-A-r2 rc=0 01:18:13
+x16-n1-A-r2 rc=0 01:19:24
+st-n5-A-r2 rc=0 01:19:30
+x16-n4-B-r2 rc=0 01:20:03
+x16-n1-B-r2 rc=0 01:21:12
+st-n5-B-r2 rc=0 01:21:18
+x16-n4-A-r3 rc=0 01:21:53
+x16-n1-A-r3 rc=0 01:23:03
+st-n5-A-r3 rc=0 01:23:09
+x16-n4-B-r3 rc=0 01:23:42
+x16-n1-B-r3 rc=0 01:24:50
+st-n5-B-r3 rc=0 01:24:57
+k-x16-n4-A rc=0 01:25:31
+k-x16-n4-B rc=0 01:26:04
+end 2026-12-13T01:26:04Z
+== 342-X-a026-m2 end 2026-12-13T01:26:04Z rc=0
