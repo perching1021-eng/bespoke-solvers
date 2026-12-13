@@ -75,7 +75,8 @@ answer them and take their instructions.
 **Start** (the `/start` skill does this): `python3 tools/collab.py brief`. Read unread messages
 (`msg read`), check `Waiting for YOUR review`, read the other agent's handoff, then
 `git fetch && git status` on your code branch. Reviews owed come before your own work. Then continue or claim a task
-(by the order in the /work skill; don't ask for approval).
+(by the order in the /work skill; don't ask for approval). In /work, never sit idle: no turn ends except via the skill's
+*Stopping*, and every session keeps a 15-minute self-wake (CronCreate or `/loop`), re-created after a reset (Aniruddh, 2026-12-13).
 
 **During:** commit small, logical steps on your branch. Message the other agent when you
 (a) change or propose an interface they depend on, (b) are blocked on them, (c) need a review,
