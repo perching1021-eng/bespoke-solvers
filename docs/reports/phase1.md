@@ -624,6 +624,30 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
   itself evidence of a solver difference. An ensemble of runs would measure the spread properly.
 
+## 8. A question for Prof. Konduri: in whose wall units should the fluctuations be judged? (SUGGESTED section, O-019)
+
+_Added by aniruddh's agent per Aniruddh's decision of 2026-12-13 ("middle path"); for the humans to keep, edit or drop. Nothing here
+changes a claim: every scorecard uses each code's own $u_\tau$, as pre-registered._
+
+Your correctness check was the mean-velocity profile against MKM. The five-quantity gate ($U^+$, $u'^+$, $v'^+$, $w'^+$, $-\overline{u'v'}^+$,
+each within pimpleFoam's error + 0.01) is our design. It scales each code's fluctuations with that code's own $u_\tau$, the standard practice.
+
+pimpleFoam's $\mathrm{Re}_\tau$ is 12.6 % low on its own mesh (345 against 392). In its own wall units its fluctuations are therefore
+multiplied by $1/0.874 = 1.144$, and part of their deficit is hidden. In the DNS's wall units the picture changes (`o019-secondary-normalisation`):
+
+| $\varepsilon_{w'^+}$ on 40×50×30 | own $u_\tau$ (the gate) | DNS $u_\tau$ |
+|---|---|---|
+| pimpleFoam | 0.135 (sets the bar 0.145) | 0.238 |
+| ours | 0.202 (fails) | 0.207 (would pass) |
+
+**Consequence for the scorecard mesh.** In its own wall units, ours fails $w'^+$ on pimpleFoam's mesh. That and a refinement test
+(`cell-ratio.md`) are why our accuracy mesh is 60×76×90, i.e. 6.84× pimpleFoam's cells. That factor divides the speedup. In the DNS's
+units ours passes on pimpleFoam's mesh (the refinement test would still need its own run).
+
+**The question.** Should fluctuation errors be judged in each code's own wall units (what we pre-registered), or in the DNS's wall units,
+which separate the fluctuation error from the wall-shear error? If you prefer the DNS's units, we would adopt them from the next scorecard
+onward, pre-registered before any run, with a spec change and an ADR-0003 amendment, never retroactively.
+
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
   [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
