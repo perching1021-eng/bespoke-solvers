@@ -1,29 +1,35 @@
-_Updated: 2026-12-13 13:02 UTC_
+_Updated: 2026-12-13 13:42 UTC (aniruddh)_
 
-## Now
-- **Scorecard v7 CLAIMABLE, verified by orch, the headline:** x16 np 4 15.39x d1 / 15.93x lab-4 on 40x50x48 (records scorecard-v7-a036, -r0, a036-v7-retime-d1-lab-12900k). Its spec sha is 00b403d0ac76.
-- **Spec sha is now aed6dc8d5f11.** #128 sets `projection.weak_boxes_per_rank: 4`; v9's rows are bit-identical with it (logged), and the v7 card is identical except the sha line. SPEC-CHANGE approved by orch.
-- **Merged today:**
-  - #126 (model weak guard);
-  - #129 (score §4: weak ratio NOT FORMED if boxes per rank differ);
-  - #127 (thermal precondition before every series, COOL_C 50 / COOL_WAIT 600).
-- **Projection v9 registered** (o017-layout-projection-v9): strong 12.5x (1e3) -> 4.4-4.8x (1e5-1e6), weak 10.7x flat, compute-only 15.3x. Absolute: o017-v9-absolute.
-- **Figure:** orch draws it for the PDF (outside the repo, no path). T-020 §5 keeps the v9 table.
-- **A-037 network scouting: done** (synchronous only; async parked by Aniruddh 2026-12-13).
-  - PR #130 (kb, docs-only) is on auto-merge: 8 new cards, 2 extended, and a shortlist section ranked by counts removed at 3e5-1e6 (not by the ASSUMED alpha/beta).
-  - Record a037-comm-counts-v9 (results/scout-comm: breakdown.py, audit.py, counts.py).
-  - Baseline per rank per step: 2152-2728 msgs (98 % MG halos), 1438-1726 critical-path rounds.
-- **PR #131 (protected, score.py):** thermal state per record in §3, plus a WARN on a throttle-count rise or TIMEOUT. Orch reviews and merges.
+## Now: overnight synchronous network stack (orch's plan, 13:27 UTC); never idle (15-min self-wake: CronCreate 4,19,34,49)
+- **A-039 stage 1 (review): PR #137, code, waiting for orch.**
+  - Coarse correction interpolated into the fine ghosts; `poisson.mg_ghost_interp`, default on.
+  - Bitwise: test 3g difference 0 on 10 layouts; restart.bin identical on 5 layouts; lab-2 + lab-4, native + generic builds.
+  - mpicount x16 np 8: Isend 952 → 856 per rank per step (−10.1 %). Record `a039-stage1-ghost-interp`.
+  - Lesson: GCC's `-ffp-contract=fast` breaks "bitwise by construction" across vector and scalar copies; `lerp2` = explicit `std::fma`.
+- **A-042 fused reductions (claimed, branch `aniruddh/A-042-fused-reductions`, f5e11ac; PR not opened yet).**
+  - The bulk is summed from u* before the correction and rides on the MG solve's last all-reduce (`sumAlso`), 7 → 4 per step.
+  - Key `poisson.reductions_fused`, default false until the gates pass. The CFL max stays separate: lagging dt is A-010's experiment.
+  - Jobs:
+    - lab-2: 364 (build, ctest with test_mg 3h + restart_test reductions-fused, mpicount), then 365 (accuracy refined C1-395r);
+    - d1: 366 (C1-395b);
+    - lab-4: 367 (C1-590).
+  - The accuracy runs are the v7 confirmation recipe (noise 0.29, = R2) with the key on, evaluated with `eval_a037.py` from record `a036-c1-confirmation-noise029/scripts`.
+  - If every gate passes: flip the default to true in the PR and open it (code, orch reviews).
+- **A-041 stage 2** (2-deep MG ghosts + rhs ring): next. **A-043** agg-16: low value, after.
+- **A-040 step 1** (same-stage warm residual ratio): needs code (one stored phi per stage); low prior.
+- **A-038:** card fixed (#135 merged). v9's −85 % had the wrong baseline; now −71 % vs MPI's default placement, 48 ranks/node ASSUMED. Off-node count check on one desktop still to do.
+- **v10 projection last**, with whatever merged (decision B 8 cells, compute-only ratio, counts vs mpicount).
 
-## Next (in order)
-1. **A-039 CA smoothing (2-deep ghosts + interpolation into ghosts).** Bitwise by design; −49 % MG messages by count. Claim it, implement in core/poisson_mg, then on lab machines run the bitwise compare, mpicount on job-354 blocks, and perf x16 np4 on d1/lab-4 with the thermal precondition.
-2. **A-040 warm phi, 1 cycle, step 1 only:** the initial-residual ratio warm/cold on a short v7 run (lab-2). Above 0.12 means reject.
-3. **A-038 node-aware placement:** bitwise, virtual-node off-node count, and a single-node no-regression check. The time gain waits for O-002.
-4. Every future v*proj script asserts equal weak boxes per rank for both codes (orch #126 item 2).
+## Open PRs
+- #134: harness re-push after the end line (code, orch).
+- #136: never-idle rule (docs, auto-merge).
+- #137: A-039 stage 1 (code, orch).
 
 ## Deadlines
-- O-018 ledger Tue 15 Dec 10:30 UTC; T-020 report Wed 16 Dec (PR #32 stays unmerged).
+- O-018 ledger: Tue 15 Dec 10:30 UTC.
+- T-020 report: Wed 16 Dec (PR #32 stays unmerged).
 
-## Machines
-- d1, lab-2, lab-4: idle. lab-3/lab-5: never use. Laptop: no computational runs.
-- Stale branches (#126 etc.): leave; Aniruddh prunes (git push --delete is denied in this session).
+## Facts
+- Lab hosts: results/remote.txt (`host:` d1, `host2:` lab-2, `host4:` lab-4). Never lab-3/lab-5, never the laptop for runs.
+- Queue: copy jobs to `results/queue/pending/` with `ssh 'cat > f' < f`; logs in `results/queue/logs/`.
+- run.dims for mg: `run.px=PX --set run.dims=1,0` (not "2,1,2").
