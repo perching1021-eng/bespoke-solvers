@@ -4,7 +4,10 @@
 - **Kind:** technique
 - **Evidence level:** claimed (an initial guess from the previous time level is textbook; incremental pressure in Tegze & Tóth, arXiv 1309.7128); our cycle data from A-012/A-015
 - **Novelty:** established idea; untested for our accuracy gates
-- **Status:** idea → queued (experiment task, A-037); gated by ADR-0009 (one **cold** cycle shifts the statistics)
+- **Status:** queued (A-040), **low prior**. Prior evidence is negative: A-012 measured the existing warm starts
+  (`poisson.mg_guess previous` / `scaled`: the previous **stage's** increment, optionally scaled) as **worse than zero**, 1.67 cycles
+  to tol $10^{-1}$ against 1.00 (`a012-mg-round3-m60x76x90-lab-12900k-2`; [halo-only-multigrid-pressure](halo-only-multigrid-pressure.md)).
+  The same-stage, previous-step guess proposed here is untested. Also gated by ADR-0009 (one **cold** cycle shifts the statistics).
 - **Predicted gain for channel395:** if one warm V(2,1) cycle reaches what two cold ones do, then at $3\cdot10^5$–$10^6$ ranks every multigrid
   count halves: **−49 % messages, −49 % neighbour rounds, −50 % group collectives (−44 to −45 % critical-path rounds), −36 %
   network bytes** per step
@@ -21,6 +24,8 @@ one cycle gives at least the two-cycle residual. Variant: extrapolate from two s
 ## When it applies (preconditions)
 - $\phi$ varies slowly from step to step relative to its size: fixed $\Delta t$ or slowly adapting, same RK stage coefficients.
 - Fixed-cycle operation (no tolerance check, so no extra reductions are added).
+- **The guess must beat zero.** It did not for the previous stage's increment (A-012), which suggests $\phi$ decorrelates within a
+  stage. The same stage one step back, with the same RK coefficient, is the remaining hope, with a low prior.
 - The accuracy gates (ADR-0003) must still pass. ADR-0009 measured that one cold cycle moves $U^+$, $\overline{uv}^+$ and $Re_\tau$ (Welch $t$ −3.5 to −4.1, `a012-spread-m60x76x90`). So the warm residual ratio decides, and it must be measured first.
 
 ## Expected gain and why
@@ -47,7 +52,10 @@ one cycle gives at least the two-cycle residual. Variant: extrapolate from two s
 2. If ≤ 0.12, run the ADR-0003 accuracy gates with `mg_max_cycles 1` warm against the v7 accuracy record, and do mpicount and perf on d1/lab-4.
 
 ## Used in our solvers
-Not yet. `pressure_stages=last` has its own `pressureGuess` (O-016), which is not this.
+- `poisson.mg_guess zero|previous|scaled` (A-012; `MgOptions::warm`): `previous` / `scaled` start from the previous solve, i.e. the
+  previous **stage**, and measured worse than zero.
+- The same-stage, previous-step guess needs one stored $\phi$ per stage (not built).
+- `pressure_stages=last` has its own `pressureGuess` (O-016), which is not this.
 
 ## References
 - G. Tegze, G. Tóth, arXiv 1309.7128 (GPU multigrid; incremental pressure $p^{n+1} = p^n + \delta p$; full text not read). https://arxiv.org/pdf/1309.7128
