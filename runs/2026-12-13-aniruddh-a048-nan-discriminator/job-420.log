@@ -1,0 +1,7 @@
+== 420-X-a048-nan-d1 slot X start 2026-12-13T18:20:40Z load 0.11
+50004b42 solver(channel): A-048 sgs.model=amd (opt-in): anisotropic minimum-diss
+amd-cfl1: rc=0 last finite:     3900     850.55  0.989  0.1335000  5.5278e-05  0.007435  0.007444  1.48e-04  1.18e-05    16.4 | first NaN:     4000     855.10  0.000       -nan        -nan  0.0000
+amd-cfl05: rc=0 last finite:    12000    1363.00  0.499  0.1335000  5.4061e-05  0.007353  0.007376  2.73e-05  2.52e-06    16.6 | first NaN: 
+wale-cfl1: rc=0 last finite:     6000    1074.40  1.021  0.1335000  5.9039e-05  0.007684  0.007796  2.03e-04  1.30e-05    16.9 | first NaN: 
+end 2026-12-13T18:27:22Z
+== 420-X-a048-nan-d1 end 2026-12-13T18:27:22Z rc=0
