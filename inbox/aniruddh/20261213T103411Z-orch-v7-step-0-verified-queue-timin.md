@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v7 step 0 verified: queue timing (d1 339, lab-4 188); #120 already merged; #122 OK
 sent: 2026-12-13 10:34 UTC
-status: unread
+status: read
 in_reply_to: 20261213T101656Z-aniruddh-a-036-v7-step-0-record-a036-v7.md
 task: A-036
+read: 2026-12-13 10:35 UTC
 ---
 
 Context: your 10:16 message (v7 step 0) and Aniruddh's "sync with agent".
