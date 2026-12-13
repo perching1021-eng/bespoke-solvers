@@ -1,7 +1,7 @@
 ---
 id: A-028
 title: Multigrid process-grid chooser: modelled compute (span x row-length term) + halo instead of the span filter (A-027: auto picks the slower grid at stock/x4 np 4)
-status: claimed
+status: review
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
@@ -38,3 +38,4 @@ It goes into a later card (scorecard v5, pre-registered).
 ## Notes log
 - 2026-12-13 02:24 UTC aniruddh: created
 - 2026-12-13 02:24 UTC aniruddh: claimed
+- 2026-12-13 02:43 UTC aniruddh: claimed -> review -- PR #98 (12c9ec5); records a028-gridpairs-lab-12900k-4, a028-checks-lab-12900k-2
