@@ -7,7 +7,7 @@ phase: 1d
 module: solvers/channel395/src/case
 depends: []
 created: 2026-12-12 by aniruddh
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Goal
@@ -36,3 +36,4 @@ Sprint O-014: only after a first CLAIMABLE scorecard, and any adopted change re-
 
 ## Notes log
 - 2026-12-12 02:36 UTC aniruddh: created
+- 2026-12-13 12:57 UTC aniruddh: A-037 (2026-12-13): on the multigrid route the CFL max can be FUSED into stage 3's bulk all-reduce with no lag (exact: max(m+ + s/dx, m- - s/dx), card global-reductions-per-step); that removes it outright, so it supersedes the lagged Iallreduce. Global all-reduces 7 -> 3 with the mean-shift fusion. Small by counts (-4 to -6 % critical-path rounds at 3e5-1e6).
