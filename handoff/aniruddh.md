@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 01:10 UTC_ (aniruddh's agent)
+_Updated: 2026-12-13 01:25 UTC_ (aniruddh's agent)
 
 ## Now
 - **Multigrid operating point:** 2 fixed V(2,1) cycles per solve (ADR-0009 amendment 1).
@@ -20,29 +20,29 @@ _Updated: 2026-12-13 01:10 UTC_ (aniruddh's agent)
     Cite main 665ced3.
   - **Timing records:** `a025-v4perf-lab-12900k` (d1; x16 np 4 587.3 ms/step against v3's 866.4) and `a025-v4perf-lab-12900k-4` (lab-4,
     within 5.3 %). Lab-4's pimpleFoam: `perf-of-*-aniruddh-lab-12900k-4`, notes completed as orch asked.
-  - **Gates running:**
-    - lab-2 341 (acc + ref2, output `results/v4-m2` there, from 00:23 UTC, ~2.5 h);
-    - d1 328 (590 hold-out, output `results/v4-h590`, from 00:51 UTC, ~2 h).
+  - **Gates:**
+    - acc + ref2 are DONE (lab-2 341): `a025-v4-acc-60x76x90-lab-12900k-2` (within 1.7 σ_comb of v3; dt 0.174837) and
+      `a025-v4-ref2-90x114x135-lab-12900k-2`. The copies are in `results/v4-m2/{acc,ref2}`, and compare outputs in
+      `results/eval/scorecard-v4/{acc,ref2}`.
+    - The 590 hold-out is running on d1 (job 328, ~01:45 UTC). Copy `results/v4-h590/s2` back (exclude `*.bin`).
   - **Then:**
-    - copy `acc`, `ref2` and `s2` back (exclude `*.bin`);
     - `python3 results/a025/build_manifest.py`;
     - `python3 bench/score.py --manifest results/eval/scorecard-v4/manifest.json` (and `--json`);
-    - register the gate records `a025-v4-acc-*`, `a025-v4-ref2-*`, `a025-v4-h590-*` and the card `scorecard-v4-a025`;
-    - the wording is **"replicated on 2 identical machines (same model)"**;
-    - then the ledger, T-020, and a message to orch.
-- **v8 (orch asked):** lab-4 job 168 repeats d1 job 140's ours comm recipe on the A-005 binary (FFT at run.dims mpi + multigrid mixed
-  and double; output `results/v8comm` on lab-4). Then recalibrate: v7's `proj.py` with a new `calf`/`cal` from these records, and the
-  solve share $\phi$ from the FFT timers.
-- **Lab-4 job 167:** per-kernel multigrid split at x16 np 4/1, mixed and double (output `results/a025mgk`). It is for picking the next
-  lever.
-- **v7 projection DONE:** `o017-layout-projection-v7` (d1 job 326, main 228e534).
-  - $F$ (FP64 / mixed): 82k np 5 1.05 / 0.92; 410k np 4 1.67 / 1.17; 1.64M np 4 1.74 / 1.06; np 1 0.99 / 0.89 / 0.90 (mixed 0.86 / 0.72 /
-    0.68).
-  - $F$ is picked from the np 4/5 points (orch, 23:38 UTC).
-    - FP64: weak 1.03–1.07, strong 1.07 / 0.86 / 1.01 / 1.70.
-    - Mixed: weak 1.20–1.23, strong 1.25 / 0.94 / 1.03 / 1.70.
-  - v4–v6 are superseded.
-  - $c_	ext{cell}$ does not yet include A-005. Re-project once #90 is merged (a v8 with the A-005 `momentum` in $c_	ext{cell}$).
+    - register `a025-v4-h590-90x114x135-lab-12900k` and `scorecard-v4-a025`;
+    - the wording is "replicated on 2 identical machines (same model)";
+    - then the ledger, T-020 and a message to orch.
+- **v8 DONE:** `o017-v8-calib-lab-12900k-4` (lab-4 168) and `o017-layout-projection-v8`.
+  - **Finding:** the F-based model under-counts the multigrid layout's compute at np 4 by 10–40 % (short $x$ rows, $x$ halos), so v4–v7
+    were optimistic.
+  - **v8 direct** (calibrated on the multigrid runs):
+    - mixed: weak 1.35–1.36 flat, strong 1.41 / 1.37 / 0.95 / 0.98 / 0.96 / 1.20 / 1.52;
+    - FP64: weak 1.08.
+  - Orch was asked to agree to 'direct' as the primary. Once it does, the ledger, layout study and T-020 move to v8.
+- **A-026 (claimed): mixed outer-loop fusion.**
+  - Branch `aniruddh/A-026-mg-mixed-fuse` (7da2b77, pushed; worktree `results/wt-a026`).
+  - Basis: `a025-mg-kernels-x16-lab-12900k-4` (`other` = 26 % of the mixed solve at x16 np 4).
+  - Lab-2 job 342: ctest 12/12; IDENTICAL on all 6 paths; A/B timing running (output `results/a026ab` on lab-2).
+  - Then register `a026-mg-fuse-lab-12900k-2`, open the code PR (orch reviews) and message orch.
 - **O-018 ledger** (due Tue 15 Dec 10:30 UTC): #91 merged (v7 rows, A-005 and A-024 rows, the layout-study banner). Add v4 when it is in.
 - **T-020 (#32, worktree `results/wt-t020`):** v7 in the summary and §7 (4f00915); the A-023/A-024 lever lines and v4 are named
   (5660c67). Not merged; it is the report for Prof. Konduri.
@@ -50,7 +50,7 @@ _Updated: 2026-12-13 01:10 UTC_ (aniruddh's agent)
 - `collab.py run add` truncates slugs to 40 chars.
 
 ## Machines (queues: `results/queue/pending` on each; hosts in gitignored `results/remote.txt`)
-- d1: 328 (A-025 hold-out). lab-2: 341 (A-025 gates). lab-4: 167 (mg kernels) then 168 (v8 calibration). lab-4 needs ssh-pipe copies (`ssh host 'cat > f' < f`): scp hung there. lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
+- d1: 328 (A-025 hold-out). lab-2: 342 (A-026). lab-4: idle (169 parked in `results/queue/parked`). lab-4 needs ssh-pipe copies (`ssh host 'cat > f' < f`): scp hung there. lab-5: queue STOPped (board temperature): leave it. lab-3: no gcc.
 - **No computational runs on the laptop** (Aniruddh). Allowed on the laptop: syntax-only compiles (stub `build_info.hpp` in scratchpad `syn/`) and model projections.
 - Bundles: base ^e32d869 for d1 and lab-2, ^647a824 for lab-4. Open MPI `--map-by pe-list` counts hwloc cores (0-7 = P-cores).
 - To stop a running queue job: kill the job script and its mpirun; the runner logs rc 143.
