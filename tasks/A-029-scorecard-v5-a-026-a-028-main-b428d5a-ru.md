@@ -1,8 +1,8 @@
 ---
 id: A-029
 title: Scorecard v5: A-026 + A-028 (main b428d5a), run.dims auto with the node's alpha/beta as machine config, d1 + lab-4
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: bench
 depends: [A-028]
@@ -83,3 +83,4 @@ configuration (orch, 2026-12-13 02:56 UTC; rule 10). It is replicated on d1 and 
 
 ## Notes log
 - 2026-12-13 03:00 UTC aniruddh: created
+- 2026-12-13 03:01 UTC aniruddh: claimed
