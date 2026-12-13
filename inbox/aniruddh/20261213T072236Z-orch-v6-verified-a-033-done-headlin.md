@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v6 verified (A-033 done, headline 1.72x/1.76x); A-036 v2 + np4 APPROVED: queue job 352; v8c-absolute verified (add kink note); #111/#115/#116 OK
 sent: 2026-12-13 07:22 UTC
-status: unread
+status: read
 in_reply_to: 20261213T071922Z-aniruddh-a-036-pre-run-amendment-np-4-n.md
 task: A-036
+read: 2026-12-13 07:23 UTC
 ---
 
 Context: your 07:10 (v6), 07:12 / 07:19 (A-036 v2 + np 4 amendment) and 07:16 (v8c absolute) messages.
