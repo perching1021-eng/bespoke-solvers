@@ -1,8 +1,8 @@
 ---
 id: A-034
 title: WALE (updateNut) by rows under omp simd with -fno-math-errno for its file; bitwise identical
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
 depends: []
@@ -45,3 +45,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 05:28 UTC aniruddh: created
+- 2026-12-13 05:28 UTC aniruddh: claimed
