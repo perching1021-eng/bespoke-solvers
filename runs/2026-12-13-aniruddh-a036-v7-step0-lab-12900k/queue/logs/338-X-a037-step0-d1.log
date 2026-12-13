@@ -1,0 +1,23 @@
+== 338-X-a037-step0-d1 slot X start 2026-12-13T10:13:42Z load 0.00
+3b9111d bench(perf): OURS_STEPS env overrides our steps per run by size (scorecard v7 on 40x50x48 keeps v6's cell-steps per run) (#121)
+solvers/ tree equals 75d812b
+== ctest 2026-12-13T10:13:48Z
+ctest rc=0
+100% tests passed out of 12
+== picks 2026-12-13T10:14:23Z load 0.77
+pick stock-n1: 1 x 1 x 1 | process grid (multigrid) auto: 1 x 1 x 1, modelled compute 28.8 + halo 0 ms/step, multigrid span 1.00, x rows of 40 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick stock-n2: 1 x 1 x 2 | process grid (multigrid) auto: 1 x 1 x 2, modelled compute 14.4 + halo 1.65 ms/step, multigrid span 1.01, x rows of 40 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.01)
+pick stock-n4: 1 x 1 x 4 | process grid (multigrid) auto: 1 x 1 x 4, modelled compute 7.33 + halo 1.65 ms/step, multigrid span 1.04, x rows of 40 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.04)
+pick x4-n1: 1 x 1 x 1 | process grid (multigrid) auto: 1 x 1 x 1, modelled compute 106 + halo 0 ms/step, multigrid span 1.00, x rows of 80 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x4-n2: 1 x 1 x 2 | process grid (multigrid) auto: 1 x 1 x 2, modelled compute 52.8 + halo 3 ms/step, multigrid span 1.00, x rows of 80 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.00)
+pick x4-n4: 1 x 1 x 4 | process grid (multigrid) auto: 1 x 1 x 4, modelled compute 26.5 + halo 3 ms/step, multigrid span 1.01, x rows of 80 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.01)
+pick x16-n1: 1 x 1 x 1 | process grid (multigrid) auto: 1 x 1 x 1, modelled compute 403 + halo 0 ms/step, multigrid span 1.00, x rows of 160 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x16-n2: 1 x 1 x 2 | process grid (multigrid) auto: 1 x 1 x 2, modelled compute 202 + halo 5.65 ms/step, multigrid span 1.00, x rows of 160 (2 valid grids; fewest-halo grid 1 x 1 x 2, span 1.00)
+pick x16-n4: 1 x 1 x 4 | process grid (multigrid) auto: 1 x 1 x 4, modelled compute 101 + halo 5.65 ms/step, multigrid span 1.00, x rows of 160 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.00)
+== mpicount x16 np 4 2026-12-13T10:14:26Z
+
+record: /home/aniruddhs/bespoke-solvers/results/a037s0-d1/mpc/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.088519      0.0    1.000   1.00
+end 2026-12-13T10:14:29Z
+== 338-X-a037-step0-d1 end 2026-12-13T10:14:29Z rc=0
