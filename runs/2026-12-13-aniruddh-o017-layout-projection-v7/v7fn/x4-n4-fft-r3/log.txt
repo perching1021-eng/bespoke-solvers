@@ -1,0 +1,10 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/v7fn/x4-n4-fft-r3
+[     0.000s r0 INFO ] process grid auto: 1 x 1 x 4, model 6.94e+04 us/step (latency 76 + bandwidth 6.93e+04); MPI default 1 x 2 x 2: valid, 8.94e+04 us/step
+[     0.020s r0 INFO ] FFTW plans: estimate in 0.001 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.020s r0 INFO ] channel395: mesh 120x76x180, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.062s r0 INFO ] initial: bulk 0.133500  max|div| 4.68e-15  rms|div| 5.40e-16  CFL 1.685
+[     0.062s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     7.351s r0 INFO ]       50      10.28  1.006  0.1335000  7.9665e-06  0.002823  0.002831  5.00e-16  1.41e-16   145.79
+[    11.787s r0 INFO ]       80      17.50  0.980  0.1335000  8.0289e-06  0.002834  0.002836  4.79e-16  1.40e-16   147.85
+[    11.864s r0 INFO ] time per step 147.826 ms over 70 measured steps (max over ranks); per step, rank 0: 10.1 halo exchanges, 40.2 messages, 4512.4 kB; 12.0 all-to-alls (14774.4 kB); 4.1 global reductions (incl. logging)
+[    11.868s r0 INFO ] done in 11.868 s; wrote /home/aniruddhs/bespoke-solvers/results/v7fn/x4-n4-fft-r3/run.json

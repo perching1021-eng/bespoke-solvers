@@ -1,0 +1,116 @@
+== 326-X-v7-fn-d1 slot X start 2026-12-12T23:35:21Z load 0.04
+228e534 solver(core,case): PoissonMG ghost exchange: both neighbours at once, skip zero-filled exchanges; per-level ghost split (A-023): F 1.09 -> 1.03 at np 5 (#86)
+== ctest 2026-12-12T23:35:27Z
+ctest rc=0
+100% tests passed out of 12
+== timing start 2026-12-12T23:36:19Z load 0.81
+s-n1-fft-r1 rc=0 23:36:49
+s-n5-fft-r1 rc=0 23:36:57
+x4-n1-fft-r1 rc=0 23:37:31
+x4-n4-fft-r1 rc=0 23:37:43
+x16-n1-fft-r1 rc=0 23:39:29
+x16-n4-fft-r1 rc=0 23:40:10
+s-n1-dbl-r1 rc=0 23:40:39
+s-n5-dbl-r1 rc=0 23:40:48
+x4-n1-dbl-r1 rc=0 23:41:20
+x4-n4-dbl-r1 rc=0 23:41:36
+x16-n1-dbl-r1 rc=0 23:43:18
+x16-n4-dbl-r1 rc=0 23:44:10
+s-n1-mix-r1 rc=0 23:44:39
+s-n5-mix-r1 rc=0 23:44:47
+x4-n1-mix-r1 rc=0 23:45:18
+x4-n4-mix-r1 rc=0 23:45:32
+x16-n1-mix-r1 rc=0 23:47:06
+x16-n4-mix-r1 rc=0 23:47:47
+s-n1-fft-r2 rc=0 23:48:17
+s-n5-fft-r2 rc=0 23:48:26
+x4-n1-fft-r2 rc=0 23:48:59
+x4-n4-fft-r2 rc=0 23:49:11
+x16-n1-fft-r2 rc=0 23:50:57
+x16-n4-fft-r2 rc=0 23:51:38
+s-n1-dbl-r2 rc=0 23:52:07
+s-n5-dbl-r2 rc=0 23:52:16
+x4-n1-dbl-r2 rc=0 23:52:49
+x4-n4-dbl-r2 rc=0 23:53:04
+x16-n1-dbl-r2 rc=0 23:54:47
+x16-n4-dbl-r2 rc=0 23:55:39
+s-n1-mix-r2 rc=0 23:56:07
+s-n5-mix-r2 rc=0 23:56:15
+x4-n1-mix-r2 rc=0 23:56:46
+x4-n4-mix-r2 rc=0 23:57:00
+x16-n1-mix-r2 rc=0 23:58:34
+x16-n4-mix-r2 rc=0 23:59:16
+s-n1-fft-r3 rc=0 23:59:45
+s-n5-fft-r3 rc=0 23:59:54
+x4-n1-fft-r3 rc=0 00:00:27
+x4-n4-fft-r3 rc=0 00:00:39
+x16-n1-fft-r3 rc=0 00:02:26
+x16-n4-fft-r3 rc=0 00:03:06
+s-n1-dbl-r3 rc=0 00:03:36
+s-n5-dbl-r3 rc=0 00:03:45
+x4-n1-dbl-r3 rc=0 00:04:17
+x4-n4-dbl-r3 rc=0 00:04:33
+x16-n1-dbl-r3 rc=0 00:06:16
+x16-n4-dbl-r3 rc=0 00:07:09
+s-n1-mix-r3 rc=0 00:07:38
+s-n5-mix-r3 rc=0 00:07:46
+x4-n1-mix-r3 rc=0 00:08:17
+x4-n4-mix-r3 rc=0 00:08:31
+x16-n1-mix-r3 rc=0 00:10:06
+x16-n4-mix-r3 rc=0 00:10:47
+s-n1-dbl-r1 1x1x1 step 97.64 solve 26.80 momentum 52.49 ms span 1
+s-n1-dbl-r2 1x1x1 step 97.56 solve 26.71 momentum 52.41 ms span 1
+s-n1-dbl-r3 1x1x1 step 97.50 solve 26.74 momentum 52.41 ms span 1
+s-n1-fft-r1 1x1x1 step 98.13 solve 26.99 momentum 52.47 ms span None
+s-n1-fft-r2 1x1x1 step 98.25 solve 26.99 momentum 52.51 ms span None
+s-n1-fft-r3 1x1x1 step 98.14 solve 27.03 momentum 52.45 ms span None
+s-n1-mix-r1 1x1x1 step 94.09 solve 23.45 momentum 52.30 ms span 1
+s-n1-mix-r2 1x1x1 step 93.86 solve 23.24 momentum 52.33 ms span 1
+s-n1-mix-r3 1x1x1 step 94.25 solve 23.32 momentum 52.35 ms span 1
+s-n5-dbl-r1 1x1x5 step 28.12 solve 8.68 momentum 12.73 ms span 1
+s-n5-dbl-r2 1x1x5 step 28.30 solve 8.66 momentum 12.80 ms span 1
+s-n5-dbl-r3 1x1x5 step 29.51 solve 8.88 momentum 13.52 ms span 1
+s-n5-fft-r1 1x5x1 step 27.64 solve 8.06 momentum 12.74 ms span None
+s-n5-fft-r2 1x5x1 step 28.00 solve 8.27 momentum 12.90 ms span None
+s-n5-fft-r3 1x5x1 step 27.99 solve 8.23 momentum 13.03 ms span None
+s-n5-mix-r1 1x1x5 step 27.42 solve 7.58 momentum 13.38 ms span 1
+s-n5-mix-r2 1x1x5 step 26.35 solve 7.55 momentum 12.73 ms span 1
+s-n5-mix-r3 1x1x5 step 26.54 solve 7.44 momentum 12.74 ms span 1
+x16-n1-dbl-r1 1x1x1 step 1695.01 solve 555.23 momentum 853.41 ms span 1
+x16-n1-dbl-r2 1x1x1 step 1695.31 solve 555.38 momentum 853.41 ms span 1
+x16-n1-dbl-r3 1x1x1 step 1695.04 solve 554.21 momentum 853.67 ms span 1
+x16-n1-fft-r1 1x1x1 step 1760.69 solve 620.20 momentum 853.96 ms span None
+x16-n1-fft-r2 1x1x1 step 1760.59 solve 620.04 momentum 853.92 ms span None
+x16-n1-fft-r3 1x1x1 step 1761.18 solve 620.03 momentum 854.00 ms span None
+x16-n1-mix-r1 1x1x1 step 1555.77 solve 421.93 momentum 853.55 ms span 1
+x16-n1-mix-r2 1x1x1 step 1555.03 solve 421.65 momentum 853.34 ms span 1
+x16-n1-mix-r3 1x1x1 step 1569.07 solve 421.50 momentum 853.29 ms span 1
+x16-n4-dbl-r1 2x1x2 step 859.94 solve 443.43 momentum 271.67 ms span 1.02401671
+x16-n4-dbl-r2 2x1x2 step 861.37 solve 443.33 momentum 273.50 ms span 1.02401671
+x16-n4-dbl-r3 2x1x2 step 882.45 solve 443.56 momentum 272.93 ms span 1.02401671
+x16-n4-fft-r1 1x1x4 step 666.90 solve 255.23 momentum 272.38 ms span None
+x16-n4-fft-r2 1x1x4 step 670.82 solve 256.28 momentum 274.99 ms span None
+x16-n4-fft-r3 1x1x4 step 667.95 solve 252.75 momentum 274.87 ms span None
+x16-n4-mix-r1 2x1x2 step 688.19 solve 271.41 momentum 271.79 ms span 1.02401671
+x16-n4-mix-r2 2x1x2 step 689.49 solve 271.57 momentum 273.07 ms span 1.02401671
+x16-n4-mix-r3 2x1x2 step 689.32 solve 272.52 momentum 272.46 ms span 1.02401671
+x4-n1-dbl-r1 1x1x1 step 402.64 solve 118.12 momentum 211.96 ms span 1
+x4-n1-dbl-r2 1x1x1 step 403.35 solve 118.46 momentum 212.18 ms span 1
+x4-n1-dbl-r3 1x1x1 step 402.71 solve 118.20 momentum 211.91 ms span 1
+x4-n1-fft-r1 1x1x1 step 417.69 solve 132.84 momentum 211.95 ms span None
+x4-n1-fft-r2 1x1x1 step 415.00 solve 130.34 momentum 212.09 ms span None
+x4-n1-fft-r3 1x1x1 step 417.50 solve 132.64 momentum 212.15 ms span None
+x4-n1-mix-r1 1x1x1 step 379.99 solve 95.73 momentum 212.24 ms span 1
+x4-n1-mix-r2 1x1x1 step 379.54 solve 95.40 momentum 212.21 ms span 1
+x4-n1-mix-r3 1x1x1 step 383.77 solve 95.60 momentum 212.09 ms span 1
+x4-n4-dbl-r1 4x1x1 step 196.35 solve 81.76 momentum 65.00 ms span 1.02103787
+x4-n4-dbl-r2 4x1x1 step 197.53 solve 82.77 momentum 65.36 ms span 1.02103787
+x4-n4-dbl-r3 4x1x1 step 199.81 solve 82.42 momentum 67.43 ms span 1.02103787
+x4-n4-fft-r1 1x1x4 step 146.93 solve 49.20 momentum 62.88 ms span None
+x4-n4-fft-r2 1x1x4 step 147.76 solve 49.43 momentum 63.61 ms span None
+x4-n4-fft-r3 1x1x4 step 147.83 solve 49.81 momentum 63.55 ms span None
+x4-n4-mix-r1 4x1x1 step 171.50 solve 57.71 momentum 64.85 ms span 1.02103787
+x4-n4-mix-r2 4x1x1 step 172.50 solve 58.24 momentum 65.32 ms span 1.02103787
+x4-n4-mix-r3 4x1x1 step 175.66 solve 57.88 momentum 65.24 ms span 1.02103787
+end 2026-12-13T00:10:48Z
+== 326-X-v7-fn-d1 end 2026-12-13T00:10:48Z rc=0
