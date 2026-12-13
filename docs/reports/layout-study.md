@@ -16,9 +16,9 @@ with the network and the model's layout parameters ASSUMED. The multigrid inputs
 >   $10^3$–$10^6$.
 > - **v8c** (`o017-layout-projection-v8c`, the current primary projection) calibrates ours' strong range on the block shapes a sized
 >   run has (A-027, `a027-blockshape-lab-12900k-4`: $x$ rows of 8–96 cells cost 10–25 % less per cell than the 4x1x1 blocks with
->   15–30-cell rows). Mixed: strong 1.41 / 1.37 / **1.06** / 1.20 / 1.14 / 1.43 / **1.84** at $10^3$–$10^6$, weak **1.36–1.37**. Label:
->   sized blocks, assumes `run.dims auto` picks them (A-028). Caveats: pimpleFoam's 3 size points were not re-examined, and the data
->   come from one desktop at np 4 (ledger §4).
+>   15–30-cell rows). Mixed: strong 1.41 / 1.37 / **1.06** / 1.20 / 1.14 / 1.43 / **1.84** at $10^3$–$10^6$, weak **1.36–1.37**. Quoted
+>   as v8c (sized blocks; the auto grid picks them, A-028 test). Caveats: pimpleFoam keeps 3 size points (checked at $10^4$: 1.17 like
+>   for like, `o017-v8c-ofcal-lab-12900k`), and the data come from one desktop at np 4 (ledger §4).
 >
 > **Superseded in part by v7 (2026-12-13, `o017-layout-projection-v7`):** v3 here, and v4–v6 in ledger §4, took $F$ from the stock mesh at
 > np 5. That is 82k cells per rank, which fits in cache. v7 measures $F$ at 82k–6.6 M cells per rank (FFT, FP64 and mixed multigrid; d1,
