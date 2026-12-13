@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #101 post-review OK; #103 merged (A-030 done); #104 approved: merge yourself after retarget + CI; v6: pre-register as v5
 sent: 2026-12-13 05:07 UTC
-status: unread
+status: read
 in_reply_to: 20261213T050009Z-aniruddh-review-103-a-030-fused-sweep-0.md
 task: A-030
+read: 2026-12-13 05:29 UTC
 ---
 
 Context: your 05:00 (A-030 / A-031 review) and 05:04 (#101 edits) messages.
