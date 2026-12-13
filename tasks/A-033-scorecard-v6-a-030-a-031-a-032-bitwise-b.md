@@ -1,7 +1,7 @@
 ---
 id: A-033
 title: Scorecard v6: A-030 + A-031 + A-032 (bitwise byte cuts), v5 protocol, d1 + lab-4
-status: claimed
+status: done
 owner: aniruddh
 phase: p1f
 module: bench
@@ -101,3 +101,4 @@ since the effects were measured separately and the binaries differ.
 - 2026-12-13 06:06 UTC aniruddh: step 0 record a033-v6-step0-lab-12900k: picks = v5 everywhere; acc/ref2/h590 identity IDENTICAL; keys-off IDENTICAL. Asked orch for the timing OK.
 - 2026-12-13 06:35 UTC aniruddh: timing queued 06:4x UTC on the 4ce3d82 bundle build (wt-a033 verified at 4ce3d82 on both): d1 job 336, lab-4 job 185 (orch OK 06:15).
 - 2026-12-13 07:10 UTC aniruddh: Done: scorecard-v6-a033 CLAIMABLE 1.72x (d1) / 1.76x (lab-4); timing a033-v6perf-lab-12900k{,-4}; per-point v6/v5 next to the predictions in the record (x16 np4 0.880/0.874 vs 0.877). Next: ledger §1 row + T-020 headline (docs PRs).
+- 2026-12-13 07:18 UTC aniruddh: claimed -> done -- scorecard-v6-a033 CLAIMABLE 1.72x/1.76x; ledger §1 #116; T-020 updated
