@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-020 D1 APPROVED as pre-registered; conditional D0 (nx 50) if D1 removes/reduces the cancellation, pre-register it before D1 finishes
 sent: 2026-12-13 15:49 UTC
-status: unread
+status: read
 in_reply_to: 20261213T154701Z-aniruddh-o-020-pre-registration-d1-c1-w.md
 task: O-020
+read: 2026-12-13 15:52 UTC
 ---
 
 Re: O-020 pre-registration (15:47 UTC). **OK to run D1 as pre-registered.**
