@@ -1,0 +1,31 @@
+== 463-X-oftuned-series-c8-d1 slot X start 2026-12-13T22:31:28Z load 0.81
+defa82e0 bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned seri
+tuned C8 = D* + nCorrectors 1: the S2 (point estimate) selection: FOAM_SET [system/fvSolution:PIMPLE/nCorrectors=1], DECOMP_N [4=2 1 2,2=1 1 2]
+== controls pre 2026-12-13T22:31:29Z
+-- control pre-hyg 22:31:29 load 0.83 pkg 42 C
+4x1          0.918947      0.4    1.000   1.00
+-- control pre-tuned 22:33:32 load 2.82 pkg 74 C
+4x1          0.765263      0.4    1.000   1.00
+== tuned series start 2026-12-13T22:36:53Z load 0.65
+perf rc=0
+4x1          0.765789      0.5    1.842   0.46
+state of-x16-end 2026-12-13T22:56:07Z load 2.92 governor powersave cpu0-3_MHz 2671 pkg_C 73 pkg_throttle_count 402438
+manifest fragment: results/bench/perf-aniruddh-lab-12900k/manifest-perf.json
+== done 2026-12-13T22:56:07Z load 2.92 2.14 1.84
+== controls post 2026-12-13T22:57:37Z
+-- control post-tuned 22:57:37 load 0.65 pkg 42 C
+4x1          0.765263      0.2    1.000   1.00
+-- control post-hyg 22:59:28 load 2.54 pkg 72 C
+4x1          0.916842      0.4    1.000   1.00
+control pre-hyg: s/step [0.91579, 0.91895, 0.91895], median 0.91895
+control pre-tuned: s/step [0.76421, 0.76737, 0.76526], median 0.76526
+control post-tuned: s/step [0.76579, 0.76526, 0.76474], median 0.76526
+control post-hyg: s/step [0.92263, 0.91684, 0.91632], median 0.91684
+PAIRED x16 np 4 (6 + 6): tuned / hygiene stock = 0.8337  (hygiene 0.91789, tuned 0.76526)
+series stock: np 1 0.06401 s (spread 0.4 %), np 2 0.03860 s (spread 1.8 %), np 4 0.02449 s (spread 3.2 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: PIMPLE/nCorrectors = 1
+series x4: np 1 0.29641 s (spread 0.8 %), np 2 0.18333 s (spread 0.5 %), np 4 0.13026 s (spread 3.7 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: PIMPLE/nCorrectors = 1
+series x16: np 1 1.41053 s (spread 0.3 %), np 2 0.97421 s (spread 0.7 %), np 4 0.76579 s (spread 0.5 %); decomposition simple ( 1 1 2 ); decomposition simple ( 2 1 2 ); set system/fvSolution: PIMPLE/nCorrectors = 1
+control pre-tuned vs series x16 np 4 0.76579: -0.07 % (rule +-3 %)
+control post-tuned vs series x16 np 4 0.76579: -0.07 % (rule +-3 %)
+end 2026-12-13T23:01:32Z
+== 463-X-oftuned-series-c8-d1 end 2026-12-13T23:01:32Z rc=0
