@@ -63,6 +63,11 @@ struct MgOptions {
                                // with ghostInterp, the interpolation fills both rings, so the first post sweep needs none. 4 exchanges per
                                // level visit instead of 6 (V(2,1)); bitwise identical. Levels with fewer than 2 cells across x or z on a
                                // rank, or an odd global count in x or z, sweep as before (caLevel)
+    int aggGroup = 2;          // A-043: the smallest merge group per direction when a level is agglomerated (A-015): the smallest
+                               // g >= aggGroup dividing the ranks across that direction that makes the merged block divisible (else
+                               // all of them). 2: the smallest divisible group (default, as before); 4: 4 x 4 groups, half the
+                               // agglomeration steps (gathers and scatters per cycle), each gathering 16 blocks. Same hierarchy and
+                               // arithmetic; only which rank holds a coarse block changes (poisson.mg_agg_group)
 };
 
 class PoissonMG {
@@ -119,6 +124,11 @@ public:
         double seconds = 0, mpiSeconds = 0;     // the whole exchange (pack, MPI, unpack) and the MPI calls in it
     };
     std::vector<LevelGhosts> ghostSplit() const;
+    int aggSteps() const {                              // A-043: agglomeration steps on this rank's chain of levels (rank 0: all)
+        int n = 0;
+        for (const auto& L : lv_) n += L.agg ? 1 : 0;
+        return n;
+    }
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
