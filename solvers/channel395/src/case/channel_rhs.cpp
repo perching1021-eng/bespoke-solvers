@@ -2,6 +2,7 @@
 // -fno-tree-pre (see CMakeLists.txt). With PRE on, GCC keeps the third of the three `omp simd` loops scalar ("latch block not
 // empty"); with it off all three vectorise. PRE off for the whole solver would slow WALE (updateNut) by ~24 %, hence one file.
 #include "channel.hpp"
+#include <type_traits>
 
 namespace chan {
 
@@ -28,18 +29,39 @@ using core::VecField;
 //
 // A-046 (opt-in `momentum.tendency_fp32`): RT = float stores R in FP32 (one rounding per value, after the FP64 arithmetic below), halving
 // the bytes of its write here and of its two reads in step()'s RK update. RT = double is the default: RT(x) is then x, bitwise.
+namespace {
+// A-051: where rhsT puts row (j, k) of component c (rowAt), and what runs once plane k is complete (planeDone). RT is the stored type.
+template <class RT_, class RowFn, class DoneFn>
+struct RowSink {
+    using RT = RT_;
+    RowFn rowAt;
+    DoneFn planeDone;
+};
+template <class RT, class RowFn, class DoneFn>
+RowSink<RT, RowFn, DoneFn> rowSink(RowFn r, DoneFn d) { return {r, d}; }
+
+// The default: rows straight into R's own storage (main's rhs).
+template <class RT>
+auto fieldSink(core::VecFieldT<RT>& R) {
+    return rowSink<RT>([&R](int c, int j, int k) { return R[c].v.data() + R[c].idx(0, j, k); }, [](int) {});
+}
+}  // namespace
+
 void Channel::rhs(VecField& R) {
-    if (P_.momentumReciprocal) rhsT<true, double>(R);
-    else rhsT<false, double>(R);
+    auto out = fieldSink(R);
+    if (P_.momentumReciprocal) rhsT<true>(out);
+    else rhsT<false>(out);
 }
 
 void Channel::rhs(core::VecFieldT<float>& R) {
-    if (P_.momentumReciprocal) rhsT<true, float>(R);
-    else rhsT<false, float>(R);
+    auto out = fieldSink(R);
+    if (P_.momentumReciprocal) rhsT<true>(out);
+    else rhsT<false>(out);
 }
 
-template <bool Recip, class RT>
-void Channel::rhsT(core::VecFieldT<RT>& R) {
+template <bool Recip, class Sink>
+void Channel::rhsT(Sink& out) {
+    using RT = typename Sink::RT;
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_;
     const double idx = 1.0 / dx, idz = 1.0 / dz;
@@ -52,16 +74,16 @@ void Channel::rhsT(core::VecFieldT<RT>& R) {
     // A-005: one row (j, k) at a time, through raw row pointers, with u, v and w in separate i loops under `omp simd` (before,
     // one loop computed all three and did not vectorise). The expressions are those of the original loop, term for term, so
     // the results do not change. Offsets (a, b, c) are relative to the row: f(i + a, j + b, k + c) = F[i + a + b s1 + c s2].
-    for (int k = 0; k < n2; ++k)
+    for (int k = 0; k < n2; ++k) {
         for (int j = 0; j < n1; ++j) {
             const long o = u.idx(0, j, k);
             const double* __restrict pu = u.v.data() + o;
             const double* __restrict pv = v.v.data() + o;
             const double* __restrict pw = w.v.data() + o;
             const double* __restrict pn = nu.v.data() + o;
-            RT* __restrict r0 = R[0].v.data() + o;
-            RT* __restrict r1 = R[1].v.data() + o;
-            RT* __restrict r2 = R[2].v.data() + o;
+            RT* __restrict r0 = out.rowAt(0, j, k);
+            RT* __restrict r1 = out.rowAt(1, j, k);
+            RT* __restrict r2 = out.rowAt(2, j, k);
             auto at = [&](const double* f, int i, int a, int b, int c) { return f[i + a + b * s1 + c * s2]; };
             const double ih0 = 1.0 / h(j), ih1 = 1.0 / h(j + 1);
             auto Dh = [&](double a, int b) { if constexpr (Recip) return a * (b ? ih1 : ih0); else return a / h(j + b); };
@@ -143,6 +165,65 @@ void Channel::rhsT(core::VecFieldT<RT>& R) {
                 r2[i] = RT(-(cx + cy + cz) + visc);
             }
         }
+        out.planeDone(k);
+    }
+}
+
+// A-051 (opt-in `momentum.fused_stage`): one sweep per RK stage. rhsT writes plane k's rows into fbuf_ (2 planes x 3 components,
+// FP64); once plane k is complete, plane k-1 is updated: nothing reads its old values any more (the stencil reaches k +- 1 only, and
+// the z ghosts are copies made before the stage). The update reads R_old and writes R_new into the same array, so there is no R_new
+// array, no swap, and neither R_new's write-allocate nor its re-read; u, v, w of plane k-1 are still in cache from the stencil.
+// The expressions are step()'s, term for term, so with FP64 tendencies the result is the unfused one. With FP32 tendencies
+// (A-046) the current stage's R enters unrounded and only the stored R_old is rounded.
+void Channel::fusedStage(double gs, double zs, double a, double dt) {
+    const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
+    const long s1 = U[0].s1;
+    const size_t plane = size_t(n1) * size_t(s1);
+    const bool rc = P_.projectionReciprocal;   // A-050: the pressure gradient by reciprocals; else main's loop
+    Field &u = U[0], &v = U[1], &w = U[2];
+    auto run = [&](auto& Ro) {
+        using T = std::remove_reference_t<decltype(Ro[0].v[0])>;
+        auto update = [&](int k) {
+            const double* b0 = fbuf_.data() + size_t(k & 1) * 3 * plane;
+            for (int j = 0; j < n1; ++j) {
+                const double* rn0 = b0 + size_t(j) * s1;
+                const double* rn1 = rn0 + plane;
+                const double* rn2 = rn1 + plane;
+                if (rc) {
+                    const double gx = a * dt / dx_, gy = a * dt / h(j), gz = a * dt / dz_;
+                    for (int i = 0; i < n0; ++i) {
+                        u(i, j, k) += dt * (gs * rn0[i] + zs * Ro[0](i, j, k)) - gx * (p(i, j, k) - p(i - 1, j, k));
+                        if (j >= j0v_)
+                            v(i, j, k) += dt * (gs * rn1[i] + zs * Ro[1](i, j, k)) - gy * (p(i, j, k) - p(i, j - 1, k));
+                        w(i, j, k) += dt * (gs * rn2[i] + zs * Ro[2](i, j, k)) - gz * (p(i, j, k) - p(i, j, k - 1));
+                        Ro[0](i, j, k) = T(rn0[i]);
+                        Ro[1](i, j, k) = T(rn1[i]);
+                        Ro[2](i, j, k) = T(rn2[i]);
+                    }
+                } else
+                for (int i = 0; i < n0; ++i) {
+                    u(i, j, k) += dt * (gs * rn0[i] + zs * Ro[0](i, j, k)) -
+                                  a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
+                    if (j >= j0v_)
+                        v(i, j, k) += dt * (gs * rn1[i] + zs * Ro[1](i, j, k)) -
+                                      a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
+                    w(i, j, k) += dt * (gs * rn2[i] + zs * Ro[2](i, j, k)) -
+                                  a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
+                    Ro[0](i, j, k) = T(rn0[i]);
+                    Ro[1](i, j, k) = T(rn1[i]);
+                    Ro[2](i, j, k) = T(rn2[i]);
+                }
+            }
+        };
+        auto out = rowSink<double>(
+            [&](int c, int j, int k) { return fbuf_.data() + (size_t(k & 1) * 3 + size_t(c)) * plane + size_t(j) * s1; },
+            [&](int k) { if (k > 0) update(k - 1); });
+        if (P_.momentumReciprocal) rhsT<true>(out);
+        else rhsT<false>(out);
+        update(n2 - 1);
+    };
+    if (P_.tendencyFp32) run(RoldF_);
+    else run(Rold_);
 }
 
 }  // namespace chan
