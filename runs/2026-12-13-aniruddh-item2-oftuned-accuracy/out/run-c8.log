@@ -1,0 +1,10 @@
+nCorrectors     1;
+system/fvSolution: PIMPLE/nCorrectors = 1
+endTime         4500;
+writeControl    timeStep;
+writeInterval   7500;
+restartOnOutput true;
+# run_accuracy: np=4 ic=consistent mesh=stock 40x50x30 cells=60000 deltaT=0.2 edits=[system/fvSolution: PIMPLE/nCorrectors = 1] end=4500 writes every 7500 steps; OK: 0/U matches the mesh (wall-bounded profile in mesh order)
+numberOfSubdomains 4;
+method          simple;
+# run_accuracy: done; 22500 steps; ExecutionTime = 1625.85 s  ClockTime = 1626 s

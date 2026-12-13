@@ -1,0 +1,48 @@
+== 457-X-oftuned-acc-m4 slot X start 2026-12-13T21:00:16Z load 0.03
+52785b57 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 ste
+== start 2026-12-13T21:00:17Z load 0.03
+c9 run rc=0 21:27:13
+c4 run rc=0 21:27:19
+c8 run rc=0 21:27:38
+== runs done 2026-12-13T21:27:38Z
+== c4: Re_tau 345.85 345.26 345.55, max Co 0.805528; edits: system/fvSolution: solvers/pFinal/relTol = 0.05 
+urms+_peak_y+          17.9445
+Re_tau                345.5525
+Re_tau_rel_err          0.1252
+sigma_U+                0.0008
+sigma_urms+             0.0061
+sigma_vrms+             0.0087
+sigma_wrms+             0.0107
+sigma_uv+               0.0189
+avg window [tau]          20.7
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/oftuned-acc-m4/extra-c4/cmp/errors.json
+== c9: Re_tau 345.59 344.64 345.12, max Co 0.802051; edits: system/fvSolution: solvers/pFinal/relTol = 0.05 system/fvSolution: solvers/p/smoother = DIC system/fvSolution: solvers/pFinal/smoother = DIC 
+urms+_peak_y+          17.9219
+Re_tau                345.1173
+Re_tau_rel_err          0.1263
+sigma_U+                0.0015
+sigma_urms+             0.0230
+sigma_vrms+             0.0057
+sigma_wrms+             0.0166
+sigma_uv+               0.0067
+avg window [tau]          20.7
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/oftuned-acc-m4/extra-c9/cmp/errors.json
+== c8: Re_tau 346.61 345.12 345.86, max Co 0.788102; edits: system/fvSolution: PIMPLE/nCorrectors = 1 
+urms+_peak_y+          17.9607
+Re_tau                345.8643
+Re_tau_rel_err          0.1244
+sigma_U+                0.0012
+sigma_urms+             0.0035
+sigma_vrms+             0.0063
+sigma_wrms+             0.0088
+sigma_uv+               0.0051
+avg window [tau]          20.8
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/oftuned-acc-m4/extra-c8/cmp/errors.json
+end 2026-12-13T21:27:41Z
+== 457-X-oftuned-acc-m4 end 2026-12-13T21:27:41Z rc=0

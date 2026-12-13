@@ -1,0 +1,3 @@
+system/fvSolution: solvers/pFinal/relTol = 0.05
+system/fvSolution: solvers/p/smoother = DIC
+system/fvSolution: solvers/pFinal/smoother = DIC

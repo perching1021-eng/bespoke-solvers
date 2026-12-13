@@ -1,0 +1,21 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                      c4
+------------------------------
+eps_U+                  0.1040
+eps_urms+               0.1896
+eps_vrms+               0.1842
+eps_wrms+               0.1487
+eps_uv+                 0.0732
+urms+_peak              3.4725
+urms+_peak_y+          17.9445
+Re_tau                345.5525
+Re_tau_rel_err          0.1252
+sigma_U+                0.0008
+sigma_urms+             0.0061
+sigma_vrms+             0.0087
+sigma_wrms+             0.0107
+sigma_uv+               0.0189
+avg window [tau]          20.7
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/oftuned-acc-m4/extra-c4/cmp/errors.json
