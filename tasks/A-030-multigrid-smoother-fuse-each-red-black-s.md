@@ -57,3 +57,4 @@ Results are IDENTICAL on every path and x16 np 4's solve gain is larger than its
 ## Notes log
 - 2026-12-13 04:12 UTC aniruddh: created
 - 2026-12-13 04:12 UTC aniruddh: claimed
+- 2026-12-13 04:15 UTC aniruddh: Branch aniruddh/A-030-mg-smooth-fused b2ab5a2 (worktree results/wt-a030): smoothPair + shared smoothLines, key poisson.mg_smooth_fused (default true), test_mg bitwise check. Lab-4 job 180 (results/a030ab): ctest, identity 5 paths (same binary, key off/on), A/B x3 at x16 np4/np1, x4 np4, stock np4 (v5 grids, node alpha/beta), kernel split.
