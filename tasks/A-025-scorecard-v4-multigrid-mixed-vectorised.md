@@ -42,3 +42,4 @@ The card is registered and reported to orch whatever the verdict, and the ledger
 ## Notes log
 - 2026-12-13 00:22 UTC aniruddh: created
 - 2026-12-13 00:22 UTC aniruddh: claimed
+- 2026-12-13 00:55 UTC aniruddh: Provenance (orch 00:43Z condition): main 665ced3 (after #89 #90 #92 #93) has solvers/ tree b252320 = a43b709's (git diff a43b709 665ced3 -- solvers/ empty; only docs differ). a43b709 pushed as branch aniruddh/A-025-v4-candidate. Records cite main 665ced3 (tree-identical build). Timing done: a025-v4perf-lab-12900k (d1 327), a025-v4perf-lab-12900k-4 (lab-4 166; within 5.3 % of d1 everywhere). Gates running: lab-2 341, d1 328.
