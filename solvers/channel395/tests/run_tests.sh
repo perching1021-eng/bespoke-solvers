@@ -81,6 +81,8 @@ runs=(
   "m3-drcp-1    1 test_m3 decomp $G 1,1,1 OUT recip1 recip"
   "m3-drcp-4    4 test_m3 decomp $G 1,2,2 OUT recip4 recip"
   "m4-drcp-4    4 test_m3 decomp $G 1,2,2 OUT reciples4 les recip"
+  "m3-dprc-4    4 test_m3 decomp $G 1,2,2 OUT precip4 precip"
+  "m3-dprc-mg-4 4 test_m3 decomp $G 1,2,2 OUT precipmg4 precip recip mg"
   "m3-dxz-1     1 test_m3 decomp $G 1,1,1 OUT xz1 mg"
   "m3-dxz-2     2 test_m3 decomp $G 2,1,1 OUT xz2 mg"
   "m3-dxz-6     6 test_m3 decomp $G 2,1,3 OUT xz6 mg"

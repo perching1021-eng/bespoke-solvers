@@ -48,6 +48,12 @@ the lever (run record `a005-rhs-simd-lab-12900k-2`).
 per call or row instead. That is a rounding-level change (≤ 1 ulp per operation; `test_m3 decomp ... recip` compares it with the
 default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). The default instantiates `rhsT<false>`, the
 original expressions term for term.
+
+`projection.reciprocal` (A-050, opt-in, default false; `info.projection_reciprocal`) does the same for the other per-cell divisions of a
+stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$), the correction ($a\Delta t/\Delta x$, $/h_j$, $/\Delta z$) and
+the RK update's pressure gradient. These are 10 per cell per stage, in loops that the compiler may leave scalar. Each loop keeps main's
+form in the `else` branch, chosen per row, so the default is unchanged. Tests: `test_m3 decomp ... precip` (FFT) and
+`... precip recip mg` (multigrid, the fused divergence rows), against the default 1-rank run.
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows
