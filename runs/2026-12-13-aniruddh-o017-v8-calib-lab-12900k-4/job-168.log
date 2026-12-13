@@ -1,0 +1,47 @@
+== 168-X-v8comm-m4 slot X start 2026-12-13T01:03:54Z load 0.99
+a43b709 Merge branch 'aniruddh/A-024-mixed-default' into aniruddh/A-025-v4-candidate
+wisdom stock rc=0
+wisdom x4 rc=0
+wisdom x16 rc=0
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.023885      2.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.024704      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.025073      0.4    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.117208      0.4    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.119392      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.535529      0.1    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.548503      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.536551      0.6    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.033792      0.7    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.034897      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.144619      0.5    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.147803      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.592425      3.9    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.585624      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.038476      1.4    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.039543      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.169731      0.1    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.172323      0.0    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.745844      0.7    1.000   1.00
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.759031      0.0    1.000   1.00
+end 2026-12-13T01:17:43Z
+== 168-X-v8comm-m4 end 2026-12-13T01:17:43Z rc=0

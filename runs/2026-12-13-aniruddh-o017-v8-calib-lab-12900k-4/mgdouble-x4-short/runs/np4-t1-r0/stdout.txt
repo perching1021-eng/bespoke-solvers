@@ -1,0 +1,10 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/v8comm/mgdouble-x4-short/runs/np4-t1-r0
+[     0.000s r0 INFO ] process grid (multigrid) auto: 4 x 1 x 1, modelled halo 73.7 ms/step, multigrid span 1.02 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.58)
+[     0.000s r0 INFO ] process grid (multigrid): 4 x 1 x 1, multigrid span 1.02
+[     0.022s r0 INFO ] Poisson: multigrid, levels 120x76x180 > 120x76x90 > 60x76x45 > [4x1x1 -> 2x1x1 ranks] > 30x76x15 > [2x1x1 -> 1x1x1 ranks] > 15x76x5 > 5x76x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP64
+[     0.022s r0 INFO ] channel395: mesh 120x76x180, ranks 4 (process grid 4x1x1), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.077s r0 INFO ] initial: bulk 0.133500  max|div| 1.55e-02  rms|div| 1.57e-03  CFL 1.684
+[     0.077s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     5.977s r0 INFO ]       35       6.94  0.991  0.1335000  7.9501e-06  0.002820  0.002828  6.23e-05  6.16e-06   168.59
+[     6.088s r0 INFO ] time per step 172.323 ms over 30 measured steps (max over ranks); per step, rank 0: 175.1 halo exchanges, 394.3 messages, 25184.2 kB; 0.0 all-to-alls (0.0 kB); 7.2 global reductions (incl. logging)
+[     6.100s r0 INFO ] done in 6.100 s; wrote /home/aniruddhs/bespoke-solvers/results/v8comm/mgdouble-x4-short/runs/np4-t1-r0/run.json

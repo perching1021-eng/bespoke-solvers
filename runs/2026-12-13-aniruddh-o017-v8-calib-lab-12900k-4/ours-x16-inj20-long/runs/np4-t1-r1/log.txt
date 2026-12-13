@@ -1,0 +1,8 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/v8comm/ours-x16-inj20-long/runs/np4-t1-r1
+[     0.066s r0 INFO ] FFTW plans: measure in 0.001 s (max over ranks); wisdom /home/aniruddhs/bespoke-solvers/results/v8comm/wisdom/ours-x16-np4.txt: 5451 bytes read, 0 written
+[     0.067s r0 INFO ] channel395: mesh 240x76x360, ranks 4 (process grid 1x2x2), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.244s r0 INFO ] initial: bulk 0.133500  max|div| 6.96e-15  rms|div| 6.00e-16  CFL 1.685
+[     0.244s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    32.134s r0 INFO ]       60      12.26  0.968  0.1335000  7.9942e-06  0.002827  0.002834  5.27e-16  1.41e-16   531.49
+[    32.378s r0 INFO ] time per step 536.059 ms over 55 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 50.2 messages, 13405.7 kB; 12.0 all-to-alls (78796.8 kB); 4.1 global reductions (incl. logging)
+[    32.389s r0 INFO ] done in 32.389 s; wrote /home/aniruddhs/bespoke-solvers/results/v8comm/ours-x16-inj20-long/runs/np4-t1-r1/run.json
