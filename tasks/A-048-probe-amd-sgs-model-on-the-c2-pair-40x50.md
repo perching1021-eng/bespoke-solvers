@@ -29,3 +29,4 @@ updated: 2026-12-13
 - 2026-12-13 15:15 UTC aniruddh: created
 - 2026-12-13 15:58 UTC aniruddh: claimed
 - 2026-12-13 16:01 UTC aniruddh: Built on branch aniruddh/A-048-amd-sgs (50004b4 code, c77aaba README): sgs.model=amd, C 0.3 (Rozema et al. 2015's value for second-order central differences, fixed before any run; no other constant will be tried), Delta_k = local cell sizes, WALE's gradient stencils by rows under omp simd; tests test_m4 amd + test_m3 decomp amd. Jobs ready, held until O-020's D0 decision (O-020 has lab priority): 405 check (build -Werror, ctest, default vs main 733b842 bitwise, 300-step AMD sanity on C2 base), 406 probe (C2 pair 40x50x40 -> 60x76x60, noise 0.30) judged by the task's kill rule (B.1 or B.3b fails, or Re_tau rises > 0.5 % on refinement).
+- 2026-12-13 16:25 UTC aniruddh: Queued 16:2x UTC behind O-020 D0: check 405 on d1, probe 406 (C2 pair, noise 0.30) on lab-2; 406 is discarded if 405 fails.
