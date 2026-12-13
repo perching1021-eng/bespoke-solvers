@@ -1,8 +1,8 @@
 ---
 id: A-042
 title: Experiment: fused global reductions 7 -> 3 per step (deferred MG mean shift + bulk sum; CFL max fused into stage 3, custom op)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -26,3 +26,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 13:33 UTC aniruddh: created
+- 2026-12-13 13:34 UTC aniruddh: claimed
