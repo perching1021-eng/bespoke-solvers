@@ -900,6 +900,14 @@ void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
 }
 
 void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
+    solve(RowFn([&rhs](int j, int k, double* row) {
+              const double* r = rhs.v.data() + rhs.idx(0, j, k);
+              for (int i = 0; i < rhs.n[0]; ++i) row[i] = r[i];
+          }),
+          phi, guessScale);
+}
+
+void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale) {
     const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
     Level<double>& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
@@ -913,10 +921,8 @@ void PoissonMG::solve(const Field& rhs, Field& phi, double guessScale) {
         for (int j = 0; j < Ny_; ++j) {
             double* R = L.rhs.data() + L.at(0, j, k);
             float* RF = mixZero ? lf_[0].rhs.data() + L.at(0, j, k) : nullptr;
-            for (int i = 0; i < nx; ++i) {
-                R[i] = rhs(i, j, k);
-                rr += R[i] * R[i];
-            }
+            rhsRow(j, k, R);   // A-032: the caller fills the row (solve(Field) copies it)
+            for (int i = 0; i < nx; ++i) rr += R[i] * R[i];
             if (RF)
                 for (int i = 0; i < nx; ++i) RF[i] = float(R[i]);
         }

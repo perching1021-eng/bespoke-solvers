@@ -65,6 +65,9 @@
 //              (A-030; hardware-dependent, about the last-level cache per rank: in cache two passes are cheaper; rule 10)
 //   (no alias) poisson.mg_restrict_fused true: each fine row's residual restricted at once, no fine residual array (A-031;
 //              bitwise identical to false: residual pass, then restriction pass)
+//   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
+//              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
+//              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -227,6 +230,7 @@ int run(Env& env) {
         P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
         P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
     }
+    P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -351,6 +355,8 @@ int run(Env& env) {
         env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
+    env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
+    log.info("Projection: %s passes (poisson.projection_fused)", P.projectionFused ? "fused" : "separate");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =
