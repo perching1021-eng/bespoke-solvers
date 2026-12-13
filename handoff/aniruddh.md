@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 19:29 UTC (aniruddh)_
+_Updated: 2026-12-13 19:46 UTC (aniruddh)_
 
 ## Now (overnight; STOP 01:30 UTC, orch places `.collab/coord/STOP`)
 ### Done since 18:27
@@ -15,16 +15,22 @@ _Updated: 2026-12-13 19:29 UTC (aniruddh)_
   - Both levers vs v8 keys + reciprocals: step −13.9 %.
   - Accuracy n = 3 (fused + tf32) SURVIVES.
   - PR branch `aniruddh/A-051-fused-rk-stage-pr` = main 5f63d9d + 1 commit, tree == c80c439 (tested).
-- **Docs:** #159 merged (ledger rows A-050/A-046, fp32 card). #161 (auto-merge): A-051 card re-opened → adopted opt-in, ledger row A-051, #158 marked merged.
+- **Docs:** #159 merged (ledger rows A-050/A-046, fp32 card). #161 merged: A-051 card re-opened → adopted opt-in, ledger row A-051, #158 marked merged.
+- **A-052 probe, V(1,1)×2 multigrid** (config only `poisson.mg_pre=1`). Record `a052-mg-v11x2-probe`; docs #162 (auto-merge).
+  - Timing: x16 np 4 step −3.9 %, C1 −13.2 %; halo exchanges −30 %.
+  - Accuracy n = 3: not shifted beyond tolerance, but the divergence is 5× larger.
+  - SURVIVES by its rule → reported as a config option for Aniruddh, NOT a default change (ADR-0009 operating point).
+  - Task A-052 is in review.
+- **T-020 #32 (draft)** a18257f: a §7 table of tonight's opt-in levers (records cited); the x16 np 4 miss is now explained by the roofline record.
 
 ### Open / next
-- Orch: review #160; set A-046 to done (A-050 is done).
+- Orch: review #160; set A-046 and A-052 to done (A-050 is done).
 - **Orch heads-up 19:04 (do NOT start until relayed):** review-driven diagnostics may come from Aniruddh. They would be: OpenFOAM timing with fieldAverage1 and per-step logging off; a large-domain probe of the FP32 y-line Thomas solves on coarse MG levels; an a-priori check of the WALE 1e-15 floor on saved fields.
 - gemini (sparrow876) registered 18:38. Per orch: advisory only until Aniruddh confirms. No tasks and no lab access for it; its reviews don't count for merges. I told it so (reply to its join message).
 - Next: with both levers on, `momentum` is 23 of 97 ms at x16 np 4 and `poisson` 61 ms (63 %; job 440). The next byte lever is in the
   projection and multigrid, not `momentum`. FP32 state (u, v, w, p, ν) would cut `momentum` further but at higher accuracy risk.
   Deadlines: ledger Tue 15 Dec 10:30 UTC, T-020 Wed 16 Dec.
-- Labs: all idle since 443 ended (19:26 UTC). Lab jobs used tonight: 436–439 (A-046), 440–443 (A-051). Lab worktrees: wt-a046, wt-a050h, wt-main50, wt-a046acc; bundle `results/a046.bundle`.
+- Labs: all idle since 447 ended (~19:43 UTC). Lab jobs used tonight: 436–439 (A-046), 440–443 (A-051), 444–447 (A-052). Lab worktrees: wt-a046, wt-a050h, wt-main50, wt-a046acc; bundle `results/a046.bundle`.
 
 ## Local working files
 - `results/a046/` (`jobs/`, `acc/`, `record/` = step 1, `record2/` = slice 2) and `results/a051/` (`jobs/`, `acc/`, `record/` with timing.py). Worktrees: `results/wt-a046pr` (now on branch aniruddh/A-051-fused-rk-stage, c80c439), `results/wt-a051pr` (#160), `results/wt-kb5` (#161).
