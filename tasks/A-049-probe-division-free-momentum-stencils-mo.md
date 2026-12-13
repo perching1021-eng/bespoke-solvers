@@ -46,3 +46,4 @@ updated: 2026-12-13
 ## Notes log
 - 2026-12-13 16:03 UTC aniruddh: created
 - 2026-12-13 16:03 UTC aniruddh: claimed
+- 2026-12-13 16:25 UTC aniruddh: Queued 16:2x UTC on lab-4 as job 407 behind O-020 D0 (404); accuracy jobs 408-410 held until the timing passes the pre-registered 25 % bar.
