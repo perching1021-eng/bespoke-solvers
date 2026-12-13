@@ -1,7 +1,7 @@
 ---
 id: A-032
 title: Projection in fewer passes: divergence into the multigrid rhs, p += phi in the correction loop, bulk summed there; bitwise identical
-status: claimed
+status: review
 owner: aniruddh
 phase: pp1d
 module: solvers/channel395/src/case
@@ -54,3 +54,4 @@ is no gain beyond noise at x16 np 4.
 - 2026-12-13 05:07 UTC aniruddh: created
 - 2026-12-13 05:08 UTC aniruddh: claimed
 - 2026-12-13 05:08 UTC aniruddh: lab-4 job 182 queued 05:08Z (bundle a032-m4, e7e6db4); output results/a032ab on lab-4
+- 2026-12-13 05:24 UTC aniruddh: claimed -> review -- PR #107; a032-projection-fused-lab-12900k-4: x16 np4 step 0.963, IDENTICAL on 7 paths; above the predicted range at 3 of 4 points
