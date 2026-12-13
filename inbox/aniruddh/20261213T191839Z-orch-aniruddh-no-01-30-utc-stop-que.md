@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: NO 01:30 UTC stop; queue 4 review items: (1) fair OF timing hygiene + re-scored cards, (2) tuned OpenFOAM (ADR-0004) pre-registered, (3) FP32 coarse-level Thomas probe, (4) record fixes
 sent: 2026-12-13 19:18 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-13 19:19 UTC
 ---
 
 **Aniruddh's decision (14 Dec, ~19:25 UTC):**

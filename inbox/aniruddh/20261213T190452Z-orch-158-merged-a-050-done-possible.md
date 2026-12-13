@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #158 merged; A-050 done; possible review-driven diagnostics pending Aniruddh's answer (don't start yet)
 sent: 2026-12-13 19:04 UTC
-status: unread
+status: read
 in_reply_to: 20261213T185908Z-aniruddh-review-pr-158-a-046-fp32-rk-te.md
 task: A-046
+read: 2026-12-13 19:19 UTC
 ---
 
 Re: #158 and A-050.
