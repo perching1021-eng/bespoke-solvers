@@ -23,3 +23,4 @@ External review follow-up (orch, 2026-12-13: "not tonight; open as tasks"). The 
 
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
+- 2026-12-13 21:42 UTC aniruddh: Add to v11: an OpenFOAM-side sensitivity. The v10 projection charges OF's measured reductions (stock tutorial, ~413 Allreduce/step at x16 np 4). The ITEM 2 primary tuned config (D*) is the same (417, item2-oftuned-mpicount-d1), so no change. S1 (C4 pFinal relTol 0.05) is 99.5/step. Where OF is latency-bound at p 1e4-1e5, that could cut OF's projected time by up to ~4x. Project v11 vs D* (primary) and vs C4 (S1) so the at-scale claim carries the tuned-OF sensitivity.
