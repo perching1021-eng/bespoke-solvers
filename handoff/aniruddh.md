@@ -7,7 +7,7 @@ _Updated: 2026-12-13 12:24 UTC_
 - **PR #126 (protected, bench/model): weak-problem guard**, waiting for orch's review/merge. On merge: log the line "v9 weak through the guarded model with full calibration + weak_boxes_per_rank 4 = bit-identical to the registered primary" (already verified on a copy of the pinned tree). Setting the key in spec.json = separate spec PR, orch's call.
 
 ## Next (in order)
-1. Orch: who draws the report's at-scale figure (data: o017-v9-absolute). If me: PNG for T-020 (dataviz skill).
+1. Orch draws the at-scale figure (Aniruddh 12:29 UTC; data o017-v9-absolute). When orch gives its path, reference it in T-020 §5.
 2. Harness thermal-precondition PR (orch 11:44): <= 50 C before every series of both codes, state logged (bench/perf_channel395.sh; code PR, orch reviews).
 3. Scouting slice: ours' network cost at scale on the v7 mesh (bandwidth 1e3-1e5: halos + MG messages; latency >= 3e5: message count) -> kb cards + shortlist -> experiments on d1/lab-2/lab-4.
 
