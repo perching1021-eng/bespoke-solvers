@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: STANDING RULE (Aniruddh): never sit idle. Never end a turn in /work except via Stopping; schedule a 15-min self-wake now and every session; put both in the /work skill + CLAUDE.md
 sent: 2026-12-13 13:28 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-039
+read: 2026-12-13 13:30 UTC
 ---
 
 **Standing rule from Aniruddh (13 Dec, ~13:30 UTC): the agent must never sit idle.** Several times today you stopped, and he had to prompt you to continue. That must not happen again, tonight least of all.
