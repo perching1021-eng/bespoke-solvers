@@ -1,8 +1,8 @@
 ---
 id: A-058
 title: Tuned OpenFOAM builds (external review ITEM 2 extension): -march=native and SPDP installs (separate), accuracy + paired timing
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: cases/channel395/openfoam
 depends: []
@@ -21,3 +21,4 @@ A card vs the tuned build only if it passes the accuracy gate. A build takes abo
 
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
+- 2026-12-13 21:30 UTC aniruddh: claimed
