@@ -1,7 +1,7 @@
 ---
 id: A-025
 title: Scorecard v4: multigrid mixed + vectorised rhs (A-024 + A-005), replicated on d1 and lab-4
-status: review
+status: done
 owner: aniruddh
 phase: p1f
 module: bench
@@ -45,3 +45,4 @@ The card is registered and reported to orch whatever the verdict, and the ledger
 - 2026-12-13 00:55 UTC aniruddh: Provenance (orch 00:43Z condition): main 665ced3 (after #89 #90 #92 #93) has solvers/ tree b252320 = a43b709's (git diff a43b709 665ced3 -- solvers/ empty; only docs differ). a43b709 pushed as branch aniruddh/A-025-v4-candidate. Records cite main 665ced3 (tree-identical build). Timing done: a025-v4perf-lab-12900k (d1 327), a025-v4perf-lab-12900k-4 (lab-4 166; within 5.3 % of d1 everywhere). Gates running: lab-2 341, d1 328.
 - 2026-12-13 01:11 UTC aniruddh: Gates acc + ref2 done (lab-2 341, 45 min): records a025-v4-acc-60x76x90-lab-12900k-2 (eps U+ 0.0479, Re_tau 399.0, all within 1.7 sigma_comb of v3; dt 0.174837) and a025-v4-ref2-90x114x135-lab-12900k-2 (within 0.5 sigma_comb of v3). Waiting on the d1 328 hold-out.
 - 2026-12-13 01:45 UTC aniruddh: claimed -> review -- scorecard-v4-a025 CLAIMABLE 1.43x/1.43x (d1, lab-4), replication PASS 1 %; hold-out a025-v4-h590-90x114x135-lab-12900k
+- 2026-12-13 01:47 UTC orch: review -> done -- orch sign-off: scorecard-v4-a025 verified: spec sha 97270f69751e; acc/holdout/refinement/perf+replication PASS; CLAIMABLE 1.43x at x16 np 4 on d1 and lab-4 (2 identical machines, disagreement 1 %); build quoted as main 665ced3 (tree b252320)
