@@ -1,0 +1,9 @@
+cool-down <= 50 C: ok after 0 s (of-stock)
+state of-stock-start 2026-12-13T22:07:40Z load 0.66 governor powersave cpu0-3_MHz 903 pkg_C 37 pkg_throttle_count 7
+state of-stock-end 2026-12-13T22:11:45Z load 2.91 governor powersave cpu0-3_MHz 3253 pkg_C 55 pkg_throttle_count 7
+cool-down <= 50 C: ok after 10 s (of-x4)
+state of-x4-start 2026-12-13T22:11:55Z load 2.46 governor powersave cpu0-3_MHz 800 pkg_C 44 pkg_throttle_count 7
+state of-x4-end 2026-12-13T22:15:03Z load 2.38 governor powersave cpu0-3_MHz 1608 pkg_C 51 pkg_throttle_count 7
+cool-down <= 50 C: ok after 0 s (of-x16)
+state of-x16-start 2026-12-13T22:15:03Z load 2.38 governor powersave cpu0-3_MHz 1050 pkg_C 48 pkg_throttle_count 7
+state of-x16-end 2026-12-13T22:24:50Z load 2.87 governor powersave cpu0-3_MHz 3657 pkg_C 51 pkg_throttle_count 7
