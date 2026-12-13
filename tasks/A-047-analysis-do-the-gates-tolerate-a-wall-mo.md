@@ -1,7 +1,7 @@
 ---
 id: A-047
 title: Analysis: do the gates tolerate a wall model? A-priori epsilon with the y+<30 band replaced (WMLES go/no-go)
-status: open
+status: done
 owner: 
 phase: 1d
 module: cases/channel395/validate
@@ -26,3 +26,4 @@ updated: 2026-12-13
 
 ## Notes log
 - 2026-12-13 15:15 UTC aniruddh: created
+- 2026-12-13 15:22 UTC aniruddh: open -> done -- kill met (a047-wm-apriori)
