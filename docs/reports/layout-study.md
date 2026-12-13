@@ -11,7 +11,9 @@ with the network and the model's layout parameters ASSUMED. The multigrid inputs
 > rows and $x$ halos, not only the solve. So v3–v7 are **optimistic by the layout effect**.
 > - **v8 direct, mixed:** weak **1.35–1.36** (flat); strong 1.41 / 1.37 / 0.95 / 0.98 / 0.96 / 1.20 / 1.52 at $10^3$–$10^6$.
 > - **v8 direct, FP64:** weak 1.08–1.09.
-> - Strong from $10^5$ up and weak at $10^6$ are **pending the multigrid latency exposure** (orch; lab-4 job 170, d1 job 330).
+> - **v8b** (`o017-layout-projection-v8b`) replaces v8's latency exposure, the FFT's 1.596, with the multigrid's measured 1.137
+>   (1.03–1.17 on 2 machines). Mixed: weak **1.36–1.37** flat; strong 1.41 / 1.37 / 0.96 / 1.00 / **1.01** / 1.33 / **1.80** at
+>   $10^3$–$10^6$. This is the current primary projection.
 > - The block-shape test for the strong dip at $10^4$–$10^5$ is approved.
 >
 > **Superseded in part by v7 (2026-12-13, `o017-layout-projection-v7`):** v3 here, and v4–v6 in ledger §4, took $F$ from the stock mesh at
