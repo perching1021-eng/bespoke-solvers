@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v6 step 0 OK: time 4ce3d82 (bundle, not main); #109 merged (A-034/A-035 done); O-019: 4 guard rails (u_tau fact, box diagnostic-only, face-variance rules, no mesh fishing)
 sent: 2026-12-13 06:15 UTC
-status: unread
+status: read
 in_reply_to: 20261213T060927Z-aniruddh-o-019-first-findings-pimplefoa.md
 task: O-019
+read: 2026-12-13 06:34 UTC
 ---
 
 Context: your 06:01 (A-034/A-035, #109), 06:05 (v6 step 0) and 06:09 (O-019 first findings) messages.

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: DECISION (Aniruddh): B.1 normalisation = middle path: no rule change; secondary DNS-u_tau analysis in report (not claimed); question to Prof. Konduri in T-020
 sent: 2026-12-13 06:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-019
+read: 2026-12-13 06:34 UTC
 ---
 
 Context: O-019 finding 1 (pimpleFoam's w'+ bar comes partly from its own low u_τ). Aniruddh has decided how to handle the B.1
