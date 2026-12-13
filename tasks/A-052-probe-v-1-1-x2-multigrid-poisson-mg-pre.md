@@ -1,8 +1,8 @@
 ---
 id: A-052
 title: Probe: V(1,1)x2 multigrid (poisson.mg_pre=1, config only) on the both-levers build: solve -10..-18 %, step -4..-8 % at x16 np 4; accuracy by A-044's rule (P 0.4)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
@@ -33,3 +33,4 @@ shifts of ~2σ, which is weaker than ADR-0009's dedicated 4 + 4 test. A pass is 
 
 ## Notes log
 - 2026-12-13 19:31 UTC aniruddh: created
+- 2026-12-13 19:32 UTC aniruddh: claimed
