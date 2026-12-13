@@ -1,0 +1,43 @@
+== 351-X-o019-vvf-m2 slot X start 2026-12-13T06:53:22Z load 0.76
+0d6d226 Merge remote-tracking branch 'origin/main' into aniruddh/O-019-face-variance
+== runs start 2026-12-13T06:53:22Z load 0.76
+-- R1-acc start 06:53:22
+-- R1-acc rc=0 5352.3156787754015 30923 0.18705243920267681 end 07:03:18
+-- R2-z2 start 06:53:22
+-- R2-z2 rc=0 7758.3658595025063 27163 0.25200360694045809 end 06:55:03
+-- R3-stock start 06:55:03
+-- R3-stock rc=0 8496.2517482326894 35240 0.3070236634900565 end 06:55:59
+-- R4-ctl start 06:55:59
+-- R4-ctl rc=0 8079.9521269661554 29600 0.25961313399268388 end 07:00:36
+IDENTICAL R1-acc restart.bin vs job 348
+IDENTICAL R1-acc profile.csv rows
+IDENTICAL R1-acc profile_h1.csv rows
+IDENTICAL R1-acc profile_h2.csv rows
+IDENTICAL R1-acc profile_face.csv y,U,uu,ww,uv,nut
+IDENTICAL R1-acc profile_face_h1.csv y,U,uu,ww,uv,nut
+IDENTICAL R1-acc profile_face_h2.csv y,U,uu,ww,uv,nut
+IDENTICAL R2-z2 restart.bin vs job 348
+IDENTICAL R2-z2 profile.csv rows
+IDENTICAL R2-z2 profile_h1.csv rows
+IDENTICAL R2-z2 profile_h2.csv rows
+IDENTICAL R2-z2 profile_face.csv y,U,uu,ww,uv,nut
+IDENTICAL R2-z2 profile_face_h1.csv y,U,uu,ww,uv,nut
+IDENTICAL R2-z2 profile_face_h2.csv y,U,uu,ww,uv,nut
+IDENTICAL R3-stock restart.bin vs job 348
+IDENTICAL R3-stock profile.csv rows
+IDENTICAL R3-stock profile_h1.csv rows
+IDENTICAL R3-stock profile_h2.csv rows
+IDENTICAL R3-stock profile_face.csv y,U,uu,ww,uv,nut
+IDENTICAL R3-stock profile_face_h1.csv y,U,uu,ww,uv,nut
+IDENTICAL R3-stock profile_face_h2.csv y,U,uu,ww,uv,nut
+IDENTICAL R4-ctl restart.bin vs job 348
+IDENTICAL R4-ctl profile.csv rows
+IDENTICAL R4-ctl profile_h1.csv rows
+IDENTICAL R4-ctl profile_h2.csv rows
+IDENTICAL R4-ctl profile_face.csv y,U,uu,ww,uv,nut
+IDENTICAL R4-ctl profile_face_h1.csv y,U,uu,ww,uv,nut
+IDENTICAL R4-ctl profile_face_h2.csv y,U,uu,ww,uv,nut
+R1 restart.bin IDENTICAL to v4 acc
+R1 profile.csv rows IDENTICAL to v4 acc
+end 2026-12-13T07:03:18Z
+== 351-X-o019-vvf-m2 end 2026-12-13T07:03:18Z rc=0

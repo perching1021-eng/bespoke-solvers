@@ -1,0 +1,29 @@
+== 350-X-o019b-ident-m2 slot X start 2026-12-13T06:51:21Z load 0.01
+h 0d6d226 Merge remote-tracking branch 'origin/main' into aniruddh/O-019-face-variance
+m fc86af4 docs(report): ledger §6: secondary analysis in the DNS's wall units, post-hoc and not claimed (Aniruddh's middle path; O-018, O-019) (#113)
+== ctest H outputs+restart 2026-12-13T06:51:33Z
+ctest rc=0
+100% tests passed out of 2
+== runs start 2026-12-13T06:51:43Z load 1.14
+-- Hdef rc=0 5375.7339236527278 24700 0.27954967475214326
+-- Mdef rc=0 5375.7339236527278 24700 0.27954967475214326
+-- Hoff rc=0 5375.7681929270666 24700 0.28400878266569379
+-- Oref rc=0 5375.7681929270666 24700 0.28400878266569379
+IDENTICAL C1 restart.bin
+IDENTICAL C1 profile.csv (data rows)
+IDENTICAL C1 profile_h1.csv (data rows)
+IDENTICAL C1 profile_h2.csv (data rows)
+IDENTICAL C2 restart.bin
+IDENTICAL C2 profile.csv (data rows)
+IDENTICAL C2 profile_h1.csv (data rows)
+IDENTICAL C2 profile_h2.csv (data rows)
+IDENTICAL C2 profile_face.csv columns y,U,uu,ww,uv,nut
+vv differs C2 profile_face.csv (expected: VVF)
+IDENTICAL C2 profile_face_h1.csv columns y,U,uu,ww,uv,nut
+vv differs C2 profile_face_h1.csv (expected: VVF)
+IDENTICAL C2 profile_face_h2.csv columns y,U,uu,ww,uv,nut
+vv differs C2 profile_face_h2.csv (expected: VVF)
+# statistic: uu, vv, ww = variances of u, v, w at their own faces (no centre average; vv formed at the y-faces, profile interpolated linearly to the centres; O-019); U, uv, nut as profile.csv
+# statistic: uu, ww = variances of u and w at their own faces (no centre average, O-019); U, vv, uv, nut as profile.csv
+end 2026-12-13T06:52:06Z
+== 350-X-o019b-ident-m2 end 2026-12-13T06:52:06Z rc=0
