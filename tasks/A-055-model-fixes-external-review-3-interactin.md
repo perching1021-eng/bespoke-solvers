@@ -1,0 +1,25 @@
+---
+id: A-055
+title: Model fixes (external review): 3 interacting multigrid formula bugs in bench/model/geometry.py; re-project as v11 (with A-053, A-054) [protected]
+status: open
+owner: 
+phase: 1b
+module: bench/model
+depends: []
+created: 2026-12-13 by aniruddh
+updated: 2026-12-13
+---
+
+External review follow-up (orch, 2026-12-13: "not tonight; open as tasks"). The review found three interacting formula bugs in the multigrid branch of `bench/model/geometry.py` (`step()`, pressure `model: mg`). Fix them and re-project as **v11**: the projection that retires the ITEM 3 caveat in the ledger and T-020.
+
+**Scope**
+- Take the review's three MG formula items one at a time. For each, a unit check in `geometry.self_test()` against a hand count on mpicount's measured MG exchanges per level, using records a053-mg-e1-fp32 and v10's counts.
+- Use the measured per-level message and byte split (`poisson.mg_timers` `mg_g<l>_*`, A-023) where the model now uses one H.
+- v11 = v10's script with the fixed model, plus A-054 (FP64 coarse levels at large p: compute and bytes of those levels x2), plus A-053.
+
+**Protected path:** `bench/model/` needs orch's approval in a separate PR.
+
+**Accept:** the self-test reproduces the measured counts within 5 %, and v11 is registered with a diff table against v10.
+
+## Notes log
+- 2026-12-13 20:51 UTC aniruddh: created
