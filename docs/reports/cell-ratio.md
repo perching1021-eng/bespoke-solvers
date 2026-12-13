@@ -1,8 +1,8 @@
 # Why our solver needs more cells than pimpleFoam for the same gates (O-019)
 
-_O-019, 2026-12-13, aniruddh's agent; revision 3. Steps 1–3 are done, and the proposal (step 4, task A-036) has run: **C1 (40×50×48)
-passes every gate with the face statistic and is selected, pending independent confirmation** (`a036-cell-ratio-candidates-lab-12900k-2`):
-one further realisation decides it (orch's decision, below). No speedup follows until a pre-registered scorecard v7. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
+_O-019, 2026-12-13, aniruddh's agent; revision 4. Steps 1–3 are done, and the proposal (step 4, task A-036) has run: **C1 (40×50×48)
+passes every gate with the face statistic on two independent realisations**: the selection run (`a036-cell-ratio-candidates-lab-12900k-2`)
+and a pre-registered confirmation (`a036-c1-confirmation-noise029`). No speedup follows until the pre-registered scorecard v7. Every number cites a run record (`runs/<name>` on `coord`, without the `2026-12-1x-aniruddh-` prefix)._
 
 ## The question
 Scorecard v5 (CLAIMABLE, 1.51× on d1) decomposes as
@@ -116,7 +116,7 @@ A-036 run. The centre statistic is reported side by side. The coarsest candidate
 
 | candidate | statistic | B.1 | B.3b (a) + (b) | 590 hold-out | verdict |
 |---|---|---|---|---|---|
-| **C1** 40×50×48 → 60×76×72 | **face** | PASS ($w'^+$ ε + 2σ 0.091 / 0.145) | **PASS** ($u'^+$ +0.0162 / 0.0166; $U^+$ −0.0074) | PASS | **selected, pending independent confirmation; cell ratio 1.60** |
+| **C1** 40×50×48 → 60×76×72 | **face** | PASS ($w'^+$ ε + 2σ 0.091 / 0.145) | **PASS** ($u'^+$ +0.0162 / 0.0166; $U^+$ −0.0074) | PASS | **selected; confirmed on realisation 2 (below); cell ratio 1.60** |
 | C1 | centre | PASS | FAIL ($u'^+$ +0.0217 / 0.0175) | PASS | — |
 | C2 40×50×40 → 60×76×60 | face | PASS ($w'^+$ 0.113) | FAIL ($U^+$ +0.0057 / 0.0043; $\mathrm{Re}_\tau$ 397.0 → 399.7) | PASS | not selected |
 | C2 | centre | FAIL ($w'^+$ 0.148) | FAIL ($U^+$) | PASS | — |
@@ -132,6 +132,22 @@ A-036 run. The centre statistic is reported side by side. The coarsest candidate
   - If it passes every gate (face statistic, own $u_\tau$), scorecard v7 times C1.
   - If it fails any gate, v6 stays the headline and C1 is reported as a near-miss.
   - Both realisations are reported side by side, whatever the second shows.
+- **Confirmation result: PASS** (`a036-c1-confirmation-noise029`; d1, lab-2 and lab-4 in parallel; the same build and recipe). Every gate
+  passes with the face statistic in own units, and also in the three other combinations. R1 = selection, R2 = confirmation:
+
+  | q | bar | B.1 ε + 2σ, R1 / R2 | B.3b(a) change / tol, R1 / R2 | 590 ε + 2σ, R1 / R2 |
+  |---|---|---|---|---|
+  | $U^+$ | 0.1150 | 0.0587 / 0.0615 | −0.0074 / 0.0057 · −0.0070 / 0.0063 | 0.0687 / 0.0701 |
+  | $u'^+$ | 0.1888 | 0.0711 / 0.1011 | +0.0162 / 0.0166 · +0.0128 / 0.0522 | 0.0993 / 0.1031 |
+  | $v'^+$ | 0.1961 | 0.0849 / 0.0988 | −0.0359 / 0.0205 · −0.0233 / 0.0334 | 0.0532 / 0.0469 |
+  | $w'^+$ | 0.1447 | 0.0914 / 0.1057 | −0.0134 / 0.0237 · −0.0135 / 0.0390 | 0.0772 / 0.0859 |
+  | $-\overline{u'v'}^+$ | 0.0823 | 0.0415 / 0.0440 | −0.0062 / 0.0230 · −0.0042 / 0.0278 | 0.0387 / 0.0418 |
+
+  - $\mathrm{Re}_\tau$ base / refined / 590: R1 400.9 / 398.3 / 628.3, R2 402.1 / 399.6 / 629.4. Windows 21.6–28.4 eddy turnovers.
+  - R2's $u'^+$ tolerance is wide (0.0522), because its halves disagree more (σ base / refined 0.0235 / 0.0113 against R1's
+    0.0062 / 0.0055). The change itself (+0.0128) is smaller than R1's, and would also pass R1's tolerance.
+  - The binding B.1 quantity is $w'^+$ in both: 0.091 and 0.106, under the bar 0.145.
+  - The prior probability that the confirmation passes every gate was put at about 0.4 (pre-registration, A-036).
 - **590:** both pass with room. $\mathrm{Re}_\tau$ is 628 / 623, 6–7 % high, as on 60×76×90.
 - **DNS $u_\tau$ (secondary, not claimed):** C1 face, C2 face and C2 centre pass every gate.
 - **What it would change** (not a claim): 96 000 cells per box instead of 410 400, and Δt about 0.28 instead of 0.175, i.e. about 6.8×
