@@ -49,5 +49,6 @@ Add new cards to the index below.
 | [overlap-mg-halo-smoothing](overlap-mg-halo-smoothing.md) | 5, 6 | anti-pattern at $\ge 3\cdot10^5$ ranks | counts derived (A-037): removes no message or synchronisation |
 | [hybrid-mpi-openmp](hybrid-mpi-openmp.md) | 5 | technique | claimed (mixed results in the literature); our kernels have no OpenMP |
 | [skip-stage-projection](skip-stage-projection.md) | 3 | technique | derived (O-016's splitting error, scaled to one stage) |
+| [division-free-stencils](division-free-stencils.md) | 4 | technique | claimed (instruction tables); kernel count verified (48 divisions per cell per stage in `rhs`) |
 | [coarse-les-sgs-models](coarse-les-sgs-models.md) | 1 | technique | claimed (Rozema et al. 2015 AMD; Vreman 2004; σ-model) |
 | [wall-modelled-les](wall-modelled-les.md) | 1, 3 | technique | claimed (WMLES literature); a-priori gate-tolerance probe proposed |
