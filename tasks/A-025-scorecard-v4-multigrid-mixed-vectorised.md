@@ -1,8 +1,8 @@
 ---
 id: A-025
 title: Scorecard v4: multigrid mixed + vectorised rhs (A-024 + A-005), replicated on d1 and lab-4
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: bench
 depends: [A-024]
@@ -41,3 +41,4 @@ The card is registered and reported to orch whatever the verdict, and the ledger
 
 ## Notes log
 - 2026-12-13 00:22 UTC aniruddh: created
+- 2026-12-13 00:22 UTC aniruddh: claimed
