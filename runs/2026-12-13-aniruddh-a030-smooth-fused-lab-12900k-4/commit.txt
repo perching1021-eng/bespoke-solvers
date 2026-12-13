@@ -1,0 +1,1 @@
+b2ab5a2 solver(core): multigrid smoother: each red-black sweep pair in one pass over the level (A-030), bitwise identical; poisson.mg_smooth_fused

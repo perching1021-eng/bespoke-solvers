@@ -1,0 +1,20 @@
+ranks 8, process grid 4 x 1 x 2, mesh 40x50x30, levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5
+PASS multigrid converges to the direct solution (13 cycles to 3.9e-12, max |phi_mg - phi_fft| 6.99e-10 relative)
+PASS multigrid solution satisfies L phi = r (max residual 3.19e-12 relative)
+PASS V(2,1) convergence factor below 0.2 (0.132 per cycle)
+PASS communication: no all-to-alls, one reduction per cycle (0 all-to-alls, 13 reductions = cycles + 0 extra, 285 halo exchanges)
+PASS warm start from the previous solution: 1 cycle (1)
+PASS fixed 4 cycles: 2 solves x 4 cycles, 1 reduction per solve, error < 0.7^4 (cycles 8, reductions 2, max error 5.29e-04 relative ~ 0.152^4)
+PASS layout independence: 2 fixed V-cycles = the 1-rank solver's (max difference 5.36e-17 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+PASS layout independence: 2 fixed W-cycles = the 1-rank solver's (max difference 1.08e-16 relative; levels 40x50x30 > [4x1x2 -> 4x1x1 ranks] > 20x50x15 > [4x1x1 -> 2x1x1 ranks] > 10x50x5 > [2x1x1 -> 1x1x1 ranks] > 5x50x5)
+PASS mixed precision converges to the direct solution at the FP64 rate (13 cycles to 3.9e-12, 0.132 per cycle vs FP64 0.132, max |phi - phi_fft| 6.99e-10 relative)
+PASS mixed precision: 2 fixed cycles = FP64's to FP32 rounding (max difference 1.89e-07 relative)
+PASS layout independence: 2 fixed mixed V-cycles = the 1-rank solver's (max difference 0.00e+00 relative)
+info: halo bytes on rank 0 for one solve of 2 fixed cycles: FP64 704800, mixed 363200 (0.52)
+PASS kernel timers: same values, exclusive, sum to the solve time, zero when off (difference 0.0e+00, smallest kernel 6.5e-05 s, kernels 0.002544 s vs solve 0.002544 s)
+PASS ghost split per level: sums to the ghosts kernel, same calls with timers off (levels 0.000712 s vs ghosts kernel 0.000712 s; calls 129 with timers, 129 without)
+info: ghost exchange per level on rank 0 (level: global x-z, ranks, calls, us per call, MPI share): [40x30, 8, 39, 9.9, 74%] [20x15, 4, 42, 6.0, 68%] [10x5, 2, 42, 1.8, 81%] [5x5, 1, 6, 0.2, 0%]
+info: kernel shares on rank 0, 3 solves of 2 fixed V(2,1) cycles: ghosts 28.0% smooth 30.3% residual 3.7% restrict 15.9% prolong 13.0% coarse 6.6% other 2.5% (comm 27.2%)
+PASS fused smoothing (A-030) = two-pass smoothing, bitwise, same exchanges (largest difference 0.0e+00; halo exchanges 770 fused, 770 two-pass)
+time per solve: FFT 0.152 ms; multigrid to 1e-6 cold 2.059 ms (5.0 cycles, F = 13.51), warm same rhs 0.510 ms
+ALL PASS
