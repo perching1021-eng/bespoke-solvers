@@ -29,7 +29,7 @@ before the PDF.)_
 | **v5, v4 + A-026 + A-028 (`run.dims auto` with the node's α/β), d1 and lab-4, 2026-12-13 04:05 UTC (`scorecard-v5-a029`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.51× (d1), 1.54× (lab-4)** | `scorecard-v5-a029/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts, `a029-v5-step0-lab-12900k`) |
 | **v6, v5 + A-030 + A-031 + A-032 (all bitwise identical), d1 and lab-4, 2026-12-13 07:15 UTC (`scorecard-v6-a033`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.72× (d1), 1.76× (lab-4)** | `scorecard-v6-a033/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts v5 → v6, `a033-v6-step0-lab-12900k`) |
 | v7 r0, as first built, d1 and lab-4, 2026-12-13 11:36 UTC (`scorecard-v7-a036-r0`) | 40×50×48 / 40×50×30 | NOT CLAIMABLE (FAIL on one point: d1 stock np 4, ours' spread 5.7 % under package throttling); replication line PASS, 3 % | not quotable | `scorecard-v7-a036-r0/card.txt` §3 | PASS / PASS / PASS / FAIL |
-| **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic). Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic); R3 = `a042-fused-reductions-gates` |
+| **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic). Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5) |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -157,13 +157,17 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - Accuracy, hold-out ($\mathrm{Re}_\tau$ 629.4) and refinement (60×76×72) all pass. The binding B.1 quantity is $w'^+$, 0.106 against
     0.145.
   - The selection realisation also passes every gate (table in `cell-ratio.md` and in the card's notes).
-  - **Refinement, over three realisations:** passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by
-    +0.015 under refinement in all three (pooled, face statistic). R1 is the selection run (`a036-cell-ratio-candidates-lab-12900k-2`),
-    R2 the confirmation run, R3 the A-042 gate run (`a042-fused-reductions-gates`; a rounding-level change, so an independent realisation
-    of the same scheme). R3 fails B.3b(a) on $u'^+$: face +0.0148 > $k\sigma_\text{comb}$ 0.0121 (centre +0.0258 > 0.0128); its B.1 and
-    hold-out pass. Face: R1 +0.0162 / 0.0166 (pass by 0.0004), R2 +0.0128 / 0.0522, R3 +0.0148 / 0.0121; pooled +0.0146 ± 0.0017 (n = 3).
-    The verdict follows each run's half-window $\sigma$ (base $u'^+$ 0.0062 / 0.0235 / 0.0053). Under the spec's estimator v7 stays
+  - **Refinement, over five realisations:** passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were
+    run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds
+    the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5).
+    R1 is the selection run (`a036-cell-ratio-candidates-lab-12900k-2`), R2 the confirmation run, R3 the A-042 gate run (a rounding-level
+    change, so an independent realisation of the same scheme), R4 and R5 runs of R2's recipe on main d5b3e50 with `run.noise` 0.31 / 0.28
+    (accuracy only). R3 fails B.3b(a) on $u'^+$: face +0.0148 > $k\sigma_\text{comb}$ 0.0121 (centre +0.0258 > 0.0128); its B.1 and
+    hold-out pass. Face $u'^+$ change / $k\sigma_\text{comb}$: R1 +0.0162 / 0.0166 (pass by 0.0004), R2 +0.0128 / 0.0522, R3 +0.0148 / 0.0121,
+    R4 +0.0077 / 0.0116, R5 +0.0018 / 0.0136; pooled +0.0107, sd 0.0059, se 0.0026 (n = 5). The centre statistic passes in 1 of 5 (R2).
+    The verdict follows each run's half-window $\sigma$. Under the spec's estimator v7 stays
     CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189, so B.1 and B.3b(b) are unaffected.
+    The worsening itself is real (it exceeds the noise of the mean); O-020 tests a finer scorecard mesh against it (diagnostic only).
     Which mesh is the headline is Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); no gate or spec changed.
 - **Timing records:**
   - d1: `a036-v7perf-lab-12900k` (job 339). Its stock size comes from the ONE pre-approved re-time,
@@ -206,6 +210,9 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     - weak 10.7×, flat;
     - compute-only 15.3×. The rest of the gap to the measured 15.4× is the assumed network;
     - at the 2.0 latency-exposure stress, strong is 3.15× at $10^6$.
+  - **At scale on main d5b3e50 (v10, §4; PROJECTED, network ASSUMED; orch accepted 2026-12-13 15:43 UTC):** strong 12.7× at $10^3$,
+    4.7× / 5.2× at $10^5$ / $10^6$; weak 11.0×, flat; compute-only 15.1×. The gain over v9 is only A-039 stage 1; **A-038 (node
+    placement) is not credited**, because the model has no on-node fraction that applies to both codes.
 
     v8c's ratios (§4) were calibrated on the old 60×76×90 mesh and do not describe v7.
 
@@ -247,8 +254,10 @@ Notes on the scorecards:
   identity check (`a033-v6-step0-lab-12900k`: v5 build-a029 against v6 build-a033). Timing: d1 job 336 and lab-4 job 185, each with the
   pimpleFoam control. Every pre-registered point is within ±2 % of its prediction.
 - **Scorecard v7 (A-036), done** (`scorecard-v7-a036`, table above). It is the first card on the 40×50×48 mesh (cell ratio 1.60), with
-  every gate rerun on an independent confirmation realisation. Refinement: passes B.3b in 2 of 3 independent realisations (R1, R2
-  pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`).
+  every gate rerun on an independent confirmation realisation. Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4,
+  R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016;
+  face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3),
+  `c1-r4-r5-realisations` (R4, R5).
   r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
   One re-time of d1's stock size had its outcome rule fixed before it ran (orch, 11:22 / 11:44 UTC), and it passed. The prediction missed
   by 23–24 % on the fast side.
@@ -284,7 +293,8 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | A-039 / #137 | Multigrid stage 1: the coarse correction is interpolated into the fine ghost cells too (`poisson.mg_ghost_interp`, default on), so the first post-smoothing sweep skips its exchange; every interpolation written as `std::fma(w1, a, w2 * b)` so vector and scalar copies round alike | messages | Point-to-point messages per rank per step **−10.1 %**, halo bytes −9–10 %, collectives unchanged (x16 np 8, mpicount); **bitwise** vs exchanging and vs main (lab-2 job 370, native and generic builds) (`a039-stage1-ghost-interp`, `a039-pr137-vs-main-bitwise`) | §4 v10 (base) | adopted (merged #137): bitwise, fewer messages |
 | A-038 / #139, #141 | Node-aware rank placement (`run.node_blocks`, default on): each node holds a compact block of the process grid, by `MPI_Comm_split` ordering before `MPI_Cart_create(reorder 0)`; #141 gathers node ids to rank 0 instead of all-gathering them | messages and bytes off-node | **Bitwise** (lab-4 369, lab-2 376b/376d incl. FFT); off-node neighbour messages per exchange 8 of 32 vs 16 of 32 on virtual nodes (measured counters); at 48 ranks per node (ASSUMED, O-002) 28 vs 98 of 192 by the solver's own count (`a038-node-blocks`, `a038-node-gather-followup`) | not projected: the model charges every halo byte to the network (an off-node fraction for both codes is future model work) | adopted (merged #139, #141): bitwise; the gain exists only on multi-node runs |
 | A-042 / #140 | Fused reductions (`poisson.reductions_fused`, **opt-in**, default false): the flow-rate bulk is summed before the projection's correction and rides on the multigrid solve's last all-reduce | synchronisations | **Allreduce 7 → 4** per rank per step (x16 np 8, mpicount, lab-2 job 376); rounding-level (FP64 multigrid 2e-15 after 12 steps); default path bitwise main (job 382); multigrid restart exact with the key on, mixed precision (382d). Gates on a third C1 realisation: B.1 and hold-out PASS, **B.3b(a) FAIL on $u'^+$** (face +0.0148 > 0.0121), not attributable to A-042 (§1, v7 robustness) (`a042-fused-reductions-gates`) | §4 v10 (option row) | merged #140, opt-in: default-on waits for Aniruddh's decision on C1's B.3b robustness |
-| A-041 / #142 | Multigrid stage 2: 2-deep ghosts on levels with even global $x$ and $z$ counts, one exchange per red-black pair (colour c smoothed in the first ghost ring too), rhs ring once per new rhs, 2-ring interpolation (`poisson.mg_ca_smooth`, **opt-in**) | messages | **Bitwise** (5 layouts, native and generic); x16 np 8: Isend **−30.8 %**, bytes **+9.5 %**; on one node **+1.4 % (np 4) / +2.2 % (np 8)** per step (lab-4 job 383, ABBA × 3, spread ≤ 0.4 ms) (`a041-ca-smooth-opt-in`) | §4 v10 (option row) | in review (#142), opt-in: pays only where latency dominates; v10 decides |
+| A-041 / #142 | Multigrid stage 2: 2-deep ghosts on levels with even global $x$ and $z$ counts, one exchange per red-black pair (colour c smoothed in the first ghost ring too), rhs ring once per new rhs, 2-ring interpolation (`poisson.mg_ca_smooth`, **opt-in**) | messages | **Bitwise** (5 layouts, native and generic); x16 np 8: Isend **−30.8 %**, bytes **+9.5 %**; on one node **+1.4 % (np 4) / +2.2 % (np 8)** per step (lab-4 job 383, ABBA × 3, spread ≤ 0.4 ms) (`a041-ca-smooth-opt-in`) | §4 v10 (option row): −3.4 % weak; strong −0.8 to −2.7 % up to $10^5$, +4.7 % / +8.9 % at $3\cdot10^5$ / $10^6$ | merged opt-in (#142; orch 2026-12-13 15:43 UTC): pays only where latency dominates; post-merge default path bitwise (lab-2 job 388) |
+| A-043 / #145 | Multigrid merge groups of at least 4 per direction (`poisson.mg_agg_group`, **opt-in**, default 2): the smallest group $g \ge$ the key that divides the rank count and keeps the merged block's cells divisible, so a 4x1x4 level merges onto one rank in one step instead of a 2x2 chain | messages and collective calls (coarse levels) | **Bitwise** (agg 4 vs 2 and vs main, 4 layouts); mpicount at np 16 (4x1x4): rank 0's Gather calls **12 → 6**, its Isends **−18 %** (x16) / **−26 %** (stock); multigrid span +1.4 % (x16) / +20 % (stock, tiny blocks); np 8: Gather mean −17 %, max unchanged; no timing (np 16 uses E-cores); lab-2 job 390 (`a043-agg-group-lab-12900k-2`) | not projected: the model's multigrid term has no per-level rank count | merged opt-in (#145; orch 2026-12-13 15:43 UTC): for a cluster evaluation (O-002); default stays 2 |
 
 ## 3. Tried and rejected / dead ends
 - **O-016 `last` at CFL 1:** $\varepsilon_{U^+}$ shift −0.021 (2σ_comb 0.008), $\mathrm{Re}_\tau$ 399.7 → 391.1. The shift shrinks ≈8× at CFL 0.5, so it is a
@@ -324,11 +334,24 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 - **Warm-started pressure correction (A-040):** the same stage a step earlier as the multigrid guess leaves a median relative residual of
   0.547 (best-scaled 0.523) on a developed v7 field, against the 0.12 one cold V(2,1) cycle reaches; a pre-registered cut, so no
   solver change (`a040-step1-probe-rejected`; card `warm-start-pressure-correction`).
+- **CFL 1.2 / 1.4 on the v7 mesh (A-044, desktop-lever probe P-1, pre-registered kill rule):** against the five CFL-1.0 realisations,
+  CFL 1.2 shifts $\varepsilon_{U^+}$ by −0.0037 (tolerance 0.0033) and $\mathrm{Re}_\tau$ by −1.51 (1.50); CFL 1.4 shifts $U^+$, $v'^+$,
+  $\overline{u'v'}^+$ and $\mathrm{Re}_\tau$ (−3.07). Both killed: the shifts grow with CFL, so $\Delta t$ is accuracy-limited on 40×50×48 too
+  (`a044-p1-cfl-probe`).
+- **Wall-modelled LES (A-047, a-priori, no solver change):** replacing the $y^+ < 30$ band of C1's profiles by a log-law wall model
+  puts $u'^+$ 0.44, $w'^+$ 0.31 and $\overline{u'v'}^+$ 0.30 over their bars (0.189 / 0.145 / 0.082); that band carries 52–58 % of the
+  $u'^+$ and $\overline{u'v'}^+$ error. Killed before any build (`a047-wm-apriori`).
+- **Skip stage 2's projection (A-045, `time.pressure_stages=13`, built on a branch, not merged; pre-registered):** the step falls
+  **−18.2 %** (4.659 → 3.810 ms, C1 np 4, lab-4, ABBA × 3; predicted −18 %), but against the five CFL-1.0 realisations $U^+$ shifts
+  −0.0124 (tolerance 0.0033), $\overline{u'v'}^+$ −0.0023 (0.0013) and $\mathrm{Re}_\tau$ 400.8 → 395.6 (1.5), all three realisations
+  clear of the ensemble. The splitting error is 0.6 of O-016 `last`'s (predicted 0.2); it moves towards the DNS by cancellation, so
+  the rule is two-sided. At matched accuracy (CFL ≈ 0.66, derived) it would be ×1.24 slower (`a045-skip-stage-projection`).
 - **Open, not built, no record:** A-005 fused RK-stage kernel, A-010 lagged Iallreduce, O-010 FP32 solver.
 
 ## 4. At scale (PROJECTED, network ASSUMED; not measured)
 > **Every projection below (v1–v8c) is calibrated on 60×76×90, the mesh of scorecards v2–v6.** None of them describes scorecard v7
-> (40×50×48). v7's at-scale projection is v9 (`o017-layout-projection-v9`, the v9 row of the table).
+> (40×50×48). v7's at-scale projections are v9 (`o017-layout-projection-v9`, v7's binary) and v10 (`o017-layout-projection-v10`, main
+> d5b3e50 with A-039 stage 1; A-038 not credited).
 >
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
@@ -357,6 +380,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | O-017 v8b direct, FP64 (not re-measured on v8c's block shapes, so it stands) | `o017-layout-projection-v8b` | weak 1.08–1.09 (flat); strong 1.10 / 1.09 / 0.86 / 0.91 / 0.97 / 1.30 / 1.78 | as above |
 | **O-017 v8c direct, mixed (primary; orch agreed 2026-12-13 02:34 UTC): v8b with ours' strong range calibrated on sized blocks. Quoted as: v8c (sized blocks; the auto grid picks them, A-028 test)** (box-spacing blocks on 2x1x2 from 8x76x8 to 96x76x96 and x4 60x76x90; each $p$ takes the nearest point in $\log n$; the latency exposure, pimpleFoam and the network as in v8b) | `o017-layout-projection-v8c` (calibration `a027-blockshape-lab-12900k-4`) | weak **1.36–1.37** (flat); strong 1.41 / 1.37 / **1.06** / 1.20 / 1.14 / 1.43 / **1.84** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$ | at the same cells per rank, the block's shape (not its size) made v8b's dip: blocks with $x$ rows of 8–96 cells cost 10–25 % less per cell than 4x1x1's 15–30-cell rows. **Condition met** (A-028 merged, #98; orch 02:56 UTC): `test_procgrid` shows `run.dims auto` picks span ≤ 1.10 and long-$x$ blocks on the strong and weak target meshes at $10^3$–$10^6$ ranks (`a028-checks-lab-12900k-2`). **Caveat (a):** pimpleFoam's side was not re-examined except at $10^4$ (checked: 1.17). It keeps 3 size points (stock, x4, x16, its tutorial decomposition at np 4) while ours now has 10, dense in $\log n$, so ≥ 1 at every rank count rests on the 1.06 at $10^4$ against pimpleFoam's nearest of 3 points. **Checked at $10^4$** (`o017-v8c-ofcal-lab-12900k`, d1): pimpleFoam measured at its $10^4$ cells per rank (90k, SIZE 2x3, np 4, same recipe; x4 control within 0.4 % of the original) costs 3014 ns per cell against the 2635 ns v8c took from x4, so the $10^4$ point is **1.17**, not 1.06: the published row is conservative there. A 10k-per-rank point (stock at np 6) would give 1.31 at $10^5$, but it is not like for like (6 busy cores), so it is not adopted. **Caveat (b):** one desktop, np 4, 4 ranks on one node for the small blocks; FP64 not re-measured |
 | **O-017 v9 (scorecard v7's mesh, 40×50×48 boxes; primary for v7; orch OK 12:17 UTC): v8c's model with ours' box 40×50×48, ours' compute re-calibrated on the same sized-block set at Ny 50, dt.ours 0.283915 (v7's), spans recomputed. PROJECTED, network ASSUMED (O-002 open)** | `o017-layout-projection-v9` (calibration `o017-v9-calib-lab-12900k-2`, exposure `o017-v9-mg-exposure-lab-12900k-2`, absolute times `o017-v9-absolute`) | strong **12.5** / 11.1 / 7.1 / 6.3 / **4.4** / 4.3 / **4.8** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$; weak **10.6–10.7** (flat). Exposure stress 2.0: strong 3.45 / 3.07 / **3.15** at $10^5$ / $3\cdot10^5$ / $10^6$, weak 10.2–10.4 | **compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block ($p = 10^3$), each code's projected compute matches its measured desktop step within 3 % (ours 87.2 against 88.9 / 85.3 ms; pimpleFoam 937 against 963 / 957 ms). The network is 37 % of ours' projected step against 11 % of pimpleFoam's, because ours' compute is 11× cheaper. Ours is compute-bound to $3\cdot10^3$, bandwidth-bound at $3\cdot10^4$–$10^5$ and latency-bound at $\ge 3\cdot10^5$. pimpleFoam is latency-bound from $10^5$, which is why the strong ratio recovers at $10^6$. The weak problem is 4 boxes per rank for both codes: a first draft had 4.8 for ours, caught before release (the model takes it from the largest calibration point), and a full-calibration check with k forced to 4 matches to 4 digits. The calibration is conservative against v7's records (1–12 %). Caveats (a) and (b) of v8c apply |
+| **O-017 v10 (scorecard v7's mesh on main d5b3e50; primary for v7; orch accepted 2026-12-13 15:43 UTC): v9's model unchanged (model 20bd4ce, v9's run(), spans, exposure 1.137, pimpleFoam, networks, decision B); ours re-calibrated with job 354's recipe on main d5b3e50 (A-039 stage 1); the multigrid halo term $H$ scaled by measured on/off ratios (latency by sends, 7.12 of 8; bandwidth by bytes, 6.92 of 8). PROJECTED, network ASSUMED (O-002 open)** | `o017-layout-projection-v10` (calibration `o017-v10-calib-lab-12900k-2`) | strong **12.73** / 11.45 / 7.38 / 6.73 / **4.72** / 4.68 / **5.17** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$; weak **11.0** (10.99–11.05, flat) | **A-038 (node placement, −71 % off-node messages) is NOT credited in v10**: the model has no on-node fraction that applies to both codes. So v10's at-scale gain over v9 is only A-039 stage 1: strong +0.21 at $10^3$ to +0.40 at $10^6$, weak +0.35 (the re-calibration alone, with $H$ as v9, moves the rows by ≤ 0.06). Compute-only 15.1× (weak, $10^3$). Against mpicount the model over-counts the multigrid's messages 1.1–2.5× and its bytes 1.07–1.34×, so it is conservative. Option rows (opt-in builds, not in the base): A-042 +0.1 % weak and +1–2 % strong at $10^5$–$10^6$; A-041 −3.4 % weak, −0.8 to −2.7 % strong up to $10^5$, +4.7 % / +8.9 % at $3\cdot10^5$ / $10^6$ (latency-bound there). Caveats (a) and (b) of v8c apply |
 | O-017 v8 F-based (v4–v7's method, for continuity) | `o017-layout-projection-v8` | mixed: weak 1.42–1.47, strong 1.52 / 1.47 / 1.11 / 1.12 / 1.12 / 1.37 / 1.75; FP64: weak 1.18–1.23 | optimistic by the layout effect, as v4–v7 |
 
 **Decision B: "asymptotically ≥ 1" as a rule** (Aniruddh via orch, 2026-12-13 04:09 UTC; ADR-0009 amendment 3, PR #101, accepted
@@ -389,6 +413,20 @@ does bite there (weak $R(10^6)$ 0.28 → 0.15). v8c's caveats (a) and (b) apply.
 The same caveat applies: the bisection rows equal the injection rows, so they are not independent evidence for a halo-only code. For
 information only, outside the rule: at the 2.0 latency-exposure stress, strong $R(10^6)/R(10^5)$ is 0.91 and weak 1.00.
 
+**Decision B on v10** (scorecard v7's mesh on main d5b3e50; `o017-layout-projection-v10`, PROJECTED, networks ASSUMED): **PASS in all 8
+cells**; the bisection rows again equal the injection rows. **A-038 is not credited** (see the v10 row).
+
+| kind | $R(10^6)$ | $R(10^6)/R(10^5)$ | injection | bisection |
+|---|---|---|---|---|
+| strong | 5.17 | 1.09 | PASS | PASS |
+| weak | 10.99 | 1.00 | PASS | PASS |
+
+**Open model items** (protected work in `bench/model`, after O-002):
+- **On-node fraction:** an input for the share of halo messages that stay on a node, applied to both codes. It is needed before A-038
+  (or pimpleFoam's own placement) can be credited.
+- **`poisson_frac` 0:** v9's and v10's run() pass the multigrid span as `cost_factor` with `poisson_frac` 0, so the span does not reach
+  the compute term. With 0.275 the strong ratio at $10^6$ moves by about 0.1 %. Kept for continuity with v9.
+
 ## 5. Baseline facts that changed a number
 
 | fact (task) | what it changed | numbers | record |
@@ -401,7 +439,7 @@ information only, outside the rule: at the 2.0 latency-exposure stress, strong $
 | The strict accuracy gate fails parity (O-005) | to pass, ours must beat pimpleFoam by ≈ $2\sigma - 0.01$ per quantity | pimpleFoam scored against itself fails $u'$, $v'$, $w'$, $uv$ | `o005-null-test` |
 | The halves-σ underestimates the run-to-run spread of $\varepsilon_{U^+}$ (A-011) | a $U^+$ difference of a few $\sigma_\text{comb}$ between two runs is not by itself evidence of a solver difference; B.3b part (a) can flip on $U^+$ by chaos alone | two pimpleFoam runs of 60×76×90 differing only by round-off (np 8 vs np 6): $\varepsilon_{U^+}$ 0.0142 vs 0.0177, $2.1\,\sigma_\text{comb}$; the other quantities 0.4–1.1 $\sigma_\text{comb}$. B.3b still passes with either run. Scorecard v3's refinement run differs from v2's in $U^+$ by $2.65\,\sigma_\text{comb}$ (toward the DNS) | `a011-of-60x76x90-np6`, `a014-v3-ref2-90x114x135-lab-12900k-2` |
 | The tutorial runs 3.0 % below the DNS flow rate (O-001) | read $\mathrm{Re}_\tau$ errors against ≈382 (ESTIMATE), not 392 | $\mathrm{Re}_b$ 13350 vs 13764 (−3.0 %); implied $\mathrm{Re}_\tau \approx 382$ (ESTIMATE, Dean's exponent) | `o001-flow-rate-estimate` |
-| A coarser accuracy mesh, 40×50×48, passes every gate with the face statistic (A-036; the statistic is Aniruddh's decision, fixed before any run) | the cell ratio can fall from 6.84 to 1.60. Confirmed on an independent realisation (`run.noise` 0.29, drawn once, orch's decision): every gate passes again (`a036-c1-confirmation-noise029`), so scorecard v7 times it. A third realisation fails B.3b(a) on $u'^+$: passes B.3b in 2 of 3 independent realisations (R1, R2 pass; R3 fails); urms+ worsens by +0.015 under refinement in all three (pooled, face statistic; R3 = `a042-fused-reductions-gates`). v7 needs its own pre-registration (no speedup claimed yet) | B.1 $w'^+$ ε + 2σ 0.091 / 0.145; B.3b(a) $u'^+$ +0.0162 / 0.0166 (margin 0.0004), $U^+$ −0.0074; 590 passes. 40×50×40 fails B.3b(a) on $U^+$ (+0.0057 / 0.0043), as predicted. With the centre statistic both fail | `a036-cell-ratio-candidates-lab-12900k-2`, `a036-c1-confirmation-noise029`, `a042-fused-reductions-gates` |
+| A coarser accuracy mesh, 40×50×48, passes every gate with the face statistic (A-036; the statistic is Aniruddh's decision, fixed before any run) | the cell ratio can fall from 6.84 to 1.60. Confirmed on an independent realisation (`run.noise` 0.29, drawn once, orch's decision): every gate passes again (`a036-c1-confirmation-noise029`), so scorecard v7 times it. A third realisation fails B.3b(a) on $u'^+$: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). v7 needs its own pre-registration (no speedup claimed yet) | B.1 $w'^+$ ε + 2σ 0.091 / 0.145; B.3b(a) $u'^+$ +0.0162 / 0.0166 (margin 0.0004), $U^+$ −0.0074; 590 passes. 40×50×40 fails B.3b(a) on $U^+$ (+0.0057 / 0.0043), as predicted. With the centre statistic both fail | `a036-cell-ratio-candidates-lab-12900k-2`, `a036-c1-confirmation-noise029`, `a042-fused-reductions-gates` |
 
 ## 6. Secondary analysis: fluctuations in the DNS's wall units (post-hoc, NOT CLAIMED)
 
