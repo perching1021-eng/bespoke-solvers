@@ -1,0 +1,11 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=5 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a033s0-m4/pk-ref2-n5
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 5, modelled compute 75.4 + halo 7.03 ms/step, multigrid span 1.00, x rows of 90 (2 valid grids; fewest-halo grid 1 x 1 x 5, span 1.00)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 5, multigrid span 1.00
+[     0.019s r0 INFO ] Poisson: multigrid, levels 90x114x135 > 90x114x45 > 45x114x15 > 15x114x5 > 5x114x5; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.019s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.019s r0 INFO ] channel395: mesh 90x114x135, ranks 5 (process grid 1x1x5), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.043s r0 INFO ] initial: bulk 0.133500  max|div| 3.64e-02  rms|div| 3.52e-03  CFL 2.406
+[     0.043s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.274s r0 INFO ]        3       0.37  0.977  0.1335000  7.9538e-06  0.002820  0.002823  3.03e-04  2.08e-05    77.15
+[     0.296s r0 INFO ] time per step 98.627 ms over 1 measured steps (max over ranks); per step, rank 0: 183.0 halo exchanges, 390.0 messages, 15598.8 kB; 0.0 all-to-alls (0.0 kB); 18.0 global reductions (incl. logging)
+[     0.298s r0 INFO ] done in 0.298 s; wrote /home/aniruddhs/bespoke-solvers/results/a033s0-m4/pk-ref2-n5/run.json

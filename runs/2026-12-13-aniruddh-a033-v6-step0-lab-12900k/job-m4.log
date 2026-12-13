@@ -1,0 +1,18 @@
+== 184-X-a033-step0-m4 slot X start 2026-12-13T06:02:47Z load 0.00
+4ce3d82 solver(case): projection in fewer passes (A-032), bitwise identical: divergence into the multigrid rhs, p += phi and the bulk sum in the correction loop (#107)
+== ctest 2026-12-13T06:02:53Z
+ctest rc=0
+100% tests passed out of 12
+pick stock-n1: 1 x 1 x 1
+pick stock-n2: 2 x 1 x 1
+pick stock-n4: 2 x 1 x 2
+pick x4-n1: 1 x 1 x 1
+pick x4-n2: 1 x 1 x 2
+pick x4-n4: 2 x 1 x 2
+pick x16-n1: 1 x 1 x 1
+pick x16-n2: 1 x 1 x 2
+pick x16-n4: 2 x 1 x 2
+pick acc-n3: 1 x 1 x 3
+pick ref2-n5: 1 x 1 x 5
+end 2026-12-13T06:03:59Z
+== 184-X-a033-step0-m4 end 2026-12-13T06:03:59Z rc=0

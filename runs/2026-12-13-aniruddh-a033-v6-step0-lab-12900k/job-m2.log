@@ -1,0 +1,13 @@
+== 347-X-a033-step0-m2 slot X start 2026-12-13T06:02:37Z load 0.00
+4ce3d82 solver(case): projection in fewer passes (A-032), bitwise identical: divergence into the multigrid rhs, p += phi and the bulk sum in the correction loop (#107)
+== ctest 2026-12-13T06:02:43Z
+ctest rc=0
+100% tests passed out of 12
+identity acc (v5 4a55a18 vs v6 4ce3d82): restart.bin IDENTICAL
+keys-off acc info: "poisson_mg_restrict_fused": "false" "poisson_mg_smooth_fused": "false" "poisson_projection_fused": "false" 
+keys-off acc (v6 defaults vs v6 all four keys off): restart.bin IDENTICAL
+identity ref2 (v5 4a55a18 vs v6 4ce3d82): restart.bin IDENTICAL
+pick acc-n3: 1 x 1 x 3
+pick ref2-n5: 1 x 1 x 5
+end 2026-12-13T06:03:42Z
+== 347-X-a033-step0-m2 end 2026-12-13T06:03:42Z rc=0
