@@ -54,6 +54,93 @@ Cell ratio 6.84 -> 1.60 (C1) or 1.33 (C2), and the accuracy-mesh Δt up by about
 ## Done when
 Both candidates' runs registered with the verdicts above, and the ledger/report updated.
 
+## Scorecard v7 pre-registration (draft 1, aniruddh's agent, 2026-12-13 ~09:35 UTC; nothing runs before orch's OK)
+Basis: A-036 selected C1 (40x50x48, face statistic) on one realisation (`a036-cell-ratio-candidates-lab-12900k-2`); orch's decision
+08:49 UTC, option (b1). Stages 2-5 happen only if stage 1 passes.
+
+**Stage 1: confirmation realisation (untimed; decides whether v7 exists).**
+- Build: a main whose `solvers/` tree equals A-036's (75d812b; includes A-034 #109 and the face statistic #111). The job checks
+  `git diff --quiet 75d812b HEAD -- solvers/` and runs the full ctest, as job 352 did.
+- Recipe: job 352's C1 recipe exactly (keys, `make_grid.py` arguments, chunked spin-up from laminar, t ≥ 5000 / 3000 (590) discarded
+  exactly, window ≥ 20 eddy turnovers, statistics every 7 steps, np 4 on P-cores 0-3, `run.dims` auto with default α/β). **One change:**
+  `--set run.noise=0.29` on every run (it acts only on the laminar start; restarts carry the state).
+- In parallel, one run per machine, each otherwise idle: base 40x50x48 on d1, refined 60x76x72 on lab-2, 590 on 60x76x72 on lab-4.
+- Evaluation: `results/a036/eval_a036.py` and `eval_a036_secondary.py`, unchanged. Verdict on the face statistic, own $u_\tau$, spec
+  unchanged: PASS iff B.1, B.3b(a)+(b) and the 590 hold-out all pass. Centre statistic and DNS $u_\tau$ reported beside it, not used.
+- One draw. No re-run, whatever it shows. Both realisations are reported side by side (record, cell-ratio.md, ledger §5, T-020).
+- **FAIL:** v6 stays the headline, C1 is a documented near-miss, the spec PR is closed unmerged, no v7. Stop.
+- **Predictions:** B.1 passes ($w'^+$ ε + 2σ about 0.09, bar 0.1447). 590 passes. B.3b(a) is the risk: $u'^+$ passed by 0.0004 of 0.0166
+  on realisation 1 (about a coin flip on a new draw); own-units $U^+$ moves about 0.0024 per unit of $\mathrm{Re}_\tau$ drift between
+  base and refined (A-036: 400.9 → 398.3, −0.0074 against 0.0057), so P(pass) about 0.8. **P(all gates pass) about 0.4.**
+
+**Stage 2: spec PR (protected; orch approves; its own PR).** `bench/eval/spec.json` `codes.ours.geometry.box_cells` [60, 76, 90] →
+[40, 50, 48], `_note` updated with the A-036 and confirmation records. Nothing else changes. Opened as a draft now so the diff can be
+reviewed; merged only after stage 1 passes, with a `SPEC-CHANGE:` log line. The card's §1-3 do not read `box_cells` (only the
+projection does, and its geometry check compares record cells against it), so the change keeps the spec's box mesh equal to the mesh
+that is gated and timed.
+
+**Stage 3: harness (code PR; orch reviews).** `bench/perf_channel395.sh` gains `OURS_STEPS` (e.g. `stock=1750 x4=535 x16=260`),
+overriding our step count per size; the default is unchanged. Why: the counts (410 / 125 / 60) were set so 60x76x90 runs last ≥ 10 s
+(stock np 4) and ≥ 15 s (np 1); on 40x50x48 they give runs 4.3x shorter (stock np 4 about 3 s), the regime in which the spread gate
+failed before (O-014 note in the script). v7 uses v6's counts x 4.275 (410400 / 96000): the same cell-steps per run as v6.
+
+**Stage 4: step 0 (untimed; d1 and lab-4).**
+- 3-step runs at the 9 timing points on 40x50x48 boxes with v6's keys and the node α/β print the auto pick (A-028 chooser and keys
+  unchanged). Those picks are used, with no override, and they are recorded before any timing. Validity ($N_z \bmod p_z = 0$:
+  48 / 96 / 192 against $p_z \le 4$; x-pencils) is checked there.
+- One `--mpicount` 3-step run at x16 np 4 per machine, for v9's communication check (bytes and messages per step).
+
+**Stage 5: timing (d1 + lab-4, each idle, load < 1.0).**
+- v6's harness and procedure: `MESH=40x50x48 DIMS=auto OURS_ONLY=1 VARIANT=mgf2m7 OURS_STEPS=...`; stock / x4 / x16 at np 1, 2, 4;
+  5 repeats.
+- Keys: v6's (`poisson.solver=mg`, `mg_guess=zero`, `mg_tol=0`, `mg_max_cycles=2`, `mg_precision=mixed`, `time.cfl=1.0`,
+  `run.dims=auto`, `run.grid_alpha_s=5e-7`, `run.grid_beta_s_per_byte=4.7e-10`); A-030..A-034 keys at their defaults.
+- pimpleFoam: v6's series (d1 v2 series; lab-4 job 210) with the control rule unchanged: x16 np 4, 3 runs before and 3 after ours'
+  series per machine; if the median of the 6 is outside ±3 % of the series value, re-time that machine's whole series in the same
+  session, use it, and say so in the card notes.
+
+**Manifest.** A-033's `build_manifest` with: accuracy, refinement and hold-out = the **confirmation** runs (selection-independent;
+realisation 1 in the notes), face statistic; configs = their `run.json`; `dt.ours` = the confirmation base run's window mean,
+$(t_\text{end} - t_\text{start})/\text{steps}$; `dt.openfoam` 0.2; perf = the v7 records and v6's pimpleFoam series. The card notes
+state the face statistic and its disclosure (changed after O-019's finding, fixed before any A-036 run; v2-v6 used the centre
+statistic and stay as published), the two-candidate selection, and both realisations.
+
+**Predictions (pre-registered).**
+$$S = \frac{c_\text{OF}}{c_\text{ours}} \times \frac{N_\text{OF}}{N_\text{ours}} \times \frac{\Delta t_\text{ours}}{\Delta t_\text{OF}}$$
+- pimpleFoam's side is v6's series unchanged.
+- $c_\text{ours}$ (s per cell-step) at each new size = v6's measured $c$ at the old size with the nearest cells per rank, on the same
+  machine and np: new x16 (1.536M cells) ← old x4 (1.642M); new x4 (384k) ← old stock (410k). Range ±10 %.
+- New stock (96k) has no near neighbour: v6 stock x 0.9 (range 0.7-1.1), because the box fits the L3 at np 4. Evidence: A-036's C1 base
+  ran 6.29 ms/step at np 4 on lab-2 while another 4-rank job used the other P-cores (65.5 ns per cell-step, against v6 stock np 4 76-80);
+  the FFT-era same-build pair 40x50x60 vs 60x76x90 at x16 (main 434e608) gave 0.91-0.94.
+- $\Delta t_7/\Delta t_6$ = 0.28375 / 0.174837 = 1.623 (A-036's C1 base; the confirmation run's own mean replaces it, ±1-2 %).
+- **Headline, x16 np 4: d1 about 11.9x (10.8-13.2), lab-4 about 12.2x (11.1-13.5).** d1: 13.4 x 1/1.60 x 1.419 = 11.9.
+- Per point (script `results/a037/v7_predict.py`, d1 / lab-4):
+
+| size | np | v6 speedup | predicted $c_7$ source | predicted $T_7$ ms | **predicted v7 speedup** |
+|---|---|---|---|---|---|
+| stock | 1 | 0.95 / 0.95 | v6 stock x 0.9 | 13.7 / 13.7 | 7.4 / 7.3 (6.0-9.5) |
+| stock | 2 | 0.88 / 0.87 | v6 stock x 0.9 | 8.7 / 8.7 | 6.8 / 6.7 (5.5-8.7) |
+| stock | 4 | 0.78 / 0.79 | v6 stock x 0.9 | 6.9 / 6.6 | 6.0 / 6.1 (4.9-7.8) |
+| x4 | 1 | 1.10 / 1.09 | v6 stock | 60.9 / 60.9 | 7.7 / 7.7 (7.0-8.5) |
+| x4 | 2 | 1.17 / 1.16 | v6 stock | 38.9 / 38.6 | 8.2 / 8.2 (7.4-9.1) |
+| x4 | 4 | 1.18 / 1.20 | v6 stock | 30.8 / 29.2 | 7.6 / 8.0 (6.9-8.8) |
+| x16 | 1 | 1.32 / 1.27 | v6 x4 | 245.9 / 246.1 | 9.3 / 8.9 (8.1-10.3) |
+| x16 | 2 | 1.61 / 1.61 | v6 x4 | 157.4 / 157.1 | 10.9 / 10.9 (9.9-12.1) |
+| x16 | 4 | **1.72 / 1.76** | v6 x4 | 115.1 / 111.5 | **11.9 / 12.2** (10.8-13.5) |
+
+- Whether the card is CLAIMABLE is not predicted: it depends on stage 1 and on replication (d1 vs lab-4, limit 25 %).
+- Quote whatever the card shows.
+
+**v9 projection (after v7; before any at-scale statement).** v8c's model (`results/o017abs/proj_abs.py`) with ours' `box_cells`
+40x50x48, the compute term refitted on v7's records by v8c's own fit, and the communication plan checked against step 0's
+`--mpicount` record. Labelled PROJECTED and registered as its own record. Expected direction only: the large-p gain is smaller than
+the single-node gain, because ours has 4.3x fewer cells per rank at the same p and reaches its latency floor sooner. The number is
+whatever the model gives.
+
+**Done when (v7):** stage 1 registered with its verdict. If PASS: `scorecard-v7-a036` built on d1 and lab-4 and registered, per point
+next to these predictions, ledger §1 row, T-020 headline, and the v9 record.
+
 ## Notes log
 - 2026-12-13 06:32 UTC aniruddh: created
 - 2026-12-13 06:33 UTC aniruddh: claimed
