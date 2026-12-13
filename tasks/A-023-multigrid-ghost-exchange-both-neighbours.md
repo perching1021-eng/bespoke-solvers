@@ -1,13 +1,13 @@
 ---
 id: A-023
 title: Multigrid ghost exchange: both neighbours at once, skip the exchange of a zero-filled level, per-level ghost split (after A-021: ghosts 23 % of the solve at np 5)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-12 by aniruddh
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## Why (orch 22:10Z on A-021: "remeasure ghosts as the next lever")
@@ -37,3 +37,4 @@ F falls by more than the repeat spread at np 4/5/8, results identical, ctest gre
 - 2026-12-12 22:24 UTC aniruddh: claimed
 - 2026-12-12 22:24 UTC aniruddh: Code 2170063 on aniruddh/A-023-mg-ghosts (worktree results/wt-a021). Lab-2 job 327 queued 22:55Z (A/B vs build-a021, outputs results/a023 on lab-2).
 - 2026-12-12 22:38 UTC aniruddh: claimed -> review -- PR #86. Record a023-mg-ghosts-lab-12900k-2: F 1.09 -> 1.03 at np 5 (-4.9 %), -2 % at np 4/8, identical residual; ctest 12/12 (job 328, 68c76e9).
+- 2026-12-13 02:10 UTC orch: review -> done -- PR #86 merged 228e534 (orch review)
