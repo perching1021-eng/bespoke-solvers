@@ -1,0 +1,29 @@
+== 376-X-a042-check-m2 slot X start 2026-12-13T13:58:00Z load 0.01
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 j
+== ctest 2026-12-13T13:58:03Z
+ctest rc=8
+ 8/12 Test  #8: solver_restart ...................***Failed    9.82 sec
+92% tests passed, 1 tests failed out of 12
+PASS  projection-fused-fft      ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-fft      ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=4  (fused == separate passes after 12 steps, bitwise)
+FAIL  reductions-fused-mg      ranks=1  (max |diff| 6.0e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: /home/aniruddhs/bespoke-solvers/results/build-a042/test-out/restart
+FAIL  reductions-fused-mg      ranks=4  (max |diff| 6.6e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: /home/aniruddhs/bespoke-solvers/results/build-a042/test-out/restart
+FAIL  reductions-fused-mg-last ranks=4  (max |diff| 2.4e-11, all-reduces per step 4.71429 -> 3.71429; want <= 1e-12 and -1 per step: /home/aniruddhs/bespoke-solvers/results/build-a042/test-out/restart
+      1 PASS values summed in the solve's last reduction (A-042) = separate all-reduces, phi bitwise, 2 fewer per solve (phi difference 0.0e+00, sums difference 0.0e+00; all-reduces 17 vs 21 separate)
+      2 PASS values summed in the solve's last reduction (A-042) = separate all-reduces, phi bitwise, 2 fewer per solve (phi difference 0.0e+00, sums difference 0.0e+00; all-reduces 8 vs 12 separate)
+      7 PASS values summed in the solve's last reduction (A-042) = separate all-reduces, phi bitwise, 2 fewer per solve (phi difference 0.0e+00, sums difference 0.0e+00; all-reduces 9 vs 13 separate)
+x16 np 8 (2x1x4 auto): per rank (mean) per step, reductions_fused true vs false
+  Allreduce  calls      4.00 vs      7.00   bytes           56 vs           56
+  Gather     calls      9.00 vs      9.00   bytes        45000 vs        45000
+  Irecv      calls    952.00 vs    952.00   bytes      7973450 vs      7973450
+  Isend      calls    952.00 vs    952.00   bytes      7973450 vs      7973450
+  Scatter    calls      9.00 vs      9.00   bytes        45000 vs        45000
+  Waitall    calls    474.00 vs    474.00   bytes            0 vs            0
+  run.json reductions_fused true: allreduces_per_step 4.14285714
+  run.json reductions_fused false: allreduces_per_step 7.14285714
+end 2026-12-13T13:58:48Z
+== 376-X-a042-check-m2 end 2026-12-13T13:58:48Z rc=0

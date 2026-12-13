@@ -1,0 +1,21 @@
+== 379-X-a042-acc-m4 slot X start 2026-12-13T13:58:13Z load 0.06
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 job 373)
+== ctest 2026-12-13T13:58:16Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+== C1-590 start 2026-12-13T13:58:52Z load 0.66
+-- C1-590 start 13:58:52
+-- C1-590 spin: 5 chunks, restart 3153.7311634205894 31000 0.10505271982056232; window 19039 steps (2000 units at dt 0.10505271982056232) 14:08:06
+-- C1-590 rc=0 5095.6509154696296 50039 0.089530372046833492 end 14:13:50
+# averaging: t0=3153.731163, t1=5095.650915, samples=2719, steps=19039
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; print("run.noise:", json.load(open(sys.argv[1]))["config"]["run"]["noise"])
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'run'
+end 2026-12-13T14:13:50Z
+key active in the window run (lines): 1
+== 379-X-a042-acc-m4 end 2026-12-13T14:13:50Z rc=0
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 job 373)
+a019693c770d715316a67faef20eadda  results/a042-acc/grid-c1h.dat
+[('case.Ubulk', '0.21907'), ('poisson.reductions_fused', 'true'), ('run.noise', '0.29')]

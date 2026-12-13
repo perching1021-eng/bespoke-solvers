@@ -1,0 +1,18 @@
+== 377-X-a042-acc-m2 slot X start 2026-12-13T14:03:41Z load 0.85
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 job 373)
+== ctest 2026-12-13T14:03:42Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+== C1-395r start 2026-12-13T14:04:18Z load 1.39
+-- C1-395r start 14:04:18
+-- C1-395r spin: 4 chunks, restart 5353.1283131394557 30000 0.19831949838122104; window 16136 steps (3200 units at dt 0.19831949838122104) 14:13:21
+-- C1-395r rc=0 8253.0764232084712 46136 0.1953795265488292 end 14:18:17
+# averaging: t0=5353.128313, t1=8253.076423, samples=2305, steps=16136
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; print("run.noise:", json.load(open(sys.argv[1]))["config"]["run"]["noise"])
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'run'
+end 2026-12-13T14:18:17Z
+key active in the window run (lines): 1
+== 377-X-a042-acc-m2 end 2026-12-13T14:18:17Z rc=0

@@ -1,0 +1,33 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a042-acc/C1-590
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 24.9 + halo 26.1 ms/step, multigrid span 1.14, x rows of 60 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.14
+[     0.000s r0 WARN ] multigrid span 1.14 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 14 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.008s r0 INFO ] Poisson: multigrid, levels 60x76x72 > 60x76x36 > [1x1x4 -> 1x1x2 ranks] > 30x76x18 > [1x1x2 -> 1x1x1 ranks] > 15x76x9 > 5x76x3 > 5x76x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.008s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.008s r0 INFO ] Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)
+[     0.008s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.008s r0 INFO ] channel395: mesh 60x76x72, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a042-acc/C1-590-spin5/restart.bin
+[     0.013s r0 INFO ] initial: bulk 0.219070  max|div| 6.97e-05  rms|div| 4.51e-06  CFL 1.003
+[     0.013s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    17.998s r0 INFO ]    32000    3255.31  0.963  0.2190700  1.5809e-04  0.012574  0.012433  3.49e-05  2.55e-06    17.99
+[    35.999s r0 INFO ]    33000    3359.85  0.981  0.2190700  1.5510e-04  0.012454  0.012469  5.43e-05  3.69e-06    18.00
+[    54.006s r0 INFO ]    34000    3464.24  1.014  0.2190700  1.5760e-04  0.012554  0.012568  4.24e-05  3.46e-06    18.01
+[    72.022s r0 INFO ]    35000    3565.21  0.992  0.2190700  1.5856e-04  0.012592  0.012776  6.43e-05  4.06e-06    18.02
+[    90.033s r0 INFO ]    36000    3667.28  1.079  0.2190700  1.5886e-04  0.012604  0.012727  7.66e-05  5.20e-06    18.01
+[   108.044s r0 INFO ]    37000    3769.95  1.026  0.2190700  1.5699e-04  0.012530  0.012674  8.15e-05  4.52e-06    18.01
+[   126.177s r0 INFO ]    38000    3869.08  1.000  0.2190700  1.6090e-04  0.012685  0.012616  6.22e-05  4.80e-06    18.13
+[   144.209s r0 INFO ]    39000    3973.00  0.959  0.2190700  1.5678e-04  0.012521  0.012560  5.14e-05  4.01e-06    18.03
+[   162.210s r0 INFO ]    40000    4077.29  0.993  0.2190700  1.5802e-04  0.012571  0.012642  4.60e-05  3.68e-06    18.00
+[   180.231s r0 INFO ]    41000    4179.19  1.005  0.2190700  1.5863e-04  0.012595  0.012622  6.32e-05  4.45e-06    18.02
+[   198.238s r0 INFO ]    42000    4279.46  0.996  0.2190700  1.5796e-04  0.012568  0.012785  5.83e-05  4.09e-06    18.01
+[   216.243s r0 INFO ]    43000    4383.94  1.053  0.2190700  1.5656e-04  0.012512  0.012425  5.29e-05  4.60e-06    18.00
+[   234.248s r0 INFO ]    44000    4487.33  0.975  0.2190700  1.5641e-04  0.012507  0.012672  5.65e-05  3.92e-06    18.00
+[   252.254s r0 INFO ]    45000    4585.20  1.005  0.2190700  1.6362e-04  0.012792  0.012687  4.07e-05  3.09e-06    18.01
+[   270.262s r0 INFO ]    46000    4686.87  1.037  0.2190700  1.5667e-04  0.012517  0.012703  5.62e-05  3.40e-06    18.01
+[   288.269s r0 INFO ]    47000    4789.45  1.096  0.2190700  1.5849e-04  0.012589  0.012854  6.95e-05  4.70e-06    18.01
+[   306.288s r0 INFO ]    48000    4892.37  0.967  0.2190700  1.6158e-04  0.012712  0.012696  5.55e-05  3.34e-06    18.02
+[   324.327s r0 INFO ]    49000    4992.31  0.985  0.2190700  1.6165e-04  0.012714  0.012622  6.27e-05  3.48e-06    18.04
+[   342.335s r0 INFO ]    50000    5091.84  1.023  0.2190700  1.5683e-04  0.012523  0.012619  5.24e-05  3.68e-06    18.01
+[   343.038s r0 INFO ]    50039    5095.65  0.971  0.2190700  1.5856e-04  0.012592  0.012551  4.96e-05  3.37e-06    18.02
+[   343.090s r0 INFO ] time per step 18.020 ms over 19034 measured steps (max over ranks); per step, rank 0: 133.1 halo exchanges, 310.6 messages, 7635.0 kB; 0.0 all-to-alls (0.0 kB); 4.1 global reductions (incl. logging)
+[   343.091s r0 INFO ] done in 343.091 s; wrote /home/aniruddhs/bespoke-solvers/results/a042-acc/C1-590/run.json

@@ -1,0 +1,27 @@
+== 378-X-a042-acc-d1 slot X start 2026-12-13T13:58:13Z load 0.96
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 job 373)
+== ctest 2026-12-13T13:58:17Z
+ctest rc=8
+92% tests passed, 1 tests failed out of 12
+== C1-395b start 2026-12-13T13:58:52Z load 1.30
+-- C1-395b start 13:58:52
+-- C1-395b spin: 2 chunks, restart 5379.8333567226155 19000 0.28143469571744389; window 11371 steps (3200 units at dt 0.28143469571744389) 14:00:28
+-- C1-395b rc=0 8613.0985554627532 30371 0.32574709655688094 end 14:01:27
+# averaging: t0=5379.833357, t1=8613.098555, samples=1624, steps=11371
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; print("run.noise:", json.load(open(sys.argv[1]))["config"]["run"]["noise"])
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'run'
+end 2026-12-13T14:01:27Z
+key active in the window run (lines): 1
+== 378-X-a042-acc-d1 end 2026-12-13T14:01:27Z rc=0
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warnings as errors (d1 job 373)
+84a9d6c3c981809598195d6413016c15  results/a042-acc/grid-c1b.dat
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; j=json.load(open('results/a042-acc/C1-395b-spin1/run.json')); print('spin1 run.noise', j['config']['run']['noise'], 'reductions_fused', j['results'].get('poisson_reductions_fused'))
+                                                                                                        ~~~~~~~~~~~^^^^^^^
+KeyError: 'run'
+[('poisson.reductions_fused', 'true'), ('run.init', 'laminar'), ('run.noise', '0.29')]
+84a9d6c3c981809598195d6413016c15  results/a042-acc/grid-c1b.dat

@@ -1,0 +1,30 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=/home/aniruddhs/bespoke-solvers/results/a042-acc/C1-395r
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 24.9 + halo 26.1 ms/step, multigrid span 1.14, x rows of 60 (3 valid grids; fewest-halo grid 1 x 1 x 4, span 1.14)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.14
+[     0.000s r0 WARN ] multigrid span 1.14 > 1.10 on 1 x 1 x 4: the hierarchy's critical-path work is 14 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the run so each rank's x-z block coarsens >= 3 times before agglomerating (blocks of 2^a cells per side; case README)
+[     0.009s r0 INFO ] Poisson: multigrid, levels 60x76x72 > 60x76x36 > [1x1x4 -> 1x1x2 ranks] > 30x76x18 > [1x1x2 -> 1x1x1 ranks] > 15x76x9 > 5x76x3 > 5x76x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.009s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.009s r0 INFO ] Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)
+[     0.009s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.009s r0 INFO ] channel395: mesh 60x76x72, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init restart:/home/aniruddhs/bespoke-solvers/results/a042-acc/C1-395r-spin4/restart.bin
+[     0.073s r0 INFO ] initial: bulk 0.133500  max|div| 4.37e-05  rms|div| 3.70e-06  CFL 1.008
+[     0.073s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    18.342s r0 INFO ]    31000    5523.56  0.992  0.1335000  6.5332e-05  0.008083  0.008079  4.31e-05  3.28e-06    18.27
+[    36.628s r0 INFO ]    32000    5702.43  1.015  0.1335000  6.4480e-05  0.008030  0.007923  4.91e-05  2.91e-06    18.29
+[    54.923s r0 INFO ]    33000    5883.15  1.011  0.1335000  6.3853e-05  0.007991  0.008052  3.53e-05  1.34e-06    18.30
+[    73.214s r0 INFO ]    34000    6056.03  1.002  0.1335000  6.3536e-05  0.007971  0.007978  4.16e-05  3.40e-06    18.29
+[    91.495s r0 INFO ]    35000    6243.83  1.037  0.1335000  6.3605e-05  0.007975  0.007897  4.82e-05  3.09e-06    18.28
+[   109.797s r0 INFO ]    36000    6426.96  1.033  0.1335000  6.4574e-05  0.008036  0.008005  5.27e-05  4.21e-06    18.30
+[   128.075s r0 INFO ]    37000    6611.04  0.986  0.1335000  6.2766e-05  0.007923  0.008047  4.63e-05  3.10e-06    18.28
+[   146.358s r0 INFO ]    38000    6789.88  0.990  0.1335000  6.3950e-05  0.007997  0.007976  6.54e-05  4.00e-06    18.28
+[   164.643s r0 INFO ]    39000    6972.10  0.986  0.1335000  6.3516e-05  0.007970  0.007846  4.32e-05  3.66e-06    18.29
+[   182.941s r0 INFO ]    40000    7152.26  1.028  0.1335000  6.3106e-05  0.007944  0.008039  4.79e-05  3.71e-06    18.30
+[   201.246s r0 INFO ]    41000    7329.39  0.998  0.1335000  6.3699e-05  0.007981  0.007988  5.81e-05  3.71e-06    18.31
+[   219.519s r0 INFO ]    42000    7513.91  0.973  0.1335000  6.4197e-05  0.008012  0.007959  5.69e-05  3.28e-06    18.27
+[   237.828s r0 INFO ]    43000    7688.09  1.031  0.1335000  6.2221e-05  0.007888  0.008012  7.24e-05  4.15e-06    18.31
+[   256.105s r0 INFO ]    44000    7862.92  0.986  0.1335000  6.4499e-05  0.008031  0.008106  3.95e-05  2.57e-06    18.28
+[   274.386s r0 INFO ]    45000    8045.03  1.023  0.1335000  6.4509e-05  0.008032  0.007911  4.34e-05  2.24e-06    18.28
+[   292.676s r0 INFO ]    46000    8227.14  0.976  0.1335000  6.2161e-05  0.007884  0.007887  4.58e-05  3.37e-06    18.29
+[   295.161s r0 INFO ]    46136    8253.08  0.983  0.1335000  6.2127e-05  0.007882  0.007886  4.68e-05  3.75e-06    18.27
+[   295.173s r0 INFO ] time per step 18.288 ms over 16131 measured steps (max over ranks); per step, rank 0: 133.1 halo exchanges, 310.6 messages, 7635.0 kB; 0.0 all-to-alls (0.0 kB); 4.1 global reductions (incl. logging)
+[   295.174s r0 INFO ] done in 295.174 s; wrote /home/aniruddhs/bespoke-solvers/results/a042-acc/C1-395r/run.json

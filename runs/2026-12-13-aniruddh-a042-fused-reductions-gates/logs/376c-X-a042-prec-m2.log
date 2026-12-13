@@ -1,0 +1,10 @@
+== 376c-X-a042-prec-m2 slot X start 2026-12-13T14:02:21Z load 0.76
+c6def95 test(poisson_mg): A-042 test 3h options renamed (mo): -Wshadow with warn
+double np 1 mg         u: diff 2.1e-15 of max 0.24 | v: diff 4.9e-16 of max 0.053 | w: diff 4.8e-16 of max 0.043 | p: diff 2.6e-17 of max 0.00047
+double np 4 mg         u: diff 7.5e-16 of max 0.24 | v: diff 1.2e-16 of max 0.053 | w: diff 1.4e-16 of max 0.043 | p: diff 2.8e-17 of max 0.00047
+double np 4 mg-last    u: diff 5.3e-16 of max 0.24 | v: diff 1.1e-16 of max 0.053 | w: diff 1.1e-16 of max 0.043 | p: diff 1.0e-17 of max 0.00048
+mixed np 1 mg          u: diff 6.0e-12 of max 0.24 | v: diff 2.8e-12 of max 0.053 | w: diff 2.8e-12 of max 0.043 | p: diff 4.6e-12 of max 0.00047
+mixed np 4 mg          u: diff 6.6e-12 of max 0.24 | v: diff 2.5e-12 of max 0.053 | w: diff 3.1e-12 of max 0.043 | p: diff 5.8e-12 of max 0.00047
+mixed np 4 mg-last     u: diff 2.4e-11 of max 0.24 | v: diff 7.9e-12 of max 0.053 | w: diff 9.6e-12 of max 0.043 | p: diff 6.1e-12 of max 0.00048
+end 2026-12-13T14:02:24Z
+== 376c-X-a042-prec-m2 end 2026-12-13T14:02:24Z rc=0
