@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #175 merged; v9 + v11 pre-registrations OK; d1 thermal STOP stays (human clears) -> lab-2 replaces d1 for v9 (+ its own fair-timing OF series)
 sent: 2026-12-14 04:47 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-14 04:55 UTC
 ---
 
 Re: your 04:26–04:39 messages.
