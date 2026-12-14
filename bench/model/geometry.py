@@ -141,6 +141,7 @@ def per_step(long, short=None):
     mpi = L.get("mpi") or {}
     if not mpi:
         raise ValueError(f"record {long.get('slug')}: no mpicount profile")
+    a0 = None
     if short is None:
         ps = mpi["per_step"]
         g = lambda cat, k: ps.get(cat, {}).get(k, 0.0)
@@ -153,9 +154,12 @@ def per_step(long, short=None):
         bl, bs = L["mpi"]["by_category"], S["mpi"]["by_category"]
         g = lambda cat, k: (bl.get(cat, {}).get(k, 0.0) - bs.get(cat, {}).get(k, 0.0)) / dn
         t_mpi = (L["mpi"]["totals_per_rank"]["mpi_time_s"]["mean"] - S["mpi"]["totals_per_rank"]["mpi_time_s"]["mean"]) / dn
+        fl, fs = L["mpi"].get("functions", {}), S["mpi"].get("functions", {})
+        if "Allreduce" in fl and "Allreduce" in fs:   # A-055: the all-reduces alone, for pressure.structure.k0 "global"
+            a0 = (fl["Allreduce"]["calls"]["mean"] - fs["Allreduce"]["calls"]["mean"]) / dn
     return {"np": pt["np"], "t_step": t_step, "t_mpi": t_mpi, "dt": L.get("dt"), "cells": L.get("cells") or long.get("cells"),
             "m0": g("p2p_send", "calls"), "b0": g("p2p_send", "bytes"), "k0": g("collective", "calls"),
-            "c0": g("alltoall", "calls"), "d0": g("alltoall", "bytes")}
+            "c0": g("alltoall", "calls"), "d0": g("alltoall", "bytes"), "a0": a0}
 
 
 def calibrate(geom, entries, sizes, load):
@@ -199,8 +203,114 @@ def calibrate(geom, entries, sizes, load):
     return cal
 
 
+# ------------------------------------------------------------------ multigrid structure (A-055, projection v11)
+def _smallest_factor(n, mf):
+    if n <= 1:
+        return 1
+    for f in (2, 3, 5, 7):
+        if f <= mf and n % f == 0:
+            return f
+    return 1
+
+
+def mg_hierarchy(Nx, Nz, px, pz, hx, hz, max_factor=3, aniso=2.0, agg_group=2):
+    """PoissonMG's x-z hierarchy (poisson_mg.cpp nextFactors / groupSize / spanRatio), agglomeration included. y is never coarsened.
+    Returns [(kind, NxG, NzG, qx, qz, nx, nz, hx, hz)]: kind "fine" | "coarse" | "agg" (an agglomeration: the same grid on fewer ranks,
+    not smoothed); qx x qz the ranks holding the level, nx x nz a holding rank's block. The last entry is the coarsest (solved directly)."""
+    nx, nz = Nx // px, Nz // pz
+    L = [("fine", Nx, Nz, px, pz, nx, nz, hx, hz)]
+    while True:
+        fx, fz = _smallest_factor(Nx, max_factor), _smallest_factor(Nz, max_factor)
+        if fx == 1 and fz == 1 and Nx * Nz > 64:
+            fx, fz = _smallest_factor(Nx, 7), _smallest_factor(Nz, 7)
+        if fx == 1 and fz == 1:
+            return L
+        hmin = min(h for f, h in ((fx, hx), (fz, hz)) if f > 1)
+        fx = fx if fx > 1 and hx < aniso * hmin * (1 + 1e-12) else 1
+        fz = fz if fz > 1 and hz < aniso * hmin * (1 + 1e-12) else 1
+
+        def group(p, n, f):
+            for g in range(max(agg_group, 2), p):
+                if p % g == 0 and (n * g) % f == 0:
+                    return g
+            return p
+        gx = group(px, nx, fx) if nx % fx else 1
+        gz = group(pz, nz, fz) if nz % fz else 1
+        if gx > 1 or gz > 1:
+            px //= gx; pz //= gz; nx *= gx; nz *= gz
+            L.append(("agg", Nx, Nz, px, pz, nx, nz, hx, hz))
+            continue
+        Nx //= fx; Nz //= fz; nx //= fx; nz //= fz; hx *= fx; hz *= fz
+        L.append(("coarse", Nx, Nz, px, pz, nx, nz, hx, hz))
+
+
+def _divisors(n):
+    n = int(n)
+    small = [d for d in range(1, int(math.isqrt(n)) + 1) if n % d == 0]
+    return sorted(set(small + [n // d for d in small]))
+
+
+def reference_tiling(N, P, st):
+    """The integer mesh and process grid on which mg_structure evaluates the hierarchy for a projection point (A-055 pre-registration,
+    'the nearest integer tiling of each projection point'): returns (px, pz, nx, nz), a px x pz grid of nx x nz blocks.
+    - st["reference"]["block"] = [bx, bz] (weak): a fixed block per rank on a square q x q grid, q = round(sqrt(p)), i.e. the mesh
+      (q bx) x (q bz); pre-registered as 40s x 50 x 48s on (s/2)^2 (bx, bz = 80, 96).
+    - st["reference"]["mesh"] = [X, Z] (strong): a fixed global mesh; of the exact tilings (px | X, pz | Z) the one whose px pz is nearest
+      p in ratio, then whose block is nearest the box's x:z shape; pre-registered as 5120 x 50 x 6144.
+    - no reference: as "mesh", on the point's own (rounded) mesh."""
+    p = max(P[0] * P[2], 1.0)
+    ref = st.get("reference") or {}
+    if "block" in ref:
+        q = max(1, round(math.sqrt(p)))
+        return q, q, int(ref["block"][0]), int(ref["block"][1])
+    X, Z = (int(round(v)) for v in (ref["mesh"] if "mesh" in ref else (N[0], N[2])))
+    bx, _, bz = st["box_cells"]
+    px, pz = min(((a, b) for a in _divisors(X) for b in _divisors(Z)),
+                 key=lambda t: (round(abs(math.log(t[0] * t[1] / p)), 12),
+                                round(abs(math.log((X / t[0]) / (Z / t[1])) - math.log(bx / bz)), 12), t[0]))
+    return px, pz, X // px, Z // pz
+
+
+def mg_structure(N, P, st, ranks_per_node):
+    """Ours' multigrid traffic per V-cycle on the solver's real hierarchy (A-055; pressure.structure, see step()).
+    The hierarchy needs an integer mesh, so it is evaluated on the point's reference tiling (reference_tiling: weak 80 x 96 blocks on
+    q x q, strong 5120 x 6144 tiled exactly), not on the continuous grid being searched; so the grid search cannot exploit hierarchy
+    quirks of odd grids. Messages and agglomerations are counted on the busiest rank's chain (a rank holding every level: the critical
+    path); face bytes are scaled from the reference blocks to the searched grid's blocks (the point's own cells per rank)."""
+    px, pz, nx, nz = reference_tiling(N, P, st)
+    xc, zc = N[0] / P[0], N[2] / P[2]   # the searched grid's blocks, for the bytes
+    bx, _, bz = st["box_cells"]
+    hx, hz = st["box_len"][0] / bx, st["box_len"][1] / bz
+    H = mg_hierarchy(px * nx, pz * nz, px, pz, hx, hz, st.get("max_factor", 3), st.get("aniso", 2.0), st.get("agg_group", 2))
+    ny = N[1]
+    nbr = aggs = 0
+    agg_lat = 0.0
+    byts = 0.0
+    thr = st.get("fp64_shift_below")
+    for kind, _, _, qx, qz, lx, lz, hlx, hlz in H[:-1]:
+        if kind == "agg":
+            aggs += 1
+            continue
+        w = 1.0 if st.get("share", "node") == "raw" else max(1.0 / ranks_per_node, qx * qz / (px * pz))
+        m = 2.0 if (thr is not None and 2.0 * (1.0 / hlx ** 2 + 1.0 / hlz ** 2) < thr) else 1.0
+        if qx > 1:
+            nbr += 2; byts += 2 * ny * lz * (zc / nz) * w * m
+        if qz > 1:
+            nbr += 2; byts += 2 * ny * lx * (xc / nx) * w * m
+    prev = H[0]
+    for e in H[1:]:
+        if e[0] == "agg":   # gather onto the group's leader, then scatter back, per cycle
+            g = (prev[3] // e[3]) * (prev[4] // e[4])
+            agg_lat += 2 * math.ceil(math.log2(g))
+        prev = e
+    qc = H[-1][3] * H[-1][4]
+    return {"msgs": st["msgs_per_level_neighbour"] * nbr + st["msgs_per_agg"] * aggs, "agg_p2p": agg_lat,
+            "coarse_coll": math.ceil(math.log2(qc)) if qc > 1 else 0, "bytes": st["bytes_per_face_cell"] * byts,
+            "levels": sum(1 for e in H if e[0] != "agg"), "aggs": aggs, "block": (nx, nz), "tiling": (px, pz)}
+
+
 # ------------------------------------------------------------------ projection
-PY_CANDS = list(range(1, 11)) + [12, 14, 16, 20, 25, 30, 35, 40, 45, 50, 60, 80, 100, 128, 160, 200, 256, 320, 400, 512]
+PY_CANDS =list(range(1, 11)) + [12, 14, 16, 20, 25, 30, 35, 40, 45, 50, 60, 80, 100, 128, 160, 200, 256, 320, 400, 512]
 
 
 def step(cal, geom, p, k, net, x_lat, P):
@@ -238,17 +348,29 @@ def step(cal, geom, p, k, net, x_lat, P):
         fb = sum(face[d] for d in "xyz" if not selfdir[d])
         nn = sum(nbr[d] for d in "xyz" if not selfdir[d])
         cyc = pr["solves_per_step"] * (pr["iters"] + pr.get("iters_per_decade", 0.0) * max(0.0, math.log10(p / 1e3)))
-        levels = math.ceil(math.log2(max(n, 2.0)) / 3) + math.ceil(math.log2(p) / 3)
         red = pr.get("reductions_per_cycle", 2)
-        hm_mg = pr.get("halo_msgs", pr["halo_planes"])   # messages; the bytes below count planes (A-041)
-        lat += cyc * (hm_mg * nn * levels * net["alpha_p2p_s"] + red * net["alpha_coll_s"] * math.ceil(math.log2(p)))
-        ag = pr.get("agglomeration")
-        if ag:   # A-015: gather + scatter per agglomeration, then the coarsest all-gather over the ranks still holding it
-            grp, nco = ag["group"], ag["coarse_ranks"]
-            nag = math.ceil(math.log(p / nco) / math.log(grp)) if p > nco else 0
-            lat += cyc * (2 * nag * math.ceil(math.log2(grp)) * net["alpha_p2p_s"]
-                          + net["alpha_coll_s"] * math.ceil(math.log2(max(min(p, nco), 2))))
-        bw_b += cyc * pr["halo_planes"] * 8.0 * fb * 4.0 / 3.0
+        st = pr.get("structure")
+        if st:   # A-055 (projection v11): the solver's real hierarchy; absent, the v10 terms below, unchanged
+            S = mg_structure(N, P, dict(st, box_cells=geom["box_cells"]), R)
+            lat += cyc * ((S["msgs"] + S["agg_p2p"]) * net["alpha_p2p_s"]
+                          + (red * math.ceil(math.log2(p)) + S["coarse_coll"]) * net["alpha_coll_s"])
+            bw_b += cyc * S["bytes"]
+            if st.get("k0") == "global":   # the measured collectives minus the multigrid's own, which are charged above
+                if c.get("a0") is None:
+                    raise ValueError(f"pressure.structure.k0 'global' needs Allreduce counts in calibration {c.get('slug')}")
+                k0g = c["a0"] - pr["solves_per_step"] * pr["iters"] * red
+                lat -= (c["k0"] - k0g) * net["alpha_coll_s"] * math.ceil(math.log2(p))
+        else:
+            levels = math.ceil(math.log2(max(n, 2.0)) / 3) + math.ceil(math.log2(p) / 3)
+            hm_mg = pr.get("halo_msgs", pr["halo_planes"])   # messages; the bytes below count planes (A-041)
+            lat += cyc * (hm_mg * nn * levels * net["alpha_p2p_s"] + red * net["alpha_coll_s"] * math.ceil(math.log2(p)))
+            ag = pr.get("agglomeration")
+            if ag:   # A-015: gather + scatter per agglomeration, then the coarsest all-gather over the ranks still holding it
+                grp, nco = ag["group"], ag["coarse_ranks"]
+                nag = math.ceil(math.log(p / nco) / math.log(grp)) if p > nco else 0
+                lat += cyc * (2 * nag * math.ceil(math.log2(grp)) * net["alpha_p2p_s"]
+                              + net["alpha_coll_s"] * math.ceil(math.log2(max(min(p, nco), 2))))
+            bw_b += cyc * pr["halo_planes"] * 8.0 * fb * 4.0 / 3.0
     T = comp + x_lat * lat + (bw_b + bw_net_eff) * beta + t_intra
     return {"p": p, "n_per_rank": n, "N": N, "grid": P, "T": T, "t_comp": comp, "t_lat": x_lat * lat,
             "t_bw": (bw_b + bw_net_eff) * beta + t_intra, "t_intra": t_intra,
@@ -477,6 +599,54 @@ def self_test():
         raise AssertionError("a weak problem outside the calibration was accepted")
     except ValueError:
         pass
+    # 15. A-055: the multigrid hierarchy replica gives the solver's own levels (describe() in a055-k0p-m2's run.json, x16 of the
+    #     40x50x48 box, Lx 16, Lz 8) on 2x2, 4x4 and 8x8 ranks, agglomerations included
+    want = {2: "160x192>160x96>80x48>40x24>20x12>10x6>[2x2->1x1]>5x3>5x1",
+            4: "160x192>160x96>80x48>40x24>20x12>[4x4->2x2]>10x6>[2x2->1x1]>5x3>5x1",
+            8: "160x192>160x96>80x48>40x24>[8x8->4x4]>20x12>[4x4->2x2]>10x6>[2x2->1x1]>5x3>5x1"}
+    for q, w in want.items():
+        Hq = mg_hierarchy(160, 192, q, q, 0.1, 2.0 / 48)
+        got, prev = [], Hq[0]
+        for e in Hq:
+            got.append(f"[{prev[3]}x{prev[4]}->{e[3]}x{e[4]}]" if e[0] == "agg" else f"{e[1]}x{e[2]}")
+            prev = e
+        assert ">".join(got) == w, (q, ">".join(got))
+    # 16. the structure's messages reproduce the measured busiest-rank MG sends per step (a055-k0p-m2: Isend max - 40, 6 cycles)
+    st16 = {"msgs_per_level_neighbour": 5.89, "msgs_per_agg": 4.0, "bytes_per_face_cell": 25.5, "box_len": [4.0, 2.0],
+            "box_cells": [40, 50, 48]}
+    for q, meas in ((2, 876), (4, 900), (8, 924)):
+        m16 = 6 * mg_structure((160, 50, 192), (q, 1, q), st16, 48)["msgs"]
+        assert abs(m16 / meas - 1) < 0.01, (q, m16, meas)
+    # 17. pressure.structure in step(): node share never charges more bytes than raw; FP64 levels add bytes; k0 'global' takes the
+    #     multigrid's collectives out of k0 and leaves compute alone; a calibration without Allreduce counts is refused for it
+    g17 = json.loads(json.dumps(mga)); g17["box_cells"] = [40, 50, 48]
+    g17["pressure"]["structure"] = dict(st16, share="node"); g17["pressure"]["structure"].pop("box_cells")
+    cal17 = {"cs": [dict(c, a0=7.0, k0=25.0) for c in cal_o["cs"]]}
+    P17 = (40, 1, 25)
+    rn = step(cal17, g17, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)
+    g17r = json.loads(json.dumps(g17)); g17r["pressure"]["structure"]["share"] = "raw"
+    rr = step(cal17, g17r, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)
+    assert rn["bytes"] <= rr["bytes"] and rn["t_comp"] == rr["t_comp"], (rn, rr)
+    g17f = json.loads(json.dumps(g17r)); g17f["pressure"]["structure"]["fp64_shift_below"] = 1e9   # every level FP64
+    assert step(cal17, g17f, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)["bytes"] > rr["bytes"]
+    g17k = json.loads(json.dumps(g17)); g17k["pressure"]["structure"]["k0"] = "global"
+    rk = step(cal17, g17k, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)
+    k0g = 7.0 - g17["pressure"]["solves_per_step"] * g17["pressure"]["iters"] * 1
+    assert abs((rn["t_lat"] - rk["t_lat"]) - (25.0 - k0g) * net["alpha_coll_s"] * math.ceil(math.log2(10 ** 3))) < 1e-15, (rn, rk)
+    try:
+        step({"cs": [dict(c, a0=None) for c in cal_o["cs"]]}, g17k, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)
+        raise AssertionError("k0 'global' accepted a calibration without Allreduce counts")
+    except ValueError:
+        pass
+    # 18. the reference tiling (A-055 pre-registration): weak keeps 80 x 96 blocks on round(sqrt p)^2 ranks; strong tiles 5120 x 6144
+    #     exactly, px pz nearest p, then the block nearest the box's 40:48 shape; the searched grid's own shape does not matter
+    s18 = {"box_cells": [40, 50, 48]}
+    assert reference_tiling(None, (100.0, 1, 100.0), dict(s18, reference={"block": [80, 96]})) == (100, 100, 80, 96)
+    assert reference_tiling(None, (60.0, 1, 50.0), dict(s18, reference={"block": [80, 96]})) == (55, 55, 80, 96)
+    sm = dict(s18, reference={"mesh": [5120, 6144]})
+    assert reference_tiling(None, (32.0, 1, 32.0), sm) == (32, 32, 160, 192)
+    assert reference_tiling(None, (16.0, 1, 64.0), sm) == (32, 32, 160, 192)
+    assert reference_tiling(None, (1157.0, 1, 864.0), sm) == (1280, 768, 4, 8)
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
