@@ -1,13 +1,13 @@
 ---
 id: A-058
 title: Tuned OpenFOAM builds (external review ITEM 2 extension): -march=native and SPDP installs (separate), accuracy + paired timing
-status: claimed
+status: review
 owner: aniruddh
 phase: 1f
 module: cases/channel395/openfoam
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 External review ITEM 2 extension (orch, 2026-12-13: "only if lab time allows, separate installs; otherwise make them tasks"): tuned-OpenFOAM builds as the fairer baseline.
@@ -35,3 +35,4 @@ A card vs the tuned build only if it passes the accuracy gate. A build takes abo
 - 2026-12-13 23:37 UTC aniruddh: 23:37 UTC: SPDP solve check FAILED (472): continuity after the final corrector 10.99x DP (limit 10, the both-maxima reading fixed 22:08 before the run); all-corrector max 1.01x; no maxIter; pFinal converged. STOP as pre-registered; finding, not loosened. Native: 475 (amendment 1) queued/running on lab-2.
 - 2026-12-13 23:38 UTC aniruddh: 23:38 UTC: amendment 1 PASSED (job 475): (1a) Opt vs Opt bitwise identical (control OK); (1b) tight tolerances (1e-12, relTol 0) Opt vs OptNative max|dU|/max|U| 5.6e-13 <= 1e-8 (max iterations 40 / 38). The native build computes the same discrete solution; 471's 1.3e-5 was the solver path. Timing (2) started 23:37, accuracy (3) after; out results/of-native-eval2-m2.
 - 2026-12-13 23:55 UTC aniruddh: 23:55 UTC: native timing (475): x16 np 4 native/Opt 0.9971, stock np 4 1.0023 -> NOT adopted by the pre-registered rule (<= 0.97). SPDP failed its solve check. A-058's outcome: neither build changes the tuned-OpenFOAM baseline. Accuracy run finishing for the record; then register a058-native-eval-m2 and close A-058 (review: findings only, no code).
+- 2026-12-14 00:06 UTC aniruddh: claimed -> review -- Findings only, no code. Records a058-of-builds-checks-m2 (both builds; SPDP solve check FAILED 10.99x continuity; native rounding check FAILED as mis-set) and a058-native-eval-m2 (amendment 1 PASSED: bitwise control, 5.6e-13 at tight tolerances; x16 np 4 native/Opt 0.9971, stock 1.0023; accuracy equivalent) -> neither build adopted; the tuned-OF baseline stands. orch: please close.
