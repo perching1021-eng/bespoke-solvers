@@ -80,6 +80,7 @@
     On the second desktop: 19.3 × 0.417 × 1.143 = 9.22.
   - It is the same evidence as the v8 card vs stock tutorial timing (below), with pimpleFoam's series re-timed under fair timing
     (paired fair/stock 0.954 and 0.953; `item1-ofhyg-retime-d1`, `-m4`).
+
   **Baseline ladder** (ADR-0004 rule 2: a claim names its baseline and links both stock and tuned). x16, np 4, d1 / lab-4. Every card is
   CLAIMABLE and replicated.
 
@@ -265,7 +266,7 @@
     (initial-noise amplitude `run.noise` 0.29 instead of 0.3), drawn once under a rule fixed beforehand, passed every gate again
     (`a036-c1-confirmation-noise029`); its refinement change in $u'^+$ was +0.013, against +0.016 in the first. The probability we had
     put on it passing was about 0.4. Scorecard v7 times 40×50×48 under its own pre-registration; both realisations are reported.
-  - **Scorecard v7 is that pre-registered card:** CLAIMABLE, 15.39× / 15.93× (the headline above, §7).
+  - **Scorecard v7 is that pre-registered card:** CLAIMABLE, 15.39× / 15.93× (the earlier result above, §7).
 - **B.3b stays as it is (decision A, Aniruddh, 13 December).** Dropping part (a) after seeing that pimpleFoam passes it and ours does not
   on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
   window-halves σ, 40×50×60 → 60×76×90 will be re-tested for both codes under the same rule.
@@ -294,7 +295,7 @@
 4. **Communication.** It is measured, not guessed:
    - pimpleFoam does ~410 global reductions and ~2000–2400 messages per step;
    - ours does 4 reductions, 12 all-to-alls and 50 messages.
-5. **Scale** (the second headline; §5 and §7). Cutting the all-to-all traffic was tried first and could not close the gap: no
+5. **Scale** (the at-scale projection; §5 and §7). Cutting the all-to-all traffic was tried first and could not close the gap: no
    combination of the cuts reaches 1 at scale. The layout study (O-017) then chose a halo-only multigrid pressure solve with no
    all-to-all (ADR-0009). It is built, it keeps the accuracy at 2 V-cycles per solve, and its solve costs 1.03× the FFT solve on
    5 cores of a desktop (FP64). With FP32 cycles and the vectorised momentum kernel, scorecard v4 measures 1.43× at x16 on 4 cores,
