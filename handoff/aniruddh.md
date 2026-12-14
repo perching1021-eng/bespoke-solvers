@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:14 UTC (aniruddh)_
+_Updated: 2026-12-14 00:21 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -43,10 +43,20 @@ No change to defaults, cards or the headline unless stated.
   step branch/main 1.0009. mpicount old vs new: 514 self-messages per rank at x16 np 4 (desktop auto grid 1x1x4: momentum x halo,
   20/step; −4.5 % Isend, −7 % bytes); in-place Gather/Scatter bytes halved; pimpleFoam unaffected. Item for A-055 noted (calibrations
   fitted from old send counts). Messaged orch 23:16.
-- **A-055 read-only audit (desk, no repo change):** record `a055-mg-levels-audit-desk` (notes = `results/a055/audit.md`). The model's MG level
-  count assumes 3-D coarsening; ours is x-z only, so at scale the model is 1–3 levels short (weak) and 2 short (strong: 13 vs 11). v10
-  Decision B with the solver count: strong R(1e6) 5.17 → 4.79, R(1e5) 4.72 → 4.53; weak 10.99 → 10.90; still PASS. Sent to orch 00:13
-  with the ask to forward the review's three MG formula items verbatim. Sensitivity script `results/a055/v10_levels_sens.py`.
+- **A-055 read-only audit (desk, no repo change; notes `results/a055/audit.md`)**: two v10 model errors in ours' multigrid, opposite in sign.
+  - Item 1 (`a055-mg-levels-audit-desk`): levels counted for 3-D coarsening; ours is x-z only, so at scale v10 is 1–3 levels short
+    (weak) and 2 short (strong: 13 vs 11). This flatters ours.
+  - Item 2 (`a055-k0-doublecount-desk`): k0 = 25 per step at np 4 is 7 Allreduce + 9 Gather + 9 Scatter. The Gather / Scatter calls are
+    the MG agglomeration, and 3 of the Allreduce are the MG solve's own reduction; the MG branch charges both again. This penalises ours.
+  - Results:
+    - item 1 alone: strong R(1e6) 4.79;
+    - item 2 alone: 6.04;
+    - both: strong **4.84 / 5.53** at 1e5 / 1e6 (v10 4.72 / 5.17), weak **10.98** (10.99).
+    - Decision B PASS everywhere.
+  - Scripts: `results/a055/v10_k0_sens.py` (env FIX_K0, FIX_LEV); latency breakdown `results/o013/v10_lat_breakdown.py`.
+  - Sent to orch 00:13 and 00:20 with the ask to forward the review's three MG formula items verbatim.
+  - Caveat drafts (T-020, ledger, morning) carry both items.
+  - A-010 (lagged CFL) is worth under 1 % at 1e6: not started.
 
 ## Waiting on orch
 - Reviews: #164, #165, #166 (protected; CI now green), #167, #168, #170 (A-056). Post-review of kb #171.
