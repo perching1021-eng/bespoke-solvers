@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 05:20 UTC_
+_Updated: 2026-12-14 05:19 UTC_
 
 ## Now (FREEZE on optimisation, Aniruddh 14 Dec; the v9 scorecard is allowed: merged levers only)
 - **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`, spec 559e65a1eaf3).
@@ -20,16 +20,15 @@ _Updated: 2026-12-14 05:20 UTC_
     - The OF series per machine: lab-4 `item1-ofhyg-retime-m4`; lab-2 the new series from 491 (register it as its own record).
     - Disclose: d1 unavailable (thermal STOP), lab-2 substituted with its own fair series; the 483/484 harness parse failure.
   - The np 8 curves come from 486 and 491: one scaling-curve record.
-  - Watcher running: background check for 490 / 486 completion.
+  - Watcher running: background check for orch's reply and 491's start.
 - **A-055 / v11: DONE.** #177 merged, v11 accepted by orch 05:09. Docs: ledger #182 (auto-merge) and T-020 4268e518. orch to set A-055 done.
   - PR **#177** (protected; bench/model `pressure.structure`); record `o017-layout-projection-v11`.
   - Primary (node share): strong 1e5/1e6 5.42/6.21, ratio 1.15, weak 1e6 11.57, Decision B PASS. All primary predictions hit.
   - Raw missed high at 1e6 (5.27 vs 3.6–4.6): it is tiling-fragile.
   - Three tiling implementations were tried; all are disclosed.
-  - After orch accepts: a docs PR. Ledger §4 + T-020 §5 replace v10 with v11 (v10 kept alongside), drop the A-055 caveat, and fix ledger §0's "v11 re-projects on the headline mesh" (it is v7's mesh and calibration; v11b later).
-- **Tidy (done, awaiting orch):**
+- **Tidy: done, all merged or accepted by orch:**
   - sign-off sweep list sent (10 tasks);
-  - ADR PRs **#178** (0003), **#179** (0005), **#180** (0006, closes T-011): all protected;
+  - ADR PRs #178 (0003), #179 (0005), #180 (0006, closes T-011): merged by orch;
   - T-020 §9 limitations pushed (560241e5);
   - `kb/shortlist.md` consolidated, **#181** (docs-only, auto-merge on CI).
 - **Frozen → blocked:** A-057 (#173 draft), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
