@@ -8,6 +8,7 @@
 #pragma once
 #include <mpi.h>
 #include <array>
+#include <memory>
 
 namespace core {
 
@@ -55,6 +56,9 @@ struct Decomp {
     bool atBoundary(int d, int side) const { return nbr[d][side] == MPI_PROC_NULL; }
     long nLocal() const { return long(n[0]) * n[1] * n[2]; }
     NodeInfo node;                   // A-038
+    // A-056: owns comm. Copies of a Decomp share it, and the last one to go frees it (MPI_Comm_free; skipped after MPI_Finalize).
+    // Anything that keeps comm (or a reference to the Decomp) must not outlive every copy.
+    std::shared_ptr<MPI_Comm> commOwner;
 };
 
 // Split N cells over P parts as evenly as possible (the first N % P parts get one

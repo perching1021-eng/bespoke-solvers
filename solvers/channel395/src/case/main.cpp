@@ -35,6 +35,7 @@
 //   -every   stats.every        10              sample statistics every M steps
 //   -log     run.log_every      50              log line every L steps
 //   -save    io.save_every      1000            restart file + statistics every S steps, and at the end
+//   (no alias) io.restart_sync true            A-056: flush restart.bin / restart.txt to storage before the rename
 //   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
@@ -106,7 +107,12 @@
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
 //   log.txt         the log (rank 0)
-//   restart.bin     u, v, w, p (+ restart.txt: time, step, dt; an adaptive run continues with that dt)
+//   restart.bin     u, v, w, p (raw FP64, core/fieldio.hpp) + restart.txt: line 1 time, step, dt (an adaptive run continues with that
+//                   dt); then (A-056) the header: format, fields, mesh, grid hash, decomposition, precision keys, commit, the
+//                   layout-free checksum and size of restart.bin. Both are written to .tmp and renamed (io.restart_sync, default
+//                   true: flushed to storage first). A restart refuses a different mesh or grid file and a restart.bin that is not
+//                   the restart.txt's (checksum), and warns on different precision keys or commit; a one-line restart.txt (before
+//                   A-056) is read unchecked, with a warning.
 //   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
 //                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
 //   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
@@ -116,8 +122,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <filesystem>
 #include <map>
+#include <sstream>
 #include <string>
+#include <system_error>
+#include <unistd.h>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
 #include "../core/procgrid.hpp"
@@ -150,6 +161,7 @@ struct Opts {
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
+    bool restartSync = true;   // A-056: io.restart_sync
     long cflEvery = 1;   // A-007: max CFL drifts 15-20 % in 10 steps; a check is ~1 % of a step (a007-cfl-every-cost)
 };
 
@@ -168,14 +180,61 @@ double noise(int gi, int gj, int gk, int comp) {
     return double(h >> 11) / double(1ull << 53) * 2.0 - 1.0;
 }
 
-void saveRestart(const std::string& dir, chan::Channel& c, const Decomp& d) {
-    core::writeFields(dir + "/restart.bin", {&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
-    if (d.rank == 0) {
-        FILE* f = std::fopen((dir + "/restart.txt").c_str(), "w");
-        if (f) {
-            std::fprintf(f, "%.17g %ld %.17g\n", c.time(), c.steps(), c.params().dt);
-            std::fclose(f);
+template <class... A> std::string strf(const char* f, A... a) {   // snprintf into a string (A-056)
+    char b[512];
+    std::snprintf(b, sizeof b, f, a...);
+    return b;
+}
+
+// A-056: the restart header (restart.txt after line 1). The same on every rank and for the same state, so a run of 20 steps and a run
+// of 10 + restart + 10 write identical files (tests/restart_test.sh).
+std::uint64_t gridHash(const chan::Grid& g) {   // FNV-1a over the node coordinates of the three axes, as read from the grid file
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    for (int a = 0; a < 3; ++a)
+        for (double x : g.ax[a].node) {
+            unsigned char b[sizeof x];
+            std::memcpy(b, &x, sizeof x);
+            for (unsigned char c : b) h = (h ^ c) * 0x100000001B3ull;
         }
+    return h;
+}
+std::string restartMesh(const chan::Grid& g) {
+    return strf("%d %d %d %.17g %.17g %.17g", g.ax[0].N, g.ax[1].N, g.ax[2].N, g.ax[0].length, g.ax[1].length, g.ax[2].length);
+}
+std::string restartPrecision(const ch395::core::Config& cfg) {   // the keys that change the arithmetic's precision, as the run used them
+    std::string s;
+    for (const auto& [k, v] : cfg.used())
+        if (k.find("fp32") != std::string::npos || k.find("fp64") != std::string::npos || k.find("precision") != std::string::npos) {
+            std::string val = v;
+            if (const auto p = val.find("  (default)"); p != std::string::npos) val.erase(p);
+            s += (s.empty() ? "" : " ") + k + "=" + val;
+        }
+    return s.empty() ? "-" : s;
+}
+std::string restartHeader(const chan::Grid& g, const Decomp& d, const ch395::core::Config& cfg) {
+    return "format ch395-restart 2\nfields u v w p\nmesh " + restartMesh(g) + "\n" + strf("grid %016llx\n", (unsigned long long)gridHash(g)) +
+           strf("decomp %d %d %d\n", d.dims[0], d.dims[1], d.dims[2]) + "precision " + restartPrecision(cfg) + "\ncommit " +
+           ch395::build::git + "\n";
+}
+
+void saveRestart(const std::string& dir, chan::Channel& c, const Decomp& d, const std::string& header, bool sync) {
+    core::writeFields(dir + "/restart.bin", {&c.U[0], &c.U[1], &c.U[2], &c.p}, d, sync);   // A-056: .tmp, then renamed
+    const std::uint64_t cs = core::fieldsChecksum({&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
+    if (d.rank == 0) {
+        const std::string txt = dir + "/restart.txt", tmp = txt + ".tmp";
+        FILE* f = std::fopen(tmp.c_str(), "w");
+        if (!f) {
+            std::fprintf(stderr, "[r0 WARN] cannot write %s: restart.txt not updated\n", tmp.c_str());
+            return;
+        }
+        std::fprintf(f, "%.17g %ld %.17g\n%schecksum %016llx\nbytes %lld\n", c.time(), c.steps(), c.params().dt, header.c_str(),
+                     (unsigned long long)cs, 4LL * d.gn[0] * d.gn[1] * d.gn[2] * (long long)sizeof(double));
+        std::fflush(f);
+        if (sync) fsync(fileno(f));
+        std::fclose(f);
+        std::error_code ec;
+        std::filesystem::rename(tmp, txt, ec);
+        if (ec) std::fprintf(stderr, "[r0 WARN] rename %s -> %s: %s\n", tmp.c_str(), txt.c_str(), ec.message().c_str());
     }
 }
 
@@ -273,7 +332,12 @@ int run(Env& env) {
         P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
         P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
         P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
-        P.mg.aggGroup = int(cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup));          // A-043
+        {   // A-043; A-056: validated here, before the process-grid model uses it (spanRatio would divide by a group of 0)
+            const long ag = cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup);
+            if (ag < 2 || ag > 1L << 20)
+                ch395::core::fatal(env, "poisson.mg_agg_group: expected an integer >= 2 (got " + std::to_string(ag) + ")");
+            P.mg.aggGroup = int(ag);
+        }
         P.mg.e1Fp32 = cfg.get<bool>("poisson.mg_e1_fp32", P.mg.e1Fp32);                     // A-053
         P.mg.fp64Shift = cfg.get<double>("poisson.mg_fp64_shift", P.mg.fp64Shift);          // A-054
     }
@@ -285,6 +349,7 @@ int run(Env& env) {
     o.every = std::max(1L, cfg.get<long>("stats.every", o.every));
     o.log = std::max(1L, cfg.get<long>("run.log_every", o.log));
     o.save = std::max(1L, cfg.get<long>("io.save_every", o.save));
+    o.restartSync = cfg.get<bool>("io.restart_sync", o.restartSync);   // A-056
     o.warmup = std::max(0L, std::min(cfg.get<long>("run.warmup_steps", o.warmup), o.steps - 1));
     const std::string out = env.out_dir;
 
@@ -491,13 +556,46 @@ int run(Env& env) {
         core::exchange({&c.p}, d);
         double t = 0, dtr = 0;
         long n = 0;
+        // A-056: the checksum is collective, so every rank computes it; rank 0 checks the header and aborts every rank on a mismatch
+        const std::uint64_t cs = core::fieldsChecksum({&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
         if (rank == 0) {
             std::string txt = file.substr(0, file.size() - 4) + ".txt";
             FILE* f = std::fopen(txt.c_str(), "r");
             const int got = f ? std::fscanf(f, "%lf %ld %lf", &t, &n, &dtr) : 0;
             if (got < 2) log.warn("no %s, clock starts at 0", txt.c_str());
             if (got < 3) dtr = 0;
-            if (f) std::fclose(f);
+            std::map<std::string, std::string> hd;   // the header lines after line 1: key -> rest of the line
+            if (f) {
+                char line[4096];
+                if (!std::fgets(line, sizeof line, f)) line[0] = 0;   // the rest of line 1
+                while (std::fgets(line, sizeof line, f)) {
+                    std::string s(line);
+                    while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back();
+                    const auto sp = s.find(' ');
+                    if (sp != std::string::npos) hd[s.substr(0, sp)] = s.substr(sp + 1);
+                }
+                std::fclose(f);
+            }
+            if (hd.empty()) {
+                if (got >= 2) log.warn("%s has no header (written before A-056): mesh and checksum not checked", txt.c_str());
+            } else {
+                auto refuse = [&](const std::string& why) { ch395::core::fatal(env, "restart " + file + ": " + why); };
+                if (hd["format"] != "ch395-restart 2") refuse("unknown restart.txt format '" + hd["format"] + "'");
+                if (hd["mesh"] != restartMesh(g))
+                    refuse("written on mesh " + hd["mesh"] + ", this run's mesh is " + restartMesh(g) + " (Nx Ny Nz Lx Ly Lz)");
+                if (hd["grid"] != strf("%016llx", (unsigned long long)gridHash(g)))
+                    refuse("written with a different grid file (node coordinates hash " + hd["grid"] + ")");
+                if (hd["checksum"] != strf("%016llx", (unsigned long long)cs))
+                    refuse("restart.bin's checksum " + strf("%016llx", (unsigned long long)cs) + " is not restart.txt's " + hd["checksum"] +
+                           ": the two files are not a pair (an interrupted save?) or restart.bin is damaged");
+                if (hd["precision"] != restartPrecision(cfg))
+                    log.warn("restart written with precision keys [%s], this run uses [%s]: not a bitwise continuation",
+                             hd["precision"].c_str(), restartPrecision(cfg).c_str());
+                if (hd["commit"] != ch395::build::git)
+                    log.warn("restart written by %s, this build is %s", hd["commit"].c_str(), ch395::build::git);
+                log.info("restart %s: header checked (mesh, grid, checksum %s); written on decomp %s", file.c_str(), hd["checksum"].c_str(),
+                         hd["decomp"].c_str());
+            }
         }
         MPI_Bcast(&t, 1, MPI_DOUBLE, 0, d.comm);
         MPI_Bcast(&n, 1, MPI_LONG, 0, d.comm);
@@ -598,7 +696,7 @@ int run(Env& env) {
         }
         if ((n % o.save == 0 || n == o.steps) && !stop) {   // never overwrite a good restart with a blown-up field
             auto s = T.scope(tIo);
-            saveRestart(out, c, d);
+            saveRestart(out, c, d, restartHeader(g, d, cfg), o.restartSync);
             if (st.samples() > 0) st.write(out, c, solverTag, n == o.steps);
         }
         T.stop(tStep);
@@ -707,7 +805,12 @@ int main(int argc, char** argv) {
     env.mode = "channel395";
     env.out_dir = "run";
     env.init(argc, argv, kAliases);
-    const int rc = run(env);
+    int rc = 1;
+    try {   // A-056: an exception on any rank (a malformed config value, an I/O error) aborts every rank with its message
+        rc = run(env);
+    } catch (const std::exception& e) {
+        ch395::core::fatal(env, e.what());
+    }
     env.finalize();
     return rc;
 }

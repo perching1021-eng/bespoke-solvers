@@ -1,5 +1,8 @@
 #include "fieldio.hpp"
 #include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <system_error>
 #include <vector>
 
 namespace core {
@@ -37,22 +40,60 @@ struct BoxTypes {
 };
 
 void writeFields(const std::string& path, std::initializer_list<const Field*> fields,
-                 const Decomp& d) {
+                 const Decomp& d, bool durable) {
     BoxTypes t(d);
     const MPI_Offset block = MPI_Offset(d.gn[0]) * d.gn[1] * d.gn[2] * sizeof(double);
+    const std::string tmp = path + ".tmp";   // A-056: written whole, then renamed over path
     MPI_File fh;
-    check(MPI_File_open(d.comm, path.c_str(), MPI_MODE_CREATE | MPI_MODE_WRONLY,
-                        MPI_INFO_NULL, &fh), "open", path, d);
-    check(MPI_File_set_size(fh, 0), "truncate", path, d);   // drop any old, longer file
+    check(MPI_File_open(d.comm, tmp.c_str(), MPI_MODE_CREATE | MPI_MODE_WRONLY,
+                        MPI_INFO_NULL, &fh), "open", tmp, d);
+    check(MPI_File_set_size(fh, 0), "truncate", tmp, d);   // drop any old, longer file
     MPI_Offset disp = 0;
     for (const Field* f : fields) {
         check(MPI_File_set_view(fh, disp, MPI_DOUBLE, t.fileType, "native", MPI_INFO_NULL),
               "set_view", path, d);
         check(MPI_File_write_all(fh, f->v.data(), 1, t.memType, MPI_STATUS_IGNORE),
-              "write", path, d);
+              "write", tmp, d);
         disp += block;
     }
-    MPI_File_close(&fh);
+    if (durable) check(MPI_File_sync(fh), "sync", tmp, d);   // collective
+    MPI_File_close(&fh);   // collective: every rank's data is in tmp
+    int ok = 1;
+    if (d.rank == 0) {
+        std::error_code ec;
+        std::filesystem::rename(tmp, path, ec);
+        if (ec) {
+            std::fprintf(stderr, "[rank 0] rename %s -> %s: %s\n", tmp.c_str(), path.c_str(), ec.message().c_str());
+            ok = 0;
+        }
+    }
+    MPI_Bcast(&ok, 1, MPI_INT, 0, d.comm);
+    if (!ok) MPI_Abort(d.comm, 1);
+}
+
+std::uint64_t fieldsChecksum(std::initializer_list<const Field*> fields, const Decomp& d) {
+    auto mix = [](std::uint64_t x) {   // splitmix64's finaliser
+        x ^= x >> 30; x *= 0xBF58476D1CE4E5B9ull; x ^= x >> 27; x *= 0x94D049BB133111EBull; x ^= x >> 31;
+        return x;
+    };
+    std::uint64_t s = 0;
+    std::uint64_t q = 0;
+    for (const Field* f : fields) {
+        for (int k = 0; k < d.n[2]; ++k)
+            for (int j = 0; j < d.n[1]; ++j)
+                for (int i = 0; i < d.n[0]; ++i) {
+                    const std::uint64_t g = ((q * std::uint64_t(d.gn[2]) + std::uint64_t(d.off[2] + k)) * std::uint64_t(d.gn[1]) +
+                                             std::uint64_t(d.off[1] + j)) * std::uint64_t(d.gn[0]) + std::uint64_t(d.off[0] + i);
+                    const double v = (*f)(i, j, k);
+                    std::uint64_t b;
+                    std::memcpy(&b, &v, sizeof b);
+                    s += mix(mix(g) ^ b);
+                }
+        ++q;
+    }
+    std::uint64_t tot = 0;
+    MPI_Allreduce(&s, &tot, 1, MPI_UINT64_T, MPI_SUM, d.comm);
+    return tot;
 }
 
 void readFields(const std::string& path, std::initializer_list<Field*> fields,

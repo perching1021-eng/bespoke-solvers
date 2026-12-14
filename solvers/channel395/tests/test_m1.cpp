@@ -46,6 +46,29 @@ int main(int argc, char** argv) {
         report(d, "decomposition covers 60000 cells", bad);
     }
 
+    // 1b. A-056: a Decomp owns its Cartesian communicator. Copies share it, and it is freed (MPI_Comm_free) with the last copy, not
+    //     before. An attribute's delete callback counts the frees: MPI calls it when the communicator is freed.
+    {
+        static int freed = 0;
+        int key = MPI_KEYVAL_INVALID;
+        MPI_Comm_create_keyval(MPI_COMM_NULL_COPY_FN,
+                               [](MPI_Comm, int, void*, void*) -> int { ++freed; return MPI_SUCCESS; }, &key, nullptr);
+        long bad = 0;
+        for (int rep = 0; rep < 3; ++rep) {
+            freed = 0;
+            Decomp* a = new Decomp(makeDecomp(MPI_COMM_WORLD, gn, {true, false, true}, dreq));
+            MPI_Comm_set_attr(a->comm, key, nullptr);
+            Decomp b = *a;                     // a copy shares the communicator
+            delete a;
+            if (freed != 0) ++bad;             // not freed while b holds it
+            MPI_Barrier(b.comm);               // and still usable through the copy
+            { Decomp c = std::move(b); }       // the last holder goes
+            if (freed != 1) ++bad;             // freed exactly once
+        }
+        MPI_Comm_free_keyval(&key);
+        report(d, "Decomp frees its communicator with the last copy (A-056)", bad);
+    }
+
     auto wrap = [&](int a, int g) { return d.periodic[a] ? (g + gn[a]) % gn[a] : g; };
     auto fill = [&](Field& f, double shift) {
         std::fill(f.v.begin(), f.v.end(), -1.0);   // sentinel in every ghost

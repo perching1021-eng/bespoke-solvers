@@ -63,7 +63,7 @@ static int groupSize(int p, int n, int f, int gmin) {
 }
 
 double PoissonMG::spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o) {
-    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0) return 0.0;
+    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0 || o.aggGroup < 2) return 0.0;   // A-056: invalid (groupSize needs >= 2)
     const double p = double(px) * pz;
     int nx = Nx / px, nz = Nz / pz;   // this level's block per rank holding it
     double span = 0, ideal = 0;
