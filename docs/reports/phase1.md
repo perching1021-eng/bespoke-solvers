@@ -325,7 +325,8 @@
   on 40×50×60 would move the goalposts, and v4/v5 are claimable without it. After this report, once an ensemble σ replaces the
   window-halves σ, 40×50×60 → 60×76×90 will be re-tested for both codes under the same rule.
 
-1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI, ~1900 lines). On its scorecard mesh (60×76×90 per box) it meets
+1. **Accuracy.** We built a channel-specific LES solver (C++17, MPI; ~5600 lines in `solvers/channel395/src` on main @ 88c9bb35, ~4500
+   without blank and comment lines). On the scorecard mesh of v2–v6 (60×76×90 per box; v7 used 40×50×48 and v8–v9 use D1, 60×50×48) it meets
    the accuracy bar for all five DNS profile quantities and $\mathrm{Re}_\tau$, with a statistical margin, over a 24.7-turnover
    window (`o009-ours-60x76x90-v1`). Its errors are 0.21–0.51 of pimpleFoam's. It also meets the bar on a held-out
    $\mathrm{Re}_\tau = 590$ case with nothing retuned (`o014-ours-590-g60`).
@@ -336,7 +337,7 @@
      pass on $u'^+$ is not robust under refinement, which is exactly what that gate exists to catch (§4).
    - **60×76×90 passes the same gate** against 90×114×135 (`o014-ours-90x114x135`): every quantity improves or holds, and the $u'^+$
      error stops growing. So 40×50×60 is not mesh-converged and 60×76×90 is, to the gate's tolerance. It became the scorecard mesh
-     (decided 12 December), at about 5.3× our cost per turnover on 40×50×60 by cells × time step (5.5–5.9× measured at x16 on the
+     (decided 12 December; it stayed so until v7), at about 5.3× our cost per turnover on 40×50×60 by cells × time step (5.5–5.9× measured at x16 on the
      lab desktop).
 2. **The baseline.** The OpenFOAM baseline was scrutinised before being used:
    - pimpleFoam's 12 % low $\mathrm{Re}_\tau$ is a real property of its numerics on this mesh, not a set-up error;
@@ -511,7 +512,8 @@ pimpleFoam's 0.2:
   - But the converged mesh has 6.84× pimpleFoam's cells per box, and our step is 1.15× smaller, so 1 core gives about 0.85×.
   - pimpleFoam scales worse on this desktop: efficiency from 1 to 4 cores at x16 is 0.42, ours 0.62. That is where the 1.26× comes
     from. On one desktop the likely causes are memory bandwidth and clocks (thermal context below), not the network.
-  - Gate B.3b applies to our solver only; pimpleFoam's stock mesh was not put through it (limitation).
+  - Gate B.3b was not part of this card for pimpleFoam. It was answered later: pimpleFoam passes B.3b on both of its refinement pairs
+    (A-011, §1).
 - **Thermal context.** The desktop is cooling-limited: thermald moves the power limit, and the package runs at about 90–97 °C under
   load. Every record carries `clocks.txt`. Over the series the two codes ran at the same P-core clocks (4.26–4.39 GHz). In the final
   stock window pimpleFoam ran hotter (max 100 °C, 4.16 GHz) than ours (90 °C, 4.38 GHz), but its medians match two earlier attempts
@@ -685,8 +687,8 @@ its projection plus a correctness check; laptop or desktop timing is only a sani
     (`o016-cfl-scan-m60x76x90`).
   - *Net, per simulated time:* 12–30 % slower on the desktop; within ±12 % at $10^3$–$10^5$ ranks (PROJECTED). It pays only where
     something else already caps the step at CFL ≲ 0.6.
-- **FP32 payloads in the pressure transposes** (O-015): not started. It was to start after the scorecard evidence, which is now in,
-  so it is the next experiment. It halves the transpose bytes, which are about 90 B of our 130–270 B per cell per step (T-019, 40×50×60).
+- **FP32 payloads in the pressure transposes** (O-015): not started, and blocked: Aniruddh froze optimisation work on 14 December, and
+  the headline path (v3 onward) uses the multigrid pressure solve, which has no transposes. It halves the transpose bytes, which are about 90 B of our 130–270 B per cell per step (T-019, 40×50×60).
 
 ## 6. What we need from the cluster (the ask; O-002)
 Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to calibrate, then runs on 1–64 nodes.
@@ -957,7 +959,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
     changed. The code is v6's build plus A-034 (WALE under `omp simd`, rounding-level, checked by A-035) and the face-statistics output.
     Pre-registered with the other agent (A-036, draft 1), including a predicted time for each point.
   - **Gates:** all rerun on the confirmation realisation (`a036-c1-confirmation-noise029`): accuracy on 40×50×48, refinement on
-    60×76×72, and the 590 hold-out. Face statistic, own $u_	au$. The selection realisation also passes (`cell-ratio.md`).
+    60×76×72, and the 590 hold-out. Face statistic, own $u_\tau$. The selection realisation also passes (`cell-ratio.md`).
   - **Timing:**
     - `a036-v7perf-lab-12900k` and `a036-v7perf-lab-12900k-4`.
     - The first desktop's stock size comes from the one pre-approved re-time, `a036-v7-retime-d1-lab-12900k`. The first build,
