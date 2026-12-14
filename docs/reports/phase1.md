@@ -120,6 +120,10 @@
      - It passes every gate, and its replication line passes (1 %).
      - Two timing points fail the 5 % spread rule: lab-4 stock np 4 at 11.5 %, after the one re-time allowed by a rule fixed before the run; and lab-2 x4 np 1 at 5.5 %.
      - So it is **NOT CLAIMABLE as measured**, and the headline stays v8. Its ratios are not quoted here.
+     - **Attempt 2 (Aniruddh's decision, about 07:05 UTC on 14 Dec; final).** The procedure is to diagnose first, then re-time every series of both codes on both machines with the fix.
+       - Phase A diagnosed the two failures and picked the fixes (§9 item 9).
+       - Phase B re-times every point with those fixes, applied identically to both codes. It was pre-registered with a prediction before any run, and its card is `scorecard-v9-d1-levers-ofhyg-a2`.
+       - Attempt 1 stays registered as NOT CLAIMABLE. This report is updated with attempt 2's verdict.
 - **Earlier result, v7: 15.39× and 15.93× vs stock tutorial OpenFOAM** (14.67× / 15.20× vs fair timing, `scorecard-v7-ofhyg`), replicated on 2 identical desktops (same model) (scorecard v7, `scorecard-v7-a036`, §7).
   - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (3 % apart). Every one of the 18 points is above 7× (stock 7.0–8.6×, x4 8.5–13.1×, x16 9.8–15.9×).
@@ -1023,7 +1027,16 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
    - lab-2 x4 np 1 at 49.2–49.5 ms against 52.0 ms;
    - stock np 8 on both machines.
 
-   lab-2's throttle count stayed at 0 throughout, so this is not thermal throttling. The cause is not attributed. The spread rule fails such a point rather than reporting the two groups. Detecting and reporting them in the harness is A-059, after the freeze. The CLAIMABLE cards met the rule at every point. The headline card needed its one pre-registered stock re-time to do so (`v8d1-retime-lab-12900k-4`).
+   **Diagnosis (v9 attempt 2, Phase A).** The arms and the decision rule were pre-registered before any run. Each arm ran 10 repeats, with a sampler logging every rank's clock, the package temperature, huge pages and the stack address. Records: `v9a2-phasea-power-lab-12900k-4` and `v9a2-phasea-layout-lab-12900k-2`.
+   - **lab-4 stock np 4: the power budget.** Both labs cap package power at 65 W, averaged over a 28 s window.
+     - Back to back, two repeats ran at about 4.99 GHz and the next eight at about 4.6 GHz, about 7 % slower (spread 8.9 %).
+     - A cool-down before every repeat left one repeat 2.9 % slow (3.2 %).
+     - A 60 s pre-burn on the run's cores before every repeat gave 1.67 %. The burn does not drain the budget: the runs stayed near 4.9 GHz. What it gives is a reproducible warm start before every repeat.
+   - **lab-2 x4 np 1: a rare slow repeat at an unchanged clock.**
+     - Baseline and its replicate: 1 slow repeat in 20, +5 %, with no huge pages in use (spread 5.2 %).
+     - Address-space randomisation off (`setarch -R`): 0 in 10 (0.31 %).
+     - The evidence that randomisation causes the slow repeat is weak: 0 in 10 would happen by chance with probability about 0.6.
+   - **The fixes.** Phase B applies both fixes (randomisation off, and the pre-burn) identically to both codes on both machines. The CLAIMABLE cards met the rule at every point without them. The headline card needed its one pre-registered stock re-time to do so (`v8d1-retime-lab-12900k-4`). A spread rule fails a point instead of reporting two groups; detecting the groups in the harness is A-059, after the freeze.
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
@@ -1059,3 +1072,7 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
   - The baselines: fair timing `item1-ofhyg-retime-{d1,m4}`; tuned `item2-oftuned-{screen-m2,accuracy,mpicount-d1}`,
     `item2-oftuned-series-{dstar,c4,c8}-{d1,m4}`; OpenFOAM builds `a058-of-builds-checks-m2`, `a058-native-eval-m2`.
   - The ladder and its reading are also in `performance-ledger.md` §0.
+- **Scorecard v9 (14 December), NOT CLAIMABLE as measured:**
+  - Attempt 1: `scorecard-v9-d1-levers-ofhyg`, with timing records `v9-{timing,np8}-lab-12900k-{4,2}` and `v9-retime-lab-12900k-4`, and gates `v9-gates-lab-12900k-2`.
+  - Attempt 2, Phase A diagnosis: `v9a2-phasea-layout-lab-12900k-2` and `v9a2-phasea-power-lab-12900k-4`.
+  - Attempt 2, Phase B card: `scorecard-v9-d1-levers-ofhyg-a2` (running).
