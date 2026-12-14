@@ -1,0 +1,44 @@
+== 488-X-v9conf-D1-395b-m2 slot X start 2026-12-14T04:36:05Z load 0.98
+c87748c v9 preview: merge aniruddh/O-018-recip-default
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-395b start 2026-12-14T04:36:06Z load 0.98
+-- D1-395b start 04:36:06
+-- D1-395b spin: 1 chunks, restart 5448.4784691629011 24000 0.25458198042401908; window 12570 steps (3200 units at dt 0.25458198042401908) 04:37:50
+-- D1-395b rc=0 8318.8337332403626 36570 0.21239200421548721 end 04:38:46
+# averaging: t0=5448.478469, t1=8318.833733, samples=1795, steps=12570
+run.noise: 0.32 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_e1_fp32: 1  (default) | poisson.mg_fp64_shift: 1.52588e-05  (default) | case.re_tau_target: None
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 17.6 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.02
+end 2026-12-14T04:38:46Z
+== 488-X-v9conf-D1-395b-m2 end 2026-12-14T04:38:46Z rc=0
+== 489-X-v9conf-D1-395r-m2 slot X start 2026-12-14T04:40:26Z load 0.71
+c87748c v9 preview: merge aniruddh/O-018-recip-default
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-395r start 2026-12-14T04:40:27Z load 0.71
+-- D1-395r start 04:40:27
+-- D1-395r spin: 1 chunks, restart 5496.8463852590885 36000 0.15898809517746915; window 20128 steps (3200 units at dt 0.15898809517746915) 04:51:30
+-- D1-395r rc=0 8605.9506343692174 56128 0.1319858418433176 end 04:57:47
+# averaging: t0=5496.846385, t1=8605.950634, samples=2875, steps=20128
+run.noise: 0.32 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_e1_fp32: 1  (default) | poisson.mg_fp64_shift: 1.52588e-05  (default) | case.re_tau_target: None
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 34.9 + halo 38.1 ms/step, multigrid span 1.09, x rows of 90 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.28)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.09
+end 2026-12-14T04:57:47Z
+== 489-X-v9conf-D1-395r-m2 end 2026-12-14T04:57:47Z rc=0
+== 490-X-v9conf-D1-590-m2 slot X start 2026-12-14T04:59:27Z load 0.75
+c87748c v9 preview: merge aniruddh/O-018-recip-default
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-590 start 2026-12-14T04:59:28Z load 0.75
+-- D1-590 start 04:59:28
+-- D1-590 spin: 2 chunks, restart 3011.0452982686475 36000 0.084892810719669337; window 23560 steps (2000 units at dt 0.084892810719669337) 05:10:32
+-- D1-590 rc=0 4984.3045166219208 59560 0.073615156637287529 end 05:17:57
+# averaging: t0=3011.045298, t1=4984.304517, samples=3365, steps=23560
+run.noise: 0.32 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_e1_fp32: 1  (default) | poisson.mg_fp64_shift: 1.52588e-05  (default) | case.re_tau_target: None
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 34.9 + halo 38.1 ms/step, multigrid span 1.09, x rows of 90 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.28)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.09
+end 2026-12-14T05:17:57Z
+== 490-X-v9conf-D1-590-m2 end 2026-12-14T05:17:57Z rc=0
+c87748c v9 preview: merge aniruddh/O-018-recip-default
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+4b997d28eca6180c2ba8b1c7028aba29  ~/bespoke-solvers/results/v9conf/grid-d1b.dat
+7bcd8115476cee633faa08a3ef38e4b4  ~/bespoke-solvers/results/v9conf/grid-d1h.dat
+7bcd8115476cee633faa08a3ef38e4b4  ~/bespoke-solvers/results/v9conf/grid-d1r.dat
