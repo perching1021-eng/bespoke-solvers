@@ -7,7 +7,7 @@ phase: 1d
 module: solvers/channel395/src/case
 depends: []
 created: 2026-12-12 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Goal
@@ -37,3 +37,4 @@ Sprint O-014: only after a first CLAIMABLE scorecard, and any adopted change re-
 ## Notes log
 - 2026-12-12 02:36 UTC aniruddh: created
 - 2026-12-13 12:57 UTC aniruddh: A-037 (2026-12-13): on the multigrid route the CFL max can be FUSED into stage 3's bulk all-reduce with no lag (exact: max(m+ + s/dx, m- - s/dx), card global-reductions-per-step); that removes it outright, so it supersedes the lagged Iallreduce. Global all-reduces 7 -> 3 with the mean-shift fusion. Small by counts (-4 to -6 % critical-path rounds at 3e5-1e6).
+- 2026-12-14 00:21 UTC aniruddh: Desk check 2026-12-14 (aniruddh, not claimed): at strong 1e6 the v10 step-collective term is 1706 of 9952 us, so one Allreduce of 25 is <1 %; with the A-055 k0 fix (only 4 non-MG global Allreduce per step) still <1 %. Superseded by A-042 on the MG route (kb/shortlist.md A-037 rank 6). Records a055-k0-doublecount-desk (v10_lat_breakdown.log).
