@@ -34,3 +34,4 @@ Cross-member correlation of each logged series against time since branching. $T_
 ## Notes log
 - 2026-12-14 13:13 UTC aniruddh: created
 - 2026-12-14 13:13 UTC aniruddh: open -> blocked -- Frozen (14 Dec freeze: bug fixes only); a probe, runs on Aniruddh's word.
+- 2026-12-14 13:21 UTC aniruddh: Out of scope this round (orch 13:15 STOP: bug fixes only, scouting suspended). Card content in draft PR #200; stays blocked.
