@@ -934,8 +934,9 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   runs that differ only by round-off differ by $2.1\,\sigma_\text{comb}$ in $\varepsilon_{U^+}$ (`a011-of-60x76x90-np6`). So a $U^+$
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
   itself evidence of a solver difference. An ensemble of runs would measure the spread properly.
-- **Node-level levers measured on 13 Dec** (opt-in, in no scorecard; component timings on one desktop, so not speedup claims; making
-  any of them the default is Aniruddh's choice). Each was pre-registered with a predicted range and judged for accuracy by the same
+- **Node-level levers measured on 13 Dec** (opt-in; the component timings below come from one desktop, so they are not speedup claims; making
+  any of them the default is Aniruddh's choice). A-049 is on in v8, the headline. A-050, A-046 and A-051 are on in `scorecard-v9-d1-levers-ofhyg-a2`, which is
+  **CLAIMABLE at 11.29× / 11.28×** (§1, disclosure 7). Together they add about +21 % over v8 on lab-4. Each was pre-registered with a predicted range and judged for accuracy by the same
   rule: 3 realisations against our 5-run ensemble (A-044), plus B.1.
 
   | lever (key) | bound it attacks | measured (lab-4, np 4) | accuracy | record, PR |
@@ -943,7 +944,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   | no divisions in the momentum stencils (`momentum.reciprocal`, A-049) | division throughput | C1: momentum −64.7 %, step −22.3 % | survives | `a049-division-free-momentum`, #151 |
   | no divisions in divergence, correction, RK update (`projection.reciprocal`, A-050) | division throughput | C1: step −4.4 % more | survives | `a050-division-free-projection`, #155 |
   | FP32 RK tendencies, FP64 arithmetic (`momentum.tendency_fp32`, A-046) | memory bytes | x16: step −9.0 %; C1: +1.1 % | survives | `a046-fp32-rk-tendencies`, #158 |
-  | rhs and RK update fused by $k$ planes (`momentum.fused_stage`, A-051) | memory bytes | x16: step −9.0 % (FP64, bitwise), −5.3 % on FP32 tendencies | bitwise; survives (with FP32) | `a051-fused-rk-stage`, #160 (in review) |
+  | rhs and RK update fused by $k$ planes (`momentum.fused_stage`, A-051) | memory bytes | x16: step −9.0 % (FP64, bitwise), −5.3 % on FP32 tendencies | bitwise; survives (with FP32) | `a051-fused-rk-stage`, #160 |
 
   - **The two kinds behave differently.** Removing divisions pays at every size. The byte levers pay only out of cache (x16: 576 000
     cells per rank) and do nothing at the small size. At the target the weak-scaling blocks are out of cache, so they are the relevant regime.
