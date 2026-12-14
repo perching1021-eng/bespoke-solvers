@@ -1,7 +1,7 @@
 ---
 id: A-036
 title: Cell-ratio candidate meshes from O-019 (C1 40x50x48 centre / C2 40x50x40 face statistic) through the full gates unchanged
-status: review
+status: done
 owner: aniruddh
 phase: pp1f
 module: cases/channel395
@@ -189,3 +189,4 @@ next to these predictions, ledger §1 row, T-020 headline, and the v9 record.
 - 2026-12-13 12:07 UTC aniruddh: Correction to the previous note's time: it was 12:07 UTC, not '12:2x'.
 - 2026-12-13 12:26 UTC aniruddh: 12:27 UTC: harness thermal-precondition branch aniruddh/O-018-perf-thermal (a0b304c: bench/thermal.sh + perf_channel395.sh COOL_C/COOL_WAIT, state per series); validation job 356 queued on lab-2 (short series of both codes, VARIANT thermtest, not for any card). PR after it passes.
 - 2026-12-14 00:21 UTC aniruddh: claimed -> review -- Housekeeping 2026-12-14: the work is done. C1 (40x50x48) went through every gate unchanged and became scorecard v7 (scorecard-v7-a036, CLAIMABLE 15.39x / 15.93x, replicated), with the v7 refinement disclosure (4 of 5 realisations; c1-r4-r5-realisations). Nothing open on my side. orch: please close (done) or say what remains.
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
