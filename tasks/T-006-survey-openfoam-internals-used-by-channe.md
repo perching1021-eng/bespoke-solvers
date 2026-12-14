@@ -25,3 +25,4 @@ Understand exactly what OpenFOAM does per time step for this case and why it is 
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: kb/solvers/openfoam.md = previous attempt's per-step formulas from v2606 source + measured MPI counts + source map. Remaining: re-verify key items, technique cards.
 - 2026-12-14 10:45 UTC aniruddh: claimed
+- 2026-12-14 10:45 UTC aniruddh: Claimed 10:46 UTC. Worktree results/wt-t006 (branch aniruddh/T-006-of-survey). Verifying kb/solvers/openfoam.md §4-6 against v2606 source (stages 1-3, read functions not files), restructuring to the template, <= 3 anti-pattern cards. Docs-only PR when done.
