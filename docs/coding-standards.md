@@ -40,7 +40,7 @@ Many speed-ups here are adopted because they are bitwise identical to main, so t
 not enough for a bitwise claim: the code GCC generates must match too. Three cases so far:
 - A-034: the same expression in an `omp simd` loop and in a scalar loop contracted differently.
 - A-039: a vectorised row and a scalar ghost interpolation, same weights, contracted differently.
-- A-057 item 1: one extra template instantiation per variant tripled `rhsT`'s instantiations. GCC then inlined `rhsT`'s helpers
+- A-057 item 1: one sweep instantiation per variant quadrupled `rhsT`'s fused instantiations (4 to 16). GCC then inlined `rhsT`'s helpers
   differently and moved FMAs, even in the unfused path, whose source had not changed (`a057-item1-diag-m2`).
 
 Rules:
