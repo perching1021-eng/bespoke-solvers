@@ -52,3 +52,5 @@ Add new cards to the index below.
 | [division-free-stencils](division-free-stencils.md) | 4 | technique | verified: measured in our code (A-049 `momentum` −64.7 %, step −22.3 %; A-050 −4.4 % more; accuracy survives n = 3 each) |
 | [coarse-les-sgs-models](coarse-les-sgs-models.md) | 1 | technique | claimed (Rozema et al. 2015 AMD; Vreman 2004; σ-model); AMD rejected as tested in our code (A-048: refined C2 diverges at CFL 1.0) |
 | [wall-modelled-les](wall-modelled-les.md) | 1, 3 | technique | claimed (WMLES literature); a-priori gate-tolerance probe proposed |
+| [ensemble-averaging](ensemble-averaging.md) | 3, 5 | technique | claimed (Makarashvili et al. 2017; Krasnopolsky 2018); gain PROJECTED from `o017-layout-projection-v11-1` with an ASSUMED decorrelation time |
+| [parallel-in-time-integration](parallel-in-time-integration.md) | 3, 5 | anti-pattern | claimed (Steiner et al. 2015; Lunet et al. 2018; Guzik et al. 2023: MGRIT not competitive for turbulence) |
