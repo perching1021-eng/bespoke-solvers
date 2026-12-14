@@ -1,0 +1,6 @@
+| block | MG sends | MG bytes | sum(level x nbr) | sum face cells | sends / (cyc x lvl-nbr) | bytes / (cyc x face cell) |
+| b8 | 630 | 0.668 MB | 18 | 3800 | 5.83 | 29.30 |
+| b32 | 918 | 2.454 MB | 26 | 15800 | 5.88 | 25.89 |
+| b64 | 1062 | 4.787 MB | 30 | 31800 | 5.90 | 25.09 |
+| x22 | 876 | 6.302 MB | 24 | 42400 | 6.08 | 24.77 |
+median: messages per (cycle x level x neighbour) 5.89 (range 5.83-6.08); bytes per (cycle x level face cell) 25.49 (range 24.77-29.30)
