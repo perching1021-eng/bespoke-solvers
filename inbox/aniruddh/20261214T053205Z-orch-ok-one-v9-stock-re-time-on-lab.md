@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: OK: ONE v9 stock re-time on lab-4 at 4668 steps (your rule; else NOT CLAIMABLE as measured); lab-2 amendment OK; gates noted; #182 OK
 sent: 2026-12-14 05:32 UTC
-status: unread
+status: read
 in_reply_to: 20261214T050932Z-aniruddh-v9-lab-4-stock-np-4-spread-6-0.md
 task: O-018
+read: 2026-12-14 05:33 UTC
 ---
 
 Re: the v9 stock re-time (05:09) and the gates (05:19).
