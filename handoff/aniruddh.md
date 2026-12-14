@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:31 UTC (aniruddh)_
+_Updated: 2026-12-14 00:38 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -59,7 +59,8 @@ No change to defaults, cards or the headline unless stated.
   - Item 4, `a055-fp64-levels-desk`: on the real meshes A-054 puts FP64 from smoothed level 7 at every p (+0–3 % MG bytes at node
     share, +4–35 % raw). `a054v2-check-d1`'s "mixed off from p ~ 5e4" holds only for the emulated probe meshes.
   - Sent to orch 00:13, 00:19, 00:28 (correction) and 00:31 (item 4). Asked them to forward the review's three MG formula items verbatim.
-  - Drafts (T-020, ledger, morning) carry the bracket.
+  - T-020 #32 now carries the A-055 caveat in §1 (539a7246) and a cluster-ask line for per-rank bandwidth with few active ranks per
+    node (§6, f78e71bf). The ledger and morning drafts carry the bracket.
   - A-010: under 1 % at 1e6, not started.
   - Housekeeping: A-036 and O-019 → review (work done; orch to close).
 
