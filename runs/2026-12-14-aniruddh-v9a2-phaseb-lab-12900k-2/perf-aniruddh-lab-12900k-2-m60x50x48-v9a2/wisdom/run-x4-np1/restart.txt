@@ -1,0 +1,10 @@
+1.3083092610102736 6 0.21945945703811745
+format ch395-restart 2
+fields u v w p
+mesh 120 50 96 8 2 4
+grid e87a54ffbed4e586
+decomp 1 1 1
+precision momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed
+commit c87748cd94-dirty
+checksum 2e03af1c4a9dc520
+bytes 18432000

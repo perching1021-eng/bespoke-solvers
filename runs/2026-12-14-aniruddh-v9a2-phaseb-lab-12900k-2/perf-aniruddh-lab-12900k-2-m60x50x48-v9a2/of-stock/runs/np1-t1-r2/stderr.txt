@@ -1,0 +1,4 @@
+endTime         84;
+writeControl    timeStep;
+writeInterval   100000000;
+runTimeModifiable false;

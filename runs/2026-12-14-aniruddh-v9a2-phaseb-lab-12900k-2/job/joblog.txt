@@ -1,0 +1,46 @@
+== 510-X-v9a2-phaseB-m2 slot X start 2026-12-14T07:54:25Z load 0.07
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60
+PRE_BURN=60
+RUN_PREFIX=setarch x86_64 -R
+SAMPLE=1
+-- pimpleFoam control pre 07:54:26 load 0.15
+4x1          0.930526      0.4    1.000   1.00
+== series (both codes) start 2026-12-14T08:01:05Z load 0.84
+series rc=0 end 10:13:04
+-- ours stock 08:01:07 load 0.85
+1x1          0.012582      0.6    1.000   1.00
+2x1          0.006911      0.9    1.821   0.91
+4x1          0.004147      2.2    3.034   0.76
+-- openfoam stock 08:25:37 load 3.39
+1x1          0.069662      0.2    1.000   1.00
+2x1          0.040628      2.3    1.715   0.86
+4x1          0.026932      1.1    2.587   0.65
+-- ours x4 08:45:54 load 4.09
+1x1          0.049277      0.4    1.000   1.00
+2x1          0.028028      1.0    1.758   0.88
+4x1          0.018704      1.4    2.635   0.66
+-- openfoam x4 09:05:32 load 3.38
+1x1          0.324103      0.5    1.000   1.00
+2x1          0.215641      0.5    1.503   0.75
+4x1          0.156667      0.5    2.069   0.52
+-- ours x16 09:24:30 load 3.65
+1x1          0.205706      0.4    1.000   1.00
+2x1          0.126149      0.6    1.631   0.82
+4x1          0.094406      0.5    2.179   0.54
+-- openfoam x16 09:45:58 load 3.48
+1x1          1.499474      0.1    1.000   1.00
+2x1          1.177895      0.2    1.273   0.64
+4x1          0.932632      0.2    1.608   0.40
+-- pimpleFoam control post 10:14:34 load 0.77
+4x1          0.932632      0.2    1.000   1.00
+control runs [0.9305, 0.9284, 0.9321, 0.93, 0.9326, 0.9337] median 0.93132 s/step vs this job's series 0.93263: -0.14 % -> SERIES STANDS
+== np 8 curve points (ours stock, x4; not on the card) start 2026-12-14T10:21:13Z
+np8 rc=0
+8x1          0.003685      5.9    1.000   1.00
+8x1          0.016809      8.4    1.000   1.00
+end 2026-12-14T10:33:43Z
+== 510-X-v9a2-phaseB-m2 end 2026-12-14T10:33:43Z rc=0
+0
