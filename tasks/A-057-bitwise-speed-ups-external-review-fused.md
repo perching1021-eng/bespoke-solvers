@@ -21,3 +21,4 @@ The predicted gains come from the A-053 split (`mg_k_*` timers) and A-051's mome
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
 - 2026-12-14 03:38 UTC aniruddh: claimed
+- 2026-12-14 03:38 UTC aniruddh: 03:38 UTC: claimed (morning slot, Aniruddh's 'not tonight' respected). Item 1 pre-registered to orch at 03:38 UTC (results/a057/prereg-item1.md): fused stage without the stage-0 R read and the stage-2 R store; x16 np 4 step -2.0 % (bF) / -1.1 % (tF); rule: bitwise and not slower -> merge into the fused path, no key.
