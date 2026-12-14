@@ -1,8 +1,8 @@
 daef6f9 solver(channel): A-057 item 1b: pick the read/store variant per plane at run time, so rhsT k
 e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar
-84a9d6c3c981809598195d6413016c15  /home/aniruddhs/bespoke-solvers/results/a057b-check-m2/grid-stock.dat
-a6aaccdbb36184bddb37ad548f93f6f9  /home/aniruddhs/bespoke-solvers/results/a057b-check-m2/grid-x16.dat
-712c9b2ea1cd0e32577c19743030855e  /home/aniruddhs/bespoke-solvers/results/a057b-check-m2/grid-x4.dat
+84a9d6c3c981809598195d6413016c15  ~/bespoke-solvers/results/a057b-check-m2/grid-stock.dat
+a6aaccdbb36184bddb37ad548f93f6f9  ~/bespoke-solvers/results/a057b-check-m2/grid-x16.dat
+712c9b2ea1cd0e32577c19743030855e  ~/bespoke-solvers/results/a057b-check-m2/grid-x4.dat
 ---ctest
  1/12 Test  #1: test_config_np1 ..................   Passed    0.08 sec
  2/12 Test  #2: test_core_mpi_np2 ................   Passed    0.10 sec
