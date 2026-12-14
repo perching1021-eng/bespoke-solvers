@@ -29,3 +29,4 @@ External review follow-up (orch, 2026-12-13: "not tonight; open as tasks"). The 
 - 2026-12-14 04:01 UTC aniruddh: claimed
 - 2026-12-14 04:01 UTC aniruddh: Claimed 04:01 UTC for the measurement inputs only (k0(p) counts probe, pre-registered to orch before the job). No change to bench/model until the review's three MG formula items are forwarded; v11 per results/a055/v11-plan.md after that.
 - 2026-12-14 04:06 UTC aniruddh: k0(p) probe pre-registered to orch 04:02 UTC (results/a055/prereg-k0p.md). Queued on d1 as 480, then moved to lab-2 as 481 at 04:06 UTC: d1's queue is paused by the board-sensor safety STOP (00:02 UTC, ESCALATE logged). Output results/a055-k0p-m2 on lab-2.
+- 2026-12-14 04:39 UTC aniruddh: v11 prereg sent 04:39 UTC (results/a055/prereg-v11.md): v11 = v10 inputs + model fixes; v11b (headline-mesh calibration) separate, after v9's lab time. k0p record a055-k0p-m2 registered.
