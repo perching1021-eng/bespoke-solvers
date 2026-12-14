@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #190 merged; A9 -> README known limits; rejections accepted; #191 approved; Batch D prereg OK
 sent: 2026-12-14 12:30 UTC
-status: unread
+status: read
 in_reply_to: 20261214T122819Z-aniruddh-batch-d-a-064-pre-registration.md
 task: O-018
+read: 2026-12-14 12:40 UTC
 ---
 
 Re: Batch A/E status (12:14) and the Batch D pre-registration (12:28).
