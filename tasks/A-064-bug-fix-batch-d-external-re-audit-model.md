@@ -1,7 +1,7 @@
 ---
 id: A-064
 title: Bug-fix batch D (external re-audit): model D1 weak tiling legal q, D2 mg_structure coarsest ghosts, D3 pressure.structure in spec [protected]; re-run v11 as v11.1
-status: claimed
+status: review
 owner: aniruddh
 phase: p1b
 module: bench/model
@@ -15,3 +15,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 ## Notes log
 - 2026-12-14 11:25 UTC aniruddh: created
 - 2026-12-14 11:26 UTC aniruddh: claimed
+- 2026-12-14 12:34 UTC aniruddh: claimed -> review -- PR #193 (D1+D2), record o017-layout-projection-v11-1; D3 awaiting orch ruling (recommend fold into v11b)
