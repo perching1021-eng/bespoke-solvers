@@ -106,10 +106,8 @@ void readFields(const std::string& path, std::initializer_list<Field*> fields,
     MPI_Offset size;
     MPI_File_get_size(fh, &size);
     if (size != block * MPI_Offset(fields.size())) {
-        if (d.rank == 0)
-            std::fprintf(stderr, "readFields %s: size %lld bytes, expected %lld\n",
-                         path.c_str(), (long long)size, (long long)(block * fields.size()));
-        MPI_Abort(d.comm, 1);
+        abortAll(d.comm, "readFields %s: size %lld bytes, expected %lld", path.c_str(), (long long)size,
+                 (long long)(block * MPI_Offset(fields.size())));
     }
     MPI_Offset disp = 0;
     for (Field* f : fields) {

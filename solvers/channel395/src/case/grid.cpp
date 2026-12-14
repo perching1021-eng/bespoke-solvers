@@ -88,10 +88,8 @@ Grid readGrid(const std::string& path, const core::Decomp& d) {
     Grid g = readGrid(path, d.comm);
     for (int a = 0; a < 3; ++a)
         if (g.ax[a].N != d.gn[a]) {
-            if (d.rank == 0)
-                std::fprintf(stderr, "readGrid: %s has %d cells in direction %d, decomposition expects %d\n",
-                             path.c_str(), g.ax[a].N, a, d.gn[a]);
-            MPI_Abort(d.comm, 1);
+            core::abortAll(d.comm, "readGrid: %s has %d cells in direction %d, decomposition expects %d", path.c_str(),
+                           g.ax[a].N, a, d.gn[a]);
         }
     return g;
 }

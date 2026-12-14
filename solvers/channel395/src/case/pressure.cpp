@@ -23,8 +23,7 @@ double uniformSpacing(const Axis& ax, const core::Decomp& d) {
     const double h = ax.length / ax.N;
     for (double w : ax.width)
         if (std::fabs(w - h) > 1e-12 * h) {
-            if (d.rank == 0) std::fprintf(stderr, "uniformSpacing: axis is not uniform (%.17g vs %.17g)\n", w, h);
-            MPI_Abort(d.comm, 1);
+            core::abortAll(d.comm, "uniformSpacing: axis is not uniform (%.17g vs %.17g)", w, h);
         }
     return h;
 }

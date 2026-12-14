@@ -15,12 +15,10 @@ Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
       RoldF_(P.tendencyFp32 ? d.n : std::array<int, 3>{}), RnewF_(P.tendencyFp32 && !P.fusedStage ? d.n : std::array<int, 3>{}),
       fbuf_(P.fusedStage ? size_t(6) * d.n[1] * (d.n[0] + 2) : 0), phi_(d.n), div_(d.n) {
     if (d.dims[0] != 1 && P.poissonSolver != PoissonSolver::Mg) {   // the FFT solve's transposes need whole x lines
-        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)\n");
-        MPI_Abort(d.comm, 1);
+        core::abortAll(d.comm, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)");
     }
     if (d.dims[1] != 1 && P.poissonSolver == PoissonSolver::Mg) {   // the multigrid smoother solves whole y lines
-        if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=mg needs 1 rank across y (a px x 1 x pz grid)\n");
-        MPI_Abort(d.comm, 1);
+        core::abortAll(d.comm, "Channel: poisson.solver=mg needs 1 rank across y (a px x 1 x pz grid)");
     }
     dx_ = uniformSpacing(g.ax[0], d);
     dz_ = uniformSpacing(g.ax[2], d);

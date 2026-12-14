@@ -10,6 +10,8 @@
 #  6. A-066 (F3): unknown keys and values no run can use (time.dt, case.nu, sgs.ck <= 0; time.cfl < 0; triad.array_mb <= 0) are
 #     refused with the key in the message; config/default.ini runs.
 #  7. A-066 (F4): channel395 is not threaded: OMP_NUM_THREADS > 1 is logged as ignored and run.json's omp_threads is 1.
+#  8. A-066 (F1): a check that stops every rank (PoissonFFT, PoissonMG, makeDecomp, readGrid, readFields, Channel) prints its message
+#     on every rank before MPI_Abort ("[rN FATAL] ..."): printed on rank 0 only, it was lost when another rank aborted first (MPICH).
 #  (4, the Decomp communicator, is tests/test_m1.cpp's "Decomp frees its communicator" check; 5, mpicount, is bench/mpicount's own
 #   test.)
 #   bash tests/robustness_test.sh
@@ -112,4 +114,9 @@ if OMP_NUM_THREADS=4 run 1 "$ot" -steps 2 -init laminar && grep -q '"omp_threads
   printf 'PASS  %-34s (run.json omp_threads 1; the log says OMP_NUM_THREADS=4 is ignored)\n' "omp-not-threaded"
 else printf 'FAIL  %-34s (run.json: %s; see %s)\n' "omp-not-threaded" "$(grep -o '"omp_threads": [0-9]*' "$ot/run.json" 2>/dev/null)" \
   "$(logf "$ot")"; fail=1; fi
+
+# 8. A-066 (F1): collective checks print on the rank that aborts ("[rN FATAL] ..."), not on rank 0 only
+expect_fail "abort-msg-fft-plan" "\[r[0-9]+ FATAL\] PoissonFFT: unknown poisson.fftw_plan" 2 "$out/afp" -steps 2 -init laminar \
+  --set poisson.fftw_plan=bogus
+expect_fail "abort-msg-mg-options" "\[r[0-9]+ FATAL\] PoissonMG: bad options" 2 "$out/amo" "${mg[@]}" --set poisson.mg_max_cycles=0
 exit $fail

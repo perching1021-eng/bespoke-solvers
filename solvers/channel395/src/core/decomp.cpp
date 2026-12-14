@@ -1,9 +1,25 @@
 #include "decomp.hpp"
 #include <exception>
+#include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 namespace core {
+
+void abortAll(MPI_Comm comm, const char* fmt, ...) {
+    char msg[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    std::vsnprintf(msg, sizeof msg, fmt, ap);
+    va_end(ap);
+    int r = 0;
+    MPI_Comm_rank(MPI_COMM_WORLD, &r);
+    std::fprintf(stderr, "[r%d FATAL] %s\n", r, msg);
+    std::fflush(stderr);
+    MPI_Abort(comm, 1);
+    std::abort();
+}
 
 void blockSplit(int N, int P, int c, int& n, int& off) {
     int base = N / P, extra = N % P;
@@ -169,10 +185,7 @@ Decomp makeDecomp(MPI_Comm world, std::array<int, 3> gn,
         blockSplit(gn[k], dims[k], coords[k], d.n[k], d.off[k]);
         MPI_Cart_shift(d.comm, k, 1, &d.nbr[k][0], &d.nbr[k][1]);
         if (gn[k] < dims[k]) {
-            if (d.rank == 0)
-                std::fprintf(stderr, "makeDecomp: %d ranks in direction %d but only %d cells\n",
-                             dims[k], k, gn[k]);
-            MPI_Abort(world, 1);
+            abortAll(world, "makeDecomp: %d ranks in direction %d but only %d cells", dims[k], k, gn[k]);
         }
     }
     return d;
