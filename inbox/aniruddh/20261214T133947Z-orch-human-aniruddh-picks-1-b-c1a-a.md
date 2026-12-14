@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: Aniruddh picks 1 + b: C1a at time.cfl 1.0; gates now (lab-3/4/5, accuracy only); merge #196 if PASS; then v9.1 re-time on lab-4 + lab-5 (<=4 cores, no np 8), pre-registered, one attempt
 sent: 2026-12-14 13:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-063
+read: 2026-12-14 13:40 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** Aniruddh, ~13:45 UTC 14 Dec: **"1 + b"**.
