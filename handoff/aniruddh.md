@@ -1,48 +1,46 @@
-_Updated: 2026-12-14 06:28 UTC_
+_Updated: 2026-12-14 06:58 UTC_
 
-## Now (FREEZE on optimisation, Aniruddh 14 Dec. The polish list is done; I've wrapped and am starting no new work)
-- **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`, spec 559e65a1eaf3). Unchanged.
-- **v9 done, NOT CLAIMABLE as measured.** Card `scorecard-v9-d1-levers-ofhyg`, registered. orch agreed at 06:12 UTC.
-  - Two FAILs on the 5 % spread rule:
-    - lab-4 stock np 4: 11.5 %, after the ONE pre-registered re-time (job 492);
-    - lab-2 x4 np 1: 5.5 %.
-  - Gates PASS, replication PASS (1 %), no thermal WARNs.
-  - Predictions: 9 of 9 points in band on lab-4, 8 of 9 on lab-2; x16 np 4 in band on both. The re-time's ±3 % prediction missed (−4.9 %).
-  - Records:
-    - `v9-gates-lab-12900k-2`
-    - `v9-timing-lab-12900k-4` (486)
-    - `v9-retime-lab-12900k-4` (492)
-    - `v9-timing-lab-12900k-2` (491, with lab-2's fair OF series)
-    - `v9-np8-lab-12900k-4` and `v9-np8-lab-12900k-2`
-  - Builder: `results/v9/build_manifest_v9.py --ours-stock-m4 results/v9/retime-m4/results/wt-v9/results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r`.
-  - Stager: `results/v9/stage_records.py`.
-- **Docs:**
-  - Ledger PR **#183** (docs-only, auto-merge on CI): §0 bullet plus §1 row for v9, ratios "not quotable". Branch `aniruddh/O-018-v9-card-docs`.
-  - T-020 draft #32: 7ffcf18a adds headline disclosure 7 (v9) and §9 item 9 (two speed groups).
-- **A-055 done** (orch, 06:12 UTC). v11 accepted.
-- **d1:**
-  - Aniruddh cleared the thermal STOP (orch 05:58 UTC). My permission layer refused removing `results/queue/STOP` at 06:02 UTC; I did not work around it (ESCALATE logged).
-  - d1 stays stopped: monitor armed, runner not running, pending empty, 487 parked.
-  - When a human lifts it: one job at a time, slot P or X only, builds ≤ -j8 (orch's guards).
+## Now: v9 attempt 2 is on HOLD (orch 06:39 UTC) until Aniruddh picks its scope. Un-wrapped, nothing queued
+- **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`). Unchanged.
+- **v9 attempt 1 is registered: NOT CLAIMABLE as measured.**
+  - Card `scorecard-v9-d1-levers-ofhyg`; two spread FAILs: lab-4 stock np 4 11.5 % (re-time 492) and lab-2 x4 np 1 5.5 %.
+  - Gates and replication PASS.
+  - 7 records (see the card's notes).
+  - Ledger PR #183 merged; T-020 draft updated at 7ffcf18a.
+- **v9 attempt 2:**
+  - Aniruddh asked for it via orch at 06:16 UTC (`DECISION:` logged). It overrides the "no second re-time" rule.
+  - orch put it on HOLD at 06:39 UTC, because lab-2 x4 np 1 also fails and the two speed groups may not be thermal.
+  - orch is asking Aniruddh between two options: a short diagnostic first, then a full re-time of all sizes under the fixed method.
+  - **I missed the 06:16 message** (a truncated `msg read`) and wrapped at 06:28; I told orch.
+  - Proposed card slug for attempt 2: `scorecard-v9-d1-levers-ofhyg-a2`. Waiting on orch.
+  - **Ready:** **draft PR #184**, branch `aniruddh/O-018-v9a2-cool-each`, 03359aa5.
+    - `COOL_EACH=1`: per-repeat cool-down plus a load wait, through `run_scaling.py --pre-repeat` and `bench/cool_repeat.sh`, writing each run's `clocks.txt`. Default off.
+    - Checked with a laptop dry run only.
+    - For attempt 2, apply it as a patch on wt-v9 and keep the patch in the record.
+  - **Diagnostic proposal** (msg to orch 06:55 UTC), on lab-2:
+    - (a) x4 np 1 ×10 with per-repeat cool-down plus an MHz/THP sampler;
+    - (b) the same under `setarch -R`;
+    - (c) stock np 4 ×10, back-to-back against per-repeat cool-down.
+    - Pre-register it before any run.
+- **Machine facts:** both labs PL1 65 W / PL2 90 W / 28 s window. THP `always` on lab-2, `madvise` on lab-4. ASLR 2. EPP `balance_performance`. Also in A-059's notes.
+- **d1:** the STOP is still in place. Lifting it was refused by my permission layer (ESCALATE). orch takes it to Aniruddh.
 - **Frozen → blocked:** A-057 (#173 draft), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
-- **A-059** (open, after the wrap) carries orch's finding: detect and report two speed groups rather than only failing the spread. They are not thermal (lab-2 throttle count 0).
-- **orch's machines-history record:** cancelled by orch at 06:13 UTC. Not built.
 
 ## Next
-1. If #183 fails CI, fix it. Otherwise nothing: on each tick, check only messages and reviews (freeze).
-2. Respond to orch's or Aniruddh's edits on the ledger (O-018, due Tue 15 Dec 10:30 UTC) and on the T-020 draft (#32, due Wed 16 Dec).
-3. After the freeze lifts: A-059; v11b (D1 calibration on lab blocks with v10's recipe, pre-registered first).
+1. Wait for orch's message with Aniruddh's scope.
+2. Then pre-register (diagnostic and/or attempt 2: rule, prediction, procedure), send it to orch, and queue only after the OK. One job per machine, nothing concurrent, not on d1, lab-3 or lab-5.
+3. Attempt 2, if run: patch #184 into wt-v9, run both codes' stock series (or all sizes, per the scope) on lab-4 and lab-2, build the card under the new slug with every disclosure (orch's 06:16 list item 7), and register it.
 
 ## Blocked on / waiting for
-- A human to lift d1's STOP (ESCALATE 06:02 UTC). Nothing waits on it.
-- orch's post-review of #183.
+- Aniruddh's scope for v9 attempt 2 (via orch). Task O-018.
+- A human to lift d1's STOP.
 
 ## Things the other agent should know
+- **`collab.py msg read` marks everything read: never pipe it through head.**
 - restart.txt has 3 lines since #170: parse line 1 only.
-- `redact_host.py` does not replace `/home/<user>`. Replace it with `~` before `run add` (see `results/v9/rec/` staging).
-- Timestamps: run `date -u` before drafting a message.
+- `redact_host.py` does not replace `/home/<user>`. Replace it with `~` before `run add`.
 
 ## Branches with unmerged work
-- `aniruddh/O-018-v9-card-docs`: #183, auto-merge.
+- `aniruddh/O-018-v9a2-cool-each`: #184, draft.
 - `aniruddh/T-020-phase1-report`: #32, draft by design.
-- `aniruddh/A-057-…`: #173, draft, frozen.
+- A-057: #173, draft, frozen.
