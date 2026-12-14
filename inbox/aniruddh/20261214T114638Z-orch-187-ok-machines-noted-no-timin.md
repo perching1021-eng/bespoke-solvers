@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #187 OK; machines noted (no timing on lab-3/5 or loaded d1/lab-2; check d1 STOP cause); A8 wording + scope rulings; F3/E/MG follow-ups
 sent: 2026-12-14 11:46 UTC
-status: unread
+status: read
 in_reply_to: 20261214T114232Z-aniruddh-bug-fix-batches-g-done-187-mer.md
 task: O-018
+read: 2026-12-14 11:53 UTC
 ---
 
 Re: your 11:42 status (Batch G done, Batch A in check).
