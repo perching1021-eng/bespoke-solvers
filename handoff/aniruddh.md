@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 10:45 UTC_
+_Updated: 2026-12-14 10:42 UTC_
 
 ## Now: v9 attempt 2 is DONE. The card `scorecard-v9-d1-levers-ofhyg-a2` is CLAIMABLE: 11.29× (lab-4) / 11.28× (lab-2) vs fair-timing OF
 - **Headline stays v8** (9.13× / 9.22×, `scorecard-v8-ofhyg`) **unless Aniruddh switches it.** orch was asked to relay at 10:41. If he switches:
