@@ -72,6 +72,16 @@ struct MgOptions {
                                // all of them). 2: the smallest divisible group (default, as before); 4: 4 x 4 groups, half the
                                // agglomeration steps (gathers and scatters per cycle), each gathering 16 blocks. Same hierarchy and
                                // arithmetic; only which rank holds a coarse block changes (poisson.mg_agg_group)
+    double fp64Shift = 0x1p-16;   // A-054 (external review ITEM 3): mixed only. The first level whose x-z shift is below this
+                                  // fraction of the largest y diagonal, 2 (cx + cz) / max_j |b_j|, and every coarser level run in FP64:
+                                  // FP32 keeps 24 bits, so below 2^-24 the shift is lost from the operator and the line factors, and
+                                  // coarse levels of a large weak problem then stall or diverge (record item3-fp32-coarse-shift-probe).
+                                  // 2^-16 keeps at least 8 bits of the shift; 2^-20 (4 bits) left a level-0-only FP32 solve 2x FP64's
+                                  // 2-cycle residual at p = 1e6 (record a054-check-d1).
+                                  // The FP32 cycle hands that level's rhs and phi to the FP64 hierarchy and takes phi back (copies on
+                                  // the rank, no messages). Level 0 below it: the whole solve in FP64 (mixed off). The coarsest level
+                                  // is not tested (coarseSolve is FP64 anyway). The scorecard meshes have no such level, so their
+                                  // solves are unchanged. 0: off (poisson.mg_fp64_shift)
 };
 
 class PoissonMG {
@@ -133,6 +143,8 @@ public:
         for (const auto& L : lv_) n += L.agg ? 1 : 0;
         return n;
     }
+    int fp64From() const { return fp64From_; }          // A-054: the first level run in FP64 in a mixed solve (-1: none)
+    bool mixed() const { return o_.mixed; }             // FP32 cycles (false also when A-054 put level 0 in FP64)
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
@@ -195,6 +207,7 @@ private:
     template <class T> int prolongFrom(std::vector<Level<T>>& lv, int l);   // fine ghost rings updated too (A-039, A-041): 0, 1 or 2
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
+    void fp64Cycle(int l);   // A-054: one visit of level l (and below) in the FP64 hierarchy, from and back to the FP32 level l
     template <class T> T* faceBuf(bool recv);   // packed x faces (send or receive), both sides
 
     const Decomp& d_;
@@ -207,6 +220,7 @@ private:
     std::vector<Level<double>> lv_; // the hierarchy (mixed: only the finest level holds data: solution, rhs, residual in FP64)
     std::vector<Level<float>> lf_;  // mixed: the hierarchy in FP32, for the correction
     std::vector<float> e1_;         // A-053 (e1Path): the first cycle's correction, finest-level layout, ghosts included
+    int fp64From_ = -1;             // A-054: see MgOptions::fp64Shift (-1: no level in FP64 beyond the coarsest solve)
     // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank holding that level): rhs, cos/sin tables, eigenvalues of the
     // x-z part; gathered blocks arrive in the rank order of that level's communicator, at global offsets (cio_, cko_) per rank
     int Nxc_ = 0, Nzc_ = 0;

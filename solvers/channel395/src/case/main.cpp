@@ -92,6 +92,10 @@
 //   (no alias) poisson.mg_e1_fp32 true: with mg_precision mixed, mg_guess zero, mg_tol 0 and mg_max_cycles 2, the first cycle's
 //              correction stays in FP32 and the FP64 phi = 0 + e1 is never formed (one full-array pass fewer per solve; A-053;
 //              bitwise identical to false; other settings never use it)
+//   (no alias) poisson.mg_fp64_shift 1.52587890625e-05 (2^-16): with mg_precision mixed, the first multigrid level whose x-z
+//              shift 2 (cx + cz) is below this fraction of max |b_j|, and every coarser level, run in FP64 (A-054, external review
+//              ITEM 3: FP32 loses the shift on the coarse levels of a large weak problem and the cycles stall or diverge). No level
+//              of the scorecard meshes is below it, so their runs are unchanged. 0: off. The log's hierarchy line names the level
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
@@ -271,6 +275,7 @@ int run(Env& env) {
         P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
         P.mg.aggGroup = int(cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup));          // A-043
         P.mg.e1Fp32 = cfg.get<bool>("poisson.mg_e1_fp32", P.mg.e1Fp32);                     // A-053
+        P.mg.fp64Shift = cfg.get<double>("poisson.mg_fp64_shift", P.mg.fp64Shift);          // A-054
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     P.reductionsFused = cfg.get<bool>("poisson.reductions_fused", P.reductionsFused);   // A-042
@@ -420,6 +425,7 @@ int run(Env& env) {
         env.info["poisson_mg_ca_smooth"] = P.mg.caSmooth ? "true" : "false";
         env.info["poisson_mg_agg_group"] = std::to_string(P.mg.aggGroup);
         env.info["poisson_mg_e1_fp32"] = P.mg.e1Fp32 ? "true" : "false";
+        { char b[32]; std::snprintf(b, sizeof b, "%.17g", P.mg.fp64Shift); env.info["poisson_mg_fp64_shift"] = b; }   // A-054
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";

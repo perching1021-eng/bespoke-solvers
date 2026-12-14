@@ -104,9 +104,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
     if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
-        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2 || o_.aggGroup < 2)
+        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2 || o_.aggGroup < 2 || !(o_.fp64Shift >= 0))
         fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
-                "mg_max_factor >= 2, mg_agg_group >= 2)");
+                "mg_max_factor >= 2, mg_agg_group >= 2, mg_fp64_shift >= 0)");
 
     // The hierarchy, from the GLOBAL counts (the 1-rank rule, so it is the same on every layout): coarsen x and/or z by their
     // smallest factor while a direction's spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the
@@ -195,6 +195,19 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     }
     xs_.assign(2 * maxFace, 0.0);
     xr_.assign(2 * maxFace, 0.0);
+    // A-054: the first level whose x-z shift FP32 cannot carry (MgOptions::fp64Shift). cx, cz and b_ are global, so every rank
+    // holding a level decides it alike (the halo messages of a level have one type on all its ranks); a rank whose chain ends
+    // early (agglomerated away) never visits the levels it does not test. The coarsest level is solved in FP64 anyway.
+    if (o_.mixed && o_.fp64Shift > 0) {
+        double bmax = 0;
+        for (double v : b_) bmax = std::max(bmax, std::fabs(v));
+        for (size_t l = 0; l + 1 < lv_.size(); ++l)
+            if (2.0 * (lv_[l].cx + lv_[l].cz) < o_.fp64Shift * bmax) {
+                fp64From_ = int(l);
+                break;
+            }
+        if (fp64From_ == 0) o_.mixed = false;   // no FP32 level left: the FP64 solve
+    }
     if (o_.mixed) {   // the FP32 hierarchy for the correction; the FP64 levels keep only the finest solution and rhs
         xsf_.assign(2 * maxFace, 0.0f);
         xrf_.assign(2 * maxFace, 0.0f);
@@ -210,6 +223,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
             F.inv = f32(D.inv);
             F.cp = f32(D.cp);
             F.tbuf = f32(D.tbuf);
+            if (fp64From_ > 0 && int(l) >= fp64From_) continue;   // A-054: the FP64 levels keep their arrays
             std::vector<double>().swap(D.res);
             std::vector<double>().swap(D.inv);
             std::vector<double>().swap(D.cp);
@@ -319,6 +333,8 @@ std::string PoissonMG::describe() const {
             std::snprintf(b, sizeof b, "%s%dx%dx%d", l ? " > " : "", lv_[l].NxG, Ny_, lv_[l].NzG);
         s += b;
     }
+    if (fp64From_ == 0) s += " (FP64: level 0 below mg_fp64_shift, mixed off)";   // A-054
+    else if (fp64From_ > 0) s += " (FP64 from level " + std::to_string(fp64From_) + ", mg_fp64_shift)";
     return s;
 }
 
@@ -944,10 +960,32 @@ void PoissonMG::coarseSolve(Level<T>& C) {
         }
 }
 
+// A-054: the FP32 level l's visit done by the FP64 hierarchy. The whole arrays (ghost rings included) and the ring flags go across,
+// so the FP64 cycle starts from the state the FP32 one would have had (rhs restricted, phi zero or the last visit's) and the
+// caller's interpolation finds the ghosts it expects. FP32 values convert to FP64 exactly; phi is rounded back once per visit.
+void PoissonMG::fp64Cycle(int l) {
+    Level<float>& F = lf_[size_t(l)];
+    Level<double>& D = lv_[size_t(l)];
+    std::copy(F.rhs.begin(), F.rhs.end(), D.rhs.begin());
+    std::copy(F.phi.begin(), F.phi.end(), D.phi.begin());
+    D.phiZero = F.phiZero;
+    D.rhsRing = F.rhsRing;
+    vcycle(lv_, l);
+    std::transform(D.phi.begin(), D.phi.end(), F.phi.begin(), [](double v) { return float(v); });
+    F.phiZero = D.phiZero;
+    F.rhsRing = D.rhsRing;
+}
+
 template <class T>
 void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     Level<T>& L = lv[size_t(l)];
     if (!L.active) return;   // agglomerated onto another rank: this rank waits for the correction (prolongFrom)
+    if constexpr (std::is_same_v<T, float>) {
+        if (l == fp64From_) {   // A-054: this level and the coarser ones in FP64
+            fp64Cycle(l);
+            return;
+        }
+    }
     auto timed = [&](int k, auto&& f) {   // A-020: k's exclusive time (minus the kernels timed inside f, e.g. ghosts)
         const double t0 = tic(), in0 = o_.timers ? innerSeconds() : 0.0;
         f();
