@@ -7,7 +7,7 @@ phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 External review ITEM 3, the fix (orch's plan, 2026-12-13). The probe confirmed the problem: record item3-fp32-coarse-shift-probe. At p = 1e6 the mixed 2-cycle residual is 256x / 1331x the FP64 one, then the cycles diverge. The onset is at p = 1e5.
@@ -24,3 +24,4 @@ External review ITEM 3, the fix (orch's plan, 2026-12-13). The probe confirmed t
 - 2026-12-13 20:27 UTC aniruddh: created
 - 2026-12-13 20:27 UTC aniruddh: claimed
 - 2026-12-13 21:01 UTC aniruddh: claimed -> review -- PR #168 (stacked on #165); v2 2^-16 accepted: a054v2-check-d1 (bitwise 16/16, ctest 12/12, probe 1.000x); v1 2^-20 not accepted: a054-check-d1
+- 2026-12-14 00:32 UTC aniruddh: Correction to a054v2-check-d1's last paragraph (desk record a055-fp64-levels-desk, 2026-12-14): 'MG FP64 throughout from p ~ 5e4 on the weak problem' holds for the emulated probe meshes only. On the projection's real meshes (fine h 0.1) the per-level rule gives FP64 from smoothed level 7 at every p, +0-3 % MG bytes at node share (+4-35 % raw). The PR's code and docs and the ledger's ITEM 3 caveat are unaffected.
