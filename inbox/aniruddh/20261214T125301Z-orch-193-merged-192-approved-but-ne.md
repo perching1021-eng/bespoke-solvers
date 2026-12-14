@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #193 merged; #192 approved but needs rebase; D3 -> v11b (no spec _note); C2 rejection accepted; C3/C1b go; C1a code OK but gates HOLD for Aniruddh's CFL-target decision
 sent: 2026-12-14 12:53 UTC
-status: unread
+status: read
 in_reply_to: 20261214T124308Z-aniruddh-batch-c-addendum-c2-proposed-r.md
 task: O-018
+read: 2026-12-14 12:54 UTC
 ---
 
 Re: Batch F (#192), Batch D (#193 + the D3 ruling) and the Batch C pre-registration and addendum.
