@@ -34,6 +34,19 @@
 #              <= COOL_C degrees C (default 50; 0 = off). Orch 2026-12-13 11:44 UTC, after scorecard v7 r0 failed the spread rule
 #              under package throttling. A node without a package sensor does not wait, and logs n/a
 #   COOL_WAIT  the longest wait in s (default 600); on timeout the series runs anyway and the state line says TIMEOUT
+#   COOL_EACH=1  also before EVERY timed repeat of both codes (run_scaling.py --pre-repeat, bench/cool_repeat.sh): wait for the
+#              package <= COOL_C and the 1-min load < LOAD_MAX (default 1.0, at most LOAD_WAIT s, default 600), then log the
+#              repeat's start state to its run folder's clocks.txt. Default 0 (off): per-series cool-down only, as scorecards v7-v9.
+#              Aniruddh via orch, 2026-12-14 06:16 UTC (v9 attempt 2): back-to-back repeats drift as the package warms and the
+#              power budget drains (PL1 65 W / 28 s on the labs), so a cool-down only at a series' start does not hold the state
+#   PRE_BURN=S  instead of COOL_EACH: load the run's cores with the triad (ch395 --mode triad, BURN_BIN default $BUILD/ch395) for S s
+#              immediately before EVERY timed repeat of both codes (bench/pre_burn.sh), so each run starts from the same warm state.
+#              The triad is memory-bound and does not drain the turbo budget: on lab-4 (stock np 4) the runs stayed near 4.9 GHz, not
+#              at the power-limited ~4.6 GHz (record v9a2-phasea-power-lab-12900k-4). Default 0 (off)
+#   RUN_PREFIX  a command prefix for every timed run of both codes, inherited by mpirun and the ranks: e.g. "python3 bench/nothp.py"
+#              (transparent huge pages off for the process tree) or "setarch x86_64 -R" (address randomisation off). Default empty
+#   SAMPLE=1   run every timed repeat under bench/sample_run.sh: package C, the ranks' MHz, AnonHugePages and the stack address every
+#              0.5 s to the run folder's samples.txt (A-059's diagnostics). Default 0
 #   Every series logs its machine state before and after (load, governor, mean MHz of the cores used, package C, package throttle
 #   count) to <out>/state.txt and to its record as record/state.txt
 #   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
@@ -77,10 +90,10 @@ main() {
   for kv in $OURS_STEPS; do   # validate before anything runs
     [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
   done
-  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=()
+  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=() PRE=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)")  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)$([ "${COOL_EACH:-0}" = 1 ] && echo ", before every repeat, load < ${LOAD_MAX:-1.0}")")  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
@@ -96,8 +109,21 @@ main() {
     { echo "== mpirun -n $np_b $PIN --report-bindings"; mpirun -n "$np_b" $PIN --report-bindings true 2>&1; } >> "$BIND"
   done
   # Thermal precondition + state, the same for every series of both codes (bench/thermal.sh). NCORE = the most cores a series uses.
-  local NCORE=0 n_
+  local NCORE=0 n_ QC=""
   for n_ in ${NPS//,/ }; do [ "$n_" -gt "$NCORE" ] && NCORE=$n_; done
+  if [ "${COOL_EACH:-0}" = 1 ] && [ "${PRE_BURN:-0}" != 0 ]; then echo "COOL_EACH=1 and PRE_BURN are exclusive"; return 2; fi
+  [[ "${PRE_BURN:-0}" =~ ^[0-9]+$ ]] || { echo "PRE_BURN must be whole seconds (got '${PRE_BURN:-}')"; return 2; }
+  if [ "${PRE_BURN:-0}" != 0 ]; then
+    PRE=(--pre-repeat "PRE_BURN=$PRE_BURN BURN_BIN=${BURN_BIN:-$BUILD/ch395} PIN='$PIN' bash bench/pre_burn.sh {np} $NCORE")
+    QC="$QC; pre-run burn ${PRE_BURN} s (triad on the run's cores) before every repeat (PRE_BURN)"
+  fi
+  local WRAP="${RUN_PREFIX:-}"
+  [ "${SAMPLE:-0}" = 1 ] && WRAP="bash bench/sample_run.sh {out} -- $WRAP"
+  [ -n "${RUN_PREFIX:-}" ] && QC="$QC; run prefix '$RUN_PREFIX'"
+  if [ "${COOL_EACH:-0}" = 1 ]; then
+    PRE=(--pre-repeat "COOL_C=$COOL_C COOL_WAIT=$COOL_WAIT LOAD_MAX=${LOAD_MAX:-1.0} LOAD_WAIT=${LOAD_WAIT:-600} bash bench/cool_repeat.sh $NCORE")
+    QC="$QC; per-repeat cool-down <= $COOL_C C and load < ${LOAD_MAX:-1.0} (COOL_EACH=1)"
+  fi
   : > "$OUT/state.txt"
   # $1 = series tag (ours-<size> / of-<size>), $2 = its record dir, $3 (postcond) = its record slug. The start lines go into the
   # record BEFORE the series, so run_scaling.py's RECORD=1 push carries them; the end line follows in <out>/state.txt and the
@@ -144,9 +170,9 @@ main() {
       precond "ours-$size" "$OUT/ours-$size/record"
       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size$MSUF$VSUF" --np "$NPS" --threads 1 --repeats "$REPEATS" \
-        --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}), $MACHINE" \
-        --outdir "$OUT/ours-$size" "${REC[@]}" \
-        --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
+        --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}$QC), $MACHINE" \
+        --outdir "$OUT/ours-$size" "${REC[@]}" "${PRE[@]}" \
+        --cmd "$WRAP mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
         2>&1 | tail -n 5
       postcond "ours-$size" "$OUT/ours-$size/record" "perf-ours-$size$MSUF$VSUF"
     fi
@@ -155,9 +181,9 @@ main() {
       precond "of-$size" "$OUT/of-$size/record"
       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
-        --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
-        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene ${OF_TIMING_HYGIENE:-1}) time per step at $size, $MACHINE" \
-        --cmd "OF_TIMING_HYGIENE=${OF_TIMING_HYGIENE:-1} SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
+        --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" "${PRE[@]}" \
+        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene ${OF_TIMING_HYGIENE:-1}$QC) time per step at $size, $MACHINE" \
+        --cmd "OF_TIMING_HYGIENE=${OF_TIMING_HYGIENE:-1} SIZE=$size MPIRUN_FLAGS='$PIN' $WRAP cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
       postcond "of-$size" "$OUT/of-$size/record" "perf-of-$size"
     fi
   done
