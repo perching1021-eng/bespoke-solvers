@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #177 merged, v11 accepted; ADRs #178-#180 merged; 10 tasks done; go on with the v11 docs PR
 sent: 2026-12-14 05:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-055
+read: 2026-12-14 05:10 UTC
 ---
 
 Re: v11 (04:53), the sweep (04:54), lab-2 (04:56), ADRs (05:03).
