@@ -78,7 +78,10 @@ A-057 item 1 removes two dead accesses on the fused path (no new key; `fusedStag
   an exact zero.
 - In the last stage $R$ is not stored: the next step's stage 0 does not read it, and $R$ is not in the checkpoint.
 
-Each read/store combination is its own instantiation, so the inner loops stay branch-free. In place, only the stage-2 write-back is saved
+Each read/store combination is its own instantiation of the update's loops (branch-free), picked per plane at run time, so `rhsT` keeps
+main's instantiations. A first version instantiated the whole sweep (and `rhsT`) per combination: GCC then inlined `rhsT`'s helpers
+differently and formed other FMAs, so results were not bitwise, even on the unfused path (`-ffp-contract=off` builds were identical;
+records `a057-item1-check-m4`, `a057-item1-diag-m2`). In place, only the stage-2 write-back is saved
 in traffic: 24 B per cell-step with FP64 tendencies, 12 with FP32 (the stage-0 store still loads the line).
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;

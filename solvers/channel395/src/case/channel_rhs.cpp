@@ -177,7 +177,8 @@ void Channel::rhsT(Sink& out) {
 // (A-046) the current stage's R enters unrounded and only the stored R_old is rounded.
 // A-057 item 1: two dead accesses of R_old are skipped. With zeta = 0 (stage 0) R_old is not read: zs * R_old adds a zero (the
 // sum differs from main's only in the sign of an exact zero). In the last stage R is not stored: the next step's stage 0 does not
-// read it, and it is not part of the checkpoint. Each combination is its own instantiation, so the inner loops stay branch-free.
+// read it, and it is not part of the checkpoint. Each combination is its own instantiation of the update's loops (branch-free),
+// picked per plane at run time; rhsT is instantiated as on main.
 void Channel::fusedStage(double gs, double zs, double a, double dt, bool last) {
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     const long s1 = U[0].s1;
@@ -228,21 +229,23 @@ void Channel::fusedStage(double gs, double zs, double a, double dt, bool last) {
                 }
             }
         };
-        auto sweep = [&](auto readOld, auto storeNew) {
-            auto out = rowSink<double>(
-                [&](int c, int j, int k) { return fbuf_.data() + (size_t(k & 1) * 3 + size_t(c)) * plane + size_t(j) * s1; },
-                [&](int k) { if (k > 0) update(k - 1, readOld, storeNew); });
-            if (P_.momentumReciprocal) rhsT<true>(out);
-            else rhsT<false>(out);
-            update(n2 - 1, readOld, storeNew);
-        };
         using Y = std::true_type;
         using N = std::false_type;
         const bool readOld = zs != 0.0, storeNew = !last;
-        if (readOld && storeNew) sweep(Y{}, Y{});
-        else if (readOld) sweep(Y{}, N{});
-        else if (storeNew) sweep(N{}, Y{});
-        else sweep(N{}, N{});   // a one-stage scheme: neither
+        // Chosen per plane at run time, so rhsT has one instantiation per Recip, as on main. (One sweep per combination made
+        // four, and GCC then inlined rhsT's helpers differently: other FMAs, so not bitwise, even on the unfused path.)
+        auto updatePlane = [&](int k) {
+            if (readOld && storeNew) update(k, Y{}, Y{});
+            else if (readOld) update(k, Y{}, N{});
+            else if (storeNew) update(k, N{}, Y{});
+            else update(k, N{}, N{});   // a one-stage scheme: neither
+        };
+        auto out = rowSink<double>(
+            [&](int c, int j, int k) { return fbuf_.data() + (size_t(k & 1) * 3 + size_t(c)) * plane + size_t(j) * s1; },
+            [&](int k) { if (k > 0) updatePlane(k - 1); });
+        if (P_.momentumReciprocal) rhsT<true>(out);
+        else rhsT<false>(out);
+        updatePlane(n2 - 1);
     };
     if (P_.tendencyFp32) run(RoldF_);
     else run(Rold_);
