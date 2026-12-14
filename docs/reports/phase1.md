@@ -122,8 +122,12 @@
      - So it is **NOT CLAIMABLE as measured**, and the headline stays v8. Its ratios are not quoted here.
      - **Attempt 2 (Aniruddh's decision, about 07:05 UTC on 14 Dec; final).** The procedure is to diagnose first, then re-time every series of both codes on both machines with the fix.
        - Phase A diagnosed the two failures and picked the fixes (§9 item 9).
-       - Phase B re-times every point with those fixes, applied identically to both codes. It was pre-registered with a prediction before any run, and its card is `scorecard-v9-d1-levers-ofhyg-a2`.
-       - Attempt 1 stays registered as NOT CLAIMABLE. This report is updated with attempt 2's verdict.
+       - Phase B re-timed every point with those fixes, applied identically to both codes. It was pre-registered with a prediction before any run.
+       - **Result: `scorecard-v9-d1-levers-ofhyg-a2` is CLAIMABLE: 11.29× (lab-4) / 11.28× (lab-2) vs fair-timing OpenFOAM**, x16 np 4, replicated with 0 % disagreement.
+         - All 36 points are within 5 %; the controls are −0.14 %.
+         - The pre-registered prediction hit 14 of 15 items; the headline band was hit on both machines.
+       - **The headline above stays v8 unless Aniruddh switches it.**
+       - Attempt 1 stays registered as NOT CLAIMABLE.
 - **Earlier result, v7: 15.39× and 15.93× vs stock tutorial OpenFOAM** (14.67× / 15.20× vs fair timing, `scorecard-v7-ofhyg`), replicated on 2 identical desktops (same model) (scorecard v7, `scorecard-v7-a036`, §7).
   - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (3 % apart). Every one of the 18 points is above 7× (stock 7.0–8.6×, x4 8.5–13.1×, x16 9.8–15.9×).
@@ -1036,7 +1040,9 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
      - Baseline and its replicate: 1 slow repeat in 20, +5 %, with no huge pages in use (spread 5.2 %).
      - Address-space randomisation off (`setarch -R`): 0 in 10 (0.31 %).
      - The evidence that randomisation causes the slow repeat is weak: 0 in 10 would happen by chance with probability about 0.6.
-   - **The fixes.** Phase B applies both fixes (randomisation off, and the pre-burn) identically to both codes on both machines. The CLAIMABLE cards met the rule at every point without them. The headline card needed its one pre-registered stock re-time to do so (`v8d1-retime-lab-12900k-4`). A spread rule fails a point instead of reporting two groups; detecting the groups in the harness is A-059, after the freeze.
+   - **The fixes.** Phase B applied both fixes (randomisation off, and the pre-burn) identically to both codes on both machines. All 36 points came in within 5 %.
+     - Even with randomisation off, lab-4 still had single slow repeats at an unchanged clock (+4.2 %, +3.2 %), and one point split into two groups. All stayed within 5 %.
+     - So randomisation is not shown to be the cause. The pre-burn is what reproducibly fixed the power-budget split. The CLAIMABLE cards met the rule at every point without them. The headline card needed its one pre-registered stock re-time to do so (`v8d1-retime-lab-12900k-4`). A spread rule fails a point instead of reporting two groups; detecting the groups in the harness is A-059, after the freeze.
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
@@ -1075,4 +1081,4 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
 - **Scorecard v9 (14 December), NOT CLAIMABLE as measured:**
   - Attempt 1: `scorecard-v9-d1-levers-ofhyg`, with timing records `v9-{timing,np8}-lab-12900k-{4,2}` and `v9-retime-lab-12900k-4`, and gates `v9-gates-lab-12900k-2`.
   - Attempt 2, Phase A diagnosis: `v9a2-phasea-layout-lab-12900k-2` and `v9a2-phasea-power-lab-12900k-4`.
-  - Attempt 2, Phase B card: `scorecard-v9-d1-levers-ofhyg-a2` (running).
+  - Attempt 2, Phase B card: `scorecard-v9-d1-levers-ofhyg-a2`, **CLAIMABLE 11.29× / 11.28×**. Timing: `v9a2-phaseb-lab-12900k-{4,2}`. Controls and np 8: `v9a2-ctl-np8-lab-12900k-{4,2}`.
