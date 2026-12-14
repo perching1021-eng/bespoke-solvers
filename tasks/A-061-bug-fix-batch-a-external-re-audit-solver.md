@@ -1,8 +1,8 @@
 ---
 id: A-061
 title: Bug-fix batch A (external re-audit): solver correctness A1-A9, bitwise on headline config (restart.bin vs main, D1 np1/np4)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1d
 module: solvers/channel395/src
 depends: []
@@ -14,3 +14,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 
 ## Notes log
 - 2026-12-14 11:25 UTC aniruddh: created
+- 2026-12-14 11:26 UTC aniruddh: claimed
