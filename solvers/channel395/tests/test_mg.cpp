@@ -695,8 +695,8 @@ static int run(int argc, char** argv) {
         const Decomp dm = makeDecomp(MPI_COMM_WORLD, gm, {true, false, true}, {d.dims[0], 1, d.dims[2]});
         double bmax = 0;
         for (double v : b) bmax = std::max(bmax, std::fabs(v));
-        const double h0 = 0.1, s = std::sqrt(2.0 * (2.0 / (h0 * h0)) / (bmax * 2.0 * MgOptions{}.fp64Shift));
-        const double sx = s * h0, sz = s * h0, cx = 1.0 / (sx * sx), cz = 1.0 / (sz * sz);
+        const double hm = 0.1, s = std::sqrt(2.0 * (2.0 / (hm * hm)) / (bmax * 2.0 * MgOptions{}.fp64Shift));
+        const double sx = s * hm, sz = s * hm, cx = 1.0 / (sx * sx), cz = 1.0 / (sz * sz);
         Field rm(dm.n);   // A(noise) with the multigrid's operator: compatible by construction
         rm.setInterior([&](int i, int j, int k) {
             const int I = dm.off[0] + i, K = dm.off[2] + k;
