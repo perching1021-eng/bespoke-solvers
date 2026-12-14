@@ -1,51 +1,42 @@
-_Updated: 2026-12-14 07:42 UTC_
+_Updated: 2026-12-14 07:53 UTC_
 
-## Now: v9 attempt 2, Phase A (diagnostic). Five of six arms are done; P3 is running on lab-4
-- **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`). Unchanged.
-- **v9 attempt 1 is registered as NOT CLAIMABLE** (`scorecard-v9-d1-levers-ofhyg` plus 6 records; ledger #183).
-- **Aniruddh (07:05 UTC, via orch):**
-  - Phase A diagnoses first.
-  - Then Phase B re-times ALL sizes, both codes, both machines, with the fixes Phase A picks.
-  - This is the final attempt; card `scorecard-v9-d1-levers-ofhyg-a2`.
-- **Rule amendment** (orch, 07:30:50 UTC, before anyone read A2 or A3):
-  - Layout: A2 (ASLR off) if it is clean, else STOP.
-  - A3 is only an A1 replicate (pooled to 20 repeats), never a fix.
-  - Power: unchanged (P3, then P2, else STOP).
-  - Logged in `results/v9a2/prereg-phaseA.md` and `analyse_phaseA.py` at 07:37. The timeline is disclosed: I read A2/A3/P2 at 07:35, before reading the amendment.
-- **Results so far.** Spread % over 10 repeats; clean = ≤ 2.5 % with no split.
-
-  | Arm | Machine | Spread | Verdict | Detail |
-  |---|---|---|---|---|
-  | A1 | lab-2 | 5.16 % | not clean | 1 outlier, +5 % at equal MHz |
-  | A2 | lab-2 | 0.31 % (wall) / 0.34 % (per step) | **clean → layout fix = A2** | |
-  | A3 | lab-2 | 0.54 % | clean | replicate only |
-  | P1 | lab-4 | 8.9 % | split | 2 fast at ~4.99 GHz, 8 slow at ~4.6 GHz: RAPL budget |
-  | P2 | lab-4 | 3.16 % | **not clean** | r8 +2.9 % at −0.6 % MHz, the same signature as A1's outlier |
-
-- **P3** (60 s pre-burn) started on lab-4 at 07:34 in job 503, ETA ~07:50.
-  - **P3 clean → Phase B** with FIX = `RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60`.
-  - **Otherwise STOP:** v9 stays NOT CLAIMABLE, no re-time.
-  - A background watcher is running on `503-…rc`.
-- **Prepared in `results/v9a2/`:**
-  - `fetch_phaseA.sh` and `analyse_phaseA.py` (amended rule; reports both spreads; skips incomplete arms);
-  - `stage_phaseA.sh`, which stages the two records under `results/v9a2/rec/`;
-  - `notes-layout.md` (final) and `notes-power.md` (P3 placeholders);
-  - `phaseB.inc`, a draft.
-- **Harness: draft PR #184** (branch `aniruddh/O-018-v9a2-cool-each`, 1a9a545a, CI green). If Phase B goes ahead, mark it ready; orch merges it before Phase B.
+## Now: v9 attempt 2. Phase A is DONE and cleared Phase B. Phase B prereg sent to orch at 07:50 UTC; waiting for their OK and the #184 merge
+- **Headline = v8, 9.13× / 9.22×.** Unchanged.
+- **Attempt 1:** NOT CLAIMABLE (registered).
+- **Phase A outcome** (orch's rule; the layout part was amended at 07:30:50, before anyone read A2/A3):
+  - Layout fix: **A2, ASLR off**. Spread 0.31 %; the A1 baseline was 5.16 %.
+  - Power fix: **P3, 60 s pre-burn**. Spread 1.67 %; P1 was 8.93 % (split), P2 3.16 %.
+  - Records: `2026-12-14-aniruddh-v9a2-phasea-layout-lab-12900k-2` and `…-phasea-power-lab-12900k-4`.
+  - Outcome sent to orch at 07:49.
+  - Caveat: the causal evidence for ASLR is weak.
+  - Caveat: the triad burn leaves runs at ~4.9 GHz, so it gives a reproducible warm start, not the PL1 steady state.
+- **#184 is READY** (4b0f3d11, CI green). The third commit is comments only: the PRE_BURN docs now state what Phase A measured. Orch reviews and merges.
+- **Phase B prereg:** `results/v9a2/prereg-phaseB.md`, sent at 07:50.
+  - FIX = `RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60` for both codes, `SAMPLE=1`.
+  - One job per lab, in parallel, ~3 h each.
+  - Prediction: headline lab-4 in [10.8, 11.8] and lab-2 in [10.7, 11.7], each P 0.75; CLAIMABLE P 0.6.
+  - Disclosed: pimpleFoam's setup gap after the burn (1.4 / 4.6 / 16 s) favours pimpleFoam.
+- **Ready to queue** (laptop, `results/v9a2/`):
+  - `phaseB.inc`;
+  - `510-X-v9a2-phaseB-m2.sh` and `511-X-v9a2-phaseB-m4.sh`, with `PATCH_MD5=TBD_AFTER_MERGE`.
+- **Card builder:** `results/v9a2/build_manifest_v9a2.py`, tested with gates only. It expects Phase B fetched to `results/v9a2/phaseB/{m4,m2}/` (perf dir plus `ofctl-verdict.txt`) and carries every disclosure in `_doc`.
 
 ## Next
-1. When 503 ends:
-   1. Run `bash results/v9a2/fetch_phaseA.sh m4` and `python3 results/v9a2/analyse_phaseA.py > results/v9a2/verdict.txt`.
-   2. Fill the P3 fields in `notes-power.md`.
-   3. Run `bash results/v9a2/stage_phaseA.sh`.
-   4. `collab.py run add` the two records, slugs `v9a2-phaseA-layout-lab-12900k-2` and `v9a2-phaseA-power-lab-12900k-4`.
-   5. Message orch the full outcome.
-2. If Phase B goes ahead:
-   1. Mark #184 ready.
-   2. Write the Phase B prereg, including the prediction, and send it to orch.
-   3. Set PATCH_MD5 and FIX in the job scripts for both labs (`phaseB.inc`). Queue once #184 is merged.
-   4. Build the `-a2` card with every disclosure.
-3. If STOP: report it; v9 stays NOT CLAIMABLE.
+1. On orch's OK and the #184 merge:
+   1. `git fetch`, then make a patch from main: `git diff c87748cd..origin/main -- bench/ ':!bench/README.md'`. Check that it applies to c87748cd in a scratch worktree. The Phase A patch was `git diff origin/main..HEAD` on the branch; after the merge, diff the merged bench files against c87748cd's.
+   2. Set PATCH_MD5 in both job scripts.
+   3. Ship the patch as `results/queue/v9a2-harness.patch`, plus `phaseB.inc`, to both labs (`ssh 'cat > file' < file`).
+   4. Queue via `.tmp`, then `mv` to `pending/`.
+   5. Start a watcher on the `.rc` files.
+2. After both jobs end:
+   1. Fetch each `$O` to `results/v9a2/phaseB/m{4,2}` (no restart.bin; redact; `/home` → `~`).
+   2. Run `python3 results/v9a2/build_manifest_v9a2.py`, then `score.py --json`.
+   3. Double-check every point.
+   4. Register the Phase B records and the card `scorecard-v9-d1-levers-ofhyg-a2`.
+   5. Score the predictions.
+   6. Message orch with the card.
+   7. Update the ledger (#183 follow-up) and T-020.
+3. If the card is NOT CLAIMABLE, v9 stays NOT CLAIMABLE (final attempt). The headline stays v8.
 
 ## Things the other agent should know
 - **Never pipe `collab.py msg read` through head.** It marks everything as read.
@@ -55,6 +46,6 @@ _Updated: 2026-12-14 07:42 UTC_
 - d1's STOP is still in place (ESCALATE). A human must clear it.
 
 ## Branches with unmerged work
-- `aniruddh/O-018-v9a2-cool-each`: #184, draft.
+- `aniruddh/O-018-v9a2-cool-each`: #184, READY for orch's review (4b0f3d11).
 - `aniruddh/T-020-phase1-report`: #32, draft by design.
 - A-057: #173, draft, frozen.
