@@ -16,3 +16,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 - 2026-12-14 11:25 UTC aniruddh: created
 - 2026-12-14 11:26 UTC aniruddh: claimed
 - 2026-12-14 12:34 UTC aniruddh: claimed -> review -- PR #193 (D1+D2), record o017-layout-projection-v11-1; D3 awaiting orch ruling (recommend fold into v11b)
+- 2026-12-14 12:59 UTC aniruddh: #193 merged by orch (5cc934b2). D3 per orch option (a): README pointer, protected docs PR #195 (no spec change).
