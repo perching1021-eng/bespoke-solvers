@@ -1,5 +1,12 @@
-# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-13)
+# Phase 1 report: a bespoke LES solver for turbulent channel flow at $\mathrm{Re}_\tau = 395$ (T-020, DRAFT 2026-12-14)
 
+> **Headline (Aniruddh's decision, 14 December ~04:15 UTC): 9.13× and 9.22× vs OpenFOAM (tutorial settings, fair timing), on
+> 60×50×48 (cell ratio 2.40), CLAIMABLE, replicated** (scorecard v8 scored on main's spec, `scorecard-v8-ofhyg`, §1). x16 on 4 cores,
+> two identical desktops, 1 % apart. "Fair timing" means the tutorial's settings and numerics, timed without its per-step function
+> object, with `runTimeModifiable false`, and with the log written to a file. The baseline ladder (stock, fair, tuned) and the
+> disclosures that travel with the number are in §1. Scorecard v7 (15.39× / 15.93× vs stock tutorial timing) is an earlier result.
+> The story below is kept in the order it happened.
+>
 > **Draft for review by both humans** (T-020's definition of done). The evidence is complete as of 12 December:
 > - **Scorecard v2** (`scorecard-v2-o014`, §4.1): every gate passes on the scorecard mesh (60×76×90), and the verdict is
 >   **CLAIMABLE [NOT REPLICATED: 1 machine]**. It is measured on one lab desktop (i9-12900K): in Phase 1 one machine suffices,
@@ -30,8 +37,8 @@
 >
 > **Then scorecard v7** (`scorecard-v7-a036`, §7). Ours runs on a coarser mesh: 40×50×48 per box, i.e. 1.60× pimpleFoam's cells
 > instead of 6.84×. The mesh was selected in A-036 and confirmed on an independent realisation, and every gate was rerun with the face
-> statistic (disclosed, §1). Refinement: it passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). Which mesh is the headline is
-> Aniruddh's decision. The card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
+> statistic (disclosed, §1). Refinement: it passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). On 14 December Aniruddh chose
+> v8's mesh for the headline (top). The v7 card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
 > from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
 > the same mesh (projection v10 on the current main; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.7× at $10^3$ ranks,
 > falling to 4.7× / 5.2× at $10^5$ / $10^6$ (strong), and 11.0×, flat (weak) (§1, §5). Node placement (A-038) is not credited in it.
@@ -53,17 +60,73 @@
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
-> 1.76×) and v7 (15.39× / 15.93×), each replicated on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
+> 1.76×), v7 (15.39× / 15.93×) and v8 (9.58× / 9.66× vs stock; 9.13× / 9.22× vs fair timing, the headline), each replicated on 2 identical
+> machines (ADR-0007). Projected numbers are labelled PROJECTED.
 >
-> **Every speedup in this report, measured or PROJECTED, is vs stock tutorial OpenFOAM**: the openfoam.com `pimpleFoam` tutorial's
-> settings, timed with its `fieldAverage1` function object on, `runTimeModifiable true`, and each step's log through `tee` (an external
-> review, 2026-12-13). A hygiene re-time (function objects off, `runTimeModifiable false`, log to a file) and a tuned OpenFOAM
-> (ADR-0004 rule 2: solver tolerances, GAMG settings, decomposition, selected by a pre-registered rule) will be scored as new cards
-> next to these. Until they are, read every "×" below as "vs stock tutorial OpenFOAM".
+> **Every speedup names its baseline.** The headline is vs OpenFOAM with **fair timing**. The §1 ladder adds stock and tuned OpenFOAM
+> (ADR-0004 rule 2: solver tolerances, GAMG settings and decomposition, selected by a pre-registered rule). **Stock tutorial timing**
+> means the openfoam.com `pimpleFoam` tutorial's settings timed with its `fieldAverage1` function object on, `runTimeModifiable true`,
+> and each step's log through `tee` (an external review, 2026-12-13). Scorecards v2–v7, every per-point table after §1 and the §5
+> projections are vs stock tutorial timing, and are labelled so.
 
 ## 1. Summary
-**Two headlines** (both vs stock tutorial OpenFOAM).
-- **Measured, replicated on 2 identical desktops (same model): 15.39× and 15.93× vs stock tutorial OpenFOAM** (scorecard v7, `scorecard-v7-a036`, §7).
+**The headline** (measured, vs fair-timing OpenFOAM) and **the at-scale projection** (PROJECTED, vs stock tutorial OpenFOAM, §5).
+- **Headline, replicated on 2 identical desktops (same model): 9.13× and 9.22× vs OpenFOAM (tutorial settings, fair timing), on
+  60×50×48 (cell ratio 2.40), CLAIMABLE** (scorecard v8 on main's spec, `scorecard-v8-ofhyg`; spec 559e65a1eaf3). Aniruddh's decision, 14 Dec.
+  - At x16 on 4 cores, ours costs 9.13× (first desktop) and 9.22× (second) less per eddy turnover than pimpleFoam at matched accuracy (1 % apart).
+  - **How the number is made** (x16, 4 cores, measured; $c$ = time per step ÷ cells):
+    $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
+    = \frac{957\ \mathrm{ns}}{49.9\ \mathrm{ns}} \cdot \frac{1}{2.40} \cdot \frac{0.2287}{0.2} = 19.2 \times 0.417 \times 1.143 = 9.13$$
+    On the second desktop: 19.3 × 0.417 × 1.143 = 9.22.
+  - It is the same evidence as the v8 card vs stock tutorial timing (below), with pimpleFoam's series re-timed under fair timing
+    (paired fair/stock 0.954 and 0.953; `item1-ofhyg-retime-d1`, `-m4`).
+  **Baseline ladder** (ADR-0004 rule 2: a claim names its baseline and links both stock and tuned). x16, np 4, d1 / lab-4. Every card is
+  CLAIMABLE and replicated.
+
+  | OpenFOAM baseline | v8, D1 60×50×48 + `momentum.reciprocal` (the headline mesh) | v7, C1 40×50×48 (earlier result) |
+  |---|---|---|
+  | stock tutorial timing | 9.58× / 9.66× (`scorecard-v8-candidate-d1-recip`) | 15.39× / 15.93× (`scorecard-v7-a036`) |
+  | **fair timing (hygiene), the headline baseline** | **9.13× / 9.22×** (`scorecard-v8-ofhyg`) | 14.67× / 15.20× (`scorecard-v7-ofhyg`) |
+  | tuned, primary rule (fair timing + decomposition D\*) | 8.90× / 8.99× (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 14.30× / 14.82× (`scorecard-v7-vs-tunedof`) |
+  | tuned S1: C4 = + pFinal relTol 0.05 (the A-009 precedent rule) | 7.26× / 7.34× (`scorecard-v8cand-vs-tunedof-s1-c4`) | 11.66× / 12.10× (`scorecard-v7-vs-tunedof-s1-c4`) |
+  | tuned S2: C8 = + nCorrectors 1 (point-estimate rule) | 7.61× / 7.69× (`scorecard-v8cand-vs-tunedof-s2-c8`) | 12.24× / 12.67× (`scorecard-v7-vs-tunedof-s2-c8`) |
+
+  **How to read the tuned rows.**
+  - The tuned search was pre-registered: `results/oftuned/prereg-item2.md` and its 20:57 UTC amendment, both sent to orch before any
+    accuracy result.
+  - Under its primary accuracy rule no numerics configuration passed, and stock OpenFOAM fails that rule against itself. The rule is
+    degenerate for OpenFOAM: its single-realisation 2σ already exceeds the 0.01 margin, so no numerics change could ever pass (orch's reading,
+    2026-12-14).
+  - So the primary "tuned" row changes only the decomposition: D\* = (2 1 2) at np 4, (1 1 2) at np 2. Its x16 headline point is
+    unaffected, but its stock-size points are up to ~3 % generous to ours.
+  - **S1 is the meaningful tuned reading:** C4, pFinal relTol 0.05, judged by the A-009 precedent rule. On the headline mesh that is
+    **7.26× / 7.34×**. S2 (C8) is shown for completeness.
+  - The records behind the tuned rows:
+    - screen `item2-oftuned-screen-m2`; accuracy `item2-oftuned-accuracy`;
+    - series `item2-oftuned-series-{dstar,c4,c8}-{d1,m4}`: paired tuned/fair 0.9756 / 0.9755 (D\*), 0.794 / 0.797 (C4), 0.834 / 0.833 (C8).
+  - **Collectives** (`item2-oftuned-mpicount-d1`; x16 np 4, Allreduce per step): stock 413, D\* 417, C4 99.5, C8 435. The review's
+    expectation of 25–35 for a tuned OpenFOAM was not reproduced.
+  - A rebuilt OpenFOAM does not change the baseline:
+    - `-march=native` is accuracy-equivalent and runs at native/Opt 0.997 at x16 np 4, so it is not adopted (rule ≤ 0.97);
+    - the SPDP build fails its pre-registered solve check.
+    - Records `a058-of-builds-checks-m2`, `a058-native-eval-m2`.
+
+  **Disclosures that travel with the headline number.**
+  1. **Refinement is clean:** under refinement every error falls, including $u'^+$ (−0.0189, tol 0.0275, on the confirmation realisation;
+     O-020's three D1 selection runs pooled −0.0036). That is the reason for D1 over v7's C1 (below).
+  2. **d1 thermal WARNs:**
+     - 6 on the card, on d1's series only; d1's package throttle count rose inside its series (+12,568 events on ours' series; the v8-vs-stock bullet below).
+     - Throttling slows the series it hits. lab-4 has no warnings, and its 9.22× agrees with d1's 9.13× within 1 %.
+  3. **The x16 prediction missed:**
+     - pre-registered 10.68× / 11.05× vs stock (±10 %); measured 9.58× / 9.66× vs stock, missed on the slow side (the v8-vs-stock bullet below);
+     - cause: A-049's step factor does not carry to x16 np 4, where `momentum` is DRAM-bound (`a046-momentum-roofline`).
+  4. **One desktop model, np ≤ 4:** two i9-12900K machines. Nothing here is measured at scale. The at-scale numbers are PROJECTED with an
+     ASSUMED network (§5).
+  5. **`momentum.reciprocal` (A-049) is on** in every ours run of the card. It is rounding-level, and the card's gates ran with it on. PR #175
+     makes it main's default, so main is what the headline measures.
+  6. **Tutorial numerics:** OpenFOAM keeps the tutorial's discretisation and solver settings in the stock and fair rows. The tuned rows are
+     the pre-registered changes above.
+- **Earlier result, v7: 15.39× and 15.93× vs stock tutorial OpenFOAM** (14.67× / 15.20× vs fair timing, `scorecard-v7-ofhyg`), replicated on 2 identical desktops (same model) (scorecard v7, `scorecard-v7-a036`, §7).
   - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (3 % apart). Every one of the 18 points is above 7× (stock 7.0–8.6×, x4 8.5–13.1×, x16 9.8–15.9×).
   - **How the number is made** (x16, 4 cores, measured; $c$ = time per step ÷ cells):
@@ -89,11 +152,12 @@
     - The pre-registered prediction, 11.9× / 12.2×, missed by 23–24 % on the fast side. About three quarters of the miss is the
       pressure solve on the new mesh; about a fifth is a known change (A-034) that the prediction left out.
     - The smallest runs last about 9 s.
-  - **Scope:** two desktops, at most 4 cores. The at-scale projection on this mesh is the second headline, below.
+  - **Scope:** two desktops, at most 4 cores. The at-scale projection (§5) was computed on this mesh, before the headline mesh was chosen.
   - The six replicated or single-machine CLAIMABLE scorecards are in the table below.
-- **Candidate, pending Aniruddh's choice (NOT the headline): 9.58× and 9.66× vs stock tutorial OpenFOAM** (scorecard v8 candidate, `scorecard-v8-candidate-d1-recip`).
+- **v8 vs stock tutorial timing: 9.58× and 9.66×** (scorecard v8, `scorecard-v8-candidate-d1-recip`; the headline's mesh and evidence).
   - Ours on 60×50×48 per box (cell ratio 2.40) with A-049's opt-in `momentum.reciprocal` on (#151: no divisions in the momentum
-    stencils, step −22.3 % at C1 np 4, `a049-division-free-momentum`). It is scored on a DRAFT spec (#152: box_cells only, no threshold).
+    stencils, step −22.3 % at C1 np 4, `a049-division-free-momentum`; main's default from #175). It was scored on #152 (box_cells only,
+    no threshold) before its merge; the headline card re-scores it on main's spec.
   - Every gate passes on a fresh confirmation realisation, and **every error falls under refinement**: $u'^+$ by −0.0189, so the
     refinement disclosure above does not apply to it.
   - $S = 20.1 \cdot \frac{1}{2.40} \cdot \frac{0.2287}{0.2} = 9.58$ (first desktop): cost per cell-step 12–14 % below v7's, but 1.5× more cells than v7 and a
@@ -107,12 +171,12 @@
     inside each one: stock +7900, x4 +311, x16 +4357, i.e. **+12,568 events**. The 1-minute thermal log peaked at 93 °C (x4/x16) and
     100 °C (stock re-time). Throttling slows ours, so it biases d1's ratio down. The second desktop had no new events, and the two agree
     within 1 %.
-  - Verified by orch as a CLAIMABLE candidate. Side by side (the decision is Aniruddh's):
+  - Verified by orch. The comparison Aniruddh decided on (14 Dec; vs stock tutorial timing):
 
-  | Aniruddh's choice | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
+  | mesh (vs stock tutorial timing) | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
   |---|---|---|---|---|
-  | **v7 / C1** (40×50×48), the headline | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
-  | **v8 candidate / D1 + reciprocals** (60×50×48, A-049 on) | 9.58× / 9.66× | 2.40 | clean on the 3 selection runs (3/3, pooled $u'^+$ −0.0036) and on the confirmation run ($u'^+$ −0.0189) | `scorecard-v8-candidate-d1-recip` |
+  | **v7 / C1** (40×50×48), the headline until 14 Dec | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
+  | **v8 / D1 + reciprocals** (60×50×48, A-049 on), the headline mesh since 14 Dec | 9.58× / 9.66× | 2.40 | clean on the 3 selection runs (3/3, pooled $u'^+$ −0.0036) and on the confirmation run ($u'^+$ −0.0189) | `scorecard-v8-candidate-d1-recip` |
 - **Before v7, on the 60×76×90 mesh: 1.72× and 1.76× vs stock tutorial OpenFOAM** (scorecard v6, `scorecard-v6-a033`, §7).
   - At x16 on 4 cores, ours costs 1.72× (first desktop) and 1.76× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (2 % apart). Scorecard v5 had 1.51× and 1.54×, and v4 1.43× on both.
@@ -905,3 +969,11 @@ onward, pre-registered before any run, with a spec change and an ADR-0003 amendm
   `a033-v6-step0-lab-12900k`, timing and controls `a033-v6perf-lab-12900k{,-4}`); the block pairs `a027-blockshape-lab-12900k-4`,
   `a028-gridpairs-lab-12900k-4`). The ledger `performance-ledger.md` has one row per
   change.
+- **Headline (14 December): `scorecard-v8-ofhyg`** (v8 vs fair-timing pimpleFoam, main's spec 559e65a1eaf3). The same evidence:
+  - vs stock tutorial timing: `scorecard-v8-candidate-d1-recip`;
+  - vs fair timing on #152 before its merge: `scorecard-v8-candidate-d1-recip-ofhyg`;
+  - tuned rows: `scorecard-v8-candidate-d1-recip-vs-tuned`, `scorecard-v8cand-vs-tunedof-s1-c4`, `scorecard-v8cand-vs-tunedof-s2-c8`.
+  - v7 on the same baselines: `scorecard-v7-ofhyg`, `scorecard-v7-vs-tunedof{,-s1-c4,-s2-c8}`.
+  - The baselines: fair timing `item1-ofhyg-retime-{d1,m4}`; tuned `item2-oftuned-{screen-m2,accuracy,mpicount-d1}`,
+    `item2-oftuned-series-{dstar,c4,c8}-{d1,m4}`; OpenFOAM builds `a058-of-builds-checks-m2`, `a058-native-eval-m2`.
+  - The ladder and its reading are also in `performance-ledger.md` §0.
