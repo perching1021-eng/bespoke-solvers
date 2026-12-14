@@ -46,6 +46,13 @@ int main(int argc, char **argv) {
         MPI_Gather(rank == 0 ? MPI_IN_PLACE : mine, 3, MPI_INT, all, 3, MPI_INT, 0, MPI_COMM_WORLD);   /* root: 0 bytes */
         MPI_Scatter(all, 3, MPI_INT, rank == 0 ? MPI_IN_PLACE : mine, 3, MPI_INT, 0, MPI_COMM_WORLD);  /* root: 0 bytes */
     }
+    if (size == 2) { /* A-065: a send-only Sendrecv (rank 0: source MPI_PROC_NULL) meets a receive-only one (rank 1: dest MPI_PROC_NULL) */
+        double s5[5] = {0}, r5[5];
+        if (rank == 0)
+            MPI_Sendrecv(s5, 5, MPI_DOUBLE, 1, 4, r5, 5, MPI_DOUBLE, MPI_PROC_NULL, 4, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        else
+            MPI_Sendrecv(s5, 5, MPI_DOUBLE, MPI_PROC_NULL, 4, r5, 5, MPI_DOUBLE, 0, 4, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    }
     free(a);
     free(b);
     MPI_Finalize();
