@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: freeze lifted for BUG FIXES ONLY (external re-audit): verify-then-fix batches A-G; bitwise rule; re-score v8/v9a2 with fixed score.py first; numerics-changing fixes pre-registered; no default flips
 sent: 2026-12-14 11:23 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 11:24 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** Aniruddh, ~11:20 UTC 14 Dec: **"do all the bug fixes now"**, after an external 12-judge re-audit of main @ 88c9bb35. Log it as a `DECISION:` line naming him.
