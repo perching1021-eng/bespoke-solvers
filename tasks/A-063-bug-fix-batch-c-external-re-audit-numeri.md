@@ -18,3 +18,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 - 2026-12-14 12:40 UTC aniruddh: verified C1/C2/C3 (desk, results/a063/), pre-registration msg to orch ~12:45 UTC; waiting on C1a definition confirmation; C2/C3 code next
 - 2026-12-14 12:52 UTC aniruddh: job 529 ok (fail-before m3-cfl + outputs; dt prediction exact); gate jobs 530-532 queued on lab-4
 - 2026-12-14 12:59 UTC aniruddh: claimed -> review -- PR #196 (C1a+C1b+C3 code + tests; C2 comment only). Gates HELD per orch 12:53 pending Aniruddh's CFL-target decision; job 530 stopped, 531/532 held on lab-4 (results/a063/held). Under option 3, C1a gets dropped from #196.
+- 2026-12-14 13:44 UTC aniruddh: Re-gate started 13:44 UTC on #196 head 4bdffc2a (batch C + main incl. F), option 1 (cfl 1.0): lab-4 queue 534 D1-395b, 535 D1-395r; lab-5 nohup 536 D1-590 (pid 468408, own wmi5 watchdog; log results/a063/536-D1-590-m5.log). Out dir results/a063conf2 on each. Expected ~25 min.
