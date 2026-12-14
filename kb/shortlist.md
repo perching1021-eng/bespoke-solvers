@@ -250,17 +250,6 @@ Accuracy risk is judged against B.1, B.3b and the 590 hold-out; probes compare a
 
 **Reading (before the probes).** The time step is the cheapest lever by far. It is a configuration change, and its test is a self-convergence test against our own ensemble, not a fit to the DNS. The largest levers (WMLES, higher order) are research with a-priori probes. FP32 is the most certain cost lever but the costliest to build.
 
-## Time direction past the strong-scaling limit (scouting slice, 14 Dec, during the bug-fix round; frozen with every lever)
-**Bottleneck.** In v11.1 (`o017-layout-projection-v11-1`, primary strong row), ours' step on the strong mesh is 15.85 ms at $10^5$ ranks
-and 8.31 ms at $10^6$. That is 66 % latency at $10^6$, with 5 % parallel efficiency against $10^3$. Space is saturated, so the next
-parallelism has to come from time. Both rows below attack the serial time dimension. Neither moves the ADR-0005 ratio (cost per unit of
-simulated time). They move time-to-solution, which would need a metric ADR, and pimpleFoam may use them too (ADR-0004).
-
-| Card | Novelty | Bound | Predicted gain (basis) | P | E | Status |
-|---|---|---|---|---|---|---|
-| [ensemble-averaging](techniques/ensemble-averaging.md): $N$ branched members on $p/N$ ranks each, statistics pooled | recent | serial time (every bound shrinks, because members run at a better efficiency) | time-to-solution ×2.25 at $10^6$ ($N$ 10 × $10^5$ ranks, $T_d$ 2 eddy turnovers; ×1.75–3.15 for $T_d$ 3–1); ×1.1–1.5 at $10^5$. PROJECTED, network and $T_d$ ASSUMED. Spin-up from laminar not parallelised (×1.17 if counted). Side benefit: an $(N-1)$-dof $\sigma$ (re-audit B2) | 0.5 (that $T_d \le 2$) | 1 for the $T_d$ probe; 3 with pooling and a metric ADR | idea; probe task A-067 (frozen) |
-| [parallel-in-time-integration](techniques/parallel-in-time-integration.md): Parareal / PFASST / MGRIT | recent for turbulence | serial time | none: convergence degrades with Re (Steiner et al. 2015); MGRIT for turbulence "not competitive with … sequential-in-time methods" (Guzik et al. 2023) | — | — | **dead end** |
-
 ## Later phases / other hardware
 | Card | Novelty | Bound | Needs | Phase | Note |
 |---|---|---|---|---|---|
