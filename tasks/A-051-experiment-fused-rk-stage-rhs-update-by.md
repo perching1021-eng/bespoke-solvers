@@ -1,13 +1,13 @@
 ---
 id: A-051
 title: Experiment: fused RK stage (rhs + update by planes, momentum.fused_stage opt-in): x16 np 4 momentum -25..-35 %, step -7..-10 % predicted on top of FP32 tendencies
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 **Card:** `kb/techniques/fused-rk-stage-kernel.md` (rejected 12 Dec on A-005's evidence that `momentum` was compute-bound). Reopened: with A-049's key,
@@ -34,3 +34,4 @@ copies), reading $R^{old}$ and writing $R^{new}$ into the same array in place (n
 - 2026-12-13 19:02 UTC aniruddh: claimed
 - 2026-12-13 19:05 UTC aniruddh: Implementation c80c439 on branch aniruddh/A-051-fused-rk-stage (= A-046 PR branch 9861106 + 1). Jobs queued (predictions above, unchanged): lab-4 440 = build -Werror + ctest (4 new test_m3 decomp fused runs) + restart.bin bitwise (default vs main 01e86a9; fused vs unfused FP64 with v7 keys and with both reciprocal keys) + timing b/bF/t/tF (b bF t tF tF t bF b x 3) at x16 and C1 np 4; accuracy 441 d1 / 442 lab-2 / 443 lab-4 (C1 base, both reciprocal keys + tf32 + fused, noise 0.30/0.29/0.31).
 - 2026-12-13 19:28 UTC aniruddh: claimed -> review -- PR #160 (aniruddh/A-051-fused-rk-stage-pr; tree == c80c439). Record a051-fused-rk-stage: FP64 fused bitwise == unfused (3 pairs incl. default vs main); x16 np 4 step -9.0 % (FP64) / -5.3 % (on FP32 tendencies), momentum -27.9 / -20.9 %: all four x16 predictions MISSED on the slow side (fused kernels at 80-82 % of triad vs 97 % unfused); C1 +0.8/+1.2 % in band; accuracy n=3 (fused+tf32) SURVIVES. Adopted opt-in by the pre-registered rule.
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
