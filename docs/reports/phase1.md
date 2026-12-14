@@ -1056,7 +1056,9 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
 
 4. **The WALE floor.** $\nu_t$ uses OpenFOAM's form of WALE, including the $+10^{-15}$ in the denominator (copied from `WALE.C`; ours in
    `channel.cpp`). The constant is dimensional. So where the resolved strain is small, the floor, not the model, sets $\nu_t$, and how
-   much depends on the units. Both codes share it, and we did not vary it.
+   much depends on the units. Both codes share it, and we did not vary it. The external re-audit of 14 Dec (A-063 C2) proposed the direct
+   form, without the constant. We kept the constant because it is OpenFOAM's (orch agreed). In our units the direct form would raise $\nu_t$'s row mean by
+   about 6 % at the centreline and 0.4 % over the domain (desk check on the v9 D1 field, A-063 pre-registration).
 5. **The time steps were searched at different resolutions.**
    - Ours runs CFL-adaptive at CFL 1.0. CFL 0.5 moves no error beyond the noise (§3), and CFL 1.2, a step 20 % larger, already shifts
      $\mathrm{Re}_\tau$ by −1.5 and was rejected, marginally (A-044).
@@ -1099,6 +1101,20 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
     results were read). The fixes apply identically to both codes, and against attempt 1 they moved the ratio by about +1 % (lab-4) and
     +1.9 % (lab-2) (§1, v9 disclosure 3). The reader should still weigh that the card quoted is the one measured after a failure, and
     that the levers it measures are opt-in, not main's default.
+11. **The external re-audit of 14 Dec and the CFL definition.** After the v9 headline, an external re-audit of main found bugs.
+    Aniruddh ordered bug fixes only: no new levers, and every solver fix bitwise on the headline configuration except one batch.
+    - **No headline number changed** in batches A, B, D, E and F. The solver fixes are bitwise. The fixed `score.py` re-scores v8 and v9a2
+      with the same verdicts and speedups (`a062-rescore-v8-v9a2`). The model fixes move the v11 projection by under 0.6 %
+      (`o017-layout-projection-v11-1`). Details are in the performance ledger, §7.
+    - **Batch C changes Δt.** Our `cfl()` divided each $v$ face's speed by the width of the cell above it. That number is asymmetric in $y$
+      and lower than pimpleFoam's per-cell Courant number. On the v9 D1 field, our 0.998 is 1.078 in pimpleFoam's definition. So the
+      headline's runs of ours ran at a Courant number of about 1.08 as pimpleFoam defines it. With the corrected definition,
+      `time.cfl=1.0` gives a 7.38 % smaller Δt (`a063-c1-dt-check-lab-12900k-4`, PR #196).
+    - **Which target to use under the corrected definition is Aniruddh's decision.** The options are 1.0 (with re-run gates and a new card,
+      v9.1), the target that keeps today's Δt, or documentation only. Until he decides, the headline stays v9a2. Its accuracy gates passed
+      at the Δt it was timed at.
+    - The same batch fixes how the face statistic interpolates $v'$ to the centres. It moves only $\varepsilon_{v_\text{rms}^+}$, by
+      +0.0002 to +0.0006 on v9's runs (`a063-c3-vrms-desk-rescore`).
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
@@ -1140,3 +1156,5 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
   - Attempt 1: `scorecard-v9-d1-levers-ofhyg`, with timing records `v9-{timing,np8}-lab-12900k-{4,2}` and `v9-retime-lab-12900k-4`, and gates `v9-gates-lab-12900k-2`.
   - Attempt 2, Phase A diagnosis: `v9a2-phasea-layout-lab-12900k-2` and `v9a2-phasea-power-lab-12900k-4`.
   - Attempt 2, Phase B card: `scorecard-v9-d1-levers-ofhyg-a2`, **CLAIMABLE 11.29× / 11.28×, the headline**. Timing: `v9a2-phaseb-lab-12900k-{4,2}`. Controls and np 8: `v9a2-ctl-np8-lab-12900k-{4,2}`.
+- **External re-audit of 14 December (§9 item 11; performance ledger §7):** re-score `a062-rescore-v8-v9a2`; batch C's Δt effect
+  `a063-c1-dt-check-lab-12900k-4` and $v'$ statistic `a063-c3-vrms-desk-rescore`; model fixes `o017-layout-projection-v11-1`.
