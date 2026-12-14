@@ -1,13 +1,13 @@
 ---
 id: O-019
 title: Investigation: why ours needs ~6.8x pimpleFoam's cells to pass the accuracy gates (w'+ at 40x50x30; u'+ refinement at 40x50x60), and how to cut the cell ratio
-status: claimed
+status: review
 owner: aniruddh
 phase: p1f
 module: cases/channel395
 depends: []
 created: 2026-12-13 by orch
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Goal
@@ -95,3 +95,4 @@ No gate or spec use of any of this; a result-changing proposal comes later as it
 - 2026-12-13 06:10 UTC aniruddh: Literature prior for H4-box, written BEFORE job 348's result: Lozano-Duran & Jimenez 2014 (Phys. Fluids 26, 011702; DNS Re_tau 550-4200, Table I): 2pi h x pi h reproduces the one-point statistics of 8pi x 3pi and 60pi x 6pi boxes; S950 (pi h x pi/2 h) has 'only minor differences in the mean-squared fluctuations'; only VS950 (pi/2 x pi/4) deviates strongly above y/h ~ 0.25; boxes with Lz <= pi/2 differ most in the MEAN profile. Our tutorial box 4h x 2h (1.27pi x 0.64pi) lies between S and M, so the literature predicts a SMALL box effect on u'+: my prior for H4-box explaining a ~0.1 (7 %) outer u'+ deficit is weak. Caveat: Re_tau 950 vs 395 (the box in outer units is what matters). Paper local only (papers stay local).
 - 2026-12-13 06:36 UTC aniruddh: PRE-REGISTRATION (exploratory, per Aniruddh's middle-path decision; before lab-2 job 349 is queued): ours on 60x76x45 (pimpleFoam's A-011 refined mesh), build-o019 (main 4ce3d82 + face stats; both statistics written), from laminar, 43000 steps, stats from 27000 every 7 (>= ~5000 units discard, ~3000-unit window), cfl 1, defaults, np 3. Report B.1 for 60x76x45 and B.3b(a) for 40x50x30 -> 60x76x45 (base: R3-stock of o019-h1-h3-h4, same build; also t017-stock-cfl10) in both normalisations and both statistics; every combination reported, none used for a gate. My expectation: w'+ improves strongly (dz+ 17.5); u'+ near-wall peak moves out so u'+ eps may rise; B.3b(a) u'+ own-u_tau: pass is slightly more likely than fail (base 0.072 is high), not a confident call.
 - 2026-12-13 07:05 UTC aniruddh: #111 merged (8a5bd56) after identity jobs 350/351 (o019-vvf-identity-lab-12900k-2). H1 restated with VVF in that record. A-036 now waits only for Aniruddh's statistic decision.
+- 2026-12-14 00:21 UTC aniruddh: claimed -> review -- Housekeeping 2026-12-14: the investigation is answered. The ~6.8x cell ratio came from w'+ at 40x50x30 and u'+ refinement at 40x50x60; the face statistic (orch/Aniruddh's choice) and the C1 mesh cut it to 1.60 (A-036 -> v7). The residual u'+ refinement worsening went to O-020 (parked, Aniruddh's go) and the D1 v8 candidate (#152 draft). orch: please close or redirect.
