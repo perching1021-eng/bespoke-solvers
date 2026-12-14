@@ -1,0 +1,2 @@
+defa82e bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned serie
+e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar

@@ -1,0 +1,12 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=~/bespoke-solvers/results/a055-k0p-m2/ours-np4-s12/run
+[     0.000s r0 INFO ] process grid (multigrid): 2 x 1 x 2, multigrid span 1.00
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 2 x 1 x 2 per node; off-node neighbour messages per exchange 0 of 16 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.024s r0 INFO ] Poisson: multigrid, levels 160x50x192 > 160x50x96 > 80x50x48 > 40x50x24 > 20x50x12 > 10x50x6 > [2x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.024s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.024s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.024s r0 INFO ] channel395: mesh 160x50x192, ranks 4 (process grid 2x1x2), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.053s r0 INFO ] initial: bulk 0.133500  max|div| 6.22e-03  rms|div| 6.68e-04  CFL 1.042
+[     0.053s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     1.128s r0 INFO ]       12       3.48  0.984  0.1335000  7.7849e-06  0.002790  0.002807  3.37e-05  3.70e-06    89.57
+[     1.226s r0 INFO ] time per step 99.458 ms over 10 measured steps (max over ranks); per step, rank 0: 229.2 halo exchanges, 952.8 messages, 9582.0 kB; 0.0 all-to-alls (0.0 kB); 7.5 global reductions (incl. logging)
+[     1.236s r0 INFO ] done in 1.236 s; wrote ~/bespoke-solvers/results/a055-k0p-m2/ours-np4-s12/run/run.json

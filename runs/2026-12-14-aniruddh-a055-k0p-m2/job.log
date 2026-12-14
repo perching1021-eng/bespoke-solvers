@@ -1,0 +1,58 @@
+== 481-X-a055-k0p-m2 slot X start 2026-12-14T04:06:22Z load 0.07
+defa82e bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned serie
+e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar
+== OpenFOAM 2026-12-14T04:06:24Z
+OF mc np 2 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np2-s12/stdout.txt: binary file matches
+OF mc np 2 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np2-s22/stdout.txt: binary file matches
+OF np 2 done 04:08:16
+OF mc np 4 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np4-s12/stdout.txt: binary file matches
+OF mc np 4 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np4-s22/stdout.txt: binary file matches
+OF np 4 done 04:09:56
+OF mc np 8 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np8-s12/stdout.txt: binary file matches
+OF mc np 8 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np8-s22/stdout.txt: binary file matches
+OF np 8 done 04:11:32
+OF mc np 16 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np16-s12/stdout.txt: binary file matches
+OF mc np 16 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np16-s22/stdout.txt: binary file matches
+OF np 16 done 04:13:10
+OF mc np 32 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np32-s12/stdout.txt: binary file matches
+OF mc np 32 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np32-s22/stdout.txt: binary file matches
+OF np 32 done 04:14:50
+OF mc np 64 s12 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np64-s12/stdout.txt: binary file matches
+OF mc np 64 s22 rc=1
+grep: ~/bespoke-solvers/results/a055-k0p-m2/of-mc-np64-s22/stdout.txt: binary file matches
+OF np 64 done 04:16:34
+== ours 2026-12-14T04:16:34Z
+ours np 4 done 04:16:38
+ours np 16 done 04:16:42
+ours np 64 done 04:16:48
+per rank per step = (22-step run - 12-step run) / 10, mean over ranks
+OpenFOAM pimpleFoam x16 (160x50x120), hygiene
+stock np  2: Allreduce   358.4  collectives   358.4  Isend  2468.4  p GAMG iterations    6.0 over  2.0 solves
+stock np  4: Allreduce   417.3  collectives   417.3  Isend  4900.2  p GAMG iterations    6.2 over  2.0 solves
+stock np  8: Allreduce   496.6  collectives   496.6  Isend  4363.7  p GAMG iterations    6.2 over  2.0 solves
+stock np 16: Allreduce   584.3  collectives   584.3  Isend  3864.5  p GAMG iterations    6.2 over  2.0 solves
+stock np 32: Allreduce   700.6  collectives   700.6  Isend  3627.1  p GAMG iterations    6.2 over  2.0 solves
+stock np 64: Allreduce   878.0  collectives   878.0  Isend  3478.5  p GAMG iterations    6.2 over  2.0 solves
+mc    np  2: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np2-s12/mpicount.json')
+mc    np  4: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np4-s12/mpicount.json')
+mc    np  8: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np8-s12/mpicount.json')
+mc    np 16: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np16-s12/mpicount.json')
+mc    np 32: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np32-s12/mpicount.json')
+mc    np 64: missing ([Errno 2] No such file or directory: '~/bespoke-solvers/results/a055-k0p-m2/of-mc-np64-s12/mpicount.json')
+ours x16 160x50x192, v7 keys, forced grids; MG sends = Isend - 40
+ours np  4: Allreduce  7.00  Gather  6.00  Scatter  6.00  Isend   916.0  MG sends   876.0  collectives  19.00
+ours np 16: Allreduce  7.00  Gather  7.50  Scatter  7.50  Isend   814.0  MG sends   774.0  collectives  22.00
+ours np 64: Allreduce  7.00  Gather  7.88  Scatter  7.88  Isend   680.5  MG sends   640.5  collectives  22.75
+end 2026-12-14T04:16:48Z
+== 481-X-a055-k0p-m2 end 2026-12-14T04:16:48Z rc=0

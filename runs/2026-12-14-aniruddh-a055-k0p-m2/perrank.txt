@@ -1,0 +1,6 @@
+ours x16 160x50x192, v7 keys, forced grids; per step = (22-step - 12-step)/10; MG sends = Isend - 40
+(computed on lab-2 from the per-rank min/mean/max in each mpicount.json, 2026-12-14 ~04:30 UTC)
+np 4  Isend min 916.0 mean 916.0 max 916.0 | Allreduce 7/7/7 | Gather min 6.0 mean 6.0 max 6.0  | Scatter 6.0 / 6.0 / 6.0
+np 16 Isend min 772.0 mean 814.0 max 940.0 | Allreduce 7/7/7 | Gather min 6.0 mean 7.5 max 12.0 | Scatter 6.0 / 7.5 / 12.0
+np 64 Isend min 628.0 mean 680.5 max 964.0 | Allreduce 7/7/7 | Gather min 6.0 mean 7.9 max 18.0 | Scatter 6.0 / 7.9 / 18.0
+MG sends: mean 876 / 774 / 640.5; max (critical path) 876 / 900 / 924
