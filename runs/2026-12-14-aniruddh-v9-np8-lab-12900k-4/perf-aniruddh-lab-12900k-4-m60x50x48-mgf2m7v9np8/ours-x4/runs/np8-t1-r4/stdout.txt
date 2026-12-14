@@ -1,0 +1,17 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=8 threads/rank=1 config=(none) out=results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9np8/ours-x4/runs/np8-t1-r4
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 8, modelled compute 19.5 + halo 4.3 ms/step, multigrid span 1.03, x rows of 120 (4 valid grids; fewest-halo grid 4 x 1 x 2, span 1.10)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 8, multigrid span 1.03
+[     0.001s r0 INFO ] node placement: 1 node(s) of 8 ranks (shared memory); blocks 1 x 1 x 8 per node; off-node neighbour messages per exchange 0 of 16 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.010s r0 INFO ] Poisson: multigrid, levels 120x50x96 > 60x50x48 > 30x50x24 > [1x1x8 -> 1x1x4 ranks] > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.010s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.010s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.010s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.010s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.010s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.010s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.010s r0 INFO ] channel395: mesh 120x50x96, ranks 8 (process grid 1x1x8), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.020s r0 INFO ] initial: bulk 0.133500  max|div| 1.74e-02  rms|div| 2.18e-03  CFL 1.370
+[     0.020s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     9.017s r0 INFO ]      540     130.46  1.014  0.1335000  1.3273e-05  0.003643  0.006170  2.18e-04  1.77e-05    16.66
+[     9.083s r0 INFO ] time per step 16.787 ms over 535 measured steps (max over ranks); per step, rank 0: 205.0 halo exchanges, 466.0 messages, 6003.5 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[     9.087s r0 INFO ] done in 9.087 s; wrote results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9np8/ours-x4/runs/np8-t1-r4/run.json
