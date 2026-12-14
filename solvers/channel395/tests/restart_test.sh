@@ -19,6 +19,7 @@
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here" || exit 1
+. tests/mpiflags.sh   # A-066 (F1): MPIRUN_FLAGS for this launcher
 out=${OUT_DIR:-build/out}/restart
 G=${GRID:-case/grid.dat}
 bin=${BIN:-./build}/channel395
@@ -50,7 +51,7 @@ for n in 1 4; do
   run() {  # run <outdir> <steps> [more options]: 300 s timeout so a deadlock fails instead of hanging
     local o=$1 s=$2; shift 2
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" \
       -steps "$s" -save "$s" -stats 1000 -log "$s" -out "$o" "${extra[@]}" "$@" >"$o/stdout.txt" 2>&1
   }
   run "$d/full" 20 -init laminar && run "$d/half" 10 -init laminar &&
@@ -92,7 +93,7 @@ for n in 1 4; do
   for f in on off; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
       -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.projection_fused=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
   if [ $ok -eq 0 ]; then
@@ -121,7 +122,7 @@ for n in 1 4; do
   for f in on off; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
       -stats 1000 -log 12 -out "$d/$f" -init laminar --set sgs.wale_simd=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
   if [ $ok -eq 0 ]; then
@@ -160,7 +161,7 @@ for c in 4:2:2 6:2:2; do
   for f in on off; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
       -stats 1000 -log 12 -out "$d/$f" -init laminar --set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 \
       --set run.px=$px --set run.dims=1,0 --set run.node_size=$ns --set run.node_blocks=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
@@ -195,7 +196,7 @@ for c in 1:mg:3 4:mg:3 4:mg-last:1; do
   for f in on off; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
       -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.reductions_fused=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
   if [ $ok -eq 0 ]; then
@@ -236,7 +237,7 @@ for n in 1 4; do
   mgrun() {  # mgrun <outdir> <steps> [more options]
     local o=$1 s=$2; shift 2
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps "$s" -save "$s" \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps "$s" -save "$s" \
       -stats 1000 -log "$s" -out "$o" --set time.cfl=1 --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 \
       --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set poisson.reductions_fused=$v "$@" >"$o/stdout.txt" 2>&1
   }
@@ -270,7 +271,7 @@ for c in 1:mg 4:mg 4:mg-last; do
   for f in on off; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
-    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps 12 -save 12 \
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
       -stats 1000 -log 12 -out "$d/$f" -init laminar "${extra[@]}" --set poisson.mg_ca_smooth=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
   hx=$(python3 -c "import json,sys; r=[json.load(open(x + '/run.json')) for x in sys.argv[1:3]]; print(' '.join(str(j['results']['halo_exchanges_per_step']) + ':' + str(j['results'].get('poisson_mg_ca_smooth', '?')) for j in r))" "$d/on" "$d/off" 2>/dev/null)

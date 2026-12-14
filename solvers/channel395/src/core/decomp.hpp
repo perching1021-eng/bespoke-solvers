@@ -70,4 +70,9 @@ void blockSplit(int N, int P, int c, int& n, int& off);
 Decomp makeDecomp(MPI_Comm world, std::array<int, 3> gn,
                   std::array<bool, 3> periodic, std::array<int, 3> dims_req = {0, 0, 0}, NodePlacement place = {});
 
+// A-066 (F1): stop every rank of comm with a message. Each rank that calls it prints "[r<world rank> FATAL] <message>" to stderr and
+// flushes before MPI_Abort, so the first rank to abort has always written why (printing on rank 0 only lost the message when another
+// rank's MPI_Abort killed rank 0 first, as under MPICH). Same format as Env's fatal().
+[[noreturn]] void abortAll(MPI_Comm comm, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+
 }  // namespace core

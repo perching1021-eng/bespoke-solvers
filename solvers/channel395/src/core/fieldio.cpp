@@ -66,10 +66,7 @@ void writeFieldsFile(const std::string& file, std::initializer_list<const Field*
     }
     MPI_Bcast(&size, 1, MPI_LONG_LONG, 0, d.comm);
     if (size != (long long)disp) {
-        if (d.rank == 0)
-            std::fprintf(stderr, "[rank 0] write %s: size %lld bytes after writing, expected %lld\n", file.c_str(), size,
-                         (long long)disp);
-        MPI_Abort(d.comm, 1);
+        abortAll(d.comm, "write %s: size %lld bytes after writing, expected %lld", file.c_str(), size, (long long)disp);
     }
 }
 
@@ -125,10 +122,8 @@ void readFields(const std::string& path, std::initializer_list<Field*> fields,
     MPI_Offset size = -1;
     check(MPI_File_get_size(fh, &size), "get_size", path, d);   // A-061 (A4)
     if (size != block * MPI_Offset(fields.size())) {
-        if (d.rank == 0)
-            std::fprintf(stderr, "readFields %s: size %lld bytes, expected %lld\n",
-                         path.c_str(), (long long)size, (long long)(block * fields.size()));
-        MPI_Abort(d.comm, 1);
+        abortAll(d.comm, "readFields %s: size %lld bytes, expected %lld", path.c_str(), (long long)size,
+                 (long long)(block * MPI_Offset(fields.size())));
     }
     MPI_Offset disp = 0;
     for (Field* f : fields) {

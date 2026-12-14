@@ -30,7 +30,7 @@ A module has one job and a small header interface. Module dependencies point one
 3. Index arithmetic through inline functions or macros on padded arrays, with halos included in the allocation.
 4. **Fuse** loops that stream the same arrays. Avoid temporaries the size of a field.
 5. No allocation, no `std::map`, no virtual dispatch in the time loop.
-6. OpenMP: `parallel for` on the outer loop, `schedule(static)`, and first-touch initialise in the same pattern. Hot loops get `#pragma omp simd` where it helps, after checking the vectorisation report (`-fopt-info-vec-missed`).
+6. OpenMP (channel395 has no threaded code yet, A-066: one MPI rank per core; only `omp simd` hints, `-fopenmp-simd`; threading would be new work): `parallel for` on the outer loop, `schedule(static)`, and first-touch initialise in the same pattern. Hot loops get `#pragma omp simd` where it helps, after checking the vectorisation report (`-fopt-info-vec-missed`).
 7. MPI: post receives early, use non-blocking halo exchange and overlap it with interior work. Keep global reductions to the minimum (ideally one per step, for the CFL or flow-rate check).
 8. Keep it GPU-portable in spirit: flat arrays, kernels as simple loops over index ranges.
 

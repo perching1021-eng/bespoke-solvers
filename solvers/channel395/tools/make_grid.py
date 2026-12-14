@@ -20,6 +20,7 @@ halves graded towards the walls with last/first ratio --ratio), --lx --ly --lz.
 Usage: python3 make_grid.py [--digits 0|6] [--nx 40 --ny 50 --nz 30 --ratio 10.7028] [-o grid.dat]
 """
 import argparse
+import os
 
 
 def graded(n, ratio):
@@ -57,12 +58,14 @@ def main():
     z = axis(0.0, a.lz, a.nz, 1.0)
 
     fmt = (lambda v: f"{v:.{a.digits}g}") if a.digits > 0 else repr
-    with open(a.out, "w") as f:
+    tmp = f"{a.out}.tmp.{os.getpid()}"   # A-066 (F1): written whole, then renamed, so a concurrent reader (ctest -j) never sees part
+    with open(tmp, "w") as f:
         f.write("# channel395 grid: node coordinates; written by tools/make_grid.py\n")
         f.write(f"# blockMesh simpleGrading, rounded to {a.digits or 'full'} significant digits\n")
         for name, nodes in (("x", x), ("y", y), ("z", z)):
             f.write(f"{name} {len(nodes) - 1}\n")
             f.write("\n".join(fmt(v) for v in nodes) + "\n")
+    os.replace(tmp, a.out)
     m = a.ny // 2
     print(f"wrote {a.out}: {len(x)-1} x {len(y)-1} x {len(z)-1} cells, "
           f"first/last wall cell dy = {y[1]-y[0]:.6g} / {y[-1]-y[-2]:.6g}, centre dy = {y[m+1]-y[m]:.6g}")

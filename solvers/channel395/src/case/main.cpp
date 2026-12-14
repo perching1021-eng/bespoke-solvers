@@ -391,6 +391,24 @@ int run(Env& env) {
     o.save = std::max(1L, cfg.get<long>("io.save_every", o.save));
     o.restartSync = cfg.get<bool>("io.restart_sync", o.restartSync);   // A-056
     o.warmup = std::max(0L, std::min(cfg.get<long>("run.warmup_steps", o.warmup), o.steps - 1));
+    {   // A-066 (F3): values no run can use, and keys nothing reads (a typo would otherwise run silently with the default)
+        auto positive = [&](const char* key, double v) {
+            if (!(v > 0)) ch395::core::fatal(env, std::string(key) + ": expected a value > 0 (got " + fmt("%g", v) + ")");
+        };
+        positive("time.dt", P.dt);
+        positive("case.nu", P.nu);
+        positive("sgs.ck", P.Ck);
+        if (o.cfl < 0) ch395::core::fatal(env, "time.cfl: expected >= 0 (0: fixed dt; got " + fmt("%g", o.cfl) + ")");
+        if (o.cfl > 0) positive("time.dt_max", o.dtMax);
+        else {   // read only with an adaptive dt
+            cfg.allow("time.cfl_every");
+            cfg.allow("time.dt_max");
+        }
+        std::string bad;
+        for (const std::string& k : cfg.unknown()) bad += (bad.empty() ? "" : ", ") + k;
+        if (!bad.empty())
+            ch395::core::fatal(env, "unknown config key(s): " + bad + " (the keys and defaults are listed at the top of case/main.cpp)");
+    }
     const std::string out = env.out_dir;
 
     chan::Grid g = chan::readGrid(o.grid, MPI_COMM_WORLD);
@@ -850,6 +868,7 @@ int run(Env& env) {
 int main(int argc, char** argv) {
     Env env;
     env.mode = "channel395";
+    env.threaded = false;   // A-066 (F4): no threaded code in the solver (omp simd hints only, -fopenmp-simd)
     env.out_dir = "run";
     env.init(argc, argv, kAliases);
     int rc = 1;
