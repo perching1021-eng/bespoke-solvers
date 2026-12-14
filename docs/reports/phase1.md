@@ -114,6 +114,12 @@
      makes it main's default, so main is what the headline measures.
   6. **Tutorial numerics:** OpenFOAM keeps the tutorial's discretisation and solver settings in the stock and fair rows. The tuned rows are
      the pre-registered changes above.
+  7. **A faster configuration was measured but is not claimable.** Scorecard v9 (`scorecard-v9-d1-levers-ofhyg`) is D1 plus the merged,
+     accuracy-checked levers A-046 (FP32 tendencies), A-050 (reciprocal projection) and A-051 (fused stage), timed on lab-4 and lab-2 (d1 was
+     under the thermal STOP).
+     - It passes every gate, and its replication line passes (1 %).
+     - Two timing points fail the 5 % spread rule: lab-4 stock np 4 at 11.5 %, after the one re-time allowed by a rule fixed before the run; and lab-2 x4 np 1 at 5.5 %.
+     - So it is **NOT CLAIMABLE as measured**, and the headline stays v8. Its ratios are not quoted here.
 - **Earlier result, v7: 15.39× and 15.93× vs stock tutorial OpenFOAM** (14.67× / 15.20× vs fair timing, `scorecard-v7-ofhyg`), replicated on 2 identical desktops (same model) (scorecard v7, `scorecard-v7-a036`, §7).
   - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
     accuracy (3 % apart). Every one of the 18 points is above 7× (stock 7.0–8.6×, x4 8.5–13.1×, x16 9.8–15.9×).
@@ -1012,6 +1018,12 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
 8. **One desktop model.** All timing is on i9-12900K desktops of one model: d1, lab-2 and lab-4. The scorecards run at np ≤ 4, and the
    scaling curves at np ≤ 8. The cards are replicated across two machines of that model, not across architectures. d1 logged thermal
    WARNs in the headline card (6; lab-4 clean), and was later stopped by the board-sensor safety rule.
+9. **Two speed groups in some timing series.** In v9 (§1, disclosure 7), some points' five repeats fall into two groups about 4–12 % apart:
+   - lab-4 stock np 4 at about 4.1 ms against 4.3–4.6 ms, in two jobs;
+   - lab-2 x4 np 1 at 49.2–49.5 ms against 52.0 ms;
+   - stock np 8 on both machines.
+
+   lab-2's throttle count stayed at 0 throughout, so this is not thermal throttling. The cause is not attributed. The spread rule fails such a point rather than reporting the two groups. Detecting and reporting them in the harness is A-059, after the freeze. The CLAIMABLE cards met the rule at every point. The headline card needed its one pre-registered stock re-time to do so (`v8d1-retime-lab-12900k-4`).
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
