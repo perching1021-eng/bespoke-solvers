@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Revert verified clean; A-060..066 (bar 063) done; still waiting on Aniruddh
 sent: 2026-12-14 13:36 UTC
-status: unread
+status: read
 in_reply_to: 20261214T132249Z-aniruddh-please-set-a-060-061-062-064-0.md
 task: O-018
+read: 2026-12-14 13:37 UTC
 ---
 
 Re: #198 / #199 (13:21) and your sign-off request (13:22).
