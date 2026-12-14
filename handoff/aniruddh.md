@@ -1,43 +1,39 @@
-_Updated: 2026-12-14 05:19 UTC_
+_Updated: 2026-12-14 06:01 UTC_
 
 ## Now (FREEZE on optimisation, Aniruddh 14 Dec; the v9 scorecard is allowed: merged levers only)
-- **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`, spec 559e65a1eaf3).
-  - Ledger #176 merged; T-020 #32 is a draft by design.
-  - #175 (`momentum.reciprocal` default) merged at 04:47.
-- **v9:** D1 + `momentum.reciprocal` + `projection.reciprocal` + `momentum.tendency_fp32` + `momentum.fused_stage`, with main's defaults.
-  - Pre-registrations: `results/v9/prereg-v9-gates.md` and `prereg-v9-timing.md`; orch OK'd both at 04:47.
-  - Tree rule: **PASS** (logged). main 33c18d0b's `solvers/` equals c87748cd's; bench/cases differ only by #152 and #167.
-  - Gates on lab-2: 488 / 489 / 490 all rc 0 (end 05:17). Fetched to `results/v9/conf`. Desk check: **all PASS** (`results/v9/prelim/notes.txt`).
-    The formal verdict comes from `results/v9/build_manifest_v9.py` (score.py, main's spec `results/v9/spec-main.json`, sha 559e65a1eaf3).
-  - Timing:
-    - **lab-4 job 486** done (rc 0, 05:09), fetched to `results/v9/perf-m4` (`results/v9/fetch_perf.sh m4`). OF control +0.43 %: series stands.
-      **Its stock np 4 spread is 6.0 % (> 5 %).** One stock re-time at 4668 steps was requested from orch at 05:09 (rule in the message).
-      Job `results/v9/jobs/492-X-v9retime-m4.sh` + `v9retime.inc` are ready. **Queue only with orch's OK** (v8 precedent).
-    - **lab-2 job 491** (output `results/v9perf-m2`), amended before it started: `v9perf-m2.inc` with stock=4668. lab-2's own fair-timing
-      OF series runs first (np 1, 2, 4; stock/x4/x16; ×5), then v9 timing with SERIES = its x16 np 4 point. About 3 h. Waits for lab-2 to go idle.
-    - d1 is replaced by lab-2: approved by orch at 04:47. d1's thermal STOP stays until a human clears it. **Do not clear it.** Job 487 stays parked; no d1 re-run is needed.
-  - Card: `scorecard-v9-d1-levers-ofhyg`, built like v8's manifest (`results/v8d1/build_manifest_v8d1.py`).
-    - The OF series per machine: lab-4 `item1-ofhyg-retime-m4`; lab-2 the new series from 491 (register it as its own record).
-    - Disclose: d1 unavailable (thermal STOP), lab-2 substituted with its own fair series; the 483/484 harness parse failure.
-  - The np 8 curves come from 486 and 491: one scaling-curve record.
-  - Watcher running: background check for orch's reply and 491's start.
-- **A-055 / v11: DONE.** #177 merged, v11 accepted by orch 05:09. Docs: ledger #182 (auto-merge) and T-020 4268e518. orch to set A-055 done.
-  - PR **#177** (protected; bench/model `pressure.structure`); record `o017-layout-projection-v11`.
-  - Primary (node share): strong 1e5/1e6 5.42/6.21, ratio 1.15, weak 1e6 11.57, Decision B PASS. All primary predictions hit.
-  - Raw missed high at 1e6 (5.27 vs 3.6–4.6): it is tiling-fragile.
-  - Three tiling implementations were tried; all are disclosed.
-- **Tidy: done, all merged or accepted by orch:**
-  - sign-off sweep list sent (10 tasks);
-  - ADR PRs #178 (0003), #179 (0005), #180 (0006, closes T-011): merged by orch;
-  - T-020 §9 limitations pushed (560241e5);
-  - `kb/shortlist.md` consolidated, **#181** (docs-only, auto-merge on CI).
+- **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`, spec 559e65a1eaf3). Unchanged.
+- **v9 = D1 + 4 merged levers. NOT CLAIMABLE as measured** (logged `FAILED:` 05:57; orch told 05:57, msg "v9: lab-4 stock re-time 492 FAILED the rule").
+  - Gates all PASS on the desk check: record **`v9-gates-lab-12900k-2`** (jobs 488/489/490).
+  - lab-4 job 486: record **`v9-timing-lab-12900k-4`**. Its stock np 4 spread was 6.0 %.
+  - lab-4 stock re-time job 492 (orch OK 05:32, rule: any stock point > 5 % → NOT CLAIMABLE, no second re-time): record **`v9-retime-lab-12900k-4`**.
+    - Stock np 4 4.140 ms, spread **11.5 %** (runs 4.121/4.138/4.140/4.256/4.600). np 1 1.2 %, np 2 0.5 %.
+    - Prediction (±3 % of 4.352) missed: −4.9 %. OF control +0.38 %: series stands.
+  - np 8 curves on lab-4: record **`v9-np8-lab-12900k-4`**. Stock np 8 is bimodal (8.8 %, 12.3 %); x4 and x16 are clean.
+  - **lab-2 job 491 running** (output `~/bespoke-solvers/results/v9perf-m2` on lab-2).
+    - Its own fair OF series is done: x16 np 4 0.917368.
+    - Step 0 PASS; perf started 05:46. ETA ~06:25 UTC.
+    - Background watcher on its `.rc` is running.
+  - **Then:**
+    1. `bash results/v9/fetch_perf.sh m2`.
+    2. `python3 results/v9/build_manifest_v9.py --ours-stock-m4 results/v9/retime-m4/results/wt-v9/results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r` (add `--of-retimed-m2 DIR` only if lab-2's control says RE-TIME).
+       The lab-4-only dry run gave headline 11.17× (do not quote); the only perf FAIL is stock np 4 spread.
+    3. Stage lab-2's records: `python3 results/v9/stage_records.py m2`, write notes, run `redact_host.py`, then the `/home/` → `~` replacement (see the python one-liner pattern in this session), then grep. Register `v9-timing-lab-12900k-2` and `v9-np8-lab-12900k-2`.
+    4. Register the card `scorecard-v9-d1-levers-ofhyg` with notes and disclosures:
+       - d1 thermal STOP and the lab-2 substitution;
+       - the 483/484 parse failure;
+       - the re-time and the lab-2 amendment;
+       - the spread failure and the prediction miss.
+    5. Message orch.
+    - Do NOT propose a subset or re-scored card.
+- **A-055 / v11: DONE.** Asked orch to set A-055 done (05:57).
 - **Frozen → blocked:** A-057 (#173 draft), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
+- A-059 (harness run length) is open, after the freeze. Note added: 19 s runs were still bimodal.
 
 ## Next
-1. v9: when 490 ends, gates; when 486 and 491 end, the card + the np 8 record → orch.
-2. v11 docs PR after #177 is accepted.
-3. Then /wrap, and stop starting new work (self-wake stays; check only messages and reviews).
+1. v9 card (steps above) → orch.
+2. Then /wrap, and stop starting new work (self-wake stays; check only messages and reviews).
 
 ## Things the other agent should know
 - restart.txt has 3 lines since #170: parse line 1 only.
-- Timestamps: run `date -u` before drafting a message. Three corrections were needed today.
+- Timestamps: run `date -u` before drafting a message.
+- Remote paths in records: `redact_host.py` does not replace `/home/<user>`; replace it with `~` before `run add`.
