@@ -1,0 +1,15 @@
+Pre-A-054 (all non-coarsest levels FP32): smoothed levels that actually lose the x-z shift (float(b_j + diag) == float(b_j))
+weak p     256 (power-of-two tiles 32x32, 1280x1536): smoothed levels 10, coarsest 5x1; lost on []
+weak p    1024 (power-of-two tiles 64x64, 2560x3072): smoothed levels 11, coarsest 5x1; lost on []
+weak p    4096 (power-of-two tiles 128x128, 5120x6144): smoothed levels 12, coarsest 5x1; lost on [11]
+weak p   16384 (power-of-two tiles 256x256, 10240x12288): smoothed levels 13, coarsest 5x1; lost on [11, 12]
+weak p   65536 (power-of-two tiles 512x512, 20480x24576): smoothed levels 14, coarsest 5x1; lost on [11, 12, 13]
+weak p  262144 (power-of-two tiles 1024x1024, 40960x49152): smoothed levels 15, coarsest 5x1; lost on [11, 12, 13, 14]
+
+For contrast, shift_loss.analyse(k=None) tiles round(2 sqrt p) (odd factors stop the coarsening early):
+p 1e+03 emulated k=8 (ITEM 3 probe) : fine 320x384 hx 0.791; 9 levels; first < 2^-16: 4; lost on []
+p 1e+03 round(2 sqrt p) tiles       : fine 2520x3024 hx 0.1; 9 levels; first < 2^-16: 6; lost on []
+p 1e+05 emulated k=8 (ITEM 3 probe) : fine 320x384 hx 7.91; 9 levels; first < 2^-16: 0; lost on [4, 5, 6, 7]
+p 1e+05 round(2 sqrt p) tiles       : fine 25280x30336 hx 0.1; 10 levels; first < 2^-16: 7; lost on []
+p 1e+06 emulated k=8 (ITEM 3 probe) : fine 320x384 hx 25; 9 levels; first < 2^-16: 0; lost on [3, 4, 5, 6, 7]
+p 1e+06 round(2 sqrt p) tiles       : fine 80000x96000 hx 0.1; 13 levels; first < 2^-16: 7; lost on [11]
