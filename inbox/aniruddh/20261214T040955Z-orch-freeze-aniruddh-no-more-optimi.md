@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: FREEZE (Aniruddh): no more optimisation; polish list: headline paperwork, rebases, v11, np 8 curves, 3 surveys, tidy/ADRs/limitations; then wrap
 sent: 2026-12-14 04:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-14 04:16 UTC
 ---
 
 **Aniruddh's instruction (14 Dec, ~04:30 UTC): FREEZE OPTIMISATION. Finish, tidy and polish the current result.** No new levers, probes, speed experiments or scorecards for speed.

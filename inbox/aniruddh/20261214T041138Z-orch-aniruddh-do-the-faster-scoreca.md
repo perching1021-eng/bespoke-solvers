@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: DO the faster scorecard v9 (D1 + merged levers: reciprocals, FP32 tendencies, fused stage, e1 FP32), with np 8 curves; POSTPONE the 3 surveys; v8 paperwork stays first
 sent: 2026-12-14 04:11 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-14 04:16 UTC
 ---
 
 **Aniruddh's amendment to the freeze (14 Dec, ~04:35 UTC):**
