@@ -1,7 +1,7 @@
 # Performance ledger: what was gained, and through what (O-018)
 
 _O-018. First full version 2026-12-12 18:20 UTC. orch built Aniruddh's PDF from it at ~10:52 UTC 14 Dec (v9 headline); edits after that are
-corrections from the external re-audit of main @ 88c9bb35 (14 Dec, A-060). Every number cites a
+corrections from the external re-audit of main @ 88c9bb35 (14 Dec, A-060), and §7, its bug-fix batches. Every number cites a
 run record in the same row. (No row is left marked **record: MISSING**: each such number was registered or dropped on 13 December,
 before the PDF.)_
 
@@ -37,6 +37,8 @@ before the PDF.)_
   - Under the new procedure pimpleFoam's median time per step moved by −0.7 % (x16 np 1) to +2.25 % (x16 np 4) on lab-4, and by −1.5 % (x16 np 1)
     to +3.6 % (x4 np 1) on lab-2: slower at 16 of the 18 points, faster at x16 np 1 on both machines (per point, attempt 2 against attempt 1,
     from the two cards' manifests). Ours at x16 np 4 ran 1.2 % slower on lab-4 and 0.2 % faster on lab-2.
+- **After the external re-audit's bug fixes (§7)** the headline stands. Batches A, B, D, E and F leave it unchanged (bitwise, or re-scored with the same
+  verdict and speedups). Batch C's corrected CFL definition would cut Δt by 7.38 % at `time.cfl=1.0`. The target is Aniruddh's decision; until then v9a2 stays the headline.
 - **Previous headline: v8** (`scorecard-v8-ofhyg`, Aniruddh ~04:15 UTC 14 Dec): 9.13× (d1) / 9.22× (lab-4) vs fair timing, still CLAIMABLE and replicated.
 - **"Fair timing"** (external review ITEM 1, records `item1-ofhyg-retime-d1`, `item1-ofhyg-retime-m4`): the tutorial's settings and
   numerics, timed without the tutorial's per-step `fieldAverage1` function object, with `runTimeModifiable false`, and with the log written
@@ -645,6 +647,24 @@ fluctuation error from the wall-shear error:
   - In own units the $U^+$ error moves by about 0.0024 per unit of $\mathrm{Re}_\tau$, against a halves' σ of about 0.001–0.002. The
     refinement test on $U^+$ therefore mostly measures how much $u_\tau$ drifts between meshes ([`cell-ratio.md`](cell-ratio.md)). This
     risk is in A-036's pre-registered predictions.
+
+## 7. External re-audit of main @ 88c9bb35: the bug-fix batches (14 Dec)
+
+**The instruction** (Aniruddh ~11:20 UTC 14 Dec, relayed by orch at 11:23):
+- bug fixes only: no new levers and no default flips, so A-046, A-050 and A-051 stay opt-in;
+- each claim verified first, and `REJECTED:` with evidence if it is false;
+- one regression test per fix, failing before the fix and passing after;
+- solver PRs bitwise on the headline configuration: `restart.bin` identical to main on D1 60×50×48, 40 steps, v9 keys and default keys, np 1 and 4. Batch C is exempt.
+
+| batch (task, PR) | what changed | verdict | effect on the headline (record) |
+|---|---|---|---|
+| A (A-061, #190; A9 docs #194) | solver correctness: W-cycle FP64 hand-off rhs ring, one cell in $y$, teardown guards, atomic restart pair, telemetry, `fbuf` stride, extrapolated guess, wisdom overflow; A9 model limits documented, code unchanged | fixed, each with a test. REJECTED: the top-wall defect spike and A2's null-vector item. A6 kept as hardening | none: `restart.bin` bitwise ×4 vs main |
+| B (A-062, #188, protected; ADR note #191) | `score.py`, `compare.py`: halves in their own wall units; refinement growth counts only when resolved, else INCOMPLETE; $\mathrm{Re}_\tau$ and window checked on the hold-out and refined runs; spread on time per step; `expanduser` | fixed; B2 and B7 stay proposals | v8-ofhyg and v9a2 re-scored on the same records: both still CLAIMABLE, speedups unchanged (`a062-rescore-v8-v9a2`) |
+| C (A-063, #196, open) | C1a: `cfl()` becomes pimpleFoam's per-cell Courant number, symmetric in $y$ (the old form scored a mirrored field 7.4 % higher). C1b: explicit-diffusion limit. C3: the face statistic's $v'$ interpolated to the centres as an rms, not a variance. C2: WALE's $+10^{-15}$ | C1 and C3 verified. C2 REJECTED: it is OpenFOAM's own `small`, kept so both codes run the same LES model | **pending**. At `time.cfl=1.0`, $\Delta t$ falls by 7.38 % (`a063-c1-dt-check-lab-12900k-4`); time per step is not expected to move (no extra exchange or reduction). C1b does not bind (0.24 vs 2.51). C3 moves only $\varepsilon_{v_\text{rms}^+}$: +0.0006, +0.0003, +0.0002 on v9's base, refined and hold-out runs (`a063-c3-vrms-desk-rescore`). The gate re-runs are held: the CFL target is Aniruddh's decision (orch 12:53 UTC). Option 1, keep 1.0: gates plus a v9.1 re-time. Option 2, a target that keeps today's $\Delta t$. Option 3, document only. A re-time needs two idle machines of the same model |
+| D (A-064, #193, protected; D3 #195) | `bench/model`: weak reference tilings the solver accepts (nearest legal $q$); the coarsest level's ghost exchange counted. D3 (`structure` into the spec) folded into v11b | fixed | PROJECTED only. v11.1 (`o017-layout-projection-v11-1`) moved weak $3\cdot10^4$–$3\cdot10^5$ by −0.60 % to −0.16 % and every other point by under 0.5 %. Decision B still PASSes |
+| E (A-065, #189) | `bench/mpicount`: `MPI_Sendrecv` counts its receive side, including a `MPI_PROC_NULL` destination with a valid source | fixed | none (a counting tool) |
+| F (A-066, #192, approved) | tests portable to MPICH, the ctest `-j` race, v9 golden tests, unknown config keys rejected, OpenMP claims made honest; `core::abortAll` so every rank prints why it aborts (under MPICH the reason was lost) | fixed. REJECTED in part: F1's cause (MPICH's Hydra accepts `--map-by :OVERSUBSCRIBE`) | none: `restart.bin` bitwise ×4 vs main |
+| G (A-060, #187) | factual corrections to this ledger and the T-020 draft | done | none |
 
 ## Gaps before the PDF
 - **At scale on the headline mesh and configuration (v11b):** later. v11 is on v7's mesh and calibration; D1 with v9's levers needs a lab calibration on its blocks with v10's
