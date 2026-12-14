@@ -40,23 +40,10 @@
 > statistic (disclosed, §1). Refinement: it passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5). On 14 December Aniruddh chose
 > v8's mesh for the headline (top). The v7 card is **CLAIMABLE, replicated: 15.39× and 15.93× at x16 on 4 cores** (disagreement 3 %). The jump
 > from v6 is mostly the mesh, not new code (§1). The pre-registered prediction, 11.9× / 12.2×, missed on the fast side. At scale, on
-> the same mesh (projection v10 on the current main; PROJECTED, network ASSUMED, O-002 open), the ratio is 12.7× at $10^3$ ranks,
-> falling to 4.7× / 5.2× at $10^5$ / $10^6$ (strong), and 11.0×, flat (weak) (§1, §5). Node placement (A-038) is not credited in it.
-> **Caveat (external review ITEM 3):** at $p \gtrsim 10^5$ the mixed multigrid as built does not converge at the weak problem's
-> coarse spacing (`item3-fp32-coarse-shift-probe`; the fix, A-054, is pending), so the $10^5$–$10^6$ points describe a solver
-> that would not converge there until the fix lands. The note stays until projection v11.
->
-> **Caveat (projection model, A-055 audit):** the model's multigrid terms for ours were checked against the hierarchy the solver actually
-> builds (records `a055-k0-doublecount-desk`, `a055-mg-real-hierarchy-desk`). Three errors were found:
-> - it counts levels as if all three directions were coarsened;
-> - it charges the multigrid's own collectives twice (21 of the 25 per step measured on 4 ranks are its agglomeration gathers and scatters
->   and its per-solve reduction);
-> - its face series ignores agglomeration, which keeps coarse-level faces from shrinking.
->
-> Fitted on the real hierarchy, the projected strong-scaling ratio is 4.97–5.83× at $10^5$ and 4.61–7.08× at $10^6$ (v10: 4.72× and 5.17×),
-> and weak is 11.2–11.5× (v10: 11.0×) (PROJECTED). The range depends on how the bytes of coarse levels, which run on few ranks per node,
-> share a node's bandwidth. Ours stays ahead and passes the asymptotic criterion at both ends. The numbers in this report stay v10's until
-> projection v11.
+> the same mesh (projection v11, which corrects the model's multigrid terms for ours after the external review; PROJECTED, network
+> ASSUMED, node size ASSUMED, O-002 open; based on v7's mesh calibration), the ratio is 13.0× at $10^3$ ranks, then 5.4× / 6.2× at
+> $10^5$ / $10^6$ (strong), and 11.6×, flat (weak) (§1, §5). Node placement (A-038) is not credited in it. v10 (12.7×, 4.7× / 5.2×,
+> 11.0×) is kept alongside. A re-projection on the headline mesh is a later item.
 >
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
@@ -200,24 +187,33 @@
 - **Measured, single machine: 1.26× vs stock tutorial OpenFOAM (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
-- **PROJECTED, network ASSUMED (O-002 open), vs stock tutorial OpenFOAM, on scorecard v7's mesh: ours stays well above pimpleFoam at every projected core count**
-  (`o017-layout-projection-v10` on the current main; v9 on v7's own binary; §5).
-  - **Strong scaling** (10⁹ pimpleFoam cells): 12.7× at $10^3$ ranks, falling to 4.7× / 5.2× at $10^5$ / $10^6$ (v9: 12.5×, 4.4× / 4.8×).
-  - **Weak scaling** (4 boxes per rank): 11.0×, flat (v9: 10.7×).
-  - **What v10 credits:** only A-039 stage 1 (fewer multigrid messages, measured with mpicount). **Node placement (A-038, −71 %
-    off-node messages) is NOT credited**: the model has no on-node fraction that applies to both codes. Compute-only, v10 gives 15.1×.
+- **PROJECTED, network ASSUMED, node size ASSUMED (O-002 open), vs stock tutorial OpenFOAM, on scorecard v7's mesh and its calibration:
+  ours stays well above pimpleFoam at every projected core count** (`o017-layout-projection-v11`, accepted by orch 2026-12-14; v10 and
+  v9 kept alongside; §5). A re-projection on the headline mesh (D1) is a later item.
+  - **Strong scaling** (10⁹ pimpleFoam cells): 13.0× at $10^3$ ranks, falling to 5.4× / 6.2× at $10^5$ / $10^6$ (v10: 12.7×,
+    4.7× / 5.2×; v9: 12.5×, 4.4× / 4.8×).
+  - **Weak scaling** (4 boxes per rank): 11.6×, flat (v10: 11.0×; v9: 10.7×).
+  - **What v11 changes:** the model's multigrid terms for ours, after the external review: messages and bytes from the hierarchy the
+    solver actually builds, on the busiest rank; its collectives counted once; and A-054's FP64 levels charged. v11 was pre-registered,
+    and every primary prediction hit. How the coarse levels' bytes share a node's bandwidth is the one modelling choice. Charging them
+    in full (the sensitivity row) gives 4.5× / 5.3× strong at $10^5$ / $10^6$ and 11.3× weak.
+  - **What v10 credited:** only A-039 stage 1 (fewer multigrid messages, measured with mpicount). **Node placement (A-038, −71 %
+    off-node messages) is NOT credited** in any version: the model has no on-node fraction that applies to both codes. Compute-only,
+    v10 gives 15.1×.
   - **v9's compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block, each code's projected
     compute matches its measured desktop step within 3 %. The network is 37 % of ours' projected step against 11 % of pimpleFoam's,
     because ours computes 11× faster, so the same network costs it a larger share.
-  - **Under stress:** with ours' latency exposure doubled (2.0), strong is 3.15× at $10^6$.
-  - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, both networks, weak and strong): **8 of 8 cells pass** in v9 and in
-    v10 (strong $R(10^6)/R(10^5)$ = 5.17/4.72 = 1.09). The bisection
-    network charges only all-to-all traffic, so for these halo-only codes it is not independent evidence.
-  - **Caveat on $p \gtrsim 10^5$ (external review ITEM 3, record `item3-fp32-coarse-shift-probe`):** the projections assume that the
-    mixed multigrid converges at large $p$ as it does on the desktop meshes. On the weak problem's coarse levels FP32 loses the
-    $x$-$z$ shift. In the emulated weak problem the mixed 2-cycle residual equals FP64's up to $10^4$. At $10^5$ it stalls from
-    cycle 5. At $10^6$ it is 256× / 1331× FP64's ($N_y$ 50 / 76), and further cycles diverge. Decision B's $10^5$ and $10^6$ cells
-    therefore hold only once the fix lands: A-054, FP64 for those levels, bitwise on the scorecard meshes. The note stays until v11.
+  - **Under stress (v9):** with ours' latency exposure doubled (2.0), strong is 3.15× at $10^6$.
+  - **Decision B** ($R(10^6) \ge 1$ and $R(10^6)/R(10^5) \ge 0.85$, weak and strong): **passes in v11** (strong 6.21 and
+    6.21/5.42 = 1.15; weak 11.57 and 0.99; injection network) and in the raw-bytes sensitivity. It also passed in v9 and v10 on both
+    networks. The bisection network charges only all-to-all traffic, so for these halo-only codes it is not independent evidence; v11
+    reports injection only.
+  - **pimpleFoam's collectives grow with $p$ in measurement** (Allreduce per step 417 → 878 from 4 to 64 ranks, `a055-k0p-m2`). v11
+    keeps them fixed, which is generous to pimpleFoam. Extrapolating the growth puts ours further ahead (strong 25.7× and 112× at
+    $10^6$ under two fits; extrapolations).
+  - **ITEM 3 is closed** (external review; `item3-fp32-coarse-shift-probe`): without A-054 the mixed multigrid would not converge at
+    the weak problem's $10^5$–$10^6$ coarse spacing. A-054 (merged) runs those levels in FP64 and restores FP64's residual on the probe
+    (1.000×, `a054v2-check-d1`), bitwise on the scorecard meshes. v11 charges those levels.
   - The model, pimpleFoam's calibration and the network are v8c's. Ours is re-calibrated on blocks of the new mesh spacing (lab-2,
     `o017-v9-calib-lab-12900k-2`), and the calibration is 1–12 % conservative against v7's own timing records.
 - **Earlier, PROJECTED (vs stock tutorial OpenFOAM) on the 60×76×90 mesh of scorecards v2–v6 (it does not describe v7): with the FFT pressure solve of scorecard v2, ours is slower than pimpleFoam at target scale. With
@@ -513,7 +509,35 @@ step, and ours' multigrid latency exposure 1.137 (re-measured on the new mesh at
   same efficiency-versus-time point as below: ours' step is so short that the network's share grows.
 - **The next bottleneck at scale is the network** (§7), not compute.
 
-**Projection v10 (primary for the current main)** (`o017-layout-projection-v10`, calibration `o017-v10-calib-lab-12900k-2`; orch
+**Projection v11 (primary; A-055)** (`o017-layout-projection-v11`; model PR #177; accepted by orch 2026-12-14 05:09 UTC). PROJECTED,
+network ASSUMED, node size ASSUMED (48 ranks per node); vs stock tutorial OpenFOAM. It is **based on v7's mesh (40×50×48) and its
+calibration** (v10's inputs). A re-projection on the headline mesh D1 needs a lab calibration and is a later item (v11b).
+
+v11 is v10 with the external review's three fixes to the model's multigrid terms for ours:
+- messages and bytes come from the hierarchy the solver actually builds (replicated and tested against it), on the busiest rank,
+  agglomeration included, with A-054's FP64 levels charged twice the bytes;
+- the multigrid's own collectives are counted once;
+- Decision B is reported on the injection network only, because in v10 the bisection row equalled it by construction.
+
+It was pre-registered (`results/a055/prereg-v11.md`), and every primary prediction hit.
+
+| PROJECTED cost ratio, v11 | $10^3$ | $3\cdot10^3$ | $10^4$ | $3\cdot10^4$ | $10^5$ | $3\cdot10^5$ | $10^6$ cores |
+|---|---|---|---|---|---|---|---|
+| **strong (primary: node share)** | **13.02×** | **11.87×** | **7.88×** | **7.40×** | **5.42×** | **5.78×** | **6.21×** |
+| **weak (primary)** | **11.55×** | **11.62×** | **11.60×** | **11.70×** | **11.67×** | **11.68×** | **11.57×** |
+| strong, raw bytes (sensitivity) | 12.92× | 11.63× | 7.52× | 7.10× | 4.47× | 4.56× | 5.27× |
+| strong, vs fair-timing pimpleFoam | 12.44× | 11.37× | 7.59× | 7.19× | 5.34× | 5.74× | 6.20× |
+
+- **The one modelling choice:** the bytes of coarse multigrid levels that run on a few ranks per node. Node share (primary) weights them by
+  the share of a node's ranks still active; raw charges them in full. Raw depends on how the mesh tiles: on a 1024 × 1024 grid it would be
+  lower than on the pre-registered tiling. The record discloses this, and three tiling implementations that were tried.
+- **What bounds ours (strong):** compute to $10^4$ ranks, network bandwidth at $3\cdot10^4$–$10^5$, latency from $3\cdot10^5$. Weak
+  stays compute-bound throughout.
+- **Decision B:** PASS on the primary and on raw (strong $R(10^6)/R(10^5)$ 1.15 and 1.18; weak 0.99 and 0.98).
+- **pimpleFoam's collectives are held fixed** at the 4-rank count, which is generous to it: measured, they double from 4 to 64 ranks
+  (`a055-k0p-m2`).
+
+**Projection v10 (kept alongside v11; primary for main until v11)** (`o017-layout-projection-v10`, calibration `o017-v10-calib-lab-12900k-2`; orch
 accepted 2026-12-13 15:43 UTC). v9's model, unchanged; ours re-calibrated on main d5b3e50 (A-039 stage 1), and the multigrid halo term
 scaled by the measured message and byte ratios (sends 7.12 of 8, bytes 6.92 of 8).
 
