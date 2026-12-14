@@ -24,5 +24,6 @@ cells with the real box length, so a fine spacing of 0.8–25).
   p = 4096 (1 level) to 2.6e5 (4 levels). That is earlier than the probe's 1e5. Whether convergence degrades at 4096 is untested.
   - Tilings with odd factors (round(2√p): 25280 = 2^6·5·79) stop coarsening early and lose rows only at $10^6$, on one level.
   - Either way A-054 v2's per-level rule covers them.
-  - The T-020 / ledger ITEM 3 caveat ("at p ≳ 1e5 … until the fix lands") should say "at large p (from about 4e3 on power-of-two
-    tilings)" until #168 merges. After that it can be replaced by this result.
+  - The T-020 / ledger ITEM 3 caveat ("at p ≳ 1e5 … until the fix lands") stays as written: the measured convergence failure is at
+    ≳ 1e5 (emulated meshes with 4–5 lost levels; the power-of-two meshes lose 3–4 there). Optionally add that rows are lost from about
+    4e3 with unknown effect. After #168 merges, the caveat can point to this result (FP64 from level 7, +0–3 % bytes at node share).
