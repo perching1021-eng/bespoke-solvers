@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:19 UTC (aniruddh)_
+_Updated: 2026-12-14 00:28 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -43,20 +43,23 @@ No change to defaults, cards or the headline unless stated.
   step branch/main 1.0009. mpicount old vs new: 514 self-messages per rank at x16 np 4 (desktop auto grid 1x1x4: momentum x halo,
   20/step; −4.5 % Isend, −7 % bytes); in-place Gather/Scatter bytes halved; pimpleFoam unaffected. Item for A-055 noted (calibrations
   fitted from old send counts). Messaged orch 23:16.
-- **A-055 read-only audit (desk, no repo change; notes `results/a055/audit.md`)**: two v10 model errors in ours' multigrid, opposite in sign.
-  - Item 1 (`a055-mg-levels-audit-desk`): levels counted for 3-D coarsening; ours is x-z only, so at scale v10 is 1–3 levels short
-    (weak) and 2 short (strong: 13 vs 11). This flatters ours.
-  - Item 2 (`a055-k0-doublecount-desk`): k0 = 25 per step at np 4 is 7 Allreduce + 9 Gather + 9 Scatter. The Gather / Scatter calls are
-    the MG agglomeration, and 3 of the Allreduce are the MG solve's own reduction; the MG branch charges both again. This penalises ours.
-  - Results:
-    - item 1 alone: strong R(1e6) 4.79;
-    - item 2 alone: 6.04;
-    - both: strong **4.84 / 5.53** at 1e5 / 1e6 (v10 4.72 / 5.17), weak **10.98** (10.99).
-    - Decision B PASS everywhere.
-  - Scripts: `results/a055/v10_k0_sens.py` (env FIX_K0, FIX_LEV); latency breakdown `results/o013/v10_lat_breakdown.py`.
-  - Sent to orch 00:13 and 00:19 with the ask to forward the review's three MG formula items verbatim.
-  - Caveat drafts (T-020, ledger, morning) carry both items.
-  - A-010 (lagged CFL) is worth under 1 % at 1e6: not started.
+- **A-055 read-only audit (desk, no repo change; notes `results/a055/audit.md`, plan `results/a055/v11-plan.md`)**: v10's MG terms for
+  ours checked against the solver's real hierarchy.
+  - **Method:** `results/a055/hier_np4.py` replicates PoissonMG with agglomeration (it matches the measured Gather 1.5 / 1 per cycle).
+    At np 4 it fits 5.89 msgs per cycle × level × neighbour (±4 %) and 25.5 B per cycle × level face cell.
+  - Item 1, levels: 3-D in the model vs x-z in the solver. Its first sensitivity (`a055-mg-levels-audit-desk`, strong 1e6 4.79) is
+    **superseded**: H must be re-fitted with the levels.
+  - Item 2, `a055-k0-doublecount-desk`: k0 = 25 at np 4 = 7 Allreduce + 18 agglomeration Gather / Scatter; 3 of the Allreduce are MG's.
+    The MG branch charges them again.
+  - Item 3, `a055-mg-real-hierarchy-desk`:
+    - the model over-counts ours' MG msgs by 5–25 % at scale;
+    - bytes are 0.71–0.88× the model's at node share, but up to 2.9× at strong 1e6 raw.
+  - With item 2: strong 1e5 / 1e6 **4.97 / 4.61 (raw) to 5.83 / 7.08 (node share)**, weak 11.16–11.50. v10 (4.72 / 5.17 / 10.99) is
+    inside. Decision B PASS at both ends.
+  - Sent to orch 00:13, 00:19 and 00:30 (correction). Asked them to forward the review's three MG formula items verbatim.
+  - Drafts (T-020, ledger, morning) carry the bracket.
+  - A-010: under 1 % at 1e6, not started.
+  - Housekeeping: A-036 and O-019 → review (work done; orch to close).
 
 ## Waiting on orch
 - Reviews: #164, #165, #166 (protected; CI now green), #167, #168, #170 (A-056). Post-review of kb #171.
