@@ -303,7 +303,7 @@ void Channel::step() {
             t1 = MPI_Wtime();
         }
         if (P_.fusedStage) {   // A-051 (opt-in): rhs and the update below in one sweep (channel_rhs.cpp)
-            fusedStage(gam[s], zet[s], a, dt);
+            fusedStage(gam[s], zet[s], a, dt, s == 2);
             timers.rhs += MPI_Wtime() - t1;
         } else {
             const bool f32 = P_.tendencyFp32;   // A-046 (opt-in): the tendencies stored in FP32, the arithmetic below still FP64

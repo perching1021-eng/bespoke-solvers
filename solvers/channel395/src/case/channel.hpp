@@ -116,7 +116,8 @@ private:
     template <bool Recip, class Sink>
     void rhsT(Sink& out);              // rhs's body (channel_rhs.cpp); Recip: A-049's reciprocals (Params::momentumReciprocal);
                                        // out.rowAt(c, j, k): where row (j, k) of component c goes; out.planeDone(k) after plane k
-    void fusedStage(double gs, double zs, double a, double dt);   // A-051: rhs + RK update of stage (gam, zet) = (gs, zs) in one sweep
+    void fusedStage(double gs, double zs, double a, double dt, bool last);   // A-051: rhs + RK update of stage (gam, zet) = (gs, zs)
+                                                                             // in one sweep; A-057: last = the step's final stage
     void updateNutRows();              // A-034: updateNut's arithmetic by rows under omp simd (channel_sgs.cpp)
     double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
     double whi(int j) const { return whi_[j + 1]; } // ... and of cell j
