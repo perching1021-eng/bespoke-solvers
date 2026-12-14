@@ -514,6 +514,57 @@ static int run(int argc, char** argv) {
         report(d, "2-deep ghosts, one exchange per sweep (A-041) = 1-deep, bitwise, fewer exchanges", same && fewer, buf);
     }
 
+    // 3k. A-053: the first fixed cycle's correction kept in FP32 (e1Fp32; mixed, zero guess, 2 fixed cycles) gives bitwise the result
+    // of forming the FP64 phi = 0 + e1, with the same exchanges (that one in FP32: fewer halo bytes where it has MPI neighbours). Every
+    // mixed mode: fused or two-pass smoothing, V- and W-cycles, with and without ghostInterp, 1- and 2-deep ghosts. Two solves with
+    // different rhs per solver, so the second runs on the swapped arrays. A warm start or a tolerance never takes the path (3a-3j).
+    {
+        bool same = true;
+        double worst = 0, tot[2] = {0, 0}, byt[2] = {0, 0};
+        Field r2(d.n);
+        for (int k = 0; k < d.n[2]; ++k)
+            for (int j = 0; j < d.n[1]; ++j)
+                for (int i = 0; i < d.n[0]; ++i) r2(i, j, k) = 0.5 * r(i, j, k) - 0.25 * r(i, j, d.n[2] - 1 - k);
+        for (int mode = 0; mode < 16; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = true;
+            f.fusedSmooth = mode % 2 == 0;
+            f.fuseMinBytes = 0;
+            if ((mode / 2) % 2 == 1) f.gamma = 2;
+            f.ghostInterp = (mode / 4) % 2 == 0;
+            f.caSmooth = mode / 8 == 1;
+            MgOptions f0 = f, f1 = f;
+            f0.e1Fp32 = false;
+            f1.e1Fp32 = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls, b0 = stats.haloBytes;
+            s0.solve(r, p0);
+            s0.solve(r2, q0);
+            const long g1 = stats.haloCalls, b1 = stats.haloBytes;
+            s1.solve(r, p1);
+            s1.solve(r2, q1);
+            const long g2 = stats.haloCalls, b2 = stats.haloBytes;
+            tot[0] += double(g1 - g0);
+            tot[1] += double(g2 - g1);
+            byt[0] += double(b1 - b0);
+            byt[1] += double(b2 - b1);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            if (e != 0) std::printf("info: A-053 mode %d rank %d: difference %.1e\n", mode, d.rank, e);
+            same = same && e == 0;
+        }
+        const double c0 = gSum(tot[0], d), c1 = gSum(tot[1], d), y0 = gSum(byt[0], d), y1 = gSum(byt[1], d);
+        const bool fewer = d.dims[0] * d.dims[2] > 1 ? y1 < y0 : y1 == y0;
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; exchanges with MPI %.0f vs %.0f; halo bytes %.0f FP32 e1 vs %.0f)", worst,
+                      c1, c0, y1, y0);
+        report(d, "first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges", same && c0 == c1 && fewer,
+               buf);
+    }
+
     // 3j. A-043: merge groups of at least 4 per direction (aggGroup 4) instead of the smallest divisible group: the same hierarchy
     // and arithmetic on fewer agglomeration steps, so 2 fixed cycles from zero and warm solves to a tolerance give the default's
     // result (FP64 and mixed; V- and W-cycles), with the same cycle counts, and the 1-rank solver's up to round-off (3b).
@@ -559,6 +610,77 @@ static int run(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, " (largest difference %.1e; agglomeration steps on rank 0: %d with aggGroup 4 vs %d)", worst,
                       st[1], st[0]);
         report(d, "merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps", same && fewer, buf);
+    }
+
+    // 3l. A-054 (external review ITEM 3): the levels whose x-z shift FP32 cannot carry run in FP64. (i) This mesh has none (fp64From
+    // -1), so every mixed solve above takes the code path as before. (ii) The weak problem at large p, emulated by scaling dx and dz
+    // by s so that level 0's ratio 2 (cx + cz) / max |b_j| is 2 x mg_fp64_shift (coarser levels fall below it): a hand-off level
+    // exists (on rank 0, which holds the whole chain; a rank whose chain ends before it never visits it); the mixed residual after 2 and 8 cycles is within 1.5x and 4x of FP64's; 2 fixed mixed cycles give the 1-rank
+    // solver's result on this layout (the FP64 levels' halos match on every rank). Without the fix (mg_fp64_shift 0) the residuals
+    // are printed for information. (iii) mg_fp64_shift 1 puts level 0 below it: mixed off, bitwise the FP64 solver's result.
+    {
+        double bmax = 0;
+        for (double v : b) bmax = std::max(bmax, std::fabs(v));
+        MgOptions f;
+        f.tol = 0;
+        f.maxCycles = 2;
+        f.warm = false;
+        MgOptions fm = f;
+        fm.mixed = true;
+        PoissonMG m0(d, dx, dz, a, b, c, fm);
+        const bool none = m0.fp64From() == -1 && m0.mixed();
+        const double s = std::sqrt(2.0 * (1.0 / (dx * dx) + 1.0 / (dz * dz)) / (bmax * 2.0 * fm.fp64Shift));
+        const double sx = s * dx, sz = s * dz;
+        auto relres = [&](bool mixed, double shift, int cycles, int* from) {   // residual after exactly `cycles` cycles from zero
+            MgOptions o2;
+            o2.tol = 1e-300;
+            o2.maxCycles = cycles;
+            o2.warm = false;
+            o2.mixed = mixed;
+            o2.fp64Shift = shift;
+            PoissonMG m(d, sx, sz, a, b, c, o2);
+            Field q(d.n);
+            m.solve(r, q);
+            if (from) *from = m.fp64From();
+            return m.lastResidual();
+        };
+        int from = -2, from0 = -2;
+        const double d2 = relres(false, 0, 2, nullptr), d8 = relres(false, 0, 8, nullptr);
+        const double x2 = relres(true, fm.fp64Shift, 2, &from), x8 = relres(true, fm.fp64Shift, 8, nullptr);
+        const double o2r = relres(true, 0, 2, &from0), o8r = relres(true, 0, 8, nullptr);
+        if (d.rank == 0)
+            std::printf("info: A-054 dx, dz x %.1f: residual after 2 / 8 cycles: FP64 %.3e / %.3e, mixed %.3e / %.3e (FP64 from "
+                        "level %d), mixed without the fix %.3e / %.3e\n", s, d2, d8, x2, x8, from, o2r, o8r);
+        const bool conv = (d.rank != 0 || from > 0) && from0 == -1 && x2 <= 1.5 * d2 && x8 <= 4.0 * d8 + 1e-15;
+        // layout independence of the hand-off: 2 fixed mixed cycles here = the 1-rank solver's
+        MgOptions fs = fm;
+        PoissonMG mx(d, sx, sz, a, b, c, fs);
+        Field pmx(d.n);
+        mx.solve(r, pmx);
+        const Decomp dS = makeDecomp(MPI_COMM_SELF, chan::sizes(g), {true, false, true}, {1, 1, 1});
+        Field ptS(dS.n), rS(dS.n), pS(dS.n);
+        ptS.setInterior([&](int i, int j, int k) { return noise(i, j, k); });
+        exchange({&ptS}, dS);
+        chan::applyPressureLaplacian(ptS, rS, g, dS);   // compatible for any dx, dz: the left null vector is constant in x and z
+        PoissonMG ms(dS, sx, sz, a, b, c, fs);
+        ms.solve(rS, pS);
+        const std::vector<double> gS = toGlobal(pS, dS);
+        double sc = 0;
+        for (double v : gS) sc = std::max(sc, std::fabs(v));
+        const double el = maxAbsDiff(pmx, d, gS) / sc;
+        // (iii) level 0 below the threshold: the FP64 solve
+        MgOptions all = fm;
+        all.fp64Shift = 1.0;
+        PoissonMG ma(d, dx, dz, a, b, c, all), md(d, dx, dz, a, b, c, f);
+        Field pa(d.n), pd(d.n);
+        ma.solve(r, pa);
+        md.solve(r, pd);
+        const double e0 = maxAbsDiff(pa, d, toGlobal(pd, d));
+        std::snprintf(buf, sizeof buf, " (this mesh: %s; scaled: FP64 from level %d, 2-cycle residual %.2fx FP64, 1-rank difference "
+                      "%.1e; level 0 below: mixed %s, difference %.1e)", none ? "no FP64 level" : "AN FP64 LEVEL", from,
+                      d2 > 0 ? x2 / d2 : 0.0, el, ma.mixed() ? "on" : "off", e0);
+        report(d, "FP64 levels where FP32 loses the x-z shift (A-054): none here; FP64 convergence when scaled; layout independent",
+               none && conv && el < 1e-12 && !ma.mixed() && e0 == 0.0, buf);
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.

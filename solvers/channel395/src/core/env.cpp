@@ -63,7 +63,13 @@ void Env::init(int argc, char** argv, const std::map<std::string, std::string>& 
     } catch (const std::exception& e) {
         fatal(*this, e.what());
     }
-    if (rank == 0) std::filesystem::create_directories(out_dir);
+    if (rank == 0) {   // A-056: a failure on rank 0 aborts every rank with the message (the others would wait in the barrier)
+        try {
+            std::filesystem::create_directories(out_dir);
+        } catch (const std::exception& e) {
+            fatal(*this, "cannot create the output directory '" + out_dir + "': " + e.what());
+        }
+    }
     MPI_Barrier(comm);
     log.open(rank, parse_level(cfg.get<std::string>("run.log_level", "info")), out_dir,
              cfg.get<bool>("run.log_all_ranks", false));

@@ -63,7 +63,7 @@ static int groupSize(int p, int n, int f, int gmin) {
 }
 
 double PoissonMG::spanRatio(int Nx, int Nz, double dx, double dz, int px, int pz, const MgOptions& o) {
-    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0) return 0.0;
+    if (px < 1 || pz < 1 || Nx % px != 0 || Nz % pz != 0 || o.aggGroup < 2) return 0.0;   // A-056: invalid (groupSize needs >= 2)
     const double p = double(px) * pz;
     int nx = Nx / px, nz = Nz / pz;   // this level's block per rank holding it
     double span = 0, ideal = 0;
@@ -104,9 +104,9 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     if (d.gn[2] % pz_ != 0) fail(d, "needs Nz divisible by the number of ranks across z");
     if (int(a_.size()) != Ny_ || int(b_.size()) != Ny_ || int(c_.size()) != Ny_) fail(d, "a, b, c must have Ny entries");
     if (o_.maxCycles < 1 || o_.pre < 0 || o_.post < 0 || o_.pre + o_.post < 1 || !(o_.tol >= 0) || !(o_.aniso >= 1) ||
-        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2 || o_.aggGroup < 2)
+        o_.gamma < 1 || o_.gamma > 2 || o_.maxFactor < 2 || o_.aggGroup < 2 || !(o_.fp64Shift >= 0))
         fail(d, "bad options (need mg_max_cycles >= 1, mg_pre + mg_post >= 1, mg_tol >= 0, mg_aniso >= 1, mg_gamma 1 or 2, "
-                "mg_max_factor >= 2, mg_agg_group >= 2)");
+                "mg_max_factor >= 2, mg_agg_group >= 2, mg_fp64_shift >= 0)");
 
     // The hierarchy, from the GLOBAL counts (the 1-rank rule, so it is the same on every layout): coarsen x and/or z by their
     // smallest factor while a direction's spacing is within aniso x the smallest coarsenable spacing (semi-coarsening for the
@@ -195,6 +195,19 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
     }
     xs_.assign(2 * maxFace, 0.0);
     xr_.assign(2 * maxFace, 0.0);
+    // A-054: the first level whose x-z shift FP32 cannot carry (MgOptions::fp64Shift). cx, cz and b_ are global, so every rank
+    // holding a level decides it alike (the halo messages of a level have one type on all its ranks); a rank whose chain ends
+    // early (agglomerated away) never visits the levels it does not test. The coarsest level is solved in FP64 anyway.
+    if (o_.mixed && o_.fp64Shift > 0) {
+        double bmax = 0;
+        for (double v : b_) bmax = std::max(bmax, std::fabs(v));
+        for (size_t l = 0; l + 1 < lv_.size(); ++l)
+            if (2.0 * (lv_[l].cx + lv_[l].cz) < o_.fp64Shift * bmax) {
+                fp64From_ = int(l);
+                break;
+            }
+        if (fp64From_ == 0) o_.mixed = false;   // no FP32 level left: the FP64 solve
+    }
     if (o_.mixed) {   // the FP32 hierarchy for the correction; the FP64 levels keep only the finest solution and rhs
         xsf_.assign(2 * maxFace, 0.0f);
         xrf_.assign(2 * maxFace, 0.0f);
@@ -210,6 +223,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
             F.inv = f32(D.inv);
             F.cp = f32(D.cp);
             F.tbuf = f32(D.tbuf);
+            if (fp64From_ > 0 && int(l) >= fp64From_) continue;   // A-054: the FP64 levels keep their arrays
             std::vector<double>().swap(D.res);
             std::vector<double>().swap(D.inv);
             std::vector<double>().swap(D.cp);
@@ -219,6 +233,7 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
                 std::vector<double>().swap(D.rhs);
             }
         }
+        if (e1Path()) e1_.assign(lf_[0].phi.size(), 0.0f);   // A-053
     }
     // Coarsest grid: gathered on every rank holding it and solved by Fourier in x, z + a tridiagonal solve in y per mode pair.
     const Geom& C = lv_.back();
@@ -318,6 +333,8 @@ std::string PoissonMG::describe() const {
             std::snprintf(b, sizeof b, "%s%dx%dx%d", l ? " > " : "", lv_[l].NxG, Ny_, lv_[l].NzG);
         s += b;
     }
+    if (fp64From_ == 0) s += " (FP64: level 0 below mg_fp64_shift, mixed off)";   // A-054
+    else if (fp64From_ > 0) s += " (FP64 from level " + std::to_string(fp64From_) + ", mg_fp64_shift)";
     return s;
 }
 
@@ -562,13 +579,21 @@ void PoissonMG::smoothPairCA(Level<T>& L, int c, bool exch) {
 }
 
 // One row of rhs - L phi (residual() and residualRestrict() share it, so a cell's arithmetic is the same in both; A-031).
-template <class T, class U>
-static inline void residualRow(const T* P, const T* R, U* E, int nx, long sx, long sp, T cx, T cz, T aj, T bj, T cj, bool lo,
+// S = float with T = double (A-053, residualE1()): phi = 0 + e1 held in FP32, each value read as T(0) + T(e1), which is the value
+// the FP64 phi = 0 + e1 holds, so the row's arithmetic is that of the FP64 phi.
+template <class T, class U, class S = T>
+static inline void residualRow(const S* P, const T* R, U* E, int nx, long sx, long sp, T cx, T cz, T aj, T bj, T cj, bool lo,
                                bool hi) {
+    auto p = [P](long q) -> T {
+        if constexpr (std::is_same<S, T>::value)
+            return P[q];
+        else
+            return T(0) + T(P[q]);
+    };
     for (int i = 0; i < nx; ++i) {
-        T l = cx * (P[i - 1] + P[i + 1]) + cz * (P[i - sp] + P[i + sp]) + bj * P[i];
-        if (lo) l += aj * P[i - sx];
-        if (hi) l += cj * P[i + sx];
+        T l = cx * (p(i - 1) + p(i + 1)) + cz * (p(i - sp) + p(i + sp)) + bj * p(i);
+        if (lo) l += aj * p(i - sx);
+        if (hi) l += cj * p(i + sx);
         E[i] = U(R[i] - l);
     }
 }
@@ -586,6 +611,24 @@ void PoissonMG::residual(Level<T>& L, std::vector<U>& out, int depth) {
         for (int j = 0; j < Ny_; ++j) {
             const T aj = T(a_[size_t(j)]), bj = T(b_[size_t(j)] + diag), cj = T(c_[size_t(j)]);
             residualRow(L.phi.data() + L.at(0, j, k), L.rhs.data() + L.at(0, j, k), out.data() + L.at(0, j, k), nx, sx, sp, cx,
+                        cz, aj, bj, cj, j > 0, j < Ny_ - 1);
+        }
+    toc(kResidual, tk);
+}
+
+// A-053: residual(L, F.rhs) with L.phi = 0 + e1, from e1_ (FP32; its first ghost ring exchanged in FP32, the neighbours' e1, whose
+// 0 + double() is what L.phi's exchange would bring), through residualRow, so the same rows bitwise.
+void PoissonMG::residualE1(Level<double>& L, Level<float>& F) {
+    ghosts(F, e1_, 1);
+    const double tk = tic();
+    const int nx = L.nx;
+    const long sx = L.sx, sp = L.sp;
+    const double cx = L.cx, cz = L.cz;
+    const double diag = -2.0 * (L.cx + L.cz);
+    for (int k = 0; k < L.nz; ++k)
+        for (int j = 0; j < Ny_; ++j) {
+            const double aj = a_[size_t(j)], bj = b_[size_t(j)] + diag, cj = c_[size_t(j)];
+            residualRow(e1_.data() + L.at(0, j, k), L.rhs.data() + L.at(0, j, k), F.rhs.data() + L.at(0, j, k), nx, sx, sp, cx,
                         cz, aj, bj, cj, j > 0, j < Ny_ - 1);
         }
     toc(kResidual, tk);
@@ -917,10 +960,32 @@ void PoissonMG::coarseSolve(Level<T>& C) {
         }
 }
 
+// A-054: the FP32 level l's visit done by the FP64 hierarchy. The whole arrays (ghost rings included) and the ring flags go across,
+// so the FP64 cycle starts from the state the FP32 one would have had (rhs restricted, phi zero or the last visit's) and the
+// caller's interpolation finds the ghosts it expects. FP32 values convert to FP64 exactly; phi is rounded back once per visit.
+void PoissonMG::fp64Cycle(int l) {
+    Level<float>& F = lf_[size_t(l)];
+    Level<double>& D = lv_[size_t(l)];
+    std::copy(F.rhs.begin(), F.rhs.end(), D.rhs.begin());
+    std::copy(F.phi.begin(), F.phi.end(), D.phi.begin());
+    D.phiZero = F.phiZero;
+    D.rhsRing = F.rhsRing;
+    vcycle(lv_, l);
+    std::transform(D.phi.begin(), D.phi.end(), F.phi.begin(), [](double v) { return float(v); });
+    F.phiZero = D.phiZero;
+    F.rhsRing = D.rhsRing;
+}
+
 template <class T>
 void PoissonMG::vcycle(std::vector<Level<T>>& lv, int l) {
     Level<T>& L = lv[size_t(l)];
     if (!L.active) return;   // agglomerated onto another rank: this rank waits for the correction (prolongFrom)
+    if constexpr (std::is_same_v<T, float>) {
+        if (l == fp64From_) {   // A-054: this level and the coarser ones in FP64
+            fp64Cycle(l);
+            return;
+        }
+    }
     auto timed = [&](int k, auto&& f) {   // A-020: k's exclusive time (minus the kernels timed inside f, e.g. ghosts)
         const double t0 = tic(), in0 = o_.timers ? innerSeconds() : 0.0;
         f();
@@ -1002,6 +1067,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
     // (1) with a zero guess the first FP32 cycle's rhs is converted in the copy loop; (2) its correction is assigned (0 + e) instead of
     // a zero fill and an add; (3) at fixed cycles the last cycle's phi += e is folded into the final shift and copy.
     const bool mixZero = o_.mixed && zero;
+    const bool e1 = e1Path();   // A-053: implies mixZero (no warm start)
     double rr = 0;
     for (int k = 0; k < nz; ++k)
         for (int j = 0; j < Ny_; ++j) {
@@ -1026,10 +1092,13 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
         for (int k = 0; k < nz; ++k) {
             const double* P = L.phi.data() + L.at(0, Ny_ - 1, k);
             const float* E = lf_.empty() ? nullptr : lf_[0].phi.data() + L.at(0, Ny_ - 1, k);
+            const float* E1 = e1 ? e1_.data() + L.at(0, Ny_ - 1, k) : nullptr;
             if (!pending)
                 for (int i = 0; i < nx; ++i) s += P[i];
             else if (pendingZeroBase)
                 for (int i = 0; i < nx; ++i) s += 0.0 + double(E[i]);
+            else if (E1)   // A-053: base = 0 + e1, the value the FP64 phi would hold
+                for (int i = 0; i < nx; ++i) s += (0.0 + double(E1[i])) + double(E[i]);
             else
                 for (int i = 0; i < nx; ++i) s += P[i] + double(E[i]);
         }
@@ -1054,8 +1123,12 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
     for (;;) {
         if (o_.mixed) {          // one FP32 cycle on the correction e of L e = rhs - L phi, then phi += e in FP64
             Level<float>& F = lf_[0];
-            if (!(c == 0 && zero) && !resFresh)   // c == 0 with a zero guess: the copy loop converted the rhs (1)
-                residual(L, F.rhs);
+            if (!(c == 0 && zero) && !resFresh) {   // c == 0 with a zero guess: the copy loop converted the rhs (1)
+                if (e1)
+                    residualE1(L, F);   // A-053: the second (last) cycle, phi = 0 + e1 with e1 in FP32
+                else
+                    residual(L, F.rhs);
+            }
             std::fill(F.phi.begin(), F.phi.end(), 0.0f);
             F.phiZero = true;
             F.rhsRing = false;
@@ -1064,6 +1137,8 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
             if (o_.tol <= 0 && c + 1 >= o_.maxCycles) {   // the last fixed cycle: phi += e happens in the final copy (3)
                 pending = true;
                 pendingZeroBase = first;
+            } else if (first && e1) {
+                std::swap(F.phi, e1_);   // A-053: e1 kept in FP32 (O(1)); the next cycle's correction goes into the other array
             } else if (first) {
                 for (size_t q = 0; q < L.phi.size(); ++q) L.phi[q] = 0.0 + double(F.phi[q]);   // (2); 0 + e keeps -0 as +0
             } else {
@@ -1121,6 +1196,11 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
             for (int j = 0; j < Ny_; ++j) {
                 double* P = L.phi.data() + L.at(0, j, k);
                 const float* E = lf_[0].phi.data() + L.at(0, j, k);
+                if (e1) {   // A-053 (no warm start, base 0 + e1): ((0 + e1) + e2) - shift, as with the FP64 phi = 0 + e1
+                    const float* E1 = e1_.data() + L.at(0, j, k);
+                    for (int i = 0; i < nx; ++i) phi(i, j, k) = ((0.0 + double(E1[i])) + double(E[i])) - shift;
+                    continue;
+                }
                 for (int i = 0; i < nx; ++i) {
                     const double v = (pendingZeroBase ? 0.0 + double(E[i]) : P[i] + double(E[i])) - shift;
                     if (keep) P[i] = v;

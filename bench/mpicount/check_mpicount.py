@@ -24,13 +24,19 @@ assert f["Isend"]["calls"]["mean"] == 10 and f["Isend"]["bytes"]["mean"] == 10 *
 assert f["Irecv"]["calls"]["mean"] == 10
 assert f["Allreduce"]["calls"]["mean"] == 10 and f["Allreduce"]["bytes"]["mean"] == 80
 assert f["Alltoall"]["calls"]["mean"] == 1 and f["Alltoall"]["bytes"]["mean"] == 16   # 4 ints to 1 peer
-assert f["Barrier"]["calls"]["mean"] == 1 and f["Waitall"]["calls"]["mean"] == 10
+assert f["Barrier"]["calls"]["mean"] == 1 and f["Waitall"]["calls"]["mean"] == 11   # 10 halo + the A-056 self pair
 assert "Send" not in f
 assert f["Issend"]["calls"]["mean"] == 1 and f["Issend"]["bytes"]["mean"] == 4, f["Issend"]   # O-008 wrappers
 assert f["Probe"]["calls"]["mean"] == 1 and f["Ibarrier"]["calls"]["mean"] == 1 and f["Waitany"]["calls"]["mean"] == 1
 assert f["Scan"]["calls"]["mean"] == 1 and f["Scan"]["bytes"]["mean"] == 8
 assert f["Recv"]["calls"]["mean"] == 1 and f["Wait"]["calls"]["mean"] == 1
 assert f["Probe"]["category"] == "probe" and f["Ibarrier"]["category"] == "collective"
+# A-056: the self-send pair and the MPI_PROC_NULL send are not messages (Isend and Irecv keep their 10 calls); in-place collectives
+assert f["Self_send"]["calls"]["mean"] == 1 and f["Self_send"]["bytes"]["mean"] == 8 and f["Self_send"]["category"] == "p2p_self"
+assert f["Self_recv"]["calls"]["mean"] == 1 and f["Null_p2p"]["calls"]["mean"] == 1 and f["Null_p2p"]["bytes"]["mean"] == 0
+assert f["Allgather"]["bytes"]["mean"] == 8, f["Allgather"]                       # own block: 2 ints, from the receive side
+assert f["Gather"]["bytes"]["mean"] == 6 and f["Gather"]["bytes"]["max"] == 12, f["Gather"]     # root 0 (in place), other 12
+assert f["Scatter"]["bytes"]["mean"] == 6 and f["Scatter"]["bytes"]["max"] == 12, f["Scatter"]  # root 0 (in place), other 12
 base = run(2000)
 slow = run(2000, delay_us=20)
 # per iteration: Isend pays alpha, Allreduce pays alpha*ceil(log2 2)=alpha -> ~2*2000*20us = 80 ms

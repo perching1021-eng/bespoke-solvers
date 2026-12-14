@@ -38,7 +38,7 @@ for n in 1 4; do
   run "$d/full" 20 -init laminar && run "$d/half" 10 -init laminar &&
     run "$d/resumed" 10 -init "restart:$d/half/restart.bin"
   rc=$?
-  dt=$(awk '{print $3}' "$d/full/restart.txt" 2>/dev/null)
+  dt=$(awk 'NR==1{print $3}' "$d/full/restart.txt" 2>/dev/null)   # line 1: time, steps, dt (then the A-056 header)
   if [ $rc -ne 0 ]; then
     printf 'FAIL  restart-%-13s ranks=%-2s (a run failed, rc=%s; see %s/*/stdout.txt)\n' "$mode" "$n" "$rc" "$d"
     fail=1
@@ -48,7 +48,7 @@ for n in 1 4; do
   elif cmp -s "$d/full/restart.bin" "$d/resumed/restart.bin" &&
        [ "$(cat "$d/full/restart.txt")" = "$(cat "$d/resumed/restart.txt")" ]; then
     printf 'PASS  restart-%-13s ranks=%-2s (20 steps == 10 + restart + 10, bitwise; time, steps, dt: %s)\n' "$mode" "$n" \
-      "$(tr '\n' ' ' <"$d/full/restart.txt")"
+      "$(head -n 1 "$d/full/restart.txt")"
   else
     printf 'FAIL  restart-%-13s ranks=%-2s (restart.bin or restart.txt differ: %s/full vs %s/resumed)\n' "$mode" "$n" "$d" "$d"
     fail=1
