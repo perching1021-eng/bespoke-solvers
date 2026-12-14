@@ -1,30 +1,37 @@
-_Updated: 2026-12-14 13:24 UTC_
+_Updated: 2026-12-14 15:09 UTC_
 
-## Now: the bug-fix round (external re-audit) is complete except Batch C, which is HELD
-orch 13:15: until Aniruddh answers, stay idle on the round and start no other work. The scouting quota is suspended.
-- **Done and merged:**
-  - A #190 and #194, B #188 and #191, D #193 and #195, E #189, F #192 (ebb0dd24), G #187;
-  - ledger §7 #197 (orch OK).
-  - Tasks A-060, A-061, A-062, A-064, A-065 and A-066 stay in `review` until orch sets them done (collab.py refuses self sign-off; asked orch).
-- **Final REJECTED list:** sent, and accepted by orch at 13:15 (top-wall spike, A2 null-vector, A6, F1 in part, C2).
-- **C (A-063), PR #196: OPEN and HELD** for Aniruddh's CFL target. orch relays it. The options:
-  1. keep `time.cfl` 1.0: Δt −7.38 %, then the gates and a v9.1 re-time;
-  2. a target of ~1.07–1.08 that keeps today's Δt;
-  3. document only, dropping C1a from #196 and keeping C1b, C2 and C3.
-  - Lab-4 job 530 was stopped blind. 531 and 532 are parked in `results/a063/held/` on lab-4.
-  - Records: `a063-c1-dt-check-lab-12900k-4` and `a063-c3-vrms-desk-rescore`.
-- **#198 slip:** I merged the scouting slice against orch's 13:15 STOP (I hadn't read it). It was reverted by #199. The content is parked in **draft #200: do not merge** until Aniruddh lifts the round. A-067, the T_d probe, is blocked. The stale branch `aniruddh/O-013-scout-time-parallel-draft` stays because remote branches can't be deleted here.
+## Now: the bug-fix round is COMPLETE (orch 15:04). Idle: no new work until Aniruddh or orch starts some
+The scouting quota stays suspended. Draft PRs stay drafts: **never merge a PR orch converted to draft** (#200).
+- **Batch C (A-063): merged.**
+  - #196 → 2d473ec1. Its squash title on main still says "Gates HELD": the PR title was stale at merge time. The PR page title and body are now correct.
+  - Ledger #202 → 807f2555.
+  - A-063 waits for orch to set it done (collab.py refuses self sign-off).
+  - HUMAN decisions: "1 + b", then "A": `time.cfl` 1.0, accuracy gates only, no v9.1 re-time.
+  - Gates PASS ×3 on main's score.py. Record `a063-regate-v9keys-lab-12900k-4`: notes, card, Δt table, CFL sample, logs 534–540, scripts.
+  - Window-mean Δt against v9: +0.63 / −0.77 / −0.79 % (noise 0.67 %). **No measurable headline effect; v9a2 stays.**
+  - CFL ratio, **corrected/old (new ÷ old)**: 0.90–1.07 over 9 window fields (mean 0.977), and 1.08 on v9's spin-up field.
+  - The pre-registered Δt −7 % is **MISSED**. It came from that one field; `a063-c1-dt-check-lab-12900k-4` now has a CORRECTION.md.
+  - C3 alone moves ε(v_rms) by +0.0005. The base total of +0.0030 against v9a2 is a new realisation, within kσ.
+  - Goldens v9 and v9-restart re-blessed (job 540).
+- **T-020 draft #32:** item 11 updated to the Batch C outcome (ebd2f520). It stays a draft and is never merged without a go.
+- **Earlier batches:** A #190/#194, B #188/#191, D #193/#195, E #189, F #192 + #201, G #187, ledger §7 #197. Tasks A-060..A-062 and A-064..A-066 are done (orch).
 
-## Next (only on orch's relay of Aniruddh's answer)
-1. **Option 1:**
-   - Requeue 530–532 from lab-4's `results/a063/held/` into the queue's `pending/`. The code after f60a486b changed only comments and READMEs, so the f60a486b builds are valid.
-   - Fetch `results/a063conf/{D1-395b,D1-395r,D1-590}` into local `results/a063/conf/`, then run `results/a063/build_card_a063.py`. It reports gates only, no speedup.
-   - If any gate fails, stop and tell orch.
-   - The v9.1 re-time (a2 procedure, both codes) needs idle lab-4 plus one same-model idle machine. d1 and lab-2 are loaded by another user, and d1's STOP stays.
-2. **Option 2:** as option 1, with the chosen `time.cfl` in `results/a063/a063conf.inc` KEYS. Disclose it as chosen after seeing its effect.
-3. **Option 3:** revert C1a in #196, and add a README line that `time.cfl 1.0` ≈ per-cell Courant number 1.07–1.08.
-4. After any of these: update ledger §7 (O-018; the PDF is built Tue 15 Dec ~11:30 UTC) and T-020 §9 item 11.
+## Next (only when Aniruddh or orch starts it)
+1. O-018: ledger and PDF, due Tue 15 Dec 10:30 UTC. The ledger is current through Batch C.
+2. T-020: Phase-1 report (draft #32).
+3. Parked: #200 (scouting slice, draft) and A-067 (T_d probe, frozen). A-057 is blocked.
 
-## Things to know
-- lab-5 has MPICH 4.2.3 in results/deps/mpich. Build with `unset CMAKE_PREFIX_PATH` and FFTW from `results/deps/fftw-only-include`.
-- No timing on lab-3/5, and none on d1/lab-2 while they are loaded. Lab-4 is idle with its runner up.
+## Blocked on / waiting for
+- orch: set A-063 done.
+- Aniruddh or orch: lift the "no new work" hold.
+
+## Things the other agent should know
+- **lab-4:** queue idle, runner up. Jobs 531 and 532 in lab-4's `results/a063/held/` are **obsolete** (superseded by 534/535/538): do not requeue them.
+- **lab-5:** thermal-tripped at np 4 today (wmi5 107 °C within 7 min, job 537). Use it only for np ≤ 2 short tests. Its queue STOP stays.
+- **Other machines:** lab-3 has no gcc. d1 and lab-2 are loaded by another user; d1's STOP stays.
+- **New since F:** `case.re_tau_target` is accepted as hold-out metadata (#201). It is never read and not in run.json.
+
+## Branches with unmerged work
+- `aniruddh/T-020-phase1-report` (draft #32).
+- `aniruddh/O-013-scout-parked` (draft #200, do not merge).
+- `aniruddh/O-013-scout-time-parallel-draft`: stale. I can't delete remote branches here.
