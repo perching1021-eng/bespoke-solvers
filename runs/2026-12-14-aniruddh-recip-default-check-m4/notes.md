@@ -10,5 +10,5 @@
   - So the branch's default is main's reciprocal path, and the key off is main's old default, on every path the levers use.
 - Log line on by default: "Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)".
 - **Info key:** the job's own check printed `None` for both runs because it read `run.json["info"]`. `report.cpp` writes `env.info`
-  into `run.json["results"]`. Read there on lab-4 (04:31 UTC): `results.momentum_reciprocal` = "true" (default run) and "false"
+  into `run.json["results"]`. Read there on lab-4 (~04:26 UTC): `results.momentum_reciprocal` = "true" (default run) and "false"
   (key off). The PR's claim holds; the job's check was wrong, not the PR.
