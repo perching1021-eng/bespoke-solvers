@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:21 UTC (aniruddh)_
+_Updated: 2026-12-14 00:19 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -54,7 +54,7 @@ No change to defaults, cards or the headline unless stated.
     - both: strong **4.84 / 5.53** at 1e5 / 1e6 (v10 4.72 / 5.17), weak **10.98** (10.99).
     - Decision B PASS everywhere.
   - Scripts: `results/a055/v10_k0_sens.py` (env FIX_K0, FIX_LEV); latency breakdown `results/o013/v10_lat_breakdown.py`.
-  - Sent to orch 00:13 and 00:20 with the ask to forward the review's three MG formula items verbatim.
+  - Sent to orch 00:13 and 00:19 with the ask to forward the review's three MG formula items verbatim.
   - Caveat drafts (T-020, ledger, morning) carry both items.
   - A-010 (lagged CFL) is worth under 1 % at 1e6: not started.
 
