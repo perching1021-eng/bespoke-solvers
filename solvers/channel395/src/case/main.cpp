@@ -39,6 +39,9 @@
 //   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
+//   (no alias) case.re_tau_target: metadata only, never read (the hold-out's target Re_tau; cases/channel395/grid_policy.py prints it
+//              with case.Ubulk, and spec.json allows it). Accepted, and not in run.json "config" (which lists the keys read),
+//              exactly as before A-066 refused unknown keys (A-066 follow-up)
 //   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
 //   (no alias) momentum.reciprocal true: (A-049; default since 2026-12-14, the v8 headline's setting) the momentum rhs multiplies by
 //              reciprocals of dx, dz, dy(j), h(j)
@@ -404,6 +407,9 @@ int run(Env& env) {
             cfg.allow("time.cfl_every");
             cfg.allow("time.dt_max");
         }
+        // Metadata the hold-out command line carries (grid_policy.py; spec holdout.allowed_config_keys): accepted and never read,
+        // so run.json's config omits it as it did before A-066. Refusing it broke the documented 590 hold-out run (A-063 re-gate).
+        cfg.allow("case.re_tau_target");
         std::string bad;
         for (const std::string& k : cfg.unknown()) bad += (bad.empty() ? "" : ", ") + k;
         if (!bad.empty())
