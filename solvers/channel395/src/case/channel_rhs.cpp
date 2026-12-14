@@ -175,7 +175,10 @@ void Channel::rhsT(Sink& out) {
 // array, no swap, and neither R_new's write-allocate nor its re-read; u, v, w of plane k-1 are still in cache from the stencil.
 // The expressions are step()'s, term for term, so with FP64 tendencies the result is the unfused one. With FP32 tendencies
 // (A-046) the current stage's R enters unrounded and only the stored R_old is rounded.
-void Channel::fusedStage(double gs, double zs, double a, double dt) {
+// A-057 item 1: two dead accesses of R_old are skipped. With zeta = 0 (stage 0) R_old is not read: zs * R_old adds a zero (the
+// sum differs from main's only in the sign of an exact zero). In the last stage R is not stored: the next step's stage 0 does not
+// read it, and it is not part of the checkpoint. Each combination is its own instantiation, so the inner loops stay branch-free.
+void Channel::fusedStage(double gs, double zs, double a, double dt, bool last) {
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     const long s1 = U[0].s1;
     const size_t plane = size_t(n1) * size_t(s1);
@@ -183,44 +186,63 @@ void Channel::fusedStage(double gs, double zs, double a, double dt) {
     Field &u = U[0], &v = U[1], &w = U[2];
     auto run = [&](auto& Ro) {
         using T = std::remove_reference_t<decltype(Ro[0].v[0])>;
-        auto update = [&](int k) {
+        auto update = [&](int k, auto readOld, auto storeNew) {
+            constexpr bool rd = decltype(readOld)::value, st = decltype(storeNew)::value;
             const double* b0 = fbuf_.data() + size_t(k & 1) * 3 * plane;
             for (int j = 0; j < n1; ++j) {
                 const double* rn0 = b0 + size_t(j) * s1;
                 const double* rn1 = rn0 + plane;
                 const double* rn2 = rn1 + plane;
+                // the tendency term of component c at i: main's gs * rn + zs * R_old, or gs * rn alone when zs = 0 (A-057)
+                auto tend = [&](int c, const double* rn, int i) {
+                    if constexpr (rd) return gs * rn[i] + zs * Ro[c](i, j, k);
+                    else return gs * rn[i];
+                };
                 if (rc) {
                     const double gx = a * dt / dx_, gy = a * dt / h(j), gz = a * dt / dz_;
                     for (int i = 0; i < n0; ++i) {
-                        u(i, j, k) += dt * (gs * rn0[i] + zs * Ro[0](i, j, k)) - gx * (p(i, j, k) - p(i - 1, j, k));
+                        u(i, j, k) += dt * tend(0, rn0, i) - gx * (p(i, j, k) - p(i - 1, j, k));
                         if (j >= j0v_)
-                            v(i, j, k) += dt * (gs * rn1[i] + zs * Ro[1](i, j, k)) - gy * (p(i, j, k) - p(i, j - 1, k));
-                        w(i, j, k) += dt * (gs * rn2[i] + zs * Ro[2](i, j, k)) - gz * (p(i, j, k) - p(i, j, k - 1));
+                            v(i, j, k) += dt * tend(1, rn1, i) - gy * (p(i, j, k) - p(i, j - 1, k));
+                        w(i, j, k) += dt * tend(2, rn2, i) - gz * (p(i, j, k) - p(i, j, k - 1));
+                        if constexpr (st) {
+                            Ro[0](i, j, k) = T(rn0[i]);
+                            Ro[1](i, j, k) = T(rn1[i]);
+                            Ro[2](i, j, k) = T(rn2[i]);
+                        }
+                    }
+                } else
+                for (int i = 0; i < n0; ++i) {
+                    u(i, j, k) += dt * tend(0, rn0, i) -
+                                  a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
+                    if (j >= j0v_)
+                        v(i, j, k) += dt * tend(1, rn1, i) -
+                                      a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
+                    w(i, j, k) += dt * tend(2, rn2, i) -
+                                  a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
+                    if constexpr (st) {
                         Ro[0](i, j, k) = T(rn0[i]);
                         Ro[1](i, j, k) = T(rn1[i]);
                         Ro[2](i, j, k) = T(rn2[i]);
                     }
-                } else
-                for (int i = 0; i < n0; ++i) {
-                    u(i, j, k) += dt * (gs * rn0[i] + zs * Ro[0](i, j, k)) -
-                                  a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
-                    if (j >= j0v_)
-                        v(i, j, k) += dt * (gs * rn1[i] + zs * Ro[1](i, j, k)) -
-                                      a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
-                    w(i, j, k) += dt * (gs * rn2[i] + zs * Ro[2](i, j, k)) -
-                                  a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
-                    Ro[0](i, j, k) = T(rn0[i]);
-                    Ro[1](i, j, k) = T(rn1[i]);
-                    Ro[2](i, j, k) = T(rn2[i]);
                 }
             }
         };
-        auto out = rowSink<double>(
-            [&](int c, int j, int k) { return fbuf_.data() + (size_t(k & 1) * 3 + size_t(c)) * plane + size_t(j) * s1; },
-            [&](int k) { if (k > 0) update(k - 1); });
-        if (P_.momentumReciprocal) rhsT<true>(out);
-        else rhsT<false>(out);
-        update(n2 - 1);
+        auto sweep = [&](auto readOld, auto storeNew) {
+            auto out = rowSink<double>(
+                [&](int c, int j, int k) { return fbuf_.data() + (size_t(k & 1) * 3 + size_t(c)) * plane + size_t(j) * s1; },
+                [&](int k) { if (k > 0) update(k - 1, readOld, storeNew); });
+            if (P_.momentumReciprocal) rhsT<true>(out);
+            else rhsT<false>(out);
+            update(n2 - 1, readOld, storeNew);
+        };
+        using Y = std::true_type;
+        using N = std::false_type;
+        const bool readOld = zs != 0.0, storeNew = !last;
+        if (readOld && storeNew) sweep(Y{}, Y{});
+        else if (readOld) sweep(Y{}, N{});
+        else if (storeNew) sweep(N{}, Y{});
+        else sweep(N{}, N{});   // a one-stage scheme: neither
     };
     if (P_.tendencyFp32) run(RoldF_);
     else run(Rold_);

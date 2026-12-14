@@ -73,6 +73,13 @@ array and no swap. Compulsory traffic is about 112 instead of 184 B per cell-sta
 expressions are `step()`'s term for term, so FP64 tendencies give the unfused result. With FP32 tendencies the current stage's $R$ enters
 unrounded and only the stored $R^{old}$ is rounded. Tests: `test_m3 decomp ... fused` on 1 rank, on 4 ranks with LES and both reciprocal
 keys, with the multigrid (2×1×2), and with FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the default 1-rank run.
+A-057 item 1 removes two dead accesses on the fused path (no new key; `fusedStage(..., last)`).
+- With $\zeta = 0$ (stage 0) $R^{old}$ is not read: $\zeta R^{old}$ adds a zero, and the sum differs from the unfused one only in the sign of
+  an exact zero.
+- In the last stage $R$ is not stored: the next step's stage 0 does not read it, and $R$ is not in the checkpoint.
+
+Each read/store combination is its own instantiation, so the inner loops stay branch-free. In place, only the stage-2 write-back is saved
+in traffic: 24 B per cell-step with FP64 tendencies, 12 with FP32 (the stage-0 store still loads the line).
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows
