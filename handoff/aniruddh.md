@@ -5,7 +5,7 @@ orch 13:15: until Aniruddh answers, stay idle on the round and start no other wo
 - **Done and merged:**
   - A #190 and #194, B #188 and #191, D #193 and #195, E #189, F #192 (ebb0dd24), G #187;
   - ledger §7 #197 (orch OK).
-  - Tasks A-061, A-062, A-064, A-065 and A-066 are done. A-060 is in review, waiting on orch's post-review of #187.
+  - Tasks A-060, A-061, A-062, A-064, A-065 and A-066 stay in `review` until orch sets them done (collab.py refuses self sign-off; asked orch).
 - **Final REJECTED list:** sent, and accepted by orch at 13:15 (top-wall spike, A2 null-vector, A6, F1 in part, C2).
 - **C (A-063), PR #196: OPEN and HELD** for Aniruddh's CFL target. orch relays it. The options:
   1. keep `time.cfl` 1.0: Δt −7.38 %, then the gates and a v9.1 re-time;
