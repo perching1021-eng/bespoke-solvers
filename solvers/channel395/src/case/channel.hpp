@@ -75,6 +75,7 @@ public:
     void step();                       // one RK3 time step (§4)
     const core::PoissonFFT* poissonFFT() const { return poisson_.get(); }   // null with PoissonSolver::Mg
     const core::PoissonMG* poissonMG() const { return mg_.get(); }         // null with PoissonSolver::Fft
+    core::PoissonMG* poissonMG() { return mg_.get(); }                     // A-061: resetCounters() after warm-up
     void project(double adt);          // U -= adt*grad(phi), p += phi, with L phi = div U / adt (§4 steps 3-4)
     void fillGhosts();                 // halos (edges included) + wall conditions for U (§2)
     void nuGhosts();                   // halos + wall condition for nu (wall value = molecular nu)
@@ -83,6 +84,9 @@ public:
     // faces (linear in y, v = 0 on the walls), then project to div U = 0.
     // Uc, Vc, Wc: interior values set; their ghosts are filled here.
     void setFromCentres(core::Field& Uc, core::Field& Vc, core::Field& Wc);
+    // A-061 (A7): p was read from a restart, so it is the pressure over the step before it (time.pressure_guess=extrapolated may
+    // use it as p^{n-1} at this run's second step)
+    void pressureFromRestart() { pFromStep_ = true; }
 
     // Diagnostics; each costs one global reduction.
     double bulk();                     // volume average of u
@@ -143,6 +147,8 @@ private:
     void pressureGuess(double dt);     // PressureStages::Last: set p to the guess used at every stage of this step
     core::Field pOld_;                 // Extrapolated: p^{n-1} (ghosts included)
     bool havePOld_ = false;            // false until the first Last step of this run (restarts start from p^n)
+    bool pFromStep_ = false;           // A-061 (A7): p holds a step's pressure (a restart's), not an initial one
+    bool pOldIsStep_ = false;          // A-061 (A7): pOld_ is a step's pressure, so Extrapolated may use it
     double dtA_ = 0, dtB_ = 0;         // Extrapolated: dt of the steps that produced p^n and p^{n-1}
     double force_ = 0, t_ = 0;
     long nstep_ = 0;

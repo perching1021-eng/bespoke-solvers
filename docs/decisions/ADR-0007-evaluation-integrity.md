@@ -26,6 +26,14 @@ thing that turns evidence into a verdict, and it prints the spec hash so results
    - not be significantly worse on any quantity: $\varepsilon_q^\text{ref} - \varepsilon_q \le k\sqrt{\sigma_q^2 + (\sigma_q^\text{ref})^2}$;
    - pass the bar itself.
 
+   *Amendment (A-062 B3, 2026-12-14, `bench/score.py` since #188; logged `SPEC-CHANGE:` by orch, no `spec.json` value changed).* The
+   first condition, as built: with $d_q = \varepsilon_q^\text{ref} - \varepsilon_q$ and
+   $\sigma_\text{comb} = \sqrt{\sigma_q^2 + (\sigma_q^\text{ref})^2}$, the quantity passes if $d_q \le 0$. If $d_q > 0$ it counts only when the pair
+   resolves the accuracy slack, $k\sigma_\text{comb} \le$ `accuracy.slack`: then it passes if $d_q \le k\sigma_\text{comb}$ and
+   fails otherwise. If $k\sigma_\text{comb} >$ `accuracy.slack`, the gate is INCOMPLETE (average longer). As first written, a larger
+   $\sigma$ widened the tolerance, so a noisier pair could pass where a better-averaged one failed; now more noise can never turn a
+   FAIL into a PASS. The refined run is also held to the $\mathrm{Re}_\tau$ bar and the minimum averaging window (A-062 B4).
+
    This guards against a coarse mesh that passes by cancelling errors, and it is the testable form of the criterion Aniruddh agreed
    on 2026-12-11 (A16 of the previous attempt): "closer to the DNS as the mesh is refined".
    - It says "not worse" rather than "strictly better" because per-quantity LES errors are not monotone under refinement. Refining

@@ -123,6 +123,14 @@ target_link_libraries(test_procgrid PRIVATE chan_solver)
 target_compile_options(test_procgrid PRIVATE ${CH395_FLAGS} -Wshadow)
 add_test(NAME test_procgrid COMMAND $<TARGET_FILE:test_procgrid>)
 set_tests_properties(test_procgrid PROPERTIES TIMEOUT 30)
+# A-061 (A3): the pressure solvers' destructors free no communicator while an exception unwinds, nor after MPI_Finalize; 2 ranks
+add_executable(test_teardown tests/test_teardown.cpp)
+target_link_libraries(test_teardown PRIVATE chan_solver)
+target_compile_options(test_teardown PRIVATE ${CH395_FLAGS} -Wshadow)
+separate_arguments(_td_pre UNIX_COMMAND "${MPIEXEC_PREFLAGS} ${CH395_MPIEXEC_PREFLAGS}")
+add_test(NAME test_teardown_np2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${_td_pre} $<TARGET_FILE:test_teardown>
+         ${MPIEXEC_POSTFLAGS})
+set_tests_properties(test_teardown_np2 PROPERTIES TIMEOUT 60 ENVIRONMENT "OMP_NUM_THREADS=1")
 
 # A-066 (F1): the scripted tests run up to 8 ranks on any machine. Open MPI refuses more ranks than cores unless told to oversubscribe;
 # MPICH's mpiexec (Hydra) oversubscribes by default and does not know Open MPI's options. Detected from `mpiexec --version`; set

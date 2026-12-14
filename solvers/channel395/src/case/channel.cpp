@@ -13,7 +13,7 @@ Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
     : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P),
       Rold_(P.tendencyFp32 ? std::array<int, 3>{} : d.n), Rnew_(P.tendencyFp32 || P.fusedStage ? std::array<int, 3>{} : d.n),
       RoldF_(P.tendencyFp32 ? d.n : std::array<int, 3>{}), RnewF_(P.tendencyFp32 && !P.fusedStage ? d.n : std::array<int, 3>{}),
-      fbuf_(P.fusedStage ? size_t(6) * d.n[1] * (d.n[0] + 2) : 0), phi_(d.n), div_(d.n) {
+      fbuf_(P.fusedStage ? size_t(6) * size_t(d.n[1]) * size_t(U[0].s1) : 0), phi_(d.n), div_(d.n) {   // A-061 (A6): the rows' real stride
     if (d.dims[0] != 1 && P.poissonSolver != PoissonSolver::Mg) {   // the FFT solve's transposes need whole x lines
         core::abortAll(d.comm, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)");
     }
@@ -250,7 +250,9 @@ void Channel::updateNut() {
 // O-016: the pressure every stage of a Last step uses explicitly (the projection at the end then adds phi to it).
 //   Previous      p^n (Le & Moin 1991): nothing to do, p already holds it.
 //   Extrapolated  p^n + r (p^n - p^{n-1}), r = (dt^n + dt) / (dt^{n-1} + dt^n): linear in time between step midpoints, since p^n
-//                 is the pressure over step n. The first step of a run has no p^{n-1} and uses p^n.
+//                 is the pressure over step n. The first step of a run has no p^{n-1} and uses p^n. A-061 (A7): so does the second
+//                 one of a fresh start, whose p^{n-1} would be the initial pressure (0 from setFromCentres or laminar), not a step's;
+//                 after a restart p is the last step's pressure (pressureFromRestart), so the second step extrapolates.
 //   Zero          0: the projection then returns the whole pressure (non-incremental).
 // Elementwise over the whole array, ghosts included, so p's ghosts stay as current as p^n's were (see project()).
 void Channel::pressureGuess(double dt) {
@@ -260,7 +262,13 @@ void Channel::pressureGuess(double dt) {
         if (!havePOld_) {
             pOld_ = p;
             havePOld_ = true;
+            pOldIsStep_ = pFromStep_;
             dtA_ = dtB_ = dt;
+            return;
+        }
+        if (!pOldIsStep_) {   // A-061 (A7): pOld_ is the initial pressure, not a step's: p^n only, and p^n becomes p^{n-1}
+            pOld_ = p;
+            pOldIsStep_ = true;
             return;
         }
         const double r = (dtA_ + dt) / (dtB_ + dtA_);
@@ -452,6 +460,8 @@ void Channel::setFromCentres(Field& Uc, Field& Vc, Field& Wc) {
             }
     project(1.0);
     p.v.assign(p.v.size(), 0.0);   // the projection's phi is not a pressure
+    havePOld_ = false;             // A-061 (A7): nor is anything held as p^{n-1}: the Extrapolated guess starts again
+    pFromStep_ = false;
     if (P_.forcing == Forcing::FlowRate) {
         const double shift = P_.Ubar - bulk();
         for (double& x : U[0].v) x += shift;

@@ -106,7 +106,11 @@ public:
     static constexpr int kMaxAlso = 4;
     void solve(const RowFn& rhsRow, Field& phi, double guessScale = 1.0, double* sumAlso = nullptr, int nAlso = 0);
 
-    // Counters over all solves so far (this rank).
+    // Counters over all solves since construction or the last resetCounters() (this rank).
+    // A-061 (A5): resetCounters() zeroes them (solves, cycles, capped, ghost skips, comm and kernel seconds, the per-level ghost
+    // counts and times) for a measured window that starts after warm-up steps; the arithmetic does not depend on them (the
+    // cold first solve of a warm-started solver is tracked separately).
+    void resetCounters();
     long solves() const { return solves_; }
     long cycles() const { return cycles_; }
     long capped() const { return capped_; }             // solves that stopped at maxCycles above tol
@@ -229,6 +233,7 @@ private:
     std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
     std::vector<std::complex<double>> cA_, cB_;
     long solves_ = 0, cycles_ = 0, capped_ = 0, ghostSkips_ = 0;
+    bool solved_ = false;           // A-061 (A5): a solve has been done (the warm start's guess exists); not reset with the counters
     double lastRes_ = 0, commSeconds_ = 0;
     std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
     double solveSeconds_ = 0;

@@ -683,6 +683,125 @@ static int run(int argc, char** argv) {
                none && conv && el < 1e-12 && !ma.mixed() && e0 == 0.0, buf);
     }
 
+    // 3m. A-061 (A1): FP64 levels (A-054) with 2-deep ghosts (caSmooth) give bitwise the 1-deep result, as 3i does without FP64
+    // levels. Its own mesh, 24 x Ny x 60 with dx = dz scaled as in 3l so that the hand-off level is level 1 (12 x 30: even global
+    // counts, so it sweeps 2-deep; the case grid's level 1, 20 x 15, does not, and never reaches the code path); every mixed mode:
+    // V- and W-cycles, fused or two-pass smoothing, with and without ghostInterp; 2 fixed cycles from zero, then warm solves to a
+    // tolerance. Before the fix a W-cycle's second visit of the hand-off level copied the FP32 rhs (its first ring never exchanged)
+    // over the FP64 one while keeping the flag that says the ring is fresh, so 2-deep smoothing read a stale rhs ring there. Also:
+    // the W-cycle's 2-cycle residual with 2-deep ghosts is within 1.5x of the FP64 solver's (the all-FP64 reference).
+    {
+        const std::array<int, 3> gm{24, d.gn[1], 60};   // x over 1, 2, 4 ranks and z over 1, 2, 3, 5, 6 (run_tests.sh's layouts)
+        const Decomp dm = makeDecomp(MPI_COMM_WORLD, gm, {true, false, true}, {d.dims[0], 1, d.dims[2]});
+        double bmax = 0;
+        for (double v : b) bmax = std::max(bmax, std::fabs(v));
+        const double hm = 0.1, s = std::sqrt(2.0 * (2.0 / (hm * hm)) / (bmax * 2.0 * MgOptions{}.fp64Shift));
+        const double sx = s * hm, sz = s * hm, cx = 1.0 / (sx * sx), cz = 1.0 / (sz * sz);
+        Field rm(dm.n);   // A(noise) with the multigrid's operator: compatible by construction
+        rm.setInterior([&](int i, int j, int k) {
+            const int I = dm.off[0] + i, K = dm.off[2] + k;
+            auto P = [&](int ii, int jj, int kk) { return noise((ii + gm[0]) % gm[0], jj, (kk + gm[2]) % gm[2]); };
+            double v = cx * (P(I + 1, j, K) + P(I - 1, j, K)) + cz * (P(I, j, K + 1) + P(I, j, K - 1)) +
+                       (b[size_t(j)] - 2.0 * (cx + cz)) * P(I, j, K);
+            if (j > 0) v += a[size_t(j)] * P(I, j - 1, K);
+            if (j + 1 < gm[1]) v += c[size_t(j)] * P(I, j + 1, K);
+            return v;
+        });
+        bool same = true, handoff = true;
+        double worst = 0, ratio = 0;
+        for (int mode = 0; mode < 8; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = true;
+            f.fusedSmooth = mode % 2 == 0;
+            f.fuseMinBytes = 0;
+            if ((mode / 2) % 2 == 1) f.gamma = 2;
+            f.ghostInterp = mode / 4 == 0;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f1.caSmooth = w1.caSmooth = true;
+            PoissonMG s0(dm, sx, sz, a, b, c, f0), s1(dm, sx, sz, a, b, c, f1), t0(dm, sx, sz, a, b, c, w0), t1(dm, sx, sz, a, b, c, w1);
+            handoff = handoff && (d.rank != 0 || s1.fp64From() == 1);
+            Field p0(dm.n), p1(dm.n), q0(dm.n), q1(dm.n);
+            s0.solve(rm, p0);
+            s1.solve(rm, p1);
+            t0.solve(rm, q0);
+            t0.solve(rm, q0, 0.5);
+            t1.solve(rm, q1);
+            t1.solve(rm, q1, 0.5);
+            const double e = std::max(maxAbsDiff(p1, dm, toGlobal(p0, dm)), maxAbsDiff(q1, dm, toGlobal(q0, dm)));
+            worst = std::max(worst, e);
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-061 A1 mode %d rank %d: difference %.1e, cycles %ld 1-deep, %ld 2-deep\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+            if (f.gamma == 2 && f.fusedSmooth && f.ghostInterp) {   // the W-cycle with 2-deep ghosts against the FP64 solver
+                MgOptions x = f1, y = f1;
+                x.tol = y.tol = 1e-300;
+                y.mixed = false;
+                PoissonMG mx(dm, sx, sz, a, b, c, x), my(dm, sx, sz, a, b, c, y);
+                Field px(dm.n), py(dm.n);
+                mx.solve(rm, px);
+                my.solve(rm, py);
+                ratio = my.lastResidual() > 0 ? mx.lastResidual() / my.lastResidual() : 0.0;
+            }
+        }
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; W-cycle 2-deep: 2-cycle residual %.2fx the FP64 solver's)", worst,
+                      ratio);
+        report(d, "FP64 levels with 2-deep ghosts (A-061 A1) = 1-deep, bitwise, V and W; W converges as FP64",
+               same && handoff && ratio > 0 && ratio <= 1.5, buf);
+    }
+
+    // 3n. A-061 (A2): one cell in y. The (0, 0) mode's equation is then 0 = 0; it used to divide by a zero pivot (NaN everywhere).
+    // Multigrid (FP64 to a tolerance; on this run's x-z layout) and the direct solver (on one rank) agree, and the result is finite.
+    {
+        const std::array<int, 3> gn1{24, 1, 120};   // x over 1, 2, 4 ranks and z over 1, 2, 3, 5, 6 (the layouts of run_tests.sh)
+        const Decomp d1 = makeDecomp(MPI_COMM_WORLD, gn1, {true, false, true}, {d.dims[0], 1, d.dims[2]});
+        const Decomp dS = makeDecomp(MPI_COMM_SELF, gn1, {true, false, true}, {1, 1, 1});
+        const std::vector<double> a1{0.0}, b1{0.0}, c1{0.0};
+        const double h1 = 0.25;
+        double mean = 0;
+        for (int k = 0; k < gn1[2]; ++k)
+            for (int i = 0; i < gn1[0]; ++i) mean += noise(i, 0, k);
+        mean /= double(gn1[0]) * gn1[2];
+        auto rhs1 = [&](const Decomp& dd, Field& f) {   // zero mean: compatible
+            f.setInterior([&](int i, int j, int k) { return noise(dd.off[0] + i, j, dd.off[2] + k) - mean; });
+        };
+        Field rM(d1.n), pM(d1.n), rS(dS.n), pS(dS.n);
+        rhs1(d1, rM);
+        rhs1(dS, rS);
+        MgOptions o1;
+        o1.tol = 1e-12;
+        o1.maxCycles = 200;
+        o1.warm = false;
+        PoissonMG m1(d1, h1, h1, a1, b1, c1, o1);
+        m1.solve(rM, pM);
+        PoissonFFT f1(dS, h1, h1, a1, b1, c1);
+        f1.solve(rS, pS);
+        std::vector<double> gS = toGlobal(pS, dS), gM = toGlobal(pM, d1);
+        double sc = 0, mS = 0, mM = 0;
+        bool finite = true;
+        for (size_t q = 0; q < gS.size(); ++q) {
+            finite = finite && std::isfinite(gS[q]) && std::isfinite(gM[q]);
+            sc = std::max(sc, std::fabs(gS[q]));
+            mS += gS[q];
+            mM += gM[q];
+        }
+        mS /= double(gS.size());
+        mM /= double(gM.size());
+        for (double& v : gS) v += mM - mS;   // the solvers fix the free constant differently
+        const double e = finite && sc > 0 ? maxAbsDiff(pM, d1, gS) / sc : 1.0;
+        std::snprintf(buf, sizeof buf, " (finite: %s; multigrid vs direct, constant removed: %.1e relative; %ld cycles)",
+                      finite ? "yes" : "NO", e, m1.cycles());
+        report(d, "one cell in y (A-061 A2): finite, multigrid = direct solver", finite && e < 1e-9, buf);
+    }
+
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.
     {
         MgOptions t;

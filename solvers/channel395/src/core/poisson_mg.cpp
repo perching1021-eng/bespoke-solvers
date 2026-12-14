@@ -3,6 +3,7 @@
 #include <cmath>
 #include <complex>
 #include <cstdio>
+#include <exception>
 #include <initializer_list>
 #include <stdexcept>
 #include <type_traits>
@@ -280,14 +281,30 @@ PoissonMG::PoissonMG(const Decomp& d, double dx, double dz, std::vector<double> 
 }
 
 PoissonMG::~PoissonMG() {
+    // A-061 (A3), as Decomp (A-056): MPI_Comm_free is collective, so not while an exception unwinds on this rank only (main's
+    // handler aborts every rank instead), and not after MPI_Finalize.
     int fin = 0;
     MPI_Finalized(&fin);
-    if (fin) return;
+    if (fin || std::uncaught_exceptions() > 0) return;
     for (MPI_Comm& c : owned_)
         if (c != MPI_COMM_NULL) MPI_Comm_free(&c);
 }
 
 // The levels as rank 0 sees them (rank 0 holds every level): "60x76x90 > 60x76x45 > [3x1x2 -> 1x1x1 ranks] > 30x76x15 ...".
+void PoissonMG::resetCounters() {   // A-061 (A5)
+    solves_ = cycles_ = capped_ = ghostSkips_ = 0;
+    commSeconds_ = solveSeconds_ = 0;
+    kt_.fill(0.0);
+    for (auto& L : lv_) {
+        L.ghostCalls = 0;
+        L.ghostS = L.ghostMpiS = 0;
+    }
+    for (auto& L : lf_) {
+        L.ghostCalls = 0;
+        L.ghostS = L.ghostMpiS = 0;
+    }
+}
+
 std::vector<PoissonMG::LevelGhosts> PoissonMG::ghostSplit() const {
     std::vector<LevelGhosts> out(lv_.size());
     for (size_t l = 0; l < lv_.size(); ++l) {
@@ -873,7 +890,7 @@ int PoissonMG::prolongFrom(std::vector<Level<T>>& lv, int l) {
 
 // The coarsest level: gather its rhs on every rank, then a separable DFT (x, then z), one tridiagonal solve in y per mode
 // pair (mx, mz), and the inverse DFT for this rank's z block. Mode (0, 0) is singular: its last y value is set to 0, as in
-// PoissonFFT. Cost O(Ny Nxc Nzc (Nxc + Nzc)) per solve (5x76x5 on 60x76x90).
+// PoissonFFT (with one cell in y, that one value). Cost O(Ny Nxc Nzc (Nxc + Nzc)) per solve (5x76x5 on 60x76x90).
 template <class T>
 void PoissonMG::coarseSolve(Level<T>& C) {
     using cd = std::complex<double>;
@@ -925,6 +942,10 @@ void PoissonMG::coarseSolve(Level<T>& C) {
         for (int mx = 0; mx < nx; ++mx) {
             const double lam = lam_[size_t(mx) + size_t(nx) * mz];
             const bool singular = (mx == 0 && mz == 0);
+            if (singular && Ny_ == 1) {   // A-061 (A2): one cell in y: the (0, 0) equation is 0 = 0 (compatible rhs); pin it to 0
+                cB_[at(mx, 0, mz)] = 0.0;
+                continue;
+            }
             double m = b_[0] + lam;
             cpc_[0] = c_[0] / m;
             cB_[at(mx, 0, mz)] /= m;
@@ -965,7 +986,10 @@ void PoissonMG::coarseSolve(Level<T>& C) {
 void PoissonMG::fp64Cycle(int l) {
     Level<float>& F = lf_[size_t(l)];
     Level<double>& D = lv_[size_t(l)];
-    std::copy(F.rhs.begin(), F.rhs.end(), D.rhs.begin());
+    // A-061 (A1): F.rhsRing set means a previous visit of this cycle (W-cycles revisit a level with the same rhs) exchanged D.rhs's
+    // first ring, which F.rhs never received: D.rhs is still that rhs with its ring, so it stays. Copying F.rhs over it would put
+    // F's stale ring back while the flag says it is fresh (2-deep smoothing then read a wrong rhs on the ghost ring).
+    if (!F.rhsRing) std::copy(F.rhs.begin(), F.rhs.end(), D.rhs.begin());
     std::copy(F.phi.begin(), F.phi.end(), D.phi.begin());
     D.phiZero = F.phiZero;
     D.rhsRing = F.rhsRing;
@@ -1061,7 +1085,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
     const double tS = tic(), in0 = o_.timers ? innerSeconds() : 0.0;   // A-020: the rest of solve() goes to kOther
     Level<double>& L = lv_[0];
     const int nx = L.nx, nz = L.nz;
-    const bool zero = !o_.warm || solves_ == 0;
+    const bool zero = !o_.warm || !solved_;
     // A-026: the mixed outer loop's full-array passes, fused where the arithmetic is unchanged (bitwise identical results):
     // (1) with a zero guess the first FP32 cycle's rhs is converted in the copy loop; (2) its correction is assigned (0 + e) instead of
     // a zero fill and an add; (3) at fixed cycles the last cycle's phi += e is folded into the final shift and copy.
@@ -1210,6 +1234,7 @@ void PoissonMG::solve(const RowFn& rhsRow, Field& phi, double guessScale, double
     }
     cycles_ += c;
     ++solves_;
+    solved_ = true;
     if (o_.timers) {
         const double tot = MPI_Wtime() - tS;
         solveSeconds_ += tot;

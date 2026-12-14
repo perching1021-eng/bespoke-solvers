@@ -40,7 +40,7 @@ PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 
 
 def resolve(p, base):
-    path = Path(p)
+    path = Path(p).expanduser()   # A-062 (B6): registered manifests carry ~/... (host paths redacted)
     if not path.is_absolute():
         path = (base / path) if (base / path).exists() else (ROOT / path)
     return path
@@ -122,6 +122,36 @@ def margin_check(card, gate, run, bars, spec_acc):
     return worst(*states)
 
 
+def re_window_check(card, gate, run, re_target, re_bar_rel, wmin):
+    """A-062 (B4): Re_tau and the averaging window, for a run other than the 395 scorecard run (hold-out, refinement): the relative
+    Re_tau error within the 395 bar's relative size (|Re_OF - 395| / 395 + re_tau_slack_rel), and the window >= the minimum."""
+    re = run.get("Re_tau")
+    rel = abs(re - re_target) / re_target if re is not None else None
+    re_st = PASS if rel is not None and rel <= re_bar_rel else FAIL
+    card.p(f"  Re_tau: {re if re is None else round(re, 1)} vs {re_target}, |err| {rel if rel is None else f'{rel:.1%}'} "
+           f"<= {re_bar_rel:.1%}  {re_st}")
+    card.why(gate, re_st, f"Re_tau error {rel if rel is None else f'{rel:.1%}'} > {re_bar_rel:.1%}")
+    win = run.get("avg_window_eddy_turnovers")
+    if wmin is None:
+        w_st = INC
+        card.why(gate, w_st, "spec.accuracy.min_avg_window_eddy_turnovers is unset")
+    else:
+        w_st = PASS if (win is not None and win >= wmin) else FAIL
+        card.why(gate, w_st, f"averaging window {win} < {wmin}")
+    card.p(f"  averaging window: {win} >= {wmin} eddy turnovers  {w_st}")
+    return worst(re_st, w_st)
+
+
+def re_bar_rel(spec, man, base):
+    """The 395 Re_tau bar as a fraction of 395 (None without accuracy evidence)."""
+    m = man.get("accuracy")
+    if not m:
+        return None
+    of = load(m["file"], base)["runs"][m.get("openfoam", "OF")]
+    re0 = spec["case"]["re_tau"]
+    return (abs(of["Re_tau"] - re0) + spec["accuracy"]["re_tau_slack_rel"] * re0) / re0
+
+
 def gate_accuracy(card, spec, man, base):
     acc = spec["accuracy"]
     card.h("1. Accuracy vs DNS (with statistical margin)")
@@ -166,6 +196,8 @@ def gate_holdout(card, spec, man, base, bars):
         card.p(f"  {name} (bar = the absolute 395 bar):")
         run = load(h["file"], base)["runs"][h.get("ours", "ours")]
         states.append(margin_check(card, f"holdout:{name}", run, bars, spec["accuracy"]))
+        states.append(re_window_check(card, f"holdout:{name}", run, case["re_tau"], re_bar_rel(spec, man, base),
+                                      spec["accuracy"].get("min_avg_window_eddy_turnovers")))
     # retuning check
     cfg = man.get("configs", {})
     if "main" in cfg:
@@ -191,6 +223,7 @@ def gate_holdout(card, spec, man, base, bars):
 def gate_refinement(card, spec, man, base, bars):
     """ADR-0007 gate B.3b (O-009): our solver on a mesh refined by >= min_factor in EVERY direction, with nothing else changed, must
     (a) not be significantly worse than the scorecard run on any quantity: eps_ref - eps_base <= k * sqrt(sigma_ref^2 + sigma_base^2),
+    where a growth (> 0) counts only if k * sigma_comb <= accuracy.slack, else INCOMPLETE (A-062 B3: no reward for noise),
     and (b) pass the same bar itself. Guards against a coarse mesh that passes by cancelling errors. "Not worse" rather than
     "strictly better": per-quantity LES errors are not monotone under refinement, and the halves' sigma limits what can be resolved."""
     rs = spec.get("refinement")
@@ -236,13 +269,35 @@ def gate_refinement(card, spec, man, base, bars):
             card.why("refinement", INC, f"{q}: no sigma for the base or the refined run")
             continue
         d, tol = r[q] - b[q], k * math.hypot(sb[q], sr[q])
-        st = PASS if d <= tol else FAIL
+        # A-062 (B3): "not significantly worse" alone rewards noise (a larger sigma widens the tolerance, so a noisier pair passes
+        # where a better-averaged one fails). An error that grew is accepted only if the pair resolves changes of the accuracy
+        # slack: k * sigma_comb <= slack; otherwise the gate cannot tell and says INCOMPLETE (average longer). A change <= 0 passes.
+        res = spec["accuracy"]["slack"]
+        if d <= 0:
+            st = PASS
+        elif tol > res:
+            st = INC
+            card.why("refinement", st, f"{q}: error grows by {d:.4f} and k*sigma_comb {tol:.4f} > slack {res:.4f}: not resolved")
+        else:
+            st = PASS if d <= tol else FAIL
+            card.why("refinement", st, f"{q}: error grows under refinement by {d:.4f} > {tol:.4f}")
         states.append(st)
-        card.why("refinement", st, f"{q}: error grows under refinement by {d:.4f} > {tol:.4f}")
         card.p(f"  {q:<8} {b[q]:>9.4f} {r[q]:>9.4f} {d:>+9.4f} {tol:>9.4f}  {st}")
     card.p("  refined run against the bar:")
     states.append(margin_check(card, "refinement", r, bars, spec["accuracy"]))
+    states.append(re_window_check(card, "refinement", r, spec["case"]["re_tau"], re_bar_rel(spec, man, base),
+                                  spec["accuracy"].get("min_avg_window_eddy_turnovers")))
     return worst(*states)
+
+
+def spread_pct(pt):
+    """A-062 (B5): the point's spread, (max - min) / median in %, on the quantity the speedup uses: time_per_step_s when every run
+    has it (the median the ratio takes), else wall_s (the record's own spread_pct, run_scaling.py)."""
+    tps = [r.get("time_per_step_s") for r in pt.get("runs", [])]
+    if tps and all(t for t in tps):
+        m = statistics.median(tps)
+        return 100.0 * (max(tps) - min(tps)) / m if m else None
+    return pt.get("spread_pct")
 
 
 def pt_stats(rec, np_):
@@ -289,8 +344,8 @@ def gate_perf(card, spec, man, base):
                 Tf = pf.get("median_time_per_step_s") or pf["median_wall_s"]
                 q_bad = [f"{lbl}: {len(p['runs'])} repeats" for lbl, p in (("ours", po), ("OF", pf))
                          if len(p["runs"]) < ps["min_repeats"]]
-                q_bad += [f"{lbl}: spread {p['spread_pct']:.1f}%" for lbl, p in (("ours", po), ("OF", pf))
-                          if (p.get("spread_pct") or 0) > ps["max_spread_pct"]]
+                q_bad += [f"{lbl}: spread {spread_pct(p):.1f}%" for lbl, p in (("ours", po), ("OF", pf))
+                          if (spread_pct(p) or 0) > ps["max_spread_pct"]]
                 if dto and dtf:
                     Co, Cf = n * To / (dto * ut / case["delta"]), n * Tf / (dtf * ut / case["delta"])
                     S = Cf / Co
@@ -468,10 +523,11 @@ def self_test():
             (td / name).write_text(json.dumps(r))
 
         errs("acc.json", 0.04, 0.002)
-        errs("h590.json", 0.055, 0.002)
+        errs("h590.json", 0.055, 0.002, re=588.0)
 
-        def refined(name, eps, sigma):
-            (td / name).write_text(json.dumps({"runs": {"refined": {**{k: eps for k in q}, "Re_tau": 395.0,
+        def refined(name, eps, sigma, re=395.0, win=30.0):
+            (td / name).write_text(json.dumps({"runs": {"refined": {**{k: eps for k in q}, "Re_tau": re,
+                                                                     "avg_window_eddy_turnovers": win,
                                                                      "sigma": {k: sigma for k in q}}}}))
         refined("ref.json", 0.043, 0.002)          # +0.003 <= 2 * hypot(0.002, 0.002) = 0.0057: not significantly worse
         g = {"grid.nx": "40  (grid file)", "grid.ny": "50  (grid file)", "grid.nz": "60  (grid file)"}   # as run.json writes them
@@ -524,6 +580,12 @@ def self_test():
         if spec.get("refinement"):
             refined("ref.json", 0.047, 0.002)      # +0.007 > 0.0057
             assert score(spec, man, td).data["refinement"] == FAIL
+            # A-062 (B3): the same +0.007 with a noisier refined run (k*sigma_comb 0.013 > slack 0.01) used to PASS: now INCOMPLETE;
+            # a refined run that improves passes however noisy
+            refined("ref.json", 0.047, 0.006)
+            assert score(spec, man, td).data["refinement"] == INC
+            refined("ref.json", 0.035, 0.006)
+            assert score(spec, man, td).data["refinement"] == PASS
             refined("ref.json", 0.043, 0.002)
             (td / "cfg_ref_z.json").write_text(json.dumps({"config": {"case.nu": "2e-5", "sgs.cs": "0.1", **g, "grid.nz": "90"}}))
             man["refinement"]["config"] = str(td / "cfg_ref_z.json")
@@ -537,6 +599,42 @@ def self_test():
             assert score(spec, man, td).data["refinement"] == INC
             man["refinement"] = r
             assert score(spec, man, td).data["claimable"]
+        # A-062 (B4): Re_tau and the averaging window on the hold-out and the refined run too. The 395 bar here is
+        # (|380 - 395| + 0.01 * 395) / 395 = 4.8 %: a hold-out at 590 x 1.06 fails, one at 590 x 1.04 passes; a refined run at
+        # 395 x 0.94 fails; a hold-out or refined window below the minimum fails
+        errs("h590.json", 0.055, 0.002, re=590 * 1.06)
+        assert score(spec, man, td).data["holdout"] == FAIL
+        errs("h590.json", 0.055, 0.002, re=590 * 1.04)
+        assert score(spec, man, td).data["holdout"] == PASS
+        errs("h590.json", 0.055, 0.002, re=588.0, win=19.0)
+        assert score(spec, man, td).data["holdout"] == FAIL
+        errs("h590.json", 0.055, 0.002, re=588.0)
+        if spec.get("refinement"):
+            refined("ref.json", 0.043, 0.002, re=395 * 0.94)
+            assert score(spec, man, td).data["refinement"] == FAIL
+            refined("ref.json", 0.043, 0.002, win=19.0)
+            assert score(spec, man, td).data["refinement"] == FAIL
+            refined("ref.json", 0.043, 0.002)
+        assert score(spec, man, td).data["claimable"]
+        # A-062 (B5): the spread is taken on time_per_step_s (what the speedup uses), not wall_s: runs whose wall_s differ by 1 %
+        # but whose time per step differs by 8 % fail; the converse passes
+        rr = json.loads((td / "o_lapA.json").read_text())
+        pt0 = rr["points"][0]
+        pt0["runs"] = [{"wall_s": 1.0 + 0.0025 * i, "time_per_step_s": 2e-3 * (1 + 0.02 * i)} for i in range(5)]
+        (td / "o_lapA.json").write_text(json.dumps(rr))
+        assert score(spec, man, td).data["perf"] == FAIL
+        pt0["runs"] = [{"wall_s": 1.0 + 0.02 * i, "time_per_step_s": 2e-3 * (1 + 0.0025 * i)} for i in range(5)]
+        pt0["spread_pct"] = 8.0
+        (td / "o_lapA.json").write_text(json.dumps(rr))
+        assert score(spec, man, td).data["perf"] == PASS
+        rec("o_lapA.json", "lapA", 2e-3, 0.004, 9.6e5, 3)
+        # A-062 (B6): a manifest path written as ~/... (registered manifests redact the home directory) resolves
+        home = Path.home()
+        if str(td).startswith(str(home) + "/"):
+            man2 = json.loads(json.dumps(man))
+            man2["accuracy"]["file"] = "~/" + str((td / "acc.json").relative_to(home))
+            assert score(spec, man2, td).data["accuracy"] == PASS
+        assert resolve("~/x.json", td) == home / "x.json"
         # passing only by noise: eps below bar but eps + 2 sigma above it -> fail
         errs("acc.json", 0.055, 0.004)
         assert score(spec, man, td).data["accuracy"] == FAIL

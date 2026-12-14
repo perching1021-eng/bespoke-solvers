@@ -33,7 +33,13 @@ assert f["Recv"]["calls"]["mean"] == 1 and f["Wait"]["calls"]["mean"] == 1
 assert f["Probe"]["category"] == "probe" and f["Ibarrier"]["category"] == "collective"
 # A-056: the self-send pair and the MPI_PROC_NULL send are not messages (Isend and Irecv keep their 10 calls); in-place collectives
 assert f["Self_send"]["calls"]["mean"] == 1 and f["Self_send"]["bytes"]["mean"] == 8 and f["Self_send"]["category"] == "p2p_self"
-assert f["Self_recv"]["calls"]["mean"] == 1 and f["Null_p2p"]["calls"]["mean"] == 1 and f["Null_p2p"]["bytes"]["mean"] == 0
+assert f["Self_recv"]["calls"]["mean"] == 1 and f["Null_p2p"]["bytes"]["mean"] == 0
+# A-065: the Sendrecv pair. Rank 0 sends 40 B (Sendrecv) and receives from MPI_PROC_NULL (Null_p2p); rank 1 sends to MPI_PROC_NULL
+# (Null_p2p) and receives 40 B (Sendrecv_recv). Before the fix rank 1's receive was a no-op with no bytes, and no Sendrecv_recv existed.
+assert f["Null_p2p"]["calls"]["mean"] == 2, f["Null_p2p"]                         # the A-056 Send to MPI_PROC_NULL + one side each
+assert f["Sendrecv"]["calls"]["max"] == 1 and f["Sendrecv"]["calls"]["mean"] == 0.5 and f["Sendrecv"]["bytes"]["max"] == 40, f["Sendrecv"]
+assert f["Sendrecv_recv"]["calls"]["mean"] == 0.5 and f["Sendrecv_recv"]["bytes"]["max"] == 40, f.get("Sendrecv_recv")
+assert f["Sendrecv_recv"]["category"] == "p2p_recv"
 assert f["Allgather"]["bytes"]["mean"] == 8, f["Allgather"]                       # own block: 2 ints, from the receive side
 assert f["Gather"]["bytes"]["mean"] == 6 and f["Gather"]["bytes"]["max"] == 12, f["Gather"]     # root 0 (in place), other 12
 assert f["Scatter"]["bytes"]["mean"] == 6 and f["Scatter"]["bytes"]["max"] == 12, f["Scatter"]  # root 0 (in place), other 12

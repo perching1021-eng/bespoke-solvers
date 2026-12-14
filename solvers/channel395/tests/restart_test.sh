@@ -5,6 +5,8 @@
 # (time.cfl = 1, A-007: restart.txt carries dt, so the resumed run continues with the same dt sequence),
 # and both again with time.pressure_stages=last (O-016; guess previous: p^n is in restart.bin, so no state is lost; the extrapolated
 # guess is not covered, a restart starts it from p^n by design); prints one line per case.
+# Also (A-061 A7): time.pressure_guess=extrapolated uses p^n on the first two steps of a fresh run (the second step's p^{n-1} would be the
+# initial pressure, 0): 2 steps extrapolated == previous, bitwise; 3 steps differ (the key is active).
 # Also (A-032): poisson.projection_fused true == false, bitwise, with FFT and multigrid.
 # Also (A-038): run.node_blocks true == false, bitwise (virtual nodes, multigrid; below).
 # Also (A-042): poisson.reductions_fused true vs false, NOT bitwise (below); and a restart with the v7 multigrid keys (mixed precision)
@@ -22,6 +24,22 @@ out=${OUT_DIR:-build/out}/restart
 G=${GRID:-case/grid.dat}
 bin=${BIN:-./build}/channel395
 fail=0
+# A-061 (A7): the extrapolated guess's first two steps
+for n in 1 4; do
+  d=$out/np$n-guess; rm -rf "$d"
+  for g in previous extrapolated; do for s in 2 3; do
+    mkdir -p "$d/$g-$s"
+    timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -steps "$s" -save "$s" -stats 1000 \
+      -log "$s" -out "$d/$g-$s" -init laminar --set time.pressure_stages=last --set time.pressure_guess=$g >"$d/$g-$s/stdout.txt" 2>&1 ||
+      echo "run $g-$s failed (see $d/$g-$s/stdout.txt)"
+  done; done
+  if cmp -s "$d/previous-2/restart.bin" "$d/extrapolated-2/restart.bin" && ! cmp -s "$d/previous-3/restart.bin" "$d/extrapolated-3/restart.bin"; then
+    printf 'PASS  guess-extrapolated-start ranks=%-2s (2 steps == previous, bitwise; 3 steps differ)\n' "$n"
+  else
+    printf 'FAIL  guess-extrapolated-start ranks=%-2s (2 steps must equal previous, 3 must differ: %s)\n' "$n" "$d"
+    fail=1
+  fi
+done
 for n in 1 4; do
  for mode in fixed adaptive last last-adaptive; do
   d=$out/np$n-$mode
