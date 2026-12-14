@@ -1,0 +1,70 @@
+== A1 (m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A1): median 49.2730 ms, spread 5.16 % (time/step; record's wall spread_pct 5.16 %), split False, CLEAN False; corr(time, MHz) +0.12; sorted gaps % [0.02, 0.02, 0.04, 0.08, 0.03, 0.07, 0.03, 0.11, 4.78]
+   r0   49.2255 ms  MHz   5086  pkg start  34 max 62  AHP 0  THP 1  stack 7ffd31176000
+   r1   49.2665 ms  MHz   5085  pkg start  39 max 62  AHP 0  THP 1  stack 7fff9b607000
+   r2   49.3138 ms  MHz   5091  pkg start  38 max 64  AHP 0  THP 1  stack 7fffea4fc000
+   r3   51.7340 ms  MHz   5088  pkg start  39 max 64  AHP 0  THP 1  stack 7fff86e02000
+   r4   49.3807 ms  MHz   5032  pkg start  39 max 66  AHP 0  THP 1  stack 7fffb6128000
+   r5   49.2794 ms  MHz   5071  pkg start  40 max 68  AHP 0  THP 1  stack 7fff0a753000
+   r6   49.1974 ms  MHz   5086  pkg start  37 max 66  AHP 0  THP 1  stack 7ffe07b3b000
+   r7   49.1895 ms  MHz   5087  pkg start  37 max 68  AHP 0  THP 1  stack 7ffe63ff6000
+   r8   49.3270 ms  MHz   5081  pkg start  37 max 66  AHP 0  THP 1  stack 7ffd9e6fa000
+   r9   49.2059 ms  MHz   5086  pkg start  37 max 66  AHP 0  THP 1  stack 7ffebdac4000
+== A2 (m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A2): median 49.1703 ms, spread 0.34 % (time/step; record's wall spread_pct 0.31 %), split False, CLEAN True; corr(time, MHz) -0.51; sorted gaps % [0.04, 0.0, 0.06, 0.0, 0.09, 0.0, 0.02, 0.02, 0.1]
+   r0   49.1941 ms  MHz   5062  pkg start  37 max 65  AHP 0  THP 1  stack 7ffffffdc000
+   r1   49.1164 ms  MHz   5090  pkg start  40 max 65  AHP 0  THP 1  stack 7ffffffdc000
+   r2   49.1919 ms  MHz   5077  pkg start  37 max 66  AHP 0  THP 1  stack 7ffffffdc000
+   r3   49.2158 ms  MHz   5089  pkg start  40 max 68  AHP 0  THP 1  stack 7ffffffdc000
+   r4   49.2051 ms  MHz   5089  pkg start  41 max 68  AHP 0  THP 1  stack 7ffffffdc000
+   r5   49.2633 ms  MHz   5064  pkg start  42 max 69  AHP 0  THP 1  stack 7ffffffdc000
+   r6   49.1481 ms  MHz   5086  pkg start  41 max 69  AHP 0  THP 1  stack 7ffffffdc000
+   r7   49.0973 ms  MHz   5086  pkg start  39 max 69  AHP 0  THP 1  stack 7ffffffdc000
+   r8   49.1488 ms  MHz   5088  pkg start  41 max 69  AHP 0  THP 1  stack 7ffffffdc000
+   r9   49.1174 ms  MHz   5080  pkg start  41 max 69  AHP 0  THP 1  stack 7ffffffdc000
+== A3 (m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A3): median 49.2858 ms, spread 0.54 % (time/step; record's wall spread_pct 0.54 %), split False, CLEAN True; corr(time, MHz) -0.35; sorted gaps % [0.14, 0.02, 0.05, 0.04, 0.0, 0.01, 0.05, 0.0, 0.23]
+   r0   49.2324 ms  MHz   5090  pkg start  39 max 68  AHP 0  THP 0  stack 7ffceff9e000
+   r1   49.4288 ms  MHz   5065  pkg start  40 max 68  AHP 0  THP 0  stack 7ffec0dda000
+   r2   49.2865 ms  MHz   5077  pkg start  39 max 68  AHP 0  THP 0  stack 7ffe148e3000
+   r3   49.2424 ms  MHz   5085  pkg start  41 max 69  AHP 0  THP 0  stack 7fffb61c3000
+   r4   49.2671 ms  MHz   5064  pkg start  38 max 68  AHP 0  THP 0  stack 7ffd6b55a000
+   r5   49.2851 ms  MHz   5086  pkg start  37 max 68  AHP 0  THP 0  stack 7ffd10495000
+   r6   49.2901 ms  MHz   5087  pkg start  41 max 68  AHP 0  THP 0  stack 7fff0814e000
+   r7   49.3160 ms  MHz   5082  pkg start  41 max 68  AHP 0  THP 0  stack 7ffcfd4d9000
+   r8   49.1640 ms  MHz   5085  pkg start  39 max 69  AHP 0  THP 0  stack 7fff74d57000
+   r9   49.3178 ms  MHz   4999  pkg start  43 max 69  AHP 0  THP 0  stack 7ffddee8d000
+== P1 (m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P1): median 4.3716 ms, spread 8.94 % (time/step; record's wall spread_pct 8.93 %), split True, CLEAN False; corr(time, MHz) -0.86; sorted gaps % [0.72, 5.25, 0.24, 0.15, 0.14, 0.2, 0.04, 2.05, 0.15]
+   r0    4.0905 ms  MHz   4992  pkg start   - max 80  AHP 0  THP 1  stack 7ffdf21fe000
+   r1    4.1219 ms  MHz   4934  pkg start   - max 82  AHP 0  THP 1  stack 7fffa633a000
+   r2    4.3850 ms  MHz   4623  pkg start   - max 72  AHP 0  THP 1  stack 7ffd30b23000
+   r3    4.3515 ms  MHz   4608  pkg start   - max 73  AHP 0  THP 1  stack 7ffd6a652000
+   r4    4.3746 ms  MHz   4597  pkg start   - max 75  AHP 0  THP 1  stack 7fff007dd000
+   r5    4.3831 ms  MHz   4589  pkg start   - max 75  AHP 0  THP 1  stack 7fff5c8c7000
+   r6    4.4814 ms  MHz   4670  pkg start   - max 77  AHP 0  THP 1  stack 7ffe60395000
+   r7    4.4746 ms  MHz   4678  pkg start   - max 77  AHP 0  THP 1  stack 7ffe351d6000
+   r8    4.3686 ms  MHz   4622  pkg start   - max 78  AHP 0  THP 1  stack 7ffdedd11000
+   r9    4.3618 ms  MHz   4597  pkg start   - max 79  AHP 0  THP 1  stack 7fffecf9e000
+== P2 (m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P2): median 4.0981 ms, spread 3.16 % (time/step; record's wall spread_pct 3.16 %), split False, CLEAN False; corr(time, MHz) -0.97; sorted gaps % [0.04, 0.09, 0.07, 0.03, 0.0, 0.04, 0.03, 0.13, 2.74]
+   r0    4.0980 ms  MHz   4992  pkg start  38 max 83  AHP 0  THP 1  stack 7fff98107000
+   r1    4.0940 ms  MHz   4991  pkg start  38 max 85  AHP 0  THP 1  stack 7ffd82636000
+   r2    4.0982 ms  MHz   4991  pkg start  39 max 85  AHP 0  THP 1  stack 7ffe66d90000
+   r3    4.0904 ms  MHz   4996  pkg start  39 max 87  AHP 0  THP 1  stack 7fffc2d32000
+   r4    4.0970 ms  MHz   4991  pkg start  39 max 86  AHP 0  THP 1  stack 7ffe2f229000
+   r5    4.0888 ms  MHz   4990  pkg start  38 max 86  AHP 0  THP 1  stack 7ffd7dee0000
+   r6    4.1010 ms  MHz   4991  pkg start  39 max 86  AHP 0  THP 1  stack 7ffdce963000
+   r7    4.1000 ms  MHz   4986  pkg start  39 max 86  AHP 0  THP 1  stack 7fff918a5000
+   r8    4.2184 ms  MHz   4961  pkg start  39 max 86  AHP 0  THP 1  stack 7ffce75ee000
+   r9    4.1063 ms  MHz   4993  pkg start  39 max 86  AHP 0  THP 1  stack 7ffe67d60000
+== P3 (m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P3): median 4.1131 ms, spread 1.67 % (time/step; record's wall spread_pct 1.67 %), split False, CLEAN True; corr(time, MHz) -0.84; sorted gaps % [0.04, 0.3, 0.14, 0.0, 0.17, 0.21, 0.0, 0.7, 0.11]
+   r0    4.0914 ms  MHz   4981  pkg start  51 max 89  AHP 0  THP 1  stack 7ffeb923a000
+   r1    4.0899 ms  MHz   4964  pkg start  52 max 91  AHP 0  THP 1  stack 7ffdd909f000
+   r2    4.1253 ms  MHz   4924  pkg start  53 max 92  AHP 0  THP 1  stack 7ffc49a6e000
+   r3    4.1095 ms  MHz   4941  pkg start  55 max 94  AHP 0  THP 1  stack 7fff86dcb000
+   r4    4.1094 ms  MHz   4944  pkg start  56 max 92  AHP 0  THP 1  stack 7fff6aa37000
+   r5    4.1038 ms  MHz   4932  pkg start  57 max 92  AHP 0  THP 1  stack 7ffc8a687000
+   r6    4.1252 ms  MHz   4933  pkg start  56 max 92  AHP 0  THP 1  stack 7fffe5c92000
+   r7    4.1585 ms  MHz   4892  pkg start  55 max 94  AHP 0  THP 1  stack 7ffc076f6000
+   r8    4.1167 ms  MHz   4903  pkg start  57 max 94  AHP 0  THP 1  stack 7ffdc60de000
+   r9    4.1539 ms  MHz   4911  pkg start  57 max 92  AHP 0  THP 1  stack 7fff58707000
+
+A1+A3 pooled (replicates, ASLR on): n 20, median 49.2823 ms, spread 5.21 %, repeats > 2.5 % above the median: 1 [51.734]
+
+DECISION (pre-registered rule as amended by orch 07:30 UTC): layout fix = A2 (ASLR off); power fix = P3; Phase B may be pre-registered

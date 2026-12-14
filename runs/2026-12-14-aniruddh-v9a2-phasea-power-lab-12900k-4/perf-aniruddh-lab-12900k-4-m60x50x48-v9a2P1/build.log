@@ -1,0 +1,20 @@
+[  2%] Built target case_grid
+[  4%] Building CXX object CMakeFiles/ch395_core.dir/src/core/report.cpp.o
+[ 38%] Built target chan_solver
+[ 42%] Built target test_m1
+[ 47%] Built target test_procgrid
+[ 52%] Built target test_m2
+[ 57%] Built target test_m4
+[ 61%] Built target test_mg
+[ 66%] Built target test_m3
+[ 69%] Linking CXX static library libch395_core.a
+[ 80%] Built target ch395_core
+[ 83%] Linking CXX executable ch395
+[ 85%] Linking CXX executable test_config
+[ 88%] Building CXX object CMakeFiles/channel395.dir/src/case/main.cpp.o
+[ 90%] Linking CXX executable test_core_mpi
+[ 95%] Built target test_config
+[ 95%] Built target test_core_mpi
+[ 97%] Built target ch395
+[100%] Linking CXX executable channel395
+[100%] Built target channel395

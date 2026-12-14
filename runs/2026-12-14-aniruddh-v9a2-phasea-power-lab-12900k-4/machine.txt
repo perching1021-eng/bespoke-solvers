@@ -1,0 +1,5 @@
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+MemFree:        13313328 kB
+AnonHugePages:         0 kB

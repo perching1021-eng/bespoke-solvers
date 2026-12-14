@@ -1,0 +1,13 @@
+COOL_EACH=0
+== perf_channel395 aniruddh-lab-12900k-4 mesh 60x50x48 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set momentum.reciprocal=true --set projection.reciprocal=true --set momentum.tendency_fp32=true --set momentum.fused_stage=true --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10, ours steps [stock=4668 x4=540 x16=173], sizes [stock] np 4 x10, cool-down <= 50 C (max 600 s)  start 2026-12-14T07:18:11Z load 0.27 governor powersave
+cool-down <= 50 C: ok after 0 s (ours-stock)
+state ours-stock-start 2026-12-14T07:18:14Z load 0.33 governor powersave cpu0-3_MHz 1160 pkg_C 35 pkg_throttle_count 13
+-- ours stock 07:18:14 load 0.33
+np=4   t=1  rep=9  wall=20.3665s  per-step=0.004362s
+
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P1/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.004372      8.9    1.000   1.00
+state ours-stock-end 2026-12-14T07:21:38Z load 4.00 governor powersave cpu0-3_MHz 862 pkg_C 56 pkg_throttle_count 13
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P1/manifest-perf.json
+== done 2026-12-14T07:21:38Z load 4.00 2.14 0.86

@@ -1,0 +1,2 @@
+cool-repeat: package <= 50 C after 10 s; load < 1.0 after 40 s
+state repeat-start 2026-12-14T07:26:12Z load 0.93 governor powersave cpu0-3_MHz 877 pkg_C 39 pkg_throttle_count 13

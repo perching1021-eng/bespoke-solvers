@@ -1,0 +1,11 @@
+{
+ "_doc": "perf records of aniruddh-lab-12900k-4; merge the lists of every machine into one manifest. dt.ours = results.dt of the accuracy run",
+ "perf": {
+  "ours": {
+   "stock": [
+    "results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2P1/ours-stock/record/record.json"
+   ]
+  },
+  "openfoam": {}
+ }
+}
