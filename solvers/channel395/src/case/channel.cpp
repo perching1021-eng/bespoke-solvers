@@ -10,7 +10,10 @@ using core::Field;
 using core::VecField;
 
 Channel::Channel(const core::Decomp& d, const Grid& g, Params P)
-    : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P), Rold_(d.n), Rnew_(d.n), phi_(d.n), div_(d.n) {
+    : U(d.n), p(d.n), nu(d.n, P.nu), d_(d), g_(g), P_(P),
+      Rold_(P.tendencyFp32 ? std::array<int, 3>{} : d.n), Rnew_(P.tendencyFp32 || P.fusedStage ? std::array<int, 3>{} : d.n),
+      RoldF_(P.tendencyFp32 ? d.n : std::array<int, 3>{}), RnewF_(P.tendencyFp32 && !P.fusedStage ? d.n : std::array<int, 3>{}),
+      fbuf_(P.fusedStage ? size_t(6) * d.n[1] * (d.n[0] + 2) : 0), phi_(d.n), div_(d.n) {
     if (d.dims[0] != 1 && P.poissonSolver != PoissonSolver::Mg) {   // the FFT solve's transposes need whole x lines
         if (d.rank == 0) std::fprintf(stderr, "Channel: poisson.solver=fft needs 1 rank across x (an x-pencil grid)\n");
         MPI_Abort(d.comm, 1);
@@ -95,38 +98,103 @@ void Channel::nuGhosts() {
 }
 
 // §4 steps 3-4: L phi = div(U)/adt, U -= adt * G phi, p += phi.
+// A-032 (P_.projectionFused): the same arithmetic in fewer passes over memory, bitwise identical results:
+//  - with multigrid the divergence is computed row by row straight into the solver's rhs (no div_ written and read back);
+//  - p += phi on the interior is done in the correction loop, which already reads phi (the ghosts get it in a thin loop after);
+//  - with flow-rate forcing, this rank's bulk() sum is taken row by row right after each corrected row of u is written, in
+//    bulk()'s order (k, j, i), so step() can skip bulk()'s separate pass over u.
+// A-042 (P_.reductionsFused, multigrid + flow-rate forcing): the bulk is summed from u BEFORE the correction instead, in the
+// divergence rows (the solver's row order is bulk()'s, k then j), and the solver adds it to its last reduction, so step() needs no
+// all-reduce of its own: 3 fewer per step. The correction's x gradient telescopes to 0 over periodic x, so the two sums differ
+// only by rounding; phi and the correction are bitwise unchanged.
 void Channel::project(double adt) {
     core::exchange(U, d_);   // the divergence needs the +1 neighbours (faces only)
     const Field &u = U[0], &v = U[1], &w = U[2];
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
-    for (int k = 0; k < n2; ++k)
-        for (int j = 0; j < n1; ++j) {
-            const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
+    const bool fused = P_.projectionFused;
+    const bool redBulk = P_.reductionsFused && mg_ && P_.forcing == Forcing::FlowRate;   // A-042
+    double bStar = 0;   // A-042: this rank's bulk() sum of u before the correction
+    const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): reciprocals instead of divisions; the else branches are main's loops
+    const double idx = 1.0 / dx_, idz = 1.0 / dz_, iadt = 1.0 / adt;
+    auto divRow = [&](int j, int k, double* D) {
+        const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
+        if (rc) {
+            const double idy = 1.0 / dy(j);
             for (int i = 0; i < n0; ++i) {
                 const double vt = topRow ? 0.0 : v(i, j + 1, k);
-                div_(i, j, k) = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) +
-                                 (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
+                D[i] = ((u(i + 1, j, k) - u(i, j, k)) * idx + (vt - v(i, j, k)) * idy + (w(i, j, k + 1) - w(i, j, k)) * idz) * iadt;
             }
+        } else
+        for (int i = 0; i < n0; ++i) {
+            const double vt = topRow ? 0.0 : v(i, j + 1, k);
+            D[i] = ((u(i + 1, j, k) - u(i, j, k)) / dx_ + (vt - v(i, j, k)) / dy(j) + (w(i, j, k + 1) - w(i, j, k)) / dz_) / adt;
         }
+        if (redBulk) {
+            const double* U0 = u.v.data() + u.idx(0, j, k);
+            for (int i = 0; i < n0; ++i) bStar += U0[i] * dy(j);
+        }
+    };
+    if (!(fused && mg_))
+        for (int k = 0; k < n2; ++k)
+            for (int j = 0; j < n1; ++j) divRow(j, k, &div_(0, j, k));
     const double ts = MPI_Wtime();
     if (mg_) {   // phi is the pressure increment over the stage: scale the previous one by the stage-length ratio
-        mg_->solve(div_, phi_, P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0);
+        const double gs = P_.mgGuessScaled && mgLastAdt_ > 0 ? adt / mgLastAdt_ : 1.0;
+        if (fused) mg_->solve(core::PoissonMG::RowFn(divRow), phi_, gs, redBulk ? &bStar : nullptr, redBulk ? 1 : 0);
+        else mg_->solve(div_, phi_, gs, redBulk ? &bStar : nullptr, redBulk ? 1 : 0);
         mgLastAdt_ = adt;
     }
     else poisson_->solve(div_, phi_);
     timers.psolve += MPI_Wtime() - ts;
     core::exchange({&phi_}, d_);
     Field &uu = U[0], &vv = U[1], &ww = U[2];
+    const bool sumBulk = fused && P_.forcing == Forcing::FlowRate && !redBulk;
+    double bs = 0;
     for (int k = 0; k < n2; ++k)
-        for (int j = 0; j < n1; ++j)
+        for (int j = 0; j < n1; ++j) {
+            if (rc) {   // A-050
+                const double cx = adt * idx, cy = adt / h(j), cz = adt * idz;
+                for (int i = 0; i < n0; ++i) {
+                    uu(i, j, k) -= cx * (phi_(i, j, k) - phi_(i - 1, j, k));
+                    if (j >= j0v_) vv(i, j, k) -= cy * (phi_(i, j, k) - phi_(i, j - 1, k));
+                    ww(i, j, k) -= cz * (phi_(i, j, k) - phi_(i, j, k - 1));
+                }
+            } else
             for (int i = 0; i < n0; ++i) {
                 uu(i, j, k) -= adt * (phi_(i, j, k) - phi_(i - 1, j, k)) / dx_;
                 if (j >= j0v_) vv(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j - 1, k)) / h(j);
                 ww(i, j, k) -= adt * (phi_(i, j, k) - phi_(i, j, k - 1)) / dz_;
             }
+            if (fused) {
+                double* P = &p(0, j, k);
+                const double* F = &phi_(0, j, k);
+                for (int i = 0; i < n0; ++i) P[i] += F[i];
+            }
+            if (sumBulk) {
+                const double* U0 = &uu(0, j, k);
+                for (int i = 0; i < n0; ++i) bs += U0[i] * dy(j);
+            }
+        }
     // p += phi everywhere, ghosts included, so p's ghosts stay current without
     // another exchange (only face ghosts are ever read).
-    for (size_t n = 0; n < p.v.size(); ++n) p.v[n] += phi_.v[n];
+    if (!fused)
+        for (size_t n = 0; n < p.v.size(); ++n) p.v[n] += phi_.v[n];
+    else   // the interior is done above; here the ghost cells: whole rows outside [0, n1) x [0, n2), else i = -1 and i = n0
+        for (int k = -1; k <= n2; ++k)
+            for (int j = -1; j <= n1; ++j) {
+                double* P = &p(-1, j, k);
+                const double* F = &phi_(-1, j, k);
+                if (j < 0 || j >= n1 || k < 0 || k >= n2)
+                    for (int i = 0; i < n0 + 2; ++i) P[i] += F[i];
+                else {
+                    P[0] += F[0];
+                    P[n0 + 1] += F[n0 + 1];
+                }
+            }
+    bulkSum_ = bs;
+    bulkFresh_ = sumBulk;
+    bulkGlobal_ = bStar;   // the global sum after the solve (A-042)
+    bulkGlobalFresh_ = redBulk;
 }
 
 // §7: WALE (Nicoud & Ducros 1999) in OpenFOAM's form (WALE.C):
@@ -135,6 +203,10 @@ void Channel::project(double adt) {
 // g_ab = d u_b / d x_a at the cell centre. Diagonal terms come straight from
 // the cell's faces; off-diagonal terms from centre values, Gauss style.
 void Channel::updateNut() {
+    if (P_.waleSimd) {   // A-034: the same arithmetic by rows, vectorised (channel_sgs.cpp); this loop stays as the reference
+        updateNutRows();
+        return;
+    }
     const Field &u = U[0], &v = U[1], &w = U[2];
     const double dx = dx_, dz = dz_, Ck = P_.Ck, Cw = P_.Cw;
     auto uc = [&](int i, int j, int k) { return 0.5 * (u(i, j, k) + u(i + 1, j, k)); };
@@ -216,6 +288,8 @@ void Channel::step() {
     if (last) pressureGuess(dt);
     for (int s = 0; s < 3; ++s) {
         const double a = gam[s] + zet[s];
+        bulkFresh_ = false;   // A-032: only a projection in this stage makes bulkSum_ current (init's project() included)
+        bulkGlobalFresh_ = false;   // A-042: likewise bulkGlobal_
         double t0 = MPI_Wtime();
         fillGhosts();
         double t1 = MPI_Wtime();
@@ -228,23 +302,51 @@ void Channel::step() {
             timers.halo += MPI_Wtime() - t2;
             t1 = MPI_Wtime();
         }
-        rhs(Rnew_);
-        timers.rhs += MPI_Wtime() - t1;
-        t1 = MPI_Wtime();
-        Field &u = U[0], &v = U[1], &w = U[2];
-        for (int k = 0; k < n2; ++k)
-            for (int j = 0; j < n1; ++j)
-                for (int i = 0; i < n0; ++i) {
-                    u(i, j, k) += dt * (gam[s] * Rnew_[0](i, j, k) + zet[s] * Rold_[0](i, j, k)) -
-                                  a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
-                    if (j >= j0v_)
-                        v(i, j, k) += dt * (gam[s] * Rnew_[1](i, j, k) + zet[s] * Rold_[1](i, j, k)) -
-                                      a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
-                    w(i, j, k) += dt * (gam[s] * Rnew_[2](i, j, k) + zet[s] * Rold_[2](i, j, k)) -
-                                  a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
-                }
-        std::swap(Rold_, Rnew_);
-        timers.other += MPI_Wtime() - t1;
+        if (P_.fusedStage) {   // A-051 (opt-in): rhs and the update below in one sweep (channel_rhs.cpp)
+            fusedStage(gam[s], zet[s], a, dt);
+            timers.rhs += MPI_Wtime() - t1;
+        } else {
+            const bool f32 = P_.tendencyFp32;   // A-046 (opt-in): the tendencies stored in FP32, the arithmetic below still FP64
+            if (f32) rhs(RnewF_);
+            else rhs(Rnew_);
+            timers.rhs += MPI_Wtime() - t1;
+            t1 = MPI_Wtime();
+            Field &u = U[0], &v = U[1], &w = U[2];
+            const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): the pressure gradient by reciprocals; else main's loop
+            // The RK update over either tendency pair (Rnew_/Rold_ by default, RnewF_/RoldF_ with A-046's key); a float is promoted
+            // to double in gam[s] * R, so the expressions are main's, term for term.
+            auto update = [&](auto& Rn, auto& Ro) {
+                for (int k = 0; k < n2; ++k)
+                    for (int j = 0; j < n1; ++j) {
+                        if (rc) {
+                            const double gx = a * dt / dx_, gy = a * dt / h(j), gz = a * dt / dz_;
+                            for (int i = 0; i < n0; ++i) {
+                                u(i, j, k) += dt * (gam[s] * Rn[0](i, j, k) + zet[s] * Ro[0](i, j, k)) - gx * (p(i, j, k) - p(i - 1, j, k));
+                                if (j >= j0v_)
+                                    v(i, j, k) += dt * (gam[s] * Rn[1](i, j, k) + zet[s] * Ro[1](i, j, k)) - gy * (p(i, j, k) - p(i, j - 1, k));
+                                w(i, j, k) += dt * (gam[s] * Rn[2](i, j, k) + zet[s] * Ro[2](i, j, k)) - gz * (p(i, j, k) - p(i, j, k - 1));
+                            }
+                        } else
+                        for (int i = 0; i < n0; ++i) {
+                            u(i, j, k) += dt * (gam[s] * Rn[0](i, j, k) + zet[s] * Ro[0](i, j, k)) -
+                                          a * dt * (p(i, j, k) - p(i - 1, j, k)) / dx_;
+                            if (j >= j0v_)
+                                v(i, j, k) += dt * (gam[s] * Rn[1](i, j, k) + zet[s] * Ro[1](i, j, k)) -
+                                              a * dt * (p(i, j, k) - p(i, j - 1, k)) / h(j);
+                            w(i, j, k) += dt * (gam[s] * Rn[2](i, j, k) + zet[s] * Ro[2](i, j, k)) -
+                                          a * dt * (p(i, j, k) - p(i, j, k - 1)) / dz_;
+                        }
+                    }
+            };
+            if (f32) {
+                update(RnewF_, RoldF_);
+                std::swap(RoldF_, RnewF_);
+            } else {
+                update(Rnew_, Rold_);
+                std::swap(Rold_, Rnew_);
+            }
+            timers.other += MPI_Wtime() - t1;
+        }
         if (!last || s == 2) {
             t1 = MPI_Wtime();
             const double tr0 = poisson_ ? poisson_->transposeSeconds() : 0.0;
@@ -254,7 +356,11 @@ void Channel::step() {
             ++timers.projections;
         }
         if (P_.forcing == Forcing::FlowRate) {   // §4 step 5: uniform shift keeps div U = 0
-            const double shift = P_.Ubar - bulk();
+            // A-032: if this stage projected, project() already summed bulk()'s terms in bulk()'s order
+            const double shift = P_.Ubar - (bulkGlobalFresh_ ? bulkGlobal_ / bulkNorm()
+                                                             : (bulkFresh_ ? bulkOf(bulkSum_) : bulk()));
+            bulkFresh_ = false;
+            bulkGlobalFresh_ = false;
             for (double& x : U[0].v) x += shift;
             shiftSum += shift;
         }
@@ -273,7 +379,15 @@ double Channel::bulk() {
     for (int k = 0; k < d_.n[2]; ++k)
         for (int j = 0; j < d_.n[1]; ++j)
             for (int i = 0; i < d_.n[0]; ++i) s += U[0](i, j, k) * dy(j);
-    return core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length);
+    return bulkOf(s);
+}
+
+double Channel::bulkOf(double localSum) {
+    return core::gSum(localSum, d_) / bulkNorm();
+}
+
+double Channel::bulkNorm() const {
+    return double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length;
 }
 
 double Channel::maxDiv() {

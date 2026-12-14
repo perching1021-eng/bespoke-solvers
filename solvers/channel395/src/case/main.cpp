@@ -10,11 +10,21 @@
 //   alias    key                default         meaning
 //   -grid    io.grid            case/grid.dat   mesh from tools/make_grid.py
 //            run.px             0 (auto)        ranks across x, poisson.solver=mg only (A-013): the grid is px x 1 x pz; with
-//                                               run.dims auto and run.px 0 it is the cheapest on the alpha/beta model (A-015)
+//                                               run.dims auto and run.px 0 it is the cheapest by modelled compute + halo (A-028)
 //   -dims    run.dims           auto            ranks across y and z: auto (cheapest valid grid by the communication model,
 //                                               core/procgrid.hpp; A-003) | mpi (MPI_Dims_create) | PY,PZ (0 = MPI fills in)
 //            run.grid_alpha_s   2e-6            auto's latency per message (s); hardware-dependent, so config (rule 10)
+//            run.node_blocks    true            A-038: each node holds a compact block of the process grid (core::makeDecomp:
+//                                               the tiling block with the fewest off-node neighbour messages); results bitwise the
+//                                               same (Cartesian ranks keep their coordinates; only the process holding each changes);
+//                                               one node holding the grid, or nodes of unequal size: MPI's default order
+//            run.node_size      0               A-038: 0 = the real nodes (MPI_COMM_TYPE_SHARED); N = virtual nodes of N consecutive
+//                                               ranks (exercises the mapping on one machine). With either key the log and run.json
+//                                               give the off-node neighbour messages per exchange, this placement and MPI's default
 //            run.grid_beta_s_per_byte 3.84e-9   auto's seconds per byte per rank (ranks per node / node bandwidth)
+//            run.grid_mg_cell_s 2.5e-7          auto (mg): compute per cell per step (s) of core::MgComputeModel (A-028; rule 10)
+//            run.grid_mg_fraction 0.49          auto (mg): share of the step the multigrid span stretches (A-028; rule 10)
+//            run.grid_mg_row_cells 8            auto (mg): per-x-row cost in cells (A-028 grid pairs; rule 10)
 //   -dt      time.dt            0.3             time step (A-006: stock 40x50x30 mesh only; OpenFOAM tutorial: 0.2)
 //   -steps   time.steps         5000            steps in this run
 //   -les     sgs.wale           1               WALE eddy viscosity (coefficients sgs.ck, sgs.cw)
@@ -28,6 +38,15 @@
 //   -warmup  run.warmup_steps   5               steps excluded from time_per_step_s and the timers
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
+//   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
+//   (no alias) momentum.reciprocal false: true (A-049, opt-in) makes the momentum rhs multiply by reciprocals of dx, dz, dy(j), h(j)
+//              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
+//   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
+//              pressure gradient (10 divisions per cell per stage; rounding-level)
+//   (no alias) momentum.tendency_fp32 false: true (A-046, opt-in) stores the RK tendencies R_new, R_old in FP32; the arithmetic stays
+//              FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage fewer)
+//   (no alias) momentum.fused_stage false: true (A-051, opt-in) runs rhs and the RK update in one sweep over k planes (R updated in
+//              place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead of 136 with FP32 ones)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -42,8 +61,8 @@
 //   (no alias) poisson.fftw_wisdom (none): FILE; read on rank 0 and broadcast if it exists, else written after planning
 //   (no alias) poisson.solver fft: fft | mg. mg (A-012 prototype) solves the same operator by geometric multigrid with
 //              halo exchanges only (core/poisson_mg.hpp); it needs a px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0
-//              (run.px and run.dims; auto: the cheapest halo time on the alpha/beta model, core::rankMgGrids, among the grids whose
-//              multigrid span is within 5 % of the best: PoissonMG::spanRatio)
+//              (run.px and run.dims; auto: the least modelled compute + halo time, core::pickMgGrid: compute from the cells per
+//              rank, the multigrid span (PoissonMG::spanRatio) and the x-row length; halo on the alpha/beta model; A-028)
 //   (no alias) poisson.mg_tol 1e-6: relative residual to stop at (one all-reduce per cycle); 0: always poisson.mg_max_cycles
 //   (no alias) poisson.mg_max_cycles 30: V-cycle cap (with mg_tol 0: the fixed count)
 //   (no alias) poisson.mg_pre 2, poisson.mg_post 1: red-black y-line smoothing sweeps before / after the coarse correction
@@ -56,6 +75,26 @@
 //   (no alias) poisson.mg_timers false: per-kernel wall-time split of the multigrid solve into run.json (A-020; diagnostics,
 //              off in timed runs: results.mg_k_<kernel>_s on rank 0 and mg_k_<kernel>_max_s over ranks, mg_solve_s;
 //              A-023: per level l, mg_g<l>_{cells,ranks,calls,s,mpi_s,max_s,mpi_max_s} for the ghost exchange)
+//   (no alias) poisson.mg_smooth_fused true: each smoothing sweep's two colours in one pass over the level (A-030; bitwise
+//              identical to false, which makes two passes; true halves the smoother's bytes out of cache)
+//   (no alias) poisson.mg_fuse_min_bytes 4194304: fuse a level's sweeps only when its phi + rhs on a rank reach this many bytes
+//              (A-030; hardware-dependent, about the last-level cache per rank: in cache two passes are cheaper; rule 10)
+//   (no alias) poisson.mg_restrict_fused true: each fine row's residual restricted at once, no fine residual array (A-031;
+//              bitwise identical to false: residual pass, then restriction pass)
+//   (no alias) poisson.mg_ghost_interp true: the coarse correction is interpolated into the fine ghosts too, so the first
+//              post-smoothing sweep needs no halo exchange (A-039; bitwise identical to false, one exchange fewer per level visit)
+//   (no alias) poisson.mg_ca_smooth false: 2-deep ghosts on the multigrid levels, one exchange per smoothing sweep (the first colour
+//              is smoothed in the ghost ring too), the rhs ring in the first sweep's free slot, and with mg_ghost_interp both rings
+//              interpolated (A-041; bitwise identical to false; 4 exchanges per V(2,1) level visit instead of 6)
+//   (no alias) poisson.mg_agg_group 2: the smallest merge group per direction when a multigrid level is agglomerated onto fewer
+//              ranks (A-043; 2 = the smallest divisible group; 4 = 4 x 4 groups, half the gather / scatter steps per cycle;
+//              same hierarchy and arithmetic)
+//   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
+//              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
+//              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
+//   (no alias) poisson.reductions_fused false: with mg and flow-rate forcing, each stage's bulk sum is taken from u before the
+//              projection's correction (its periodic-x gradient sums to zero) and rides on the multigrid solve's last all-reduce,
+//              3 all-reduces fewer per step (7 -> 4; A-042). Rounding-level change to the bulk, so it is judged by the accuracy gates
 //
 // Output in the output folder:
 //   run.json        provenance, config, timers (docs/performance-methodology.md §7), results
@@ -98,7 +137,9 @@ const std::map<std::string, std::string> kAliases = {
 struct Opts {
     std::string grid, init, dims;
     int px = 0, py = 0, pz = 0;   // px: ranks across x, multigrid only (A-013; 0 = auto)
+    core::NodePlacement place;     // run.node_blocks, run.node_size (A-038)
     core::GridModel gridModel;
+    core::MgComputeModel mgCompute;   // A-028: run.dims auto with poisson.solver=mg
     double noise = 0.3;
     long steps = 5000, statsStart = 0, every = 10, log = 50, save = 1000, warmup = 5;
     double cfl = 0, dtMax = 1.0;   // adaptive dt (A-007): target max CFL (0 = fixed dt) and cap
@@ -159,8 +200,13 @@ int run(Env& env) {
         ch395::core::fatal(env, "run.dims: expected auto, mpi or PY,PZ (got '" + o.dims + "')");
     }
     o.px = int(cfg.get<long>("run.px", 0));
+    o.place.blocks = cfg.get<bool>("run.node_blocks", true);   // A-038: on by default (bitwise neutral; lab-4 job 369)
+    o.place.nodeSize = int(cfg.get<long>("run.node_size", 0));
     o.gridModel.alpha = cfg.get<double>("run.grid_alpha_s", o.gridModel.alpha);
     o.gridModel.beta = cfg.get<double>("run.grid_beta_s_per_byte", o.gridModel.beta);
+    o.mgCompute.cellSeconds = cfg.get<double>("run.grid_mg_cell_s", o.mgCompute.cellSeconds);
+    o.mgCompute.mgFraction = cfg.get<double>("run.grid_mg_fraction", o.mgCompute.mgFraction);
+    o.mgCompute.rowCells = cfg.get<double>("run.grid_mg_row_cells", o.mgCompute.rowCells);
     P.dt = cfg.get<double>("time.dt", P.dt);
     o.cfl = cfg.get<double>("time.cfl", o.cfl);
     if (o.cfl > 0) {
@@ -171,6 +217,11 @@ int run(Env& env) {
     P.les = cfg.get<bool>("sgs.wale", true);
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
+    P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
+    P.momentumReciprocal = cfg.get<bool>("momentum.reciprocal", P.momentumReciprocal);   // A-049
+    P.projectionReciprocal = cfg.get<bool>("projection.reciprocal", P.projectionReciprocal);   // A-050
+    P.tendencyFp32 = cfg.get<bool>("momentum.tendency_fp32", P.tendencyFp32);   // A-046
+    P.fusedStage = cfg.get<bool>("momentum.fused_stage", P.fusedStage);   // A-051
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -210,7 +261,15 @@ int run(Env& env) {
         if (pr == "mixed") P.mg.mixed = true;
         else if (pr != "double") ch395::core::fatal(env, "poisson.mg_precision: expected double or mixed (got '" + pr + "')");
         P.mg.timers = cfg.get<bool>("poisson.mg_timers", false);
+        P.mg.fusedSmooth = cfg.get<bool>("poisson.mg_smooth_fused", P.mg.fusedSmooth);
+        P.mg.fuseMinBytes = cfg.get<double>("poisson.mg_fuse_min_bytes", P.mg.fuseMinBytes);
+        P.mg.fusedRestrict = cfg.get<bool>("poisson.mg_restrict_fused", P.mg.fusedRestrict);
+        P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
+        P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
+        P.mg.aggGroup = int(cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup));          // A-043
     }
+    P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
+    P.reductionsFused = cfg.get<bool>("poisson.reductions_fused", P.reductionsFused);   // A-042
     o.init = cfg.get<std::string>("run.init", "laminar");
     o.noise = cfg.get<double>("run.noise", o.noise);
     o.statsStart = cfg.get<long>("stats.start", o.steps / 2);
@@ -236,23 +295,23 @@ int run(Env& env) {
                 if (ranked.empty())
                     ch395::core::fatal(env, "poisson.solver=mg: no px x 1 x pz grid with Nx % px == 0 and Nz % pz == 0 for " +
                                                 std::to_string(env.size) + " ranks");
-                // Agglomeration puts coarse levels on fewer ranks: take the cheapest halo among the grids whose critical-path
-                // span (PoissonMG::spanRatio) is within 5 % of the best (a019: 1 x 1 x 2 on 60x76x90 runs every level below the
-                // finest on one rank).
-                double best = 1e300;
+                // A-028: the least modelled compute (cells per rank x multigrid span x x-row overhead) + halo time. Agglomeration
+                // puts coarse levels on fewer ranks (span; a019), and short x rows cost more per cell (a027-blockshape-lab-12900k-4).
                 std::vector<double> span(ranked.size());
-                for (size_t q = 0; q < ranked.size(); ++q) {
+                for (size_t q = 0; q < ranked.size(); ++q)
                     span[q] = core::PoissonMG::spanRatio(gn[0], gn[2], g.ax[0].width[0], g.ax[2].width[0], ranked[q].px,
                                                          ranked[q].pz, P.mg);
-                    best = std::min(best, span[q]);
-                }
-                size_t pick = 0;
-                while (span[pick] > 1.05 * best) ++pick;
+                const size_t pick = core::pickMgGrid(ranked, span, gn[0], gn[1], gn[2], o.mgCompute);
+                if (pick >= ranked.size())
+                    ch395::core::fatal(env, "poisson.solver=mg: no grid with a valid multigrid hierarchy for " +
+                                                std::to_string(env.size) + " ranks");
                 px = ranked[pick].px;
                 pz = ranked[pick].pz;
-                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled halo %.3g ms/step, multigrid span %.2f (%zu valid "
-                         "grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * ranked[pick].total(), span[pick],
-                         ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                const double comp = core::mgComputeSeconds(gn[0], gn[1], gn[2], px, pz, span[pick], o.mgCompute);
+                log.info("process grid (multigrid) auto: %d x 1 x %d, modelled compute %.3g + halo %.3g ms/step, multigrid span "
+                         "%.2f, x rows of %d (%zu valid grids; fewest-halo grid %d x 1 x %d, span %.2f)", px, pz, 1e3 * comp,
+                         1e3 * ranked[pick].total(), span[pick], gn[0] / px, ranked.size(), ranked[0].px, ranked[0].pz, span[0]);
+                env.metrics["grid_mg_compute_model_s"] = comp;
             } else {
                 if (px == 0) px = 1;
                 if (o.dims != "auto" && o.dims != "mpi" && o.py != 1)
@@ -314,7 +373,27 @@ int run(Env& env) {
         }
         env.info["process_grid_mode"] = o.dims;
     }
-    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz});
+    Decomp d = core::makeDecomp(MPI_COMM_WORLD, chan::sizes(g), {true, false, true}, {o.px, o.py, o.pz}, o.place);
+    if (d.node.measured) {   // A-038
+        const core::NodeInfo& ni = d.node;
+        const double fr = ni.nbrMsgs ? double(ni.offNode) / double(ni.nbrMsgs) : 0.0;
+        const double f0 = ni.nbrMsgs ? double(ni.offNodeDefault) / double(ni.nbrMsgs) : 0.0;
+        log.info("node placement: %d node(s) of %d ranks (%s); %s; off-node neighbour messages per exchange %ld of %ld (%.1f %%), "
+                 "MPI's default order %ld (%.1f %%)",
+                 ni.nodes, ni.nodeSize, o.place.nodeSize > 0 ? "virtual, run.node_size" : "shared memory",
+                 ni.applied ? ("blocks " + std::to_string(ni.block[0]) + " x " + std::to_string(ni.block[1]) + " x " +
+                               std::to_string(ni.block[2]) + " per node").c_str()
+                            : (std::string("default order: ") + ni.why).c_str(),
+                 ni.offNode, ni.nbrMsgs, 100 * fr, ni.offNodeDefault, 100 * f0);
+        env.info["node_blocks"] = ni.applied ? std::to_string(ni.block[0]) + "x" + std::to_string(ni.block[1]) + "x" +
+                                                   std::to_string(ni.block[2])
+                                             : "off";
+        env.metrics["node_size"] = ni.nodeSize;
+        env.metrics["nodes"] = ni.nodes;
+        env.metrics["node_offnode_msgs_per_exchange"] = double(ni.offNode);
+        env.metrics["node_offnode_msgs_default"] = double(ni.offNodeDefault);
+        env.metrics["node_nbr_msgs_per_exchange"] = double(ni.nbrMsgs);
+    }
     chan::Channel c(d, g, P);
     if (const core::PoissonFFT* pf = c.poissonFFT()) {
         double planMax = pf->planSeconds();   // once at start-up
@@ -323,14 +402,44 @@ int run(Env& env) {
                  planMax, P.fft.wisdom.empty() ? "(none)" : P.fft.wisdom.c_str(), pf->wisdomRead(), pf->wisdomWritten());
         env.metrics["fft_plan_s"] = planMax;
     } else {
-        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s",
+        log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s, %s sweeps, %s restriction",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
                  P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
-                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64");
+                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass",
+                 P.mg.fusedRestrict ? "fused" : "two-pass");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
         env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
+        env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
+        env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
+        env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
+        env.info["poisson_mg_ghost_interp"] = P.mg.ghostInterp ? "true" : "false";
+        env.info["poisson_mg_ca_smooth"] = P.mg.caSmooth ? "true" : "false";
+        env.info["poisson_mg_agg_group"] = std::to_string(P.mg.aggGroup);
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
+    env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
+    log.info("Projection: %s passes (poisson.projection_fused)", P.projectionFused ? "fused" : "separate");
+    env.info["poisson_reductions_fused"] = P.reductionsFused ? "true" : "false";
+    if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
+        log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
+    env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
+    if (P.projectionReciprocal) {   // A-050: recorded only when on
+        env.info["projection_reciprocal"] = "true";
+        log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
+    }
+    if (P.fusedStage) {   // A-051: recorded only when on
+        env.info["momentum_fused_stage"] = "true";
+        log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
+    }
+    if (P.tendencyFp32) {   // A-046: recorded only when on
+        env.info["momentum_tendency_fp32"] = "true";
+        log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
+    }
+    if (P.momentumReciprocal) {   // A-049: recorded only when on
+        env.info["momentum_reciprocal"] = "true";
+        log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
+    }
+    if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);
     const std::string pgrid =

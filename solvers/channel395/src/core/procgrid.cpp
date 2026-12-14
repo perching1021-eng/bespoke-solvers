@@ -49,6 +49,27 @@ std::vector<GridCost> rankMgGrids(int np, int Nx, int Ny, int Nz, const MgHaloPl
     return out;
 }
 
+double mgComputeSeconds(int Nx, int Ny, int Nz, int px, int pz, double span, const MgComputeModel& c) {
+    const double n = double(Nx) * Ny * Nz / (double(px) * pz);
+    const double nx = double(Nx) / px;
+    return c.cellSeconds * n * ((1.0 - c.mgFraction) + c.mgFraction * span) * (1.0 + c.rowCells / nx);
+}
+
+size_t pickMgGrid(const std::vector<GridCost>& ranked, const std::vector<double>& spans, int Nx, int Ny, int Nz,
+                  const MgComputeModel& c) {
+    size_t pick = ranked.size();
+    double best = 0;
+    for (size_t q = 0; q < ranked.size() && q < spans.size(); ++q) {
+        if (spans[q] <= 0) continue;
+        const double t = mgComputeSeconds(Nx, Ny, Nz, ranked[q].px, ranked[q].pz, spans[q], c) + ranked[q].total();
+        if (pick == ranked.size() || t < best) {
+            pick = q;
+            best = t;
+        }
+    }
+    return pick;
+}
+
 bool gridValid(int Nx, int Ny, int Nz, int py, int pz) {
     return py >= 1 && pz >= 1 && py <= std::min(Ny, Nz) && pz <= std::min(Nx, Nz);
 }

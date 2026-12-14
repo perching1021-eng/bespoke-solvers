@@ -20,7 +20,8 @@
 // the correction. With global red-black parity the multigrid result is then the same on every layout up to the order of the
 // norm sums. Communication per V-cycle: one-cell halo exchanges in x (one face per side, strided, packed) and then in z (whole
 // planes, x ghosts included, so corners are right) for each smoothing sweep (2), residual (1) and interpolation (1) on each
-// level, among the ranks holding it; a gather (down) and a scatter (up) in each merge group at each agglomeration; one
+// level, among the ranks holding it, minus the first post-smoothing sweep's (A-039: the interpolation also corrects the fine
+// ghosts, which then hold the neighbour's new values); a gather (down) and a scatter (up) in each merge group at each agglomeration; one
 // all-gather of the coarsest level over the ranks holding it; plus one all-reduce per cycle when the tolerance is checked (none
 // with a fixed cycle count, then one per solve).
 //
@@ -31,6 +32,7 @@
 #include <mpi.h>
 #include <array>
 #include <complex>
+#include <functional>
 #include <string>
 #include <vector>
 #include "decomp.hpp"
@@ -49,6 +51,23 @@ struct MgOptions {
                                // grid would otherwise keep more than 64 x-z cells
     bool mixed = false;        // FP32 cycles on the correction, FP64 residual and update on the finest level (A-016)
     bool timers = false;       // per-kernel wall-time split, kernelSeconds() (A-020); off: no clock reads beyond commSeconds()
+    bool fusedSmooth = true;   // A-030: each sweep's two colours in one pass over the level (bitwise identical; false: two passes)
+    double fuseMinBytes = 4194304;   // A-030: fuse only levels with phi + rhs >= this on a rank (hardware-dependent, about the
+                                     // last-level cache per rank; rule 10: runtime config, poisson.mg_fuse_min_bytes)
+    bool fusedRestrict = true; // A-031: residual restricted row by row, no fine residual array (bitwise identical; false: two passes)
+    bool ghostInterp = true;   // A-039: the coarse correction is interpolated into the fine ghosts too, so the first post-smoothing
+                               // sweep needs no exchange (one fewer per level visit; bitwise identical; false: exchange as before)
+    bool caSmooth = false;     // A-041: 2-deep x-z ghosts; a sweep (colour c, then 1 - c) takes one exchange: colour c is smoothed in the
+                               // first ghost ring too (the neighbour's lines, same operands and arithmetic), so colour 1 - c needs none.
+                               // The rhs ring goes in the first sweep's slot (phi zero there), the residual's exchange is 2 deep and,
+                               // with ghostInterp, the interpolation fills both rings, so the first post sweep needs none. 4 exchanges per
+                               // level visit instead of 6 (V(2,1)); bitwise identical. Levels with fewer than 2 cells across x or z on a
+                               // rank, or an odd global count in x or z, sweep as before (caLevel)
+    int aggGroup = 2;          // A-043: the smallest merge group per direction when a level is agglomerated (A-015): the smallest
+                               // g >= aggGroup dividing the ranks across that direction that makes the merged block divisible (else
+                               // all of them). 2: the smallest divisible group (default, as before); 4: 4 x 4 groups, half the
+                               // agglomeration steps (gathers and scatters per cycle), each gathering 16 blocks. Same hierarchy and
+                               // arithmetic; only which rank holds a coarse block changes (poisson.mg_agg_group)
 };
 
 class PoissonMG {
@@ -62,12 +81,22 @@ public:
 
     // rhs: interior read (X layout). phi: interior set; ghosts untouched (exchange them after). guessScale: with warm, the first
     // iterate is guessScale x the previous solution (e.g. the ratio of RK stage lengths for a pressure increment).
-    void solve(const Field& rhs, Field& phi, double guessScale = 1.0);
+    void solve(const Field& rhs, Field& phi, double guessScale = 1.0, double* sumAlso = nullptr, int nAlso = 0);   // sumAlso: below
+    // A-032: the same solve with the rhs produced one x row at a time: rhsRow(j, k, row) writes the n[0] interior values of row
+    // (j, k) into row, in place of rhs(0..n[0]-1, j, k). Lets the caller compute the rhs straight into the solver's own array (no
+    // rhs Field written and read back). Results are bitwise those of solve(Field) on a Field holding the same values.
+    using RowFn = std::function<void(int j, int k, double* row)>;
+    // A-042: sumAlso[0..nAlso) (nAlso <= kMaxAlso) are summed over all ranks in the solve's last reduction instead of one of their own,
+    // and replaced by the global sums. They are read after the rhs rows are written (rhsRow may accumulate into them) and before the
+    // last reduction; phi is bitwise the same as without them.
+    static constexpr int kMaxAlso = 4;
+    void solve(const RowFn& rhsRow, Field& phi, double guessScale = 1.0, double* sumAlso = nullptr, int nAlso = 0);
 
     // Counters over all solves so far (this rank).
     long solves() const { return solves_; }
     long cycles() const { return cycles_; }
     long capped() const { return capped_; }             // solves that stopped at maxCycles above tol
+    long ghostSkips() const { return ghostSkips_; }     // A-039: exchanges with MPI neighbours that ghostInterp saved (this rank)
     double lastResidual() const { return lastRes_; }    // relative residual after the last solve (0 if not computed)
     double commSeconds() const { return commSeconds_; } // wall time in halo exchanges, the all-gather and reductions
     // With MgOptions::timers (A-020), exclusive wall time per kernel over all solves (this rank): ghost exchange (pack, MPI,
@@ -95,6 +124,11 @@ public:
         double seconds = 0, mpiSeconds = 0;     // the whole exchange (pack, MPI, unpack) and the MPI calls in it
     };
     std::vector<LevelGhosts> ghostSplit() const;
+    int aggSteps() const {                              // A-043: agglomeration steps on this rank's chain of levels (rank 0: all)
+        int n = 0;
+        for (const auto& L : lv_) n += L.agg ? 1 : 0;
+        return n;
+    }
     int coarsestRanks() const {                         // ranks the coarsest level is gathered over (0: not on this rank)
         return lv_.back().active ? lv_.back().px * lv_.back().pz : 0;
     }
@@ -105,8 +139,9 @@ private:
         int ioff = 0, koff = 0;                  // first global x and z index of this rank's block
         int fx = 1, fz = 1;                      // coarsening factors to the next level
         double cx = 0, cz = 0;                   // 1/dx^2, 1/dz^2 (0 when that global count is 1)
-        long sx = 0, sp = 0;                     // strides: row (nx + 2), plane (sx * Ny)
-        long at(int i, int j, int k) const { return (i + 1) + sx * j + sp * (k + 1); }
+        int G = 1;                               // ghost depth in x and z (A-041: 2 with MgOptions::caSmooth)
+        long sx = 0, sp = 0;                     // strides: row (nx + 2 G), plane (sx * Ny)
+        long at(int i, int j, int k) const { return (i + G) + sx * j + sp * (k + G); }
         // where the level lives (A-015)
         bool active = true;                      // this rank holds a block of it (false: agglomerated onto another rank)
         bool agg = false;                        // made by agglomerating the level above: the same grid on fewer ranks
@@ -126,13 +161,31 @@ private:
         // A-023: phi, ghosts included, was zero-filled on every rank holding the level and is not smoothed yet, so the first
         // pre-smoothing pass needs no exchange (its ghosts are zeros already)
         bool phiZero = false;
+        bool rhsRing = false;                    // A-041: the rhs's first ghost ring holds the neighbours' current rhs
     };
     Level<double> agglomerate(const Level<double>& L, int gx, int gz);
-    template <class T> void ghosts(Level<T>& L, std::vector<T>& f);
+    template <class T> void ghosts(Level<T>& L, std::vector<T>& f, int depth = 1);   // depth <= L.G cells (A-041)
     template <class T> void smooth(Level<T>& L, int colour, bool ghostsKnown = false);
-    template <class T, class U> void residual(Level<T>& L, std::vector<U>& out);
+    template <class T> void smoothLines(Level<T>& L, int colour, int k, int ilo, int ihi);
+    template <class T> void smoothPair(Level<T>& L, int c, bool ghostsKnown = false);   // A-030: smooth(c); smooth(1 - c) in one pass
+    template <class T> void smoothPairCA(Level<T>& L, int c, bool exch);   // A-041: the same sweep with one 2-deep exchange
+    // A-041: a level sweeps with one 2-deep exchange when its blocks are at least 2 wide and its global counts are even. With an odd
+    // count, the lines on the two sides of the periodic wrap have the same colour and each must read the other's old value, which the
+    // in-place ring sweep cannot give (and the ring's parity from the unwrapped index would be wrong there). Global, so the same on
+    // every rank (matching message sizes).
+    bool caLevel(const Geom& L) const {
+        return o_.caSmooth && L.G >= 2 && L.nx >= 2 && L.nz >= 2 && L.NxG % 2 == 0 && L.NzG % 2 == 0;
+    }
+    // Fine ghost rings prolongFrom(F <- C) interpolates too: 0 without ghostInterp or from an agglomerated level; 2 when F sweeps with
+    // caSmooth and C can send 2 rings; else 1
+    int interpRings(const Geom& F, const Geom& C) const {
+        if (!o_.ghostInterp || C.agg) return 0;
+        return caLevel(F) && C.G >= 2 && C.nx >= 2 && C.nz >= 2 ? 2 : 1;
+    }
+    template <class T, class U> void residual(Level<T>& L, std::vector<U>& out, int depth = 1);
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
-    template <class T> void prolongFrom(std::vector<Level<T>>& lv, int l);
+    template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l, int depth = 1);   // A-031: residual + restrictTo
+    template <class T> int prolongFrom(std::vector<Level<T>>& lv, int l);   // fine ghost rings updated too (A-039, A-041): 0, 1 or 2
     template <class T> void coarseSolve(Level<T>& C);
     template <class T> void vcycle(std::vector<Level<T>>& lv, int l);
     template <class T> T* faceBuf(bool recv);   // packed x faces (send or receive), both sides
@@ -153,7 +206,7 @@ private:
     std::vector<double> blocks_;
     std::vector<double> gath_, cosx_, sinx_, cosz_, sinz_, lam_, cpc_;
     std::vector<std::complex<double>> cA_, cB_;
-    long solves_ = 0, cycles_ = 0, capped_ = 0;
+    long solves_ = 0, cycles_ = 0, capped_ = 0, ghostSkips_ = 0;
     double lastRes_ = 0, commSeconds_ = 0;
     std::array<double, kNumKernels> kt_{};   // A-020: see kernelSeconds()
     double solveSeconds_ = 0;

@@ -62,4 +62,32 @@ GridCost mgGridCost(int Nx, int Ny, int Nz, int px, int pz, const MgHaloPlan& h 
 // Every valid px x 1 x pz factorisation of np, cheapest first (ties: smaller px first). Empty if none is valid.
 std::vector<GridCost> rankMgGrids(int np, int Nx, int Ny, int Nz, const MgHaloPlan& h = {}, const GridModel& m = {});
 
+// A-028: which multigrid grid `run.dims auto` runs. The halo time above is not enough: the compute per rank depends on the grid too.
+// - span: agglomeration puts coarse levels on fewer ranks, and the critical-path work over the hierarchy (PoissonMG::spanRatio)
+//   grows (a019: 1 x 1 x 2 on 60x76x90 runs every level below the finest on one rank). It stretches the multigrid's share of the
+//   step only, not the explicit terms;
+// - row length: the x-row kernels (A-005's per-row SIMD, the smoother's sweeps, the transfers) and the strided x-face packs pay a
+//   per-row cost, so short x rows cost more per cell.
+// Modelled compute per step = cellSeconds * n * ((1 - mgFraction) + mgFraction * span) * (1 + rowCells / nx), with
+// n = Nx Ny Nz / np cells per rank and nx = Nx / px.
+// Fit on 7 same-mesh grid pairs on lab-4 (mixed, 2 fixed V(2,1); a027-blockshape-lab-12900k-4: 4x1x1 vs 2x1x2 at stock and x4;
+// a028-gridpairs-lab-12900k-4: 2x1x1 vs 1x1x2 at stock, x4, x16 and 2x1x2 vs 1x1x4 at x4, x16): mgFraction 0.49, rowCells 8 give the
+// step ratios within 2.6 % rms and 6 of 7 winners (x4 np 2 is missed by 1.7 %). mgFraction is above the measured poisson_solve share
+// (0.35-0.43) because the solve responds more than linearly to a large span (1x1x4 at x4: span x 1.44, solve x 1.42).
+// The constants depend on the hardware and on the kernels (on A-019's older kernels 4x1x1 was the faster stock grid), so they are
+// config (rule 10): run.grid_mg_cell_s, run.grid_mg_fraction, run.grid_mg_row_cells; refit them with an A-027-style A/B when the
+// kernels change. The halo term uses the target network (GridModel): on one node, where the halo is shared memory, set
+// run.grid_beta_s_per_byte (and alpha) to that machine's values, or the chooser trades compute for halo bytes the node never pays.
+struct MgComputeModel {
+    double cellSeconds = 2.5e-7;   // s per cell per step (a027: 211-295 ns on hierarchy-sized blocks, np 4, mixed, lab-4)
+    double mgFraction = 0.49;      // share of the step the span stretches (the multigrid solve; fitted, see above)
+    double rowCells = 8;           // per-row cost, in cells of an x row
+};
+double mgComputeSeconds(int Nx, int Ny, int Nz, int px, int pz, double span, const MgComputeModel& c = {});
+
+// Index into `ranked` (rankMgGrids' order) of the grid with the least modelled compute (spans[q]) + halo time; ties keep
+// rankMgGrids' order. Grids with span <= 0 (invalid) are skipped. Returns ranked.size() if none is valid.
+size_t pickMgGrid(const std::vector<GridCost>& ranked, const std::vector<double>& spans, int Nx, int Ny, int Nz,
+                  const MgComputeModel& c = {});
+
 }  // namespace core

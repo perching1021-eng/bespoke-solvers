@@ -3,6 +3,7 @@
 //   mpirun -n 6 ./build/test_mg case/grid.dat 2,1,3 [bench]    (rank grid px x 1 x pz; Nx % px == 0, Nz % pz == 0; A-013)
 // The FFT reference runs on its own x-pencil grid when px > 1; the two solutions are compared by global index.
 // bench: also times cold solves to 1e-3 and 1e-6 for several cycle types, FP64 and mixed precision (information only).
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -253,7 +254,8 @@ static int run(int argc, char** argv) {
         }
         const double tot = m1.solveSeconds();
         const bool seen = m1.kernelSeconds(PoissonMG::kGhosts) > 0 && m1.kernelSeconds(PoissonMG::kSmooth) > 0 &&
-                          m1.kernelSeconds(PoissonMG::kResidual) > 0 && m1.kernelSeconds(PoissonMG::kRestrict) > 0 &&
+                          m1.kernelSeconds(PoissonMG::kResidual) > 0 &&
+                          (f.fusedRestrict || m1.kernelSeconds(PoissonMG::kRestrict) > 0) &&   // A-031: fused into kResidual
                           m1.kernelSeconds(PoissonMG::kProlong) > 0;
         std::snprintf(buf, sizeof buf, " (difference %.1e, smallest kernel %.1e s, kernels %.6f s vs solve %.6f s)", e, mn, sum, tot);
         report(d, "kernel timers: same values, exclusive, sum to the solve time, zero when off",
@@ -284,6 +286,279 @@ static int run(int argc, char** argv) {
                 std::printf(" %s %.1f%%", PoissonMG::kernelName(k), 100.0 * m1.kernelSeconds(k) / tot);
             std::printf(" (comm %.1f%%)\n", 100.0 * m1.commSeconds() / tot);
         }
+    }
+
+    // 3e. A-030: each sweep's two colours in one pass (fusedSmooth) gives bitwise the two-pass result, with the same exchanges:
+    // FP64 and mixed, 2 fixed cycles from zero, then warm solves to a tolerance (every pre and post pair, phiZero or not).
+    {
+        bool same = true;
+        long calls[2] = {0, 0};
+        double worst = 0;
+        for (int mixed = 0; mixed < 2; ++mixed) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mixed == 1;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f0.fusedSmooth = w0.fusedSmooth = false;
+            f1.fusedSmooth = w1.fusedSmooth = true;
+            f1.fuseMinBytes = w1.fuseMinBytes = 0;   // every level that can be fused is (the test meshes are small)
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            same = same && e == 0 && t1.cycles() == t0.cycles();
+        }
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld fused, %ld two-pass)", worst, calls[1],
+                      calls[0]);
+        report(d, "fused smoothing (A-030) = two-pass smoothing, bitwise, same exchanges", same && calls[0] == calls[1], buf);
+    }
+
+    // 3f. A-031: the residual restricted row by row (fusedRestrict) gives bitwise the two-pass result, with the same exchanges
+    // (FP64 and mixed, 2 fixed cycles from zero, then warm solves to a tolerance; agglomerated levels keep two passes).
+    {
+        bool same = true;
+        long calls[2] = {0, 0};
+        double worst = 0;
+        for (int mixed = 0; mixed < 2; ++mixed) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mixed == 1;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f0.fusedRestrict = w0.fusedRestrict = false;
+            f1.fusedRestrict = w1.fusedRestrict = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            same = same && e == 0 && t1.cycles() == t0.cycles();
+        }
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; halo exchanges %ld fused, %ld two-pass)", worst, calls[1],
+                      calls[0]);
+        report(d, "fused residual-restriction (A-031) = two passes, bitwise, same exchanges", same && calls[0] == calls[1], buf);
+    }
+
+    // 3g. A-039: the correction interpolated into the fine ghosts too (ghostInterp) gives bitwise the result of exchanging them
+    // before post-smoothing. Exchanges: on every rank, the calls with MPI drop by exactly the skips the solver counts (ghostSkips:
+    // one per post-smoothing on a level fed by a coarsened, not agglomerated, level, where the level has MPI neighbours). Ranks
+    // whose levels are all fed by agglomeration (or idle there) save nothing, so "fewer" is not required per rank. FP64 and mixed,
+    // fused and two-pass smoothing, 2 fixed V-cycles from zero, then warm solves to a tolerance; and W-cycles.
+    {
+        bool same = true;
+        long calls[2] = {0, 0}, skips = 0;
+        double worst = 0;
+        for (int mode = 0; mode < 6; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            f.fusedSmooth = mode / 2 != 1;
+            f.fuseMinBytes = 0;
+            if (mode >= 4) f.gamma = 2;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f0.ghostInterp = w0.ghostInterp = false;
+            f1.ghostInterp = w1.ghostInterp = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            skips += s1.ghostSkips() + t1.ghostSkips();
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-039 mode %d rank %d: difference %.1e, cycles %ld without, %ld with\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+        }
+        const double saved = gSum(double(skips), d);
+        std::snprintf(buf, sizeof buf,
+                      " (largest difference %.1e; exchanges on rank 0: %ld with, %ld without, %ld skipped;"
+                      " all ranks: %.0f skipped)",
+                      worst, calls[1], calls[0], skips, saved);
+        report(d, "correction into the ghosts (A-039) = exchange before post-smoothing, bitwise, exchanges drop by the skips",
+               same && calls[0] - calls[1] == skips && skips >= 0, buf);
+    }
+
+    // 3h. A-042: values summed over the ranks in the solve's last reduction (sumAlso) instead of all-reduces of their own: phi
+    // bitwise the same, the same global sums (exact here: small integers and quarters), the same cycles, and one all-reduce fewer per
+    // value per solve. Fixed cycles and to a tolerance.
+    {
+        bool same = true;
+        long calls[2] = {0, 0};
+        double worst = 0, sumErr = 0;
+        for (int mode = 0; mode < 2; ++mode) {
+            MgOptions mo;
+            mo.tol = mode == 0 ? 0 : 1e-8;
+            mo.maxCycles = mode == 0 ? 2 : 40;
+            PoissonMG s0(d, dx, dz, a, b, c, mo), s1(d, dx, dz, a, b, c, mo);
+            Field p0(d.n), p1(d.n);
+            const double loc[2] = {1.0 + d.rank, 0.25 * (d.rank + 1)};
+            const long g0 = stats.allreduces;
+            s0.solve(r, p0);
+            const double sep[2] = {gSum(loc[0], d), gSum(loc[1], d)};
+            const long g1 = stats.allreduces;
+            double also[2] = {loc[0], loc[1]};
+            s1.solve(r, p1, 1.0, also, 2);
+            const long g2 = stats.allreduces;
+            calls[0] += g1 - g0;
+            calls[1] += g2 - g1;
+            worst = std::max(worst, maxAbsDiff(p1, d, toGlobal(p0, d)));
+            sumErr = std::max({sumErr, std::fabs(also[0] - sep[0]), std::fabs(also[1] - sep[1])});
+            same = same && s1.cycles() == s0.cycles();
+        }
+        std::snprintf(buf, sizeof buf, " (phi difference %.1e, sums difference %.1e; all-reduces %ld vs %ld separate)", worst, sumErr,
+                      calls[1], calls[0]);
+        report(d, "values summed in the solve's last reduction (A-042) = separate all-reduces, phi bitwise, 2 fewer per solve",
+               same && worst == 0 && sumErr == 0 && calls[0] - calls[1] == 4, buf);
+    }
+
+    // 3i. A-041: 2-deep ghosts with one exchange per sweep (caSmooth) give bitwise the 1-deep result. Every mode of 3g (FP64 and mixed;
+    // the reference fused or two-pass; V- and W-cycles), with and without ghostInterp; 2 fixed cycles from zero, then warm solves to a
+    // tolerance. Exchanges with MPI, summed over the ranks: fewer with caSmooth wherever a level has MPI neighbours, equal on 1 rank.
+    {
+        bool same = true;
+        double worst = 0, tot[2] = {0, 0};
+        for (int mode = 0; mode < 16; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            f.fusedSmooth = (mode / 2) % 2 == 0;
+            f.fuseMinBytes = 0;
+            if ((mode / 4) % 2 == 1) f.gamma = 2;
+            f.ghostInterp = mode / 8 == 0;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
+            f1.caSmooth = w1.caSmooth = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w0),
+                t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls;
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            const long g1 = stats.haloCalls;
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const long g2 = stats.haloCalls;
+            tot[0] += double(g1 - g0);
+            tot[1] += double(g2 - g1);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e == 0 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-041 mode %d rank %d: difference %.1e, cycles %ld 1-deep, %ld 2-deep\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+        }
+        const double all0 = gSum(tot[0], d), all1 = gSum(tot[1], d);
+        const bool fewer = d.dims[0] * d.dims[2] > 1 ? all1 < all0 : all1 == all0;
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; exchanges with MPI, all ranks: %.0f 2-deep vs %.0f 1-deep, %.1f %%)",
+                      worst, all1, all0, all0 > 0 ? 100.0 * (all1 - all0) / all0 : 0.0);
+        report(d, "2-deep ghosts, one exchange per sweep (A-041) = 1-deep, bitwise, fewer exchanges", same && fewer, buf);
+    }
+
+    // 3j. A-043: merge groups of at least 4 per direction (aggGroup 4) instead of the smallest divisible group: the same hierarchy
+    // and arithmetic on fewer agglomeration steps, so 2 fixed cycles from zero and warm solves to a tolerance give the default's
+    // result (FP64 and mixed; V- and W-cycles), with the same cycle counts, and the 1-rank solver's up to round-off (3b).
+    // Agglomeration steps (rank 0: the whole chain): never more than the default's; fewer where a direction has >= 4 ranks to merge
+    // twice by 2 (e.g. 4x1x2: 1 vs 2 when only x agglomerates; 4x1x4: 1 vs 2), the same where no group of 4 divides (2x1x3).
+    {
+        bool same = true;
+        double worst = 0;
+        int st[2] = {0, 0};
+        for (int mode = 0; mode < 4; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = mode % 2 == 1;
+            if (mode / 2 == 1) f.gamma = 2;
+            MgOptions w = f;
+            w.tol = 1e-8;
+            w.maxCycles = 40;
+            w.warm = true;
+            MgOptions f1 = f, w1 = w;
+            f1.aggGroup = w1.aggGroup = 4;
+            PoissonMG s0(d, dx, dz, a, b, c, f), s1(d, dx, dz, a, b, c, f1), t0(d, dx, dz, a, b, c, w), t1(d, dx, dz, a, b, c, w1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            s0.solve(r, p0);
+            t0.solve(r, q0);
+            t0.solve(r, q0, 0.5);
+            s1.solve(r, p1);
+            t1.solve(r, q1);
+            t1.solve(r, q1, 0.5);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            const bool ok = e < 1e-12 && t1.cycles() == t0.cycles();
+            if (!ok)
+                std::printf("info: A-043 mode %d rank %d: difference %.1e, cycles %ld default, %ld aggGroup 4\n", mode, d.rank, e,
+                            t0.cycles(), t1.cycles());
+            same = same && ok;
+            st[0] = s0.aggSteps();
+            st[1] = s1.aggSteps();
+            if (mode == 0 && d.rank == 0) std::printf("info: A-043 levels, aggGroup 4: %s\n", s1.describe().c_str());
+        }
+        const bool fewer = d.rank != 0 || st[1] <= st[0];   // rank 0 holds the whole chain (fewer needs >= 4 ranks across a direction)
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; agglomeration steps on rank 0: %d with aggGroup 4 vs %d)", worst,
+                      st[1], st[0]);
+        report(d, "merge groups of 4 per direction (A-043) = the default's result, no more agglomeration steps", same && fewer, buf);
     }
 
     // 4. Time per solve (slowest rank): multigrid to 1e-6 (warm, as in a run) vs the direct solver. Information only.

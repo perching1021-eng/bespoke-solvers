@@ -22,7 +22,18 @@
 #              (scorecard v3, A-014): the timed runs must use the accuracy run's keys
 #   VARIANT    a tag for a non-default OURS_SET (e.g. mg): appended to the output folder and to our slugs (perf-ours-<size>-m<MESH>-<VARIANT>),
 #              so records of different solver settings never mix; required when OURS_SET is set (the script refuses otherwise)
-#   RECORD=1   push every record to coord (collab.py run add)
+#   OURS_STEPS our steps per run by size, e.g. "stock=1750 x4=535 x16=260" (default: the counts in the size table below, set for
+#              60x76x90 boxes). A smaller box needs more steps for the same run length (>= ~10 s at np 4, >= ~15 s at np 1);
+#              scorecard v7 (A-036, 40x50x48) uses the table's counts x 410400/96000, i.e. the same cell-steps per run. Each record's
+#              command line states its step count
+#   COOL_C     thermal precondition before EVERY timed series of BOTH codes (bench/thermal.sh): wait until the CPU package is
+#              <= COOL_C degrees C (default 50; 0 = off). Orch 2026-12-13 11:44 UTC, after scorecard v7 r0 failed the spread rule
+#              under package throttling. A node without a package sensor does not wait, and logs n/a
+#   COOL_WAIT  the longest wait in s (default 600); on timeout the series runs anyway and the state line says TIMEOUT
+#   Every series logs its machine state before and after (load, governor, mean MHz of the cores used, package C, package throttle
+#   count) to <out>/state.txt and to its record as record/state.txt
+#   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
+#              a series that crosses 00:00 UTC leaves its start-only push under the earlier date, and the scorecard reads the local record)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
 #
 # Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
@@ -39,6 +50,7 @@ main() {
   local ROOT
   ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
   cd "$ROOT" || exit 1
+  . bench/thermal.sh
   local MACHINE=${1:?usage: bench/perf_channel395.sh MACHINE [SIZES]} SIZES=${2:-stock x4 x16}
   [ -f "bench/machines/$MACHINE.md" ] || { echo "no bench/machines/$MACHINE.md (copy TEMPLATE.md first)"; return 2; }
   local MESH=${MESH:-40x50x60} MSUF="" NX NY NZ
@@ -55,11 +67,16 @@ main() {
     echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
   fi
   local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core} DIMS=${DIMS:-mpi}
-  local VSUF=${VARIANT:+-$VARIANT}
+  local COOL_C=${COOL_C:-50} COOL_WAIT=${COOL_WAIT:-600}
+  [[ "$COOL_C" =~ ^[0-9]+$ && "$COOL_WAIT" =~ ^[0-9]+$ ]] || { echo "COOL_C and COOL_WAIT must be whole numbers (got '$COOL_C', '$COOL_WAIT')"; return 2; }
+  local VSUF=${VARIANT:+-$VARIANT} OURS_STEPS=${OURS_STEPS:-} kv
+  for kv in $OURS_STEPS; do   # validate before anything runs
+    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
+  done
   local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}, sizes [$SIZES] np $NPS x$REPEATS  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)")  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
@@ -74,6 +91,28 @@ main() {
     # shellcheck disable=SC2086
     { echo "== mpirun -n $np_b $PIN --report-bindings"; mpirun -n "$np_b" $PIN --report-bindings true 2>&1; } >> "$BIND"
   done
+  # Thermal precondition + state, the same for every series of both codes (bench/thermal.sh). NCORE = the most cores a series uses.
+  local NCORE=0 n_
+  for n_ in ${NPS//,/ }; do [ "$n_" -gt "$NCORE" ] && NCORE=$n_; done
+  : > "$OUT/state.txt"
+  # $1 = series tag (ours-<size> / of-<size>), $2 = its record dir, $3 (postcond) = its record slug. The start lines go into the
+  # record BEFORE the series, so run_scaling.py's RECORD=1 push carries them; the end line follows in <out>/state.txt and the
+  # local record, and with RECORD=1 postcond pushes the record again under the same slug, so coord's copy has it too (orch, #131).
+  precond() {
+    local rc=0 t0=$SECONDS msg
+    : > "$2/state.txt"
+    if [ "$COOL_C" != 0 ]; then
+      thermal_wait "$COOL_C" "$COOL_WAIT" || rc=$?
+      case $rc in 0) msg="cool-down <= $COOL_C C: ok after $((SECONDS - t0)) s" ;; 1) msg="cool-down <= $COOL_C C: TIMEOUT after $COOL_WAIT s, series runs anyway" ;;
+                  *) msg="cool-down: no package sensor, no wait" ;; esac
+      echo "$msg ($1)" | tee -a "$OUT/state.txt" "$2/state.txt"
+    fi
+    thermal_state "$1-start" "$NCORE" | tee -a "$OUT/state.txt" "$2/state.txt"
+  }
+  postcond() {
+    thermal_state "$1-end" "$NCORE" | tee -a "$OUT/state.txt" "$2/state.txt"
+    if [ "${RECORD:-0}" = 1 ]; then python3 tools/collab.py run add "$2" --slug "$3" 2>&1 | tail -n 1; fi
+  }
   local size ax az steps_ours steps_of
   for size in $SIZES; do
     case $size in
@@ -84,6 +123,7 @@ main() {
       x16) ax=4 az=4 steps_ours=60 steps_of=25 ;;
       *) echo "unknown size $size"; return 2 ;;
     esac
+    for kv in $OURS_STEPS; do [ "${kv%%=*}" = "$size" ] && steps_ours=${kv#*=}; done
     if [ "${OF_ONLY:-0}" != 1 ]; then
       local G=$OUT/grids/ours-$size.dat
       python3 solvers/channel395/tools/make_grid.py --nx $((NX * ax)) --ny "$NY" --nz $((NZ * az)) \
@@ -97,20 +137,24 @@ main() {
           --set "poisson.fftw_wisdom=$W" -out "$OUT/wisdom/run-$size-np$np" > "$OUT/wisdom/run-$size-np$np.stdout" 2>&1
       done
       mkdir -p "$OUT/ours-$size/record" && cp "$BIND" "$OUT/ours-$size/record/bindings.txt"
+      precond "ours-$size" "$OUT/ours-$size/record"
       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size$MSUF$VSUF" --np "$NPS" --threads 1 --repeats "$REPEATS" \
         --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}), $MACHINE" \
         --outdir "$OUT/ours-$size" "${REC[@]}" \
         --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
         2>&1 | tail -n 5
+      postcond "ours-$size" "$OUT/ours-$size/record" "perf-ours-$size$MSUF$VSUF"
     fi
     if [ "${OURS_ONLY:-0}" != 1 ]; then
       mkdir -p "$OUT/of-$size/record" && cp "$BIND" "$OUT/of-$size/record/bindings.txt"
+      precond "of-$size" "$OUT/of-$size/record"
       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
         --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
         --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start) time per step at $size, $MACHINE" \
         --cmd "SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
+      postcond "of-$size" "$OUT/of-$size/record" "perf-of-$size"
     fi
   done
   python3 - "$OUT" "$MACHINE" "$SIZES" <<'PY'

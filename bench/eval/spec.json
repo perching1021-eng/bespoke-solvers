@@ -49,10 +49,11 @@
   },
 
   "projection": {
-    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere. With codes.<code>.geometry (bench/model/geometry.py) the problem is PHYSICAL: strong_cells counts cells of the baseline (openfoam) mesh, i.e. strong_cells / prod(openfoam box_cells) replicated stock boxes, and each code gets the cells its own box mesh needs; weak keeps the boxes per rank of the largest comm record.",
+    "_doc": "Projected step time for a fixed large problem (strong) and fixed cells per rank (weak). Labelled PROJECTED everywhere. With codes.<code>.geometry (bench/model/geometry.py) the problem is PHYSICAL: strong_cells counts cells of the baseline (openfoam) mesh, i.e. strong_cells / prod(openfoam box_cells) replicated stock boxes, and each code gets the cells its own box mesh needs; weak gives every code weak_boxes_per_rank stock boxes per rank (geometry.project raises if a code's calibration does not cover it). weak_boxes_per_rank 4 = the x16-on-4-ranks comm records (O-017, set after v9 found the inference from the largest record giving 4.8).",
     "ranks": [1000, 10000, 100000],
     "strong_cells": 1e9,
-    "weak_cells_per_rank": null
+    "weak_cells_per_rank": null,
+    "weak_boxes_per_rank": 4
   },
 
   "codes": {
@@ -62,9 +63,9 @@
                               "_note": "stock tutorial mesh per box; processor-patch bytes per face cell and messages per neighbour fitted on the comm records (T-019: 1798 B, within 1.6 %); cyclic patches on one rank are not MPI messages"}},
     "ours": {"halo_exponent": 0.5, "alltoall_partners": "sqrt",
              "_note": "x-pencils 1 x py x pz (ADR-0006 as built): halo ~ Nx * N_yz/sqrt(p) = n^(1/2); the 4 transposes per Poisson solve are Alltoallv on MPI_Cart_sub row/column communicators of size py, pz ~ sqrt(p) (src/core/poisson_fft.cpp)",
-             "geometry": {"box_cells": [60, 76, 90], "decomp": "x-pencil",
+             "geometry": {"box_cells": [40, 50, 48], "decomp": "x-pencil",
                           "halo": {"model": "planes", "edges": 10, "faces": 12, "exchanges": 10},
                           "alltoall": {"per_step": 12, "comms": ["z", "y"]},
-                          "_note": "scorecard mesh per box: 60x76x90 since O-014 (orch decision 2026-12-12: it passes refinement gate B.3b against 90x114x135, record o014-ours-90x114x135; 40x50x60, T-017, does not). Exchange plan from src/case/channel.cpp: per RK stage fillGhosts (u,v,w with edges) and project (u,v,w faces, then phi faces), plus nu_eff with edges once per step = 10 edge + 12 face field-planes in 10 calls; reproduces the O-004 bytes and messages exactly. 4 transposes per Poisson solve x 3 stages, alternating the z and y sub-communicators"}}
+                          "_note": "scorecard mesh per box: 40x50x48 since scorecard v7 (A-036, orch decision 2026-12-13 option b1): it passes every gate with the face statistic (B.1; B.3b against 60x76x72; the 590 hold-out on 60x76x72) on two independent realisations, records a036-cell-ratio-candidates-lab-12900k-2 and a036-c1-confirmation-noise029 (run.noise 0.29); 40x50x40 fails B.3b(a) on U+. Before: 60x76x90 from O-014 to v6 (orch decision 2026-12-12: it passes refinement gate B.3b against 90x114x135, record o014-ours-90x114x135; 40x50x60, T-017, does not). Exchange plan from src/case/channel.cpp: per RK stage fillGhosts (u,v,w with edges) and project (u,v,w faces, then phi faces), plus nu_eff with edges once per step = 10 edge + 12 face field-planes in 10 calls; reproduces the O-004 bytes and messages exactly. 4 transposes per Poisson solve x 3 stages, alternating the z and y sub-communicators"}}
   }
 }

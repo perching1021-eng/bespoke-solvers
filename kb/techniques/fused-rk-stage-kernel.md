@@ -2,10 +2,12 @@
 
 - **Category:** 4
 - **Kind:** technique
-- **Evidence level:** verified for its precondition (A-005 measured `momentum`: compute-bound, so the precondition fails)
+- **Evidence level:** verified: measured in our code (A-051, record `a051-fused-rk-stage`). On 12 Dec A-005 found `momentum` compute-bound, so the
+  precondition failed; after A-049 removed the divisions it is DRAM-bound out of cache (`a046-momentum-roofline`) and the precondition holds
 - **Novelty:** established (kernel fusion and cache blocking are standard. For a related method, PyFR reports 1.67-3.67x from cache blocking used instead of fusion)
-- **Status:** rejected for now (A-005, 2026-12-12): `momentum` costs the same per cell at the stock and x4 sizes, before and after vectorisation, so it is
-  not bytes-bound and fusion has little to remove. What paid instead was vectorising `Channel::rhs`: `momentum` −48 % (see *Measured* below)
+- **Status:** **adopted opt-in** (A-051, `momentum.fused_stage`, PR #160): x16 np 4 step −9.0 % (FP64, bitwise) / −5.3 % on FP32 tendencies;
+  the pre-registered bands (−10..−14 % / −7..−10 %) were missed on the slow side. History: rejected on 12 Dec (A-005) when the kernel was
+  compute-bound; vectorising `Channel::rhs` paid then (`momentum` −48 %, see *Measured* below)
 - **Predicted gain for channel395:** memory traffic of `momentum` (56 % of a step at 2 ranks, run record `runs/2026-12-11-aniruddh-o006-halves-new-scheme`).
   At the **stock size** the working set (about 14 arrays × 60k cells × 8 B ≈ 6.7 MB in total, 1.7 MB per rank at 4 ranks) fits in L2 + L3 (7 MB L2, 12 MB L3 here), so
   the kernel is probably not DRAM-bound and fusion gains little. At the **x16 headline size** (~1M cells, ADR-0007 "does not fit in cache") it is likely
@@ -58,7 +60,23 @@ First the roofline of `Channel::rhs` (bytes from `perf stat` LLC misses or a ban
 `momentum` timer at both sizes (5 repeats, quiet machine, P-cores).
 
 ## Used in our solvers
-Not used: rejected for now (A-005). The vectorised `rhs` is in `solvers/channel395/src/case/channel_rhs.cpp` (`Channel::rhs`).
+**A-051 (opt-in `momentum.fused_stage`, PR #160; record `a051-fused-rk-stage`).** `rhsT` writes rows through a sink; `fusedStage()` gives it a
+2-plane FP64 buffer and updates plane $k-1$ once plane $k$ is complete. $R^{old}$ is read and $R^{new}$ written in place, so there is no $R^{new}$
+array and no swap. The divergence is not fused (the multigrid's row callback already forms it in the projection, A-032).
+- Compulsory bytes per cell-stage, counted from the code: 184 → 112 (FP64); 136 → 88 with FP32 tendencies (A-046).
+- FP64 `restart.bin` is **bitwise** the unfused one (v7 keys; both reciprocal keys). ctest 12/12.
+- lab-4, x16 240×50×192 np 4, medians of 6:
+
+  | variant | step | `momentum` |
+  |---|---|---|
+  | FP64 | **−9.0 %** | −27.9 % |
+  | on FP32 tendencies | **−5.3 %** | −20.9 % |
+  | both levers vs neither | −13.9 % | −41.8 % |
+
+  C1 (in cache): +0.8 % / +1.2 %. Accuracy n = 3 (fused + FP32 tendencies) by A-044's rule: survives.
+- **The predictions missed on the slow side.** They assumed time ∝ bytes. The fused kernels stream at 80–82 % of lab-4's triad against 97 %
+  unfused, so the bytes fell more than the time. For the next byte lever, predict from a measured bandwidth fraction.
+- The vectorised `rhs` (A-005) is in `solvers/channel395/src/case/channel_rhs.cpp` (`Channel::rhsT`).
 
 ## References
 - Cache blocking for flux reconstruction, extension to Navier-Stokes (PyFR), arXiv:2401.06132.
