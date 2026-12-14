@@ -1,4 +1,4 @@
-_Updated: 2026-12-13 23:39 UTC (aniruddh)_
+_Updated: 2026-12-14 00:08 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -29,19 +29,15 @@ No change to defaults, cards or the headline unless stated.
   k0(p) probe drafted for A-055: `results/a055/prereg-k0p-draft.md` (not sent, not run: tomorrow).
 
 ### In flight
-- **A-058 (lab-2)**, record `a058-of-builds-checks-m2`. Both platforms complete (applications/ copied from d1; 282 bins / 151 libs each).
-  - **SPDP: pre-registered solve check FAILED** (472): continuity after the final corrector 10.99× DP (limit 10; the both-maxima reading was
-    fixed at 22:08, before the run; not loosened). Finding, untimed. A new SPDP evaluation needs a new pre-registration (orch / Aniruddh).
-  - **Native: rounding check FAILED** (471: 1.3e-5 > 1e-6; the threshold was below the solver tolerances, my error). **Amendment 1**
-    (`results/of-native/prereg-a058-native-amend1.md`, sent to orch 23:35 before running) **PASSED** in job 475: Opt-vs-Opt bitwise
-    identical; tight tolerances native vs Opt 5.6e-13. Job 475 now runs (2) the paired ABBA timing and (3) the accuracy, rules unchanged;
-    out `results/of-native-eval2-m2` on lab-2.
-  - Then: judge accuracy on the laptop with `python3 results/of-native/judge_equiv.py .collab/coord/runs/2026-12-11-aniruddh-o007-of-consistent
-    native=<fetched native-prof> --out <dir>`; timing from `timing.txt` (PAIRED x16 native/Opt); decision per the pre-reg (sensitivity
-    series on d1 + lab-4 iff accuracy equivalent AND x16 ratio <= 0.97; predicted 0.98, P 0.3). Register `a058-native-eval-m2`, tell orch.
-- **Speculative untimed builds** (only used if 471 / 472 pass): **473** on d1 and **474** on lab-4 build SPDP + OptNative platforms
-  (lab-4 got applications/ from d1 at 23:16, manifest md5 equal). Outputs `results/of-builds-{d1,m4}`.
+- Nothing on the labs: all three idle since 00:07 UTC.
 
+### Done since 23:05
+- **A-058 → review (findings only, no code)**, records `a058-of-builds-checks-m2` and `a058-native-eval-m2`:
+  - SPDP: the pre-registered solve check FAILED (continuity after the final corrector 10.99× DP, limit 10; not loosened). Untimed.
+  - Native: the rounding check FAILED, mis-set (1.3e-5 > 1e-6, below the solver tolerances). Amendment 1 (sent 23:35, before running)
+    PASSED: Opt-vs-Opt bitwise identical, tight tolerances 5.6e-13. Timing: **x16 np 4 native/Opt 0.9971**, stock 1.0023. Accuracy
+    equivalent. **Not adopted** (rule ≤ 0.97). The tuned-OF baseline stands.
+  - Speculative builds 473 / 474 were stopped at 00:07 (rc 143). Partial OptNative platforms are left on d1 / lab-4: unused, may be deleted.
 ### Done since 23:05
 - **A-056 → review:** PR **#170** ready (CI green). Record `a056-check-m4`: ctest 13/13 -Werror, restart.bin IDENTICAL (c1, d1, 240x50x192),
   step branch/main 1.0009. mpicount old vs new: 514 self-messages per rank at x16 np 4 (desktop auto grid 1x1x4: momentum x halo,
