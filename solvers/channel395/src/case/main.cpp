@@ -39,6 +39,14 @@
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
 //   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
+//   (no alias) momentum.reciprocal false: true (A-049, opt-in) makes the momentum rhs multiply by reciprocals of dx, dz, dy(j), h(j)
+//              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
+//   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
+//              pressure gradient (10 divisions per cell per stage; rounding-level)
+//   (no alias) momentum.tendency_fp32 false: true (A-046, opt-in) stores the RK tendencies R_new, R_old in FP32; the arithmetic stays
+//              FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage fewer)
+//   (no alias) momentum.fused_stage false: true (A-051, opt-in) runs rhs and the RK update in one sweep over k planes (R updated in
+//              place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead of 136 with FP32 ones)
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -81,6 +89,9 @@
 //   (no alias) poisson.mg_agg_group 2: the smallest merge group per direction when a multigrid level is agglomerated onto fewer
 //              ranks (A-043; 2 = the smallest divisible group; 4 = 4 x 4 groups, half the gather / scatter steps per cycle;
 //              same hierarchy and arithmetic)
+//   (no alias) poisson.mg_e1_fp32 true: with mg_precision mixed, mg_guess zero, mg_tol 0 and mg_max_cycles 2, the first cycle's
+//              correction stays in FP32 and the FP64 phi = 0 + e1 is never formed (one full-array pass fewer per solve; A-053;
+//              bitwise identical to false; other settings never use it)
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
@@ -210,6 +221,10 @@ int run(Env& env) {
     P.Ck = cfg.get<double>("sgs.ck", P.Ck);
     P.Cw = cfg.get<double>("sgs.cw", P.Cw);
     P.waleSimd = cfg.get<bool>("sgs.wale_simd", P.waleSimd);   // A-034
+    P.momentumReciprocal = cfg.get<bool>("momentum.reciprocal", P.momentumReciprocal);   // A-049
+    P.projectionReciprocal = cfg.get<bool>("projection.reciprocal", P.projectionReciprocal);   // A-050
+    P.tendencyFp32 = cfg.get<bool>("momentum.tendency_fp32", P.tendencyFp32);   // A-046
+    P.fusedStage = cfg.get<bool>("momentum.fused_stage", P.fusedStage);   // A-051
     P.nu = cfg.get<double>("case.nu", P.nu);
     P.Ubar = cfg.get<double>("case.Ubulk", P.Ubar);
     {   // O-016
@@ -255,6 +270,7 @@ int run(Env& env) {
         P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
         P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
         P.mg.aggGroup = int(cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup));          // A-043
+        P.mg.e1Fp32 = cfg.get<bool>("poisson.mg_e1_fp32", P.mg.e1Fp32);                     // A-053
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     P.reductionsFused = cfg.get<bool>("poisson.reductions_fused", P.reductionsFused);   // A-042
@@ -403,6 +419,7 @@ int run(Env& env) {
         env.info["poisson_mg_ghost_interp"] = P.mg.ghostInterp ? "true" : "false";
         env.info["poisson_mg_ca_smooth"] = P.mg.caSmooth ? "true" : "false";
         env.info["poisson_mg_agg_group"] = std::to_string(P.mg.aggGroup);
+        env.info["poisson_mg_e1_fp32"] = P.mg.e1Fp32 ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
@@ -411,6 +428,22 @@ int run(Env& env) {
     if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
         log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
     env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
+    if (P.projectionReciprocal) {   // A-050: recorded only when on
+        env.info["projection_reciprocal"] = "true";
+        log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
+    }
+    if (P.fusedStage) {   // A-051: recorded only when on
+        env.info["momentum_fused_stage"] = "true";
+        log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
+    }
+    if (P.tendencyFp32) {   // A-046: recorded only when on
+        env.info["momentum_tendency_fp32"] = "true";
+        log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
+    }
+    if (P.momentumReciprocal) {   // A-049: recorded only when on
+        env.info["momentum_reciprocal"] = "true";
+        log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
+    }
     if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
     const double cells = double(d.gn[0]) * d.gn[1] * d.gn[2];
     const std::string mesh = std::to_string(d.gn[0]) + "x" + std::to_string(d.gn[1]) + "x" + std::to_string(d.gn[2]);

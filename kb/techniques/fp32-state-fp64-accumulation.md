@@ -2,10 +2,11 @@
 
 - **Category:** 4, 5
 - **Kind:** technique
-- **Evidence level:** claimed (papers, including incompressible channel flow at $Re_\tau = 550$)
+- **Evidence level:** claimed (papers, including incompressible channel flow at $Re_\tau = 550$); the RK-tendency slice verified in our code (A-046)
 - **Novelty:** recent (systematic studies 2024–2025: Karp et al.; Siklósi et al.). Planned in the project notes as idea "3b" (FP32
   instead of FP64), this card adds the literature and the safeguards.
-- **Status:** idea
+- **Status:** slice 2 measured (A-046): the FP32 RK tendencies (the SPDP-like variant) **pass** their bar, opt-in key
+  `momentum.tendency_fp32` (merged #158). The full FP32 state is not tried.
 - **Predicted gain for channel395:** bytes everywhere: memory traffic of the bandwidth-bound kernels and all-to-all volume both halve,
   SIMD width doubles. Up to about 2x in the weak-scaling regime; $G \approx 0.3$ at $p = 10^3$–$10^4$ (estimate, basis below). About zero
   where the step is all-to-all latency (stock mesh strong-scaled). Testable on the laptop.
@@ -59,7 +60,17 @@ CPU numbers in Siklósi et al. (Xeon 8592+, EPYC Genoa) are for half-precision v
 3. Accuracy: ADR-0007 halves protocol, plus the divergence norm and the bulk-velocity drift over $10^4$ steps.
 
 ## Used in our solvers
-Not used. All fields are `double`.
+**A-046 step 1** (record `a046-momentum-roofline`, derived from registered timers): with A-049's key on, `momentum` (rhs + RK update) is
+DRAM-bound at x16 np 4 on lab-4. It costs 23.3 core-ns per cell-stage against an in-cache floor of 7.6–8.0, implying 84–96 % of the
+measured triad. In cache it is compute-bound, so this card's bytes lever applies only out of cache.
+
+**A-046 slice 2** (record `a046-fp32-rk-tendencies`, merged #158; opt-in `momentum.tendency_fp32`): only the RK tendencies $R^{new}$, $R^{old}$
+are FP32 (`core::FieldT<float>`); u, v, w, p, ν and all arithmetic stay FP64. That removes 48 of `momentum`'s ~184 B per cell-stage.
+- lab-4, np 4, b f f b × 3: x16 step **−9.0 %**, `momentum` **−26.3 %** (pre-registered −7..−9 % / −20..−26 %: the fast edge). C1 (in cache)
+  +1.1 %, inside ±3 %.
+- Accuracy n = 3 by A-044's rule: SURVIVES (largest shift $v'^+$ −0.0042 / 0.0081; B.1 3/3). Default bitwise main.
+- Next, not tried: the FP32 state itself (u, v, w, p, ν), the larger and riskier slice. `rhs` reads 32 B and the update 80 B of it per
+  cell-stage, and the accuracy test would have to show the divergence and bulk drift too (step 3 above).
 
 ## References
 - M. Karp et al., "Sensitivity of numerical simulations of turbulence to lower floating-point precision", CTR Proceedings of the Summer

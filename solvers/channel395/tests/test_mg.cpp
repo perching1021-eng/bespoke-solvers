@@ -514,6 +514,57 @@ static int run(int argc, char** argv) {
         report(d, "2-deep ghosts, one exchange per sweep (A-041) = 1-deep, bitwise, fewer exchanges", same && fewer, buf);
     }
 
+    // 3k. A-053: the first fixed cycle's correction kept in FP32 (e1Fp32; mixed, zero guess, 2 fixed cycles) gives bitwise the result
+    // of forming the FP64 phi = 0 + e1, with the same exchanges (that one in FP32: fewer halo bytes where it has MPI neighbours). Every
+    // mixed mode: fused or two-pass smoothing, V- and W-cycles, with and without ghostInterp, 1- and 2-deep ghosts. Two solves with
+    // different rhs per solver, so the second runs on the swapped arrays. A warm start or a tolerance never takes the path (3a-3j).
+    {
+        bool same = true;
+        double worst = 0, tot[2] = {0, 0}, byt[2] = {0, 0};
+        Field r2(d.n);
+        for (int k = 0; k < d.n[2]; ++k)
+            for (int j = 0; j < d.n[1]; ++j)
+                for (int i = 0; i < d.n[0]; ++i) r2(i, j, k) = 0.5 * r(i, j, k) - 0.25 * r(i, j, d.n[2] - 1 - k);
+        for (int mode = 0; mode < 16; ++mode) {
+            MgOptions f;
+            f.tol = 0;
+            f.maxCycles = 2;
+            f.warm = false;
+            f.mixed = true;
+            f.fusedSmooth = mode % 2 == 0;
+            f.fuseMinBytes = 0;
+            if ((mode / 2) % 2 == 1) f.gamma = 2;
+            f.ghostInterp = (mode / 4) % 2 == 0;
+            f.caSmooth = mode / 8 == 1;
+            MgOptions f0 = f, f1 = f;
+            f0.e1Fp32 = false;
+            f1.e1Fp32 = true;
+            PoissonMG s0(d, dx, dz, a, b, c, f0), s1(d, dx, dz, a, b, c, f1);
+            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
+            const long g0 = stats.haloCalls, b0 = stats.haloBytes;
+            s0.solve(r, p0);
+            s0.solve(r2, q0);
+            const long g1 = stats.haloCalls, b1 = stats.haloBytes;
+            s1.solve(r, p1);
+            s1.solve(r2, q1);
+            const long g2 = stats.haloCalls, b2 = stats.haloBytes;
+            tot[0] += double(g1 - g0);
+            tot[1] += double(g2 - g1);
+            byt[0] += double(b1 - b0);
+            byt[1] += double(b2 - b1);
+            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            worst = std::max(worst, e);
+            if (e != 0) std::printf("info: A-053 mode %d rank %d: difference %.1e\n", mode, d.rank, e);
+            same = same && e == 0;
+        }
+        const double c0 = gSum(tot[0], d), c1 = gSum(tot[1], d), y0 = gSum(byt[0], d), y1 = gSum(byt[1], d);
+        const bool fewer = d.dims[0] * d.dims[2] > 1 ? y1 < y0 : y1 == y0;
+        std::snprintf(buf, sizeof buf, " (largest difference %.1e; exchanges with MPI %.0f vs %.0f; halo bytes %.0f FP32 e1 vs %.0f)", worst,
+                      c1, c0, y1, y0);
+        report(d, "first cycle's correction kept in FP32 (A-053) = FP64 phi = 0 + e1, bitwise, same exchanges", same && c0 == c1 && fewer,
+               buf);
+    }
+
     // 3j. A-043: merge groups of at least 4 per direction (aggGroup 4) instead of the smallest divisible group: the same hierarchy
     // and arithmetic on fewer agglomeration steps, so 2 fixed cycles from zero and warm solves to a tolerance give the default's
     // result (FP64 and mixed; V- and W-cycles), with the same cycle counts, and the 1-rank solver's up to round-off (3b).

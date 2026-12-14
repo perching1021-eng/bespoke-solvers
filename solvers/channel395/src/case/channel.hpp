@@ -44,6 +44,15 @@ struct Params {
     bool reductionsFused = false;                          // poisson.reductions_fused (A-042): the bulk sum rides on the MG solve's
                                                            // last reduction (mg + flow-rate forcing; rounding-level change)
     bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
+    bool momentumReciprocal = false;                       // momentum.reciprocal (A-049, opt-in): rhs multiplies by reciprocals of
+                                                           // the row-invariant lengths instead of dividing (rounding-level)
+    bool projectionReciprocal = false;                     // projection.reciprocal (A-050, opt-in): the same for the divergence,
+                                                           // the correction and the RK update's pressure gradient (rounding-level)
+    bool tendencyFp32 = false;                             // momentum.tendency_fp32 (A-046, opt-in): the RK tendencies (Rnew, Rold)
+                                                           // stored in FP32; the arithmetic stays FP64 (6e-8 relative error per
+                                                           // increment); 48 of momentum's ~184 B per cell-stage fewer (A-046 record)
+    bool fusedStage = false;                               // momentum.fused_stage (A-051, opt-in): rhs and the RK update in one sweep
+                                                           // over k planes, R written in place (FP64: the same expressions)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.
@@ -103,6 +112,11 @@ public:
 
 private:
     void rhs(core::VecField& R);       // R = -convection + viscous stress (+ G), §3
+    void rhs(core::VecFieldT<float>& R);   // the same, stored in FP32 (A-046, Params::tendencyFp32)
+    template <bool Recip, class Sink>
+    void rhsT(Sink& out);              // rhs's body (channel_rhs.cpp); Recip: A-049's reciprocals (Params::momentumReciprocal);
+                                       // out.rowAt(c, j, k): where row (j, k) of component c goes; out.planeDone(k) after plane k
+    void fusedStage(double gs, double zs, double a, double dt);   // A-051: rhs + RK update of stage (gam, zet) = (gs, zs) in one sweep
     void updateNutRows();              // A-034: updateNut's arithmetic by rows under omp simd (channel_sgs.cpp)
     double wlo(int j) const { return wlo_[j + 1]; } // face-j interpolation weight of cell j-1
     double whi(int j) const { return whi_[j + 1]; } // ... and of cell j
@@ -114,7 +128,9 @@ private:
     std::vector<double> yc_, dy_, h_, wlo_, whi_;
     int j0v_;
     bool bottom_, top_;                // this rank touches the bottom / top wall
-    core::VecField Rold_, Rnew_;
+    core::VecField Rold_, Rnew_;       // RK tendencies (empty with tendencyFp32; Rnew_ also with fusedStage)
+    core::VecFieldT<float> RoldF_, RnewF_;   // A-046: the same in FP32 (allocated only with tendencyFp32; RnewF_ not with fusedStage)
+    std::vector<double> fbuf_;         // A-051: R of 2 planes x 3 components (n1 rows of s1), allocated only with fusedStage
     core::Field phi_, div_;
     std::unique_ptr<core::PoissonFFT> poisson_;
     std::unique_ptr<core::PoissonMG> mg_;

@@ -63,6 +63,10 @@ struct MgOptions {
                                // with ghostInterp, the interpolation fills both rings, so the first post sweep needs none. 4 exchanges per
                                // level visit instead of 6 (V(2,1)); bitwise identical. Levels with fewer than 2 cells across x or z on a
                                // rank, or an odd global count in x or z, sweep as before (caLevel)
+    bool e1Fp32 = true;        // A-053: mixed, zero guess, tol 0 and exactly 2 fixed cycles (the channel's operating point): the first
+                               // cycle's correction e1 stays in FP32 (a second FP32 finest-level array, swapped in) and is read as
+                               // 0 + double(e1) by the second cycle's residual and the final pass, instead of forming the FP64
+                               // phi = 0 + e1 (a full-array pass). Bitwise identical; false: as before. Other settings never take it
     int aggGroup = 2;          // A-043: the smallest merge group per direction when a level is agglomerated (A-015): the smallest
                                // g >= aggGroup dividing the ranks across that direction that makes the merged block divisible (else
                                // all of them). 2: the smallest divisible group (default, as before); 4: 4 x 4 groups, half the
@@ -183,6 +187,9 @@ private:
         return caLevel(F) && C.G >= 2 && C.nx >= 2 && C.nz >= 2 ? 2 : 1;
     }
     template <class T, class U> void residual(Level<T>& L, std::vector<U>& out, int depth = 1);
+    // A-053: rhs - L phi on the finest level with phi = 0 + e1 held in FP32 (e1_), into the FP32 correction's rhs
+    void residualE1(Level<double>& L, Level<float>& F);
+    bool e1Path() const { return o_.e1Fp32 && o_.mixed && !o_.warm && o_.tol <= 0 && o_.maxCycles == 2; }
     template <class T> void restrictTo(std::vector<Level<T>>& lv, int l);
     template <class T> void residualRestrict(std::vector<Level<T>>& lv, int l, int depth = 1);   // A-031: residual + restrictTo
     template <class T> int prolongFrom(std::vector<Level<T>>& lv, int l);   // fine ghost rings updated too (A-039, A-041): 0, 1 or 2
@@ -199,6 +206,7 @@ private:
     MgOptions o_;
     std::vector<Level<double>> lv_; // the hierarchy (mixed: only the finest level holds data: solution, rhs, residual in FP64)
     std::vector<Level<float>> lf_;  // mixed: the hierarchy in FP32, for the correction
+    std::vector<float> e1_;         // A-053 (e1Path): the first cycle's correction, finest-level layout, ghosts included
     // coarsest grid (global Nxc x Ny x Nzc, gathered on every rank holding that level): rhs, cos/sin tables, eigenvalues of the
     // x-z part; gathered blocks arrive in the rank order of that level's communicator, at global offsets (cio_, cko_) per rank
     int Nxc_ = 0, Nzc_ = 0;

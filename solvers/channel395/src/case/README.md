@@ -40,6 +40,39 @@ then all three vectorise. `momentum` (rhs + RK update) costs ~22 ns per cell per
 `a005-rhs-split-lab-12900k-4`; 2 of 3 loops without the flag: ~29 ns). Before and after it is the same at the
 stock and x4 sizes: the kernel is compute-bound, not bytes-bound, so fusing it with the update (card `fused-rk-stage-kernel`) is not
 the lever (run record `a005-rhs-simd-lab-12900k-2`).
+
+**Reciprocals (opt-in, A-049).** The kernel divides by row-invariant lengths 48 times per cell per stage (`/dx`, `/dz`, `/dy(j)`,
+`/dy(j-1)`, `/h(j)`, `/h(j+1)`; 16 per component), and without `-ffast-math` the compiler keeps them as vector divisions, about
+2 cycles per element on current x86 cores. That alone is close to the measured ~22 ns. With `momentum.reciprocal=true` (default false;
+`info.momentum_reciprocal`, log line `Momentum: reciprocals instead of divisions`), `rhsT<true>` multiplies by reciprocals computed once
+per call or row instead. That is a rounding-level change (≤ 1 ulp per operation; `test_m3 decomp ... recip` compares it with the
+default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). The default instantiates `rhsT<false>`, the
+original expressions term for term.
+
+`projection.reciprocal` (A-050, opt-in, default false; `info.projection_reciprocal`) does the same for the other per-cell divisions of a
+stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$), the correction ($a\Delta t/\Delta x$, $/h_j$, $/\Delta z$) and
+the RK update's pressure gradient. These are 10 per cell per stage, in loops that the compiler may leave scalar. Each loop keeps main's
+form in the `else` branch, chosen per row, so the default is unchanged. Tests: `test_m3 decomp ... precip` (FFT) and
+`... precip recip mg` (multigrid, the fused divergence rows), against the default 1-rank run.
+
+**FP32 tendencies (opt-in, A-046).** With `momentum.tendency_fp32=true` (default false; `info.momentum_tendency_fp32`, log line
+`Momentum: RK tendencies stored in FP32`), the RK tendencies $R^{new}$, $R^{old}$ are `core::VecFieldT<float>` (`RnewF_`, `RoldF_`; the FP64
+pair is then left empty). `rhsT<Recip, float>` computes in FP64 and rounds once at the store, and the RK update promotes the values back
+(`gam[s] * R` is FP64), so each increment $\Delta t\,R$ carries a relative error of about $6\times10^{-8}$. The point is bytes: with
+A-049's key the kernel is DRAM-bound out of cache on 4 cores (run record `a046-momentum-roofline`), and the tendencies are 48 of its
+~184 B per cell-stage. Tests: `test_m3 decomp ... tf32` (FFT, LES with both reciprocal keys, and multigrid) against the default
+1-rank run: the difference must lie below $10^{-6}$ and above $10^{-12}$ of $\max|U|$ (the key must change something). The default
+instantiates `rhsT<Recip, double>`, where the store's `RT(x)` is `x`, and the update is the same expression on the FP64 pair.
+
+**Fused stage (opt-in, A-051).** `rhsT<Recip, Sink>` writes each row through a sink (`rowAt(c, j, k)`, then `planeDone(k)` after each
+plane); the default sink is the tendency array itself. With `momentum.fused_stage=true` (default false; `info.momentum_fused_stage`, log
+line `Momentum: rhs and RK update fused by k planes`), `fusedStage()` gives it a 2-plane FP64 buffer (`fbuf_`) and, once plane $k$ is
+complete, runs the RK update of plane $k-1$. Nothing reads plane $k-1$'s old velocity any more (the stencil reaches $k \pm 1$ only, and the
+$z$ ghosts are copies made before the stage). The update reads $R^{old}$ and writes $R^{new}$ into the same array, so there is no $R^{new}$
+array and no swap. Compulsory traffic is about 112 instead of 184 B per cell-stage (88 instead of 136 with FP32 tendencies). The update's
+expressions are `step()`'s term for term, so FP64 tendencies give the unfused result. With FP32 tendencies the current stage's $R$ enters
+unrounded and only the stored $R^{old}$ is rounded. Tests: `test_m3 decomp ... fused` on 1 rank, on 4 ranks with LES and both reciprocal
+keys, with the multigrid (2×1×2), and with FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the default 1-rank run.
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows

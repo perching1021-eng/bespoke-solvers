@@ -22,7 +22,7 @@ Add new cards to the index below.
 | [process-grid-autotune](process-grid-autotune.md) | 5 | technique | claimed (cuDecomp, 2DECOMP&FFT docs) |
 | [alltoallw-subarray-transpose](alltoallw-subarray-transpose.md) | 4, 5 | technique | claimed (Dalcin et al. 2019) |
 | [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
-| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | rejected for now (A-005: `momentum` is compute-bound; vectorised instead) |
+| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | verified: adopted opt-in (A-051, `momentum.fused_stage`: x16 np 4 step −9.0 % FP64 bitwise, −5.3 % on FP32 tendencies; predictions missed slow); A-005 had rejected it while compute-bound |
 | [temporal-blocking-across-rk-stages](temporal-blocking-across-rk-stages.md) | 4 | anti-pattern | structural (global pressure solve per stage) |
 | [cfl-limited-time-step](cfl-limited-time-step.md) | 3 | technique | verified (A-006: $\Delta t$ 0.3 at unchanged accuracy; CaNS `chkdt` read) |
 | [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |
@@ -32,7 +32,7 @@ Add new cards to the index below.
 | [fourier-pseudospectral-xz](fourier-pseudospectral-xz.md) | 1, 3 | technique | claimed (KMM 1987; Lee & Moser 2015) |
 | [node-aware-alltoall](node-aware-alltoall.md) | 5 | technique | claimed (Kinkead et al. 2025; TuNA 2024; collective benchmarks) |
 | [reduced-precision-transpose](reduced-precision-transpose.md) | 5, 4 | technique | claimed (heFFTe mixed-precision FFTs; Karp et al. 2024, channel flow) |
-| [fp32-state-fp64-accumulation](fp32-state-fp64-accumulation.md) | 4, 5 | technique | claimed (Karp et al. 2024–2025; Siklósi et al. 2025) |
+| [fp32-state-fp64-accumulation](fp32-state-fp64-accumulation.md) | 4, 5 | technique | claimed (Karp et al. 2024–2025; Siklósi et al. 2025); FP32 RK tendencies verified in our code (A-046: x16 np 4 step −9.0 %, accuracy n = 3 survives) |
 | [anisotropic-les-length-scale](anisotropic-les-length-scale.md) | 1, 3 | technique | claimed (Trias et al. 2017, 2025; channel $Re_\tau = 395$) |
 | [mean-advection-shift](mean-advection-shift.md) | 3, 1 | technique | claimed (Bernardini et al. 2013; FARGO/PLUTO orbital advection) |
 | [asynchrony-tolerant-halos](asynchrony-tolerant-halos.md) | 6, 5, 3 | technique | claimed (Donzis & Aditya 2014 onward; compressible codes only) |
@@ -49,6 +49,6 @@ Add new cards to the index below.
 | [overlap-mg-halo-smoothing](overlap-mg-halo-smoothing.md) | 5, 6 | anti-pattern at $\ge 3\cdot10^5$ ranks | counts derived (A-037): removes no message or synchronisation |
 | [hybrid-mpi-openmp](hybrid-mpi-openmp.md) | 5 | technique | claimed (mixed results in the literature); our kernels have no OpenMP |
 | [skip-stage-projection](skip-stage-projection.md) | 3 | technique | derived (O-016's splitting error, scaled to one stage) |
-| [division-free-stencils](division-free-stencils.md) | 4 | technique | claimed (instruction tables); kernel count verified (48 divisions per cell per stage in `rhs`) |
-| [coarse-les-sgs-models](coarse-les-sgs-models.md) | 1 | technique | claimed (Rozema et al. 2015 AMD; Vreman 2004; σ-model) |
+| [division-free-stencils](division-free-stencils.md) | 4 | technique | verified: measured in our code (A-049 `momentum` −64.7 %, step −22.3 %; A-050 −4.4 % more; accuracy survives n = 3 each) |
+| [coarse-les-sgs-models](coarse-les-sgs-models.md) | 1 | technique | claimed (Rozema et al. 2015 AMD; Vreman 2004; σ-model); AMD rejected as tested in our code (A-048: refined C2 diverges at CFL 1.0) |
 | [wall-modelled-les](wall-modelled-les.md) | 1, 3 | technique | claimed (WMLES literature); a-priori gate-tolerance probe proposed |
