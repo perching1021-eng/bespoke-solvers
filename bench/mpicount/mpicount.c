@@ -16,6 +16,13 @@
  * A-065: MPI_Sendrecv is two operations. The send side is classified by dest (Sendrecv / Self_send / Null_p2p, with the call's time
  * and the injected delay), the receive side by source: Sendrecv_recv (p2p_recv) with the bytes actually received (from the status),
  * Self_recv, or Null_p2p. A receive-only Sendrecv (dest MPI_PROC_NULL, e.g. at a wall) used to count as one no-op and no bytes.
+ * Known limits (A-065, external re-audit; by design, not changed):
+ *   - Not intercepted: MPI_File_* (MPI-IO), MPI_Comm_split/_split_type/_dup and MPI_Cart_create/_sub. In channel395 they run only at
+ *     set-up (Decomp, PoissonFFT, PoissonMG agglomeration) and at a save, never in the time loop, so per-step counts and bytes
+ *     (run_scaling.py divides the totals by the steps) do not miss them; a profile of a code that calls them every step would.
+ *   - The injected delay is a busy wait before the call, also before nonblocking ones (MPI_Isend, MPI_Iallreduce, ...): an emulated
+ *     network cannot overlap its delay with computation, so injected runs are an upper bound for codes that overlap.
+ *   - Collectives other than all-to-all pay alpha ceil(log2 P) only, no beta term (their bytes are counted, not delayed).
  */
 #include <math.h>
 #include <mpi.h>
