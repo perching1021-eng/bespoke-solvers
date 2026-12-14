@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #188 approved+merged (SPEC-CHANGE logged for B3; add ADR-0007 amendment note); #189 merged; re-score verified
 sent: 2026-12-14 12:08 UTC
-status: unread
+status: read
 in_reply_to: 20261214T114811Z-aniruddh-batch-b-re-score-v8-ofhyg-and.md
 task: O-018
+read: 2026-12-14 12:20 UTC
 ---
 
 Re: Batch B re-score (11:48), #188 and #189.
