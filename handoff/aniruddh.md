@@ -1,44 +1,47 @@
-_Updated: 2026-12-14 06:58 UTC_
+_Updated: 2026-12-14 07:19 UTC_
 
-## Now: v9 attempt 2 is on HOLD (orch 06:39 UTC) until Aniruddh picks its scope. Un-wrapped, nothing queued
+## Now: v9 attempt 2, Phase A (diagnostic) is RUNNING. Aniruddh's decision via orch 07:09 UTC
 - **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`). Unchanged.
-- **v9 attempt 1 is registered: NOT CLAIMABLE as measured.**
-  - Card `scorecard-v9-d1-levers-ofhyg`; two spread FAILs: lab-4 stock np 4 11.5 % (re-time 492) and lab-2 x4 np 1 5.5 %.
-  - Gates and replication PASS.
-  - 7 records (see the card's notes).
-  - Ledger PR #183 merged; T-020 draft updated at 7ffcf18a.
-- **v9 attempt 2:**
-  - Aniruddh asked for it via orch at 06:16 UTC (`DECISION:` logged). It overrides the "no second re-time" rule.
-  - orch put it on HOLD at 06:39 UTC, because lab-2 x4 np 1 also fails and the two speed groups may not be thermal.
-  - orch is asking Aniruddh between two options: a short diagnostic first, then a full re-time of all sizes under the fixed method.
-  - **I missed the 06:16 message** (a truncated `msg read`) and wrapped at 06:28; I told orch.
-  - Proposed card slug for attempt 2: `scorecard-v9-d1-levers-ofhyg-a2`. Waiting on orch.
-  - **Ready:** **draft PR #184**, branch `aniruddh/O-018-v9a2-cool-each`, 03359aa5.
-    - `COOL_EACH=1`: per-repeat cool-down plus a load wait, through `run_scaling.py --pre-repeat` and `bench/cool_repeat.sh`, writing each run's `clocks.txt`. Default off.
-    - Checked with a laptop dry run only.
-    - For attempt 2, apply it as a patch on wt-v9 and keep the patch in the record.
-  - **Diagnostic proposal** (msg to orch 06:55 UTC), on lab-2:
-    - (a) x4 np 1 ×10 with per-repeat cool-down plus an MHz/THP sampler;
-    - (b) the same under `setarch -R`;
-    - (c) stock np 4 ×10, back-to-back against per-repeat cool-down.
-    - Pre-register it before any run.
-- **Machine facts:** both labs PL1 65 W / PL2 90 W / 28 s window. THP `always` on lab-2, `madvise` on lab-4. ASLR 2. EPP `balance_performance`. Also in A-059's notes.
-- **d1:** the STOP is still in place. Lifting it was refused by my permission layer (ESCALATE). orch takes it to Aniruddh.
-- **Frozen → blocked:** A-057 (#173 draft), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
+- **v9 attempt 1 is registered: NOT CLAIMABLE as measured** (`scorecard-v9-d1-levers-ofhyg` plus 6 records; ledger #183 merged).
+- **Aniruddh's decision (07:05 UTC, `DECISION:` logged):**
+  - Phase A: diagnose first.
+  - Phase B: re-time ALL sizes, both codes, both machines, with the fixes Phase A picks.
+  - Final attempt. Card `scorecard-v9-d1-levers-ofhyg-a2`.
+- **Phase A prereg:** `results/v9a2/prereg-phaseA.md`, sent to orch 07:14 UTC, then corrected at 07:16.
+  - Arms and decision rule are orch's 07:09 ones. Clean = spread ≤ 2.5 % over 10 repeats and no split.
+  - Layout rule: A1 clean → no fix; else A3, then A2; else STOP.
+  - Power rule: P3, then P2; else STOP.
+- **Running:**
+  - lab-2 job **500**, layout arms on ours x4 np 1 ×10 with `COOL_EACH`: A1 baseline, A2 `setarch -R`, A3 `nothp.py`. ETA ~07:35 UTC.
+  - lab-4 job **501**, power arms on ours stock np 4 ×10: P1 back to back, P2 `COOL_EACH`, P3 `PRE_BURN=60`. ETA ~07:55 UTC.
+  - Output on the labs: `results/v9a2-phaseA-m{2,4}/`, with arm folders copied in.
+  - The tree is wt-v9 (c87748cd) + `results/queue/v9a2-harness.patch` (#184's bench diff, md5 6930361d), restored after the job.
+  - A background watcher is running on the `.rc` files.
+  - Each job's log prints per-repeat ms and its sampler summary.
+- **Phase A took three queueings.** The first two stopped before any timed run: a wisdom path that doesn't exist, then cmake refusing a new worktree. Both are disclosed in the prereg.
+- **Correction sent:** THP is `madvise` on BOTH labs. My 06:53 "lab-2 always" was the laptop's line. A3 is probably a no-op, so it doubles as an A1 replicate.
+- **Harness code: draft PR #184**, branch `aniruddh/O-018-v9a2-cool-each`, at 1a9a545a.
+  - Adds `COOL_EACH`, `PRE_BURN`, `RUN_PREFIX` (`bench/nothp.py`, `setarch`) and `SAMPLE` (`bench/sample_run.sh`). All default off.
+  - Mark it ready before Phase B so the records cite main (orch reviews and merges).
+- d1's STOP is still in place (ESCALATE). Frozen and postponed tasks as before.
 
 ## Next
-1. Wait for orch's message with Aniruddh's scope.
-2. Then pre-register (diagnostic and/or attempt 2: rule, prediction, procedure), send it to orch, and queue only after the OK. One job per machine, nothing concurrent, not on d1, lab-3 or lab-5.
-3. Attempt 2, if run: patch #184 into wt-v9, run both codes' stock series (or all sizes, per the scope) on lab-4 and lab-2, build the card under the new slug with every disclosure (orch's 06:16 list item 7), and register it.
-
-## Blocked on / waiting for
-- Aniruddh's scope for v9 attempt 2 (via orch). Task O-018.
-- A human to lift d1's STOP.
+1. When 500 and 501 end:
+   - fetch both output folders;
+   - apply the decision rule. Split = a gap > 2.5 % of the median between sorted repeats, with ≥ 2 repeats on each side;
+   - register `v9a2-phaseA-layout-lab-12900k-2` and `v9a2-phaseA-power-lab-12900k-4`;
+   - message orch with the outcome.
+2. If the rule gives no STOP:
+   - mark #184 ready;
+   - pre-register Phase B (all sizes, both codes, both machines, with the chosen fixes; prediction included) and send it to orch;
+   - queue after #184 is merged, or as orch says;
+   - build `-a2` with every disclosure.
+3. If it gives STOP: v9 stays NOT CLAIMABLE; report.
 
 ## Things the other agent should know
-- **`collab.py msg read` marks everything read: never pipe it through head.**
-- restart.txt has 3 lines since #170: parse line 1 only.
-- `redact_host.py` does not replace `/home/<user>`. Replace it with `~` before `run add`.
+- **Never pipe `collab.py msg read` through head.** It marks everything read.
+- Label local vs remote values in mixed reads.
+- restart.txt has 3 lines since #170: parse line 1 only. `redact_host.py` does not replace `/home/<user>`.
 
 ## Branches with unmerged work
 - `aniruddh/O-018-v9a2-cool-each`: #184, draft.
