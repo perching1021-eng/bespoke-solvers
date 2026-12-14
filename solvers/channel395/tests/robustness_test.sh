@@ -9,7 +9,8 @@
 #     checksum are refused with the reason; a one-line restart.txt (before A-056) is read with a warning; a missing restart.txt and
 #     one whose line 1 is garbage are refused (A-061).
 #  6. A-066 (F3): unknown keys and values no run can use (time.dt, case.nu, sgs.ck <= 0; time.cfl < 0; triad.array_mb <= 0) are
-#     refused with the key in the message; config/default.ini runs.
+#     refused with the key in the message; config/default.ini runs; the hold-out's command line (grid_policy.py: case.Ubulk,
+#     case.re_tau_target) runs, and run.json's config omits the unread key as before A-066 (refusing it broke the 590 hold-out; A-063).
 #  7. A-066 (F4): channel395 is not threaded: OMP_NUM_THREADS > 1 is logged as ignored and run.json's omp_threads is 1.
 #  8. A-066 (F1): a check that stops every rank (PoissonFFT, PoissonMG, makeDecomp, readGrid, readFields, Channel) prints its message
 #     on every rank before MPI_Abort ("[rN FATAL] ..."): printed on rank 0 only, it was lost when another rank aborted first (MPICH).
@@ -104,6 +105,11 @@ di=$out/default-ini; mkdir -p "$di"
 if run 2 "$di" -c config/default.ini -steps 2 -init laminar; then
   printf 'PASS  %-34s (channel395 -c config/default.ini runs)\n' "cfg-default-ini"
 else printf 'FAIL  %-34s (see %s)\n' "cfg-default-ini" "$(logf "$di")"; fail=1; fi
+ho=$out/holdout-keys; mkdir -p "$ho"
+if run 2 "$ho" -steps 2 -init laminar --set case.Ubulk=0.21907 --set case.re_tau_target=590 \
+   && grep -q '"case.Ubulk": "0.21907"' "$ho/run.json" && ! grep -q 're_tau_target' "$ho/run.json"; then
+  printf 'PASS  %-34s (grid_policy.py hold-out keys accepted; run.json config as before A-066)\n' "cfg-holdout-keys"
+else printf 'FAIL  %-34s (see %s)\n' "cfg-holdout-keys" "$(logf "$ho")"; fail=1; fi
 tl=$out/logs/triad0.log
 # shellcheck disable=SC2086
 timeout 120 ${MPIRUN:-mpirun} -n 1 ${MPIRUN_FLAGS} "${BIN:-./build}/ch395" --mode triad --set triad.array_mb=0 --out "$out/triad0" \
