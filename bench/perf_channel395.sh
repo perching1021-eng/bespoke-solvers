@@ -40,8 +40,9 @@
 #              Aniruddh via orch, 2026-12-14 06:16 UTC (v9 attempt 2): back-to-back repeats drift as the package warms and the
 #              power budget drains (PL1 65 W / 28 s on the labs), so a cool-down only at a series' start does not hold the state
 #   PRE_BURN=S  instead of COOL_EACH: load the run's cores with the triad (ch395 --mode triad, BURN_BIN default $BUILD/ch395) for S s
-#              immediately before EVERY timed repeat of both codes (bench/pre_burn.sh), so each run starts at the sustained state, not
-#              with a full boost budget. Default 0 (off)
+#              immediately before EVERY timed repeat of both codes (bench/pre_burn.sh), so each run starts from the same warm state.
+#              The triad is memory-bound and does not drain the turbo budget: on lab-4 (stock np 4) the runs stayed near 4.9 GHz, not
+#              at the power-limited ~4.6 GHz (record v9a2-phasea-power-lab-12900k-4). Default 0 (off)
 #   RUN_PREFIX  a command prefix for every timed run of both codes, inherited by mpirun and the ranks: e.g. "python3 bench/nothp.py"
 #              (transparent huge pages off for the process tree) or "setarch x86_64 -R" (address randomisation off). Default empty
 #   SAMPLE=1   run every timed repeat under bench/sample_run.sh: package C, the ranks' MHz, AnonHugePages and the stack address every

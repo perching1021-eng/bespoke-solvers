@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Pre-run burn before every timed repeat (perf_channel395.sh PRE_BURN=S, via run_scaling.py --pre-repeat; A-059, v9 attempt 2): load
 # the run's own cores with the memory-bandwidth triad (ch395 --mode triad, same mpirun pinning as the run) for S seconds, then return,
-# so the timed run starts at the sustained power/thermal state instead of with a full boost budget (the labs cap package power at
-# PL1 65 W over a 28 s window; S = 60 is about 2 x that window). The same burn for both codes. Untimed; the output (one line plus the
+# so every timed run starts from the same warm state (the labs cap package power at PL1 65 W over a 28 s window; S = 60 is about
+# 2 x that window). Measured (Phase A, lab-4, stock np 4, record v9a2-phasea-power-lab-12900k-4): the triad is memory-bound and
+# draws less than PL1, so it does NOT drain the turbo budget; runs stayed near 4.9 GHz, not at the power-limited ~4.6 GHz. What it
+# gives is a reproducible start state (spread 1.67 % over 10 repeats). The same burn for both codes. Untimed; the output (one line plus the
 # state after the burn) goes to the repeat's clocks.txt.
 # Usage: PRE_BURN=60 BURN_BIN=<build>/ch395 PIN="--bind-to core --map-by core" bench/pre_burn.sh NP [NCORE]
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
