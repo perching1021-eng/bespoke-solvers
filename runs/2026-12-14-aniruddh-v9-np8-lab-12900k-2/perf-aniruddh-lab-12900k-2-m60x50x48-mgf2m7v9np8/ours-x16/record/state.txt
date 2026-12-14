@@ -1,0 +1,3 @@
+cool-down <= 50 C: ok after 10 s (ours-x16)
+state ours-x16-start 2026-12-14T06:14:13Z load 5.89 governor powersave cpu0-7_MHz 800 pkg_C 45 pkg_throttle_count 0
+state ours-x16-end 2026-12-14T06:15:30Z load 7.40 governor powersave cpu0-7_MHz 800 pkg_C 52 pkg_throttle_count 0

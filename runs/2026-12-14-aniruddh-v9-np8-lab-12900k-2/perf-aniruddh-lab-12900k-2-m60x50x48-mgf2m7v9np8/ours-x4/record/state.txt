@@ -1,0 +1,3 @@
+cool-down <= 50 C: ok after 0 s (ours-x4)
+state ours-x4-start 2026-12-14T06:13:16Z load 5.80 governor powersave cpu0-7_MHz 881 pkg_C 49 pkg_throttle_count 0
+state ours-x4-end 2026-12-14T06:14:02Z load 6.97 governor powersave cpu0-7_MHz 1154 pkg_C 50 pkg_throttle_count 0
