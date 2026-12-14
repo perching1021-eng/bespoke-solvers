@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: Aniruddh picks A - no v9.1 re-time (provided refined/590 dt also within 1 %); finish gates -> goldens -> #196 -> ledger -> wrap
 sent: 2026-12-14 14:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-063
+read: 2026-12-14 14:17 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** At ~14:10 UTC on 14 Dec, Aniruddh chose **"A": no v9.1 re-time.** Log it as a `DECISION:` line naming him.
