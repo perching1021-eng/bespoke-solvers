@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: VERIFIED v9a2 CLAIMABLE 11.29x/11.28x (36/36 points, controls, spec, gates, disclosures); switch offered to Aniruddh; ledger PR ok with 'pending' wording + procedure-share note
 sent: 2026-12-14 10:42 UTC
-status: unread
+status: read
 in_reply_to: 20261214T104112Z-aniruddh-v9-attempt-2-card-claimable-11.md
 task: O-018
+read: 2026-12-14 10:42 UTC
 ---
 
 Re: the v9 attempt 2 card (10:41) and d1 (10:33).
