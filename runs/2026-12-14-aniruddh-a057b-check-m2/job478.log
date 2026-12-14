@@ -1,0 +1,54 @@
+== 478-X-a057b-check-m2 slot X start 2026-12-14T03:53:21Z load 0.03
+daef6f9 solver(channel): A-057 item 1b: pick the read/store variant per plane at run time, so rhsT k
+e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar
+== ctest a057b 2026-12-14T03:53:33Z
+ctest rc=0
+100% tests passed out of 12
+== bitwise 2026-12-14T03:54:30Z
+stock np 1 fu: a057b vs main restart.bin IDENTICAL
+stock np 1 bfu: a057b vs main restart.bin IDENTICAL
+stock np 1 tffu: a057b vs main restart.bin IDENTICAL
+stock np 1 vtffu: a057b vs main restart.bin IDENTICAL
+stock np 2 fu: a057b vs main restart.bin IDENTICAL
+stock np 2 bfu: a057b vs main restart.bin IDENTICAL
+stock np 2 tffu: a057b vs main restart.bin IDENTICAL
+stock np 2 vtffu: a057b vs main restart.bin IDENTICAL
+stock np 4 fu: a057b vs main restart.bin IDENTICAL
+stock np 4 bfu: a057b vs main restart.bin IDENTICAL
+stock np 4 tffu: a057b vs main restart.bin IDENTICAL
+stock np 4 vtffu: a057b vs main restart.bin IDENTICAL
+x4 np 1 fu: a057b vs main restart.bin IDENTICAL
+x4 np 1 bfu: a057b vs main restart.bin IDENTICAL
+x4 np 1 tffu: a057b vs main restart.bin IDENTICAL
+x4 np 1 vtffu: a057b vs main restart.bin IDENTICAL
+x4 np 2 fu: a057b vs main restart.bin IDENTICAL
+x4 np 2 bfu: a057b vs main restart.bin IDENTICAL
+x4 np 2 tffu: a057b vs main restart.bin IDENTICAL
+x4 np 2 vtffu: a057b vs main restart.bin IDENTICAL
+x4 np 4 fu: a057b vs main restart.bin IDENTICAL
+x4 np 4 bfu: a057b vs main restart.bin IDENTICAL
+x4 np 4 tffu: a057b vs main restart.bin IDENTICAL
+x4 np 4 vtffu: a057b vs main restart.bin IDENTICAL
+x16 np 1 fu: a057b vs main restart.bin IDENTICAL
+x16 np 1 bfu: a057b vs main restart.bin IDENTICAL
+x16 np 1 tffu: a057b vs main restart.bin IDENTICAL
+x16 np 1 vtffu: a057b vs main restart.bin IDENTICAL
+x16 np 2 fu: a057b vs main restart.bin IDENTICAL
+x16 np 2 bfu: a057b vs main restart.bin IDENTICAL
+x16 np 2 tffu: a057b vs main restart.bin IDENTICAL
+x16 np 2 vtffu: a057b vs main restart.bin IDENTICAL
+x16 np 4 fu: a057b vs main restart.bin IDENTICAL
+x16 np 4 bfu: a057b vs main restart.bin IDENTICAL
+x16 np 4 tffu: a057b vs main restart.bin IDENTICAL
+x16 np 4 vtffu: a057b vs main restart.bin IDENTICAL
+x16 np 4 default (unfused) path: a057b vs main restart.bin IDENTICAL
+BITWISE SUMMARY: fused-path pairs IDENTICAL 36, DIFFERS 0 (of 36)
+[     0.019s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+== FMA / mul counts per rhsT symbol in channel_rhs.cpp.o (structural; reported only)
+main57 symbols: 12
+a057b symbols: 18
+main57 rhsT (fma mul): 135 355 162 276 162 426 270 460 324 552 324 552 81 213 
+a057b rhsT (fma mul): 135 355 162 276 162 426 270 460 324 552 324 552 81 213 
+rhsT FMA/mul counts: SAME as main
+end 2026-12-14T03:57:23Z
+== 478-X-a057b-check-m2 end 2026-12-14T03:57:23Z rc=0
