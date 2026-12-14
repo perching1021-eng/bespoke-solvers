@@ -1,13 +1,13 @@
 ---
 id: A-037
 title: Scouting: ours' network cost at scale on the v7 mesh (multigrid halos: bandwidth 1e3-1e5, latency >= 3e5)
-status: review
+status: done
 owner: aniruddh
 phase: 1b
 module: kb
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 Scouting slice (Aniruddh, 2026-12-13: "start scouting on the communication bottleneck"). One bottleneck: ours' NETWORK cost at the target
@@ -29,3 +29,4 @@ experiment tasks for the top items (each with its one change, measurement, accur
 - 2026-12-13 12:35 UTC aniruddh: claimed
 - 2026-12-13 12:58 UTC aniruddh: Slice done: PR #130 (8 cards + shortlist section), record a037-comm-counts-v9, experiments A-038 (node-aware), A-039 (CA smoothing), A-040 (warm start). Searched: node-aware/Nodecart, CA deep ghosts (miniGMG, Singh, Basu), mixed-precision halos, Le&Moin pressure-once, overlap, coarse redistribution (BoxMG, PETSc, HPGMG), hybrid MPI+OpenMP, neighbourhood/persistent collectives (Comb), async MG (parked). Future v*proj scripts: assert equal weak boxes per rank (orch #126 item 2).
 - 2026-12-13 13:01 UTC aniruddh: claimed -> review -- PR #130 (kb, docs-only, auto-merge after CI); record a037-comm-counts-v9; tasks A-038/039/040
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
