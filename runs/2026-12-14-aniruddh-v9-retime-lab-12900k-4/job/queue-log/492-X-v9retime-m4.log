@@ -1,0 +1,29 @@
+== 492-X-v9retime-m4 slot X start 2026-12-14T05:34:16Z load 0.07
+c87748cd v9 preview: merge aniruddh/O-018-recip-default
+-- pimpleFoam control pre 05:34:16 load 0.07
+4x1          0.915263      0.1    1.000   1.00
+== stock re-time start 2026-12-14T05:37:18Z load 0.97
+perf rc=0
+state ours-stock-start 2026-12-14T05:37:19Z load 0.97 governor powersave cpu0-3_MHz 894 pkg_C 38 pkg_throttle_count 13
+-- ours stock 05:37:19 load 0.97
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.012569      1.2    1.000   1.00
+2x1          0.006869      0.5    1.830   0.92
+4x1          0.004140     11.5    3.036   0.76
+state ours-stock-end 2026-12-14T05:46:35Z load 3.61 governor powersave cpu0-3_MHz 1229 pkg_C 56 pkg_throttle_count 13
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r/manifest-perf.json
+== done 2026-12-14T05:46:35Z load 3.61 2.14 1.36
+-- pimpleFoam control post 05:48:05 load 0.80
+4x1          0.916316      0.6    1.000   1.00
+control runs [0.9163, 0.9153, 0.9153, 0.9158, 0.9163, 0.9226] median 0.91605 s/step vs series 0.91263: +0.38 % -> SERIES STANDS
+== np 8 stock re-time start 2026-12-14T05:51:36Z load 0.63
+np8 rc=0
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9np8r/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.003856     12.3    1.000   1.00
+state ours-stock-end 2026-12-14T05:53:05Z load 6.36 governor powersave cpu0-7_MHz 1114 pkg_C 52 pkg_throttle_count 13
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9np8r/manifest-perf.json
+== done 2026-12-14T05:53:05Z load 6.36 3.20 1.93
+end 2026-12-14T05:53:05Z
+== 492-X-v9retime-m4 end 2026-12-14T05:53:05Z rc=0

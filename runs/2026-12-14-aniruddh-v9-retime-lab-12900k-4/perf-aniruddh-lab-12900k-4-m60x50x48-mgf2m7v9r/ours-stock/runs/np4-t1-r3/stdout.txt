@@ -1,0 +1,17 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r/ours-stock/runs/np4-t1-r3
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 2.3 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.02
+[     0.000s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 8 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.003s r0 INFO ] Poisson: multigrid, levels 60x50x48 > 30x50x24 > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.003s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.003s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.003s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.003s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.003s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.003s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.003s r0 INFO ] channel395: mesh 60x50x48, ranks 4 (process grid 1x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.005s r0 INFO ] initial: bulk 0.133500  max|div| 1.74e-02  rms|div| 2.14e-03  CFL 1.357
+[     0.005s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[    19.824s r0 INFO ]     4668    1054.94  1.002  0.1335000  5.6470e-05  0.007515  0.007897  9.46e-05  9.41e-06     4.25
+[    19.873s r0 INFO ] time per step 4.256 ms over 4663 measured steps (max over ranks); per step, rank 0: 163.0 halo exchanges, 370.0 messages, 3057.5 kB; 0.0 all-to-alls (0.0 kB); 7.0 global reductions (incl. logging)
+[    19.875s r0 INFO ] done in 19.874 s; wrote results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9r/ours-stock/runs/np4-t1-r3/run.json
