@@ -3,6 +3,76 @@
 Maintained by the `/scout` skill (`.claude/skills/scout/SKILL.md`). One row per technique card in `techniques/`. Re-rank whenever a
 new measurement changes a cost fraction. The top rows that aren't queued yet should become experiment tasks.
 
+## Status at the freeze (2026-12-14): one table for every lever tried or ranked
+Aniruddh froze optimisation on 2026-12-14 (~04:30 UTC, relayed by orch): no new levers, probes or speed scorecards. Frozen tasks resume
+only on his word. This table is the current state. The sections after it are kept as history, newest last. Their rankings were made
+for the layout of their day: the FFT-era rows (transposes, all-to-alls) no longer act on the shipped multigrid configuration (ADR-0009).
+Records are on each card and task.
+
+**In the headline (`scorecard-v8-ofhyg`, D1 60×50×48) or on by default**
+| Lever (card) | Task / PR | Effect, measured |
+|---|---|---|
+| CFL-adaptive $\Delta t$ at CFL 1.0 ([cfl-limited-time-step](techniques/cfl-limited-time-step.md)) | A-006, A-007 | CFL-limited Δt (0.2287 on the headline mesh, against pimpleFoam's 0.2); CFL 1.2 / 1.4 killed (A-044) |
+| Halo-only multigrid pressure, $p_x \times 1 \times p_z$ ([halo-only-multigrid-pressure](techniques/halo-only-multigrid-pressure.md)) | ADR-0009, A-012, A-024 | no all-to-all; pimpleFoam's asymptotic class; 2 V(2,1) cycles, mixed precision (A-024), set on every card |
+| Process-grid chooser ([process-grid-autotune](techniques/process-grid-autotune.md)) | A-003, A-028 | `run.dims auto` by modelled cost |
+| Multigrid kernel fusion (a) and (b) ([multigrid-kernel-fusion](techniques/multigrid-kernel-fusion.md)), projection passes | A-030, A-031, A-032 | x16 np 4 step −5.5 %, −3.6 %, and the bitwise part of the projection passes |
+| Node-aware placement ([node-aware-halo-placement](techniques/node-aware-halo-placement.md)) | A-038 | the identity on one node; the gain needs a multi-node machine (O-002) |
+| Interpolation into the fine ghosts ([communication-avoiding-mg-smoothing](techniques/communication-avoiding-mg-smoothing.md), stage 1) | A-039 | default on since v10 |
+| Division-free momentum stencils ([division-free-stencils](techniques/division-free-stencils.md)) | A-049, #151, #175 | `momentum.reciprocal`, default on since 2026-12-14 (the headline's setting) |
+| FP32 first-cycle correction; FP64 levels where FP32 loses the shift | A-053 (#165), A-054 (#168) | bitwise on the scorecard meshes; default on |
+| The scorecard mesh D1 (cell ratio 2.40) | O-019, O-020, #152 | removed C1's $u'^+$ refinement cancellation |
+
+**Measured, opt-in, in scorecard v9 (card pending)**
+| Lever (card) | Task / PR | Effect, measured |
+|---|---|---|
+| Division-free projection and RK update | A-050, #155 | `projection.reciprocal` |
+| FP32 RK tendencies ([fp32-state-fp64-accumulation](techniques/fp32-state-fp64-accumulation.md), slice 2) | A-046, #158 | x16 np 4 step −9.0 %; accuracy n = 3 survives |
+| Fused RK stage ([fused-rk-stage-kernel](techniques/fused-rk-stage-kernel.md)) | A-051, #160 | re-opened once A-049 made `momentum` DRAM-bound |
+
+**Measured, opt-in, not used on a card:** A-041 2-deep multigrid ghosts (#142), A-042 fused reductions 7 → 3 (#140), A-043 agglomeration
+groups of 16 (#145, bitwise), A-052 V(1,1)×2 (#162, a config option, not the operating point).
+
+**Rejected or killed (pre-registered rules):**
+- A-040 warm start: residual ratio 0.547, against the 0.12 needed.
+- A-044 CFL 1.2 / 1.4.
+- A-045 skip stage 2's projection.
+- A-047 wall-modelled LES, killed a priori.
+- A-048 AMD SGS, rejected as tested.
+- Pressure once per RK step (O-016), at CFL 1.
+- [overlap-mg-halo-smoothing](techniques/overlap-mg-halo-smoothing.md), at $\ge 3\cdot10^5$ ranks.
+- [temporal-blocking-across-rk-stages](techniques/temporal-blocking-across-rk-stages.md).
+- Dead ends: IMEX in $y$, larger-stability RK, the half residual.
+- On the OpenFOAM side, A-058: neither the `-march=native` nor the SPDP build is adopted.
+
+**Frozen (blocked: "frozen by Aniruddh 14 Dec; resume only on his word"):** A-057 bitwise speed-ups (draft #173), A-004 distributed PCR,
+A-010 lagged CFL reduction, O-010 FP32 solver variant, O-015 FP32 transpose payloads (FFT path). **Parked:** asynchrony-tolerant halos
+(Aniruddh), the GPU solver (later phase).
+
+**Still open, for when the freeze lifts** (ranked by the history sections' scores; none is queued):
+1. Mean-advection shift: the only Δt lever left after A-044.
+2. FMG single pass instead of 2 V-cycles.
+3. Reduced-precision multigrid halos: bytes, at $10^3$–$10^5$.
+4. Hybrid MPI + OpenMP: no threading yet (T-020 §9).
+5. Anisotropic LES length scale, and fourth order in $x$, $z$: both cell-ratio levers.
+
+## Scoring
+For each row:
+- $G$: predicted fraction of time-to-solution saved **at the target scale** (multi-node CPU cluster, $p = 10^3$–$10^4$; CLAUDE.md rule 10),
+  by Amdahl on the cost fractions there. Get those fractions from `bench/model/project.py` (compute from our measurements, communication
+  from the model), not from the laptop's own fractions. For example, if the transposes are 30 % of a step at the target and the technique
+  halves them, then $G = 0.15$. Gains that exist only on the laptop (hybrid P/E cores, its caches, AVX2-only) score 0.
+- $C$: confidence. 0.25 = claimed elsewhere on a different problem; 0.5 = claimed on a similar problem (FFT or finite-difference
+  channel or box turbulence); 1 = measured in our code.
+- $E$: effort in agent-days (1, 2, 5, 10).
+- $R$: accuracy risk. 1 = none (bitwise or round-off); 0.7 = changes numerics but should pass the ADR-0003 gate; 0.4 = might fail it.
+
+$$\text{score} = \frac{G \cdot C \cdot R}{E}$$
+
+Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
+yet, go in the second table with the phase in which they can be tried.
+
+## History (newest last)
+
 **At the target scale (T-019, 2026-12-12; PROJECTED).** Our solver is bound by network bandwidth from $10^3$ ranks, so the
 communication levers rank high:
 - process-grid autotuning, which is required at scale;
@@ -20,22 +90,6 @@ gradient-weighted length tested on channel $Re_\tau = 395$; if it lets the stock
 few lines of code. (3) [node-aware-alltoall](techniques/node-aware-alltoall.md): keep one pencil communicator inside a node and aggregate
 inter-node all-to-all messages; at the target the step is mostly all-to-all latency (strong scaling) or bytes (weak scaling), and recent
 algorithms claim up to 3x on such exchanges. All three gains are model estimates (`bench/eval/spec.json` network is ASSUMED) or claimed elsewhere.
-
-## Scoring
-For each row:
-- $G$: predicted fraction of time-to-solution saved **at the target scale** (multi-node CPU cluster, $p = 10^3$–$10^4$; CLAUDE.md rule 10),
-  by Amdahl on the cost fractions there. Get those fractions from `bench/model/project.py` (compute from our measurements, communication
-  from the model), not from the laptop's own fractions. For example, if the transposes are 30 % of a step at the target and the technique
-  halves them, then $G = 0.15$. Gains that exist only on the laptop (hybrid P/E cores, its caches, AVX2-only) score 0.
-- $C$: confidence. 0.25 = claimed elsewhere on a different problem; 0.5 = claimed on a similar problem (FFT or finite-difference
-  channel or box turbulence); 1 = measured in our code.
-- $E$: effort in agent-days (1, 2, 5, 10).
-- $R$: accuracy risk. 1 = none (bitwise or round-off); 0.7 = changes numerics but should pass the ADR-0003 gate; 0.4 = might fail it.
-
-$$\text{score} = \frac{G \cdot C \cdot R}{E}$$
-
-Break ties by the option that is cheapest to reverse. Items that only pay off on hardware we don't have, or at a scale we can't run
-yet, go in the second table with the phase in which they can be tried.
 
 ## O-017 layout candidates (2026-12-12): asymptotic class first, scored after the projection
 O-017 (Aniruddh via orch) asks for a layout whose projection is **asymptotically** at least pimpleFoam's. The cost being attacked: the
