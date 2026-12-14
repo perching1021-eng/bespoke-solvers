@@ -1,7 +1,7 @@
 ---
 id: A-055
 title: Model fixes (external review): 3 interacting multigrid formula bugs in bench/model/geometry.py; re-project as v11 (with A-053, A-054) [protected]
-status: review
+status: done
 owner: aniruddh
 phase: 1b
 module: bench/model
@@ -31,3 +31,4 @@ External review follow-up (orch, 2026-12-13: "not tonight; open as tasks"). The 
 - 2026-12-14 04:06 UTC aniruddh: k0(p) probe pre-registered to orch 04:02 UTC (results/a055/prereg-k0p.md). Queued on d1 as 480, then moved to lab-2 as 481 at 04:06 UTC: d1's queue is paused by the board-sensor safety STOP (00:02 UTC, ESCALATE logged). Output results/a055-k0p-m2 on lab-2.
 - 2026-12-14 04:39 UTC aniruddh: v11 prereg sent 04:39 UTC (results/a055/prereg-v11.md): v11 = v10 inputs + model fixes; v11b (headline-mesh calibration) separate, after v9's lab time. k0p record a055-k0p-m2 registered.
 - 2026-12-14 04:53 UTC aniruddh: claimed -> review -- PR #177 (protected); record o017-layout-projection-v11; primary strong 1e6 6.21 weak 11.57 PASS
+- 2026-12-14 06:12 UTC orch: review -> done -- orch 06:2x UTC: code #177 (v11 model, orch-approved protected PR), docs #182 (ledger, post-reviewed OK)
