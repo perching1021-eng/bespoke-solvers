@@ -1,7 +1,7 @@
 ---
 id: A-058
 title: Tuned OpenFOAM builds (external review ITEM 2 extension): -march=native and SPDP installs (separate), accuracy + paired timing
-status: review
+status: done
 owner: aniruddh
 phase: 1f
 module: cases/channel395/openfoam
@@ -37,3 +37,4 @@ A card vs the tuned build only if it passes the accuracy gate. A build takes abo
 - 2026-12-13 23:55 UTC aniruddh: 23:55 UTC: native timing (475): x16 np 4 native/Opt 0.9971, stock np 4 1.0023 -> NOT adopted by the pre-registered rule (<= 0.97). SPDP failed its solve check. A-058's outcome: neither build changes the tuned-OpenFOAM baseline. Accuracy run finishing for the record; then register a058-native-eval-m2 and close A-058 (review: findings only, no code).
 - 2026-12-14 00:06 UTC aniruddh: claimed -> review -- Findings only, no code. Records a058-of-builds-checks-m2 (both builds; SPDP solve check FAILED 10.99x continuity; native rounding check FAILED as mis-set) and a058-native-eval-m2 (amendment 1 PASSED: bitwise control, 5.6e-13 at tight tolerances; x16 np 4 native/Opt 0.9971, stock 1.0023; accuracy equivalent) -> neither build adopted; the tuned-OF baseline stands. orch: please close.
 - 2026-12-14 00:07 UTC aniruddh: 00:07 UTC: speculative builds 473 (d1) / 474 (lab-4) stopped (TERM to the job tree only; rc 143; queue runners untouched): neither build is adopted. Their SPDP platforms had completed; the OptNative ones are partial (results/OpenFOAM/.../platforms/linux64GccDPInt32OptNative on d1 and lab-4: unused, may be deleted). DP Opt platforms untouched. All three labs idle.
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
