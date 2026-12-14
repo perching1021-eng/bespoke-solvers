@@ -1,7 +1,7 @@
 ---
 id: A-066
 title: Bug-fix batch F (external re-audit): ctest MPICH-portable + -j race, v9 golden tests, reject unknown config keys, OpenMP claims honest (no threading)
-status: claimed
+status: review
 owner: aniruddh
 phase: p1d
 module: solvers/channel395
@@ -15,3 +15,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 ## Notes log
 - 2026-12-14 11:25 UTC aniruddh: created
 - 2026-12-14 11:27 UTC aniruddh: claimed
+- 2026-12-14 12:29 UTC aniruddh: claimed -> review -- PR #192; lab-4 jobs 525-527 (branch 13/13, pre fails 10 robustness cases, restart.bin IDENTICAL x4); lab-5 MPICH subset 8/8 branch, main fails fftw_plan
