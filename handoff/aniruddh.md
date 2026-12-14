@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 03:54 UTC (aniruddh)_
+_Updated: 2026-12-14 03:59 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -29,7 +29,7 @@ No change to defaults, cards or the headline unless stated.
   k0(p) probe drafted for A-055: `results/a055/prereg-k0p-draft.md` (not sent, not run: tomorrow).
 
 ### In flight
-- A-057: lab-4 476 (item 1 timing, then 479 = 1b timing), lab-2 478 (1b bitwise). See Next.
+- A-057: lab-4 476 (item 1 timing, confounded), then 479 (1b timing). 1b bitwise PASS (478). See Next.
 
 ### Done since 23:05
 - **A-058 → review (findings only, no code)**, records `a058-of-builds-checks-m2` and `a058-native-eval-m2`:
@@ -82,11 +82,13 @@ No change to defaults, cards or the headline unless stated.
       Lab-2 job 477 (record `a057-item1-diag-m2`): `-ffp-contract=off` builds IDENTICAL, so the cause is contraction only. The 4 sweep
       instantiations made 12 fused `rhsT` instantiations, and GCC re-inlined `rhsT`'s helpers, which moved FMAs even in the default path.
       476's timing part still runs (it ends ~04:20 UTC). Record it as `a057-item1-check-m4`, flagged as confounded by the `rhsT` codegen.
-    - **item 1b (daef6f90, per-plane runtime dispatch, `rhsT` instantiated as main):**
-      - pre-registered to orch 03:51 UTC (`results/a057/prereg-item1b.md`);
-      - **lab-2 job 478**: ctest, 37-pair bitwise, `rhsT` FMA counts; output `results/a057b-check-m2`;
-      - **lab-4 job 479**: timing ABBA × 3, queued behind 476; output `results/a057b-time-m4`.
-      - If 478 is not 37/37 IDENTICAL, remove 479 from lab-4's pending queue before it starts.
+    - **item 1b (daef6f90, per-plane runtime dispatch, `rhsT` instantiated as main): BITWISE PASS.** Record `a057b-check-m2` (lab-2 job
+      478): 36/36 fused pairs + default path IDENTICAL, ctest 12/12, `rhsT` FMA counts = main.
+      - Pre-registered to orch 03:51 UTC (`results/a057/prereg-item1b.md`).
+      - **lab-4 job 479**: timing ABBA × 3, queued behind 476 (starts ~04:20 UTC, ~35 min); output `results/a057b-time-m4`.
+      - PR #173 (still a draft) updated with item 1's failure and 1b's bitwise pass. Once timing is in: register `a057b-time-m4`,
+        un-draft, set the task to review, message orch.
+      - Docs-only **#174** (coding standards: bitwise checks and FMA contraction) has auto-merge on.
     - Prediction: x16 np 4 step −2.0 % (bF) / −1.1 % (tF).
     - Rule: bitwise and not slower → PR #173 ready, orch merges.
   - Item 3 (colour-split smoother): deferred (desk roofline; task note and DECISION log 03:4x UTC).
