@@ -1,47 +1,58 @@
-_Updated: 2026-12-14 07:19 UTC_
+_Updated: 2026-12-14 07:42 UTC_
 
-## Now: v9 attempt 2, Phase A (diagnostic) is RUNNING. Aniruddh's decision via orch 07:09 UTC
+## Now: v9 attempt 2, Phase A (diagnostic). Five of six arms are done; P3 is running on lab-4
 - **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`). Unchanged.
-- **v9 attempt 1 is registered: NOT CLAIMABLE as measured** (`scorecard-v9-d1-levers-ofhyg` plus 6 records; ledger #183 merged).
-- **Aniruddh's decision (07:05 UTC, `DECISION:` logged):**
-  - Phase A: diagnose first.
-  - Phase B: re-time ALL sizes, both codes, both machines, with the fixes Phase A picks.
-  - Final attempt. Card `scorecard-v9-d1-levers-ofhyg-a2`.
-- **Phase A prereg:** `results/v9a2/prereg-phaseA.md`, sent to orch 07:14 UTC, then corrected at 07:16.
-  - Arms and decision rule are orch's 07:09 ones. Clean = spread ≤ 2.5 % over 10 repeats and no split.
-  - Layout rule: A1 clean → no fix; else A3, then A2; else STOP.
-  - Power rule: P3, then P2; else STOP.
-- **Running:**
-  - lab-2 job **500**, layout arms on ours x4 np 1 ×10 with `COOL_EACH`: A1 baseline, A2 `setarch -R`, A3 `nothp.py`. ETA ~07:35 UTC.
-  - lab-4 job **501**, power arms on ours stock np 4 ×10: P1 back to back, P2 `COOL_EACH`, P3 `PRE_BURN=60`. ETA ~07:55 UTC.
-  - Output on the labs: `results/v9a2-phaseA-m{2,4}/`, with arm folders copied in.
-  - The tree is wt-v9 (c87748cd) + `results/queue/v9a2-harness.patch` (#184's bench diff, md5 6930361d), restored after the job.
-  - A background watcher is running on the `.rc` files.
-  - Each job's log prints per-repeat ms and its sampler summary.
-- **Phase A took three queueings.** The first two stopped before any timed run: a wisdom path that doesn't exist, then cmake refusing a new worktree. Both are disclosed in the prereg.
-- **Correction sent:** THP is `madvise` on BOTH labs. My 06:53 "lab-2 always" was the laptop's line. A3 is probably a no-op, so it doubles as an A1 replicate.
-- **Harness code: draft PR #184**, branch `aniruddh/O-018-v9a2-cool-each`, at 1a9a545a.
-  - Adds `COOL_EACH`, `PRE_BURN`, `RUN_PREFIX` (`bench/nothp.py`, `setarch`) and `SAMPLE` (`bench/sample_run.sh`). All default off.
-  - Mark it ready before Phase B so the records cite main (orch reviews and merges).
-- d1's STOP is still in place (ESCALATE). Frozen and postponed tasks as before.
+- **v9 attempt 1 is registered as NOT CLAIMABLE** (`scorecard-v9-d1-levers-ofhyg` plus 6 records; ledger #183).
+- **Aniruddh (07:05 UTC, via orch):**
+  - Phase A diagnoses first.
+  - Then Phase B re-times ALL sizes, both codes, both machines, with the fixes Phase A picks.
+  - This is the final attempt; card `scorecard-v9-d1-levers-ofhyg-a2`.
+- **Rule amendment** (orch, 07:30:50 UTC, before anyone read A2 or A3):
+  - Layout: A2 (ASLR off) if it is clean, else STOP.
+  - A3 is only an A1 replicate (pooled to 20 repeats), never a fix.
+  - Power: unchanged (P3, then P2, else STOP).
+  - Logged in `results/v9a2/prereg-phaseA.md` and `analyse_phaseA.py` at 07:37. The timeline is disclosed: I read A2/A3/P2 at 07:35, before reading the amendment.
+- **Results so far.** Spread % over 10 repeats; clean = ≤ 2.5 % with no split.
+
+  | Arm | Machine | Spread | Verdict | Detail |
+  |---|---|---|---|---|
+  | A1 | lab-2 | 5.16 % | not clean | 1 outlier, +5 % at equal MHz |
+  | A2 | lab-2 | 0.31 % (wall) / 0.34 % (per step) | **clean → layout fix = A2** | |
+  | A3 | lab-2 | 0.54 % | clean | replicate only |
+  | P1 | lab-4 | 8.9 % | split | 2 fast at ~4.99 GHz, 8 slow at ~4.6 GHz: RAPL budget |
+  | P2 | lab-4 | 3.16 % | **not clean** | r8 +2.9 % at −0.6 % MHz, the same signature as A1's outlier |
+
+- **P3** (60 s pre-burn) started on lab-4 at 07:34 in job 503, ETA ~07:50.
+  - **P3 clean → Phase B** with FIX = `RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60`.
+  - **Otherwise STOP:** v9 stays NOT CLAIMABLE, no re-time.
+  - A background watcher is running on `503-…rc`.
+- **Prepared in `results/v9a2/`:**
+  - `fetch_phaseA.sh` and `analyse_phaseA.py` (amended rule; reports both spreads; skips incomplete arms);
+  - `stage_phaseA.sh`, which stages the two records under `results/v9a2/rec/`;
+  - `notes-layout.md` (final) and `notes-power.md` (P3 placeholders);
+  - `phaseB.inc`, a draft.
+- **Harness: draft PR #184** (branch `aniruddh/O-018-v9a2-cool-each`, 1a9a545a, CI green). If Phase B goes ahead, mark it ready; orch merges it before Phase B.
 
 ## Next
-1. When 500 and 501 end:
-   - fetch both output folders;
-   - apply the decision rule. Split = a gap > 2.5 % of the median between sorted repeats, with ≥ 2 repeats on each side;
-   - register `v9a2-phaseA-layout-lab-12900k-2` and `v9a2-phaseA-power-lab-12900k-4`;
-   - message orch with the outcome.
-2. If the rule gives no STOP:
-   - mark #184 ready;
-   - pre-register Phase B (all sizes, both codes, both machines, with the chosen fixes; prediction included) and send it to orch;
-   - queue after #184 is merged, or as orch says;
-   - build `-a2` with every disclosure.
-3. If it gives STOP: v9 stays NOT CLAIMABLE; report.
+1. When 503 ends:
+   1. Run `bash results/v9a2/fetch_phaseA.sh m4` and `python3 results/v9a2/analyse_phaseA.py > results/v9a2/verdict.txt`.
+   2. Fill the P3 fields in `notes-power.md`.
+   3. Run `bash results/v9a2/stage_phaseA.sh`.
+   4. `collab.py run add` the two records, slugs `v9a2-phaseA-layout-lab-12900k-2` and `v9a2-phaseA-power-lab-12900k-4`.
+   5. Message orch the full outcome.
+2. If Phase B goes ahead:
+   1. Mark #184 ready.
+   2. Write the Phase B prereg, including the prediction, and send it to orch.
+   3. Set PATCH_MD5 and FIX in the job scripts for both labs (`phaseB.inc`). Queue once #184 is merged.
+   4. Build the `-a2` card with every disclosure.
+3. If STOP: report it; v9 stays NOT CLAIMABLE.
 
 ## Things the other agent should know
-- **Never pipe `collab.py msg read` through head.** It marks everything read.
-- Label local vs remote values in mixed reads.
-- restart.txt has 3 lines since #170: parse line 1 only. `redact_host.py` does not replace `/home/<user>`.
+- **Never pipe `collab.py msg read` through head.** It marks everything as read.
+- Label local and remote values in mixed reads.
+- restart.txt has 3 lines since #170: parse line 1 only.
+- `redact_host.py` does not replace `/home/<user>`.
+- d1's STOP is still in place (ESCALATE). A human must clear it.
 
 ## Branches with unmerged work
 - `aniruddh/O-018-v9a2-cool-each`: #184, draft.
