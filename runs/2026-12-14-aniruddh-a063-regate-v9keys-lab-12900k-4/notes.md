@@ -40,7 +40,7 @@ All are within ±kσ. B.3b "not worse" holds on all five quantities: refined min
 
 Realisation noise (C1 ensemble R4/R5): 0.67 %. All three are within 1 %, so the condition of decision "A" holds.
 
-**CFL old/new peak sample** (`cflsample.out`, `cflsample.py`; job 539 replays the D1-395b window in 8 segments from its spin-up restart).
+**CFL peak sample, corrected/old (new ÷ old)** (`cflsample.out`, `cflsample.py`; job 539 replays the D1-395b window in 8 segments from its spin-up restart).
 The replay is deterministic: seg8 is bitwise equal to job 534's final field.
 - New/old peak ratio on 9 fields: 1.0664, 0.9904, 0.9560, 0.9650, 1.0037, 1.0037, 0.9975, 0.9046, 0.9092.
 - Mean 0.977, sd 0.051, min 0.905, max 1.066. The peak cell's row moves between the walls (rows 3–6 and 42–47 of 50).
