@@ -1,0 +1,179 @@
+diff --git a/bench/model/README.md b/bench/model/README.md
+index 072b7d32..a0174c65 100644
+--- a/bench/model/README.md
++++ b/bench/model/README.md
+@@ -44,7 +44,12 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
+     share); `raw`: unweighted), optional `fp64_shift_below` (A-054: levels charged x2 below that threshold), optional
+     `k0: "global"` (pimpleFoam-style k0 for ours = measured Allreduce per step minus the solves' reductions; needs `a0` in the
+     calibration), and `reference` (the integer mesh the hierarchy is evaluated on: `{"block": [bx, bz]}` on q x q ranks, or
+-    `{"mesh": [X, Z]}` tiled exactly; see `reference_tiling`). Absent, the v10 terms are unchanged.
++    `{"mesh": [X, Z]}` tiled exactly; see `reference_tiling`). Absent, the v10 terms are unchanged. A-064 (batch D of the external
++    re-audit): every reference tiling is one the solver accepts, i.e. its coarsest grid has at most `MG_COARSEST_MAX` (4096) x-z
++    cells, as `PoissonMG` requires (`mg_coarsest_cells`). Weak: round($\sqrt p$) unless that mesh is refused, else the nearest legal
++    $q$ in $|\log(q^2/p)|$ (174, 315, 549 at $3\cdot10^4$, $10^5$, $3\cdot10^5$); strong: a refused mesh raises `ValueError`. The
++    coarsest level's prolongation ghost exchange is counted too (one message per neighbour per cycle where the coarsest grid is
++    spread over ranks, FP32 bytes, x2 for an FP64 level; `coarsest_ghost_msgs`, `coarsest_ghost_bytes`).
+ - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
+ 
+ Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
+diff --git a/bench/model/geometry.py b/bench/model/geometry.py
+index 3e0b3157..84883fbe 100644
+--- a/bench/model/geometry.py
++++ b/bench/model/geometry.py
+@@ -62,6 +62,7 @@ the largest divisor of np that is at most sqrt(np).
+ """
+ from __future__ import annotations
+ 
++import functools
+ import json
+ import math
+ import sys
+@@ -244,6 +245,18 @@ def mg_hierarchy(Nx, Nz, px, pz, hx, hz, max_factor=3, aniso=2.0, agg_group=2):
+         L.append(("coarse", Nx, Nz, px, pz, nx, nz, hx, hz))
+ 
+ 
++FP32_BYTES = 4.0          # one FP32 value (the mixed-precision multigrid's levels)
++MG_COARSEST_MAX = 4096   # PoissonMG refuses a coarsest grid above this many x-z cells (poisson_mg.cpp, "coarsest grid too large")
++
++
++@functools.lru_cache(maxsize=None)
++def mg_coarsest_cells(Nx, Nz, hx, hz, max_factor=3, aniso=2.0):
++    """x-z cells of PoissonMG's coarsest grid for a global Nx x Nz mesh. The hierarchy's grids depend on the global counts only
++    (A-015: the 1-rank hierarchy on every layout), so one rank stands for all."""
++    H = mg_hierarchy(Nx, Nz, 1, 1, hx, hz, max_factor, aniso)
++    return H[-1][1] * H[-1][2]
++
++
+ def _divisors(n):
+     n = int(n)
+     small = [d for d in range(1, int(math.isqrt(n)) + 1) if n % d == 0]
+@@ -253,18 +266,36 @@ def _divisors(n):
+ def reference_tiling(N, P, st):
+     """The integer mesh and process grid on which mg_structure evaluates the hierarchy for a projection point (A-055 pre-registration,
+     'the nearest integer tiling of each projection point'): returns (px, pz, nx, nz), a px x pz grid of nx x nz blocks.
+-    - st["reference"]["block"] = [bx, bz] (weak): a fixed block per rank on a square q x q grid, q = round(sqrt(p)), i.e. the mesh
+-      (q bx) x (q bz); pre-registered as 40s x 50 x 48s on (s/2)^2 (bx, bz = 80, 96).
++    - st["reference"]["block"] = [bx, bz] (weak): a fixed block per rank on a square q x q grid, i.e. the mesh (q bx) x (q bz);
++      pre-registered as 40s x 50 x 48s on (s/2)^2 (bx, bz = 80, 96). q = round(sqrt(p)) unless that mesh's multigrid is one the
++      solver refuses (coarsest grid > MG_COARSEST_MAX x-z cells); then the nearest legal q (A-064 D1).
++    - every tiling returned is legal; a strong mesh that is not raises ValueError.
+     - st["reference"]["mesh"] = [X, Z] (strong): a fixed global mesh; of the exact tilings (px | X, pz | Z) the one whose px pz is nearest
+       p in ratio, then whose block is nearest the box's x:z shape; pre-registered as 5120 x 50 x 6144.
+     - no reference: as "mesh", on the point's own (rounded) mesh."""
+     p = max(P[0] * P[2], 1.0)
+     ref = st.get("reference") or {}
++    bx, _, bz = st["box_cells"]
++    hx, hz = st["box_len"][0] / bx, st["box_len"][1] / bz
++    mf, an = st.get("max_factor", 3), st.get("aniso", 2.0)
++
++    def legal(X, Z):
++        return mg_coarsest_cells(X, Z, hx, hz, mf, an) <= MG_COARSEST_MAX
++
+     if "block" in ref:
+-        q = max(1, round(math.sqrt(p)))
+-        return q, q, int(ref["block"][0]), int(ref["block"][1])
++        # A-064 (D1): the q whose mesh the solver accepts (coarsest grid <= MG_COARSEST_MAX x-z cells), nearest sqrt(p) in
++        # |log(q^2/p)|, ties to the smaller q. round(sqrt p) alone gave meshes the solver refuses (q 173, 316, 548: coarsest 29929,
++        # 6241, 18769 cells), so the model projected runs that cannot start.
++        rb = (int(ref["block"][0]), int(ref["block"][1]))
++        q0 = max(1, round(math.sqrt(p)))
++        for q in sorted(range(1, 2 * q0 + 2), key=lambda q: (round(abs(math.log(q * q / p)), 12), q)):
++            if legal(q * rb[0], q * rb[1]):
++                return q, q, rb[0], rb[1]
++        raise ValueError(f"reference_tiling: no q x q tiling of {rb[0]} x {rb[1]} blocks near p {p:g} gives a multigrid the solver accepts")
+     X, Z = (int(round(v)) for v in (ref["mesh"] if "mesh" in ref else (N[0], N[2])))
+-    bx, _, bz = st["box_cells"]
++    if not legal(X, Z):   # A-064 (D1): the strong mesh is fixed, so it must itself be one the solver accepts
++        raise ValueError(f"reference_tiling: the {X} x {Z} mesh's coarsest multigrid grid has "
++                         f"{mg_coarsest_cells(X, Z, hx, hz, mf, an)} x-z cells > {MG_COARSEST_MAX}: the solver refuses it")
+     px, pz = min(((a, b) for a in _divisors(X) for b in _divisors(Z)),
+                  key=lambda t: (round(abs(math.log(t[0] * t[1] / p)), 12),
+                                 round(abs(math.log((X / t[0]) / (Z / t[1])) - math.log(bx / bz)), 12), t[0]))
+@@ -297,6 +328,19 @@ def mg_structure(N, P, st, ranks_per_node):
+             nbr += 2; byts += 2 * ny * lz * (zc / nz) * w * m
+         if qz > 1:
+             nbr += 2; byts += 2 * ny * lx * (xc / nx) * w * m
++    # A-064 (D2): prolongFrom() exchanges the coarse level's ghosts before interpolating, on every non-agglomerated coarse level,
++    # the coarsest included (poisson_mg.cpp prolongFrom). The loop above skips the coarsest (the fitted msgs_per_level_neighbour
++    # covers the other levels' exchanges); where the coarsest is spread over ranks it adds one exchange per neighbour per cycle,
++    # of FP32 values (x2 for an FP64 level), weighted like the other levels.
++    cmsgs = cbyts = 0.0
++    kind, _, _, qx, qz, lx, lz, hlx, hlz = H[-1]
++    if kind != "agg":
++        w = 1.0 if st.get("share", "node") == "raw" else max(1.0 / ranks_per_node, qx * qz / (px * pz))
++        m = 2.0 if (thr is not None and 2.0 * (1.0 / hlx ** 2 + 1.0 / hlz ** 2) < thr) else 1.0
++        if qx > 1:
++            cmsgs += 2; cbyts += 2 * ny * lz * (zc / nz) * w * m
++        if qz > 1:
++            cmsgs += 2; cbyts += 2 * ny * lx * (xc / nx) * w * m
+     prev = H[0]
+     for e in H[1:]:
+         if e[0] == "agg":   # gather onto the group's leader, then scatter back, per cycle
+@@ -304,8 +348,10 @@ def mg_structure(N, P, st, ranks_per_node):
+             agg_lat += 2 * math.ceil(math.log2(g))
+         prev = e
+     qc = H[-1][3] * H[-1][4]
+-    return {"msgs": st["msgs_per_level_neighbour"] * nbr + st["msgs_per_agg"] * aggs, "agg_p2p": agg_lat,
+-            "coarse_coll": math.ceil(math.log2(qc)) if qc > 1 else 0, "bytes": st["bytes_per_face_cell"] * byts,
++    return {"msgs": st["msgs_per_level_neighbour"] * nbr + st["msgs_per_agg"] * aggs + cmsgs, "agg_p2p": agg_lat,
++            "coarse_coll": math.ceil(math.log2(qc)) if qc > 1 else 0,
++            "bytes": st["bytes_per_face_cell"] * byts + FP32_BYTES * cbyts, "coarsest_ghost_msgs": cmsgs,
++            "coarsest_ghost_bytes": FP32_BYTES * cbyts,
+             "levels": sum(1 for e in H if e[0] != "agg"), "aggs": aggs, "block": (nx, nz), "tiling": (px, pz)}
+ 
+ 
+@@ -620,7 +666,8 @@ def self_test():
+     # 17. pressure.structure in step(): node share never charges more bytes than raw; FP64 levels add bytes; k0 'global' takes the
+     #     multigrid's collectives out of k0 and leaves compute alone; a calibration without Allreduce counts is refused for it
+     g17 = json.loads(json.dumps(mga)); g17["box_cells"] = [40, 50, 48]
+-    g17["pressure"]["structure"] = dict(st16, share="node"); g17["pressure"]["structure"].pop("box_cells")
++    g17["pressure"]["structure"] = dict(st16, share="node", reference={"mesh": [5120, 6144]})   # A-064: a mesh the solver accepts
++    g17["pressure"]["structure"].pop("box_cells")
+     cal17 = {"cs": [dict(c, a0=7.0, k0=25.0) for c in cal_o["cs"]]}
+     P17 = (40, 1, 25)
+     rn = step(cal17, g17, 10 ** 3, 4 * 10 ** 3, net, 1.0, P17)
+@@ -640,13 +687,43 @@ def self_test():
+         pass
+     # 18. the reference tiling (A-055 pre-registration): weak keeps 80 x 96 blocks on round(sqrt p)^2 ranks; strong tiles 5120 x 6144
+     #     exactly, px pz nearest p, then the block nearest the box's 40:48 shape; the searched grid's own shape does not matter
+-    s18 = {"box_cells": [40, 50, 48]}
++    s18 = {"box_cells": [40, 50, 48], "box_len": [4.0, 2.0]}
+     assert reference_tiling(None, (100.0, 1, 100.0), dict(s18, reference={"block": [80, 96]})) == (100, 100, 80, 96)
+     assert reference_tiling(None, (60.0, 1, 50.0), dict(s18, reference={"block": [80, 96]})) == (55, 55, 80, 96)
+     sm = dict(s18, reference={"mesh": [5120, 6144]})
+     assert reference_tiling(None, (32.0, 1, 32.0), sm) == (32, 32, 160, 192)
+     assert reference_tiling(None, (16.0, 1, 64.0), sm) == (32, 32, 160, 192)
+     assert reference_tiling(None, (1157.0, 1, 864.0), sm) == (1280, 768, 4, 8)
++    # 19. A-064 (D1): every weak tiling is one the solver accepts (coarsest grid <= MG_COARSEST_MAX x-z cells). round(sqrt p) is kept
++    #     where legal; at 3e4, 1e5 and 3e5 it was not (coarsest 29929, 6241, 18769 cells) and the nearest legal q is taken (pre-
++    #     registered, msg to orch 14 Dec); the strong reference mesh is legal and an illegal one is refused
++    sw = dict(s18, reference={"block": [80, 96]})
++    hx19, hz19 = 4.0 / 40, 2.0 / 48
++    for p19, q19 in ((1e3, 32), (3e3, 55), (1e4, 100), (3e4, 174), (1e5, 315), (3e5, 549), (1e6, 1000)):
++        r19 = reference_tiling(None, (math.sqrt(p19), 1, math.sqrt(p19)), sw)
++        assert r19 == (q19, q19, 80, 96), (p19, r19)
++        assert mg_coarsest_cells(80 * q19, 96 * q19, hx19, hz19) <= MG_COARSEST_MAX
++    for q19, c19 in ((173, 29929), (316, 6241), (548, 18769)):
++        assert mg_coarsest_cells(80 * q19, 96 * q19, hx19, hz19) == c19, q19
++    assert mg_coarsest_cells(5120, 6144, hx19, hz19) <= MG_COARSEST_MAX
++    try:
++        reference_tiling(None, (32.0, 1, 32.0), dict(s18, reference={"mesh": [80 * 173, 96 * 173]}))
++        raise AssertionError("a strong mesh the solver refuses was accepted")
++    except ValueError:
++        pass
++    # 20. A-064 (D2): the coarsest level's prolongation ghost exchange: one message per neighbour per cycle where the coarsest grid
++    #     is spread over ranks (weak q 55: 11 x 11 on 11 x 11 ranks), none where it is on one rank (test 16's 2x2..8x8 chains);
++    #     FP32 bytes, x2 when the level is FP64
++    S20 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), dict(st16, reference={"block": [80, 96]}), 48)
++    assert S20["coarsest_ghost_msgs"] == 4, S20
++    for q in (2, 4, 8):
++        assert mg_structure((160, 50, 192), (q, 1, q), st16, 48)["coarsest_ghost_msgs"] == 0
++    st20 = dict(st16, reference={"block": [80, 96]}, share="raw")
++    face = 2 * 50 * 1 + 2 * 50 * 1   # the coarsest 11 x 11 on 11 x 11 ranks: 1 x 1 blocks, 50 cells in y, both axes, both sides
++    S32 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), st20, 48)
++    S64 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), dict(st20, fp64_shift_below=1e9), 48)
++    assert S32["coarsest_ghost_bytes"] == FP32_BYTES * face and S64["coarsest_ghost_bytes"] == 2 * FP32_BYTES * face, (S32, S64)
++    assert S20["coarsest_ghost_bytes"] > 0
+     print(fmt_table(pr))
+     print("geometry.py self-test: passed")
+ 
