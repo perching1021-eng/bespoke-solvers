@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 03:41 UTC (aniruddh)_
+_Updated: 2026-12-14 03:54 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -29,7 +29,7 @@ No change to defaults, cards or the headline unless stated.
   k0(p) probe drafted for A-055: `results/a055/prereg-k0p-draft.md` (not sent, not run: tomorrow).
 
 ### In flight
-- Nothing on the labs: all three idle since 00:07 UTC.
+- A-057: lab-4 476 (item 1 timing, then 479 = 1b timing), lab-2 478 (1b bitwise). See Next.
 
 ### Done since 23:05
 - **A-058 → review (findings only, no code)**, records `a058-of-builds-checks-m2` and `a058-native-eval-m2`:
@@ -78,14 +78,18 @@ No change to defaults, cards or the headline unless stated.
 - Morning summary for Aniruddh: `results/morning/draft.md`.
 - Tomorrow: A-055 (v11, protected; include the tuned-OF sensitivity), A-057 (bitwise speed-ups).
   - **A-057 item 1** (drop the dead tendency traffic in the fused RK stage: no stage-0 R read, no stage-2 R store):
-    - **in flight:**
-      - pre-registered to orch at 03:38 UTC; A-057 claimed;
-      - branch `aniruddh/A-057-fused-dead-r` (29b0d365), draft PR **#173**;
-      - **lab-4 job 476** queued 03:41 UTC (bitwise matrix + ABBA × 3; ~35 min), output `results/a057-check-m4` on lab-4;
-      - laptop watcher in the background;
-    - prediction: x16 np 4 step −2.0 % (bF) / −1.1 % (tF);
-    - rule: bitwise and not slower → merge into the fused path (no key).
-  - Item 3 (colour-split smoother) needs a desk roofline first: smooth is 0.32 of the solve, about 14 % of the x16 step (`a053-mg-e1-fp32`).
+    - **as first built (29b0d365): NOT ADOPTED.** Lab-4 job 476: 0/36 fused pairs IDENTICAL and the unfused default path DIFFERS; ctest 12/12.
+      Lab-2 job 477 (record `a057-item1-diag-m2`): `-ffp-contract=off` builds IDENTICAL, so the cause is contraction only. The 4 sweep
+      instantiations made 12 fused `rhsT` instantiations, and GCC re-inlined `rhsT`'s helpers, which moved FMAs even in the default path.
+      476's timing part still runs (it ends ~04:20 UTC). Record it as `a057-item1-check-m4`, flagged as confounded by the `rhsT` codegen.
+    - **item 1b (daef6f90, per-plane runtime dispatch, `rhsT` instantiated as main):**
+      - pre-registered to orch 03:51 UTC (`results/a057/prereg-item1b.md`);
+      - **lab-2 job 478**: ctest, 37-pair bitwise, `rhsT` FMA counts; output `results/a057b-check-m2`;
+      - **lab-4 job 479**: timing ABBA × 3, queued behind 476; output `results/a057b-time-m4`.
+      - If 478 is not 37/37 IDENTICAL, remove 479 from lab-4's pending queue before it starts.
+    - Prediction: x16 np 4 step −2.0 % (bF) / −1.1 % (tF).
+    - Rule: bitwise and not slower → PR #173 ready, orch merges.
+  - Item 3 (colour-split smoother): deferred (desk roofline; task note and DECISION log 03:4x UTC).
   - A-055's first lab item, ready to send to orch as a pre-registration: `results/a055/prereg-k0p-draft.md`. Counts only: OpenFOAM k0(p)
     at np 1–64, stock vs masterCoarsest, plus a control for ours at np 4/16/64 that checks the replicated MG hierarchy. Predictions were
     fixed at 01:23 UTC: Allreduce 7, Gather/Scatter 6.00 / 7.50 / 7.88, MG sends 848 ±10 %.
