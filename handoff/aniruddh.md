@@ -56,7 +56,7 @@ No change to defaults, cards or the headline unless stated.
     - bytes are 0.71–0.88× the model's at node share, but up to 2.9× at strong 1e6 raw.
   - With item 2: strong 1e5 / 1e6 **4.97 / 4.61 (raw) to 5.83 / 7.08 (node share)**, weak 11.16–11.50. v10 (4.72 / 5.17 / 10.99) is
     inside. Decision B PASS at both ends.
-  - Sent to orch 00:13, 00:19 and 00:30 (correction). Asked them to forward the review's three MG formula items verbatim.
+  - Sent to orch 00:13, 00:19 and 00:28 (correction). Asked them to forward the review's three MG formula items verbatim.
   - Drafts (T-020, ledger, morning) carry the bracket.
   - A-010: under 1 % at 1e6, not started.
   - Housekeeping: A-036 and O-019 → review (work done; orch to close).
