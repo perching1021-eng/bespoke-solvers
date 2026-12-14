@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 03:25 UTC (aniruddh)_
+_Updated: 2026-12-14 03:41 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -78,7 +78,11 @@ No change to defaults, cards or the headline unless stated.
 - Morning summary for Aniruddh: `results/morning/draft.md`.
 - Tomorrow: A-055 (v11, protected; include the tuned-OF sensitivity), A-057 (bitwise speed-ups).
   - **A-057 item 1** (drop the dead tendency traffic in the fused RK stage: no stage-0 R read, no stage-2 R store):
-    - pre-registration drafted at `results/a057/prereg-item1.md`; to be sent to orch from 09:00 IST (03:30 UTC), then claim, code and lab-4;
+    - **in flight:**
+      - pre-registered to orch at 03:38 UTC; A-057 claimed;
+      - branch `aniruddh/A-057-fused-dead-r` (29b0d365), draft PR **#173**;
+      - **lab-4 job 476** queued 03:41 UTC (bitwise matrix + ABBA × 3; ~35 min), output `results/a057-check-m4` on lab-4;
+      - laptop watcher in the background;
     - prediction: x16 np 4 step −2.0 % (bF) / −1.1 % (tF);
     - rule: bitwise and not slower → merge into the fused path (no key).
   - Item 3 (colour-split smoother) needs a desk roofline first: smooth is 0.32 of the solve, about 14 % of the x16 step (`a053-mg-e1-fp32`).
