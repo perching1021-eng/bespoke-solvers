@@ -89,6 +89,9 @@
 //   (no alias) poisson.mg_agg_group 2: the smallest merge group per direction when a multigrid level is agglomerated onto fewer
 //              ranks (A-043; 2 = the smallest divisible group; 4 = 4 x 4 groups, half the gather / scatter steps per cycle;
 //              same hierarchy and arithmetic)
+//   (no alias) poisson.mg_e1_fp32 true: with mg_precision mixed, mg_guess zero, mg_tol 0 and mg_max_cycles 2, the first cycle's
+//              correction stays in FP32 and the FP64 phi = 0 + e1 is never formed (one full-array pass fewer per solve; A-053;
+//              bitwise identical to false; other settings never use it)
 //   (no alias) poisson.projection_fused true: the projection in fewer passes over memory, bitwise the same results (A-032): with
 //              mg the divergence goes row by row into the solver (no div array; its time then counts in poisson_solve), p += phi
 //              rides on the velocity correction, and the flow-rate bulk is summed there too; false: the separate passes
@@ -267,6 +270,7 @@ int run(Env& env) {
         P.mg.ghostInterp = cfg.get<bool>("poisson.mg_ghost_interp", P.mg.ghostInterp);   // A-039
         P.mg.caSmooth = cfg.get<bool>("poisson.mg_ca_smooth", P.mg.caSmooth);             // A-041
         P.mg.aggGroup = int(cfg.get<long>("poisson.mg_agg_group", P.mg.aggGroup));          // A-043
+        P.mg.e1Fp32 = cfg.get<bool>("poisson.mg_e1_fp32", P.mg.e1Fp32);                     // A-053
     }
     P.projectionFused = cfg.get<bool>("poisson.projection_fused", P.projectionFused);   // A-032
     P.reductionsFused = cfg.get<bool>("poisson.reductions_fused", P.reductionsFused);   // A-042
@@ -415,6 +419,7 @@ int run(Env& env) {
         env.info["poisson_mg_ghost_interp"] = P.mg.ghostInterp ? "true" : "false";
         env.info["poisson_mg_ca_smooth"] = P.mg.caSmooth ? "true" : "false";
         env.info["poisson_mg_agg_group"] = std::to_string(P.mg.aggGroup);
+        env.info["poisson_mg_e1_fp32"] = P.mg.e1Fp32 ? "true" : "false";
     }
     env.info["poisson_solver"] = P.poissonSolver == chan::PoissonSolver::Mg ? "mg" : "fft";
     env.info["poisson_projection_fused"] = P.projectionFused ? "true" : "false";
