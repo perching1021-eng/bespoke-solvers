@@ -1,8 +1,8 @@
 ---
 id: T-006
 title: Survey: OpenFOAM internals used by channel395
-status: claimed
-owner: aniruddh
+status: open
+owner: 
 phase: 1b
 module: kb/solvers/openfoam.md
 depends: []
@@ -27,3 +27,4 @@ Understand exactly what OpenFOAM does per time step for this case and why it is 
 - 2026-12-14 10:45 UTC aniruddh: claimed
 - 2026-12-14 10:45 UTC aniruddh: Claimed 10:46 UTC. Worktree results/wt-t006 (branch aniruddh/T-006-of-survey). Verifying kb/solvers/openfoam.md §4-6 against v2606 source (stages 1-3, read functions not files), restructuring to the template, <= 3 anti-pattern cards. Docs-only PR when done.
 - 2026-12-14 10:53 UTC aniruddh: Parked 10:55 UTC before any edit: orch relayed 'still frozen: no new optimisation and no new cards; after the headline PR, /wrap'. Plan for whoever resumes: verify kb/solvers/openfoam.md §4-6 against v2606 (§10 stages 1-3, read functions not files), restructure to kb/solvers/TEMPLATE.md, <= 3 anti-pattern cards (LDU face-addressed SpMV, field-algebra temporaries, local DIC iteration growth) once cards are allowed.
+- 2026-12-14 10:53 UTC aniruddh: released
