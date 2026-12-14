@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:28 UTC (aniruddh)_
+_Updated: 2026-12-14 00:31 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -56,7 +56,9 @@ No change to defaults, cards or the headline unless stated.
     - bytes are 0.71–0.88× the model's at node share, but up to 2.9× at strong 1e6 raw.
   - With item 2: strong 1e5 / 1e6 **4.97 / 4.61 (raw) to 5.83 / 7.08 (node share)**, weak 11.16–11.50. v10 (4.72 / 5.17 / 10.99) is
     inside. Decision B PASS at both ends.
-  - Sent to orch 00:13, 00:19 and 00:28 (correction). Asked them to forward the review's three MG formula items verbatim.
+  - Item 4, `a055-fp64-levels-desk`: on the real meshes A-054 puts FP64 from smoothed level 7 at every p (+0–3 % MG bytes at node
+    share, +4–35 % raw). `a054v2-check-d1`'s "mixed off from p ~ 5e4" holds only for the emulated probe meshes.
+  - Sent to orch 00:13, 00:19, 00:28 (correction) and 00:31 (item 4). Asked them to forward the review's three MG formula items verbatim.
   - Drafts (T-020, ledger, morning) carry the bracket.
   - A-010: under 1 % at 1e6, not started.
   - Housekeeping: A-036 and O-019 → review (work done; orch to close).
