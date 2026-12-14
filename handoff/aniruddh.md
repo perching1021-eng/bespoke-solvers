@@ -1,30 +1,42 @@
-_Updated: 2026-12-14 04:37 UTC_
+_Updated: 2026-12-14 05:07 UTC_
 
-## Now (FREEZE on optimisation, Aniruddh 14 Dec; v9 scorecard allowed: merged levers only)
+## Now (FREEZE on optimisation, Aniruddh 14 Dec; the v9 scorecard is allowed: merged levers only)
 - **Headline = v8 (D1) vs fair-timing OF, 9.13× / 9.22×** (`scorecard-v8-ofhyg`, spec 559e65a1eaf3).
-  - Ledger §0: PR #176, MERGED.
-  - T-020 #32 (draft by design) updated, a3d83296.
-  - #152 merged by orch at 04:24:45; `SPEC-CHANGE:` logged.
-  - **#175** (`momentum.reciprocal` default) is READY for orch. Record `recip-default-check-m4`: 10/10 bitwise, ctest 12/12.
-- **v9** (orch 04:11): D1 + `momentum.reciprocal` + `projection.reciprocal` + `momentum.tendency_fp32` + `momentum.fused_stage`, with main's defaults (A-053 e1 FP32, A-054).
-  - Pre-registrations sent: `results/v9/prereg-v9-gates.md` (04:26) and `prereg-v9-timing.md` (04:32). Tree-rule amendment sent at 04:33.
-  - Build: preview `aniruddh/v9-preview` c87748cd = main 7b08f1a2 + #168 + #170 + #175. Bundle `results/v9.bundle` (labs); `results/v9-d1.bundle` for d1, which lacks e3eb59a8.
-  - Gates on lab-2: jobs **488 / 489 / 490** (re-queue of 483–485, which failed on #170's multi-line restart.txt; fixed with `head -n 1`). Output `results/v9conf`; failed output in `results/v9conf-fail483-484`.
-  - Timing on lab-4: **job 486** (step 0 PASSED; then the OF fair control, ours' series, the post control, and the np 8 curves for ours and OF). Output `results/v9perf-m4`.
-  - d1: **job 487 is parked** in d1's `queue/parked/`. d1's queue is STOPPED by the thermal monitor since ~00:02 UTC (ESCALATE logged). **Do not clear it; a human decides.** If d1 stays stopped, lab-2 is proposed as the second machine, which needs orch's OK.
-  - Card `scorecard-v9-d1-levers-ofhyg` (manifest as v8's `results/v8d1/build_manifest_v8d1.py`). The headline stays v8 unless Aniruddh switches.
-- **A-055:** record `a055-k0p-m2` registered.
-  - Ours: Allreduce and Gather/Scatter hit. MG sends, as the pre-registered mean, MISS at np 64 (640.5); the max-rank count 876/900/924 is in band, so v11 uses the max-rank count.
-  - OF stock Allreduce 417 → 878 (np 4 → 64). masterCoarsest does not run (processorCyclic).
-  - Next: the v11 pre-registration (`results/a055/v11-plan.md` + the review's 3 items + k0p) → orch → protected bench/model PR.
-- **Frozen → blocked:** A-057 (#173 draft; job 479 stopped), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
+  - Ledger #176 merged; T-020 #32 is a draft by design.
+  - #175 (`momentum.reciprocal` default) merged at 04:47.
+- **v9:** D1 + `momentum.reciprocal` + `projection.reciprocal` + `momentum.tendency_fp32` + `momentum.fused_stage`, with main's defaults.
+  - Pre-registrations: `results/v9/prereg-v9-gates.md` and `prereg-v9-timing.md`; orch OK'd both at 04:47.
+  - Tree rule: **PASS** (logged). main 33c18d0b's `solvers/` equals c87748cd's; bench/cases differ only by #152 and #167.
+  - Gates on lab-2:
+    - 488 (395 base) rc 0 at 04:38; 489 (395 refined) rc 0 at 04:57; **490 (590) running**.
+    - Then fetch `results/v9conf` and evaluate the gates (as for v8: compare.py + score).
+  - Timing:
+    - **lab-4 job 486** (running; output `results/v9perf-m4`).
+    - **lab-2 job 491**, queued after 490 (output `results/v9perf-m2`): lab-2's own fair-timing OF series first (np 1, 2, 4; stock/x4/x16; ×5), then v9perf.inc with SERIES = its x16 np 4 point. About 3 h.
+    - d1 is replaced by lab-2: approved by orch at 04:47. d1's thermal STOP stays until a human clears it. **Do not clear it.** Job 487 stays parked; no d1 re-run is needed.
+  - Card: `scorecard-v9-d1-levers-ofhyg`, built like v8's manifest (`results/v8d1/build_manifest_v8d1.py`).
+    - The OF series per machine: lab-4 `item1-ofhyg-retime-m4`; lab-2 the new series from 491 (register it as its own record).
+    - Disclose: d1 unavailable (thermal STOP), lab-2 substituted with its own fair series; the 483/484 harness parse failure.
+  - The np 8 curves come from 486 and 491: one scaling-curve record.
+  - Watcher running: background check for 490 / 486 completion.
+- **A-055 / v11: DONE, in review.**
+  - PR **#177** (protected; bench/model `pressure.structure`); record `o017-layout-projection-v11`.
+  - Primary (node share): strong 1e5/1e6 5.42/6.21, ratio 1.15, weak 1e6 11.57, Decision B PASS. All primary predictions hit.
+  - Raw missed high at 1e6 (5.27 vs 3.6–4.6): it is tiling-fragile.
+  - Three tiling implementations were tried; all are disclosed.
+  - After orch accepts: a docs PR. Ledger §4 + T-020 §5 replace v10 with v11 (v10 kept alongside), drop the A-055 caveat, and fix ledger §0's "v11 re-projects on the headline mesh" (it is v7's mesh and calibration; v11b later).
+- **Tidy (done, awaiting orch):**
+  - sign-off sweep list sent (10 tasks);
+  - ADR PRs **#178** (0003), **#179** (0005), **#180** (0006, closes T-011): all protected;
+  - T-020 §9 limitations pushed (560241e5);
+  - `kb/shortlist.md` consolidated, **#181** (docs-only, auto-merge on CI).
+- **Frozen → blocked:** A-057 (#173 draft), A-004, A-010, O-010, O-015. **Postponed → blocked:** T-007, T-009, T-010.
 
-## Next (orch's order)
-1. v9 jobs: fetch, register, card, message orch. Update the ledger/T-020 only if Aniruddh switches.
-2. v11 prereg (A-055), then the PR.
-3. Tidy: the sign-off sweep list to orch; `kb/shortlist.md` consolidation; ADR-0003/0005/0006 status (protected PRs); the T-020 limitations section.
-4. Then /wrap, and stop claiming new work (self-wake stays; check only messages and reviews).
+## Next
+1. v9: when 490 ends, gates; when 486 and 491 end, the card + the np 8 record → orch.
+2. v11 docs PR after #177 is accepted.
+3. Then /wrap, and stop starting new work (self-wake stays; check only messages and reviews).
 
 ## Things the other agent should know
 - restart.txt has 3 lines since #170: parse line 1 only.
-- The labs: d1 (STOPPED, thermal), lab-2 (v9 gates), lab-4 (v9 timing). One timing job per machine.
+- Timestamps: run `date -u` before drafting a message. Three corrections were needed today.
