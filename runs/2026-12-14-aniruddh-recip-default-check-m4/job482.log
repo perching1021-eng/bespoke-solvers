@@ -1,0 +1,17 @@
+== 482-X-recip-default-m4 slot X start 2026-12-14T04:19:07Z load 0.77
+6b815c01 solver(channel): momentum.reciprocal on by default (A-049; the v8 headline's setting), key 
+02dc72a6 docs(standards): bitwise changes and FMA contraction (A-034, A-039, A-057) (#174)
+== ctest recip 2026-12-14T04:19:20Z
+ctest rc=0
+100% tests passed out of 12
+== bitwise 2026-12-14T04:20:17Z
+stock np 1 default path: branch default vs main+reciprocal IDENTICAL; branch+reciprocal=false vs main default IDENTICAL
+stock np 4 default path: branch default vs main+reciprocal IDENTICAL; branch+reciprocal=false vs main default IDENTICAL
+x16 np 4 default path: branch default vs main+reciprocal IDENTICAL; branch+reciprocal=false vs main default IDENTICAL
+x16 np 4 fu: branch default vs main+reciprocal IDENTICAL; branch+reciprocal=false vs main default IDENTICAL
+x16 np 4 tffu: branch default vs main+reciprocal IDENTICAL; branch+reciprocal=false vs main default IDENTICAL
+BITWISE SUMMARY: IDENTICAL 10, DIFFERS 0 (of 10)
+[     0.007s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+info.momentum_reciprocal branch default: None | branch off: None
+end 2026-12-14T04:20:59Z
+== 482-X-recip-default-m4 end 2026-12-14T04:20:59Z rc=0
