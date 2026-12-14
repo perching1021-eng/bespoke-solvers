@@ -89,6 +89,10 @@ value, since the square root is correctly rounded either way. Results are **not*
 default `-ffp-contract=fast` the vector loop fuses different multiply-adds than the scalar one (identical with `off`), a rounding-level
 difference (about $4\times10^{-16}$ after 12 steps). It was therefore checked against the accuracy gate, which it passes, consistent with
 v4's acc run (A-035, `a035-wale-simd-acc-60x76x90-lab-12900k-2`). Step effect: `a034-wale-simd-lab-12900k-4`.
+The $+10^{-15}$ in WALE's denominator is OpenFOAM's own `small` (`WALE.C`; `kb/solvers/openfoam.md` §4 step 5), kept on purpose so that
+both codes run the same LES model. The external re-audit (A-063 C2) proposed the direct form without it; orch ruled on 14 Dec that it
+is not a bug. It is not negligible in these units (desk check in the A-063 pre-registration, on the v9 D1-395b spin-up field): the square of the denominator has median $7.4\times10^{-8}$
+and minimum $1.6\times10^{-19}$, and the direct form would raise $\nu_t$'s row mean by about 6 % at the centreline and 0.4 % over the domain.
 
 **Sizing a multigrid run (A-022).** With `poisson.solver=mg`, choose the mesh and the rank count together. Each rank's $x$-$z$ block should
 coarsen at least 3 times before the hierarchy agglomerates onto fewer ranks: blocks of $2^a$ cells per side, e.g. 32×32 or 64×64. Then the

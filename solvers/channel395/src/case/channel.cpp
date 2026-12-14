@@ -202,6 +202,10 @@ void Channel::project(double adt) {
 // with S = symm(g), Sd = dev(symm(g.g)), D = cube root of the cell volume and
 // g_ab = d u_b / d x_a at the cell centre. Diagonal terms come straight from
 // the cell's faces; off-diagonal terms from centre values, Gauss style.
+// The + 1e-15 is OpenFOAM's own WALE `small` (kb/solvers/openfoam.md §4 step 5), kept on purpose so
+// that both codes run the same LES model (A-063 C2, external re-audit: rejected as a bug, orch 14 Dec).
+// It is not negligible in these units: the direct form k = (Cw^2 D / Ck)^2 (Sd:Sd)^3 / den^2 would
+// raise nu_t's row mean by ~6 % at the centreline and ~0.4 % over the domain (D1-395b, 60x50x48).
 void Channel::updateNut() {
     if (P_.waleSimd) {   // A-034: the same arithmetic by rows, vectorised (channel_sgs.cpp); this loop stays as the reference
         updateNutRows();
