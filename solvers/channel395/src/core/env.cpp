@@ -29,7 +29,8 @@ void Env::init(int argc, char** argv, const std::map<std::string, std::string>& 
     MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &thread_level);
     MPI_Comm_rank(comm, &rank);
     MPI_Comm_size(comm, &size);
-    threads = omp_get_max_threads();
+    const int ompThreads = omp_get_max_threads();
+    threads = threaded ? ompThreads : 1;   // A-066 (F4)
     t_start = MPI_Wtime();
 
     std::vector<std::string> sets;
@@ -71,8 +72,17 @@ void Env::init(int argc, char** argv, const std::map<std::string, std::string>& 
         }
     }
     MPI_Barrier(comm);
-    log.open(rank, parse_level(cfg.get<std::string>("run.log_level", "info")), out_dir,
-             cfg.get<bool>("run.log_all_ranks", false));
+    std::string level;
+    bool allRanks = false;
+    try {   // A-066 (F3): a malformed value stops every rank with its message, as in main's handler (A-056)
+        level = cfg.get<std::string>("run.log_level", "info");
+        allRanks = cfg.get<bool>("run.log_all_ranks", false);
+    } catch (const std::exception& e) {
+        fatal(*this, e.what());
+    }
+    log.open(rank, parse_level(level), out_dir, allRanks);
+    if (!threaded && ompThreads > 1)   // A-066 (F4)
+        log.warn("OMP_NUM_THREADS=%d is ignored: %s is not threaded (one thread per MPI rank)", ompThreads, mode.c_str());
     if (thread_level < MPI_THREAD_FUNNELED)
         log.warn("MPI provides thread level %d < MPI_THREAD_FUNNELED", thread_level);
     log.info("ch395 starting: mode=%s ranks=%d threads/rank=%d config=%s out=%s", mode.c_str(), size,

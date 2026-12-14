@@ -7,6 +7,8 @@
 #  3. Checkpoints: restart.txt carries the header (format, mesh, grid, decomp, precision, commit, checksum, bytes); no .tmp is left;
 #     a restart written on 4 ranks is accepted on 1 (the checksum does not depend on the layout); a changed mesh line and a changed
 #     checksum are refused with the reason; a one-line restart.txt (before A-056) is read with a warning.
+#  6. A-066 (F3): unknown keys and values no run can use (time.dt, case.nu, sgs.ck <= 0; time.cfl < 0; triad.array_mb <= 0) are
+#     refused with the key in the message; config/default.ini runs.
 #  (4, the Decomp communicator, is tests/test_m1.cpp's "Decomp frees its communicator" check; 5, mpicount, is bench/mpicount's own
 #   test.)
 #   bash tests/robustness_test.sh
@@ -14,6 +16,7 @@
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here" || exit 1
+. tests/mpiflags.sh   # A-066 (F1): MPIRUN_FLAGS for this launcher
 out=${OUT_DIR:-build/out}/robustness
 G=${GRID:-case/grid.dat}
 bin=${BIN:-./build}/channel395
@@ -24,7 +27,7 @@ mkdir -p "$out/logs"
 run() {  # run <np> <outdir> [options]: 120 s timeout, so a hang fails instead of blocking
   local n=$1 o=$2; shift 2
   # shellcheck disable=SC2086
-  timeout 120 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -out "$o" "$@" >"$(logf "$o")" 2>&1
+  timeout 120 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -out "$o" "$@" >"$(logf "$o")" 2>&1
 }
 expect_fail() {  # expect_fail <name> <regex> <np> <outdir> [options]: the run must stop (rc != 0, not the timeout's 124) with regex
   local name=$1 re=$2; shift 2
@@ -78,4 +81,25 @@ else
     printf 'PASS  %-34s (one-line restart.txt read, with the warning)\n' "ckpt-legacy"
   else printf 'FAIL  %-34s (see %s)\n' "ckpt-legacy" "$(logf "$rl")"; fail=1; fi
 fi
+
+# 6. A-066 (F3): a key nothing reads (a typo) and values no run can use stop every rank with the key in the message; a malformed
+#    value read before main's handler (Env's run.log_*) too; the repo's config/default.ini runs. ch395 --mode triad refuses an empty
+#    array (it read out of bounds).
+expect_fail "cfg-unknown-key" "unknown config key\(s\): time.dtt" 2 "$out/uk" -steps 2 -init laminar --set time.dtt=0.1
+expect_fail "cfg-dt-0" "time.dt: expected a value > 0" 2 "$out/dt0" -steps 2 -init laminar --set time.dt=0
+expect_fail "cfg-nu-negative" "case.nu: expected a value > 0" 2 "$out/nun" -steps 2 -init laminar --set case.nu=-2e-5
+expect_fail "cfg-ck-0" "sgs.ck: expected a value > 0" 2 "$out/ck0" -steps 2 -init laminar --set sgs.ck=0
+expect_fail "cfg-cfl-negative" "time.cfl: expected >= 0" 2 "$out/cfln" -steps 2 -init laminar --set time.cfl=-1
+expect_fail "cfg-log-bool" "run.log_all_ranks: not a bool" 2 "$out/lb" -steps 2 -init laminar --set run.log_all_ranks=maybe
+di=$out/default-ini; mkdir -p "$di"
+if run 2 "$di" -c config/default.ini -steps 2 -init laminar; then
+  printf 'PASS  %-34s (channel395 -c config/default.ini runs)\n' "cfg-default-ini"
+else printf 'FAIL  %-34s (see %s)\n' "cfg-default-ini" "$(logf "$di")"; fail=1; fi
+tl=$out/logs/triad0.log
+# shellcheck disable=SC2086
+timeout 120 ${MPIRUN:-mpirun} -n 1 ${MPIRUN_FLAGS} "${BIN:-./build}/ch395" --mode triad --set triad.array_mb=0 --out "$out/triad0" \
+  > "$tl" 2>&1; rc=$?
+if [ $rc -ne 0 ] && [ $rc -ne 124 ] && grep -q "triad.array_mb: expected a value > 0" "$tl"; then
+  printf 'PASS  %-34s (rc %s)\n' "triad-array-mb-0" "$rc"
+else printf 'FAIL  %-34s (rc %s; see %s)\n' "triad-array-mb-0" "$rc" "$tl"; fail=1; fi
 exit $fail

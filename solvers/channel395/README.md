@@ -1,6 +1,8 @@
 # channel395: the bespoke solver (v0, salvaged)
 
-C++17 + MPI (+ OpenMP in the infrastructure). An incompressible LES solver that handles **only** the channel395 case.
+C++17 + MPI. The solver is not threaded: one MPI rank per core, `#pragma omp simd` hints only (compiled with `-fopenmp-simd`, no
+OpenMP runtime), and `OMP_NUM_THREADS` is ignored (the log says so). OpenMP threads only the `ch395 --mode triad` bandwidth benchmark
+(A-066). An incompressible LES solver that handles **only** the channel395 case.
 Its method was chosen for this case, to run fast and scale: a **staggered grid**, **low-storage RK3 + projection**, and a **direct
 FFT/tridiagonal pressure solve** with no iterations and no global reductions, on **$x$-pencils** with transposes.
 Design: [`docs/design/channel395-v0.md`](../../docs/design/channel395-v0.md). ADR-0006 decides whether this is *the* design (task T-011).

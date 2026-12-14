@@ -105,7 +105,7 @@ CLAUDE.md            this file             docs/           charter, roadmap, pro
 tools/collab.py      coordination CLI      tools/headless/  optional unattended runner
 kb/                  knowledge base: solver surveys + technique catalogue
 cases/<case>/        problem definition, OpenFOAM baseline, DNS reference data, validation scripts
-solvers/<case>/      the bespoke solver for that case (C++17 + MPI + OpenMP, CMake)
+solvers/<case>/      the bespoke solver for that case (C++17 + MPI, CMake; channel395 is not threaded, omp simd only)
 lib/                 code promoted out of solvers once >= 2 solvers need it (rule of two)
 bench/               scaling harness, machine descriptions, performance model
 .claude/skills/      /work (default) /start /wrap /record-run /survey /scout /review

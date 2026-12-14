@@ -7,6 +7,7 @@
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here" || exit 1
+. tests/mpiflags.sh   # A-066 (F1): MPIRUN_FLAGS for this launcher
 out=${OUT_DIR:-build/out}/fftw
 G=${GRID:-case/grid.dat}
 bin=${BIN:-./build}/channel395
@@ -16,7 +17,7 @@ run() {  # run <outdir> [more options]
   local o=$1; shift
   mkdir -p "$o"
   # shellcheck disable=SC2086
-  timeout 300 ${MPIRUN:-mpirun} -n 4 ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "$bin" -grid "$G" -init laminar \
+  timeout 300 ${MPIRUN:-mpirun} -n 4 ${MPIRUN_FLAGS} "$bin" -grid "$G" -init laminar \
     -steps 10 -save 10 -stats 1000 -log 10 -out "$o" "$@" >"$o/stdout.txt" 2>&1
 }
 fail=0

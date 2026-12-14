@@ -18,6 +18,9 @@ namespace ch395::core {
 struct Env {
     MPI_Comm comm = MPI_COMM_WORLD;
     int rank = 0, size = 1, threads = 1, thread_level = 0;
+    // A-066 (F4): false for a program with no threaded code (channel395): threads (run.json omp_threads, the start-up log) is then 1
+    // whatever OMP_NUM_THREADS says, and a larger OMP_NUM_THREADS is reported as ignored. Set before init().
+    bool threaded = true;
     std::string mode = "info", out_dir = ".", config_path;
     Config cfg;
     Logger log;

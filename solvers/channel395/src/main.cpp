@@ -22,9 +22,13 @@ void run_info(ch395::core::Env& env) {
 int main(int argc, char** argv) {
     ch395::core::Env env;
     env.init(argc, argv);
-    if (env.mode == "info") run_info(env);
-    else if (env.mode == "triad") ch395::core::run_triad(env);
-    else ch395::core::fatal(env, "unknown --mode " + env.mode + " (info|triad)");
+    try {   // A-066 (F3): a malformed config value stops every rank with its message
+        if (env.mode == "info") run_info(env);
+        else if (env.mode == "triad") ch395::core::run_triad(env);
+        else ch395::core::fatal(env, "unknown --mode " + env.mode + " (info|triad)");
+    } catch (const std::exception& e) {
+        ch395::core::fatal(env, e.what());
+    }
     env.finalize();
     return 0;
 }

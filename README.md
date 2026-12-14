@@ -108,7 +108,7 @@ as the same agent user: a runner that starts one-task sessions on a schedule.
 | [`docs/`](docs/README.md) | charter, roadmap, collaboration protocol, performance and validation methodology, ADRs, templates, reports |
 | [`kb/`](kb/README.md) | knowledge base: solver surveys (`kb/solvers/`) and the technique catalogue (`kb/techniques/`) |
 | [`cases/channel395/`](cases/channel395/README.md) | problem spec, OpenFOAM baseline scripts, DNS reference data, validation |
-| [`solvers/channel395/`](solvers/channel395/README.md) | the bespoke solver (C++17 + MPI + OpenMP) |
+| [`solvers/channel395/`](solvers/channel395/README.md) | the bespoke solver (C++17 + MPI; not threaded, `omp simd` hints only) |
 | [`bench/`](bench/README.md) | scaling harness, MPI accounting, frozen evaluation spec, scorecard, performance model |
 | [`lib/`](lib/README.md) | shared code promoted from solvers (empty until something is used twice) |
 | [`tools/`](tools/README.md) | `collab.py` (coordination CLI), `headless/` (optional unattended runner), `check_repo.py` (lint) |
