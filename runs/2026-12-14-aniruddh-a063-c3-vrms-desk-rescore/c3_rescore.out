@@ -1,0 +1,18 @@
+D1-395b: linear rule reproduces profile_face.csv vv to max rel 1.9e-09
+  eps_U+       linear 0.0345  rms-linear 0.0345  change +0.0000
+  eps_urms+    linear 0.0434  rms-linear 0.0434  change +0.0000
+  eps_vrms+    linear 0.0713  rms-linear 0.0719  change +0.0006
+  eps_wrms+    linear 0.0711  rms-linear 0.0711  change +0.0000
+  eps_uv+      linear 0.0219  rms-linear 0.0219  change +0.0000
+D1-395r: linear rule reproduces profile_face.csv vv to max rel 3.4e-09
+  eps_U+       linear 0.0190  rms-linear 0.0190  change +0.0000
+  eps_urms+    linear 0.0357  rms-linear 0.0357  change +0.0000
+  eps_vrms+    linear 0.0443  rms-linear 0.0446  change +0.0003
+  eps_wrms+    linear 0.0490  rms-linear 0.0490  change +0.0000
+  eps_uv+      linear 0.0151  rms-linear 0.0151  change +0.0000
+D1-590: linear rule reproduces profile_face.csv vv to max rel 2.9e-09
+  eps_U+       linear 0.0457  rms-linear 0.0457  change +0.0000
+  eps_urms+    linear 0.0474  rms-linear 0.0474  change +0.0000
+  eps_vrms+    linear 0.0446  rms-linear 0.0448  change +0.0002
+  eps_wrms+    linear 0.0699  rms-linear 0.0699  change +0.0000
+  eps_uv+      linear 0.0238  rms-linear 0.0238  change +0.0000
