@@ -50,6 +50,16 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     $q$ in $|\log(q^2/p)|$ (174, 315, 549 at $3\cdot10^4$, $10^5$, $3\cdot10^5$); strong: a refused mesh raises `ValueError`. The
     coarsest level's prolongation ghost exchange is counted too (one message per neighbour per cycle where the coarsest grid is
     spread over ranks, FP32 bytes, x2 for an FP64 level; `coarsest_ghost_msgs`, `coarsest_ghost_bytes`).
+    **Not in `bench/eval/spec.json`** (A-064 D3; orch ruled 14 Dec: fold into v11b, and no spec `_note`, because any edit moves
+    the canonical sha every card cites). So a spec-driven projection (`project.py`, `score.py`) still uses the v10 terms. The
+    `structure` projections are the run records `o017-layout-projection-v11` and `o017-layout-projection-v11-1`: each carries the
+    script that sets `structure` and its references, and reruns to a 0.0 difference. Two limits stand in the way of a plain copy
+    into the spec. First, the model takes one `structure.reference` for both kinds (`project` → `best_grid` → `step` →
+    `mg_structure` share one geometry), while v11 and v11.1 pass one per kind from the script (strong `{"mesh": [5120, 6144]}`,
+    weak `{"block": [80, 96]}`); a spec entry needs a per-kind `reference` and the kind threaded through `best_grid` and `step`.
+    Second, those fits and the 80 x 96 block belong to the 40 x 50 x 48 box and v7's calibration, while the spec's box is now
+    60 x 50 x 48. v11b is to do both: the per-kind reference and the spec entry, calibrated on the headline mesh, in one protected
+    PR with `SPEC-CHANGE:`.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.

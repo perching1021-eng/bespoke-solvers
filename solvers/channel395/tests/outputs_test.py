@@ -34,6 +34,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from mpiflags import mpirun_flags
 
 HERE = Path(__file__).resolve().parents[1]          # solvers/channel395
 ROOT = HERE.parents[1]                              # repo root
@@ -41,7 +42,7 @@ BIN = Path(os.environ.get("BIN", HERE.parents[1] / "build"))
 GRID = os.environ.get("GRID", str(BIN / "case" / "grid.dat"))
 OUT = Path(os.environ.get("OUT_DIR", BIN / "test-out")) / "outputs"
 MPIRUN = os.environ.get("MPIRUN", "mpirun")
-MPIFLAGS = os.environ.get("MPIRUN_FLAGS", "--map-by :OVERSUBSCRIBE")
+MPIFLAGS = mpirun_flags(MPIRUN)   # A-066 (F1): ctest's, else Open MPI's oversubscribe option only with Open MPI
 STEPS, START, EVERY = 40, 10, 5
 fails = []
 

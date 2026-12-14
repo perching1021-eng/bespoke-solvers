@@ -32,11 +32,12 @@ HERE = Path(__file__).resolve().parents[1]          # solvers/channel395
 ROOT = HERE.parents[1]                              # repo root
 sys.path.insert(0, str(ROOT / "bench" / "model"))
 import geometry  # noqa: E402
+from mpiflags import mpirun_flags
 
 BIN = Path(os.environ.get("BIN", ROOT / "build"))
 OUT = Path(os.environ.get("OUT_DIR", BIN / "test-out")) / "comm_plan"
 MPIRUN = os.environ.get("MPIRUN", "mpirun")
-MPIFLAGS = os.environ.get("MPIRUN_FLAGS", "--map-by :OVERSUBSCRIBE")
+MPIFLAGS = mpirun_flags(MPIRUN)   # A-066 (F1): ctest's, else Open MPI's oversubscribe option only with Open MPI
 N = (16, 20, 24)
 NP = 4
 # The FFT pressure solve's plan (x-pencils 1 x py x pz, ADR-0006; poisson.solver fft, which these runs use). spec.json described it

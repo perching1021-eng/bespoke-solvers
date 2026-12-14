@@ -14,6 +14,9 @@ option(CH395_WARNINGS_AS_ERRORS "Treat warnings as errors (CI)" OFF)
 set(CH395_MPIEXEC_PREFLAGS "" CACHE STRING "Extra mpiexec flags for tests, e.g. --oversubscribe")
 
 find_package(MPI REQUIRED COMPONENTS CXX)
+# A-066 (F4): OpenMP threads only the ch395 tool's triad benchmark (and Env's omp_get_max_threads). The solver has no threaded code:
+# it runs one thread per MPI rank and uses '#pragma omp simd' hints, compiled with -fopenmp-simd (no runtime). So ch395_core links
+# OpenMP privately and channel395's own sources are not compiled with -fopenmp.
 find_package(OpenMP REQUIRED COMPONENTS CXX)
 
 set(CH395_FLAGS -Wall -Wextra -Wpedantic)
@@ -51,7 +54,7 @@ add_library(ch395_core
   src/core/report.cpp
   src/core/triad.cpp)
 target_include_directories(ch395_core PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/generated)
-target_link_libraries(ch395_core PUBLIC MPI::MPI_CXX OpenMP::OpenMP_CXX)
+target_link_libraries(ch395_core PUBLIC MPI::MPI_CXX PRIVATE OpenMP::OpenMP_CXX)
 target_compile_options(ch395_core PRIVATE ${CH395_FLAGS})
 
 add_executable(ch395 src/main.cpp)   # infrastructure tool: --mode info | triad
@@ -129,49 +132,63 @@ add_test(NAME test_teardown_np2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_
          ${MPIEXEC_POSTFLAGS})
 set_tests_properties(test_teardown_np2 PROPERTIES TIMEOUT 60 ENVIRONMENT "OMP_NUM_THREADS=1")
 
+# A-066 (F1): the scripted tests run up to 8 ranks on any machine. Open MPI refuses more ranks than cores unless told to oversubscribe;
+# MPICH's mpiexec (Hydra) oversubscribes by default and does not know Open MPI's options. Detected from `mpiexec --version`; set
+# CH395_MPI_OVERSUBSCRIBE to override (the scripts' MPIRUN_FLAGS; tests/mpiflags.sh does the same when they are run by hand).
+if(NOT DEFINED CH395_MPI_OVERSUBSCRIBE)
+  execute_process(COMMAND ${MPIEXEC_EXECUTABLE} --version OUTPUT_VARIABLE _mpi_ver ERROR_VARIABLE _mpi_ver TIMEOUT 60)
+  if(_mpi_ver MATCHES "[Oo]pen MPI|OpenRTE")
+    set(_mpi_os "--map-by :OVERSUBSCRIBE")
+  else()
+    set(_mpi_os "")
+  endif()
+  set(CH395_MPI_OVERSUBSCRIBE "${_mpi_os}" CACHE STRING "Launcher option for more test ranks than cores (Open MPI: --map-by :OVERSUBSCRIBE; MPICH: none)")
+endif()
+message(STATUS "channel395 tests: MPIRUN_FLAGS '${CH395_MPI_OVERSUBSCRIBE}' (launcher ${MPIEXEC_EXECUTABLE})")
+
 # Milestone tests of the solver: 40 runs on 1-8 ranks and several process grids (tests/run_tests.sh).
 string(REPLACE ";" " " _mpi_pre "${MPIEXEC_PREFLAGS} ${CH395_MPIEXEC_PREFLAGS}")
 foreach(m m1 m2 m3 m4)
   add_test(NAME solver_${m} COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_tests.sh ${m}
            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(solver_${m} PROPERTIES TIMEOUT 900 ENVIRONMENT
-    "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+    "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 endforeach()
 
 # Bitwise restart (A-001, A-007): 20 steps == 10 + restart + 10 on 1 and 4 ranks, fixed and adaptive dt (tests/restart_test.sh).
 add_test(NAME solver_restart COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/restart_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_restart PROPERTIES TIMEOUT 900 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # Robustness (A-056): bad config and an uncreatable output directory stop every rank with a message; restart.txt's header is written
 # and checked (mesh, checksum; cross-layout read; legacy one-line file) (tests/robustness_test.sh).
 add_test(NAME solver_robustness COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/robustness_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_robustness PROPERTIES TIMEOUT 900 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # Golden short-run regression (O-003): 60 steps on 1 and 4 ranks vs tests/golden/profile-40x50x30.csv (tests/golden_test.py).
 add_test(NAME solver_golden COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden_test.py
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # FFTW planning options (A-002): measure + wisdom round trip, bitwise with wisdom, unknown plan rejected (tests/fftw_plan_test.sh).
 add_test(NAME solver_fftw_plan COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/fftw_plan_test.sh
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_fftw_plan PROPERTIES TIMEOUT 900 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # Output contracts (O-006): run.json for bench/run_scaling.py, profile CSV + half windows for compare.py (tests/outputs_test.py).
 add_test(NAME solver_outputs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/outputs_test.py
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_outputs PROPERTIES TIMEOUT 900 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};GRID=${CMAKE_CURRENT_BINARY_DIR}/case/grid.dat;OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")
 
 # Communication plan (A-003 follow-up): the solver's measured per-step traffic, the projection's plan (bench/eval/spec.json,
 # bench/model/geometry.py) and the run.dims=auto chooser's GridModel agree exactly (tests/comm_plan_test.py).
 add_test(NAME solver_comm_plan COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/comm_plan_test.py
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(solver_comm_plan PROPERTIES TIMEOUT 600 ENVIRONMENT
-  "BIN=${CMAKE_CURRENT_BINARY_DIR};OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=--map-by :OVERSUBSCRIBE ${_mpi_pre};OMP_NUM_THREADS=1")
+  "BIN=${CMAKE_CURRENT_BINARY_DIR};OUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-out;MPIRUN=${MPIEXEC_EXECUTABLE};MPIRUN_FLAGS=${CH395_MPI_OVERSUBSCRIBE} ${_mpi_pre};OMP_NUM_THREADS=1")

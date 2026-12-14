@@ -21,6 +21,10 @@ Buf alloc(size_t n) {
 void run_triad(Env& env) {
     const double mb = env.cfg.get<double>("triad.array_mb", 128.0);
     const int repeats = env.cfg.get<int>("triad.repeats", 20);
+    // A-066 (F3): an array of 0 doubles (array_mb <= 0, or below 8 bytes) would be read out of bounds; no repeat gives no time
+    if (!(mb > 0) || static_cast<size_t>(mb * 1024.0 * 1024.0 / sizeof(double)) < 1)
+        fatal(env, "triad.array_mb: expected a value > 0 that holds at least one double");
+    if (repeats < 1) fatal(env, "triad.repeats: expected >= 1");
     const size_t n = static_cast<size_t>(mb * 1024.0 * 1024.0 / sizeof(double));
     Buf A = alloc(n), B = alloc(n), C = alloc(n);
     if (!A || !B || !C) fatal(env, "triad: allocation failed (reduce triad.array_mb)");

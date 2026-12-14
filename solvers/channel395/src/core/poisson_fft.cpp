@@ -10,8 +10,7 @@
 namespace core {
 
 static void fail(const Decomp& d, const char* msg) {
-    if (d.rank == 0) std::fprintf(stderr, "PoissonFFT: %s\n", msg);
-    MPI_Abort(d.comm, 1);
+    abortAll(d.comm, "PoissonFFT: %s", msg);
 }
 
 bool fftwFlags(const std::string& plan, unsigned& flags) {   // note FFTW_MEASURE == 0

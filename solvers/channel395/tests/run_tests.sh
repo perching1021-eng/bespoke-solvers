@@ -6,6 +6,7 @@
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here" || exit 1
+. tests/mpiflags.sh   # A-066 (F1): MPIRUN_FLAGS for this launcher
 out=${OUT_DIR:-build/out}
 mkdir -p "$out"
 filter=${1:-}
@@ -105,11 +106,11 @@ for r in "${runs[@]}"; do
   [ -n "$filter" ] && [[ "$label" != *"$filter"* ]] && continue
   log=$out/$label.log
   args=${args//OUT/$out}
-  # :OVERSUBSCRIBE lets the tests run more ranks than free cores (they are small).
+  # MPIRUN_FLAGS (tests/mpiflags.sh): with Open MPI, :OVERSUBSCRIBE lets the tests run more ranks than free cores (they are small).
   # timeout: a deadlocked run fails after 300 s instead of hanging the script.
   # shellcheck disable=SC2086
   # shellcheck disable=SC2086
-  timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS:---map-by :OVERSUBSCRIBE} "${BIN:-./build}/$cmd" $args >"$log" 2>&1
+  timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "${BIN:-./build}/$cmd" $args >"$log" 2>&1
   rc=$?
   info=$(grep -E '^(PASS|FAIL)' "$log" | grep -oE '\([^)]*\)' | head -2 | paste -sd' ')
   if [ $rc -eq 0 ] && grep -q 'ALL PASS' "$log"; then

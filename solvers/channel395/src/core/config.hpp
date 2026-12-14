@@ -5,10 +5,12 @@
 // what the run used, defaults included.
 #include <map>
 #include <mpi.h>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <vector>
 
 namespace ch395::core {
 
@@ -49,6 +51,17 @@ class Config {
     const std::map<std::string, std::string>& used() const { return used_; }
     const std::map<std::string, std::string>& all() const { return values_; }
 
+    // A-066 (F3): a key this run's settings ignore by design (e.g. time.dt_max with a fixed dt) is not unknown.
+    void allow(const std::string& key) { allowed_.insert(key); }
+    // A-066 (F3): keys set (file or --set) that no get<> / require<> read and that were not allow()ed, i.e. typos and keys this
+    // program does not have. Call it after every read; the program should refuse to run with any.
+    std::vector<std::string> unknown() const {
+        std::vector<std::string> out;
+        for (const auto& kv : values_)
+            if (!used_.count(kv.first) && !allowed_.count(kv.first)) out.push_back(kv.first);
+        return out;
+    }
+
   private:
     template <class T> static T convert(const std::string& key, const std::string& v) {
         std::istringstream is(v);
@@ -68,6 +81,7 @@ class Config {
     }
     std::map<std::string, std::string> values_;
     mutable std::map<std::string, std::string> used_;
+    std::set<std::string> allowed_;
 };
 
 } // namespace ch395::core

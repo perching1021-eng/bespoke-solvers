@@ -12,8 +12,7 @@
 namespace core {
 
 static void fail(const Decomp& d, const char* msg) {
-    if (d.rank == 0) std::fprintf(stderr, "PoissonMG: %s\n", msg);
-    MPI_Abort(d.comm, 1);
+    abortAll(d.comm, "PoissonMG: %s", msg);
 }
 
 static int smallestFactor(int n, int maxFactor) {   // the coarsening factor for a count n (1: cannot coarsen)
