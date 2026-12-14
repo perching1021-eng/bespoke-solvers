@@ -1107,7 +1107,7 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
       with the same verdicts and speedups (`a062-rescore-v8-v9a2`). The model fixes move the v11 projection by under 0.6 %
       (`o017-layout-projection-v11-1`). Details are in the performance ledger, §7.
     - **Batch C corrected the CFL definition; Δt did not change measurably.** Our `cfl()` divided each $v$ face's speed by the width of
-      the cell above it, a number that is asymmetric in $y$. Batch C uses pimpleFoam's per-cell Courant number. The old/new ratio varies from
+      the cell above it, a number that is asymmetric in $y$. Batch C uses pimpleFoam's per-cell Courant number. The corrected/old (new ÷ old) peak-CFL ratio varies from
       field to field: 0.90–1.08 over 10 sampled fields (mean 0.977 over the 9 across the base window). So the old form was not
       systematically lower. Aniruddh kept `time.cfl=1.0`, with no re-time. The three gate runs' window-mean Δt moved by +0.63 / −0.77 / −0.79 %
       against v9 (realisation noise 0.67 %), and all three gates PASS (`a063-regate-v9keys-lab-12900k-4`, PR #196).
