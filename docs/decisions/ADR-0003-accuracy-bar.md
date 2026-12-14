@@ -72,11 +72,11 @@ The decision above is what every scorecard applied. Implementation and later add
   The bar values are still those of `o007-of-consistent`.
 - **Added by ADR-0007, not here:** the hold-out at $\mathrm{Re}_\tau = 590$ (`holdout`) and the refinement gate B.3b (`refinement`, O-009).
 - **Normalisation:** each code's own $u_\tau$, unchanged (Aniruddh's decision 2026-12-13, the "middle path"). The DNS-$u_\tau$ reading is a
-  secondary analysis, not claimed (`o019-secondary-normalisation`), and the question is put to Prof. Konduri (T-020 §8). Adopting it would
+  secondary analysis, not claimed (`o019-secondary-normalisation`), and the question is put to Prof. Konduri (T-020 §8; the Phase-1 report draft, PR #32). Adopting it would
   be a pre-registered amendment to this ADR from the next card on, never retroactive.
 - **Statistic:** since scorecard v7 our fluctuation profiles use the face-variance statistic (`profile_face.csv`, PR #111, O-019); every
   card discloses it.
-- **Known limitations, documented and not changed** (T-020 §9): σ from two half-windows with $u_\tau$ held fixed (one degree of freedom;
+- **Known limitations, documented and not changed** (T-020 §9, PR #32): σ from two half-windows with $u_\tau$ held fixed (one degree of freedom;
   it omits the $u_\tau$ drift), B.3b(a)'s tolerance growing with the runs' noise, and the family-wise error of A-044's six-quantity rule.
   Changing any of them now would move verdicts after the results are known; a change would be a separate, pre-registered amendment.
 
