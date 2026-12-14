@@ -126,7 +126,8 @@
        - **Result: `scorecard-v9-d1-levers-ofhyg-a2` is CLAIMABLE: 11.29× (lab-4) / 11.28× (lab-2) vs fair-timing OpenFOAM**, x16 np 4, replicated with 0 % disagreement.
          - All 36 points are within 5 %; the controls are −0.14 %.
          - The pre-registered prediction hit 14 of 15 items; the headline band was hit on both machines.
-       - **The headline above stays v8 unless Aniruddh switches it.**
+       - **The headline above stays v8, pending Aniruddh's decision on switching** (orch offered it at 10:42 UTC).
+       - How the step splits on lab-4: v8 measured 9.22×, attempt 1 measured 11.17× under the old procedure, and attempt 2 measured 11.29×. The levers give about +21 % and the procedure change about +1 % (lab-2: +1.9 %).
        - Attempt 1 stays registered as NOT CLAIMABLE.
 - **Earlier result, v7: 15.39× and 15.93× vs stock tutorial OpenFOAM** (14.67× / 15.20× vs fair timing, `scorecard-v7-ofhyg`), replicated on 2 identical desktops (same model) (scorecard v7, `scorecard-v7-a036`, §7).
   - At x16 on 4 cores, ours costs 15.39× (first desktop) and 15.93× (second) less per eddy turnover than pimpleFoam at matched
