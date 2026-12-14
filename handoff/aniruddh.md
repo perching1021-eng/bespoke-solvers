@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 ~12:55 UTC_
+_Updated: 2026-12-14 12:50 UTC_
 
 ## Now: bug-fix round from the external re-audit (HUMAN DECISION relayed by orch 11:23: bug fixes only, bitwise on the headline unless Batch C)
 - Merged: G #187, B #188, E #189, A #190, ADR-0007 note #191, A9 README limits #194.
