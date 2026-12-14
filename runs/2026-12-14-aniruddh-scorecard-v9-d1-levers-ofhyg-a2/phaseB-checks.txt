@@ -1,0 +1,46 @@
+== m4: perf-aniruddh-lab-12900k-4-m60x50x48-v9a2
+   commit: c87748cd v9 preview: merge aniruddh/O-018-recip-default |  M bench/perf_channel395.sh |  M bench/run_scaling.py | ?? bench/cool_repeat.sh | ?? bench/nothp.py | ?? bench/pre_burn.sh | ?? bench/sample_run.sh
+   machine: ASLR 2 EPP balance_performance | FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60 | PRE_BURN=60 | RUN_PREFIX=setarch x86_64 -R | SAMPLE=1
+   ours stock np1: median   12.6245 ms/step, wall spread  0.59 % (record 0.59), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 544, stacks ['7ffffffdc000'] OK
+   ours stock np2: median    6.8994 ms/step, wall spread  4.72 % (record 4.72), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 296, stacks ['7ffffffdc000'] OK
+   ours stock np4: median    4.1293 ms/step, wall spread  3.27 % (record 3.27), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 171, stacks ['7ffffffdc000'] OK
+   ours x4    np1: median   49.1770 ms/step, wall spread  0.28 % (record 0.28), repeats 5, steps [540], burns full 5/5, sampled-rank lines 245, stacks ['7ffffffdc000'] OK
+   ours x4    np2: median   28.0465 ms/step, wall spread  0.66 % (record 0.66), repeats 5, steps [540], burns full 5/5, sampled-rank lines 135, stacks ['7ffffffdc000'] OK
+   ours x4    np4: median   18.5590 ms/step, wall spread  0.56 % (record 0.56), repeats 5, steps [540], burns full 5/5, sampled-rank lines 85, stacks ['7ffffffdc000'] OK
+   ours x16   np1: median  205.8808 ms/step, wall spread  0.42 % (record 0.42), repeats 5, steps [173], burns full 5/5, sampled-rank lines 325, stacks ['7ffffffdc000'] OK
+   ours x16   np2: median  126.0216 ms/step, wall spread  2.97 % (record 2.97), repeats 5, steps [173], burns full 5/5, sampled-rank lines 197, stacks ['7ffffffdc000'] OK
+   ours x16   np4: median   94.3845 ms/step, wall spread  0.72 % (record 0.72), repeats 5, steps [173], burns full 5/5, sampled-rank lines 135, stacks ['7ffffffdc000'] OK
+   of   stock np1: median   69.9517 ms/step, wall spread  1.18 % (record 1.18), repeats 5, steps [420], burns full 5/5, sampled-rank lines 271, stacks ['7ffffffdc000'] OK
+   of   stock np2: median   40.9420 ms/step, wall spread  1.27 % (record 1.27), repeats 5, steps [420], burns full 5/5, sampled-rank lines 155, stacks ['7ffffffdc000'] OK
+   of   stock np4: median   26.8357 ms/step, wall spread  1.06 % (record 1.06), repeats 5, steps [420], burns full 5/5, sampled-rank lines 95, stacks ['7ffffffdc000'] OK
+   of   x4    np1: median  324.3590 ms/step, wall spread  0.45 % (record 0.45), repeats 5, steps [45], burns full 5/5, sampled-rank lines 140, stacks ['7ffffffdc000'] OK
+   of   x4    np2: median  215.8974 ms/step, wall spread  0.98 % (record 0.98), repeats 5, steps [45], burns full 5/5, sampled-rank lines 91, stacks ['7ffffffdc000'] OK
+   of   x4    np4: median  156.9231 ms/step, wall spread  0.82 % (record 0.82), repeats 5, steps [45], burns full 5/5, sampled-rank lines 58, stacks ['7ffffffdc000'] OK
+   of   x16   np1: median 1498.9474 ms/step, wall spread  0.19 % (record 0.19), repeats 5, steps [25], burns full 5/5, sampled-rank lines 370, stacks ['7ffffffdc000'] OK
+   of   x16   np2: median 1180.0000 ms/step, wall spread  0.32 % (record 0.32), repeats 5, steps [25], burns full 5/5, sampled-rank lines 269, stacks ['7ffffffdc000'] OK
+   of   x16   np4: median  933.1579 ms/step, wall spread  0.53 % (record 0.53), repeats 5, steps [25], burns full 5/5, sampled-rank lines 189, stacks ['7ffffffdc000'] OK
+   control: runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389] median 0.93184 vs series 0.93316: -0.14 % STANDS; job's own verdict: control runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389] median 0.93184 s/step vs this job's series 0.93316: -0.14 % -> SERIES STANDS
+== m2: perf-aniruddh-lab-12900k-2-m60x50x48-v9a2
+   commit: c87748c v9 preview: merge aniruddh/O-018-recip-default |  M bench/perf_channel395.sh |  M bench/run_scaling.py | ?? bench/cool_repeat.sh | ?? bench/nothp.py | ?? bench/pre_burn.sh | ?? bench/sample_run.sh
+   machine: ASLR 2 EPP balance_performance | FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60 | PRE_BURN=60 | RUN_PREFIX=setarch x86_64 -R | SAMPLE=1
+   ours stock np1: median   12.5820 ms/step, wall spread  0.55 % (record 0.55), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 541, stacks ['7ffffffdc000'] OK
+   ours stock np2: median    6.9112 ms/step, wall spread  0.90 % (record 0.90), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 293, stacks ['7ffffffdc000'] OK
+   ours stock np4: median    4.1470 ms/step, wall spread  2.21 % (record 2.21), repeats 5, steps [4668], burns full 5/5, sampled-rank lines 171, stacks ['7ffffffdc000'] OK
+   ours x4    np1: median   49.2769 ms/step, wall spread  0.45 % (record 0.45), repeats 5, steps [540], burns full 5/5, sampled-rank lines 243, stacks ['7ffffffdc000'] OK
+   ours x4    np2: median   28.0276 ms/step, wall spread  0.99 % (record 0.99), repeats 5, steps [540], burns full 5/5, sampled-rank lines 135, stacks ['7ffffffdc000'] OK
+   ours x4    np4: median   18.7040 ms/step, wall spread  1.41 % (record 1.41), repeats 5, steps [540], burns full 5/5, sampled-rank lines 85, stacks ['7ffffffdc000'] OK
+   ours x16   np1: median  205.7056 ms/step, wall spread  0.40 % (record 0.40), repeats 5, steps [173], burns full 5/5, sampled-rank lines 325, stacks ['7ffffffdc000'] OK
+   ours x16   np2: median  126.1488 ms/step, wall spread  0.63 % (record 0.63), repeats 5, steps [173], burns full 5/5, sampled-rank lines 193, stacks ['7ffffffdc000'] OK
+   ours x16   np4: median   94.4060 ms/step, wall spread  0.54 % (record 0.54), repeats 5, steps [173], burns full 5/5, sampled-rank lines 135, stacks ['7ffffffdc000'] OK
+   of   stock np1: median   69.6618 ms/step, wall spread  0.24 % (record 0.24), repeats 5, steps [420], burns full 5/5, sampled-rank lines 270, stacks ['7ffffffdc000'] OK
+   of   stock np2: median   40.6280 ms/step, wall spread  2.33 % (record 2.33), repeats 5, steps [420], burns full 5/5, sampled-rank lines 153, stacks ['7ffffffdc000'] OK
+   of   stock np4: median   26.9324 ms/step, wall spread  1.05 % (record 1.05), repeats 5, steps [420], burns full 5/5, sampled-rank lines 96, stacks ['7ffffffdc000'] OK
+   of   x4    np1: median  324.1026 ms/step, wall spread  0.52 % (record 0.52), repeats 5, steps [45], burns full 5/5, sampled-rank lines 140, stacks ['7ffffffdc000'] OK
+   of   x4    np2: median  215.6410 ms/step, wall spread  0.49 % (record 0.49), repeats 5, steps [45], burns full 5/5, sampled-rank lines 90, stacks ['7ffffffdc000'] OK
+   of   x4    np4: median  156.6667 ms/step, wall spread  0.55 % (record 0.55), repeats 5, steps [45], burns full 5/5, sampled-rank lines 60, stacks ['7ffffffdc000'] OK
+   of   x16   np1: median 1499.4737 ms/step, wall spread  0.07 % (record 0.07), repeats 5, steps [25], burns full 5/5, sampled-rank lines 370, stacks ['7ffffffdc000'] OK
+   of   x16   np2: median 1177.8947 ms/step, wall spread  0.22 % (record 0.22), repeats 5, steps [25], burns full 5/5, sampled-rank lines 266, stacks ['7ffffffdc000'] OK
+   of   x16   np4: median  932.6316 ms/step, wall spread  0.20 % (record 0.20), repeats 5, steps [25], burns full 5/5, sampled-rank lines 190, stacks ['7ffffffdc000'] OK
+   control: runs [0.9305, 0.9284, 0.9321, 0.93, 0.9326, 0.9337] median 0.93132 vs series 0.93263: -0.14 % STANDS; job's own verdict: control runs [0.9305, 0.9284, 0.9321, 0.93, 0.9326, 0.9337] median 0.93132 s/step vs this job's series 0.93263: -0.14 % -> SERIES STANDS
+
+CHECKS: all OK

@@ -1,0 +1,57 @@
+{
+ "_doc": "Scorecard v9 (Aniruddh via orch 04:11 UTC 14 Dec): D1 (60x50x48 per box, cell ratio 2.40) with the merged levers momentum.reciprocal (default on, A-049) + projection.reciprocal (A-050) + momentum.tendency_fp32 (A-046) + momentum.fused_stage (A-051); main's defaults otherwise (poisson.mg_e1_fp32 on, A-053; poisson.mg_fp64_shift 2^-16, A-054). Excluded: A-052, A-041/042/043, anything unmerged. Solver = c87748cd (v9 preview: main 7b08f1a2 + #168 + #170 + #175); tree rule PASS: main 33c18d0b's solvers/ equals it, bench/cases differ only by #152 spec and #167 (unset here). Keys: poisson.solver=mg, mg_guess=zero, mg_tol=0, mg_max_cycles=2, mg_precision=mixed, time.cfl=1.0, the 4 lever keys true, run.dims auto with the node alpha/beta for timing. STATISTIC: face. Gates: the confirmation realisation run.noise 0.32 (drawn 04:24:55Z): accuracy = D1-395b 60x50x48 (lab-2 job 488) vs o007-of-consistent; refinement = D1-395r 90x76x72 (job 489); hold-out = D1-590 590 on 90x76x72 (job 490); builds {'D1-395b': 'c87748cd94', 'D1-395r': 'c87748cd94', 'D1-590': 'c87748cd94'}; lever keys recorded {'D1-395b': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}, 'D1-395r': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}, 'D1-590': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}}. Jobs 483/484 failed in spin-up on #170's multi-line restart.txt (harness parse; no statistics) and were re-queued as 488-490. dt.ours = results.dt (window mean) of the confirmation base run (0.228349663); dt.openfoam stock 0.2. TIMING = v9 ATTEMPT 2, PHASE B (the final re-time). DISCLOSURES: (1) Attempt 1 (scorecard-v9-d1-levers-ofhyg, registered) was NOT CLAIMABLE: ours' spread 11.5 % at lab-4 stock np 4 (two speed groups: the RAPL PL1 65 W budget, 28 s window) and 5.5 % at lab-2 x4 np 1 (one slow repeat at an unchanged clock); its 11.17x/11.07x were never quotable. (2) Aniruddh overrode the pre-registered 'no second re-time' rule (~07:05 UTC 14 Dec, via orch): diagnose first, then re-time all sizes, both codes, both machines, final attempt. (3) Phase A diagnostic (records v9a2-phasea-layout-lab-12900k-2, v9a2-phasea-power-lab-12900k-4; prereg sent before any arm): layout arms ours x4 np 1 x10 on lab-2: A1 baseline 5.16 %, A2 ASLR off 0.31 % (clean), A3 THP off 0.54 % (an A1 replicate only, by orch's amendment 07:30:50 UTC, sent before anyone had read A2/A3; I read them at 07:35 and the amendment at 07:36); power arms ours stock np 4 x10 on lab-4: P1 back to back 8.93 % (split), P2 per-repeat cool-down 3.16 %, P3 60 s pre-burn 1.67 % (clean). Rule -> layout A2, power P3. Caveats: the ASLR causal evidence is weak (1 slow repeat in 20 with ASLR on vs 0 in 10 off); the memory-bound triad burn does not drain the turbo budget (runs ~4.9 GHz, not the power-limited ~4.6), so P3 gives a reproducible warm start, not the PL1 steady state. (4) The fixes, applied identically to both codes on both machines: RUN_PREFIX 'setarch x86_64 -R' (mpirun and ranks inherit it; the per-repeat samples.txt shows the fixed stack address) and PRE_BURN=60 before every timed repeat of both codes; SAMPLE=1 on both; harness #184. pimpleFoam's case setup (blockMesh, renumberMesh, decomposePar; ~1.4/4.6/16 s stock/x4/x16) runs after the burn, so its power budget partly refills before its timed solve, which favours pimpleFoam. P3's 1.67 % was measured on lab-4, ours stock np 4 only; A2's 0.31 % on lab-2, ours x4 np 1 only; Phase B is the first run of the two fixes combined. ASLR proof: the sampler logs the [stack] address of the lowest-pid rank of the timed code (channel395 or pimpleFoam) every 0.5 s; it was 7ffffffdc000 in every sampled line of every repeat of both codes (check_phaseB.py); a live check of every rank at 10:26 UTC (ours np 8, both labs) found all 8 ranks at 7ffffffdc000 with personality 0x00040000 (ADDR_NO_RANDOMIZE); pimpleFoam's other ranks inherit it from the same mpirun (not sampled one by one). The untimed pre-burn is not prefixed. Harness: #184 merged as d44f198c (patch v9a2-harness-B.patch on c87748cd, md5 c4fd5ca3; bench files byte-identical to main@d44f198c). (5) My prediction, in the Phase B prereg before any run: headline lab-4 in [10.8, 11.8] (P 0.75), lab-2 in [10.7, 11.7] (P 0.75), CLAIMABLE P 0.6. (6) d1 is under a board-sensor thermal STOP (106-107 C under a load-22 OpenFOAM build) that only a human can clear; lab-2 replaces d1, as in attempt 1 (orch 04:47 UTC). Aniruddh cleared d1 for use again at ~10:30 UTC, after Phase B had been queued and nearly run; d1 is not part of this card, whose machines were pre-registered. (7) Gate jobs 483/484 failed in spin-up on #170's multi-line restart.txt (harness parse; no statistics) and were re-queued as 488-490. (8) Attempt 1 re-timed lab-4's stock series once (job 492, 4668 steps) and amended lab-2's stock to 4668 steps before any lab-2 result; attempt 2 uses 4668 on both. (9) np 8 curve points (ours stock, x4; same fixes) are recorded, not on the card. Phase B: MESH 60x50x48, VARIANT v9a2, OURS_STEPS stock=4668 x4=540 x16=173 (as run: aniruddh-lab-12900k-2 stock 4668, aniruddh-lab-12900k-2 x16 173, aniruddh-lab-12900k-2 x4 540, aniruddh-lab-12900k-4 stock 4668, aniruddh-lab-12900k-4 x16 173, aniruddh-lab-12900k-4 x4 540), COOL_C 50 before each series, 5 repeats, P-cores 0-3, timing build c87748cd94-dirty, lever keys recorded [('true', 'true', 'true', 'true')]. Grid per point: aniruddh-lab-12900k-4 stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k-4 stock np4 1x1x4 (span 1.02, mixed); aniruddh-lab-12900k-4 x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k-4 x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-4 x16 np4 1x1x4 (span 1.00, mixed); aniruddh-lab-12900k-2 stock np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-2 stock np2 1x1x2 (span 1.01, mixed); aniruddh-lab-12900k-2 stock np4 1x1x4 (span 1.02, mixed); aniruddh-lab-12900k-2 x4 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-2 x4 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-2 x4 np4 1x1x4 (span 1.01, mixed); aniruddh-lab-12900k-2 x16 np1 1x1x1 (span 1.00, mixed); aniruddh-lab-12900k-2 x16 np2 1x1x2 (span 1.00, mixed); aniruddh-lab-12900k-2 x16 np4 1x1x4 (span 1.00, mixed). pimpleFoam FAIR TIMING (OF_TIMING_HYGIENE=1), its own series in the same job per machine; control x16 np 4 3+3 against that series: aniruddh-lab-12900k-4: control runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389] median 0.93184 s/step vs this job's series 0.93316: -0.14 % -> SERIES STANDS; aniruddh-lab-12900k-2: control runs [0.9305, 0.9284, 0.9321, 0.93, 0.9326, 0.9337] median 0.93132 s/step vs this job's series 0.93263: -0.14 % -> SERIES STANDS. comm/latency left out on purpose, as in v3-v8.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "~/bespoke-solvers/results/v9/conf/D1-395b/run.json",
+  "holdout_chan590": "~/bespoke-solvers/results/v9/conf/D1-590/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "~/bespoke-solvers/results/v9/conf/D1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.228349663,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-stock/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-x4/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-x16/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-stock/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-stock/record/record.json"
+   ],
+   "x4": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-x4/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-x4/record/record.json"
+   ],
+   "x16": [
+    "~/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-x16/record/record.json",
+    "~/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-x16/record/record.json"
+   ]
+  }
+ }
+}

@@ -1,0 +1,45 @@
+# Phase B observations while running (for the card's notes; laptop reads of the labs' live folders)
+
+- 08:08 UTC, pre-run pimpleFoam controls (x16 np 4, 3 runs each): lab-2 0.9305 s/step (spread 0.4 %), lab-4 0.9316 s/step (0.2 %). Attempt 1's lab-4 series was 0.9126; these are ~2 % slower.
+- 08:38 UTC, ours stock done on both labs:
+  - lab-2: np1 12.582 ms (0.6 %), np2 6.911 ms (0.9 %), np4 4.147 ms (2.2 %).
+  - lab-4: np1 12.624 ms (0.6 %), np2 6.899 ms (4.7 %), np4 4.129 ms (3.3 %).
+  - Stack 7ffffffdc000 in every repeat on both labs.
+  - **Under ASLR off, lab-4 still had slow repeats at an unchanged clock:**
+    - np2 r3: 7.1935 ms against 6.868–6.906 ms (+4.2 %), at 5092 MHz (others 5064–5093);
+    - np4 r3: 4.2527 ms against 4.117–4.163 ms (+3.2 %).
+    - They started at 08:16:50 and 08:23:57 UTC.
+  - This is evidence *against* ASLR being the cause of the rare slow repeat (Phase A's weak-evidence caveat). Both points stay within 5 %.
+- 08:53 UTC, pimpleFoam stock done on both labs:
+  - lab-2: 69.662 / 40.628 / 26.932 ms (spreads 0.2 / 2.3 / 1.1 %).
+  - lab-4: 69.952 / 40.942 / 26.836 ms (1.2 / 1.3 / 1.1 %).
+  - Against attempt 1 at np 4: lab-4 +1.8 %, lab-2 +1.2 %.
+  - Rough stock S (dt ratio ~1.14; not the card's value) at np 1/2/4: lab-4 ~6.32 / 6.77 / 7.41, lab-2 ~6.31 / 6.70 / 7.40.
+- 09:08 UTC, ours x4 done on both labs:
+  - lab-2: 49.277 / 28.028 / 18.704 ms (spreads 0.4 / 1.0 / 1.4 %). Attempt 1's failed point, x4 np 1 at 5.5 %, is now 0.4 %.
+  - lab-4: 49.177 / 28.047 / 18.559 ms (0.3 / 0.7 / 0.6 %).
+- 09:38 UTC, pimpleFoam x4 done on both labs:
+  - lab-2: 324.10 / 215.64 / 156.67 ms (spreads 0.5 / 0.5 / 0.5 %).
+  - lab-4: 324.36 / 215.90 / 156.92 ms (0.5 / 1.0 / 0.8 %).
+  - Against attempt 1:
+    - np 1: lab-4 +1.8 %, lab-2 +3.6 %;
+    - np 4: lab-4 +2.0 %, lab-2 +1.3 %.
+  - pimpleFoam runs 1–4 % slower than in attempt 1 so far; ours runs the same or faster at np 4.
+  - Rough x4 S at np 1/2/4: lab-4 ~7.52 / 8.78 / 9.64, lab-2 ~7.50 / 8.77 / 9.55.
+  - lab-2 x4 np 4 is +5.6 % over attempt 1's 9.04, outside the ±5 % band I pre-registered.
+- 09:53 UTC, ours x16 done on both labs:
+  - lab-2: 205.71 / 126.15 / 94.41 ms (spreads 0.4 / 0.6 / 0.5 %).
+  - lab-4: 205.88 / 126.02 / 94.39 ms (0.4 / 3.0 / 0.7 %).
+  - Against attempt 1 at np 4: lab-4 +1.2 %, lab-2 −0.2 %.
+  - Every ours point (18) is ≤ 5 %. The largest are lab-4 stock np 2 at 4.7 % and stock np 4 at 3.3 %.
+  - pimpleFoam x16 started at 09:46.
+- 10:25 UTC, pimpleFoam x16 done on both labs.
+  - lab-2: 1499.47 / 1177.90 / 932.63 ms (spreads 0.1 / 0.2 / 0.2 %).
+  - lab-4: 1498.95 / 1180.00 / 933.16 ms (0.2 / 0.3 / 0.5 %).
+  - Post controls: lab-2 runs [0.9305, 0.9284, 0.9321, 0.93, 0.9326, 0.9337], median 0.93132, −0.14 % against its series: STANDS. lab-4 runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389], median 0.93184, −0.14 %: STANDS.
+  - np 8 points started at 10:21.
+- **The ASLR proof, stated precisely.**
+  - The sampler (`bench/sample_run.sh`) logs the [stack] address of the *lowest-pid* rank of the code (pgrep -x on channel395 / pimpleFoam) in every 0.5 s sample. It does not log every rank.
+  - A live spot check of every rank (10:26 UTC, ours np 8 timed run, both labs): all 8 channel395 ranks had stack 7ffffffdc000 and personality 0x00040000 (ADDR_NO_RANDOMIZE).
+  - The pre-burn's ch395 triad ranks are not prefixed, so their stacks are random. The burn is untimed.
+  - pimpleFoam's ranks are covered by the sampled rank's fixed stack plus inheritance from the same mpirun. No live check of every pimpleFoam rank was possible after its series ended.
