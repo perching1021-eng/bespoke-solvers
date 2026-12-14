@@ -63,7 +63,7 @@ void Channel::updateNutRows() {
                         Sd2 += sd * sd;
                     }
                 const double den = S2 * S2 * std::sqrt(S2) + Sd2 * std::sqrt(std::sqrt(Sd2));   // S2^(5/2) + Sd2^(5/4)
-                const double kSgs = cK * Sd2 * Sd2 * Sd2 / (den * den + 1e-15);
+                const double kSgs = cK * Sd2 * Sd2 * Sd2 / (den * den + 1e-15);   // OpenFOAM's WALE small, on purpose (A-063 C2; see updateNut)
                 pn[i] = nuMol + Ck * D * std::sqrt(kSgs);
             }
         }

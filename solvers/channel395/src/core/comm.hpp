@@ -40,5 +40,7 @@ double gSum(double x, const Decomp& d);
 double gMax(double x, const Decomp& d);
 // Several sums in ONE reduction: x[0..m-1] are replaced by their global sums.
 void gSumN(double* x, int m, const Decomp& d);
+// Several maxima in ONE reduction (A-063: the CFL's convective and diffusive numbers).
+void gMaxN(double* x, int m, const Decomp& d);
 
 }  // namespace core

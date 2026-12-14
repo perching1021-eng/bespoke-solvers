@@ -72,7 +72,7 @@ void Stats::sample(Channel& c, double wt) {
 // sign, as in the DNS files).
 // face (O-019): uu, vv, ww are the variances of the face values themselves. u's and w's plane means equal the centre means (periodic
 // in x for u, in z for w), so they are centred with the same <u>, <w>. v's faces sit at the y-faces: its variance is formed there
-// (centred with the face mean) and the *profile* is interpolated linearly in y to the centres (the top wall face, not sampled, has
+// (centred with the face mean) and the profile's rms (A-063) is interpolated linearly in y to the centres (the top wall face, not sampled, has
 // v = 0), as compare.py interpolates every profile to MKM's points. U, uv and nut are as in profile.csv: uv needs u and v at one
 // point, so each is averaged once, as there.
 void Stats::writeCsv(const std::string& path, const double* all, const Window& w, const Channel& c,
@@ -98,18 +98,22 @@ void Stats::writeCsv(const std::string& path, const double* all, const Window& w
     std::fprintf(f, "# window: %s\n", label);
     if (face)
         std::fprintf(f, "# statistic: uu, vv, ww = variances of u, v, w at their own faces (no centre average; vv formed at the "
-                        "y-faces, profile interpolated linearly to the centres; O-019); U, uv, nut as profile.csv\n");
+                        "y-faces, its rms interpolated linearly to the centres (A-063); O-019); U, uv, nut as profile.csv\n");
     std::fprintf(f, "# columns: y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy "
                     "viscosity (extra)\n");
     std::fprintf(f, "y_over_delta,U,uu,vv,ww,uv,nut\n");
     auto m = [&](int j, int q) { return all[size_t(j) * NQ + q] / n; };
     auto centred = [&](int j, int qq, int a, int b) { return m(j, qq) - m(j, a) * m(j, b); };
-    // face: v's variance at face j (node[j]); face Ny is the top wall (v = 0), then linear in y to centre j
+    // face: v's variance at face j (node[j]); face Ny is the top wall (v = 0). A-063 (C3, external re-audit): v_rms, not the variance,
+    // is interpolated linearly in y to centre j, then squared. Near a wall v'v' ~ y^4, so the variance's linear interpolation from
+    // the wall's 0 gave 4.99x the DNS value at the first centre of the scorecard mesh (y+ 1.9) and 1.24x at the second; v_rms
+    // gives 2.49x and 1.01x (MKM 395 at the faces, record a063-batch-c).
     auto vvFace = [&](int jf) { return jf >= Ny ? 0.0 : centred(jf, VVF, VF, VF); };
     auto vvAt = [&](int j) {
         if (!face) return centred(j, VV, V, V);
         const double t = (ay.centre[j] - ay.node[j]) / (ay.node[j + 1] - ay.node[j]);
-        return (1 - t) * vvFace(j) + t * vvFace(j + 1);
+        const double r = (1 - t) * std::sqrt(std::max(vvFace(j), 0.0)) + t * std::sqrt(std::max(vvFace(j + 1), 0.0));
+        return r * r;
     };
     for (int j = 0; j < (Ny + 1) / 2; ++j) {
         const int jp = Ny - 1 - j;   // mirror row (== j for the middle row of an odd Ny)

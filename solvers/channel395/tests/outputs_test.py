@@ -18,7 +18,8 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
      is above 1.10 and the log has the WARN line; on 2 x 1 x 1 (span 1.02) neither. Neither run sets poisson.mg_precision, so
      run.json must report the default, mixed (ADR-0009 amendment 2, A-024).
   8. profile_face.csv (O-019), 1 and 4 ranks: uu, vv, ww equal a re-derivation from profiles.dat's face columns (uuf, wwf; vf, vvf at
-     the y-faces yf, interpolated linearly to the centres, v = 0 on the top wall); U, uv and nut equal profile.csv's; uu, vv, ww differ
+     the y-faces yf, v_rms interpolated linearly to the centres and squared (A-063 C3), v = 0 on the top wall); U, uv and nut equal
+     profile.csv's; uu, vv, ww differ
      from profile.csv's (the centre average filters them); the face halves exist.
   9. Telemetry (A-061 A5), 1 rank, multigrid, 8 steps with 3 warm-up steps, poisson.mg_fp64_shift=1 (A-054 puts level 0 in FP64, so
      the solver turns mixed off) and momentum.fused_stage=true: run.json says poisson_mg_precision double (the solver's mode, not the
@@ -92,7 +93,9 @@ def refold(dat_path, face=False):
     qu, qw = ("uuf", "wwf") if face else ("uu", "ww")
     vvf = [a - b * b for a, b in zip(col["vvf"], col["vf"])] + [0.0]   # face j (yf[j]); the top wall face: v = 0
     yf = col["yf"] + [y1]
-    vvc = [vvf[j] + (vvf[j + 1] - vvf[j]) * (y[j] - yf[j]) / (yf[j + 1] - yf[j]) for j in range(ny)]
+    # A-063 (C3): v_rms (not the variance) linear in y between the faces, then squared
+    rt = [math.sqrt(max(v, 0.0)) for v in vvf]
+    vvc = [(rt[j] + (rt[j + 1] - rt[j]) * (y[j] - yf[j]) / (yf[j + 1] - yf[j])) ** 2 for j in range(ny)]
     c = {"U": col["U"], "nut": col["nut"],
          "uu": [a - b * b for a, b in zip(col[qu], col["U"])],
          "vv": vvc if face else [a - b * b for a, b in zip(col["vv"], col["V"])],
