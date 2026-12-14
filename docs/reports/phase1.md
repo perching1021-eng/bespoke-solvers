@@ -944,6 +944,49 @@ each code's own units, and 0.032 for both in the DNS's units (`o019-secondary-no
 which separate the fluctuation error from the wall-shear error? If you prefer the DNS's units, we would adopt them from the next scorecard
 onward, pre-registered before any run, with a spec change and an ADR-0003 amendment, never retroactively.
 
+## 9. Limitations (documented, not changed for this report)
+These stand as they are. Changing a gate or a rule now would move verdicts after the results are known, so each is listed with its
+effect, for the reader to weigh. The first three are statistics criticisms from the external code review of 13 Dec.
+
+**Statistics**
+1. **σ from two half-windows, with $u_\tau$ held fixed.** Each quantity's $\sigma_q$ is half the difference between the profiles averaged
+   over the first and the second half of the window (`compare.py`). That is a one-degree-of-freedom estimate: it can come out near zero
+   by chance, and its own relative uncertainty is about 75 % (the spread of $|z|$ for one normal sample). Both halves are scaled with the full window's $u_\tau$, which isolates the
+   statistical spread but leaves out the drift of $u_\tau$ between the halves. The effect is that the bar's $2\sigma$ allowance is too small
+   and noisy, mostly on $U^+$: pimpleFoam's run-to-run spread in $U^+$ is larger than its halves σ (`a011-of-60x76x90-np6`), and ours
+   across five independent realisations has $s \approx 0.0023$ in $U^+$ (`a044-p1-cfl-probe`) against a halves σ of about 0.001.
+2. **The refinement test B.3b(a) rewards noise.** It passes when $\varepsilon_\text{ref} - \varepsilon_\text{base} \le
+   k\sqrt{\sigma_\text{ref}^2 + \sigma_\text{base}^2}$, so a noisier pair of runs gets a wider tolerance, and a shorter or noisier run passes
+   more easily. The averaging windows were fixed by the spec, not chosen per run. On the headline mesh every error falls under refinement
+   ($u'^+$ by −0.0189, §1), so the tolerance does not decide that verdict. On v7's mesh, which passed in 4 of 5 realisations, it might.
+3. **A-044's family-wise error.** A-044 rejected a lever if any of six quantities ($U^+$, $u'^+$, $v'^+$, $w'^+$, $\overline{uv}^+$,
+   $\mathrm{Re}_\tau$) moved by more than twice its standard error. With six tests at about 5 % each, a harmless change is rejected about a
+   quarter of the time ($1 - 0.95^6 \approx 0.26$ if the tests were independent). A-052's accuracy check used the same rule.
+   - The CFL 1.4 rejection is robust: the shifts grow steadily with CFL ($\mathrm{Re}_\tau$ 400.8 → 399.3 → 397.7).
+   - The CFL 1.2 rejection is marginal: $U^+$ moved −0.0037 against a limit of 0.0033, and $\mathrm{Re}_\tau$ −1.51 against 1.50.
+
+**Model and numerics**
+
+4. **The WALE floor.** $\nu_t$ uses OpenFOAM's form of WALE, including the $+10^{-15}$ in the denominator (copied from `WALE.C`; ours in
+   `channel.cpp`). The constant is dimensional. So where the resolved strain is small, the floor, not the model, sets $\nu_t$, and how
+   much depends on the units. Both codes share it, and we did not vary it.
+5. **The time step is chosen differently for the two codes.**
+   - Ours runs CFL-adaptive at CFL 1.0. That step is time-converged: CFL 0.5 moves no error beyond the noise (§3), while CFL 1.2 already
+     shifts $\mathrm{Re}_\tau$ by −1.5 (A-044).
+   - pimpleFoam runs at the tutorial's fixed $\Delta t = 0.2$, and we did not test it at a larger step.
+   - The headline credits ours' larger step: the factor $0.2287/0.2 = 1.14$ in §1's formula. If pimpleFoam stayed accurate at a larger
+     step, that factor would shrink.
+
+**Performance evidence**
+
+6. **No OpenMP threading.** Ours runs one MPI rank per core, and the solver uses OpenMP only for `omp simd` vectorisation. Hybrid
+   MPI + threads, the usual layout on many-core nodes, was not tried. The projections assume one rank per core, 48 per node.
+7. **The network is ASSUMED.** Every number at $10^3$ ranks and above (§5) is PROJECTED from one desktop's measured costs and an
+   assumed network: 2 µs per message, 12.5 GB/s, 48 cores per node. The target cluster is not known yet (O-002).
+8. **One desktop model.** All timing is on i9-12900K desktops of one model: d1, lab-2 and lab-4. The scorecards run at np ≤ 4, and the
+   scaling curves at np ≤ 8. The cards are replicated across two machines of that model, not across architectures. d1 logged thermal
+   WARNs in the headline card (6; lab-4 clean), and was later stopped by the board-sensor safety rule.
+
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
   [v0-accuracy.md](v0-accuracy.md), [v0-performance.md](v0-performance.md), [scaling-model.md](scaling-model.md).
