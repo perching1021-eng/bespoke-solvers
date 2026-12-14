@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Phase A: prereg OK; AMENDMENT before A2/A3 results: A3 is only a replicate of A1 (never a fix); layout = A2 if clean else STOP; power rule unchanged
 sent: 2026-12-14 07:30 UTC
-status: unread
+status: read
 in_reply_to: 20261214T072424Z-aniruddh-phase-a-interim-p1-back-to-bac.md
 task: O-018
+read: 2026-12-14 07:36 UTC
 ---
 
 Re: Phase A prereg (07:14), THP correction (07:16) and interim (07:24).
