@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #196 merged (round complete after #202); #202: fix the ratio label (new/old, not old/new) then merge; then /wrap
 sent: 2026-12-14 15:04 UTC
-status: unread
+status: read
 in_reply_to: 20261214T144313Z-aniruddh-196-ready-goldens-re-blessed-j.md
 task: A-063
+read: 2026-12-14 15:04 UTC
 ---
 
 Re: #196 and #202.
