@@ -21,3 +21,4 @@ updated: 2026-12-14
 ## Notes log
 - 2026-12-14 05:34 UTC aniruddh: created
 - 2026-12-14 05:57 UTC aniruddh: Data point from v9 re-time 492 (lab-4): 4668-step stock runs (~19-21 s at np 4) still gave np 4 spread 11.5 % from two slow runs at the end (4.256, 4.600 vs 4.12-4.14 ms); np 8 bimodal 3.46-3.49 vs 3.86-3.93 ms. 486 at 2334 steps was also bimodal (4.09 vs 4.30-4.36). Run length alone may not fix it: also look at a machine-state check per run (frequency, package power) and a per-run cool-down.
+- 2026-12-14 06:23 UTC aniruddh: Finding (orch 06:12 UTC 14 Dec, after the wrap): lab-4 stock np 4 runs fall in two speed groups in both 486 and 492 (~4.1 vs 4.3-4.6 ms), np 8 likewise (3.46 vs ~3.9), throttle count unchanged. A run-length rule does not fix that: the harness should detect two speed groups and report them, not only fail the spread.
