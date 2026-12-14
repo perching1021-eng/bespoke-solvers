@@ -13,8 +13,9 @@ A short deterministic run is compared with a stored snapshot, tests/golden/profi
 A-066 (F2): two more snapshots pin the headline (v9) stack, the run's own CLI keys included: the multigrid pressure solve (mixed,
 2 fixed cycles, zero guess), time.cfl 1.0, reciprocals, FP32 tendencies, the fused stage, run.dims auto. "v9": the same 60 steps;
 "v9-restart": 30 steps, a restart file, then 30 steps from it (statistics from the restart's first step), so the restart path
-(restart.txt header checks, precision keys, the pressure from the file) is in the loop. Their tolerance is RTOL_V9: FP32 tendencies
-round the 1e-12 layout differences of the multigrid (np 1 vs np 4) to whole FP32 ulps, which then grow over the steps.
+(restart.txt header checks, precision keys, the pressure from the file) is in the loop. Their tolerance is RTOL_V9 = 1e-6: FP32
+tendencies round the 1e-12 layout differences of the multigrid (np 1 vs np 4) to whole FP32 ulps, which then grow over the steps
+(np 4 differs from the snapshot by up to 2.3e-9; the default case's np 4 run is identical to its np 1 snapshot).
 
 Tolerance: |value - golden| <= 1e-8 * max|golden column| per column (default case). Bitwise comparison is not portable: -march=native, FMA
 contraction, FFTW's codelets and the MPI reduction order all change the last bits between machines and rank counts. Round-off
@@ -51,7 +52,7 @@ V9 = [w for kv in ("poisson.solver=mg", "poisson.mg_guess=zero", "poisson.mg_tol
                                 "poisson.mg_precision=mixed", "time.cfl=1.0", "momentum.reciprocal=true",
                                 "projection.reciprocal=true", "momentum.tendency_fp32=true", "momentum.fused_stage=true",
                                 "run.dims=auto") for w in ("--set", kv)]
-RTOL_V9 = 1e-5
+RTOL_V9 = 1e-6   # np 4 vs the 1-rank snapshot: <= 2.3e-9 (lab-5, Open MPI 5, 8128211); ~400x margin
 CASES = {   # name: (snapshot, tolerance, runs: [(args, restart from the previous run?)])
     "default": (GOLDEN, RTOL, [(ARGS, False)]),
     "v9": (HERE / "tests" / "golden" / "profile-40x50x30-v9.csv", RTOL_V9, [(ARGS + V9, False)]),
