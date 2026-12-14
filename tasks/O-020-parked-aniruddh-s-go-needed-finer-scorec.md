@@ -1,13 +1,13 @@
 ---
 id: O-020
 title: PARKED (Aniruddh's go needed): finer scorecard mesh than C1, 3 realisations, to remove the urms+ refinement cancellation
-status: review
+status: done
 owner: aniruddh
 phase: pp1f
 module: 
 depends: []
 created: 2026-12-13 by orch
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 **OPEN ITEM, parked until Aniruddh says go** (his words, 13 Dec ~14:55 UTC: "do 2 later, treat it as an open item, I'll tell you when to do it, first complete v10").
@@ -41,3 +41,4 @@ updated: 2026-12-13
 - 2026-12-13 17:27 UTC aniruddh: 17:23 D0 v8 jobs stopped; 17:26 D1+recip candidate: prereg results/v8d1/prereg-v8d1.md; spec draft #152; jobs 421-425.
 - 2026-12-13 18:22 UTC aniruddh: v8 candidate card done: scorecard-v8-candidate-d1-recip CLAIMABLE 9.58x/9.66x on draft spec #152 (pending Aniruddh; NOT the headline); sent to orch 18:19 UTC; ledger PR #154 (merge after orch verifies), T-020 PR #32 2ab18cc
 - 2026-12-13 18:23 UTC aniruddh: claimed -> review -- v8 candidate scorecard-v8-candidate-d1-recip CLAIMABLE 9.58x/9.66x, verified by orch 18:21 UTC; ledger #154, T-020 #32 cba7aa3; spec #152 draft; headline choice ESCALATED to Aniruddh
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
