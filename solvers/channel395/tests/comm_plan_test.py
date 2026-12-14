@@ -2,8 +2,8 @@
 """The communication plan in three places must agree (A-003 follow-up to #40, orch's review note):
 
   - what src/case/channel.cpp actually sends (the solver's own counters, core::CommStats, written to run.json),
-  - the plan bench/model/geometry.py projects from (bench/eval/spec.json codes.ours.geometry: halo planes, exchange calls and
-    all-to-alls per step), and
+  - the plan bench/model/geometry.py projects from (bench/eval/spec.json codes.ours.geometry: halo planes and exchange calls per
+    step; the all-to-alls of the FFT pressure solve from FFT_PLAN below), and
   - the constants of the run.dims=auto chooser (core::GridModel in src/core/procgrid.hpp: the same plan, plus alpha and beta,
     which must be the spec's ASSUMED network).
 
@@ -39,6 +39,10 @@ MPIRUN = os.environ.get("MPIRUN", "mpirun")
 MPIFLAGS = os.environ.get("MPIRUN_FLAGS", "--map-by :OVERSUBSCRIBE")
 N = (16, 20, 24)
 NP = 4
+# The FFT pressure solve's plan (x-pencils 1 x py x pz, ADR-0006; poisson.solver fft, which these runs use). spec.json described it
+# until O-018 (#166); the spec now describes the multigrid build the scorecards use (y-pencil, a "pressure" block, no all-to-all, ADR-0009),
+# so this test keeps the FFT plan here and takes the halo plan (unchanged) and the network from the spec.
+FFT_PLAN = {"decomp": "x-pencil", "alltoall": {"per_step": 12, "comms": ["z", "y"]}}
 KEYS = ["halo_exchanges_per_step", "halo_msgs_per_step", "halo_bytes_per_step", "alltoalls_per_step", "alltoall_bytes_per_step"]
 fails = []
 
@@ -90,7 +94,8 @@ def model_seconds(geom, net, P):
 
 def main():
     spec = json.loads((ROOT / "bench" / "eval" / "spec.json").read_text())
-    geom, net = spec["codes"]["ours"]["geometry"], spec["network"]
+    geom = {k: v for k, v in spec["codes"]["ours"]["geometry"].items() if k != "pressure"} | FFT_PLAN
+    net = spec["network"]
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, str(HERE / "tools" / "make_grid.py"), "--nx", str(N[0]), "--ny", str(N[1]),
                     "--nz", str(N[2]), "-o", str(OUT / "grid.dat")], check=True, stdout=subprocess.DEVNULL)

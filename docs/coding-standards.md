@@ -34,6 +34,23 @@ A module has one job and a small header interface. Module dependencies point one
 7. MPI: post receives early, use non-blocking halo exchange and overlap it with interior work. Keep global reductions to the minimum (ideally one per step, for the CFL or flow-rate check).
 8. Keep it GPU-portable in spirit: flat arrays, kernels as simple loops over index ranges.
 
+## Bitwise changes and FMA contraction
+Many speed-ups here are adopted because they are bitwise identical to main, so they need no accuracy run. GCC's C++ default is
+`-ffp-contract=fast`. After inlining and vectorisation, it fuses `a * b + c` into FMAs wherever it chooses. So "the same arithmetic" is
+not enough for a bitwise claim: the code GCC generates must match too. Three cases so far:
+- A-034: the same expression in an `omp simd` loop and in a scalar loop contracted differently.
+- A-039: a vectorised row and a scalar ghost interpolation, same weights, contracted differently.
+- A-057 item 1: one sweep instantiation per variant quadrupled `rhsT`'s fused instantiations (4 to 16). GCC then inlined `rhsT`'s helpers
+  differently and moved FMAs, even in the unfused path, whose source had not changed (`a057-item1-diag-m2`).
+
+Rules:
+1. A bitwise check runs the changed path **and the default path**, branch vs main.
+2. To diagnose a difference, rebuild both commits with `-DCMAKE_CXX_FLAGS=-ffp-contract=off`. If they are then identical, the cause is
+   contraction alone, and the fix is in code generation, not in the numerics.
+3. When two code paths must give the same value, write the FMA explicitly (`std::fma`), as A-039's `prolongFrom` does.
+4. In a hot translation unit, do not multiply the instantiations of large templates to remove a branch. Dispatch at run time outside the
+   inner loops, and instantiate only the small loop bodies (A-057 item 1b).
+
 ## Tests
 - `ctest` must pass before any PR. MPI tests are registered with `mpiexec -n 2` (and 4 where meaningful).
 - Tests are fast (each under ~10 s) and deterministic. Long validation runs belong in `cases/` scripts and run records, not ctest.

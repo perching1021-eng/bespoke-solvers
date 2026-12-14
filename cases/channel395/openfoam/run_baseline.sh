@@ -2,6 +2,10 @@
 # Usage: run_baseline.sh NP STEPS [TAG]   -- one benchmark run of the stock case.
 # Env SIZE = stock (default) | x4 | x16 | AxB: the domain replicated A x B times in x and z (bench/eval/spec.json performance.sizes),
 # starting from the stock turbulent field tiled the same way (tile_case.py, T-018).
+# Env OF_TIMING_HYGIENE = 1 (default) | 0: 1 times the solver alone, as ours is timed (ours runs with -stats and -log 1e9): the
+# controlDict's function objects (the tutorial's fieldAverage1, every step) are removed, runTimeModifiable is false, and the log goes
+# to log.<app> without tee (printed after the run, so run_scaling.py's parser still reads it from stdout). 0: the stock tutorial as
+# before (function objects on, runTimeModifiable true, log through tee). The header line records the mode (hygiene=1/0).
 set -euo pipefail
 NP="${1:?NP}"; STEPS="${2:?STEPS}"; TAG="${3:-run}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,13 +33,34 @@ END="$(python3 -c "print($START + $STEPS*$DT)")"
 foamDictionary -entry endTime -set "$END" system/controlDict >/dev/null
 foamDictionary -entry writeControl -set timeStep system/controlDict >/dev/null
 foamDictionary -entry writeInterval -set 100000000 system/controlDict >/dev/null
+HYG="${OF_TIMING_HYGIENE:-1}"
+case "$HYG" in
+  1) foamDictionary -entry functions -remove system/controlDict >/dev/null 2>&1 || true   # absent: nothing to remove
+     foamDictionary -entry runTimeModifiable -set false system/controlDict >/dev/null
+     if foamDictionary -entry functions -value system/controlDict >/dev/null 2>&1; then
+       echo "run_baseline: function objects still present after removal" >&2; exit 2
+     fi ;;
+  0) ;;
+  *) echo "run_baseline: OF_TIMING_HYGIENE must be 0 or 1 (got '$HYG')" >&2; exit 2 ;;
+esac
 blockMesh > log.blockMesh 2>&1
 # Same cell numbering as the stock Allrun (bandwidth 29040 -> 1200; pRefCell refers to it), but WITHOUT -constant, so the
 # 0/ fields are renumbered too. The stock 'renumberMesh -overwrite -constant' leaves 0/ in blockMesh order and pimpleFoam
 # then starts from a cell-scrambled field (T-002; check with check_initial_order.py).
 renumberMesh -overwrite > log.renumberMesh 2>&1
 CELLS="$(awk '/nCells:/{print $2; exit}' log.blockMesh)"
-echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT cells=$CELLS size=$SIZE case=$CASE"
+echo "# run_baseline: app=$APP np=$NP steps=$STEPS deltaT=$DT cells=$CELLS size=$SIZE hygiene=$HYG" \
+     "runTimeModifiable=$(foamDictionary -entry runTimeModifiable -value system/controlDict) case=$CASE"
+# run the solver: hygiene 1 writes the log to a file and prints it afterwards; 0 pipes it through tee as before
+solve() {
+  if [ "$HYG" = 1 ]; then
+    local rc=0
+    "$@" > "log.$APP" 2>&1 || rc=$?
+    cat "log.$APP"
+    return $rc
+  fi
+  "$@" 2>&1 | tee "log.$APP"
+}
 if [ "$NP" -gt 1 ]; then
   foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict >/dev/null
   # default: simple pencils (1 x py x pz), the same subdomains as our solver (scotch is a stub without ThirdParty)
@@ -48,9 +73,9 @@ if [ "$NP" -gt 1 ]; then
   fi
   decomposePar -force > log.decomposePar 2>&1
   # shellcheck disable=SC2086
-  $MPIRUN -np "$NP" $MPIRUN_FLAGS "$APP" -parallel 2>&1 | tee "log.$APP"
+  solve $MPIRUN -np "$NP" $MPIRUN_FLAGS "$APP" -parallel
 else
   # serial, but pinned like the parallel runs: an unpinned process may land on an E-core of a hybrid CPU (T-018)
   # shellcheck disable=SC2086
-  $MPIRUN -np 1 $MPIRUN_FLAGS "$APP" 2>&1 | tee "log.$APP"
+  solve $MPIRUN -np 1 $MPIRUN_FLAGS "$APP"
 fi

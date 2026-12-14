@@ -26,6 +26,10 @@
 #              60x76x90 boxes). A smaller box needs more steps for the same run length (>= ~10 s at np 4, >= ~15 s at np 1);
 #              scorecard v7 (A-036, 40x50x48) uses the table's counts x 410400/96000, i.e. the same cell-steps per run. Each record's
 #              command line states its step count
+#   OF_TIMING_HYGIENE  1 (default since the external review, 2026-12-13) | 0: passed to run_baseline.sh. 1 times pimpleFoam without the
+#              tutorial's function objects (fieldAverage1), with runTimeModifiable false and the log to a file (no tee), as ours runs
+#              with -stats/-log 1e9; 0 is the stock tutorial as timed for scorecards v0-v8. The command, the question and each run's
+#              of_hygiene (record.json points[].median_run) state the mode
 #   COOL_C     thermal precondition before EVERY timed series of BOTH codes (bench/thermal.sh): wait until the CPU package is
 #              <= COOL_C degrees C (default 50; 0 = off). Orch 2026-12-13 11:44 UTC, after scorecard v7 r0 failed the spread rule
 #              under package throttling. A node without a package sensor does not wait, and logs n/a
@@ -152,8 +156,8 @@ main() {
       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
         --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
-        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start) time per step at $size, $MACHINE" \
-        --cmd "SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
+        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene ${OF_TIMING_HYGIENE:-1}) time per step at $size, $MACHINE" \
+        --cmd "OF_TIMING_HYGIENE=${OF_TIMING_HYGIENE:-1} SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
       postcond "of-$size" "$OUT/of-$size/record" "perf-of-$size"
     fi
   done

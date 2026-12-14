@@ -64,6 +64,7 @@ DT_RE = re.compile(r"^deltaT = ([0-9.eE+-]+)", re.M)
 # fixed-step pimpleFoam prints no "deltaT =" lines; run_baseline.sh states the controlDict deltaT in its header line
 DT_HDR_RE = re.compile(r"^# run_baseline: .*\bdeltaT=([0-9.eE+-]+)", re.M)
 CELLS_HDR_RE = re.compile(r"^# run_baseline: .*\bcells=(\d+)", re.M)
+HYG_HDR_RE = re.compile(r"^# run_baseline: .*\bhygiene=([01])", re.M)   # OpenFOAM timing hygiene (run_baseline.sh); absent before it
 EXEC_RE = re.compile(r"^ExecutionTime = ([0-9.eE+-]+) s", re.M)
 
 
@@ -77,8 +78,10 @@ def parse_openfoam(out_dir: Path, stdout: str, warmup: int):
         tps = (ex[-1] - ex[warmup]) / (len(ex) - 1 - warmup)
     dts = [float(x) for x in DT_RE.findall(stdout)] or [float(x) for x in DT_HDR_RE.findall(stdout)]
     cells = CELLS_HDR_RE.search(stdout)
+    hyg = HYG_HDR_RE.search(stdout)
     return {"wall_s": ex[-1], "steps": len(steps), "time_per_step_s": tps, "timers": {},
             "dt": statistics.median(dts) if dts else None, "cells": int(cells.group(1)) if cells else None,
+            "of_hygiene": int(hyg.group(1)) if hyg else None,
             "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)"}
 
 
@@ -199,7 +202,7 @@ def main():
             tpss = [x["time_per_step_s"] for x in pt["runs"] if x.get("time_per_step_s")]
             pt["median_time_per_step_s"] = statistics.median(tpss) if tpss else None
             med = sorted(pt["runs"], key=lambda x: x["wall_s"])[len(pt["runs"]) // 2]
-            pt["median_run"] = {k: med.get(k) for k in ("time_per_step_s", "steps", "dt", "cells", "mpi")}
+            pt["median_run"] = {k: med.get(k) for k in ("time_per_step_s", "steps", "dt", "cells", "mpi", "of_hygiene")}
             points.append(pt)
     if a.dry_run:
         return 0
@@ -218,7 +221,7 @@ def main():
     rec = {"schema": 1, "slug": a.slug, "question": a.question, "created_utc": now.isoformat().replace("+00:00", "Z"),
            "agent": (ROOT / ".agent").read_text().strip() if (ROOT / ".agent").exists() else "?",
            "machine": a.machine, "git": git, "host": host_info(), "command": a.cmd, "parser": a.parser,
-           "env": {k: os.environ[k] for k in ["OMP_PLACES", "OMP_PROC_BIND", "MPIRUN_FLAGS"] if k in os.environ},
+           "env": {k: os.environ[k] for k in ["OMP_PLACES", "OMP_PROC_BIND", "MPIRUN_FLAGS", "OF_TIMING_HYGIENE"] if k in os.environ},
            "warmup_steps": a.warmup, "cells": a.cells,
            "mpicount": {"enabled": a.mpicount, "inject_us": a.inject_us, "inject_ns_per_byte": a.inject_ns_per_byte},
            "points": points, "derived": derived}
