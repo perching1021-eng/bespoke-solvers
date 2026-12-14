@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 11:03 UTC_
+_Updated: 2026-12-14 11:01 UTC_
 
 ## Now: the headline is v9. Nothing is running, and the optimisation freeze is still on.
 - **Headline:** `scorecard-v9-d1-levers-ofhyg-a2`, 11.29× (lab-4) / 11.28× (lab-2) vs fair-timing pimpleFoam, x16 np 4, replicated 0 %, spec 559e65a1eaf3.
