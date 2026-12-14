@@ -1,0 +1,1 @@
+control runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389] median 0.93184 s/step vs this job's series 0.93316: -0.14 % -> SERIES STANDS

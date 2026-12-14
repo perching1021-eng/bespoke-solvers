@@ -1,0 +1,46 @@
+== 511-X-v9a2-phaseB-m4 slot X start 2026-12-14T07:54:34Z load 0.00
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60
+PRE_BURN=60
+RUN_PREFIX=setarch x86_64 -R
+SAMPLE=1
+-- pimpleFoam control pre 07:54:34 load 0.16
+4x1          0.931579      0.2    1.000   1.00
+== series (both codes) start 2026-12-14T08:01:14Z load 0.78
+series rc=0 end 10:13:38
+-- ours stock 08:01:15 load 0.80
+1x1          0.012624      0.6    1.000   1.00
+2x1          0.006899      4.7    1.830   0.91
+4x1          0.004129      3.3    3.057   0.76
+-- openfoam stock 08:25:47 load 3.58
+1x1          0.069952      1.2    1.000   1.00
+2x1          0.040942      1.3    1.709   0.85
+4x1          0.026836      1.1    2.607   0.65
+-- ours x4 08:46:15 load 3.13
+1x1          0.049177      0.3    1.000   1.00
+2x1          0.028047      0.7    1.753   0.88
+4x1          0.018559      0.6    2.650   0.66
+-- openfoam x4 09:05:52 load 3.44
+1x1          0.324359      0.5    1.000   1.00
+2x1          0.215897      1.0    1.502   0.75
+4x1          0.156923      0.8    2.067   0.52
+-- ours x16 09:25:01 load 3.49
+1x1          0.205881      0.4    1.000   1.00
+2x1          0.126022      3.0    1.634   0.82
+4x1          0.094385      0.7    2.181   0.55
+-- openfoam x16 09:46:31 load 3.44
+1x1          1.498947      0.2    1.000   1.00
+2x1          1.180000      0.3    1.270   0.64
+4x1          0.933158      0.5    1.606   0.40
+-- pimpleFoam control post 10:15:09 load 0.84
+4x1          0.932105      0.6    1.000   1.00
+control runs [0.9326, 0.9316, 0.9311, 0.9321, 0.9316, 0.9389] median 0.93184 s/step vs this job's series 0.93316: -0.14 % -> SERIES STANDS
+== np 8 curve points (ours stock, x4; not on the card) start 2026-12-14T10:21:48Z
+np8 rc=0
+8x1          0.003623     21.8    1.000   1.00
+8x1          0.016851     10.7    1.000   1.00
+end 2026-12-14T10:34:19Z
+== 511-X-v9a2-phaseB-m4 end 2026-12-14T10:34:19Z rc=0
+0

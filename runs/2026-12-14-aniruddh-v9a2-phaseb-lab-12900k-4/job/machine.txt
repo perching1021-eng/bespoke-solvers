@@ -1,0 +1,7 @@
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60
+PRE_BURN=60
+RUN_PREFIX=setarch x86_64 -R
+SAMPLE=1
