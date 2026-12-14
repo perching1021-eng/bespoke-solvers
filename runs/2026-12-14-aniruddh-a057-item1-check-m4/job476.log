@@ -1,0 +1,62 @@
+== 476-X-a057-check-m4 slot X start 2026-12-14T03:41:24Z load 0.01
+29b0d365 solver(channel): A-057 item 1: fused RK stage skips the dead R accesses (no R_old read at z
+e3eb59a8 docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hiera
+== ctest a057 2026-12-14T03:41:40Z
+ctest rc=0
+100% tests passed out of 12
+== bitwise 2026-12-14T03:42:40Z
+stock np 1 fu: a057 vs main restart.bin DIFFERS
+stock np 1 bfu: a057 vs main restart.bin DIFFERS
+stock np 1 tffu: a057 vs main restart.bin DIFFERS
+stock np 1 vtffu: a057 vs main restart.bin DIFFERS
+stock np 2 fu: a057 vs main restart.bin DIFFERS
+stock np 2 bfu: a057 vs main restart.bin DIFFERS
+stock np 2 tffu: a057 vs main restart.bin DIFFERS
+stock np 2 vtffu: a057 vs main restart.bin DIFFERS
+stock np 4 fu: a057 vs main restart.bin DIFFERS
+stock np 4 bfu: a057 vs main restart.bin DIFFERS
+stock np 4 tffu: a057 vs main restart.bin DIFFERS
+stock np 4 vtffu: a057 vs main restart.bin DIFFERS
+x4 np 1 fu: a057 vs main restart.bin DIFFERS
+x4 np 1 bfu: a057 vs main restart.bin DIFFERS
+x4 np 1 tffu: a057 vs main restart.bin DIFFERS
+x4 np 1 vtffu: a057 vs main restart.bin DIFFERS
+x4 np 2 fu: a057 vs main restart.bin DIFFERS
+x4 np 2 bfu: a057 vs main restart.bin DIFFERS
+x4 np 2 tffu: a057 vs main restart.bin DIFFERS
+x4 np 2 vtffu: a057 vs main restart.bin DIFFERS
+x4 np 4 fu: a057 vs main restart.bin DIFFERS
+x4 np 4 bfu: a057 vs main restart.bin DIFFERS
+x4 np 4 tffu: a057 vs main restart.bin DIFFERS
+x4 np 4 vtffu: a057 vs main restart.bin DIFFERS
+x16 np 1 fu: a057 vs main restart.bin DIFFERS
+x16 np 1 bfu: a057 vs main restart.bin DIFFERS
+x16 np 1 tffu: a057 vs main restart.bin DIFFERS
+x16 np 1 vtffu: a057 vs main restart.bin DIFFERS
+x16 np 2 fu: a057 vs main restart.bin DIFFERS
+x16 np 2 bfu: a057 vs main restart.bin DIFFERS
+x16 np 2 tffu: a057 vs main restart.bin DIFFERS
+x16 np 2 vtffu: a057 vs main restart.bin DIFFERS
+x16 np 4 fu: a057 vs main restart.bin DIFFERS
+x16 np 4 bfu: a057 vs main restart.bin DIFFERS
+x16 np 4 tffu: a057 vs main restart.bin DIFFERS
+x16 np 4 vtffu: a057 vs main restart.bin DIFFERS
+x16 np 4 default (unfused) path: a057 vs main restart.bin DIFFERS
+BITWISE SUMMARY: fused-path pairs IDENTICAL 0, DIFFERS 36 (of 36)
+[     0.020s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+== timing start 2026-12-14T03:47:22Z load 0.68
+== timing end 2026-12-14T04:02:26Z
+c1 bF: ms/step median 3.726 (n=6, 3.625-3.783, spread 4.2 %), momentum 0.622, poisson 2.632
+c1 bF1: ms/step median 3.982 (n=6, 3.882-4.033, spread 3.8 %), momentum 0.867, poisson 2.631
+c1 tF: ms/step median 3.698 (n=6, 3.475-3.858, spread 10.4 %), momentum 0.594, poisson 2.627
+c1 tF1: ms/step median 4.490 (n=6, 4.391-4.655, spread 5.9 %), momentum 1.388, poisson 2.626
+x16 bF: ms/step median 102.742 (n=6, 102.489-102.813, spread 0.3 %), momentum 28.877, poisson 61.349
+x16 bF1: ms/step median 103.597 (n=6, 103.100-103.797, spread 0.7 %), momentum 29.759, poisson 61.295
+x16 tF: ms/step median 97.221 (n=6, 96.896-97.450, spread 0.6 %), momentum 23.315, poisson 61.404
+x16 tF1: ms/step median 107.989 (n=6, 107.792-108.422, spread 0.6 %), momentum 33.815, poisson 61.632
+x16: step bF1/bF = 1.0083 (ranges separate); momentum bF1/bF = 1.0305
+x16: step tF1/tF = 1.1108 (ranges separate); momentum tF1/tF = 1.4504
+c1: step bF1/bF = 1.0688 (ranges separate); momentum bF1/bF = 1.3952
+c1: step tF1/tF = 1.2140 (ranges separate); momentum tF1/tF = 2.3386
+end 2026-12-14T04:02:26Z
+== 476-X-a057-check-m4 end 2026-12-14T04:02:26Z rc=0
