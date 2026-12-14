@@ -533,6 +533,9 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
 2. The network:
    - OSU latency, bandwidth, `Allreduce` and `Alltoall(v)` against core count and message size;
    - node injection bandwidth;
+   - the bandwidth per rank when only some of a node's ranks send (OSU multi-pair bandwidth, 1 to all pairs per node). Ours' coarse
+     multigrid levels run on a few ranks per node, so this number decides where the projection lands at $10^5$–$10^6$ cores
+     (strong 4.6–7.1× at $10^6$ in the A-055 desk audit, `a055-mg-real-hierarchy-desk`);
    - ranks per node and topology.
 3. Validation runs of both codes with `--mpicount` on 1–16 nodes, weak and strong. These check the projection point by point and
    replace every ASSUMED number.
