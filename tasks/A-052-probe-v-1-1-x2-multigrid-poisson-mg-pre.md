@@ -1,13 +1,13 @@
 ---
 id: A-052
 title: Probe: V(1,1)x2 multigrid (poisson.mg_pre=1, config only) on the both-levers build: solve -10..-18 %, step -4..-8 % at x16 np 4; accuracy by A-044's rule (P 0.4)
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 **Question.** Is the multigrid operating point V(2,1)×2 (ADR-0009) still needed for the statistics, or does V(1,1)×2 (`poisson.mg_pre=1`) pass
@@ -37,3 +37,4 @@ shifts of ~2σ, which is weaker than ADR-0009's dedicated 4 + 4 test. A pass is 
 - 2026-12-13 19:32 UTC aniruddh: Precision fix (before any run): the C1 prediction's '70 %' is the share of poisson (solve + divergence + correction) in the C1 step (2.615 / 3.673 ms, job 440 tF), not of the solve alone. The predictions are unchanged.
 - 2026-12-13 19:33 UTC aniruddh: Jobs queued 19:33 UTC: lab-4 444 (timing, A=V(2,1)x2 vs B=V(1,1)x2, ABBA x 3 at x16 and C1 np 4, build c80c439), 447 (lab-4 accuracy, after 444); 445 d1 / 446 lab-2 accuracy (C1 base, all keys + mg_pre=1, noise 0.30/0.29).
 - 2026-12-13 19:46 UTC aniruddh: claimed -> review -- Config-only probe; record a052-mg-v11x2-probe; docs PR #162 (auto-merge). SURVIVES by the pre-registered rule (x16 step -3.9 %, C1 -13.2 %; accuracy n=3 not shifted; divergence 5x): reported as a config option for Aniruddh, not a default change (ADR-0009). Orch: please set done after post-review.
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
