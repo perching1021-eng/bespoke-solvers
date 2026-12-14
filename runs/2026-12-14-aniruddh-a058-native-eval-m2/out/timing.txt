@@ -1,0 +1,6 @@
+x16 np 4 Opt: s/step [0.89842, 0.89579, 0.89526, 0.89316, 0.89474, 0.89526], median 0.89526
+x16 np 4 OptNative: s/step [0.89263, 0.89263, 0.89158, 0.89105, 0.89421, 0.89263], median 0.89263
+PAIRED x16 np 4: native / Opt = 0.9971
+stock np 4 Opt: s/step [0.02698, 0.02671, 0.02659, 0.02669], median 0.02670
+stock np 4 OptNative: s/step [0.02671, 0.02686, 0.02674, 0.02679], median 0.02676
+PAIRED stock np 4: native / Opt = 1.0023

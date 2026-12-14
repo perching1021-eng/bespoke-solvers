@@ -1,0 +1,3 @@
+wrote /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/native-prof/profile_h1.csv: t 1500-3000, 7500 steps, u_tau 0.006925 (wall, viscous: 0.006924, rel. gap -1.2e-04), Re_tau 346.27, nut_1/nu 0.00017
+wrote /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/native-prof/profile_h2.csv: t 3000-4500, 7500 steps, u_tau 0.006932 (wall, viscous: 0.006932, rel. gap -1.2e-04), Re_tau 346.62, nut_1/nu 0.00021
+wrote /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/native-prof/profile.csv: t 1500-4500, 15000 steps, u_tau 0.006929 (wall, viscous: 0.006928, rel. gap -1.2e-04), Re_tau 346.45, nut_1/nu 0.00019

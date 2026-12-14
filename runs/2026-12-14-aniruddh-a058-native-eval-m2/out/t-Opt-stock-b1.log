@@ -1,0 +1,6 @@
+np=4   t=1  rep=0  wall=11.3900s  per-step=0.026981s
+np=4   t=1  rep=1  wall=11.2900s  per-step=0.026715s
+
+record: /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/t-Opt-stock-b1/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.026848      0.9    1.000   1.00

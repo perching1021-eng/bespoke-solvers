@@ -1,0 +1,11 @@
+stock: U+ 0.1050±0.0016, urms+ 0.1788±0.0094, vrms+ 0.1861±0.0175, wrms+ 0.1347±0.0161, uv+ 0.0723±0.0111, Re_tau 345.06, window 20.7
+native: U+ 0.1008±0.0018, urms+ 0.1828±0.0125, vrms+ 0.1922±0.0104, wrms+ 0.1534±0.0088, uv+ 0.0715±0.0135, Re_tau 346.45, window 20.8
+
+  U+           eps 0.1008 - stock 0.1050 = -0.0042; bound 2.0 sqrt(s^2 + s^2) = 0.0048: PASS
+  urms+        eps 0.1828 - stock 0.1788 = +0.0040; bound 2.0 sqrt(s^2 + s^2) = 0.0314: PASS
+  vrms+        eps 0.1922 - stock 0.1861 = +0.0061; bound 2.0 sqrt(s^2 + s^2) = 0.0407: PASS
+  wrms+        eps 0.1534 - stock 0.1347 = +0.0187; bound 2.0 sqrt(s^2 + s^2) = 0.0367: PASS
+  uv+          eps 0.0715 - stock 0.0723 = -0.0008; bound 2.0 sqrt(s^2 + s^2) = 0.0349: PASS
+  Re_tau 346.45: |.. - 395| <= 53.89: PASS
+  window 20.8 >= 15: PASS
+EQUIVALENCE (native vs stock): PASS

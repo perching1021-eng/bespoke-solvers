@@ -1,0 +1,4 @@
+(1a) Opt vs Opt, time 4: 60000 cells, max|dU| 0.000e+00, bitwise identical: True (rule: identical: PASS)
+(1b) tight tolerances, Opt vs OptNative, time 4: 60000 cells, max|dU| 1.080e-13, max|U| 0.1927, ratio 5.602e-13 (rule <= 1e-8: PASS); bitwise identical: False
+a058-tight-Opt: max iterations per solve 40
+a058-tight-OptNative: max iterations per solve 38

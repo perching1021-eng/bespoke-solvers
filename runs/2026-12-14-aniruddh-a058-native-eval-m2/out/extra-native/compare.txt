@@ -1,0 +1,21 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                  native
+------------------------------
+eps_U+                  0.1008
+eps_urms+               0.1828
+eps_vrms+               0.1922
+eps_wrms+               0.1534
+eps_uv+                 0.0715
+urms+_peak              3.4654
+urms+_peak_y+          17.9909
+Re_tau                346.4451
+Re_tau_rel_err          0.1229
+sigma_U+                0.0018
+sigma_urms+             0.0125
+sigma_vrms+             0.0104
+sigma_wrms+             0.0088
+sigma_uv+               0.0135
+avg window [tau]          20.8
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/extra-native/cmp/errors.json

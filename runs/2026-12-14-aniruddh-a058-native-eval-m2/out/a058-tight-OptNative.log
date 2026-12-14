@@ -1,0 +1,489 @@
+endTime         4;
+writeControl    timeStep;
+writeInterval   100000000;
+writeInterval   20;
+# run_baseline: set system/controlDict: writeInterval = 20
+writePrecision  17;
+# run_baseline: set system/controlDict: writePrecision = 17
+writeFormat     ascii;
+# run_baseline: set system/controlDict: writeFormat = ascii
+writeCompression off;
+# run_baseline: set system/controlDict: writeCompression = off
+tolerance       1e-12;
+# run_baseline: set system/fvSolution: solvers/p/tolerance = 1e-12
+relTol          0;
+# run_baseline: set system/fvSolution: solvers/p/relTol = 0
+tolerance       1e-12;
+# run_baseline: set system/fvSolution: solvers/pFinal/tolerance = 1e-12
+relTol          0;
+# run_baseline: set system/fvSolution: solvers/pFinal/relTol = 0
+tolerance       1e-12;
+# run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/tolerance = 1e-12
+relTol          0;
+# run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/relTol = 0
+tolerance       1e-12;
+# run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/tolerance = 1e-12
+relTol          0;
+# run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/relTol = 0
+runTimeModifiable false;
+# run_baseline: app=pimpleFoam np=4 steps=20 deltaT=0.2 cells=60000 size=stock hygiene=1 runTimeModifiable=false case=/home/aniruddhs/bespoke-solvers/results/wt-oftuned/cases/channel395/openfoam/runs/a058-tight-OptNative-np4
+numberOfSubdomains 4;
+method          simple;
+simpleCoeffs
+{
+    n               ( 2 1 2 );
+}
+# run_baseline: decomposition simple ( 2 1 2 )
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _481094fdf3-20260618 OPENFOAM=2606 version=v2606
+Arch   : "LSB;label=32;scalar=64"
+Exec   : pimpleFoam -parallel
+Date   : Dec 14 2026
+Time   : 05:06:57
+Host   : aniruddh-lab-12900k-2
+PID    : 1471398
+I/O    : uncollated
+Case   : /home/aniruddhs/bespoke-solvers/results/wt-oftuned/cases/channel395/openfoam/runs/a058-tight-OptNative-np4
+nProcs : 4
+Hosts  :
+(
+    (aniruddh-lab-12900k-2 4)
+)
+Pstream initialized with:
+    node communication : off [type=host] (4 ranks, 1 nodes)
+    topology controls  : none
+    consensus exchange : 0 (tuning: 0)
+    exchange algorithm : 0
+    commsType          : nonBlocking
+    polling iterations : 0
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+PIMPLE: Operating solver in PISO mode
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type LES
+Selecting LES turbulence model WALE
+Selecting LES delta type cubeRootVol
+LES
+{
+    LESModel        WALE;
+    turbulence      on;
+    printCoeffs     on;
+    delta           cubeRootVol;
+    cubeRootVolCoeffs
+    {
+        deltaCoeff      1;
+    }
+    PrandtlCoeffs
+    {
+        delta           cubeRootVol;
+        cubeRootVolCoeffs
+        {
+            deltaCoeff      1;
+        }
+        smoothCoeffs
+        {
+            delta           cubeRootVol;
+            cubeRootVolCoeffs
+            {
+                deltaCoeff      1;
+            }
+            maxDeltaRatio   1.1000000000000001;
+        }
+        Cdelta          0.158;
+    }
+    vanDriestCoeffs
+    {
+        delta           cubeRootVol;
+        cubeRootVolCoeffs
+        {
+            deltaCoeff      1;
+        }
+        smoothCoeffs
+        {
+            delta           cubeRootVol;
+            cubeRootVolCoeffs
+            {
+                deltaCoeff      1;
+            }
+            maxDeltaRatio   1.1000000000000001;
+        }
+        Aplus           26;
+        Cdelta          0.158;
+    }
+    smoothCoeffs
+    {
+        delta           cubeRootVol;
+        cubeRootVolCoeffs
+        {
+            deltaCoeff      1;
+        }
+        maxDeltaRatio   1.1000000000000001;
+    }
+    Ck              0.094;
+    Cw              0.32500000000000001;
+}
+
+No MRF models present
+
+Creating finite-volume options from "constant/fvOptions"
+
+Selecting finite volume options type meanVelocityForce
+    Source: momentumSource
+    State: active
+    - selecting all cells
+    - selected 60000 cell(s) with volume 16.000000000000227
+    Initial pressure gradient = 0
+
+Courant Number mean: 0.30277845402638515 max: 0.52634757714684832
+Courant Number mean: 0.30277845402638515 max: 0.52634757714684832
+
+Starting time loop
+
+Courant Number mean: 0.30277845402638515 max: 0.52634757714684832
+Time = 0.2
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.0115534677475555, Final residual = 7.7485231129420614e-13, No Iterations 11
+smoothSolver:  Solving for Uy, Initial residual = 0.060073040487951992, Final residual = 7.6387521021942391e-13, No Iterations 12
+smoothSolver:  Solving for Uz, Initial residual = 0.057609986319953455, Final residual = 6.4557587829167195e-13, No Iterations 12
+Pressure gradient source: uncorrected Ubar = 0.13368945937062957, pressure gradient = -0.00096006236549452811
+GAMG:  Solving for p, Initial residual = 0.2259620498220451, Final residual = 7.7644954890121731e-13, No Iterations 38
+time step continuity errors : sum local = 1.0953929043519509e-15, global = -3.9865504332898046e-21, cumulative = -3.9865504332898046e-21
+Pressure gradient source: uncorrected Ubar = 0.13368587342054081, pressure gradient = -0.00094189099865572541
+GAMG:  Solving for p, Initial residual = 0.034076527347366013, Final residual = 5.3649203302688466e-13, No Iterations 17
+time step continuity errors : sum local = 7.2616708060700634e-16, global = -2.2009476982203451e-20, cumulative = -2.5996027415493257e-20
+Pressure gradient source: uncorrected Ubar = 0.13368575919847336, pressure gradient = -0.00094131219219238248
+ExecutionTime = 0.14000000000000001 s  ClockTime = 0 s
+
+Courant Number mean: 0.30251247998606851 max: 0.52210430125408325
+Time = 0.4
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011751117598794457, Final residual = 9.48786428892447e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.061109445900349481, Final residual = 6.5244204623560591e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058625700110315711, Final residual = 5.2260694122501905e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13330675959097027, pressure gradient = 0.00052114294305655054
+GAMG:  Solving for p, Initial residual = 0.52066573545265959, Final residual = 7.4655265467493573e-13, No Iterations 35
+time step continuity errors : sum local = 5.2334330107133645e-16, global = 5.4233590213913298e-20, cumulative = 2.8237562798420044e-20
+Pressure gradient source: uncorrected Ubar = 0.13330837832608647, pressure gradient = 0.00050889225752354399
+GAMG:  Solving for p, Initial residual = 0.033303545793796484, Final residual = 6.3532236547855916e-13, No Iterations 16
+time step continuity errors : sum local = 3.377341869899818e-16, global = 1.8090393467625002e-20, cumulative = 4.6327956266045044e-20
+Pressure gradient source: uncorrected Ubar = 0.13330839650214205, pressure gradient = 0.00050875470003258728
+ExecutionTime = 0.20000000000000001 s  ClockTime = 0 s
+
+Courant Number mean: 0.30221074062028724 max: 0.514004480601852
+Time = 0.6
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011179852189136984, Final residual = 9.0090066912674736e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060873286129781976, Final residual = 6.4054591366435718e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058170225667137129, Final residual = 5.1514847091126129e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13356425062444316, pressure gradient = 2.2501516160459176e-05
+GAMG:  Solving for p, Initial residual = 0.22280291923489157, Final residual = 8.8231039782146065e-13, No Iterations 32
+time step continuity errors : sum local = 4.9535121614482969e-16, global = 3.3424259242705366e-20, cumulative = 7.975221550875041e-20
+Pressure gradient source: uncorrected Ubar = 0.13356370316712646, pressure gradient = 2.6644711119068996e-05
+GAMG:  Solving for p, Initial residual = 0.010127126599440164, Final residual = 2.7510735088211064e-13, No Iterations 15
+time step continuity errors : sum local = 1.669339238505375e-16, global = 7.1293177051568883e-20, cumulative = 1.510453925603193e-19
+Pressure gradient source: uncorrected Ubar = 0.13356370631256148, pressure gradient = 2.6620906248561911e-05
+ExecutionTime = 0.26000000000000001 s  ClockTime = 0 s
+
+Courant Number mean: 0.30226410918513941 max: 0.51138002639850855
+Time = 0.8
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011196906351820591, Final residual = 9.0588008248185956e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060666570785987993, Final residual = 6.3115488777982634e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.057947023291678043, Final residual = 5.1054717993572499e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.133499994286225, pressure gradient = 2.6664148652766675e-05
+GAMG:  Solving for p, Initial residual = 0.13379866546346306, Final residual = 9.0468188556337845e-13, No Iterations 34
+time step continuity errors : sum local = 5.4671921634482944e-16, global = -2.0086262929466024e-19, cumulative = -4.9817236734340935e-20
+Pressure gradient source: uncorrected Ubar = 0.13349998658775053, pressure gradient = 2.6722411455247229e-05
+GAMG:  Solving for p, Initial residual = 0.010159447125755788, Final residual = 8.8238953373582635e-13, No Iterations 17
+time step continuity errors : sum local = 5.51455093782144e-16, global = -3.9091588981914615e-20, cumulative = -8.890882571625555e-20
+Pressure gradient source: uncorrected Ubar = 0.13349999433789961, pressure gradient = 2.6663757574306698e-05
+ExecutionTime = 0.33000000000000002 s  ClockTime = 0 s
+
+Courant Number mean: 0.30229220827222897 max: 0.52244254967929615
+Time = 1
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011208487750413427, Final residual = 9.062633911854442e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060541625874987348, Final residual = 6.194342288272893e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.057901105423850519, Final residual = 5.0346639414558319e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999458431561, pressure gradient = 2.6704744212825972e-05
+GAMG:  Solving for p, Initial residual = 0.1366100596840939, Final residual = 8.8343275795224297e-13, No Iterations 35
+time step continuity errors : sum local = 5.639384631751564e-16, global = -9.1092763479154527e-20, cumulative = -1.8000158919541006e-19
+Pressure gradient source: uncorrected Ubar = 0.13349998665363424, pressure gradient = 2.6764764691516414e-05
+GAMG:  Solving for p, Initial residual = 0.010218733486690277, Final residual = 6.2833628813931318e-13, No Iterations 15
+time step continuity errors : sum local = 4.382909763749169e-16, global = -3.3493261615423843e-20, cumulative = -2.1349485081083391e-19
+Pressure gradient source: uncorrected Ubar = 0.13349999462990181, pressure gradient = 2.6704399210232909e-05
+ExecutionTime = 0.39000000000000001 s  ClockTime = 0 s
+
+Courant Number mean: 0.30231484935383834 max: 0.52648372305930702
+Time = 1.2
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011236745652732487, Final residual = 9.0292907185621813e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.06047532879700334, Final residual = 6.0634607349701292e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.057933243686889048, Final residual = 4.9797669570483708e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999476528962, pressure gradient = 2.6744016406403732e-05
+GAMG:  Solving for p, Initial residual = 0.13864468526681881, Final residual = 7.3566906730217261e-13, No Iterations 35
+time step continuity errors : sum local = 4.950684662434677e-16, global = -2.8379879739797676e-19, cumulative = -4.972936482088107e-19
+Pressure gradient source: uncorrected Ubar = 0.13349998697963916, pressure gradient = 2.6802939559486387e-05
+GAMG:  Solving for p, Initial residual = 0.010062887068583635, Final residual = 4.9423669212676188e-13, No Iterations 15
+time step continuity errors : sum local = 3.4299989254690273e-16, global = -1.6815115675567064e-19, cumulative = -6.6544480496448133e-19
+Pressure gradient source: uncorrected Ubar = 0.1334999948101013, pressure gradient = 2.6743677263820703e-05
+ExecutionTime = 0.46000000000000002 s  ClockTime = 0 s
+
+Courant Number mean: 0.30234935558622578 max: 0.52203252386963384
+Time = 1.4
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011267386732271113, Final residual = 8.9487217276917471e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.06043981373696828, Final residual = 5.9432938612454829e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.057983383590352482, Final residual = 4.925352007348284e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999488850933, pressure gradient = 2.6782362123627097e-05
+GAMG:  Solving for p, Initial residual = 0.14019821879417416, Final residual = 7.1523726618183637e-13, No Iterations 35
+time step continuity errors : sum local = 5.0314485889021602e-16, global = 2.3095353161453596e-20, cumulative = -6.4234945180302772e-19
+Pressure gradient source: uncorrected Ubar = 0.13349998709891192, pressure gradient = 2.6841315470696223e-05
+GAMG:  Solving for p, Initial residual = 0.010101520192572407, Final residual = 6.4682164154188993e-13, No Iterations 15
+time step continuity errors : sum local = 4.9468522930908932e-16, global = 1.0906841665606077e-21, cumulative = -6.4125876763646708e-19
+Pressure gradient source: uncorrected Ubar = 0.13349999494103446, pressure gradient = 2.6781964602208374e-05
+ExecutionTime = 0.52000000000000002 s  ClockTime = 1 s
+
+Courant Number mean: 0.30237758513670393 max: 0.51353479326691909
+Time = 1.6
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011293772976356123, Final residual = 8.9214517791333328e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060466165529376725, Final residual = 5.8756548859781045e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058013226616661001, Final residual = 4.8551649332962709e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999495566878, pressure gradient = 2.6820141374820488e-05
+GAMG:  Solving for p, Initial residual = 0.13982205837114253, Final residual = 6.3190130542907798e-13, No Iterations 34
+time step continuity errors : sum local = 4.6142322014249907e-16, global = -2.8082264808292047e-20, cumulative = -6.6934103244475914e-19
+Pressure gradient source: uncorrected Ubar = 0.1334999871135325, pressure gradient = 2.6879492642537405e-05
+GAMG:  Solving for p, Initial residual = 0.0099060623065036768, Final residual = 5.087732621502349e-13, No Iterations 14
+time step continuity errors : sum local = 3.8120242111662213e-16, global = -4.5528134652252229e-20, cumulative = -7.1486916709701139e-19
+Pressure gradient source: uncorrected Ubar = 0.13349999499771131, pressure gradient = 2.6819823186290013e-05
+ExecutionTime = 0.56999999999999995 s  ClockTime = 1 s
+
+Courant Number mean: 0.30239663392292354 max: 0.52581877296989721
+Time = 1.8
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011324484234931072, Final residual = 8.9743878658337066e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060457308392986381, Final residual = 5.8608859814143076e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058038265117462143, Final residual = 4.8039546901504925e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999499953852, pressure gradient = 2.6857668053245492e-05
+GAMG:  Solving for p, Initial residual = 0.1417749356616291, Final residual = 6.5059457018168644e-13, No Iterations 34
+time step continuity errors : sum local = 4.9254159769480538e-16, global = -2.0761907672714506e-19, cumulative = -9.2248824382415652e-19
+Pressure gradient source: uncorrected Ubar = 0.13349998709125138, pressure gradient = 2.6917520143928817e-05
+GAMG:  Solving for p, Initial residual = 0.0099916901949047166, Final residual = 3.5471913738741179e-13, No Iterations 14
+time step continuity errors : sum local = 3.0876424262862006e-16, global = -1.2766747967149643e-19, cumulative = -1.050155723495653e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999504281668, pressure gradient = 2.6857340512244195e-05
+ExecutionTime = 0.64000000000000001 s  ClockTime = 1 s
+
+Courant Number mean: 0.30241322548218486 max: 0.53128657994871664
+Time = 2
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.01135802144797958, Final residual = 9.0758762039027019e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060431828793942891, Final residual = 5.8583467444582666e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058074510476603509, Final residual = 4.7905724392650472e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999499482179, pressure gradient = 2.6895221188371092e-05
+GAMG:  Solving for p, Initial residual = 0.14094070804226361, Final residual = 9.9022607058283439e-13, No Iterations 33
+time step continuity errors : sum local = 7.7018508864902373e-16, global = -2.6537192753668048e-19, cumulative = -1.3155276510323335e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998716163988, pressure gradient = 2.6954505036837664e-05
+GAMG:  Solving for p, Initial residual = 0.0099236531135598657, Final residual = 8.9462183523718415e-13, No Iterations 14
+time step continuity errors : sum local = 7.3992053698557868e-16, global = -4.2800496242600997e-19, cumulative = -1.7435326134583433e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999503531099, pressure gradient = 2.6894914754108687e-05
+ExecutionTime = 0.69999999999999996 s  ClockTime = 1 s
+
+Courant Number mean: 0.30244450060613431 max: 0.52848851925848972
+Time = 2.2
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011387107002965521, Final residual = 9.1318744839789919e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060400699404477155, Final residual = 5.9396143877240679e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058118321968097596, Final residual = 4.8305274906559622e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.1334999949631627, pressure gradient = 2.6933035180746016e-05
+GAMG:  Solving for p, Initial residual = 0.14273639958219558, Final residual = 8.487326565353988e-13, No Iterations 34
+time step continuity errors : sum local = 6.7686002764696559e-16, global = -2.8034882868829246e-19, cumulative = -2.0238814421466359e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998691567314, pressure gradient = 2.6993941205051455e-05
+GAMG:  Solving for p, Initial residual = 0.0099471814213778331, Final residual = 4.7763185438984056e-13, No Iterations 15
+time step continuity errors : sum local = 4.1553477172363051e-16, global = -2.5810704061599288e-19, cumulative = -2.281988482762629e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999500138229, pressure gradient = 2.6932745922398775e-05
+ExecutionTime = 0.77000000000000002 s  ClockTime = 1 s
+
+Courant Number mean: 0.30247594296166902 max: 0.51627868547883804
+Time = 2.4
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011414008282773168, Final residual = 9.2062566611190637e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060387511922021762, Final residual = 6.0908441272620945e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.05815550390628705, Final residual = 4.8783978753645274e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999490379408, pressure gradient = 2.6971315851641547e-05
+GAMG:  Solving for p, Initial residual = 0.14169262514949857, Final residual = 5.8653305448558445e-13, No Iterations 32
+time step continuity errors : sum local = 4.7657832868719873e-16, global = -6.6143676334490655e-19, cumulative = -2.9434252461075354e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998714982014, pressure gradient = 2.7030000730189974e-05
+GAMG:  Solving for p, Initial residual = 0.0098378643969501793, Final residual = 5.9753702446042479e-13, No Iterations 16
+time step continuity errors : sum local = 4.9030139985775925e-16, global = -5.1753620536405988e-19, cumulative = -3.4609614514715954e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999493854472, pressure gradient = 2.6971052846180831e-05
+ExecutionTime = 0.82999999999999996 s  ClockTime = 1 s
+
+Courant Number mean: 0.30249559741132637 max: 0.52797567589620065
+Time = 2.6
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011442585637184619, Final residual = 9.305204865293363e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060400668287180777, Final residual = 6.2611620618675168e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058178291727628818, Final residual = 4.9320390070222806e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999481949396, pressure gradient = 2.7010260889174614e-05
+GAMG:  Solving for p, Initial residual = 0.14169114085519716, Final residual = 6.6809538049298455e-13, No Iterations 32
+time step continuity errors : sum local = 5.5206952620880588e-16, global = -5.6377351297472683e-19, cumulative = -4.0247349644463222e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998670739904, pressure gradient = 2.7071656313272262e-05
+GAMG:  Solving for p, Initial residual = 0.0097783176356697112, Final residual = 7.1638340963153835e-13, No Iterations 16
+time step continuity errors : sum local = 6.4532500776075609e-16, global = -4.2702010050918902e-19, cumulative = -4.4517550649555111e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999485972311, pressure gradient = 2.7009956419619319e-05
+ExecutionTime = 0.89000000000000001 s  ClockTime = 1 s
+
+Courant Number mean: 0.30251379207220663 max: 0.5340213472484171
+Time = 2.8
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011473198907070178, Final residual = 9.377111638238526e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060375790247876662, Final residual = 6.3966253160483783e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058182216932357901, Final residual = 5.0031561384415317e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999470415891, pressure gradient = 2.7050037431505605e-05
+GAMG:  Solving for p, Initial residual = 0.14292117184822434, Final residual = 7.8317656385001928e-13, No Iterations 35
+time step continuity errors : sum local = 6.5970204423230746e-16, global = -4.8347687303618816e-19, cumulative = -4.935231937991699e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998682900255, pressure gradient = 2.7109639717485535e-05
+GAMG:  Solving for p, Initial residual = 0.0098837241399898929, Final residual = 7.1053665147258647e-13, No Iterations 16
+time step continuity errors : sum local = 6.464444656996075e-16, global = -5.7324800869163606e-19, cumulative = -5.5084799466833352e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999472741103, pressure gradient = 2.7049861450282064e-05
+ExecutionTime = 0.94999999999999996 s  ClockTime = 1 s
+
+Courant Number mean: 0.30254191400381236 max: 0.5317483688141853
+Time = 3
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011499731116054566, Final residual = 9.3533717859972616e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060378985979960303, Final residual = 6.5104633762543756e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058194659781550598, Final residual = 5.1001169632611339e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999459482803, pressure gradient = 2.7090770102179424e-05
+GAMG:  Solving for p, Initial residual = 0.14303463204186331, Final residual = 9.4995400010609631e-13, No Iterations 34
+time step continuity errors : sum local = 8.0942152810245511e-16, global = -5.0674062466072103e-19, cumulative = -6.0152205713440566e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998661443988, pressure gradient = 2.7151169090867117e-05
+GAMG:  Solving for p, Initial residual = 0.0097325368546949224, Final residual = 7.6037533883528587e-13, No Iterations 16
+time step continuity errors : sum local = 7.0171150756206624e-16, global = -5.1251071608140343e-19, cumulative = -6.5277312874254596e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999462228801, pressure gradient = 2.7090562273322906e-05
+ExecutionTime = 1.02 s  ClockTime = 1 s
+
+Courant Number mean: 0.30257161284633266 max: 0.51995844301836591
+Time = 3.2
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011521571325339888, Final residual = 9.2606404812660849e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060355511973127669, Final residual = 6.5536240388204456e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058283993407397677, Final residual = 5.178307709647596e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999444681215, pressure gradient = 2.7132591393131461e-05
+GAMG:  Solving for p, Initial residual = 0.1443592100110879, Final residual = 8.437776392552277e-13, No Iterations 34
+time step continuity errors : sum local = 7.2475048115796331e-16, global = -5.1212898256846792e-19, cumulative = -7.039860269993928e-18
+Pressure gradient source: uncorrected Ubar = 0.1334999864798922, pressure gradient = 2.7192888765052713e-05
+GAMG:  Solving for p, Initial residual = 0.0098996949070801546, Final residual = 8.9020599580576466e-13, No Iterations 16
+time step continuity errors : sum local = 8.1812908633655373e-16, global = -5.0760356015526146e-19, cumulative = -7.547463830149189e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999448925176, pressure gradient = 2.713227019035744e-05
+ExecutionTime = 1.0900000000000001 s  ClockTime = 1 s
+
+Courant Number mean: 0.30259428432968816 max: 0.5286906456307473
+Time = 3.4
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011550189406197257, Final residual = 9.1649753898264751e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060356338346225072, Final residual = 6.5483082139261821e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058325805774182976, Final residual = 5.2481553045312258e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999427270923, pressure gradient = 2.7175617107060171e-05
+GAMG:  Solving for p, Initial residual = 0.14175234865789038, Final residual = 9.3278089532475287e-13, No Iterations 33
+time step continuity errors : sum local = 8.0593201112254246e-16, global = -8.0338688631002037e-19, cumulative = -8.3508507164592087e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998613217007, pressure gradient = 2.7237228658905795e-05
+GAMG:  Solving for p, Initial residual = 0.0097138612197244251, Final residual = 4.1151602517626528e-13, No Iterations 17
+time step continuity errors : sum local = 3.8724819296541084e-16, global = -6.9542201130916658e-19, cumulative = -9.0462727277683759e-18
+Pressure gradient source: uncorrected Ubar = 0.13349999430518339, pressure gradient = 2.7175371326837042e-05
+ExecutionTime = 1.1499999999999999 s  ClockTime = 1 s
+
+Courant Number mean: 0.30261829837082632 max: 0.53534466691753635
+Time = 3.6
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011577339181052118, Final residual = 9.1170272280950417e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060328584261059491, Final residual = 6.44622045559604e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058288118064291662, Final residual = 5.2987150034414773e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.1334999941093058, pressure gradient = 2.7219955039617249e-05
+GAMG:  Solving for p, Initial residual = 0.14345754752572779, Final residual = 7.5614879589940618e-13, No Iterations 33
+time step continuity errors : sum local = 6.6067656987596991e-16, global = -7.2263651195610213e-19, cumulative = -9.7689092397244775e-18
+Pressure gradient source: uncorrected Ubar = 0.13349998610610464, pressure gradient = 2.7280527258949849e-05
+GAMG:  Solving for p, Initial residual = 0.0097781613587796922, Final residual = 8.5626383956127615e-13, No Iterations 16
+time step continuity errors : sum local = 8.0465422177233054e-16, global = -4.9928010694022518e-19, cumulative = -1.0268189346664703e-17
+Pressure gradient source: uncorrected Ubar = 0.13349999414185171, pressure gradient = 2.7219708715929382e-05
+ExecutionTime = 1.21 s  ClockTime = 1 s
+
+Courant Number mean: 0.30264524299070317 max: 0.5334430920191523
+Time = 3.8
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011604914948109966, Final residual = 9.0456078129481324e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060363293368133099, Final residual = 6.3049785474274229e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058307492816950537, Final residual = 5.3173986727041091e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999392430506, pressure gradient = 2.7265692775301461e-05
+GAMG:  Solving for p, Initial residual = 0.14494163722030165, Final residual = 8.7252358774895214e-13, No Iterations 34
+time step continuity errors : sum local = 7.6799663408706949e-16, global = -6.3686622661878366e-19, cumulative = -1.0905055573283486e-17
+Pressure gradient source: uncorrected Ubar = 0.13349998599660823, pressure gradient = 2.7325693760372782e-05
+GAMG:  Solving for p, Initial residual = 0.0096950461688424423, Final residual = 4.4498514892449944e-13, No Iterations 17
+time step continuity errors : sum local = 4.2483650842506805e-16, global = -7.7116944222199926e-19, cumulative = -1.1676225015505486e-17
+Pressure gradient source: uncorrected Ubar = 0.13349999395545054, pressure gradient = 2.7265457049941965e-05
+ExecutionTime = 1.27 s  ClockTime = 1 s
+
+Courant Number mean: 0.30266810870412753 max: 0.52205918829523557
+Time = 4
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 0.011627236878248499, Final residual = 8.9371464923089116e-13, No Iterations 9
+smoothSolver:  Solving for Uy, Initial residual = 0.060379571649807458, Final residual = 6.2188558750039185e-13, No Iterations 10
+smoothSolver:  Solving for Uz, Initial residual = 0.058379295013041045, Final residual = 5.2798198099714554e-13, No Iterations 10
+Pressure gradient source: uncorrected Ubar = 0.13349999373218552, pressure gradient = 2.7312895406712296e-05
+GAMG:  Solving for p, Initial residual = 0.14610123123189644, Final residual = 6.1215574115319113e-13, No Iterations 32
+time step continuity errors : sum local = 5.4257494908503421e-16, global = -4.4163503776450543e-19, cumulative = -1.2117860053269992e-17
+Pressure gradient source: uncorrected Ubar = 0.13349998583441325, pressure gradient = 2.7372670203689849e-05
+GAMG:  Solving for p, Initial residual = 0.0098197428911464997, Final residual = 7.8436889721584758e-13, No Iterations 16
+time step continuity errors : sum local = 7.401910697032969e-16, global = -6.4081449409934868e-19, cumulative = -1.275867454736934e-17
+Pressure gradient source: uncorrected Ubar = 0.1334999937792849, pressure gradient = 2.7312538932028255e-05
+ExecutionTime = 1.3899999999999999 s  ClockTime = 1 s
+
+End
+
+Finalising parallel run

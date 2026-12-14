@@ -1,0 +1,80 @@
+== 475-X-of-native-eval2-m2 slot X start 2026-12-13T23:36:43Z load 0.02
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam: OK
+/home/aniruddhs/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so: OK
+defa82e bench(openfoam): run_baseline.sh DECOMP_N per-NP map ("4=2 1 2,2=2 1 1") for the tuned serie
+52785b5 kb+docs(report): A-052 V(1,1)x2 multigrid probe (config only; a052-mg-v11x2-probe): x16 step
+Opt: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+OptNative: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/lib/libfiniteVolume.so
+== (1a) control: Opt vs Opt, the original 20-step settings 2026-12-13T23:36:44Z
+a058-ctlA rc=0
+  a058-ctlA: # run_baseline: set system/controlDict: writeInterval = 20
+  a058-ctlA: # run_baseline: set system/controlDict: writePrecision = 17
+  a058-ctlA: # run_baseline: set system/controlDict: writeFormat = ascii
+  a058-ctlA: # run_baseline: set system/controlDict: writeCompression = off
+a058-ctlB rc=0
+  a058-ctlB: # run_baseline: set system/controlDict: writeInterval = 20
+  a058-ctlB: # run_baseline: set system/controlDict: writePrecision = 17
+  a058-ctlB: # run_baseline: set system/controlDict: writeFormat = ascii
+  a058-ctlB: # run_baseline: set system/controlDict: writeCompression = off
+a058-tight-Opt rc=0
+  a058-tight-Opt: # run_baseline: set system/controlDict: writeInterval = 20
+  a058-tight-Opt: # run_baseline: set system/controlDict: writePrecision = 17
+  a058-tight-Opt: # run_baseline: set system/controlDict: writeFormat = ascii
+  a058-tight-Opt: # run_baseline: set system/controlDict: writeCompression = off
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/p/tolerance = 1e-12
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/p/relTol = 0
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/pFinal/tolerance = 1e-12
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/pFinal/relTol = 0
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/tolerance = 1e-12
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/relTol = 0
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/tolerance = 1e-12
+  a058-tight-Opt: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/relTol = 0
+a058-tight-OptNative rc=0
+  a058-tight-OptNative: # run_baseline: set system/controlDict: writeInterval = 20
+  a058-tight-OptNative: # run_baseline: set system/controlDict: writePrecision = 17
+  a058-tight-OptNative: # run_baseline: set system/controlDict: writeFormat = ascii
+  a058-tight-OptNative: # run_baseline: set system/controlDict: writeCompression = off
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/p/tolerance = 1e-12
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/p/relTol = 0
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/pFinal/tolerance = 1e-12
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/pFinal/relTol = 0
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/tolerance = 1e-12
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)"/relTol = 0
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/tolerance = 1e-12
+  a058-tight-OptNative: # run_baseline: set system/fvSolution: solvers/"(U|k|nuTilda)Final"/relTol = 0
+(1a) Opt vs Opt, time 4: 60000 cells, max|dU| 0.000e+00, bitwise identical: True (rule: identical: PASS)
+(1b) tight tolerances, Opt vs OptNative, time 4: 60000 cells, max|dU| 1.080e-13, max|U| 0.1927, ratio 5.602e-13 (rule <= 1e-8: PASS); bitwise identical: False
+a058-tight-Opt: max iterations per solve 40
+a058-tight-OptNative: max iterations per solve 38
+== (2) paired timing 2026-12-13T23:36:59Z
+-- Opt x16 blk 1 23:36:59 load 0.38 pkg 39 C
+-- OptNative x16 blk 2 23:39:59 load 0.95 pkg 36 C
+-- OptNative x16 blk 3 23:43:28 load 0.64 pkg 36 C
+-- Opt x16 blk 4 23:46:57 load 0.78 pkg 36 C
+-- Opt stock blk 1 23:50:27 load 0.68 pkg 36 C
+-- OptNative stock blk 2 23:51:23 load 0.97 pkg 37 C
+-- OptNative stock blk 3 23:52:50 load 0.74 pkg 36 C
+-- Opt stock blk 4 23:54:16 load 0.71 pkg 36 C
+x16 np 4 Opt: s/step [0.89842, 0.89579, 0.89526, 0.89316, 0.89474, 0.89526], median 0.89526
+x16 np 4 OptNative: s/step [0.89263, 0.89263, 0.89158, 0.89105, 0.89421, 0.89263], median 0.89263
+PAIRED x16 np 4: native / Opt = 0.9971
+stock np 4 Opt: s/step [0.02698, 0.02671, 0.02659, 0.02669], median 0.02670
+stock np 4 OptNative: s/step [0.02671, 0.02686, 0.02674, 0.02679], median 0.02676
+PAIRED stock np 4: native / Opt = 1.0023
+== (3) accuracy 2026-12-13T23:54:42Z
+acc run rc=0
+== native: Re_tau 346.27 346.62 346.45, max Co 0.839404
+urms+_peak_y+          17.9909
+Re_tau                346.4451
+Re_tau_rel_err          0.1229
+sigma_U+                0.0018
+sigma_urms+             0.0125
+sigma_vrms+             0.0104
+sigma_wrms+             0.0088
+sigma_uv+               0.0135
+avg window [tau]          20.8
+(DNS Re_tau from file: 392.24)
+(matplotlib not available: no plots)
+wrote /home/aniruddhs/bespoke-solvers/results/of-native-eval2-m2/extra-native/cmp/errors.json
+end 2026-12-14T00:05:30Z
+== 475-X-of-native-eval2-m2 end 2026-12-14T00:05:30Z rc=0

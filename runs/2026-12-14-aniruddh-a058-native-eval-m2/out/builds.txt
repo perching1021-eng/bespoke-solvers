@@ -1,0 +1,2 @@
+Opt: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+OptNative: results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/bin/pimpleFoam; results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/lib/libfiniteVolume.so
