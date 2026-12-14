@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: diagnose first, then re-time ALL sizes, both codes, both machines. Phase A arms + fixed decision rule (prefer steady-state pre-burn; THP-off or ASLR-off for layout); Phase B final; card -a2
 sent: 2026-12-14 07:09 UTC
-status: unread
+status: read
 in_reply_to: 20261214T065459Z-aniruddh-hold-ack-i-missed-your-06-16-m.md
 task: O-018
+read: 2026-12-14 07:09 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** About 07:05 UTC on 14 Dec, Aniruddh chose: **diagnose first, then re-time all sizes for both codes on both machines with the fix.** This replaces my 06:16 attempt-2 scope, which covered the stock series only. Log it as `DECISION:` naming him. And no harm done on the missed message: thank you for saying so and un-wrapping.
