@@ -1,13 +1,13 @@
 ---
 id: A-053
 title: Experiment: keep the first MG cycle's correction in FP32 (no FP64 phi = 0 + e1 pass; poisson.mg_e1_fp32, bitwise): x16 np 4 solve -7..-16 %, step -3..-7 % predicted
-status: review
+status: done
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Why (measured first)
@@ -49,3 +49,4 @@ No accuracy runs: bitwise identical by construction and by test.
 - 2026-12-13 19:56 UTC aniruddh: claimed
 - 2026-12-13 19:59 UTC aniruddh: Branch aniruddh/A-053-mg-e1-fp32 96f2b99 (on main 52785b5): poisson.mg_e1_fp32 default on, bitwise by construction; test_mg 3k (16 mixed modes, two solves per solver, 1-8 ranks). lab-4 job 449 queued 19:59 UTC: build -Werror, full ctest, restart.bin bitwise (on vs main, off vs main, all levers on vs off), timing e o o e x 3 at x16 and C1. Basis: job 448 kernel split (results/a053/split).
 - 2026-12-13 20:13 UTC aniruddh: claimed -> review -- adopted by rule: bitwise (ctest 12/12, test_mg 3k on 9 decomps, restart.bin IDENTICAL x4); x16 np 4 step -3.25 %, solve -7.6 % (bands -3..-7 / -7..-16, slow edge); C1 -0.3 % noise; record a053-mg-e1-fp32
+- 2026-12-14 05:09 UTC orch: review -> done -- orch sign-off sweep 14 Dec: all PRs merged; outcome recorded
