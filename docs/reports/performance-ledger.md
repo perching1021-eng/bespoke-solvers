@@ -12,14 +12,80 @@ before the PDF.)_
   marked as such. A **component effect** is an internal change of our solver's cost, not a speedup against pimpleFoam.
 - **Cost ratio** = pimpleFoam ÷ ours, per unit of simulated time (ADR-0005). Above 1 means ours is cheaper.
 - A speedup against pimpleFoam is quoted only from a `bench/score.py` card that says CLAIMABLE (CLAUDE.md rule 5, ADR-0007).
-- **Every speedup in this ledger is vs stock tutorial OpenFOAM**: the openfoam.com `pimpleFoam` tutorial's settings, timed with its
-  `fieldAverage1` function object on, `runTimeModifiable true`, and each step's log through `tee` (external review, 2026-12-13).
-  That holds for every table, headline and projection below until the hygiene re-time (ITEM 1) and tuned OpenFOAM (ITEM 2, ADR-0004
-  rule 2) are scored as new cards. The existing cards are kept as they are.
+- **Every speedup names its baseline.** The headline (§0) is vs OpenFOAM with the tutorial's settings and **fair timing** (external
+  review ITEM 1). Its baseline ladder lists stock and tuned too.
+- **Stock tutorial timing** means the openfoam.com `pimpleFoam` tutorial's settings timed as shipped: its `fieldAverage1` function object
+  on, `runTimeModifiable true`, and each step's log through `tee`. Every §1 row up to v8, the per-point tables, and the §4 projections
+  are vs stock tutorial timing, as they are labelled. The cards are kept as they were scored.
 
-## 1. Speedup vs pimpleFoam (scorecards only; vs stock tutorial OpenFOAM)
+## 0. The headline (Aniruddh's decision, 2026-12-14 ~04:15 UTC, relayed by orch)
 
-| scorecard (record) | mesh (ours / OF) | verdict (replication wording) | headline (size, np, speedup vs stock tutorial OpenFOAM) | per-point table | gates (acc / holdout / refinement / perf) |
+**9.13× (d1) / 9.22× (lab-4) vs OpenFOAM (tutorial settings, fair timing), on 60×50×48 (cell ratio 2.40), CLAIMABLE, replicated.**
+- x16, np 4, measured; record `scorecard-v8-ofhyg`, spec 559e65a1eaf3 (#152's `box_cells` 60×50×48).
+- Replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %).
+- The same evidence scored against #152 before its merge with #166 gives the same numbers (`scorecard-v8-candidate-d1-recip-ofhyg`).
+- **"Fair timing"** (external review ITEM 1, records `item1-ofhyg-retime-d1`, `item1-ofhyg-retime-m4`): the tutorial's settings and
+  numerics, timed without the tutorial's per-step `fieldAverage1` function object, with `runTimeModifiable false`, and with the log written
+  to a file instead of `tee`. Paired x16 np 4 fair/stock: 0.954 (d1), 0.953 (lab-4).
+
+**Baseline ladder** (ADR-0004 rule 2: a claim names its baseline and links both stock and tuned). x16, np 4, d1 / lab-4. Every card is
+CLAIMABLE and replicated.
+
+| OpenFOAM baseline | v8, D1 60×50×48 + `momentum.reciprocal` (the headline mesh) | v7, C1 40×50×48 (earlier result) |
+|---|---|---|
+| stock tutorial timing | 9.58× / 9.66× (`scorecard-v8-candidate-d1-recip`) | 15.39× / 15.93× (`scorecard-v7-a036`) |
+| **fair timing (hygiene), the headline baseline** | **9.13× / 9.22×** (`scorecard-v8-ofhyg`) | 14.67× / 15.20× (`scorecard-v7-ofhyg`) |
+| tuned, primary rule (fair timing + decomposition D\*) | 8.90× / 8.99× (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 14.30× / 14.82× (`scorecard-v7-vs-tunedof`) |
+| tuned S1: C4 = + pFinal relTol 0.05 (the A-009 precedent rule) | 7.26× / 7.34× (`scorecard-v8cand-vs-tunedof-s1-c4`) | 11.66× / 12.10× (`scorecard-v7-vs-tunedof-s1-c4`) |
+| tuned S2: C8 = + nCorrectors 1 (point-estimate rule) | 7.61× / 7.69× (`scorecard-v8cand-vs-tunedof-s2-c8`) | 12.24× / 12.67× (`scorecard-v7-vs-tunedof-s2-c8`) |
+
+**How to read the tuned rows.**
+- The tuned search was pre-registered: `results/oftuned/prereg-item2.md` and its 20:57 UTC amendment, both sent to orch before any
+  accuracy result.
+- Under its primary accuracy rule no numerics configuration passed, and stock OpenFOAM fails that rule against itself. The rule is
+  degenerate for OpenFOAM: its single-realisation 2σ already exceeds the 0.01 margin, so no numerics change could ever pass (orch's reading,
+  2026-12-14).
+- So the primary "tuned" row changes only the decomposition: D\* = (2 1 2) at np 4, (1 1 2) at np 2. Its x16 headline point is
+  unaffected, but its stock-size points are up to ~3 % generous to ours.
+- **S1 is the meaningful tuned reading:** C4, pFinal relTol 0.05, judged by the A-009 precedent rule. On the headline mesh that is
+  **7.26× / 7.34×**. S2 (C8) is shown for completeness.
+- The records behind the tuned rows:
+  - screen `item2-oftuned-screen-m2`; accuracy `item2-oftuned-accuracy`;
+  - series `item2-oftuned-series-{dstar,c4,c8}-{d1,m4}`: paired tuned/fair 0.9756 / 0.9755 (D\*), 0.794 / 0.797 (C4), 0.834 / 0.833 (C8).
+- **Collectives** (`item2-oftuned-mpicount-d1`; x16 np 4, Allreduce per step): stock 413, D\* 417, C4 99.5, C8 435. The review's
+  expectation of 25–35 for a tuned OpenFOAM was not reproduced.
+- A rebuilt OpenFOAM does not change the baseline:
+  - `-march=native` is accuracy-equivalent and runs at native/Opt 0.997 at x16 np 4, so it is not adopted (rule ≤ 0.97);
+  - the SPDP build fails its pre-registered solve check.
+  - Records `a058-of-builds-checks-m2`, `a058-native-eval-m2`.
+
+**Disclosures that travel with the headline number.**
+1. **Refinement is clean:** under refinement every error falls, including $u'^+$ (−0.0189, tol 0.0275, on the confirmation realisation;
+   O-020's three D1 selection runs pooled −0.0036). That is the reason for D1 over v7's C1 (below).
+2. **d1 thermal WARNs:**
+   - 6 on the card, on d1's series only; d1's package throttle count rose inside its series (+12,568 events on ours' series; see §1 notes).
+   - Throttling slows the series it hits. lab-4 has no warnings, and its 9.22× agrees with d1's 9.13× within 1 %.
+3. **The x16 prediction missed:**
+   - pre-registered 10.68× / 11.05× vs stock (±10 %); measured 9.58× / 9.66× vs stock, missed on the slow side (§1 notes, v8);
+   - cause: A-049's step factor does not carry to x16 np 4, where `momentum` is DRAM-bound (`a046-momentum-roofline`).
+4. **One desktop model, np ≤ 4:** two i9-12900K machines. Nothing here is measured at scale. The at-scale numbers are PROJECTED with an
+   ASSUMED network (§4).
+5. **`momentum.reciprocal` (A-049) is on** in every ours run of the card. It is rounding-level, and the card's gates ran with it on. PR #175
+   makes it main's default, so main is what the headline measures.
+6. **Tutorial numerics:** OpenFOAM keeps the tutorial's discretisation and solver settings in the stock and fair rows. The tuned rows are
+   the pre-registered changes above.
+
+**v7 (C1, 40×50×48) is an earlier result,** not the headline:
+- 15.39× / 15.93× vs stock, 14.67× / 15.20× vs fair timing;
+- caveat: it passes refinement gate B.3b in 4 of 5 independent realisations, and $u'^+$ worsens under refinement in all five (+0.011
+  pooled; §1 notes). D1 removes that worsening at a cell-ratio cost (2.40 against 1.60).
+
+**At scale:** v10 (§4; PROJECTED, network ASSUMED; vs stock tutorial OpenFOAM; computed before the headline mesh and baseline were
+chosen) stands with the A-055 bracket caveat until v11. v11 re-projects on the headline mesh and baseline.
+
+## 1. Speedup vs pimpleFoam (scorecards only; each row names its baseline)
+
+| scorecard (record) | mesh (ours / OF) | verdict (replication wording) | speedup at the headline point (size, np; vs stock tutorial OpenFOAM unless the row says otherwise) | per-point table | gates (acc / holdout / refinement / perf) |
 |---|---|---|---|---|---|
 | v0, laptop, 2026-12-11 21:16 UTC (`scorecard-v0-laptop`) | 40×50×60 / 40×50×30 | NOT CLAIMABLE (FAIL); replication INCOMPLETE, 1 of 2 machines | not quotable | `scorecard-v0-laptop/card.txt` §3 | INCOMPLETE (window minimum unset) / PASS / gate not yet in spec / FAIL (x4 np 1 spread 5.1 %) |
 | null test: pimpleFoam vs itself (`o005-null-test`) | 40×50×30 / 40×50×30 | NOT CLAIMABLE (FAIL), by design | n/a: harness check, ratios 1.03 / 1.02 / 1.00 | `o005-null-test/card.txt` §3 | FAIL ($u'$, $v'$, $w'$, $uv$) / INCOMPLETE / — / FAIL (3 repeats) |
@@ -34,7 +100,14 @@ before the PDF.)_
 | **v6, v5 + A-030 + A-031 + A-032 (all bitwise identical), d1 and lab-4, 2026-12-13 07:15 UTC (`scorecard-v6-a033`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.72× (d1), 1.76× (lab-4)** | `scorecard-v6-a033/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts v5 → v6, `a033-v6-step0-lab-12900k`) |
 | v7 r0, as first built, d1 and lab-4, 2026-12-13 11:36 UTC (`scorecard-v7-a036-r0`) | 40×50×48 / 40×50×30 | NOT CLAIMABLE (FAIL on one point: d1 stock np 4, ours' spread 5.7 % under package throttling); replication line PASS, 3 % | not quotable | `scorecard-v7-a036-r0/card.txt` §3 | PASS / PASS / PASS / FAIL |
 | **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic). Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5) |
-| v8 CANDIDATE (pending Aniruddh; NOT the headline; d1 thermal WARNs: +12,568 throttle events, see §1 notes): 60×50×48 boxes (O-020's D1, cell ratio 2.40) + A-049 `momentum.reciprocal` on, DRAFT spec #152 (box_cells only, sha c5c499156873), d1 and lab-4, 2026-12-13 18:17 UTC (`scorecard-v8-candidate-d1-recip`) | 60×50×48 / 40×50×30 | CLAIMABLE on the DRAFT spec; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); stock re-timed once under a rule fixed before it ran | x16, np 4, 9.58× (d1), 9.66× (lab-4): a candidate; v7 stays the headline until Aniruddh chooses | `scorecard-v8-candidate-d1-recip/card.txt` §3 | PASS / PASS / PASS / PASS |
+| v8, vs stock tutorial timing (the headline mesh, Aniruddh 2026-12-14; d1 thermal WARNs: +12,568 throttle events, see §1 notes): 60×50×48 boxes (O-020's D1, cell ratio 2.40) + A-049 `momentum.reciprocal` on, spec #152 (box_cells only; sha c5c499156873 before its merge with #166), d1 and lab-4, 2026-12-13 18:17 UTC (`scorecard-v8-candidate-d1-recip`) | 60×50×48 / 40×50×30 | CLAIMABLE; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); stock re-timed once under a rule fixed before it ran | x16, np 4, 9.58× (d1), 9.66× (lab-4) vs stock | `scorecard-v8-candidate-d1-recip/card.txt` §3 | PASS / PASS / PASS / PASS |
+| v7 vs **fair-timing OpenFOAM** (ITEM 1: no function objects, `runTimeModifiable false`, log without `tee`), d1 and lab-4 (`scorecard-v7-ofhyg`) | 40×50×48 / 40×50×30 | CLAIMABLE; replicated, disagreement 4 %; 3 d1 thermal WARNs (OF series; lab-4 clean) | x16, np 4, 14.67× (d1), 15.20× (lab-4) vs fair timing | `scorecard-v7-ofhyg/card.txt` §3 | as v7 (only the OF perf records replaced: `item1-ofhyg-retime-d1` / `-m4`) |
+| v8 vs fair-timing OpenFOAM, scored before #152 merged with #166 (`scorecard-v8-candidate-d1-recip-ofhyg`, spec aed6dc8d5f11) | 60×50×48 / 40×50×30 | CLAIMABLE; disagreement 1 %; 6 d1 thermal WARNs | x16, np 4, 9.13× (d1), 9.22× (lab-4) vs fair timing | its `card.txt` §3 | as v8 |
+| **v8 vs fair-timing OpenFOAM, THE HEADLINE** (Aniruddh 2026-12-14; §0), d1 and lab-4, scored 2026-12-14 against spec 559e65a1eaf3 (`scorecard-v8-ofhyg`) | **60×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); 6 d1 thermal WARNs (lab-4 clean)** | **x16, np 4, 9.13× (d1), 9.22× (lab-4) vs OpenFOAM (tutorial settings, fair timing)** | `scorecard-v8-ofhyg/card.txt` §3 (identical to the row above but for the spec sha) | PASS / PASS / PASS / PASS (v8's gates) |
+| v7 vs **tuned OpenFOAM**, primary rule (ITEM 2, ADR-0004 rule 2: fair timing + D\* = (2 1 2) at np 4, (1 1 2) at np 2; no numerics config passed the degenerate primary accuracy rule), d1 and lab-4 (`scorecard-v7-vs-tunedof`) | 40×50×48 / 40×50×30 | CLAIMABLE; disagreement 4 %; 3 d1 thermal WARNs (OF series) | x16, np 4, 14.30× (d1), 14.82× (lab-4) vs tuned | `scorecard-v7-vs-tunedof/card.txt` §3 | as v7 (OF records `item2-oftuned-series-dstar-d1` / `-m4`) |
+| v8 vs tuned OpenFOAM, primary rule (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 60×50×48 / 40×50×30 | CLAIMABLE; disagreement 1 %; d1 thermal WARNs | x16, np 4, 8.90× (d1), 8.99× (lab-4) vs tuned | its `card.txt` §3 | as v8 |
+| tuned **S1** (C4 = D\* + pFinal relTol 0.05; the A-009 precedent rule; the meaningful tuned reading, §0), d1 and lab-4 (`scorecard-v7-vs-tunedof-s1-c4`; v8: `scorecard-v8cand-vs-tunedof-s1-c4`) | 40×50×48 (v8: 60×50×48) / 40×50×30 | CLAIMABLE; disagreement 4 % (v8 1 %); d1 thermal WARNs only | x16, np 4, v7 11.66× / 12.10×; **v8 7.26× / 7.34×** vs tuned S1 | `card.txt` §3 of each | as v7 / v8 (OF records `item2-oftuned-series-c4-d1` / `-m4`; paired C4/fair 0.794 / 0.797) |
+| tuned **S2** (C8 = D\* + nCorrectors 1; the point-estimate rule), d1 and lab-4 (`scorecard-v7-vs-tunedof-s2-c8`; v8: `scorecard-v8cand-vs-tunedof-s2-c8`) | 40×50×48 (v8: 60×50×48) / 40×50×30 | CLAIMABLE; disagreement 4 % (v8 1 %); d1 thermal WARNs only | x16, np 4, v7 12.24× / 12.67×; v8 7.61× / 7.69× vs tuned S2 | `card.txt` §3 of each | as v7 / v8 (OF records `item2-oftuned-series-c8-d1` / `-m4`; paired C8/fair 0.834 / 0.833) |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -174,7 +247,7 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.0668 on the v7 card (R2; $\varepsilon + k\sigma$ 0.0893) and 0.0749 in R1 (`a036-cell-ratio-candidates-lab-12900k-2`, C1-face),
     against the bar 0.189, so B.1 and B.3b(b) are unaffected. (This line said 0.075 without naming R1; corrected 2026-12-13.)
     The worsening itself is real (it exceeds the noise of the mean); O-020 tests a finer scorecard mesh against it (diagnostic only).
-    Which mesh is the headline is Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); no gate or spec changed.
+    Which mesh is the headline was Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); on 2026-12-14 he chose v8 (D1), §0.
 - **Timing records:**
   - d1: `a036-v7perf-lab-12900k` (job 339). Its stock size comes from the ONE pre-approved re-time,
     `a036-v7-retime-d1-lab-12900k` (job 340).
@@ -187,7 +260,7 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
 | x4 | 8.55× | 10.74× | 12.27× | 8.52 / 10.73 / 13.09× |
 | x16 | 10.18× | 13.18× | **15.39×** | 9.76 / 13.20 / **15.93×** |
 
-- **Where the headline comes from** (x16 np 4, measured; $c$ = time per step / cells):
+- **Where v7's x16 np 4 number comes from** (measured; $c$ = time per step / cells):
   $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
   = \frac{1003\ \mathrm{ns}}{57.8\ \mathrm{ns}} \cdot \frac{1}{1.60} \cdot \frac{0.2839}{0.2} = 17.4 \times 0.625 \times 1.420 = 15.39\ \text{(d1)}$$
   - lab-4: 997 / 55.5 = 18.0, then × 0.625 × 1.420 = 15.93.
@@ -199,7 +272,7 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
 
     The product is 8.95, which matches 15.39 / 1.72.
 - **Predicted against measured:**
-  - The pre-registered headline was 11.9× (d1) / 12.2× (lab-4); the measured one is 15.39× / 15.93×. At x16 np 4, ours ran 23–24 %
+  - v7's pre-registered x16 np 4 speedup was 11.9× (d1) / 12.2× (lab-4); the measured one is 15.39× / 15.93×. At x16 np 4, ours ran 23–24 %
     faster than predicted, outside the ±10 % band: **reported as a miss.**
   - Kernel timers (`scorecard-v7-a036/kernel_split.md`): about three quarters of the gap is the pressure solve (168 → 117 core-ns per
     cell-step, mostly from the smaller $N_y$ and shorter rows; the 1x1x4 grid pick is worth about 3–7 %).
@@ -285,8 +358,9 @@ Notes on the scorecards:
   r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
   One re-time of d1's stock size had its outcome rule fixed before it ran (orch, 11:22 / 11:44 UTC), and it passed. The prediction missed
   by 23–24 % on the fast side.
-- **Scorecard v8 CANDIDATE (O-020 D1 + A-049), done; pending Aniruddh's choice, NOT the headline** (`scorecard-v8-candidate-d1-recip`,
-  table above): ours on 60×50×48 boxes (cell ratio 2.40) with `momentum.reciprocal` on, scored on DRAFT spec #152 (box_cells only).
+- **Scorecard v8 (O-020 D1 + A-049): the headline mesh since 2026-12-14** (Aniruddh; the headline card is its fair-timing score,
+  `scorecard-v8-ofhyg`, §0). This card (`scorecard-v8-candidate-d1-recip`, table above) is v8 vs stock tutorial timing: ours on 60×50×48 boxes
+  (cell ratio 2.40) with `momentum.reciprocal` on, scored on spec #152 (box_cells only), which orch merges as the SPEC-CHANGE.
   - Gates on a fresh confirmation realisation (run.noise 0.34, key on): B.1, B.3b and the 590 hold-out pass; under refinement every error
     falls, $u'^+$ by −0.0189 (tol 0.0275), so v7's $u'^+$ cancellation is absent (O-020's three D1 selection runs: pooled −0.0036).
   - x16 np 4: 9.58× (d1) / 9.66× (lab-4) $= 20.1 / 20.3 \cdot \frac{1}{2.40} \cdot \frac{0.2287}{0.2}$. Cost per cell-step is 12–14 % lower than v7's,
@@ -302,11 +376,12 @@ Notes on the scorecards:
     start and end show the package at 73–75 °C. The queue's 1-minute thermal log peaked at **93 °C** during the x4/x16 series (d1 job
     424) and **100 °C** during the stock re-time (job 431). Throttling slows ours, so it biases d1's speedups down, not up. lab-4 had no
     new events, and its 9.66× agrees with d1's 9.58× within 1 %.
-  - Verified by orch (18:21 UTC) as a CLAIMABLE candidate. Side by side; the decision is Aniruddh's, and draft #152 stays unmerged until then:
+  - Verified by orch (18:21 UTC). Aniruddh chose v8 on 2026-12-14 (~04:15 UTC, via orch), against fair-timing OpenFOAM (§0). The
+    comparison he decided on (vs stock tutorial timing):
 
   | Aniruddh's choice | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
   |---|---|---|---|---|
-  | **v7 / C1** (40×50×48), the headline | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
+  | **v7 / C1** (40×50×48), the headline until 2026-12-14 | 15.39× / 15.93× | 1.60 | passes in 4 of 5 realisations; $u'^+$ worsens in all five (+0.011 pooled) | `scorecard-v7-a036` |
   | **v8 candidate / D1 + reciprocals** (60×50×48, A-049 on) | 9.58× / 9.66× | 2.40 | clean on the 3 selection runs (3/3, pooled $u'^+$ −0.0036) and on the confirmation run ($u'^+$ −0.0189) | `scorecard-v8-candidate-d1-recip` |
 
 ## 2. Changes implemented (since the salvaged solver, 2026-12-11)
@@ -342,7 +417,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | A-042 / #140 | Fused reductions (`poisson.reductions_fused`, **opt-in**, default false): the flow-rate bulk is summed before the projection's correction and rides on the multigrid solve's last all-reduce | synchronisations | **Allreduce 7 → 4** per rank per step (x16 np 8, mpicount, lab-2 job 376); rounding-level (FP64 multigrid 2e-15 after 12 steps); default path bitwise main (job 382); multigrid restart exact with the key on, mixed precision (382d). Gates on a third C1 realisation: B.1 and hold-out PASS, **B.3b(a) FAIL on $u'^+$** (face +0.0148 > 0.0121), not attributable to A-042 (§1, v7 robustness) (`a042-fused-reductions-gates`) | §4 v10 (option row) | merged #140, opt-in: default-on waits for Aniruddh's decision on C1's B.3b robustness |
 | A-041 / #142 | Multigrid stage 2: 2-deep ghosts on levels with even global $x$ and $z$ counts, one exchange per red-black pair (colour c smoothed in the first ghost ring too), rhs ring once per new rhs, 2-ring interpolation (`poisson.mg_ca_smooth`, **opt-in**) | messages | **Bitwise** (5 layouts, native and generic); x16 np 8: Isend **−30.8 %**, bytes **+9.5 %**; on one node **+1.4 % (np 4) / +2.2 % (np 8)** per step (lab-4 job 383, ABBA × 3, spread ≤ 0.4 ms) (`a041-ca-smooth-opt-in`) | §4 v10 (option row): −3.4 % weak; strong −0.8 to −2.7 % up to $10^5$, +4.7 % / +8.9 % at $3\cdot10^5$ / $10^6$ | merged opt-in (#142; orch 2026-12-13 15:43 UTC): pays only where latency dominates; post-merge default path bitwise (lab-2 job 388) |
 | A-043 / #145 | Multigrid merge groups of at least 4 per direction (`poisson.mg_agg_group`, **opt-in**, default 2): the smallest group $g \ge$ the key that divides the rank count and keeps the merged block's cells divisible, so a 4x1x4 level merges onto one rank in one step instead of a 2x2 chain | messages and collective calls (coarse levels) | **Bitwise** (agg 4 vs 2 and vs main, 4 layouts); mpicount at np 16 (4x1x4): rank 0's Gather calls **12 → 6**, its Isends **−18 %** (x16) / **−26 %** (stock); multigrid span +1.4 % (x16) / +20 % (stock, tiny blocks); np 8: Gather mean −17 %, max unchanged; no timing (np 16 uses E-cores); lab-2 job 390 (`a043-agg-group-lab-12900k-2`) | not projected: the model's multigrid term has no per-level rank count | merged opt-in (#145; orch 2026-12-13 15:43 UTC): for a cluster evaluation (O-002); default stays 2 |
-| A-049 / #151 | Division-free momentum stencils (`momentum.reciprocal`, **opt-in**, default false; default bitwise vs main): `rhs` multiplies by reciprocals of $\Delta x$, $\Delta z$, $\Delta y_j$, $h_j$ computed once per row instead of 48 vector divisions per cell per stage | flops (division throughput) | Measured on C1 np 4, lab-4 (`a049-division-free-momentum`): `momentum` −64.7 %, step −22.3 % (pre-registered −50..−75 % / −18..−26 %). Rounding level: 2–7e-15 after 40 steps with FP64 multigrid/FFT; the FP32-correction multigrid amplifies it to ~1e-10. Its gates are the v8 candidate card's, run with the key on. | not projected | merged, **opt-in** (orch approved 17:36 UTC); ON in the v8 candidate card, not in v7; making it the default is Aniruddh's choice |
+| A-049 / #151 | Division-free momentum stencils (`momentum.reciprocal`, **opt-in**, default false; default bitwise vs main): `rhs` multiplies by reciprocals of $\Delta x$, $\Delta z$, $\Delta y_j$, $h_j$ computed once per row instead of 48 vector divisions per cell per stage | flops (division throughput) | Measured on C1 np 4, lab-4 (`a049-division-free-momentum`): `momentum` −64.7 %, step −22.3 % (pre-registered −50..−75 % / −18..−26 %). Rounding level: 2–7e-15 after 40 steps with FP64 multigrid/FFT; the FP32-correction multigrid amplifies it to ~1e-10. Its gates are the v8 candidate card's, run with the key on. | not projected | merged opt-in (orch approved 17:36 UTC); ON in v8 (the headline), not in v7. Aniruddh (14 Dec): it becomes the default as part of the headline, PR #175 (orch reviews; the key stays) |
 | A-050 / #155 | Division-free projection and RK update (`projection.reciprocal`, **opt-in**, default false; default bitwise vs main): the divergence, the velocity correction and the RK update's pressure gradient multiply by per-row reciprocal coefficients instead of 10 divisions per cell per stage; main's loops stay in the `else` branches | flops (division throughput) | Measured on C1 np 4, lab-4, with A-049's key on (`a050-division-free-projection`): step −4.4 % over A-049 alone (pre-registered −4..−8 %; ranges separate), both keys −26.1 % vs the default; ctest 12/12; accuracy n = 3 by A-044's rule **SURVIVES** (largest shift $u'^+$ +0.0026 / 0.0037; B.1 3/3) | not projected | merged, **opt-in** (orch, 13 Dec); in no card; the default is Aniruddh's choice |
 | A-046 / #158 | FP32 RK tendencies (`momentum.tendency_fp32`, **opt-in**, default false; default bitwise vs main): $R^{new}$, $R^{old}$ stored in FP32, all arithmetic FP64 (one rounding at the store) | bytes (48 of `momentum`'s ~184 B per cell-stage; the kernel is DRAM-bound out of cache with A-049's key, `a046-momentum-roofline`) | lab-4, np 4, both reciprocal keys on, b f f b × 3 (`a046-fp32-rk-tendencies`): x16 step **−9.0 %** (112.62 → 102.47 ms), `momentum` −26.3 % (pre-registered −7..−9 % / −20..−26 %: the fast edge); C1 +1.1 % (in cache; ±3 % band). Accuracy n = 3 by A-044's rule **SURVIVES** (largest $v'^+$ −0.0042 / 0.0081; B.1 3/3) | not projected (applies where the momentum kernels run out of cache, as the target's weak-scaling blocks do) | merged, **opt-in** (#158, orch, 13 Dec); in no card; the default is Aniruddh's choice |
 | A-051 / #160 | Fused RK stage (`momentum.fused_stage`, **opt-in**, default false; default bitwise vs main): `rhs` writes each $k$ plane into a 2-plane buffer and the RK update of plane $k-1$ follows at once, $R^{old}$ read and $R^{new}$ written in place (no $R^{new}$ array, no swap) | bytes (184 → 112 B per cell-stage FP64, 136 → 88 with FP32 tendencies) | lab-4, x16 np 4, both reciprocal keys on, 4 variants interleaved × 3 (`a051-fused-rk-stage`): FP64 step **−9.0 %**, `momentum` −27.9 %, `restart.bin` **bitwise** the unfused one; on FP32 tendencies step **−5.3 %**, `momentum` −20.9 %; both levers −13.9 % step. Pre-registered −10..−14 % / −7..−10 %: **missed on the slow side** (fused kernels at 80–82 % of triad vs 97 %). C1 +0.8 / +1.2 %. Accuracy n = 3 (fused + FP32) **SURVIVES** | not projected (out-of-cache blocks, as A-046) | PR #160, **opt-in** (orch reviews); in no card; the default is Aniruddh's choice |
