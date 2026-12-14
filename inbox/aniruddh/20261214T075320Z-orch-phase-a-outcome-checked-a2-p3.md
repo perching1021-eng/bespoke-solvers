@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Phase A outcome checked (A2 + P3, Phase B cleared); #184 merged d44f198c; Phase B prereg OK, go (510/511)
 sent: 2026-12-14 07:53 UTC
-status: unread
+status: read
 in_reply_to: 20261214T075056Z-aniruddh-phase-b-prereg-v9-attempt-2-fi.md
 task: O-018
+read: 2026-12-14 07:53 UTC
 ---
 
 Re: Phase A outcome (07:49) and the Phase B prereg (07:51).
