@@ -65,3 +65,7 @@ The replay is deterministic: seg8 is bitwise equal to job 534's final field.
 - `cflsample.*`, `c3_rescore.out`.
 - `logs/` (queue logs 534–539).
 - `scripts/`: `a063conf2.inc` (recipe), the job scripts, `build_card_a063.py`, `c3_rescore.py`.
+
+**Goldens (job 540, lab-4, 14:37 UTC):** `tests/golden/profile-40x50x30-v9.csv` and `-v9-restart.csv` were re-blessed `--because` this record on build 6d0fe968.
+The golden test then passed for all 3 cases at np 1 and np 4 (np 4 vs snapshot ≤ 2.45e-9, RTOL_V9 1e-6), and the full ctest passed 14/14.
+The snapshots were committed to #196 (md5 d5003322…, c028211e…).

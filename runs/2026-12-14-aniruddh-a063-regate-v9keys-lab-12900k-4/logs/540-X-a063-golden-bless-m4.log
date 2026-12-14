@@ -1,0 +1,26 @@
+== 540-X-a063-golden-bless-m4 slot X start 2026-12-14T14:37:14Z load 0.01
+6d0fe96 Merge aniruddh/A-066-retau-key (#201: case.re_tau_target accepted) into batch C so the D1-59
+wrote /home/aniruddhs/bespoke-solvers/results/wt-a063g/solvers/channel395/tests/golden/profile-40x50x30-v9.csv (4012 bytes)
+wrote /home/aniruddhs/bespoke-solvers/results/wt-a063g/solvers/channel395/tests/golden/profile-40x50x30-v9-restart.csv (4403 bytes)
+# golden: solver sources at 6d0fe96; blessed because a063-regate-v9keys-lab-12900k-4; grid sha256 7e3ba3f3111409d4; args -init laminar -noise 0.3 -dt 0.3 -steps
+info  default ranks=1: 
+PASS  golden default ranks=1
+info  default ranks=4: 
+PASS  golden default ranks=4
+info  v9 ranks=1: 
+PASS  golden v9 ranks=1
+info  v9 ranks=4: U: max |diff| / max|golden| = 5.04e-11 > 0; uu: max |diff| / max|golden| = 1.18e-09 > 0; vv: max |diff| / max|golden| = 2.26e-09 > 0; ww: max |diff| / max|golden| = 1.88e-09 > 0; uv: max |diff| / max|golden| = 2.21e-09 > 0; nut: max |diff| / max|golden| = 1.48e-09 > 0; u_tau 0.002832292684 vs golden 0.002832292736
+PASS  golden v9 ranks=4
+info  v9-restart ranks=1: 
+PASS  golden v9-restart ranks=1
+info  v9-restart ranks=4: U: max |diff| / max|golden| = 5.04e-11 > 0; uu: max |diff| / max|golden| = 1.31e-09 > 0; vv: max |diff| / max|golden| = 2.45e-09 > 0; ww: max |diff| / max|golden| = 2.12e-09 > 0; uv: max |diff| / max|golden| = 2.77e-09 > 0; nut: max |diff| / max|golden| = 1.63e-09 > 0; u_tau 0.002836552541 vs golden 0.002836552608
+PASS  golden v9-restart ranks=4
+golden (np 1 + np 4, 3 cases) rc=0
+== ctest 2026-12-14T14:37:19Z
+ctest rc=0
+100% tests passed out of 14
+ M solvers/channel395/tests/golden/profile-40x50x30-v9-restart.csv
+ M solvers/channel395/tests/golden/profile-40x50x30-v9.csv
+d5003322f1c6fb2eced42e8c5a728bc8  /home/aniruddhs/bespoke-solvers/results/a063golden/profile-40x50x30-v9.csv
+c028211edb57b6215942cbbbd13128a5  /home/aniruddhs/bespoke-solvers/results/a063golden/profile-40x50x30-v9-restart.csv
+== 540-X-a063-golden-bless-m4 end 2026-12-14T14:38:30Z rc=0
