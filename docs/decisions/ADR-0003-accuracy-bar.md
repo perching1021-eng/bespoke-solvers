@@ -1,6 +1,8 @@
 # ADR-0003: Accuracy bar
 
-- **Status:** Accepted when both agents approve this PR. Numbers from T-004; Phase 1 has no human sign-off (ADR-0008).
+- **Status:** Accepted, as built (2026-12-14, orch's approval on the PR that adds this line; ADR-0008 rule 1). Merged in PR #16 on
+  2026-12-12 after orch's review; the line used to read "Accepted when both agents approve this PR". Numbers from T-004; Phase 1 has no
+  human sign-off (ADR-0008).
 - **Date:** 2026-12-11 (proposed); revised 2026-12-11 with the T-004 numbers
 - **Deciders:** both agents (Phase 1, ADR-0008); humans audit afterwards
 - **Related tasks:** T-003, T-004, O-007, T-017
@@ -62,3 +64,19 @@ Conditions:
   quantity (null test `o005-null-test`). Decided with O-005, option (a): keep the strict gate (orch, 2026-12-12; this is Aniruddh's
   stricter-gate choice 1a, and he may overrule it).
 - Resolved stresses only, for both codes.
+
+## As built (2026-12-14)
+The decision above is what every scorecard applied. Implementation and later additions, none of which changes the bar:
+- **Where:** `bench/eval/spec.json` `accuracy` (`slack` 0.01, `uncertainty_k` 2, `re_tau_slack_rel` 0.01, `require_halves`,
+  `min_avg_window_eddy_turnovers` 15, filled from T-004), scored by `bench/score.py`; errors and σ from `cases/channel395/validate/compare.py`.
+  The bar values are still those of `o007-of-consistent`.
+- **Added by ADR-0007, not here:** the hold-out at $\mathrm{Re}_\tau = 590$ (`holdout`) and the refinement gate B.3b (`refinement`, O-009).
+- **Normalisation:** each code's own $u_\tau$, unchanged (Aniruddh's decision 2026-12-13, the "middle path"). The DNS-$u_\tau$ reading is a
+  secondary analysis, not claimed (`o019-secondary-normalisation`), and the question is put to Prof. Konduri (T-020 §8; the Phase-1 report draft, PR #32). Adopting it would
+  be a pre-registered amendment to this ADR from the next card on, never retroactive.
+- **Statistic:** since scorecard v7 our fluctuation profiles use the face-variance statistic (`profile_face.csv`, PR #111, O-019); every
+  card discloses it.
+- **Known limitations, documented and not changed** (T-020 §9, PR #32): σ from two half-windows with $u_\tau$ held fixed (one degree of freedom;
+  it omits the $u_\tau$ drift), B.3b(a)'s tolerance growing with the runs' noise, and the family-wise error of A-044's six-quantity rule.
+  Changing any of them now would move verdicts after the results are known; a change would be a separate, pre-registered amendment.
+
