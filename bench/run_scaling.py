@@ -7,6 +7,9 @@
 Placeholders in --cmd: {np} ranks, {threads} OpenMP threads per rank (also exported as OMP_NUM_THREADS),
 {out} a fresh output directory per run. Parsers: runjson (our solver's run.json in {out}),
 openfoam (ExecutionTime per step from the log on stdout), wall (external wall clock only).
+--pre-repeat CMD runs before EVERY repeat, untimed (same placeholders); its stdout and stderr go to {out}/clocks.txt. A non-zero exit
+is logged there and the repeat runs anyway. With --dry-run the hook still runs (its output is printed) and the timed command does not,
+so a hook can be checked without timing anything. Example: perf_channel395.sh COOL_EACH=1 (a cool-down before each repeat).
 Schema of record.json: docs/performance-methodology.md section 6. Stdlib only; matplotlib optional.
 """
 from __future__ import annotations
@@ -135,6 +138,7 @@ def main():
     ap.add_argument("--record", action="store_true", help="push the record to coord via collab.py run add")
     ap.add_argument("--timeout", type=float, default=3600)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--pre-repeat", default="", help="shell command run before every repeat, untimed; output to {out}/clocks.txt")
     ap.add_argument("--cells", type=float, help="problem size in cells (if the solver does not report it)")
     ap.add_argument("--mpicount", action="store_true",
                     help="LD_PRELOAD bench/mpicount/libmpicount.so: per-step MPI calls/bytes/time in the record")
@@ -163,10 +167,19 @@ def main():
             for r in range(a.repeats):
                 run_out = outdir / "runs" / f"np{np_}-t{th}-r{r}"
                 cmd = a.cmd.format(np=np_, threads=th, out=str(run_out))
+                pre = None
+                if a.pre_repeat:
+                    pre = subprocess.run(a.pre_repeat.format(np=np_, threads=th, out=str(run_out)), shell=True, cwd=ROOT,
+                                         text=True, capture_output=True, timeout=a.timeout)
+                    pre_txt = pre.stdout + pre.stderr + (f"pre-repeat rc={pre.returncode}\n" if pre.returncode else "")
                 if a.dry_run:
+                    if pre is not None:
+                        print(pre_txt, end="")
                     print(cmd)
                     continue
                 run_out.mkdir(parents=True, exist_ok=True)
+                if pre is not None:
+                    (run_out / "clocks.txt").write_text(pre_txt)
                 env = dict(os.environ, OMP_NUM_THREADS=str(th))
                 if a.mpicount:
                     # absolute: the command may cd elsewhere first (run_baseline.sh runs pimpleFoam inside its case directory)
