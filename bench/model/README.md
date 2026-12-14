@@ -44,7 +44,12 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     share); `raw`: unweighted), optional `fp64_shift_below` (A-054: levels charged x2 below that threshold), optional
     `k0: "global"` (pimpleFoam-style k0 for ours = measured Allreduce per step minus the solves' reductions; needs `a0` in the
     calibration), and `reference` (the integer mesh the hierarchy is evaluated on: `{"block": [bx, bz]}` on q x q ranks, or
-    `{"mesh": [X, Z]}` tiled exactly; see `reference_tiling`). Absent, the v10 terms are unchanged.
+    `{"mesh": [X, Z]}` tiled exactly; see `reference_tiling`). Absent, the v10 terms are unchanged. A-064 (batch D of the external
+    re-audit): every reference tiling is one the solver accepts, i.e. its coarsest grid has at most `MG_COARSEST_MAX` (4096) x-z
+    cells, as `PoissonMG` requires (`mg_coarsest_cells`). Weak: round($\sqrt p$) unless that mesh is refused, else the nearest legal
+    $q$ in $|\log(q^2/p)|$ (174, 315, 549 at $3\cdot10^4$, $10^5$, $3\cdot10^5$); strong: a refused mesh raises `ValueError`. The
+    coarsest level's prolongation ghost exchange is counted too (one message per neighbour per cycle where the coarsest grid is
+    spread over ranks, FP32 bytes, x2 for an FP64 level; `coarsest_ghost_msgs`, `coarsest_ghost_bytes`).
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
