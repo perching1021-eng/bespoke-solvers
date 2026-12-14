@@ -1,0 +1,16 @@
+== 536 D1-590 m5 start 2026-12-14T13:43:56Z load 0.09 wmi5 44
+4bdffc2 Merge origin/main (#192 batch F, #195, #197, #199) into batch C before the re-gate
+== ctest 2026-12-14T13:44:02Z
+ctest rc=8
+93% tests passed, 1 tests failed out of 14
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-590 start 2026-12-14T13:45:02Z load 1.49
+-- D1-590 start 13:45:02
+-- D1-590 spin 1 rc=1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; c=json.load(open(sys.argv[1]))['config']; print(' | '.join(k + ': ' + str(c.get(k)) for k in ('run.noise', 'momentum.reciprocal', 'projection.reciprocal', 'momentum.tendency_fp32', 'momentum.fused_stage', 'poisson.mg_e1_fp32', 'poisson.mg_fp64_shift', 'case.re_tau_target')))
+                                 ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/aniruddhs/bespoke-solvers/results/a063conf2/D1-590/run.json'
+end 2026-12-14T13:45:02Z
+== 536 end 2026-12-14T13:45:16Z rc=0 max wmi5 67C

@@ -1,0 +1,16 @@
+== 534-X-a063conf2-D1-395b-m4 slot X start 2026-12-14T13:43:49Z load 0.08
+4bdffc2 Merge origin/main (#192 batch F, #195, #197, #199) into batch C before the re-gate
+== ctest 2026-12-14T13:43:57Z
+ctest rc=8
+93% tests passed, 1 tests failed out of 14
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-395b start 2026-12-14T13:45:07Z load 2.20
+-- D1-395b start 13:45:07
+-- D1-395b spin: 1 chunks, restart 5522.0274744825902 24000 0.21343302295256178; window 14993 steps (3200 units at dt 0.21343302295256178) 13:46:51
+-- D1-395b rc=0 8967.1869670352025 38993 0.25903173991723988 end 13:47:57
+# averaging: t0=5522.027474, t1=8967.186967, samples=2141, steps=14993
+run.noise: 0.32 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_e1_fp32: 1  (default) | poisson.mg_fp64_shift: 1.52588e-05  (default) | case.re_tau_target: None
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 17.6 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.02
+end 2026-12-14T13:47:58Z
+== 534-X-a063conf2-D1-395b-m4 end 2026-12-14T13:47:58Z rc=0

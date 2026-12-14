@@ -1,0 +1,16 @@
+== 538-X-a063conf2-D1-590-m4 slot X start 2026-12-14T14:08:11Z load 0.99
+6d0fe96 Merge aniruddh/A-066-retau-key (#201: case.re_tau_target accepted) into batch C so the D1-59
+== ctest 2026-12-14T14:08:18Z
+ctest rc=8
+93% tests passed, 1 tests failed out of 14
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-590 start 2026-12-14T14:09:29Z load 2.75
+-- D1-590 start 14:09:29
+-- D1-590 spin: 2 chunks, restart 3010.8401505621414 36000 0.097723946969218684; window 20466 steps (2000 units at dt 0.097723946969218684) 14:20:37
+-- D1-590 rc=0 4711.3877660435637 56466 0.083753359364322086 end 14:26:57
+# averaging: t0=3010.840151, t1=4711.387766, samples=2923, steps=20466
+run.noise: 0.32 | momentum.reciprocal: true | projection.reciprocal: true | momentum.tendency_fp32: true | momentum.fused_stage: true | poisson.mg_e1_fp32: 1  (default) | poisson.mg_fp64_shift: 1.52588e-05  (default) | case.re_tau_target: None
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 4, modelled compute 34.9 + halo 38.1 ms/step, multigrid span 1.09, x rows of 90 (2 valid grids; fewest-halo grid 2 x 1 x 2, span 1.28)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 4, multigrid span 1.09
+end 2026-12-14T14:26:57Z
+== 538-X-a063conf2-D1-590-m4 end 2026-12-14T14:26:57Z rc=0

@@ -1,0 +1,110 @@
+spec v1 sha256:559e65a1eaf3
+
+== 1. Accuracy vs DNS (with statistical margin) ==
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0340   0.0050    0.0439   0.1150  PASS
+  urms+      0.0408   0.0136    0.0680   0.1888  PASS
+  vrms+      0.0743   0.0063    0.0870   0.1961  PASS
+  wrms+      0.0787   0.0134    0.1055   0.1447  PASS
+  uv+        0.0233   0.0104    0.0441   0.0823  PASS
+  Re_tau: ours 393.4, OF 345.1, |err| 1.6 <= 53.9  PASS
+  averaging window: 27.10694544628647 >= 15 eddy turnovers  PASS
+
+== 2. Hold-out cases (no retuning) ==
+  chan590 (bar = the absolute 395 bar):
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0472   0.0015    0.0502   0.1150  PASS
+  urms+      0.0435   0.0102    0.0640   0.1888  PASS
+  vrms+      0.0429   0.0085    0.0600   0.1961  PASS
+  wrms+      0.0603   0.0066    0.0734   0.1447  PASS
+  uv+        0.0272   0.0028    0.0329   0.0823  PASS
+  Re_tau: 615.8 vs 590, |err| 4.4% <= 13.6%  PASS
+  averaging window: 20.94296397561257 >= 15 eddy turnovers  PASS
+  chan180: missing (optional)
+  config diff main vs holdout_chan590: 8 keys differ, disallowed: none  PASS
+
+== 2b. Refinement consistency (ours, mesh refined in every direction) ==
+  smallest refinement factor over x, y, z: 1.5 (>= 1.5)  PASS
+  config diff scorecard run vs refined run: 7 keys differ, disallowed: none  PASS
+  q         eps_base   eps_ref    change  k*s_comb  not worse?
+  U+          0.0340    0.0231   -0.0108    0.0108  PASS
+  urms+       0.0408    0.0396   -0.0012    0.0305  PASS
+  vrms+       0.0743    0.0449   -0.0295    0.0190  PASS
+  wrms+       0.0787    0.0514   -0.0273    0.0329  PASS
+  uv+         0.0233    0.0154   -0.0079    0.0273  PASS
+  refined run against the bar:
+  q             eps    sigma   eps+k*s      bar  result
+  U+         0.0231   0.0021    0.0274   0.1150  PASS
+  urms+      0.0396   0.0069    0.0534   0.1888  PASS
+  vrms+      0.0449   0.0071    0.0590   0.1961  PASS
+  wrms+      0.0514   0.0096    0.0705   0.1447  PASS
+  uv+        0.0154   0.0088    0.0329   0.0823  PASS
+  Re_tau: 389.2 vs 395, |err| 1.5% <= 13.6%  PASS
+  averaging window: 23.83034528580081 >= 15 eddy turnovers  PASS
+
+== 3. Measured performance (laptops), cost per eddy-turnover at matched accuracy ==
+  size=stock machine=aniruddh-lab-12900k-4
+    thermal ours: ours-stock: pkg 39 -> 59 C, throttle count 13 -> 13
+    thermal OF: of-stock: pkg 47 -> 58 C, throttle count 13 -> 13
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.01262     0.06995      0.23       0.2     6.37  ok
+       2    0.006899     0.04094      0.23       0.2     6.82  ok
+       4    0.004129     0.02684      0.23       0.2     7.47  ok
+  size=stock machine=aniruddh-lab-12900k-2
+    thermal ours: ours-stock: pkg 37 -> 55 C, throttle count 0 -> 0
+    thermal OF: of-stock: pkg 46 -> 52 C, throttle count 0 -> 0
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.01258     0.06966      0.23       0.2     6.36  ok
+       2    0.006911     0.04063      0.23       0.2     6.75  ok
+       4    0.004147     0.02693      0.23       0.2     7.46  ok
+  size=x4 machine=aniruddh-lab-12900k-4
+    thermal ours: ours-x4: pkg 45 -> 57 C, throttle count 13 -> 13
+    thermal OF: of-x4: pkg 45 -> 56 C, throttle count 13 -> 13
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.04918      0.3244      0.23       0.2     7.58  ok
+       2     0.02805      0.2159      0.23       0.2     8.84  ok
+       4     0.01856      0.1569      0.23       0.2     9.71  ok
+  size=x4 machine=aniruddh-lab-12900k-2
+    thermal ours: ours-x4: pkg 50 -> 53 C, throttle count 0 -> 0
+    thermal OF: of-x4: pkg 45 -> 52 C, throttle count 0 -> 0
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1     0.04928      0.3241      0.23       0.2     7.56  ok
+       2     0.02803      0.2156      0.23       0.2     8.84  ok
+       4      0.0187      0.1567      0.23       0.2     9.62  ok
+  size=x16 machine=aniruddh-lab-12900k-4
+    thermal ours: ours-x16: pkg 44 -> 56 C, throttle count 13 -> 13
+    thermal OF: of-x16: pkg 47 -> 53 C, throttle count 13 -> 13
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.2059       1.499      0.23       0.2     8.36  ok
+       2       0.126        1.18      0.23       0.2    10.76  ok
+       4     0.09438      0.9332      0.23       0.2    11.36  ok
+  size=x16 machine=aniruddh-lab-12900k-2
+    thermal ours: ours-x16: pkg 48 -> 52 C, throttle count 0 -> 0
+    thermal OF: of-x16: pkg 45 -> 50 C, throttle count 0 -> 0
+      np   T_ours[s]     T_OF[s]   dt_ours     dt_OF  speedup  quality
+       1      0.2057       1.499      0.23       0.2     8.37  ok
+       2      0.1261       1.178      0.23       0.2    10.73  ok
+       4     0.09441      0.9326      0.23       0.2    11.35  ok
+  headline (x16, max common np) speedup per machine: aniruddh-lab-12900k-4: 11.36x, aniruddh-lab-12900k-2: 11.35x
+  replication: PASS (2 machines, disagreement 0%, limit 25%)
+
+== 4. Communication per step (measured) and projection to large p (PROJECTED, ASSUMED network) ==
+  openfoam: record perf-of-stock np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-stock np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x4 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x4 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: record perf-of-x16 np=4: no per-step MPI profile (re-run with --mpicount)
+  openfoam: no records with --mpicount profiles
+  ours: record perf-ours-stock-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-stock-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x4-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x4-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x16-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: record perf-ours-x16-m60x50x48-v9a2 np=4: no per-step MPI profile (re-run with --mpicount)
+  ours: no records with --mpicount profiles
+  network ASSUMED: ASSUMED: generic InfiniBand-class cluster, not measured. Replace with IISc cluster numbers (task O-002).
+
+== VERDICT ==
+  accuracy PASS | holdout PASS | refinement PASS | perf+replication PASS
+  CLAIMABLE: measured speedup (headline size) = aniruddh-lab-12900k-4: 11.36x, aniruddh-lab-12900k-2: 11.35x

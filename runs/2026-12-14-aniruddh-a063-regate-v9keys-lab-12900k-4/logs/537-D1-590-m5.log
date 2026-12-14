@@ -1,0 +1,10 @@
+== 537 D1-590 m5 start 2026-12-14T13:51:44Z load 0.64 wmi5 54
+6d0fe968 Merge aniruddh/A-066-retau-key (#201: case.re_tau_target accepted) into batch C so the D1-5
+== ctest 2026-12-14T13:51:50Z
+ctest rc=8
+93% tests passed, 1 tests failed out of 14
+Re_tau  590:  90 x  76 x  72 =   492,480 cells | dx+  26.2  dz+  16.4  first cell dy+ 3.75 (centre y+ 1.87)  centre dy+  40.1 | cells/half 37.57 -> 38
+== D1-590 start 2026-12-14T13:52:50Z load 2.23
+-- D1-590 start 13:52:50
+== THERMAL-TRIP 2026-12-14T13:59:44Z wmi5=107C > 105 C twice: stopping the run -> FAILED (machine)
+== 537 end 2026-12-14T13:59:44Z rc=143 max wmi5 107C

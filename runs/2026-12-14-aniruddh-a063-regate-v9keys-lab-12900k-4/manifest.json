@@ -1,0 +1,57 @@
+{
+ "_doc": "A-063 (batch C, external re-audit) RE-GATE, GATES ONLY: the v9 keys and the v9 confirmation procedure (jobs 488-490 recipe, run.noise 0.32, same grids, spin-ups, windows) on the batch C build (C1a pimpleFoam's per-cell Courant number, C1b diffusion limit, C3 face v_rms interpolation; option 1, time.cfl 1.0, Aniruddh ~13:45 UTC 14 Dec), D1-395b lab-4 job 534 and D1-395r lab-4 job 535 on #196 head 4bdffc2a, D1-590 lab-5 job 537 on 6d0fe968 (= 4bdffc2a + #201, case.re_tau_target accepted; numerics identical), builds {'D1-395b': '4bdffc2a18', 'D1-395r': '4bdffc2a18', 'D1-590': '6d0fe968ae'}; lever keys recorded {'D1-395b': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}, 'D1-395r': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}, 'D1-590': {'momentum_reciprocal': 'true', 'projection_reciprocal': 'true', 'momentum_tendency_fp32': 'true', 'momentum_fused_stage': 'true'}}. STATISTIC: face. dt.ours = results.dt (window mean) of the batch C base run (0.229784532). THE PERF INPUTS ARE v9a2's PHASE B TIMING (c87748cd), NOT a re-time: the speedup this card prints is NOT a claim and is not v9.1 (whether v9.1 is re-timed is orch's and Aniruddh's call: the window-mean dt moved by +0.63 % against v9a2's 0.228349663, against the -7 % pre-registered). Read only the accuracy, hold-out and refinement verdicts. score.py and spec are main's.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-395b/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-590/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.229784532,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/ours-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-stock/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-x4/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m4/perf-aniruddh-lab-12900k-4-m60x50x48-v9a2/of-x16/record/record.json",
+    "/home/bespoke/bespoke-solvers/results/v9a2/phaseB/m2/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2/of-x16/record/record.json"
+   ]
+  }
+ }
+}

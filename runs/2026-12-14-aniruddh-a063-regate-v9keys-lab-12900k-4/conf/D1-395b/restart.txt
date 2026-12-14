@@ -1,0 +1,10 @@
+8967.1869670352025 38993 0.25903173991723988
+format ch395-restart 2
+fields u v w p
+mesh 60 50 48 4 2 2
+grid a63151f08180a556
+decomp 1 1 4
+precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+commit 4bdffc2a18
+checksum eb992a1aefef525b
+bytes 4608000
