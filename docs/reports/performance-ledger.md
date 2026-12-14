@@ -13,40 +13,43 @@ before the PDF.)_
 - **Cost ratio** = pimpleFoam ÷ ours, per unit of simulated time (ADR-0005). Above 1 means ours is cheaper.
 - A speedup against pimpleFoam is quoted only from a `bench/score.py` card that says CLAIMABLE (CLAUDE.md rule 5, ADR-0007).
 - **Every speedup names its baseline.** The headline (§0) is vs OpenFOAM with the tutorial's settings and **fair timing** (external
-  review ITEM 1). Its baseline ladder lists stock and tuned too.
+  review ITEM 1). Its baseline ladder lists stock and tuned too. Those rows were measured with v8; there is no v9 card against stock or tuned OpenFOAM.
 - **Stock tutorial timing** means the openfoam.com `pimpleFoam` tutorial's settings timed as shipped: its `fieldAverage1` function object
   on, `runTimeModifiable true`, and each step's log through `tee`. Every §1 row up to v8, the per-point tables, and the §4 projections
   are vs stock tutorial timing, as they are labelled. The cards are kept as they were scored.
 
-## 0. The headline (Aniruddh's decision, 2026-12-14 ~04:15 UTC, relayed by orch)
+## 0. The headline (Aniruddh's decision, 2026-12-14 ~10:50 UTC, relayed by orch: "Switch to v9.")
 
-**9.13× (d1) / 9.22× (lab-4) vs OpenFOAM (tutorial settings, fair timing), on 60×50×48 (cell ratio 2.40), CLAIMABLE, replicated.**
-- x16, np 4, measured; record `scorecard-v8-ofhyg`, spec 559e65a1eaf3 (#152's `box_cells` 60×50×48).
-- Replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %).
-- The same evidence scored against #152 before its merge with #166 gives the same numbers (`scorecard-v8-candidate-d1-recip-ofhyg`).
-- **Scorecard v9** (D1 + the merged levers A-046 / A-050 / A-051, lab-4 and lab-2; `scorecard-v9-d1-levers-ofhyg`, 2026-12-14) is
-  **NOT CLAIMABLE as measured**: two timing points fail the 5 % spread rule under a rule fixed before the re-time. It does not change the
-  headline (§1).
-- **Scorecard v9, attempt 2** (`scorecard-v9-d1-levers-ofhyg-a2`, 2026-12-14; Aniruddh's override of the no-second-re-time rule, final
-  attempt) is **CLAIMABLE: 11.29× (lab-4) / 11.28× (lab-2) vs fair-timing OpenFOAM**, x16 np 4, replicated (disagreement 0 %).
-  - Same gates and build as attempt 1. Phase A's diagnosis chose two procedural fixes, applied identically to both codes on both
-    machines: ASLR off (`setarch -R`) and a 60 s pre-burn before every repeat. All 36 points re-timed (records `v9a2-*`).
-  - **The headline stays v8 (9.13× / 9.22×) pending Aniruddh** (his decision before v9; orch offered him the switch at 10:42 UTC).
-  - **How much of the step is code, and how much is procedure.** On lab-4: v8 measured 9.22×, v9 attempt 1 measured 11.17× under the old procedure (not claimable), and attempt 2 measured 11.29×. So the levers give almost all of the step, about +21 %, and the procedure change about +1 % (lab-2: 11.07 → 11.28, +1.9 %). Under the new procedure pimpleFoam ran 1–4 % slower at every size, and ours at x16 np 4 ran +1.2 % (lab-4) / −0.2 % (lab-2).
+**11.29× (lab-4) / 11.28× (lab-2) vs OpenFOAM (tutorial settings, fair timing), on 60×50×48 (cell ratio 2.40), CLAIMABLE, replicated.**
+- **Where it comes from.** x16, np 4, measured. Record `scorecard-v9-d1-levers-ofhyg-a2`, spec 559e65a1eaf3; orch recomputed it independently from the raw runs at 10:47 UTC.
+- **Configuration.** v9 is D1 plus the merged levers A-046 (FP32 RK tendencies), A-050 (division-free projection) and A-051 (fused RK stage), with A-049 (`momentum.reciprocal`, main's default).
+  - A-046, A-050 and A-051 are **opt-in keys** (default off). They were set on in every ours run of the card, and the card's gates ran with them on.
+- **Replication.** Replicated on 2 identical machines (same model), lab-4 and lab-2, with 0 % disagreement (limit 25 %). d1 was under its board-sensor thermal STOP when v9 was timed, so lab-2 replaced it (orch, before any timing result).
+- **v9 passed on its second attempt.**
+  - Attempt 1 (`scorecard-v9-d1-levers-ofhyg`) is NOT CLAIMABLE and stays registered: two timing points failed the 5 % spread rule.
+  - Aniruddh then overrode the pre-registered no-retry rule (~07:05 UTC).
+  - A pre-registered diagnosis (Phase A, `v9a2-phasea-*`) chose two procedural fixes, applied identically to both codes on both machines: ASLR off (`setarch -R`) and a 60 s pre-burn on the run's cores before every repeat.
+  - Every series of both codes was then re-timed (Phase B: `v9a2-phaseb-*`, controls `v9a2-ctl-np8-*`). All 36 points are within 5 %, and the pre-registered prediction hit 14 of 15 items.
+- **The step from v8 is the levers, not the procedure.**
+  - lab-4: v8 measured 9.22×; v9 attempt 1 measured 11.17× under the old procedure (not claimable); attempt 2 measured 11.29×.
+  - So the levers give about +21 % and the procedure change about +1 % (lab-2: 11.07 → 11.28, +1.9 %).
+  - Under the new procedure pimpleFoam ran 1–4 % slower at every size. Ours at x16 np 4 ran 1.2 % slower on lab-4 and 0.2 % faster on lab-2.
+- **Previous headline: v8** (`scorecard-v8-ofhyg`, Aniruddh ~04:15 UTC 14 Dec): 9.13× (d1) / 9.22× (lab-4) vs fair timing, still CLAIMABLE and replicated.
 - **"Fair timing"** (external review ITEM 1, records `item1-ofhyg-retime-d1`, `item1-ofhyg-retime-m4`): the tutorial's settings and
   numerics, timed without the tutorial's per-step `fieldAverage1` function object, with `runTimeModifiable false`, and with the log written
   to a file instead of `tee`. Paired x16 np 4 fair/stock: 0.954 (d1), 0.953 (lab-4).
 
-**Baseline ladder** (ADR-0004 rule 2: a claim names its baseline and links both stock and tuned). x16, np 4, d1 / lab-4. Every card is
-CLAIMABLE and replicated.
+**Baseline ladder** (ADR-0004 rule 2: a claim names its baseline and links both stock and tuned). x16, np 4. Machines: v9 lab-4 / lab-2; v8 and
+v7 d1 / lab-4. Every card is CLAIMABLE and replicated. **v9 has only the fair-timing card.** There is no v9 card against stock timing and no v9 tuned
+comparison. The stock and tuned rows below were **measured with v8 (and v7)** and are not scaled to v9.
 
-| OpenFOAM baseline | v8, D1 60×50×48 + `momentum.reciprocal` (the headline mesh) | v7, C1 40×50×48 (earlier result) |
-|---|---|---|
-| stock tutorial timing | 9.58× / 9.66× (`scorecard-v8-candidate-d1-recip`) | 15.39× / 15.93× (`scorecard-v7-a036`) |
-| **fair timing (hygiene), the headline baseline** | **9.13× / 9.22×** (`scorecard-v8-ofhyg`) | 14.67× / 15.20× (`scorecard-v7-ofhyg`) |
-| tuned, primary rule (fair timing + decomposition D\*) | 8.90× / 8.99× (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 14.30× / 14.82× (`scorecard-v7-vs-tunedof`) |
-| tuned S1: C4 = + pFinal relTol 0.05 (the A-009 precedent rule) | 7.26× / 7.34× (`scorecard-v8cand-vs-tunedof-s1-c4`) | 11.66× / 12.10× (`scorecard-v7-vs-tunedof-s1-c4`) |
-| tuned S2: C8 = + nCorrectors 1 (point-estimate rule) | 7.61× / 7.69× (`scorecard-v8cand-vs-tunedof-s2-c8`) | 12.24× / 12.67× (`scorecard-v7-vs-tunedof-s2-c8`) |
+| OpenFOAM baseline | **v9**, D1 + A-046/A-050/A-051 (the headline) | v8, D1 60×50×48 + `momentum.reciprocal` (previous headline) | v7, C1 40×50×48 (earlier result) |
+|---|---|---|---|
+| stock tutorial timing | not scored | 9.58× / 9.66× (`scorecard-v8-candidate-d1-recip`) | 15.39× / 15.93× (`scorecard-v7-a036`) |
+| **fair timing (hygiene), the headline baseline** | **11.29× / 11.28×** (`scorecard-v9-d1-levers-ofhyg-a2`) | 9.13× / 9.22× (`scorecard-v8-ofhyg`) | 14.67× / 15.20× (`scorecard-v7-ofhyg`) |
+| tuned, primary rule (fair timing + decomposition D\*) | no v9 comparison | 8.90× / 8.99× (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 14.30× / 14.82× (`scorecard-v7-vs-tunedof`) |
+| tuned S1: C4 = + pFinal relTol 0.05 (the A-009 precedent rule) | no v9 comparison | 7.26× / 7.34× (`scorecard-v8cand-vs-tunedof-s1-c4`) | 11.66× / 12.10× (`scorecard-v7-vs-tunedof-s1-c4`) |
+| tuned S2: C8 = + nCorrectors 1 (point-estimate rule) | no v9 comparison | 7.61× / 7.69× (`scorecard-v8cand-vs-tunedof-s2-c8`) | 12.24× / 12.67× (`scorecard-v7-vs-tunedof-s2-c8`) |
 
 **How to read the tuned rows.**
 - The tuned search was pre-registered: `results/oftuned/prereg-item2.md` and its 20:57 UTC amendment, both sent to orch before any
@@ -56,8 +59,8 @@ CLAIMABLE and replicated.
   2026-12-14).
 - So the primary "tuned" row changes only the decomposition: D\* = (2 1 2) at np 4, (1 1 2) at np 2. Its x16 headline point is
   unaffected, but its stock-size points are up to ~3 % generous to ours.
-- **S1 is the meaningful tuned reading:** C4, pFinal relTol 0.05, judged by the A-009 precedent rule. On the headline mesh that is
-  **7.26× / 7.34×**. S2 (C8) is shown for completeness.
+- **S1 is the meaningful tuned reading:** C4, pFinal relTol 0.05, judged by the A-009 precedent rule. On the D1 mesh **with v8** it is
+  **7.26× / 7.34×**. There is no v9 measurement. S2 (C8) is shown for completeness.
 - The records behind the tuned rows:
   - screen `item2-oftuned-screen-m2`; accuracy `item2-oftuned-accuracy`;
   - series `item2-oftuned-series-{dstar,c4,c8}-{d1,m4}`: paired tuned/fair 0.9756 / 0.9755 (D\*), 0.794 / 0.797 (C4), 0.834 / 0.833 (C8).
@@ -68,9 +71,24 @@ CLAIMABLE and replicated.
   - the SPDP build fails its pre-registered solve check.
   - Records `a058-of-builds-checks-m2`, `a058-native-eval-m2`.
 
-**Disclosures that travel with the headline number.**
+**Disclosures that travel with the headline number (v9).**
+1. **Refinement is clean:** on the v9 card every error falls under refinement, including $u'^+$ (−0.0077; $k\sigma$ 0.0248).
+   v8's card showed the same: $u'^+$ −0.0189, tol 0.0275, on its confirmation realisation. That is the reason for D1 over v7's C1 (below).
+2. **Second attempt, with a fixed timing procedure** (above). Attempt 1 stays registered as NOT CLAIMABLE.
+   - Attempt 2's card names every disclosure Aniruddh listed: attempt 1, the override, Phase A with its rule amendment, the fixes, the prediction, d1, the 483/484 parse failure, the re-time and the np 8 curves.
+3. **Procedure caveats:**
+   - **ASLR.** With ASLR off, lab-4 still had single slow repeats at an unchanged clock (≤ 5 %), so ASLR is not shown to be the cause.
+   - **Pre-burn.** It gives a reproducible warm start, not the PL1 steady state.
+   - **Setup gap.** pimpleFoam's case setup (blockMesh, decomposePar) runs after the burn and lets its power budget partly refill. That favours pimpleFoam.
+   - **np 8.** The np 8 curve points stay noisy (5.9–21.8 %) and are not on the card.
+4. **One desktop model, np ≤ 4:** two i9-12900K machines. Nothing here is measured at scale. The at-scale numbers are PROJECTED with an
+   ASSUMED network (§4). They are not re-derived for v9.
+5. **Opt-in levers:** A-046, A-050 and A-051 are opt-in keys, set on in the card's runs; main's default leaves them off. Making them the default is Aniruddh's choice. A-049 is main's default.
+6. **Tutorial numerics:** OpenFOAM keeps the tutorial's discretisation and solver settings in the fair row.
+
+**v8 (the previous headline) disclosures**, kept as they were:
 1. **Refinement is clean:** under refinement every error falls, including $u'^+$ (−0.0189, tol 0.0275, on the confirmation realisation;
-   O-020's three D1 selection runs pooled −0.0036). That is the reason for D1 over v7's C1 (below).
+   O-020's three D1 selection runs pooled −0.0036).
 2. **d1 thermal WARNs:**
    - 6 on the card, on d1's series only; d1's package throttle count rose inside its series (+12,568 events on ours' series; see §1 notes).
    - Throttling slows the series it hits. lab-4 has no warnings, and its 9.22× agrees with d1's 9.13× within 1 %.
@@ -89,10 +107,10 @@ CLAIMABLE and replicated.
 - caveat: it passes refinement gate B.3b in 4 of 5 independent realisations, and $u'^+$ worsens under refinement in all five (+0.011
   pooled; §1 notes). D1 removes that worsening at a cell-ratio cost (2.40 against 1.60).
 
-**At scale:** v11 (§4; `o017-layout-projection-v11`, orch accepted 2026-12-14 05:09 UTC; PROJECTED, network ASSUMED, node size ASSUMED;
+**At scale (not re-derived for v9):** v11 (§4; `o017-layout-projection-v11`, orch accepted 2026-12-14 05:09 UTC; PROJECTED, network ASSUMED, node size ASSUMED;
 vs stock tutorial OpenFOAM): strong 13.0× at $10^3$ ranks and 5.4× / 6.2× at $10^5$ / $10^6$, weak 11.6×, flat; Decision B passes. It
 is **based on v7's mesh (40×50×48) and its calibration**, computed before the headline mesh and baseline were chosen. v10 (12.7×,
-4.7× / 5.2×, weak 11.0×) is kept alongside. A re-projection on the headline mesh D1, which needs a lab calibration (v11b), is a later item.
+4.7× / 5.2×, weak 11.0×) is kept alongside. Its calibration is v10's: lab-2 job 385 on main d5b3e50, on v7's mesh (`o017-v10-calib-lab-12900k-2`). It is not from v8's or v9's card, and v9's levers are not in it. A re-projection on the headline mesh D1 with v9's configuration, which needs a lab calibration (v11b), is a later item.
 
 ## 1. Speedup vs pimpleFoam (scorecards only; each row names its baseline)
 
@@ -116,7 +134,7 @@ is **based on v7's mesh (40×50×48) and its calibration**, computed before the 
 | v8 vs fair-timing OpenFOAM, scored before #152 merged with #166 (`scorecard-v8-candidate-d1-recip-ofhyg`, spec aed6dc8d5f11) | 60×50×48 / 40×50×30 | CLAIMABLE; disagreement 1 %; 6 d1 thermal WARNs | x16, np 4, 9.13× (d1), 9.22× (lab-4) vs fair timing | its `card.txt` §3 | as v8 |
 | **v8 vs fair-timing OpenFOAM, THE HEADLINE** (Aniruddh 2026-12-14; §0), d1 and lab-4, scored 2026-12-14 against spec 559e65a1eaf3 (`scorecard-v8-ofhyg`) | **60×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); 6 d1 thermal WARNs (lab-4 clean)** | **x16, np 4, 9.13× (d1), 9.22× (lab-4) vs OpenFOAM (tutorial settings, fair timing)** | `scorecard-v8-ofhyg/card.txt` §3 (identical to the row above but for the spec sha) | PASS / PASS / PASS / PASS (v8's gates) |
 | v9, D1 + merged levers (`projection.reciprocal` A-050, `momentum.tendency_fp32` A-046, `momentum.fused_stage` A-051; main's defaults) vs fair-timing OpenFOAM, **lab-4 and lab-2** (d1 under the thermal STOP; lab-2 approved by orch before any timing result, with its own fair series), scored 2026-12-14 against spec 559e65a1eaf3 (`scorecard-v9-d1-levers-ofhyg`) | 60×50×48 / 40×50×30 | **NOT CLAIMABLE (FAIL on two spread points: lab-4 stock np 4 11.5 % after the ONE pre-registered re-time, lab-2 x4 np 1 5.5 %; both machines show two speed groups with no throttling, A-059)**; replication line PASS, 1 %; no thermal WARNs | not quotable | `scorecard-v9-d1-levers-ofhyg/card.txt` §3 | PASS / PASS / PASS / FAIL |
-| v9 attempt 2, the same configuration, build and gates as v9; Aniruddh's override (~07:05 UTC 14 Dec, final attempt): Phase A diagnosis (`v9a2-phasea-*`) then a re-time of every series of both codes on lab-4 and lab-2 with ASLR off and a 60 s pre-burn before every repeat, applied identically to both codes (`v9a2-phaseb-*`, controls `v9a2-ctl-np8-*`), pre-registered with a prediction (15 items, 14 hit), scored 2026-12-14 against spec 559e65a1eaf3 (`scorecard-v9-d1-levers-ofhyg-a2`) | 60×50×48 / 40×50×30 | **CLAIMABLE**; all 36 points ≤ 5 % (max 4.72 %); replication line PASS, 0 %; pimpleFoam controls −0.14 % on both; no thermal WARNs. Caveat: under ASLR off lab-4 still had single slow repeats within 5 %, so ASLR is not shown to be the cause | **11.29× (lab-4) / 11.28× (lab-2)** at x16 np 4; headline stays v8 pending Aniruddh. Against attempt 1 (11.17 / 11.07, old procedure), the procedure change gives +1.1 % / +1.9 %; the rest of the step from v8 is the levers | `scorecard-v9-d1-levers-ofhyg-a2/card.txt` §3 | PASS / PASS / PASS / PASS |
+| v9 attempt 2, the same configuration, build and gates as v9; Aniruddh's override (~07:05 UTC 14 Dec, final attempt): Phase A diagnosis (`v9a2-phasea-*`) then a re-time of every series of both codes on lab-4 and lab-2 with ASLR off and a 60 s pre-burn before every repeat, applied identically to both codes (`v9a2-phaseb-*`, controls `v9a2-ctl-np8-*`), pre-registered with a prediction (15 items, 14 hit), scored 2026-12-14 against spec 559e65a1eaf3 (`scorecard-v9-d1-levers-ofhyg-a2`) | 60×50×48 / 40×50×30 | **CLAIMABLE**; all 36 points ≤ 5 % (max 4.72 %); replication line PASS, 0 %; pimpleFoam controls −0.14 % on both; no thermal WARNs. Caveat: under ASLR off lab-4 still had single slow repeats within 5 %, so ASLR is not shown to be the cause | **11.29× (lab-4) / 11.28× (lab-2)** at x16 np 4; **the headline since ~10:50 UTC 14 Dec** (Aniruddh). Against attempt 1 (11.17 / 11.07, old procedure), the procedure change gives +1.1 % / +1.9 %; the rest of the step from v8 is the levers | `scorecard-v9-d1-levers-ofhyg-a2/card.txt` §3 | PASS / PASS / PASS / PASS |
 | v7 vs **tuned OpenFOAM**, primary rule (ITEM 2, ADR-0004 rule 2: fair timing + D\* = (2 1 2) at np 4, (1 1 2) at np 2; no numerics config passed the degenerate primary accuracy rule), d1 and lab-4 (`scorecard-v7-vs-tunedof`) | 40×50×48 / 40×50×30 | CLAIMABLE; disagreement 4 %; 3 d1 thermal WARNs (OF series) | x16, np 4, 14.30× (d1), 14.82× (lab-4) vs tuned | `scorecard-v7-vs-tunedof/card.txt` §3 | as v7 (OF records `item2-oftuned-series-dstar-d1` / `-m4`) |
 | v8 vs tuned OpenFOAM, primary rule (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 60×50×48 / 40×50×30 | CLAIMABLE; disagreement 1 %; d1 thermal WARNs | x16, np 4, 8.90× (d1), 8.99× (lab-4) vs tuned | its `card.txt` §3 | as v8 |
 | tuned **S1** (C4 = D\* + pFinal relTol 0.05; the A-009 precedent rule; the meaningful tuned reading, §0), d1 and lab-4 (`scorecard-v7-vs-tunedof-s1-c4`; v8: `scorecard-v8cand-vs-tunedof-s1-c4`) | 40×50×48 (v8: 60×50×48) / 40×50×30 | CLAIMABLE; disagreement 4 % (v8 1 %); d1 thermal WARNs only | x16, np 4, v7 11.66× / 12.10×; **v8 7.26× / 7.34×** vs tuned S1 | `card.txt` §3 of each | as v7 / v8 (OF records `item2-oftuned-series-c4-d1` / `-m4`; paired C4/fair 0.794 / 0.797) |
@@ -260,7 +278,7 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.0668 on the v7 card (R2; $\varepsilon + k\sigma$ 0.0893) and 0.0749 in R1 (`a036-cell-ratio-candidates-lab-12900k-2`, C1-face),
     against the bar 0.189, so B.1 and B.3b(b) are unaffected. (This line said 0.075 without naming R1; corrected 2026-12-13.)
     The worsening itself is real (it exceeds the noise of the mean); O-020 tests a finer scorecard mesh against it (diagnostic only).
-    Which mesh is the headline was Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); on 2026-12-14 he chose v8 (D1), §0.
+    Which mesh is the headline was Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC). On 2026-12-14 he chose v8 (D1), then at ~10:50 UTC v9 (D1 + levers), §0.
 - **Timing records:**
   - d1: `a036-v7perf-lab-12900k` (job 339). Its stock size comes from the ONE pre-approved re-time,
     `a036-v7-retime-d1-lab-12900k` (job 340).
@@ -360,8 +378,8 @@ Notes on the scorecards:
   r0 (`scorecard-v7-a036-r0`) failed one spread point under d1 throttling.
   One re-time of d1's stock size had its outcome rule fixed before it ran (orch, 11:22 / 11:44 UTC), and it passed. The prediction missed
   by 23–24 % on the fast side.
-- **Scorecard v8 (O-020 D1 + A-049): the headline mesh since 2026-12-14** (Aniruddh; the headline card is its fair-timing score,
-  `scorecard-v8-ofhyg`, §0). This card (`scorecard-v8-candidate-d1-recip`, table above) is v8 vs stock tutorial timing: ours on 60×50×48 boxes
+- **Scorecard v8 (O-020 D1 + A-049): the headline mesh since 2026-12-14** (Aniruddh). Its fair-timing score, `scorecard-v8-ofhyg`, was the headline card
+  until ~10:50 UTC, when v9 on the same mesh replaced it (§0). This card (`scorecard-v8-candidate-d1-recip`, table above) is v8 vs stock tutorial timing: ours on 60×50×48 boxes
   (cell ratio 2.40) with `momentum.reciprocal` on, scored on spec #152 (box_cells only), which orch merges as the SPEC-CHANGE.
   - Gates on a fresh confirmation realisation (run.noise 0.34, key on): B.1, B.3b and the 590 hold-out pass; under refinement every error
     falls, $u'^+$ by −0.0189 (tol 0.0275), so v7's $u'^+$ cancellation is absent (O-020's three D1 selection runs: pooled −0.0036).
@@ -622,7 +640,7 @@ fluctuation error from the wall-shear error:
     risk is in A-036's pre-registered predictions.
 
 ## Gaps before the PDF
-- **At scale on the headline mesh (v11b):** later. v11 is on v7's mesh and calibration; D1 needs a lab calibration on its blocks with v10's
+- **At scale on the headline mesh and configuration (v11b):** later. v11 is on v7's mesh and calibration; D1 with v9's levers needs a lab calibration on its blocks with v10's
   recipe (pre-registered separately, after v9's lab time).
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
 - **Strong dip at $10^4$–$10^5$ (v8b):** explained by block shape (A-027); v8c is primary; its condition (the auto grid picks sized blocks) is met by A-028 (§4).
