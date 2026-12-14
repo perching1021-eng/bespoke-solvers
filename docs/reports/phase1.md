@@ -970,12 +970,14 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
 4. **The WALE floor.** $\nu_t$ uses OpenFOAM's form of WALE, including the $+10^{-15}$ in the denominator (copied from `WALE.C`; ours in
    `channel.cpp`). The constant is dimensional. So where the resolved strain is small, the floor, not the model, sets $\nu_t$, and how
    much depends on the units. Both codes share it, and we did not vary it.
-5. **The time step is chosen differently for the two codes.**
-   - Ours runs CFL-adaptive at CFL 1.0. That step is time-converged: CFL 0.5 moves no error beyond the noise (§3), while CFL 1.2 already
-     shifts $\mathrm{Re}_\tau$ by −1.5 (A-044).
-   - pimpleFoam runs at the tutorial's fixed $\Delta t = 0.2$, and we did not test it at a larger step.
-   - The headline credits ours' larger step: the factor $0.2287/0.2 = 1.14$ in §1's formula. If pimpleFoam stayed accurate at a larger
-     step, that factor would shrink.
+5. **The time steps were searched at different resolutions.**
+   - Ours runs CFL-adaptive at CFL 1.0. CFL 0.5 moves no error beyond the noise (§3), and CFL 1.2, a step 20 % larger, already shifts
+     $\mathrm{Re}_\tau$ by −1.5 and was rejected, marginally (A-044).
+   - pimpleFoam runs at the tutorial's fixed $\Delta t = 0.2$. A-009 tried only $\Delta t$ 0.3 and 0.4, steps 50 % and 100 % larger. Both
+     moved its statistics beyond its own $2\sigma$ (`a009-of-dt03`, `a009-of-dt04`), so 0.2 is its largest step tested accurate. A step
+     between 0.2 and 0.3 was not tried.
+   - The headline credits ours' larger step: the factor $0.2287/0.2 = 1.14$ in §1's formula. If pimpleFoam stayed accurate at a step near
+     ours, that factor would go.
 
 **Performance evidence**
 
