@@ -44,7 +44,8 @@ struct Params {
     bool reductionsFused = false;                          // poisson.reductions_fused (A-042): the bulk sum rides on the MG solve's
                                                            // last reduction (mg + flow-rate forcing; rounding-level change)
     bool waleSimd = true;                                  // sgs.wale_simd (A-034): updateNut by rows under omp simd, rounding-level (A-035)
-    bool momentumReciprocal = false;                       // momentum.reciprocal (A-049, opt-in): rhs multiplies by reciprocals of
+    bool momentumReciprocal = true;                        // momentum.reciprocal (A-049; default since 2026-12-14, the v8 headline's
+                                                           // setting; false restores the divisions): rhs multiplies by reciprocals of
                                                            // the row-invariant lengths instead of dividing (rounding-level)
     bool projectionReciprocal = false;                     // projection.reciprocal (A-050, opt-in): the same for the divergence,
                                                            // the correction and the RK update's pressure gradient (rounding-level)

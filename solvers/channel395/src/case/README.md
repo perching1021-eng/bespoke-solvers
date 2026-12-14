@@ -41,13 +41,13 @@ then all three vectorise. `momentum` (rhs + RK update) costs ~22 ns per cell per
 stock and x4 sizes: the kernel is compute-bound, not bytes-bound, so fusing it with the update (card `fused-rk-stage-kernel`) is not
 the lever (run record `a005-rhs-simd-lab-12900k-2`).
 
-**Reciprocals (opt-in, A-049).** The kernel divides by row-invariant lengths 48 times per cell per stage (`/dx`, `/dz`, `/dy(j)`,
+**Reciprocals (A-049; default on since 2026-12-14).** The kernel divides by row-invariant lengths 48 times per cell per stage (`/dx`, `/dz`, `/dy(j)`,
 `/dy(j-1)`, `/h(j)`, `/h(j+1)`; 16 per component), and without `-ffast-math` the compiler keeps them as vector divisions, about
-2 cycles per element on current x86 cores. That alone is close to the measured ~22 ns. With `momentum.reciprocal=true` (default false;
-`info.momentum_reciprocal`, log line `Momentum: reciprocals instead of divisions`), `rhsT<true>` multiplies by reciprocals computed once
+2 cycles per element on current x86 cores. That alone is close to the measured ~22 ns. With `momentum.reciprocal=true` (the default since 2026-12-14: the
+v8 headline card ran with it; `info.momentum_reciprocal` true or false, log line `Momentum: reciprocals instead of divisions`), `rhsT<true>` multiplies by reciprocals computed once
 per call or row instead. That is a rounding-level change (≤ 1 ulp per operation; `test_m3 decomp ... recip` compares it with the
-default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). The default instantiates `rhsT<false>`, the
-original expressions term for term.
+default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). `momentum.reciprocal=false` instantiates
+`rhsT<false>`, the original expressions term for term.
 
 `projection.reciprocal` (A-050, opt-in, default false; `info.projection_reciprocal`) does the same for the other per-cell divisions of a
 stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$), the correction ($a\Delta t/\Delta x$, $/h_j$, $/\Delta z$) and
