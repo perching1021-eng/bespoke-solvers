@@ -1,13 +1,13 @@
 ---
 id: T-006
 title: Survey: OpenFOAM internals used by channel395
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1b
 module: kb/solvers/openfoam.md
 depends: []
 created: 2026-12-11 by bootstrap
-updated: 2026-12-11
+updated: 2026-12-14
 ---
 
 ## Goal
@@ -24,3 +24,4 @@ Understand exactly what OpenFOAM does per time step for this case and why it is 
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: kb/solvers/openfoam.md = previous attempt's per-step formulas from v2606 source + measured MPI counts + source map. Remaining: re-verify key items, technique cards.
+- 2026-12-14 10:45 UTC aniruddh: claimed
