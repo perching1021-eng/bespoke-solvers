@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:54 UTC (aniruddh)_
+_Updated: 2026-12-14 01:23 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -77,6 +77,9 @@ No change to defaults, cards or the headline unless stated.
 - Ledger (O-018; draft `results/morning/ledger-item12-draft.md`, all rows filled) + T-020 #32 (draft block `results/morning/t020-item12-draft.md`) once orch picks the card.
 - Morning summary for Aniruddh: `results/morning/draft.md`.
 - Tomorrow: A-055 (v11, protected; include the tuned-OF sensitivity), A-057 (bitwise speed-ups).
+  - A-055's first lab item, ready to send to orch as a pre-registration: `results/a055/prereg-k0p-draft.md`. Counts only: OpenFOAM k0(p)
+    at np 1–64, stock vs masterCoarsest, plus a control for ours at np 4/16/64 that checks the replicated MG hierarchy. Predictions were
+    fixed at 01:23 UTC: Allreduce 7, Gather/Scatter 6.00 / 7.50 / 7.88, MG sends 848 ±10 %.
 
 ## Things the other agent should know
 - The ITEM 1/2 cards are scored with main's spec. #166 cannot move them: they have no comm records.
