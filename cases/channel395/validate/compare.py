@@ -223,7 +223,10 @@ def run_compare(refdir, sims, labels, outdir, halves=None, re_target=395.0):
             hs = []
             for hp in halves[label]:
                 hm, hd = load_profile(Path(hp))
-                hs.append(wall_units(hm, hd, ut_override=ut)[0])   # same u_tau: isolate statistical spread
+                # A-062 (B1): each half in its own wall units. The full-window error divides by the full-window u_tau, whose
+                # sampling error is part of eps's; scaling both halves by that one u_tau hid it (sigma(U+) 3.34x low on v9's D1
+                # run, while sigma(uv+) came out 2x high: u_tau's and uv's fluctuations partly cancel).
+                hs.append(wall_units(hm, hd)[0])
             e["sigma"] = half_spread(ref, hs[0], hs[1])
         results["runs"][label] = e
         curves.append((label, sim))
@@ -298,12 +301,12 @@ def self_test():
             for y in ys:
                 f.write("{:.6e} {:.6e} {:.6e} {:.6e} {:.6e} {:.6e} 0 0\n".format(y, y*ret, *_fake_stress(y*ret, ret)))
 
-        def write_sim(path, scaleU=1.0, give_ut=True):
+        def write_sim(path, scaleU=1.0, give_ut=True, ut_meta=None):
             with open(path, "w") as f:
                 f.write(f"# case: channel395\n# solver: synthetic\n# nu: {nu}\n# delta: {delta}\n")
                 f.write("# averaging: t0=1000, t1=11000, samples=500\n")
                 if give_ut:
-                    f.write(f"# u_tau: {ut}\n")
+                    f.write(f"# u_tau: {ut_meta or ut}\n")
                 f.write("y_over_delta,U,uu,vv,ww,uv\n")
                 for j in range(1, 60):
                     y = (j / 60) ** 1.7       # different points than the reference
@@ -315,9 +318,11 @@ def self_test():
         write_sim(td / "noutau.csv", give_ut=False)
         write_sim(td / "h1.csv", scaleU=1.01)
         write_sim(td / "h2.csv", scaleU=0.99)
-        res = run_compare(td, [td / "exact.csv", td / "plus2.csv", td / "noutau.csv"],
-                          ["exact", "plus2", "noutau"], td / "out",
-                          halves={"exact": [td / "h1.csv", td / "h2.csv"]})
+        write_sim(td / "h3.csv", ut_meta=1.02 * ut)   # A-062 (B1): the same U, the halves' own u_tau 2 % apart
+        write_sim(td / "h4.csv", ut_meta=0.98 * ut)
+        res = run_compare(td, [td / "exact.csv", td / "plus2.csv", td / "noutau.csv", td / "exact.csv"],
+                          ["exact", "plus2", "noutau", "utvar"], td / "out",
+                          halves={"exact": [td / "h1.csv", td / "h2.csv"], "utvar": [td / "h3.csv", td / "h4.csv"]})
         r = res["runs"]
         assert all(r["exact"][q] < 5e-3 for q in QUANTS), r["exact"]
         assert abs(r["plus2"]["U+"] - 0.02) < 3e-3, r["plus2"]["U+"]
@@ -326,6 +331,9 @@ def self_test():
         assert (td / "out" / "errors.json").exists()
         assert abs(r["exact"]["sigma"]["U+"] - 0.01) < 2e-3, r["exact"]["sigma"]     # halves differ by 2% -> sigma 1%
         assert abs(r["exact"]["avg_window_eddy_turnovers"] - 10000 * ut / delta) < 1e-6
+        # A-062 (B1): each half in its own wall units: U+ of the halves differs by 1/0.98 - 1/1.02 = 4 %, so sigma(U+) ~ 2 %
+        # (with the full window's u_tau for both halves it was 0)
+        assert abs(r["utvar"]["sigma"]["U+"] - 0.02) < 2e-3, r["utvar"]["sigma"]
     print("SELF-TEST PASSED")
 
 
