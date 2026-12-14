@@ -9,6 +9,7 @@
 #     checksum are refused with the reason; a one-line restart.txt (before A-056) is read with a warning.
 #  6. A-066 (F3): unknown keys and values no run can use (time.dt, case.nu, sgs.ck <= 0; time.cfl < 0; triad.array_mb <= 0) are
 #     refused with the key in the message; config/default.ini runs.
+#  7. A-066 (F4): channel395 is not threaded: OMP_NUM_THREADS > 1 is logged as ignored and run.json's omp_threads is 1.
 #  (4, the Decomp communicator, is tests/test_m1.cpp's "Decomp frees its communicator" check; 5, mpicount, is bench/mpicount's own
 #   test.)
 #   bash tests/robustness_test.sh
@@ -35,8 +36,8 @@ expect_fail() {  # expect_fail <name> <regex> <np> <outdir> [options]: the run m
   run "$@"; local rc=$?
   if [ $rc -eq 124 ]; then printf 'FAIL  %-34s (hung: killed by the 120 s timeout; %s)\n' "$name" "$l"; fail=1
   elif [ $rc -eq 0 ]; then printf 'FAIL  %-34s (the run succeeded; %s)\n' "$name" "$l"; fail=1
-  elif ! grep -Eq "$re" "$l"; then printf 'FAIL  %-34s (rc %s, but no /%s/ in %s)\n' "$name" "$rc" "$re" "$l"; fail=1
-  else printf 'PASS  %-34s (rc %s: %s)\n' "$name" "$rc" "$(grep -Eo "$re.{0,60}" "$l" | head -n 1)"; fi
+  elif ! grep -aEq "$re" "$l"; then printf 'FAIL  %-34s (rc %s, but no /%s/ in %s)\n' "$name" "$rc" "$re" "$l"; fail=1
+  else printf 'PASS  %-34s (rc %s: %s)\n' "$name" "$rc" "$(grep -aEo "$re.{0,60}" "$l" | head -n 1)"; fi   # -a: prterun may end a log with a NUL
 }
 mg=(--set poisson.solver=mg --set run.dims=auto -steps 2 -log 1 -save 2 -init laminar)
 
@@ -83,14 +84,15 @@ else
 fi
 
 # 6. A-066 (F3): a key nothing reads (a typo) and values no run can use stop every rank with the key in the message; a malformed
-#    value read before main's handler (Env's run.log_*) too; the repo's config/default.ini runs. ch395 --mode triad refuses an empty
+#    value read before main's handler (Env's run.log_*) too, through fatal() and not an uncaught exception (std::terminate, rc 134,
+#    before A-066); the repo's config/default.ini runs. ch395 --mode triad refuses an empty
 #    array (it read out of bounds).
 expect_fail "cfg-unknown-key" "unknown config key\(s\): time.dtt" 2 "$out/uk" -steps 2 -init laminar --set time.dtt=0.1
 expect_fail "cfg-dt-0" "time.dt: expected a value > 0" 2 "$out/dt0" -steps 2 -init laminar --set time.dt=0
 expect_fail "cfg-nu-negative" "case.nu: expected a value > 0" 2 "$out/nun" -steps 2 -init laminar --set case.nu=-2e-5
 expect_fail "cfg-ck-0" "sgs.ck: expected a value > 0" 2 "$out/ck0" -steps 2 -init laminar --set sgs.ck=0
 expect_fail "cfg-cfl-negative" "time.cfl: expected >= 0" 2 "$out/cfln" -steps 2 -init laminar --set time.cfl=-1
-expect_fail "cfg-log-bool" "run.log_all_ranks: not a bool" 2 "$out/lb" -steps 2 -init laminar --set run.log_all_ranks=maybe
+expect_fail "cfg-log-bool" "FATAL\] run.log_all_ranks: not a bool" 2 "$out/lb" -steps 2 -init laminar --set run.log_all_ranks=maybe
 di=$out/default-ini; mkdir -p "$di"
 if run 2 "$di" -c config/default.ini -steps 2 -init laminar; then
   printf 'PASS  %-34s (channel395 -c config/default.ini runs)\n' "cfg-default-ini"
@@ -102,4 +104,12 @@ timeout 120 ${MPIRUN:-mpirun} -n 1 ${MPIRUN_FLAGS} "${BIN:-./build}/ch395" --mod
 if [ $rc -ne 0 ] && [ $rc -ne 124 ] && grep -q "triad.array_mb: expected a value > 0" "$tl"; then
   printf 'PASS  %-34s (rc %s)\n' "triad-array-mb-0" "$rc"
 else printf 'FAIL  %-34s (rc %s; see %s)\n' "triad-array-mb-0" "$rc" "$tl"; fail=1; fi
+
+# 7. A-066 (F4): channel395 has no threaded code: with OMP_NUM_THREADS=4 the log says it is ignored and run.json has 1 thread
+ot=$out/omp4; mkdir -p "$ot"
+if OMP_NUM_THREADS=4 run 1 "$ot" -steps 2 -init laminar && grep -q '"omp_threads": 1,' "$ot/run.json" \
+   && grep -q "OMP_NUM_THREADS=4 is ignored" "$(logf "$ot")"; then
+  printf 'PASS  %-34s (run.json omp_threads 1; the log says OMP_NUM_THREADS=4 is ignored)\n' "omp-not-threaded"
+else printf 'FAIL  %-34s (run.json: %s; see %s)\n' "omp-not-threaded" "$(grep -o '"omp_threads": [0-9]*' "$ot/run.json" 2>/dev/null)" \
+  "$(logf "$ot")"; fail=1; fi
 exit $fail
