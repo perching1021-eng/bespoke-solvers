@@ -94,7 +94,7 @@ expect_fail "cfg-dt-0" "time.dt: expected a value > 0" 2 "$out/dt0" -steps 2 -in
 expect_fail "cfg-nu-negative" "case.nu: expected a value > 0" 2 "$out/nun" -steps 2 -init laminar --set case.nu=-2e-5
 expect_fail "cfg-ck-0" "sgs.ck: expected a value > 0" 2 "$out/ck0" -steps 2 -init laminar --set sgs.ck=0
 expect_fail "cfg-cfl-negative" "time.cfl: expected >= 0" 2 "$out/cfln" -steps 2 -init laminar --set time.cfl=-1
-expect_fail "cfg-log-bool" "FATAL\] run.log_all_ranks: not a bool" 2 "$out/lb" -steps 2 -init laminar --set run.log_all_ranks=maybe
+expect_fail "cfg-log-bool" "FATAL\] config run.log_all_ranks: not a bool" 2 "$out/lb" -steps 2 -init laminar --set run.log_all_ranks=maybe
 di=$out/default-ini; mkdir -p "$di"
 if run 2 "$di" -c config/default.ini -steps 2 -init laminar; then
   printf 'PASS  %-34s (channel395 -c config/default.ini runs)\n' "cfg-default-ini"
