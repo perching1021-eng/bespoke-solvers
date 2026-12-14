@@ -1,0 +1,33 @@
+== 529-X-a063-check-m4 slot X start 2026-12-14T12:48:41Z load 0.05
+a063: f60a486b solver(case): bug-fix batch C (external re-audit, A-063): C1a cfl() is pimpleFoam's per-cel
+main-a063: 70a808a docs(adr): ADR-0007 B.3b(a) amendment note: the refinement 'not significantly worse' rule as
+pre-a063: 70a808a docs(adr): ADR-0007 B.3b(a) amendment note: the refinement 'not significantly worse' rule as
+== ctest a063 2026-12-14T12:49:01Z
+ctest a063 rc=0
+100% tests passed out of 14
+== ctest pre-a063 2026-12-14T12:50:06Z
+ctest pre-a063 rc=8
+ 7/14 Test  #7: solver_m3 ........................***Failed   12.48 sec
+13/14 Test #13: solver_outputs ...................***Failed    2.47 sec
+86% tests passed, 2 tests failed out of 14
+PASS  telemetry: channel395 runs with poisson.mg_fp64_shift=1, momentum.fused_stage=true
+PASS  telemetry: mg_solves counts the 5 measured steps only, 3 solves each (run.json says 15)
+PASS  telemetry: poisson_mg_precision is the solver's mode, double (run.json says double)
+PASS  telemetry: restart.txt precision line has the rounding keys (momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1 poisson.mg_precision=mixed projection.reciprocal=0)
+== bitwise 2026-12-14T12:51:12Z
+restart.bin D1 40 steps v9 keys np 1: branch vs main DIFFERS (restart.txt line 1 DIFFERENT; tmp left: 0)
+restart.bin D1 40 steps v9 keys np 4: branch vs main DIFFERS (restart.txt line 1 DIFFERENT; tmp left: 0)
+restart.bin D1 40 steps default keys np 1: branch vs main IDENTICAL (restart.txt line 1 same; tmp left: 0)
+restart.bin D1 40 steps default keys np 4: branch vs main IDENTICAL (restart.txt line 1 same; tmp left: 0)
+precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+main-a063 {'poisson_mg_precision': 'mixed', 'mg_solves': 105, 'mg_cycles_per_solve': 2, 'time_per_step_s': 0.00554756054, 'warmup_steps': 5}
+a063 {'poisson_mg_precision': 'mixed', 'mg_solves': 105, 'mg_cycles_per_solve': 2, 'time_per_step_s': 0.00553548129, 'warmup_steps': 5}
+== done 2026-12-14T12:51:17Z
+== C1 dt prediction 2026-12-14T12:51:17Z
+a063 np1 dt step 1: 0.236220910000000
+a063 np4 dt step 1: 0.236220910000000
+main-a063 np1 dt step 1: 0.255040372000000
+main-a063 np4 dt step 1: 0.255040372000000
+== end 2026-12-14T12:51:17Z
+== 529-X-a063-check-m4 end 2026-12-14T12:51:17Z rc=0
