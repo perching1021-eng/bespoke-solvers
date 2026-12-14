@@ -52,6 +52,8 @@ runs=(
   "m3-proj-1    1 test_m3 proj $G 1,1,1"
   "m3-proj-4    4 test_m3 proj $G 1,2,2"
   "m3-proj-8    8 test_m3 proj $G 1,4,2"
+  "m3-cfl-1     1 test_m3 cfl $G 1,1,1"
+  "m3-cfl-4     4 test_m3 cfl $G 1,2,2"
   "m3-lam-1     1 test_m3 laminar OUT/grid_lam16.dat OUT/grid_lam32.dat 1,1,1"
   "m3-lam-4     4 test_m3 laminar OUT/grid_lam16.dat OUT/grid_lam32.dat 1,2,2"
   "m3-inv-1     1 test_m3 inviscid OUT/grid_uni16.dat 1,1,1"

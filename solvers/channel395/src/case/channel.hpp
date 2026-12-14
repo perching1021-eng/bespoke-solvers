@@ -94,7 +94,9 @@ public:
     double bulkNorm() const;           // ... the divisor: Nx Nz Ly
     double maxDiv();                   // max |div U| over all cells
     void divNorms(double& mx, double& rms);   // max and volume-weighted rms of |div U| over all cells
-    double cfl();                      // dt * max(|u|/dx + |v|/dy + |w|/dz)
+    double cfl();                      // A-063 (C1): max(pimpleFoam's per-cell Courant number, the explicit diffusion limit); needs
+                                       // fresh ghosts (fillGhosts or refreshGhosts)
+    void refreshGhosts();              // A-063 (C1): fillGhosts before cfl(); the next step()'s first stage then skips its own
     double kineticEnergy();
     double momentumX();
     double wallShear();                // nu * du/dy at the walls, averaged over both walls
@@ -141,6 +143,7 @@ private:
     std::unique_ptr<core::PoissonMG> mg_;
     double mgLastAdt_ = 0;             // the last projection's a dt (poisson.mg_guess=scaled)
     double bulkSum_ = 0;               // A-032: this rank's bulk() sum of the velocity the last projection left
+    bool ghostsFresh_ = false;         // A-063 (C1): refreshGhosts() ran and U is unchanged since (stage 0 skips fillGhosts)
     bool bulkFresh_ = false;           // ... and whether U[0] is unchanged since (step() then skips bulk()'s pass)
     double bulkGlobal_ = 0;            // A-042: the global bulk() sum of the velocity before the last projection (its x gradient
     bool bulkGlobalFresh_ = false;     // sums to zero over periodic x), summed in the solve's reduction; step() then needs none

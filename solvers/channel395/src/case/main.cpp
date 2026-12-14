@@ -654,6 +654,7 @@ int run(Env& env) {
         return 2;
     }
     {
+        c.fillGhosts();   // A-063 (C1): cfl() reads both faces of each cell
         const double b = c.bulk(), cf = c.cfl();
         double dv, dr;
         c.divNorms(dv, dr);
@@ -697,8 +698,9 @@ int run(Env& env) {
         const double t0 = MPI_Wtime();
         T.start(tStep);
         if (adaptive && c.steps() % o.cflEvery == 0) {   // global step count, so a restart re-sets dt at the same steps
+            c.refreshGhosts();   // A-063 (C1): cfl() reads both faces of each cell; step()'s first stage then skips its own fill
             auto s = T.scope(tRed);
-            const double cf = c.cfl();                   // dt * max(...)
+            const double cf = c.cfl();                   // dt * max(Courant, diffusion number)
             if (cf > 0) c.setDt(std::min(o.dtMax, c.params().dt * o.cfl / cf));
         }
         dtLo = std::min(dtLo, c.params().dt);   // the dt this step uses
@@ -723,10 +725,10 @@ int run(Env& env) {
         bool stop = false;
         if (n % o.log == 0 || n == o.steps) {
             T.start(tRed);
+            c.fillGhosts();   // A-063 (C1): before cfl(), which reads both faces of each cell (bulk and divNorms do not mind)
             const double cf = c.cfl(), b = c.bulk();
             double dv, dr;
             c.divNorms(dv, dr);
-            c.fillGhosts();
             const double tw = c.wallShear();
             T.stop(tRed);
             const double now = MPI_Wtime();

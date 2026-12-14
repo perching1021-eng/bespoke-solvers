@@ -1,6 +1,7 @@
 // Milestone 3 tests: staggered operators, RK3 + projection, flow-rate forcing.
 //
 //   test_m3 proj     <grid> <dims>                    projection makes div U = 0
+//   test_m3 cfl      <grid> <dims>                    A-063 (C1): cfl() symmetric in y, per-cell Courant number, diffusion limit
 //   test_m3 laminar  <grid16> <grid32> <dims>         steady laminar channel, 2nd order, forcing
 //   test_m3 inviscid <grid> <dims> [mg_tol]           momentum exact, energy error ~ dt^3; with mg_tol: poisson.solver=mg at that
 //                    tolerance, momentum checked, the energy error only reported (an inexact projection leaves div U != 0)
@@ -88,6 +89,62 @@ static void testProj(const char* grid, const char* dims) {
     for (size_t n = 0; n < u0.size(); ++n) ch = std::max(ch, std::fabs(c.U[0].v[n] - u0[n]));
     ch = gMax(ch, d);
     report(d, "projection of a divergence-free field changes nothing", ch < 1e-12, fmt(" (max change %.2e)", ch));
+}
+
+// ---------------------------------------------------------------- cfl (A-063 C1)
+// cfl() is pimpleFoam's per-cell Courant number (dt/2 times the sum of |u_f| / Delta over a cell's faces, per direction) or, if
+// larger, the explicit-diffusion number dt nu max(4/dx^2 + 4/dy^2 + 4/dz^2) / 2.51. Before A-063 each face was divided by the cell
+// above it: a field and its mirror image in y differed by up to the grading (1.104 per cell), one v face gave dt |v| / dy of the
+// cell above (not / (2 dy) of the smaller neighbour), and there was no diffusion limit. Run on a y-split grid too (ghost faces).
+static void testCfl(const char* grid, const char* dims) {
+    chan::Grid g = chan::readGrid(grid, MPI_COMM_WORLD);
+    Decomp d = decompFor(g, dims);
+    banner(d, "cfl");
+    chan::Params P;
+    P.forcing = chan::Forcing::None;
+    P.dt = 0.1;
+    Channel c(d, g, P);
+    const int Ny = d.gn[1];
+    auto setField = [&](bool mirror) {
+        for (int comp = 0; comp < 3; ++comp)
+            c.U[comp].setInterior([&](int i, int j, int k) {
+                const int gi = d.off[0] + i, gj = d.off[1] + j, gk = d.off[2] + k;
+                if (comp == 1) {   // v at face gj; face 0 is the bottom wall, face Ny (a ghost row) the top wall
+                    if (gj == 0) return 0.0;
+                    return mirror ? -noise(gi, Ny - gj, gk, 1) : noise(gi, gj, gk, 1);
+                }
+                return noise(gi, mirror ? Ny - 1 - gj : gj, gk, comp);
+            });
+    };
+    setField(false);
+    c.fillGhosts();
+    const double a = c.cfl();
+    setField(true);
+    c.fillGhosts();
+    const double b = c.cfl();
+    report(d, "cfl: a field and its mirror image in y give the same number", std::fabs(a / b - 1) < 1e-12,
+           fmt(" (%.6f vs %.6f)", a, b));
+    // one v face in the lower half, global face 3, at i = k = 0: dt |v| / (2 dy) of the smaller of its two cells (cell 2)
+    for (int comp = 0; comp < 3; ++comp) c.U[comp].setInterior([](int, int, int) { return 0.0; });
+    const int gf = 3;
+    if (gf >= d.off[1] && gf < d.off[1] + d.n[1] && d.off[0] == 0 && d.off[2] == 0) c.U[1](0, gf - d.off[1], 0) = 1.0;
+    c.fillGhosts();
+    const double one = c.cfl();
+    const double want = P.dt / (2 * std::min(g.ax[1].width[gf - 1], g.ax[1].width[gf]));
+    report(d, "cfl: one v face gives dt |v| / (2 dy) of its smaller cell", std::fabs(one / want - 1) < 1e-13,
+           fmt(" (%.6f, expected %.6f)", one, want));
+    // U = 0: the diffusion number alone
+    chan::Params Pv = P;
+    Pv.nu = 1e-3;
+    Channel cv(d, g, Pv);
+    for (int comp = 0; comp < 3; ++comp) cv.U[comp].setInterior([](int, int, int) { return 0.0; });
+    cv.fillGhosts();
+    double wmin = 1e300;
+    for (double w : g.ax[1].width) wmin = std::min(wmin, w);
+    const double dv = Pv.dt * Pv.nu * (4 / (cv.dx() * cv.dx()) + 4 / (wmin * wmin) + 4 / (cv.dz() * cv.dz())) / 2.51;
+    const double got = cv.cfl();
+    report(d, "cfl: with U = 0 it is the explicit-diffusion number", std::fabs(got / dv - 1) < 1e-13,
+           fmt(" (%.6f, expected %.6f)", got, dv));
 }
 
 // ---------------------------------------------------------------- laminar
@@ -203,6 +260,7 @@ static void inviscidRun(const char* grid, const char* dims, double dt, double tE
         for (int j = 0; j < d.n[1]; ++j)
             for (int i = 0; i < d.n[0]; ++i) s += std::fabs(c.U[0](i, j, k)) * c.dy(j) * c.dx() * c.dz();
     Pscale = gSum(s, d);
+    c.fillGhosts();   // A-063 (C1): cfl() reads both faces of each cell
     const double cfl0 = c.cfl();
     while (c.time() < tEnd - 1e-12) c.step();
     dE = c.kineticEnergy() - E0;
@@ -279,9 +337,11 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         if (lastGuess) {   // every step must end divergence-free with the bulk velocity held, whatever the guess
             divMax = std::max(divMax, c.maxDiv());
             bulkErr = std::max(bulkErr, std::fabs(c.bulk() - P.Ubar));
+            c.fillGhosts();   // A-063 (C1): cfl() reads both faces of each cell
             cflMax = std::max(cflMax, c.cfl());
         }
         if (n % 5 == 0) {
+            c.fillGhosts();
             double cfl = c.cfl(), div = c.maxDiv(), b = c.bulk();
             if (d.rank == 0)
                 std::printf("step %2ld  t %.1f  CFL %.3f  max|div| %.2e  bulk %.6f  force %.4e\n", c.steps(), c.time(),
@@ -294,7 +354,8 @@ static void testDecomp(const char* grid, const char* dims, const char* outdir, c
         report(d, "last: one projection per step", c.timers.projections == 20, fmt(" (%.0f in 20 steps)", double(c.timers.projections)));
         report(d, "last: div U at round-off after every step", divMax < 1e-12, fmt(" (max %.2e)", divMax));
         report(d, "last: bulk velocity held after every step", bulkErr < 1e-13, fmt(" (max error %.2e)", bulkErr));
-        // stable: the 'all' run of this test stays at CFL 0.74-0.78 (dt 0.3); an instability takes it past 1.5 within 20 steps
+        // stable: the 'all' run of this test stays at CFL 0.74-0.78 (dt 0.3; ~8 % more with A-063's per-cell Courant number); an
+        // instability takes it past 1.5 within 20 steps
         report(d, "last: stable (CFL stays below 1.2)", cflMax < 1.2, fmt(" (max CFL %.3f)", cflMax));
     }
     const std::string mine = std::string(outdir) + "/m3_decomp." + label + ".bin";
@@ -331,6 +392,7 @@ static int run(int argc, char** argv) {
     if (argc < 2) return 2;
     const std::string cmd = argv[1];
     if (cmd == "proj" && argc >= 4) testProj(argv[2], argv[3]);
+    else if (cmd == "cfl" && argc >= 4) testCfl(argv[2], argv[3]);   // A-063 (C1)
     else if (cmd == "laminar" && argc >= 5) testLaminar(argv[2], argv[3], argv[4]);
     else if (cmd == "inviscid" && argc >= 4) testInviscid(argv[2], argv[3], argc >= 5 ? std::atof(argv[4]) : -1.0);
     else if (cmd == "decomp" && argc >= 6) {

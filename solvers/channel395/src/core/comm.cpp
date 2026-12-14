@@ -115,4 +115,9 @@ void gSumN(double* x, int m, const Decomp& d) {
     stats.allreduces++;
 }
 
+void gMaxN(double* x, int m, const Decomp& d) {
+    MPI_Allreduce(MPI_IN_PLACE, x, m, MPI_DOUBLE, MPI_MAX, d.comm);
+    stats.allreduces++;
+}
+
 }  // namespace core

@@ -299,7 +299,8 @@ void Channel::step() {
         bulkFresh_ = false;   // A-032: only a projection in this stage makes bulkSum_ current (init's project() included)
         bulkGlobalFresh_ = false;   // A-042: likewise bulkGlobal_
         double t0 = MPI_Wtime();
-        fillGhosts();
+        if (!(s == 0 && ghostsFresh_)) fillGhosts();   // A-063 (C1): refreshGhosts() just filled them for cfl(); U is unchanged
+        ghostsFresh_ = false;
         double t1 = MPI_Wtime();
         timers.halo += t1 - t0;
         if (s == 0 && P_.les) {   // nu_t once per step, from the start-of-step velocity
@@ -422,14 +423,36 @@ void Channel::divNorms(double& mx, double& rms) {
     rms = std::sqrt(core::gSum(s, d_) / (double(g_.ax[0].N) * g_.ax[2].N * g_.ax[1].length));
 }
 
+// A-063 (C1, external re-audit). (a) pimpleFoam's Courant number (kb/solvers/openfoam.md §4 step 6: dt/2 max over cells of the sum
+// of |flux| over the cell's faces / its volume): per cell, (|u_{i-1/2}| + |u_{i+1/2}|) / (2 dx) + (|v_{j-1/2}| + |v_{j+1/2}|) / (2 dy_j)
+// + (|w_{k-1/2}| + |w_{k+1/2}|) / (2 dz), v = 0 on the walls. Before, each face's velocity was divided by the size of the cell above
+// it only, so in y the lower half was under-counted and the upper half over-counted by the grading (1.104 per cell; on a D1 field
+// 0.998 against 1.072 for the same field mirrored). (b) The viscous terms are explicit (RK3, stable on the negative real axis to
+// |z| <= 2.51): the result is the larger of (a) and dt max nu_eff (4/dx^2 + 4/dy_j^2 + 4/dz^2) / 2.51, so the diffusion limit acts
+// only where it would bind (at the scorecard point it is ~0.1). Reads the faces above each cell: needs fresh ghosts.
 double Channel::cfl() {
-    double m = 0;
+    double m[2] = {0, 0};
+    const double kRk3 = 2.51;
     for (int k = 0; k < d_.n[2]; ++k)
-        for (int j = 0; j < d_.n[1]; ++j)
-            for (int i = 0; i < d_.n[0]; ++i)
-                m = std::max(m, std::fabs(U[0](i, j, k)) / dx_ + std::fabs(U[1](i, j, k)) / dy(j) +
-                                    std::fabs(U[2](i, j, k)) / dz_);
-    return P_.dt * core::gMax(m, d_);
+        for (int j = 0; j < d_.n[1]; ++j) {
+            const double dyj = dy(j), lap = 4.0 / (dx_ * dx_) + 4.0 / (dyj * dyj) + 4.0 / (dz_ * dz_);
+            for (int i = 0; i < d_.n[0]; ++i) {
+                const double c = (std::fabs(U[0](i, j, k)) + std::fabs(U[0](i + 1, j, k))) / (2 * dx_) +
+                                 (std::fabs(U[1](i, j, k)) + std::fabs(U[1](i, j + 1, k))) / (2 * dyj) +
+                                 (std::fabs(U[2](i, j, k)) + std::fabs(U[2](i, j, k + 1))) / (2 * dz_);
+                m[0] = std::max(m[0], c);
+                m[1] = std::max(m[1], nu(i, j, k) * lap / kRk3);
+            }
+        }
+    core::gMaxN(m, 2, d_);
+    return P_.dt * std::max(m[0], m[1]);
+}
+
+void Channel::refreshGhosts() {
+    const double t0 = MPI_Wtime();
+    fillGhosts();
+    timers.halo += MPI_Wtime() - t0;
+    ghostsFresh_ = true;
 }
 
 double Channel::kineticEnergy() {
