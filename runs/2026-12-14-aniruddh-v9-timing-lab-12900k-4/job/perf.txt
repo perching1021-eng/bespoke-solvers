@@ -1,0 +1,30 @@
+== perf_channel395 aniruddh-lab-12900k-4 mesh 60x50x48 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set momentum.reciprocal=true --set projection.reciprocal=true --set momentum.tendency_fp32=true --set momentum.fused_stage=true --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10, ours steps [stock=2334 x4=540 x16=173], sizes [stock x4 x16] np 1,2,4 x5, cool-down <= 50 C (max 600 s)  start 2026-12-14T04:38:19Z load 0.62 governor powersave
+cool-down <= 50 C: ok after 0 s (ours-stock)
+state ours-stock-start 2026-12-14T04:38:20Z load 0.62 governor powersave cpu0-3_MHz 853 pkg_C 37 pkg_throttle_count 13
+-- ours stock 04:38:20 load 0.62
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9/ours-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.012649      0.9    1.000   1.00
+2x1          0.006869      1.5    1.842   0.92
+4x1          0.004352      6.0    2.906   0.73
+state ours-stock-end 2026-12-14T04:43:00Z load 2.98 governor powersave cpu0-3_MHz 951 pkg_C 53 pkg_throttle_count 13
+cool-down <= 50 C: ok after 11 s (ours-x4)
+state ours-x4-start 2026-12-14T04:43:12Z load 2.46 governor powersave cpu0-3_MHz 982 pkg_C 44 pkg_throttle_count 13
+-- ours x4 04:43:12 load 2.46
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.049120      0.5    1.000   1.00
+2x1          0.027897      0.8    1.761   0.88
+4x1          0.018787      1.8    2.615   0.65
+state ours-x4-end 2026-12-14T04:47:32Z load 3.16 governor powersave cpu0-3_MHz 2850 pkg_C 55 pkg_throttle_count 13
+cool-down <= 50 C: ok after 10 s (ours-x16)
+state ours-x16-start 2026-12-14T04:47:46Z load 2.67 governor powersave cpu0-3_MHz 809 pkg_C 45 pkg_throttle_count 13
+-- ours x16 04:47:46 load 2.67
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.205062      0.4    1.000   1.00
+2x1          0.125179      0.2    1.638   0.82
+4x1          0.093302      0.6    2.198   0.55
+state ours-x16-end 2026-12-14T04:53:56Z load 3.50 governor powersave cpu0-3_MHz 2119 pkg_C 56 pkg_throttle_count 13
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-mgf2m7v9/manifest-perf.json
+== done 2026-12-14T04:53:56Z load 3.50 2.23 1.81

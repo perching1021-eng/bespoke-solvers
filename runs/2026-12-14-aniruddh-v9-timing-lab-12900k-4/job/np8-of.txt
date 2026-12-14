@@ -1,0 +1,30 @@
+== perf_channel395 aniruddh-lab-12900k-4 mesh 60x50x48 per box, run.dims mpi, ours (defaults), sizes [stock x4 x16] np 8 x5, cool-down <= 50 C (max 600 s)  start 2026-12-14T05:04:06Z load 0.97 governor powersave
+cool-down <= 50 C: ok after 0 s (of-stock)
+state of-stock-start 2026-12-14T05:04:06Z load 0.97 governor powersave cpu0-7_MHz 805 pkg_C 38 pkg_throttle_count 13
+-- openfoam stock 05:04:06 load 0.97
+np=8   t=1  rep=4  wall=8.7800s  per-step=0.020821s
+
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-ofhygnp8/of-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.020821      0.7    1.000   1.00
+state of-stock-end 2026-12-14T05:04:58Z load 4.67 governor powersave cpu0-7_MHz 1130 pkg_C 57 pkg_throttle_count 13
+cool-down <= 50 C: ok after 10 s (of-x4)
+state of-x4-start 2026-12-14T05:05:08Z load 3.95 governor powersave cpu0-7_MHz 800 pkg_C 45 pkg_throttle_count 13
+-- openfoam x4 05:05:08 load 3.95
+np=8   t=1  rep=4  wall=6.1000s  per-step=0.131795s
+
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-ofhygnp8/of-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.131795      0.7    1.000   1.00
+state of-x4-end 2026-12-14T05:06:02Z load 4.64 governor powersave cpu0-7_MHz 1347 pkg_C 55 pkg_throttle_count 13
+cool-down <= 50 C: ok after 10 s (of-x16)
+state of-x16-start 2026-12-14T05:06:12Z load 3.92 governor powersave cpu0-7_MHz 816 pkg_C 45 pkg_throttle_count 13
+-- openfoam x16 05:06:12 load 3.92
+np=8   t=1  rep=4  wall=23.2900s  per-step=0.889474s
+
+record: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-ofhygnp8/of-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.889474      0.2    1.000   1.00
+state of-x16-end 2026-12-14T05:09:30Z load 5.13 governor powersave cpu0-7_MHz 1590 pkg_C 58 pkg_throttle_count 13
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-4-m60x50x48-ofhygnp8/manifest-perf.json
+== done 2026-12-14T05:09:30Z load 5.13 4.07 3.01

@@ -1,0 +1,21 @@
+{
+  "tool": "mpicount", "ranks": 4,
+  "injected": {"alpha_us": 0, "beta_ns_per_byte": 0},
+  "totals_per_rank": {
+    "wall_s": {"min": 3.0079544, "mean": 3.0080336, "max": 3.00808821},
+    "mpi_time_s": {"min": 0.071233407, "mean": 0.0839293437, "max": 0.093564853},
+    "injected_delay_s": {"min": 0, "mean": 0, "max": 0}
+  },
+  "functions": {
+    "Isend": {"category": "p2p_send", "calls": {"min": 11716, "mean": 12990, "max": 14264}, "bytes": {"mean": 3.34545e+08, "max": 3.36329e+08}, "time_s": {"mean": 0.00254408, "max": 0.00276496}},
+    "Irecv": {"category": "p2p_recv", "calls": {"min": 11716, "mean": 12990, "max": 14264}, "bytes": {"mean": 3.34545e+08, "max": 3.36329e+08}, "time_s": {"mean": 0.00166312, "max": 0.00182743}},
+    "Waitall": {"category": "wait", "calls": {"min": 6104, "mean": 6741, "max": 7378}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 0.0654201, "max": 0.0709838}},
+    "Allreduce": {"category": "collective", "calls": {"min": 229, "mean": 229, "max": 229}, "bytes": {"mean": 2048, "max": 2048}, "time_s": {"mean": 0.00368656, "max": 0.00551622}},
+    "Bcast": {"category": "collective", "calls": {"min": 7, "mean": 7, "max": 7}, "bytes": {"mean": 3912, "max": 3912}, "time_s": {"mean": 0.000262347, "max": 0.000360927}},
+    "Barrier": {"category": "collective", "calls": {"min": 1, "mean": 1, "max": 1}, "bytes": {"mean": 0, "max": 0}, "time_s": {"mean": 1.7958e-05, "max": 2.4263e-05}},
+    "Gather": {"category": "collective", "calls": {"min": 183, "mean": 274, "max": 365}, "bytes": {"mean": 955504, "max": 1.638e+06}, "time_s": {"mean": 0.000723617, "max": 0.000830606}},
+    "Scatter": {"category": "collective", "calls": {"min": 182, "mean": 273, "max": 364}, "bytes": {"mean": 955500, "max": 1.638e+06}, "time_s": {"mean": 0.00685552, "max": 0.0108798}},
+    "Self_send": {"category": "p2p_self", "calls": {"min": 614, "mean": 614, "max": 614}, "bytes": {"mean": 2.59968e+07, "max": 2.59968e+07}, "time_s": {"mean": 0.00199573, "max": 0.00211852}},
+    "Self_recv": {"category": "p2p_self", "calls": {"min": 614, "mean": 614, "max": 614}, "bytes": {"mean": 2.59968e+07, "max": 2.59968e+07}, "time_s": {"mean": 0.000760351, "max": 0.000771168}}
+  }
+}
