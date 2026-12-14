@@ -1,0 +1,133 @@
+== 477-X-a057-diag-m2 slot X start 2026-12-14T03:48:20Z load 0.00
+29b0d36 solver(channel): A-057 item 1: fused RK stage skips the dead R accesses (no R_old read at ze
+e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar
+== bitwise 2026-12-14T03:48:48Z
+fp-contract=off stock np 1 fu: a057 vs main IDENTICAL
+fp-contract=off stock np 4 fu: a057 vs main IDENTICAL
+fp-contract=off stock np 4 tffu: a057 vs main IDENTICAL
+fp-contract=off x16 np 4 bfu: a057 vs main IDENTICAL
+fp-contract=off x16 np 4 tffu: a057 vs main IDENTICAL
+fp-contract=fast stock np 1 fu: a057 vs main DIFFERS (96000 cells; u: bit-diff 96000 (signed-zero only 0, NaN both 0, value 96000, max |d| 1.463e-11); v: bit-diff 94080 (signed-zero only 0, NaN both 0, value 94080, max |d| 2.855e-12); w: bit-diff 96000 ()
+fp-contract=fast stock np 4 fu: a057 vs main DIFFERS (96000 cells; u: bit-diff 96000 (signed-zero only 0, NaN both 0, value 96000, max |d| 1.283e-11); v: bit-diff 94080 (signed-zero only 0, NaN both 0, value 94080, max |d| 3.676e-12); w: bit-diff 96000 ()
+fp-contract=fast stock np 4 tffu: a057 vs main DIFFERS (96000 cells; u: bit-diff 96000 (signed-zero only 0, NaN both 0, value 96000, max |d| 1.393e-09); v: bit-diff 94080 (signed-zero only 0, NaN both 0, value 94080, max |d| 9.821e-10); w: bit-diff 96000 ()
+fp-contract=fast x16 np 4 bfu: a057 vs main DIFFERS (1536000 cells; u: bit-diff 1535990 (signed-zero only 0, NaN both 0, value 1535990, max |d| 1.501e-11); v: bit-diff 1505279 (signed-zero only 0, NaN both 0, value 1505279, max |d| 4.982e-12); w: bit-di)
+fp-contract=fast x16 np 4 tffu: a057 vs main DIFFERS (1536000 cells; u: bit-diff 1536000 (signed-zero only 0, NaN both 0, value 1536000, max |d| 1.443e-09); v: bit-diff 1505280 (signed-zero only 0, NaN both 0, value 1505280, max |d| 1.231e-09); w: bit-di)
+== FMA instructions per function in channel_rhs.cpp.o (fusedStage, rhsT)
+main57 fcoff 0 46 chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int)#1}::operator()(int) c
+main57 fcoff 0 46 chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int)#1}::operator()(int)
+main57 fcoff 0 730 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(
+main57 fcoff 0 438 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan
+main57 fcoff 0 876 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecField
+main57 fcoff 0 876 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecField
+main57 fcoff 0 490 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::
+main57 fcoff 0 294 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, cha
+main57 fcoff 0 588 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFiel
+main57 fcoff 0 588 chan::Channel::fusedStage(double, double, double, double)
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anony
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymou
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<d
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<f
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<f
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<f
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<f
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymou
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymous
+a057 fcoff 0 4 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anony
+a057 fcoff 0 6 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anonym
+a057 fcoff 0 54 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, au
+a057 fcoff 0 36 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, au
+a057 fcoff 0 54 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, auto
+a057 fcoff 0 36 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, auto
+a057 fcoff 0 46 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, au
+a057 fcoff 0 46 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, au
+a057 fcoff 0 876 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 876 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 876 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 588 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 588 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 636 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 268 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 268 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 502 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(an
+a057 fcoff 0 318 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::
+a057 fcoff 0 636 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 636 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 102 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, aut
+a057 fcoff 0 636 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 268 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 198 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(a
+a057 fcoff 0 138 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan:
+a057 fcoff 0 46 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, auto
+a057 fcoff 0 636 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecF
+a057 fcoff 0 268 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::Vec
+a057 fcoff 0 856 chan::Channel::fusedStage(double, double, double, double, bool)
+main57 fcfast 20 26 chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int)#1}::operator()(int)
+main57 fcfast 20 26 chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int)#1}::operator()(in
+main57 fcfast 270 460 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan
+main57 fcfast 162 276 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, c
+main57 fcfast 324 552 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFi
+main57 fcfast 324 552 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecFi
+main57 fcfast 135 355 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, cha
+main57 fcfast 81 213 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, c
+main57 fcfast 162 426 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double)::{lambda(auto:1&)#1}::operator()<core::VecF
+main57 fcfast 162 426 chan::Channel::fusedStage(double, double, double, double)
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anon
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymo
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymo
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::(anonymou
+a057 fcfast 1 3 chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anon
+a057 fcfast 2 4 chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, chan::(anony
+a057 fcfast 16 38 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, 
+a057 fcfast 10 26 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, 
+a057 fcfast 16 38 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, au
+a057 fcfast 10 26 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, au
+a057 fcfast 20 26 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, 
+a057 fcfast 20 26 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<double> >(core::VecFieldT<double>&) const::{lambda(int, auto:1, 
+a057 fcfast 324 552 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 324 552 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 324 552 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 162 426 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::
+a057 fcfast 162 426 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::
+a057 fcfast 226 410 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 64 204 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 64 204 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 177 325 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::
+a057 fcfast 113 205 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, cha
+a057 fcfast 226 410 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 226 410 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 48 54 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, au
+a057 fcfast 226 410 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 64 204 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 48 150 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<float, chan::(anonymous namespace)::fieldSink<float>(core::VecFieldT<float>&)::{lambda(int, int, int)#1}, chan::
+a057 fcfast 34 104 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::(anonymous namespace)::fieldSink<double>(core::VecFieldT<double>&)::{lambda(int, int, int)#1}, cha
+a057 fcfast 20 26 auto chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::VecFieldT<float> >(core::VecFieldT<float>&) const::{lambda(int, auto:1, au
+a057 fcfast 226 410 void chan::Channel::rhsT<true, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 64 204 void chan::Channel::rhsT<false, chan::(anonymous namespace)::RowSink<double, chan::Channel::fusedStage(double, double, double, double, bool)::{lambda(auto:1&)#1}::operator()<core::V
+a057 fcfast 226 630 chan::Channel::fusedStage(double, double, double, double, bool)
+end 2026-12-14T03:49:22Z
+== 477-X-a057-diag-m2 end 2026-12-14T03:49:22Z rc=0

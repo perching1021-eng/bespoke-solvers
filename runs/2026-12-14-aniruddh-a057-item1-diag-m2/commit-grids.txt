@@ -1,0 +1,4 @@
+29b0d36 solver(channel): A-057 item 1: fused RK stage skips the dead R accesses (no R_old read at ze
+e3eb59a docs(report): ledger: A-055 desk-audit caveat on v10's multigrid terms for ours (real hierar
+84a9d6c3c981809598195d6413016c15  results/a057-diag-m2/grid-stock.dat
+a6aaccdbb36184bddb37ad548f93f6f9  results/a057-diag-m2/grid-x16.dat
