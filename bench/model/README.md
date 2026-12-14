@@ -37,6 +37,14 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     scatter of $\lceil\log_2 g\rceil\,\alpha_\text{p2p}$, plus the coarsest grid's all-gather over $\min(p, c)$ ranks.
   - `halo_msgs` (A-041, O-017 v10): the exchanges' messages per cycle and level, when they differ from the planes they carry. A
     2-deep exchange is one message of two planes. Latency counts `halo_msgs`, bytes count `halo_planes`. Absent, they are equal.
+  - `structure` (A-055, O-017 v11): the multigrid's messages and bytes from `PoissonMG`'s real hierarchy, replicated in
+    `mg_hierarchy` (x-z coarsening by 2 or 3, aniso 2, agglomeration), on the busiest rank's chain. It replaces the `levels`,
+    `halo_*` and `agglomeration` terms. Keys: `msgs_per_level_neighbour` and `bytes_per_face_cell` (np 4 fits), `msgs_per_agg`
+    (fitted on `a055-k0p-m2`), `box_len`, `share` (`node`: an agglomerated level's bytes weighted by max(1/ranks per node, active
+    share); `raw`: unweighted), optional `fp64_shift_below` (A-054: levels charged x2 below that threshold), optional
+    `k0: "global"` (pimpleFoam-style k0 for ours = measured Allreduce per step minus the solves' reductions; needs `a0` in the
+    calibration), and `reference` (the integer mesh the hierarchy is evaluated on: `{"block": [bx, bz]}` on q x q ranks, or
+    `{"mesh": [X, Z]}` tiled exactly; see `reference_tiling`). Absent, the v10 terms are unchanged.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
