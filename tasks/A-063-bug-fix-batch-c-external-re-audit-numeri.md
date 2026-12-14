@@ -16,3 +16,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 - 2026-12-14 11:25 UTC aniruddh: created
 - 2026-12-14 11:26 UTC aniruddh: claimed
 - 2026-12-14 12:40 UTC aniruddh: verified C1/C2/C3 (desk, results/a063/), pre-registration msg to orch ~12:45 UTC; waiting on C1a definition confirmation; C2/C3 code next
+- 2026-12-14 12:52 UTC aniruddh: job 529 ok (fail-before m3-cfl + outputs; dt prediction exact); gate jobs 530-532 queued on lab-4
