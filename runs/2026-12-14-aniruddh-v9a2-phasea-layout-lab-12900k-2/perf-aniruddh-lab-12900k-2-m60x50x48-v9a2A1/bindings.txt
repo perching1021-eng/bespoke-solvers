@@ -1,0 +1,2 @@
+== mpirun -n 1 --bind-to core --map-by core --report-bindings
+[aniruddh-lab-12900k-2:1653299] Rank 0 bound to package[0][core:L0]

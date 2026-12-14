@@ -1,0 +1,257 @@
+diff --git a/bench/cool_repeat.sh b/bench/cool_repeat.sh
+new file mode 100755
+index 00000000..ef3a2fa7
+--- /dev/null
++++ b/bench/cool_repeat.sh
+@@ -0,0 +1,30 @@
++#!/usr/bin/env bash
++# Per-repeat precondition for timing series: perf_channel395.sh COOL_EACH=1 calls it through run_scaling.py --pre-repeat before EVERY
++# timed repeat of both codes. Wait until the CPU package is <= COOL_C degrees C (bench/thermal.sh) and the 1-min load is < LOAD_MAX,
++# then print one line about the waits and the repeat's start state (bench/thermal.sh thermal_state). Untimed; run_scaling.py writes
++# the output to the repeat's run folder as clocks.txt.
++#
++# Why (Aniruddh via orch, 2026-12-14 06:16 UTC, v9 attempt 2): in back-to-back repeats the later runs of a point were slower as the
++# package warmed (job 492: 38 -> 56 C over five np-4 runs), and the labs cap package power at PL1 65 W over a 28 s window, which a
++# series of 10-20 s runs drains. A cool-down only before a series does not hold either state across its repeats. The load wait
++# (default < 1.0) also gives the power budget time to recover. All limits are runtime settings (CLAUDE.md rule 10).
++#
++# Usage: COOL_C=50 COOL_WAIT=600 LOAD_MAX=1.0 LOAD_WAIT=600 bench/cool_repeat.sh [NCORE]   (NCORE: cores whose MHz thermal_state averages)
++# COOL_C 0 turns the thermal wait off (the load wait stays). Exit: 0 both waits met (or the thermal wait off); 1 a wait timed out
++# (the repeat runs anyway, and the line says TIMEOUT); 2 no package sensor (no thermal wait).
++cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
++. bench/thermal.sh
++n=${1:-8} rc=0 lrc=0 t0=$SECONDS
++if [ "${COOL_C:-50}" = 0 ]; then rc=3; else thermal_wait "${COOL_C:-50}" "${COOL_WAIT:-600}" || rc=$?; fi
++tc=$((SECONDS - t0)) t1=$SECONDS
++until awk -v m="${LOAD_MAX:-1.0}" '{ exit !($1 < m) }' /proc/loadavg; do
++  if [ $((SECONDS - t1)) -ge "${LOAD_WAIT:-600}" ]; then lrc=1; break; fi
++  sleep 5
++done
++case $rc in 0) c="package <= ${COOL_C:-50} C after $tc s" ;; 1) c="package > ${COOL_C:-50} C: TIMEOUT after $tc s" ;; 3) c="thermal wait off (COOL_C 0)" ;; *) c="no package sensor, no wait" ;; esac
++[ $lrc = 0 ] && l="load < ${LOAD_MAX:-1.0} after $((SECONDS - t1)) s" || l="load >= ${LOAD_MAX:-1.0}: TIMEOUT after $((SECONDS - t1)) s"
++echo "cool-repeat: $c; $l"
++thermal_state repeat-start "$n"
++{ [ $rc = 0 ] || [ $rc = 3 ]; } && [ $lrc = 0 ] && exit 0
++[ $rc = 2 ] && exit 2
++exit 1
+diff --git a/bench/nothp.py b/bench/nothp.py
+new file mode 100755
+index 00000000..f87bc64e
+--- /dev/null
++++ b/bench/nothp.py
+@@ -0,0 +1,16 @@
++#!/usr/bin/env python3
++"""Run a command with transparent huge pages disabled for it and every process it starts (perf_channel395.sh RUN_PREFIX; A-059, v9
++attempt 2). prctl(PR_SET_THP_DISABLE, 1) is per process, inherited across fork and kept across execve, so mpirun and its ranks get no
++huge pages whatever /sys/kernel/mm/transparent_hugepage/enabled says. No root needed. Check: AnonHugePages 0 in the run's samples.txt
++(bench/sample_run.sh). Usage: python3 bench/nothp.py command args..."""
++import ctypes
++import os
++import sys
++
++PR_SET_THP_DISABLE, PR_GET_THP_DISABLE = 41, 42
++if len(sys.argv) < 2:
++    sys.exit(__doc__)
++libc = ctypes.CDLL(None, use_errno=True)
++if libc.prctl(PR_SET_THP_DISABLE, 1, 0, 0, 0) != 0 or libc.prctl(PR_GET_THP_DISABLE, 0, 0, 0, 0) != 1:
++    sys.exit(f"nothp: prctl(PR_SET_THP_DISABLE) failed: {os.strerror(ctypes.get_errno())}")
++os.execvp(sys.argv[1], sys.argv[1:])
+diff --git a/bench/perf_channel395.sh b/bench/perf_channel395.sh
+index 648631a9..47ab4e39 100755
+--- a/bench/perf_channel395.sh
++++ b/bench/perf_channel395.sh
+@@ -34,6 +34,18 @@
+ #              <= COOL_C degrees C (default 50; 0 = off). Orch 2026-12-13 11:44 UTC, after scorecard v7 r0 failed the spread rule
+ #              under package throttling. A node without a package sensor does not wait, and logs n/a
+ #   COOL_WAIT  the longest wait in s (default 600); on timeout the series runs anyway and the state line says TIMEOUT
++#   COOL_EACH=1  also before EVERY timed repeat of both codes (run_scaling.py --pre-repeat, bench/cool_repeat.sh): wait for the
++#              package <= COOL_C and the 1-min load < LOAD_MAX (default 1.0, at most LOAD_WAIT s, default 600), then log the
++#              repeat's start state to its run folder's clocks.txt. Default 0 (off): per-series cool-down only, as scorecards v7-v9.
++#              Aniruddh via orch, 2026-12-14 06:16 UTC (v9 attempt 2): back-to-back repeats drift as the package warms and the
++#              power budget drains (PL1 65 W / 28 s on the labs), so a cool-down only at a series' start does not hold the state
++#   PRE_BURN=S  instead of COOL_EACH: load the run's cores with the triad (ch395 --mode triad, BURN_BIN default $BUILD/ch395) for S s
++#              immediately before EVERY timed repeat of both codes (bench/pre_burn.sh), so each run starts at the sustained state, not
++#              with a full boost budget. Default 0 (off)
++#   RUN_PREFIX  a command prefix for every timed run of both codes, inherited by mpirun and the ranks: e.g. "python3 bench/nothp.py"
++#              (transparent huge pages off for the process tree) or "setarch x86_64 -R" (address randomisation off). Default empty
++#   SAMPLE=1   run every timed repeat under bench/sample_run.sh: package C, the ranks' MHz, AnonHugePages and the stack address every
++#              0.5 s to the run folder's samples.txt (A-059's diagnostics). Default 0
+ #   Every series logs its machine state before and after (load, governor, mean MHz of the cores used, package C, package throttle
+ #   count) to <out>/state.txt and to its record as record/state.txt
+ #   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
+@@ -77,10 +89,10 @@ main() {
+   for kv in $OURS_STEPS; do   # validate before anything runs
+     [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
+   done
+-  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=()
++  local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=() PRE=()
+   [ "${RECORD:-0}" = 1 ] && REC=(--record)
+   mkdir -p "$OUT/grids" "$OUT/wisdom"
+-  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)")  start $(date -u +%FT%TZ) load $load" \
++  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)$([ "${COOL_EACH:-0}" = 1 ] && echo ", before every repeat, load < ${LOAD_MAX:-1.0}")")  start $(date -u +%FT%TZ) load $load" \
+        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
+   if [ "${OF_ONLY:-0}" != 1 ]; then
+     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
+@@ -96,8 +108,21 @@ main() {
+     { echo "== mpirun -n $np_b $PIN --report-bindings"; mpirun -n "$np_b" $PIN --report-bindings true 2>&1; } >> "$BIND"
+   done
+   # Thermal precondition + state, the same for every series of both codes (bench/thermal.sh). NCORE = the most cores a series uses.
+-  local NCORE=0 n_
++  local NCORE=0 n_ QC=""
+   for n_ in ${NPS//,/ }; do [ "$n_" -gt "$NCORE" ] && NCORE=$n_; done
++  if [ "${COOL_EACH:-0}" = 1 ] && [ "${PRE_BURN:-0}" != 0 ]; then echo "COOL_EACH=1 and PRE_BURN are exclusive"; return 2; fi
++  [[ "${PRE_BURN:-0}" =~ ^[0-9]+$ ]] || { echo "PRE_BURN must be whole seconds (got '${PRE_BURN:-}')"; return 2; }
++  if [ "${PRE_BURN:-0}" != 0 ]; then
++    PRE=(--pre-repeat "PRE_BURN=$PRE_BURN BURN_BIN=${BURN_BIN:-$BUILD/ch395} PIN='$PIN' bash bench/pre_burn.sh {np} $NCORE")
++    QC="$QC; pre-run burn ${PRE_BURN} s (triad on the run's cores) before every repeat (PRE_BURN)"
++  fi
++  local WRAP="${RUN_PREFIX:-}"
++  [ "${SAMPLE:-0}" = 1 ] && WRAP="bash bench/sample_run.sh {out} -- $WRAP"
++  [ -n "${RUN_PREFIX:-}" ] && QC="$QC; run prefix '$RUN_PREFIX'"
++  if [ "${COOL_EACH:-0}" = 1 ]; then
++    PRE=(--pre-repeat "COOL_C=$COOL_C COOL_WAIT=$COOL_WAIT LOAD_MAX=${LOAD_MAX:-1.0} LOAD_WAIT=${LOAD_WAIT:-600} bash bench/cool_repeat.sh $NCORE")
++    QC="$QC; per-repeat cool-down <= $COOL_C C and load < ${LOAD_MAX:-1.0} (COOL_EACH=1)"
++  fi
+   : > "$OUT/state.txt"
+   # $1 = series tag (ours-<size> / of-<size>), $2 = its record dir, $3 (postcond) = its record slug. The start lines go into the
+   # record BEFORE the series, so run_scaling.py's RECORD=1 push carries them; the end line follows in <out>/state.txt and the
+@@ -144,9 +169,9 @@ main() {
+       precond "ours-$size" "$OUT/ours-$size/record"
+       echo "-- ours $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
+       python3 bench/run_scaling.py --machine "$MACHINE" --slug "perf-ours-$size$MSUF$VSUF" --np "$NPS" --threads 1 --repeats "$REPEATS" \
+-        --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}), $MACHINE" \
+-        --outdir "$OUT/ours-$size" "${REC[@]}" \
+-        --cmd "mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
++        --question "T-018: our solver's time per step at $size ($MESH per box, run.dims $DIMS, time.cfl 1.0, FFTW measure+wisdom${OURS_SET:+, $OURS_SET}$QC), $MACHINE" \
++        --outdir "$OUT/ours-$size" "${REC[@]}" "${PRE[@]}" \
++        --cmd "$WRAP mpirun -n {np} $PIN $BUILD/channel395 $base -steps $steps_ours --set poisson.fftw_plan=measure --set poisson.fftw_wisdom=$OUT/wisdom/ours-$size-np{np}.txt -out {out}" \
+         2>&1 | tail -n 5
+       postcond "ours-$size" "$OUT/ours-$size/record" "perf-ours-$size$MSUF$VSUF"
+     fi
+@@ -155,9 +180,9 @@ main() {
+       precond "of-$size" "$OUT/of-$size/record"
+       echo "-- openfoam $size $(date -u +%T) load $(cut -d' ' -f1 /proc/loadavg)"
+       python3 bench/run_scaling.py --parser openfoam --warmup 5 --machine "$MACHINE" --slug "perf-of-$size" --np "$NPS" --threads 1 \
+-        --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" \
+-        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene ${OF_TIMING_HYGIENE:-1}) time per step at $size, $MACHINE" \
+-        --cmd "OF_TIMING_HYGIENE=${OF_TIMING_HYGIENE:-1} SIZE=$size MPIRUN_FLAGS='$PIN' cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
++        --repeats "$REPEATS" --outdir "$OUT/of-$size" "${REC[@]}" "${PRE[@]}" \
++        --question "T-018: pimpleFoam (stock numerics, dt 0.2, tiled turbulent start; timing hygiene ${OF_TIMING_HYGIENE:-1}$QC) time per step at $size, $MACHINE" \
++        --cmd "OF_TIMING_HYGIENE=${OF_TIMING_HYGIENE:-1} SIZE=$size MPIRUN_FLAGS='$PIN' $WRAP cases/channel395/openfoam/run_baseline.sh {np} $steps_of perf-$size" 2>&1 | tail -n 5
+       postcond "of-$size" "$OUT/of-$size/record" "perf-of-$size"
+     fi
+   done
+diff --git a/bench/pre_burn.sh b/bench/pre_burn.sh
+new file mode 100755
+index 00000000..ff3f3d3c
+--- /dev/null
++++ b/bench/pre_burn.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++# Pre-run burn before every timed repeat (perf_channel395.sh PRE_BURN=S, via run_scaling.py --pre-repeat; A-059, v9 attempt 2): load
++# the run's own cores with the memory-bandwidth triad (ch395 --mode triad, same mpirun pinning as the run) for S seconds, then return,
++# so the timed run starts at the sustained power/thermal state instead of with a full boost budget (the labs cap package power at
++# PL1 65 W over a 28 s window; S = 60 is about 2 x that window). The same burn for both codes. Untimed; the output (one line plus the
++# state after the burn) goes to the repeat's clocks.txt.
++# Usage: PRE_BURN=60 BURN_BIN=<build>/ch395 PIN="--bind-to core --map-by core" bench/pre_burn.sh NP [NCORE]
++cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
++. bench/thermal.sh
++np=${1:?usage: pre_burn.sh NP [NCORE]} n=${2:-8} S=${PRE_BURN:-60} BIN=${BURN_BIN:?set BURN_BIN to a ch395 binary} PIN=${PIN:---bind-to core --map-by core}
++d=$(mktemp -d "${TMPDIR:-/tmp}/preburn.XXXXXX")
++t0=$SECONDS
++# shellcheck disable=SC2086
++OMP_NUM_THREADS=1 timeout -s TERM "$S" mpirun -n "$np" $PIN "$BIN" --mode triad --set triad.repeats=100000000 --out "$d" > "$d/log" 2>&1
++rc=$?
++for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -u "$(id -u)" -f "$d" > /dev/null || break; sleep 0.5; done   # this burn's ranks only
++echo "pre-burn: triad on $np ranks for $((SECONDS - t0)) s (timeout rc $rc; 124 = ran the full $S s)"
++thermal_state repeat-start "$n"
++rm -rf "$d"
++[ "$rc" = 124 ] && exit 0 || exit 1
+diff --git a/bench/run_scaling.py b/bench/run_scaling.py
+index 858f6129..5281db10 100644
+--- a/bench/run_scaling.py
++++ b/bench/run_scaling.py
+@@ -7,6 +7,9 @@
+ Placeholders in --cmd: {np} ranks, {threads} OpenMP threads per rank (also exported as OMP_NUM_THREADS),
+ {out} a fresh output directory per run. Parsers: runjson (our solver's run.json in {out}),
+ openfoam (ExecutionTime per step from the log on stdout), wall (external wall clock only).
++--pre-repeat CMD runs before EVERY repeat, untimed (same placeholders); its stdout and stderr go to {out}/clocks.txt. A non-zero exit
++is logged there and the repeat runs anyway. With --dry-run the hook still runs (its output is printed) and the timed command does not,
++so a hook can be checked without timing anything. Example: perf_channel395.sh COOL_EACH=1 (a cool-down before each repeat).
+ Schema of record.json: docs/performance-methodology.md section 6. Stdlib only; matplotlib optional.
+ """
+ from __future__ import annotations
+@@ -135,6 +138,7 @@ def main():
+     ap.add_argument("--record", action="store_true", help="push the record to coord via collab.py run add")
+     ap.add_argument("--timeout", type=float, default=3600)
+     ap.add_argument("--dry-run", action="store_true")
++    ap.add_argument("--pre-repeat", default="", help="shell command run before every repeat, untimed; output to {out}/clocks.txt")
+     ap.add_argument("--cells", type=float, help="problem size in cells (if the solver does not report it)")
+     ap.add_argument("--mpicount", action="store_true",
+                     help="LD_PRELOAD bench/mpicount/libmpicount.so: per-step MPI calls/bytes/time in the record")
+@@ -163,10 +167,19 @@ def main():
+             for r in range(a.repeats):
+                 run_out = outdir / "runs" / f"np{np_}-t{th}-r{r}"
+                 cmd = a.cmd.format(np=np_, threads=th, out=str(run_out))
++                pre = None
++                if a.pre_repeat:
++                    pre = subprocess.run(a.pre_repeat.format(np=np_, threads=th, out=str(run_out)), shell=True, cwd=ROOT,
++                                         text=True, capture_output=True, timeout=a.timeout)
++                    pre_txt = pre.stdout + pre.stderr + (f"pre-repeat rc={pre.returncode}\n" if pre.returncode else "")
+                 if a.dry_run:
++                    if pre is not None:
++                        print(pre_txt, end="")
+                     print(cmd)
+                     continue
+                 run_out.mkdir(parents=True, exist_ok=True)
++                if pre is not None:
++                    (run_out / "clocks.txt").write_text(pre_txt)
+                 env = dict(os.environ, OMP_NUM_THREADS=str(th))
+                 if a.mpicount:
+                     # absolute: the command may cd elsewhere first (run_baseline.sh runs pimpleFoam inside its case directory)
+diff --git a/bench/sample_run.sh b/bench/sample_run.sh
+new file mode 100755
+index 00000000..4e1dd14b
+--- /dev/null
++++ b/bench/sample_run.sh
+@@ -0,0 +1,40 @@
++#!/usr/bin/env bash
++# Run one timed repeat while a background sampler logs the machine state the run sees (perf_channel395.sh SAMPLE=1; A-059, v9 attempt 2).
++# Every SAMPLE_S s (default 0.5) one line goes to OUT/samples.txt: UTC time, package C, the mean scaling_cur_freq MHz of the CPUs the
++# PROC processes (default: channel395, ch395, pimpleFoam) last ran on (/proc/<pid>/stat field 39, so no binding is assumed), their
++# summed AnonHugePages kB (/proc/<pid>/smaps_rollup), and the first one's [stack] start address (/proc/<pid>/maps; identical across
++# repeats when ASLR is off) and its THP_enabled flag (/proc/<pid>/status; 0 under bench/nothp.py). The sampler is pinned to
++# SAMPLE_CPU (default the last CPU), away from the ranks, and skips its own children. Exit code = the command's.
++# A summary line ends the file: samples, mean MHz, max package C, max AnonHugePages, the stack address, THP_enabled.
++# Usage: sample_run.sh OUT -- command args...
++OUT=$1; shift; [ "${1:-}" = -- ] && shift
++mkdir -p "$OUT"
++SAMPLE_S=${SAMPLE_S:-0.5} PROC=${PROC:-channel395|ch395|pimpleFoam}
++SAMPLE_CPU=${SAMPLE_CPU:-$(($(nproc --all) - 1))}
++. "$(dirname "${BASH_SOURCE[0]}")/thermal.sh"
++sampler() {
++  local p c f s k t ahp stk thp me=$BASHPID
++  while :; do
++    s=0 k=0 ahp=0 stk=na thp=na
++    for p in $(pgrep -u "$(id -u)" -x "$PROC" 2>/dev/null); do
++      [ "$(awk '{print $4}' "/proc/$p/stat" 2>/dev/null)" = "$me" ] && continue   # the sampler's own sleep
++      c=$(awk '{print $39}' "/proc/$p/stat" 2>/dev/null) && [ -n "$c" ] &&
++        f=$(cat "/sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq" 2>/dev/null) && { s=$((s + f / 1000)); k=$((k + 1)); }
++      ahp=$((ahp + $(awk '/^AnonHugePages:/ {print $2}' "/proc/$p/smaps_rollup" 2>/dev/null || echo 0)))
++      [ "$thp" = na ] && thp=$(awk '/^THP_enabled:/ {print $2}' "/proc/$p/status" 2>/dev/null) && [ -n "$thp" ] || thp=${thp:-na}
++      if [ "$stk" = na ]; then stk=$(awk '/\[stack\]/ {split($1, a, "-"); print a[1]; exit}' "/proc/$p/maps" 2>/dev/null); [ -n "$stk" ] || stk=na; fi
++    done
++    t=$(thermal_pkg_c) || t=na
++    echo "$(date -u +%T.%N | cut -c1-12) pkgC $t MHz $([ $k -gt 0 ] && echo $((s / k)) || echo na) procs $k AnonHugePages_kB $ahp stack $stk thp $thp"
++    sleep "$SAMPLE_S"
++  done
++}
++export -f sampler thermal_pkg_c; export SAMPLE_S PROC
++taskset -c "$SAMPLE_CPU" bash -c sampler > "$OUT/samples.txt" 2>&1 &
++SP=$!
++"$@"; rc=$?
++kill "$SP" 2>/dev/null; wait "$SP" 2>/dev/null
++awk '$5 != "na" {m += $5; n++} $3 != "na" && $3 + 0 > t {t = $3 + 0} $9 + 0 > a {a = $9 + 0} $11 != "na" && s == "" {s = $11} $13 != "na" && h == "" {h = $13}
++     END {printf "summary: samples %d mean_MHz %.0f max_pkgC %d max_AnonHugePages_kB %d stack %s THP_enabled %s\n", n, (n ? m / n : 0), t, a, (s == "" ? "na" : s), (h == "" ? "na" : h)}' \
++    "$OUT/samples.txt" >> "$OUT/samples.txt"
++exit $rc

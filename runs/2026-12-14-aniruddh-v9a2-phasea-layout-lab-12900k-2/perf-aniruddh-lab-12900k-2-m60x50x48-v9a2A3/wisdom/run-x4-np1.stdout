@@ -1,0 +1,17 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=1 threads/rank=1 config=(none) out=results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A3/wisdom/run-x4-np1
+[     0.000s r0 INFO ] process grid (multigrid) auto: 1 x 1 x 1, modelled compute 154 + halo 0 ms/step, multigrid span 1.00, x rows of 120 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+[     0.000s r0 INFO ] process grid (multigrid): 1 x 1 x 1, multigrid span 1.00
+[     0.001s r0 INFO ] node placement: 1 node(s) of 1 ranks (shared memory); blocks 1 x 1 x 1 per node; off-node neighbour messages per exchange 0 of 0 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.022s r0 INFO ] Poisson: multigrid, levels 120x50x96 > 60x50x48 > 30x50x24 > 15x50x12 > 5x50x6 > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 2), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.022s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.022s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.022s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.022s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.022s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.022s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.022s r0 INFO ] channel395: mesh 120x50x96, ranks 1 (process grid 1x1x1), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.043s r0 INFO ] initial: bulk 0.133500  max|div| 1.74e-02  rms|div| 2.18e-03  CFL 1.370
+[     0.043s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.340s r0 INFO ]        6       1.31  1.049  0.1335000  7.5456e-06  0.002747  0.002765  1.71e-04  1.74e-05    49.57
+[     0.410s r0 INFO ] time per step 122.274 ms over 1 measured steps (max over ranks); per step, rank 0: 12.0 halo exchanges, 48.0 messages, 4910.0 kB; 0.0 all-to-alls (0.0 kB); 12.0 global reductions (incl. logging)
+[     0.414s r0 INFO ] done in 0.414 s; wrote results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A3/wisdom/run-x4-np1/run.json

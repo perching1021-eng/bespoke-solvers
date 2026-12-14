@@ -1,0 +1,95 @@
+== 500-X-v9a2-phaseA-m2 slot X start 2026-12-14T07:18:01Z load 0.03
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+MemFree:        18475856 kB
+AnonHugePages:         0 kB
+== arm A1 (COOL_EACH=1) start 2026-12-14T07:18:02Z load 0.03
+arm A1 rc=0 end 07:23:06
+1x1          0.049273      5.2    1.000   1.00
+  r0 49.2255 ms  summary: samples 48 mean_MHz 5086 max_pkgC 62 max_AnonHugePages_kB 0 stack 7ffd31176000 THP_enabled 1
+  r1 49.2665 ms  summary: samples 49 mean_MHz 5085 max_pkgC 62 max_AnonHugePages_kB 0 stack 7fff9b607000 THP_enabled 1
+  r2 49.3138 ms  summary: samples 49 mean_MHz 5091 max_pkgC 64 max_AnonHugePages_kB 0 stack 7fffea4fc000 THP_enabled 1
+  r3 51.7340 ms  summary: samples 51 mean_MHz 5088 max_pkgC 64 max_AnonHugePages_kB 0 stack 7fff86e02000 THP_enabled 1
+  r4 49.3807 ms  summary: samples 49 mean_MHz 5032 max_pkgC 66 max_AnonHugePages_kB 0 stack 7fffb6128000 THP_enabled 1
+  r5 49.2794 ms  summary: samples 49 mean_MHz 5071 max_pkgC 68 max_AnonHugePages_kB 0 stack 7fff0a753000 THP_enabled 1
+  r6 49.1974 ms  summary: samples 48 mean_MHz 5086 max_pkgC 66 max_AnonHugePages_kB 0 stack 7ffe07b3b000 THP_enabled 1
+  r7 49.1895 ms  summary: samples 48 mean_MHz 5087 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffe63ff6000 THP_enabled 1
+  r8 49.3270 ms  summary: samples 49 mean_MHz 5081 max_pkgC 66 max_AnonHugePages_kB 0 stack 7ffd9e6fa000 THP_enabled 1
+  r9 49.2059 ms  summary: samples 48 mean_MHz 5086 max_pkgC 66 max_AnonHugePages_kB 0 stack 7ffebdac4000 THP_enabled 1
+  median 49.2730 ms spread 5.16 %
+wt-v9 restored to c87748cd: 0 changed files in bench
+end 2026-12-14T07:23:06Z
+== 500-X-v9a2-phaseA-m2 end 2026-12-14T07:23:06Z rc=0
+== 500-X-v9a2-phaseA-m2 slot X start 2026-12-14T07:15:01Z load 0.11
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+MemFree:        18494296 kB
+AnonHugePages:         0 kB
+no attempt-1 wisdom ~/bespoke-solvers/results/wt-v9/results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9/wisdom/ours-x4-np1.txt: stop
+== 500-X-v9a2-phaseA-m2 end 2026-12-14T07:15:01Z rc=1
+== 500-X-v9a2-phaseA-m2 slot X start 2026-12-14T07:16:41Z load 0.02
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+MemFree:        18490324 kB
+AnonHugePages:         0 kB
+== arm A1 (COOL_EACH=1) start 2026-12-14T07:16:42Z load 0.02
+arm A1 rc=1 end 07:16:42
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '~/bespoke-solvers/results/wt-v9a2/results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A1/ours-x4/record/record.json'
+== arm A2 (COOL_EACH=1 RUN_PREFIX=setarch+x86_64+-R) start 2026-12-14T07:16:42Z load 0.02
+arm A2 rc=1 end 07:16:42
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '~/bespoke-solvers/results/wt-v9a2/results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A2/ours-x4/record/record.json'
+== arm A3 (COOL_EACH=1 RUN_PREFIX=python3+bench/nothp.py) start 2026-12-14T07:16:42Z load 0.02
+arm A3 rc=1 end 07:16:42
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '~/bespoke-solvers/results/wt-v9a2/results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-v9a2A3/ours-x4/record/record.json'
+end 2026-12-14T07:16:42Z
+== 500-X-v9a2-phaseA-m2 end 2026-12-14T07:16:42Z rc=0
+0
+1
+0
+== 502-X-v9a2-phaseA2-m2 slot X start 2026-12-14T07:24:02Z load 0.52
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 EPP balance_performance
+RAPL PL1 65000000 uW window 27983872 us PL2 90000000 uW
+MemFree:        18079420 kB
+AnonHugePages:         0 kB
+== arm A2 (COOL_EACH=1 RUN_PREFIX=setarch+x86_64+-R) start 2026-12-14T07:24:03Z load 0.52
+arm A2 rc=0 end 07:28:42
+1x1          0.049170      0.3    1.000   1.00
+  r0 49.1941 ms  summary: samples 49 mean_MHz 5062 max_pkgC 65 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r1 49.1164 ms  summary: samples 48 mean_MHz 5090 max_pkgC 65 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r2 49.1919 ms  summary: samples 48 mean_MHz 5077 max_pkgC 66 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r3 49.2158 ms  summary: samples 48 mean_MHz 5089 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r4 49.2051 ms  summary: samples 48 mean_MHz 5089 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r5 49.2633 ms  summary: samples 49 mean_MHz 5064 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r6 49.1481 ms  summary: samples 48 mean_MHz 5086 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r7 49.0973 ms  summary: samples 48 mean_MHz 5086 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r8 49.1488 ms  summary: samples 48 mean_MHz 5088 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  r9 49.1174 ms  summary: samples 48 mean_MHz 5080 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1
+  median 49.1703 ms spread 0.31 %
+== arm A3 (COOL_EACH=1 RUN_PREFIX=python3+bench/nothp.py) start 2026-12-14T07:29:12Z load 0.64
+arm A3 rc=0 end 07:34:13
+1x1          0.049286      0.5    1.000   1.00
+  r0 49.2324 ms  summary: samples 49 mean_MHz 5090 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffceff9e000 THP_enabled 0
+  r1 49.4288 ms  summary: samples 49 mean_MHz 5065 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffec0dda000 THP_enabled 0
+  r2 49.2865 ms  summary: samples 49 mean_MHz 5077 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffe148e3000 THP_enabled 0
+  r3 49.2424 ms  summary: samples 48 mean_MHz 5085 max_pkgC 69 max_AnonHugePages_kB 0 stack 7fffb61c3000 THP_enabled 0
+  r4 49.2671 ms  summary: samples 49 mean_MHz 5064 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffd6b55a000 THP_enabled 0
+  r5 49.2851 ms  summary: samples 49 mean_MHz 5086 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffd10495000 THP_enabled 0
+  r6 49.2901 ms  summary: samples 49 mean_MHz 5087 max_pkgC 68 max_AnonHugePages_kB 0 stack 7fff0814e000 THP_enabled 0
+  r7 49.3160 ms  summary: samples 49 mean_MHz 5082 max_pkgC 68 max_AnonHugePages_kB 0 stack 7ffcfd4d9000 THP_enabled 0
+  r8 49.1640 ms  summary: samples 48 mean_MHz 5085 max_pkgC 69 max_AnonHugePages_kB 0 stack 7fff74d57000 THP_enabled 0
+  r9 49.3178 ms  summary: samples 49 mean_MHz 4999 max_pkgC 69 max_AnonHugePages_kB 0 stack 7ffddee8d000 THP_enabled 0
+  median 49.2858 ms spread 0.54 %
+wt-v9 restored to c87748cd: 0 changed files in bench
+end 2026-12-14T07:34:13Z
+== 502-X-v9a2-phaseA2-m2 end 2026-12-14T07:34:13Z rc=0
+0

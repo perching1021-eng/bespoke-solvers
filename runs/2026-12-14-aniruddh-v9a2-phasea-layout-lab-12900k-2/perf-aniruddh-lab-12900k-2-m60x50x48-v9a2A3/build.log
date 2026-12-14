@@ -1,0 +1,13 @@
+[  2%] Built target case_grid
+[ 19%] Built target ch395_core
+[ 52%] Built target chan_solver
+[ 57%] Built target test_config
+[ 61%] Built target ch395
+[ 66%] Built target test_core_mpi
+[ 71%] Built target test_m4
+[ 76%] Built target test_mg
+[ 83%] Built target test_procgrid
+[ 85%] Built target test_m1
+[ 90%] Built target test_m2
+[ 95%] Built target channel395
+[100%] Built target test_m3
