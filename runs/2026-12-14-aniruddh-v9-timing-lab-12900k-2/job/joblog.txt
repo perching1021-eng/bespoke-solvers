@@ -1,0 +1,112 @@
+== 491-X-v9perf-m2 slot X start 2026-12-14T05:19:29Z load 0.90
+== lab-2 fair-timing pimpleFoam series start 2026-12-14T05:19:30Z load 0.90
+of series rc=0
+1x1          1.522105      0.2    1.000   1.00
+2x1          1.163158      0.3    1.309   0.65
+4x1          0.917368      0.6    1.659   0.41
+state of-x16-end 2026-12-14T05:40:01Z load 2.99 governor powersave cpu0-3_MHz 4123 pkg_C 50 pkg_throttle_count 0
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-2/manifest-perf.json
+== done 2026-12-14T05:40:01Z load 2.99 2.18 2.28
+lab-2 fair-timing series x16 np 4 = 0.91737 s/step 05:40:01
+c87748c v9 preview: merge aniruddh/O-018-recip-default
+== ctest 2026-12-14T05:40:09Z
+ctest rc=0
+100% tests passed out of 13
+== step 0 picks 2026-12-14T05:42:12Z load 0.99
+pick stock-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 40.8 + halo 0 ms/step, multigrid span 1.00, x rows of 60 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick stock-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 20.5 + halo 2.3 ms/step, multigrid span 1.01, x rows of 60 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.06)
+pick stock-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 2.3 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+pick stock-n8: process grid (multigrid) auto: 1 x 1 x 8, modelled compute 5.37 + halo 2.3 ms/step, multigrid span 1.11, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 2, span 1.39)
+pick x4-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 154 + halo 0 ms/step, multigrid span 1.00, x rows of 120 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x4-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 76.8 + halo 4.3 ms/step, multigrid span 1.00, x rows of 120 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.01)
+pick x4-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 38.5 + halo 4.3 ms/step, multigrid span 1.01, x rows of 120 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.09)
+pick x4-n8: process grid (multigrid) auto: 1 x 1 x 8, modelled compute 19.5 + halo 4.3 ms/step, multigrid span 1.03, x rows of 120 (4 valid grids; fewest-halo grid 4 x 1 x 2, span 1.10)
+pick x16-n1: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 595 + halo 0 ms/step, multigrid span 1.00, x rows of 240 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+pick x16-n2: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 298 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.00)
+pick x16-n4: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 149 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.02)
+pick x16-n8: process grid (multigrid) auto: 1 x 1 x 8, modelled compute 74.6 + halo 8.25 ms/step, multigrid span 1.01, x rows of 240 (4 valid grids; fewest-halo grid 4 x 1 x 2, span 1.02)
+8
+[<host>:1617790] Rank 0 bound to package[0][core:L0]
+[<host>:1617790] Rank 1 bound to package[0][core:L1]
+[<host>:1617790] Rank 2 bound to package[0][core:L2]
+[<host>:1617790] Rank 3 bound to package[0][core:L3]
+[<host>:1617790] Rank 4 bound to package[0][core:L4]
+[<host>:1617790] Rank 5 bound to package[0][core:L5]
+[<host>:1617790] Rank 6 bound to package[0][core:L6]
+[<host>:1617790] Rank 7 bound to package[0][core:L7]
+== step 0 mpicount x16 np 4 2026-12-14T05:42:17Z
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+4x1          0.097821      0.0    1.000   1.00
+step0 mpi per rank per step (30 steps): Allreduce 7.6, Barrier 0.0, Bcast 0.2, Gather 9.1, Irecv 433.0, Isend 433.0, Scatter 9.1, Self_recv 20.5, Self_send 20.5, Waitall 224.7; all-to-all calls 0
+STEP0 ALLTOALL NONE
+-- pimpleFoam control pre 05:42:50 load 0.75
+4x1          0.916316      0.2    1.000   1.00
+== perf start 2026-12-14T05:46:22Z load 0.65
+perf rc=0
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.012753      1.7    1.000   1.00
+2x1          0.006917      0.6    1.844   0.92
+4x1          0.004486      4.2    2.843   0.71
+state ours-stock-end 2026-12-14T05:55:48Z load 3.73 governor powersave cpu0-3_MHz 1118 pkg_C 52 pkg_throttle_count 0
+cool-down <= 50 C: ok after 10 s (ours-x4)
+state ours-x4-start 2026-12-14T05:56:00Z load 2.98 governor powersave cpu0-3_MHz 800 pkg_C 45 pkg_throttle_count 0
+-- ours x4 05:56:00 load 2.98
+record: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9/ours-x4/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.049500      5.5    1.000   1.00
+2x1          0.028242      0.8    1.753   0.88
+4x1          0.019519      4.7    2.536   0.63
+state ours-x4-end 2026-12-14T06:00:27Z load 3.18 governor powersave cpu0-3_MHz 1518 pkg_C 51 pkg_throttle_count 0
+cool-down <= 50 C: ok after 0 s (ours-x16)
+state ours-x16-start 2026-12-14T06:00:31Z load 3.09 governor powersave cpu0-3_MHz 1161 pkg_C 50 pkg_throttle_count 0
+-- ours x16 06:00:31 load 3.09
+record: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+1x1          0.205226      0.6    1.000   1.00
+2x1          0.125752      3.0    1.632   0.82
+4x1          0.094607      1.4    2.169   0.54
+state ours-x16-end 2026-12-14T06:06:43Z load 3.25 governor powersave cpu0-3_MHz 1126 pkg_C 52 pkg_throttle_count 0
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9/manifest-perf.json
+== done 2026-12-14T06:06:43Z load 3.25 2.23 2.00
+ours-stock np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 40.8 + halo 0 ms/step, multigrid span 1.00, x rows of 60 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-stock np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 20.5 + halo 2.3 ms/step, multigrid span 1.01, x rows of 60 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.06)
+ours-stock np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 10.3 + halo 2.3 ms/step, multigrid span 1.02, x rows of 60 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.37)
+ours-x16 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 595 + halo 0 ms/step, multigrid span 1.00, x rows of 240 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x16 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 298 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.00)
+ours-x16 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 149 + halo 8.25 ms/step, multigrid span 1.00, x rows of 240 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.02)
+ours-x4 np1-t1-r0: process grid (multigrid) auto: 1 x 1 x 1, modelled compute 154 + halo 0 ms/step, multigrid span 1.00, x rows of 120 (1 valid grids; fewest-halo grid 1 x 1 x 1, span 1.00)
+ours-x4 np2-t1-r0: process grid (multigrid) auto: 1 x 1 x 2, modelled compute 76.8 + halo 4.3 ms/step, multigrid span 1.00, x rows of 120 (2 valid grids; fewest-halo grid 2 x 1 x 1, span 1.01)
+ours-x4 np4-t1-r0: process grid (multigrid) auto: 1 x 1 x 4, modelled compute 38.5 + halo 4.3 ms/step, multigrid span 1.01, x rows of 120 (3 valid grids; fewest-halo grid 4 x 1 x 1, span 1.09)
+-- pimpleFoam control post 06:08:14 load 0.72
+4x1          0.916842      0.9    1.000   1.00
+control runs [0.9158, 0.9184, 0.9163, 0.9147, 0.9168, 0.9247] median 0.91658 s/step vs series 0.91737: -0.09 % -> SERIES STANDS
+== np 8 ours start 2026-12-14T06:11:45Z load 0.64
+np8 ours rc=0
+state ours-x4-end 2026-12-14T06:14:02Z load 6.97 governor powersave cpu0-7_MHz 1154 pkg_C 50 pkg_throttle_count 0
+cool-down <= 50 C: ok after 10 s (ours-x16)
+state ours-x16-start 2026-12-14T06:14:13Z load 5.89 governor powersave cpu0-7_MHz 800 pkg_C 45 pkg_throttle_count 0
+-- ours x16 06:14:13 load 5.89
+np=8   t=1  rep=4  wall=15.1533s  per-step=0.087188s
+
+record: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9np8/ours-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.087301      0.2    1.000   1.00
+state ours-x16-end 2026-12-14T06:15:30Z load 7.40 governor powersave cpu0-7_MHz 800 pkg_C 52 pkg_throttle_count 0
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-mgf2m7v9np8/manifest-perf.json
+== done 2026-12-14T06:15:30Z load 6.89 4.56 2.95
+== np 8 of start 2026-12-14T06:17:30Z load 0.93
+np8 of rc=0
+state of-x4-end 2026-12-14T06:19:16Z load 5.61 governor powersave cpu0-7_MHz 1155 pkg_C 53 pkg_throttle_count 0
+cool-down <= 50 C: ok after 10 s (of-x16)
+state of-x16-start 2026-12-14T06:19:26Z load 4.74 governor powersave cpu0-7_MHz 808 pkg_C 45 pkg_throttle_count 0
+-- openfoam x16 06:19:26 load 4.74
+np=8   t=1  rep=4  wall=23.2400s  per-step=0.888947s
+
+record: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-ofhygnp8/of-x16/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+8x1          0.891053      0.5    1.000   1.00
+state of-x16-end 2026-12-14T06:22:45Z load 5.77 governor powersave cpu0-7_MHz 3002 pkg_C 53 pkg_throttle_count 0
+manifest fragment: results/bench/perf-aniruddh-lab-12900k-2-m60x50x48-ofhygnp8/manifest-perf.json
+== done 2026-12-14T06:22:45Z load 5.77 4.79 3.50
+end 2026-12-14T06:22:45Z
+== 491-X-v9perf-m2 end 2026-12-14T06:22:45Z rc=0
