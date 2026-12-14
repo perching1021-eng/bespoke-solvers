@@ -1106,15 +1106,16 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
     - **No headline number changed** in batches A, B, D, E and F. The solver fixes are bitwise. The fixed `score.py` re-scores v8 and v9a2
       with the same verdicts and speedups (`a062-rescore-v8-v9a2`). The model fixes move the v11 projection by under 0.6 %
       (`o017-layout-projection-v11-1`). Details are in the performance ledger, §7.
-    - **Batch C changes Δt.** Our `cfl()` divided each $v$ face's speed by the width of the cell above it. That number is asymmetric in $y$
-      and lower than pimpleFoam's per-cell Courant number. On the v9 D1 field, our 0.998 is 1.078 in pimpleFoam's definition. So the
-      headline's runs of ours ran at a Courant number of about 1.08 as pimpleFoam defines it. With the corrected definition,
-      `time.cfl=1.0` gives a 7.38 % smaller Δt (`a063-c1-dt-check-lab-12900k-4`, PR #196).
-    - **Which target to use under the corrected definition is Aniruddh's decision.** The options are 1.0 (with re-run gates and a new card,
-      v9.1), the target that keeps today's Δt, or documentation only. Until he decides, the headline stays v9a2. Its accuracy gates passed
-      at the Δt it was timed at.
+    - **Batch C corrected the CFL definition; Δt did not change measurably.** Our `cfl()` divided each $v$ face's speed by the width of
+      the cell above it, a number that is asymmetric in $y$. Batch C uses pimpleFoam's per-cell Courant number. The old/new ratio varies from
+      field to field: 0.90–1.08 over 10 sampled fields (mean 0.977 over the 9 across the base window). So the old form was not
+      systematically lower. Aniruddh kept `time.cfl=1.0`, with no re-time. The three gate runs' window-mean Δt moved by +0.63 / −0.77 / −0.79 %
+      against v9 (realisation noise 0.67 %), and all three gates PASS (`a063-regate-v9keys-lab-12900k-4`, PR #196).
+    - **The pre-registered Δt −7 % was MISSED.** It came from one field (v9's spin-up end, ratio 1.08, `a063-c1-dt-check-lab-12900k-4`). The
+      peak cell moves between the walls from field to field.
+    - **The headline stays v9a2.** It was measured with the old controller, and the corrected one gives the same Δt within noise.
     - The same batch fixes how the face statistic interpolates $v'$ to the centres. It moves only $\varepsilon_{v_\text{rms}^+}$, by
-      +0.0002 to +0.0006 on v9's runs (`a063-c3-vrms-desk-rescore`).
+      +0.0001 to +0.0006 (`a063-c3-vrms-desk-rescore`, `a063-regate-v9keys-lab-12900k-4`).
 
 ## Appendix: evidence index
 - Reports: [baseline-accuracy.md](baseline-accuracy.md), [openfoam-baseline-scrutiny.md](openfoam-baseline-scrutiny.md),
