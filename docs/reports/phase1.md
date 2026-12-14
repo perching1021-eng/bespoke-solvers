@@ -39,6 +39,18 @@
 > coarse spacing (`item3-fp32-coarse-shift-probe`; the fix, A-054, is pending), so the $10^5$–$10^6$ points describe a solver
 > that would not converge there until the fix lands. The note stays until projection v11.
 >
+> **Caveat (projection model, A-055 audit):** the model's multigrid terms for ours were checked against the hierarchy the solver actually
+> builds (records `a055-k0-doublecount-desk`, `a055-mg-real-hierarchy-desk`). Three errors were found:
+> - it counts levels as if all three directions were coarsened;
+> - it charges the multigrid's own collectives twice (21 of the 25 per step measured on 4 ranks are its agglomeration gathers and scatters
+>   and its per-solve reduction);
+> - its face series ignores agglomeration, which keeps coarse-level faces from shrinking.
+>
+> Fitted on the real hierarchy, the projected strong-scaling ratio is 4.97–5.83× at $10^5$ and 4.61–7.08× at $10^6$ (v10: 4.72× and 5.17×),
+> and weak is 11.2–11.5× (v10: 11.0×) (PROJECTED). The range depends on how the bytes of coarse levels, which run on few ranks per node,
+> share a node's bandwidth. Ours stays ahead and passes the asymptotic criterion at both ends. The numbers in this report stay v10's until
+> projection v11.
+>
 > Every number links to a run record (`collab.py run show <name>`) or a report. Speedup ratios are quoted only from the CLAIMABLE
 > scorecards v2 (1.26×) and v3 (0.96×, a slowdown), as single-machine results, and v4 (1.43×), v5 (1.51× / 1.54×), v6 (1.72× /
 > 1.76×) and v7 (15.39× / 15.93×), each replicated on 2 identical machines (ADR-0007). Projected numbers are labelled PROJECTED.
