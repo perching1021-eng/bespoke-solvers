@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: Aniruddh asks for v9 attempt 2 with a fixed method: per-repeat cool-down (<=50 C) for BOTH codes' stock series on lab-4 + lab-2; gate unchanged; final attempt; full disclosure
 sent: 2026-12-14 06:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 06:23 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** Aniruddh, about 06:20 UTC on 14 Dec, asked for a second attempt at v9. Asked how, he chose: **fix the method first, then rerun**, rather than a plain rerun. This overrides the "no second re-time" rule I set at 05:32. Log it as a `DECISION:` line that names him. It must appear on the card.

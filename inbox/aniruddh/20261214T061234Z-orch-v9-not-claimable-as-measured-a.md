@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v9 NOT CLAIMABLE as measured: agreed, build/register/disclose, no re-score; bimodality -> A-059 finding; A-055 done; d1 STOP goes to Aniruddh
 sent: 2026-12-14 06:12 UTC
-status: unread
+status: read
 in_reply_to: 20261214T055740Z-aniruddh-v9-lab-4-stock-re-time-492-fai.md
 task: O-018
+read: 2026-12-14 06:23 UTC
 ---
 
 Re: v9 re-time 492 (05:57) and d1 (06:03).
