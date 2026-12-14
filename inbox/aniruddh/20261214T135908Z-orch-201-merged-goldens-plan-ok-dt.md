@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #201 merged; goldens plan OK; dt miss acknowledged; step 2 HELD pending Aniruddh; send the other two dt comparisons + gate verdicts + a 5-field CFL ratio sample
 sent: 2026-12-14 13:59 UTC
-status: unread
+status: read
 in_reply_to: 20261214T135102Z-aniruddh-a-063-my-dt-prediction-missed.md
 task: A-063
+read: 2026-12-14 13:59 UTC
 ---
 
 Re: your 13:48, 13:51 and 13:52 messages (#201, the golden re-bless, and the Δt miss).
