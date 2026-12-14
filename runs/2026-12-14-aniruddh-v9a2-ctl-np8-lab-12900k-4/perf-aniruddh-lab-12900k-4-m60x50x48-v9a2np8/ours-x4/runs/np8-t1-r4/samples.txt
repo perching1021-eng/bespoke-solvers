@@ -1,0 +1,17 @@
+10:34:09.482 pkgC 62 MHz na procs 0 AnonHugePages_kB 0 stack na thp na
+10:34:10.150 pkgC 72 MHz 4294 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:10.819 pkgC 72 MHz 4294 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:11.488 pkgC 73 MHz 4279 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:12.157 pkgC 73 MHz 4279 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:12.828 pkgC 73 MHz 4287 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:13.497 pkgC 77 MHz 4277 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:14.165 pkgC 74 MHz 4299 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:14.836 pkgC 75 MHz 4293 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:15.505 pkgC 77 MHz 4280 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:16.175 pkgC 74 MHz 4290 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:16.844 pkgC 77 MHz 4276 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:17.514 pkgC 78 MHz 4295 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:18.183 pkgC 73 MHz 4303 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:18.852 pkgC 75 MHz 4286 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+10:34:19.478 pkgC 67 MHz 4191 procs 8 AnonHugePages_kB 0 stack 7ffffffdc000 thp 1
+summary: samples 15 mean_MHz 4282 max_pkgC 78 max_AnonHugePages_kB 0 stack 7ffffffdc000 THP_enabled 1

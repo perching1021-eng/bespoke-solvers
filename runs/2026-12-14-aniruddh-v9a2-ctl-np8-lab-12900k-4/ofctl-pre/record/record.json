@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "slug": "v9a2-ofctl-pre",
+  "question": "v9 attempt 2 pimpleFoam control (pre): x16 np 4, fair timing, FIX RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60, against this job's series",
+  "created_utc": "2026-12-14T07:54:34Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-12900k-4",
+  "git": {
+    "describe": "c87748cd94-dirty",
+    "branch": "HEAD",
+    "dirty": true
+  },
+  "host": {
+    "hostname": "aniruddh-lab-12900k-4",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "os": "Linux 7.0.0-43-generic"
+  },
+  "command": "OF_TIMING_HYGIENE=1 SIZE=x16 MPIRUN_FLAGS='--bind-to core --map-by core' bash bench/sample_run.sh {out} -- setarch x86_64 -R cases/channel395/openfoam/run_baseline.sh {np} 25 perf-x16",
+  "parser": "openfoam",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 4,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 24.6,
+          "steps": 25,
+          "time_per_step_s": 0.9326315789473686,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 960000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 42.780117101967335
+        },
+        {
+          "wall_s": 24.57,
+          "steps": 25,
+          "time_per_step_s": 0.9315789473684211,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 960000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 42.65299676801078
+        },
+        {
+          "wall_s": 24.56,
+          "steps": 25,
+          "time_per_step_s": 0.9310526315789472,
+          "timers": {},
+          "dt": 0.2,
+          "cells": 960000,
+          "of_hygiene": 1,
+          "note": "wall_s = OpenFOAM ExecutionTime (CPU time of rank 0, solver only)",
+          "external_wall_s": 42.614767463179305
+        }
+      ],
+      "median_wall_s": 24.57,
+      "min_wall_s": 24.56,
+      "spread_pct": 0.1628001628001738,
+      "median_time_per_step_s": 0.9315789473684211,
+      "median_run": {
+        "time_per_step_s": 0.9315789473684211,
+        "steps": 25,
+        "dt": 0.2,
+        "cells": 960000,
+        "mpi": null,
+        "of_hygiene": 1
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "4x1": 1.0
+    },
+    "strong_efficiency": {
+      "4x1": 1.0
+    },
+    "basis": "median_time_per_step_s"
+  }
+}

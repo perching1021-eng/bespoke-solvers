@@ -1,0 +1,2 @@
+pre-burn: triad on 4 ranks for 60 s (timeout rc 124; 124 = ran the full 60 s)
+state repeat-start 2026-12-14T07:59:01Z load 3.95 governor powersave cpu0-3_MHz 2913 pkg_C 52 pkg_throttle_count 13
