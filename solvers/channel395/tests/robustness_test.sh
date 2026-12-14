@@ -6,7 +6,8 @@
 #  2. An output directory that cannot be created (under a regular file) stops all ranks with the message (rank 0 creates it).
 #  3. Checkpoints: restart.txt carries the header (format, mesh, grid, decomp, precision, commit, checksum, bytes); no .tmp is left;
 #     a restart written on 4 ranks is accepted on 1 (the checksum does not depend on the layout); a changed mesh line and a changed
-#     checksum are refused with the reason; a one-line restart.txt (before A-056) is read with a warning.
+#     checksum are refused with the reason; a one-line restart.txt (before A-056) is read with a warning; a missing restart.txt and
+#     one whose line 1 is garbage are refused (A-061).
 #  (4, the Decomp communicator, is tests/test_m1.cpp's "Decomp frees its communicator" check; 5, mpicount, is bench/mpicount's own
 #   test.)
 #   bash tests/robustness_test.sh
@@ -63,16 +64,20 @@ else
   if run 1 "$r1" "${mg[@]}" -steps 2 -init "restart:$w/restart.bin" && grep -q "header checked" "$(logf "$r1")"; then
     printf 'PASS  %-34s (written on 4 ranks, read on 1: checksum and mesh accepted)\n' "ckpt-cross-layout"
   else printf 'FAIL  %-34s (see %s)\n' "ckpt-cross-layout" "$(logf "$r1")"; fail=1; fi
-  for c in mesh checksum legacy; do
+  for c in mesh checksum legacy missing garbled; do
     k=$out/k-$c; mkdir -p "$k"; cp "$w/restart.bin" "$w/restart.txt" "$k/"
     case $c in
       mesh) awk '$1=="mesh"{$5=$5*2} {print}' "$w/restart.txt" > "$k/restart.txt" ;;
       checksum) awk '$1=="checksum"{$2="0123456789abcdef"} {print}' "$w/restart.txt" > "$k/restart.txt" ;;
       legacy) head -n 1 "$w/restart.txt" > "$k/restart.txt" ;;
+      missing) rm -f "$k/restart.txt" ;;
+      garbled) printf 'not a clock line\n' > "$k/restart.txt" ;;
     esac
   done
   expect_fail "ckpt-refuse-mesh" "written on mesh" 2 "$out/rm" "${mg[@]}" -init "restart:$out/k-mesh/restart.bin"
   expect_fail "ckpt-refuse-checksum" "not a pair" 2 "$out/rc" "${mg[@]}" -init "restart:$out/k-checksum/restart.bin"
+  expect_fail "ckpt-refuse-missing-txt" "restart.txt is missing" 2 "$out/rx" "${mg[@]}" -init "restart:$out/k-missing/restart.bin"
+  expect_fail "ckpt-refuse-garbled-txt" "restart.txt is unreadable" 2 "$out/rg" "${mg[@]}" -init "restart:$out/k-garbled/restart.bin"
   rl=$out/rl; mkdir -p "$rl"
   if run 2 "$rl" "${mg[@]}" -init "restart:$out/k-legacy/restart.bin" && grep -q "has no header" "$(logf "$rl")"; then
     printf 'PASS  %-34s (one-line restart.txt read, with the warning)\n' "ckpt-legacy"

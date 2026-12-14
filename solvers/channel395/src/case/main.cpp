@@ -110,10 +110,10 @@
 //   log.txt         the log (rank 0)
 //   restart.bin     u, v, w, p (raw FP64, core/fieldio.hpp) + restart.txt: line 1 time, step, dt (an adaptive run continues with that
 //                   dt); then (A-056) the header: format, fields, mesh, grid hash, decomposition, precision keys, commit, the
-//                   layout-free checksum and size of restart.bin. Both are written to .tmp and renamed (io.restart_sync, default
-//                   true: flushed to storage first). A restart refuses a different mesh or grid file and a restart.bin that is not
-//                   the restart.txt's (checksum), and warns on different precision keys or commit; a one-line restart.txt (before
-//                   A-056) is read unchecked, with a warning.
+//                   layout-free checksum and size of restart.bin. Both are written whole to .tmp, then renamed as a pair (A-061;
+//                   io.restart_sync, default true: flushed to storage first). A restart refuses a different mesh or grid file, a
+//                   restart.bin that is not the restart.txt's (checksum) and a missing or unreadable restart.txt (A-061), and warns
+//                   on different precision keys or commit; a one-line restart.txt (before A-056) is read unchecked, with a warning.
 //   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
 //                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
 //   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
@@ -123,13 +123,16 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cerrno>
 #include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <map>
 #include <sstream>
 #include <string>
 #include <system_error>
 #include <unistd.h>
+#include <utility>
 #include "../core/comm.hpp"
 #include "../core/fieldio.hpp"
 #include "../core/procgrid.hpp"
@@ -205,7 +208,10 @@ std::string restartMesh(const chan::Grid& g) {
 std::string restartPrecision(const ch395::core::Config& cfg) {   // the keys that change the arithmetic's precision, as the run used them
     std::string s;
     for (const auto& [k, v] : cfg.used())
-        if (k.find("fp32") != std::string::npos || k.find("fp64") != std::string::npos || k.find("precision") != std::string::npos) {
+        // A-061 (A5): also the keys that change the rounding without a precision in their name (A-049, A-050; A-051 with FP32
+        // tendencies, its own record a051-fused-rk-stage)
+        if (k.find("fp32") != std::string::npos || k.find("fp64") != std::string::npos || k.find("precision") != std::string::npos ||
+            k == "momentum.fused_stage" || k == "momentum.reciprocal" || k == "projection.reciprocal") {
             std::string val = v;
             if (const auto p = val.find("  (default)"); p != std::string::npos) val.erase(p);
             s += (s.empty() ? "" : " ") + k + "=" + val;
@@ -218,25 +224,58 @@ std::string restartHeader(const chan::Grid& g, const Decomp& d, const ch395::cor
            ch395::build::git + "\n";
 }
 
+// A-061 (A4): the pair is replaced as a pair. Both files are written whole to .tmp first (every write, flush, sync and close checked);
+// only when both are complete does rank 0 rename them, restart.bin then restart.txt. If restart.txt.tmp cannot be written, neither is
+// renamed and the previous pair stays (a warning; the run goes on). A kill between the two renames leaves a new restart.bin with the
+// old restart.txt, which the restart refuses by its checksum ("not a pair"), with both .tmp names saying what happened.
 void saveRestart(const std::string& dir, chan::Channel& c, const Decomp& d, const std::string& header, bool sync) {
-    core::writeFields(dir + "/restart.bin", {&c.U[0], &c.U[1], &c.U[2], &c.p}, d, sync);   // A-056: .tmp, then renamed
+    const std::string bin = dir + "/restart.bin", txt = dir + "/restart.txt", binTmp = bin + ".tmp", txtTmp = txt + ".tmp";
+    core::writeFieldsFile(binTmp, {&c.U[0], &c.U[1], &c.U[2], &c.p}, d, sync);
     const std::uint64_t cs = core::fieldsChecksum({&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
+    int ok = 1;   // rank 0: restart.txt.tmp complete
     if (d.rank == 0) {
-        const std::string txt = dir + "/restart.txt", tmp = txt + ".tmp";
-        FILE* f = std::fopen(tmp.c_str(), "w");
+        FILE* f = std::fopen(txtTmp.c_str(), "w");
         if (!f) {
-            std::fprintf(stderr, "[r0 WARN] cannot write %s: restart.txt not updated\n", tmp.c_str());
-            return;
+            ok = 0;
+        } else {
+            const int w = std::fprintf(f, "%.17g %ld %.17g\n%schecksum %016llx\nbytes %lld\n", c.time(), c.steps(), c.params().dt,
+                                       header.c_str(), (unsigned long long)cs,
+                                       4LL * d.gn[0] * d.gn[1] * d.gn[2] * (long long)sizeof(double));
+            if (w < 0 || std::fflush(f) != 0 || std::ferror(f)) ok = 0;
+            if (ok && sync && fsync(fileno(f)) != 0) ok = 0;
+            if (std::fclose(f) != 0) ok = 0;
         }
-        std::fprintf(f, "%.17g %ld %.17g\n%schecksum %016llx\nbytes %lld\n", c.time(), c.steps(), c.params().dt, header.c_str(),
-                     (unsigned long long)cs, 4LL * d.gn[0] * d.gn[1] * d.gn[2] * (long long)sizeof(double));
-        std::fflush(f);
-        if (sync) fsync(fileno(f));
-        std::fclose(f);
-        std::error_code ec;
-        std::filesystem::rename(tmp, txt, ec);
-        if (ec) std::fprintf(stderr, "[r0 WARN] rename %s -> %s: %s\n", tmp.c_str(), txt.c_str(), ec.message().c_str());
+        if (!ok) {
+            std::fprintf(stderr, "[r0 WARN] cannot write %s (%s): checkpoint not updated, the previous restart pair stays\n",
+                         txtTmp.c_str(), std::strerror(errno));
+            std::error_code ec;
+            std::filesystem::remove(binTmp, ec);
+            std::filesystem::remove(txtTmp, ec);
+        }
     }
+    MPI_Bcast(&ok, 1, MPI_INT, 0, d.comm);   // also the barrier: every rank's part of restart.bin.tmp is closed
+    if (!ok) return;
+    int renamed = 1;
+    if (d.rank == 0) {
+        for (const auto& [from, to] : {std::pair{binTmp, bin}, std::pair{txtTmp, txt}}) {
+            std::error_code ec;
+            std::filesystem::rename(from, to, ec);
+            if (ec) {
+                std::fprintf(stderr, "[rank 0] rename %s -> %s: %s\n", from.c_str(), to.c_str(), ec.message().c_str());
+                renamed = 0;
+                break;
+            }
+        }
+        if (renamed && sync) {   // the renames themselves reach storage
+            const int fd = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY);
+            if (fd >= 0) {
+                ::fsync(fd);
+                ::close(fd);
+            }
+        }
+    }
+    MPI_Bcast(&renamed, 1, MPI_INT, 0, d.comm);
+    if (!renamed) MPI_Abort(d.comm, 1);
 }
 
 // The grid file fixes the geometry and resolution, so record what it says next to the config: the
@@ -480,10 +519,10 @@ int run(Env& env) {
         log.info("Poisson: multigrid, levels %s; %s(%d,%d) cycles to tol %g (max %d), aniso %g, %s start, %s, %s sweeps, %s restriction",
                  c.poissonMG()->describe().c_str(), P.mg.gamma == 2 ? "W" : "V", P.mg.pre, P.mg.post, P.mg.tol,
                  P.mg.maxCycles, P.mg.aniso, P.mgGuessScaled ? "scaled warm" : (P.mg.warm ? "warm" : "cold"),
-                 P.mg.mixed ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass",
+                 c.poissonMG()->mixed() ? "FP32 cycles + FP64 residual (mixed)" : "FP64", P.mg.fusedSmooth ? "fused" : "two-pass",
                  P.mg.fusedRestrict ? "fused" : "two-pass");
         env.info["poisson_mg_levels"] = c.poissonMG()->describe();
-        env.info["poisson_mg_precision"] = P.mg.mixed ? "mixed" : "double";
+        env.info["poisson_mg_precision"] = c.poissonMG()->mixed() ? "mixed" : "double";   // A-061 (A5): the solver's mode (A-054 may turn mixed off)
         env.info["poisson_mg_smooth_fused"] = P.mg.fusedSmooth ? "true" : "false";
         env.metrics["poisson_mg_fuse_min_bytes"] = P.mg.fuseMinBytes;
         env.info["poisson_mg_restrict_fused"] = P.mg.fusedRestrict ? "true" : "false";
@@ -552,6 +591,7 @@ int run(Env& env) {
     } else if (o.init.rfind("restart:", 0) == 0) {
         const std::string file = o.init.substr(8);
         core::readFields(file, {&c.U[0], &c.U[1], &c.U[2], &c.p}, d);
+        c.pressureFromRestart();   // A-061 (A7)
         // readFields fills interiors only. The first substep reads p's face ghosts (pressure
         // gradient across the periodic x wrap and rank boundaries), so fill them now (A-001).
         core::exchange({&c.p}, d);
@@ -563,7 +603,12 @@ int run(Env& env) {
             std::string txt = file.substr(0, file.size() - 4) + ".txt";
             FILE* f = std::fopen(txt.c_str(), "r");
             const int got = f ? std::fscanf(f, "%lf %ld %lf", &t, &n, &dtr) : 0;
-            if (got < 2) log.warn("no %s, clock starts at 0", txt.c_str());
+            if (got < 2) {   // A-061 (A4): nothing to check restart.bin against (mesh, grid, checksum), and the clock is unknown
+                if (f) std::fclose(f);
+                ch395::core::fatal(env, "restart " + file + ": " + txt + (f ? " is unreadable (line 1 is not 'time step dt')"
+                                                                            : " is missing") +
+                                            ": restart.bin cannot be checked (mesh, grid file, checksum) and the clock is unknown");
+            }
             if (got < 3) dtr = 0;
             std::map<std::string, std::string> hd;   // the header lines after line 1: key -> rest of the line
             if (f) {
@@ -645,6 +690,7 @@ int run(Env& env) {
         if (n == o.warmup + 1) {   // measured part starts here
             T.reset();
             c.timers = chan::Timers{};
+            if (core::PoissonMG* mgr = c.poissonMG()) mgr->resetCounters();   // A-061 (A5): run.json's mg_* cover the same steps
             c0 = core::stats;
             tLoop = 0;
         }

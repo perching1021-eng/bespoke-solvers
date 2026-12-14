@@ -2,7 +2,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <fstream>
+#include <limits>
 #include <sstream>
 
 namespace core {
@@ -31,6 +33,7 @@ static long importWisdom(const Decomp& d, const std::string& file) {
     long n = long(w.size());
     MPI_Bcast(&n, 1, MPI_LONG, 0, d.comm);
     if (n == 0) return 0;
+    if (n > long(std::numeric_limits<int>::max())) fail(d, "the FFTW wisdom file is over 2^31 bytes");   // A-061 (A8): int count
     w.resize(size_t(n));
     MPI_Bcast(&w[0], int(n), MPI_CHAR, 0, d.comm);
     if (!fftw_import_wisdom_from_string(w.c_str())) fail(d, "could not import the FFTW wisdom file");
@@ -41,18 +44,29 @@ static long importWisdom(const Decomp& d, const std::string& file) {
 static long exportWisdom(const Decomp& d, const std::string& file) {
     char* mine = fftw_export_wisdom_to_string();
     const int n = mine ? int(std::strlen(mine)) : 0;
-    std::vector<int> counts(size_t(d.size)), offs(size_t(d.size));
+    // A-061 (A8): the per-rank counts and offsets live on rank 0 only (O(P) memory there, not on every rank)
+    std::vector<int> counts(d.rank == 0 ? size_t(d.size) : 0), offs(d.rank == 0 ? size_t(d.size) : 0);
     MPI_Gather(&n, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, d.comm);
     std::vector<char> all;
+    int fits = 1;   // A-061 (A8): MPI_Gatherv's displacements are int: the sum over ranks must stay below 2^31 bytes
     if (d.rank == 0) {
-        long tot = 0;
-        for (int r = 0; r < d.size; ++r) { offs[size_t(r)] = int(tot); tot += counts[size_t(r)]; }
-        all.resize(size_t(tot) + 1);
+        long long tot = 0;
+        for (int r = 0; r < d.size; ++r) tot += counts[size_t(r)];
+        fits = tot <= (long long)std::numeric_limits<int>::max() ? 1 : 0;
+        if (fits) {
+            tot = 0;
+            for (int r = 0; r < d.size; ++r) { offs[size_t(r)] = int(tot); tot += counts[size_t(r)]; }
+            all.resize(size_t(tot) + 1);
+        } else {
+            std::fprintf(stderr, "[rank 0 WARN] FFTW wisdom of all ranks is %lld bytes (over 2^31): only rank 0's is exported to %s\n",
+                         tot, file.c_str());
+        }
     }
-    MPI_Gatherv(mine, n, MPI_CHAR, all.data(), counts.data(), offs.data(), MPI_CHAR, 0, d.comm);
+    MPI_Bcast(&fits, 1, MPI_INT, 0, d.comm);
+    if (fits) MPI_Gatherv(mine, n, MPI_CHAR, all.data(), counts.data(), offs.data(), MPI_CHAR, 0, d.comm);
     if (mine) fftw_free(mine);
     if (d.rank != 0) return 0;
-    for (int r = 1; r < d.size; ++r) {   // rank 0's own wisdom is already in FFTW
+    for (int r = 1; fits && r < d.size; ++r) {   // rank 0's own wisdom is already in FFTW
         std::string w(all.data() + offs[size_t(r)], size_t(counts[size_t(r)]));
         if (!w.empty()) fftw_import_wisdom_from_string(w.c_str());
     }
@@ -154,12 +168,17 @@ PoissonFFT::PoissonFFT(const Decomp& d, double dx, double dz,
 PoissonFFT::~PoissonFFT() {
     for (fftw_plan p : {planXf_, planXb_, planZf_, planZb_})
         if (p) fftw_destroy_plan(p);
+    // A-061 (A3), as Decomp (A-056): MPI_Comm_free is collective, so not while an exception unwinds on this rank only (main's
+    // handler aborts every rank instead), and not after MPI_Finalize.
+    int fin = 0;
+    MPI_Finalized(&fin);
+    if (fin || std::uncaught_exceptions() > 0) return;
     if (commZ_ != MPI_COMM_NULL) MPI_Comm_free(&commZ_);
     if (commY_ != MPI_COMM_NULL) MPI_Comm_free(&commY_);
 }
 
 // One tridiagonal solve (Thomas algorithm) per (mx, mz) line of the Y layout.
-// Mode (0,0) is singular: its last pivot is zero, so phi[Ny-1] = 0 there.
+// Mode (0,0) is singular: its last pivot is zero, so phi[Ny-1] = 0 there (with one cell in y, that one value).
 void PoissonFFT::tridiagonal() {
     const int Ny = N_[1], nx = by_.n[0];
     const double scale = 1.0 / (double(N_[0]) * N_[2]);   // undo FFTW's unnormalised transforms
@@ -170,6 +189,10 @@ void PoissonFFT::tridiagonal() {
             const double lam = lamX_[mx] + lamZ_[mz];
             const bool singular = (mx == 0 && mz == 0);
             double* r = bufY_.data() + i + long(nx) * Ny * k;   // r[j * nx] is row j
+            if (singular && Ny == 1) {   // A-061 (A2): one cell in y: the (0, 0) equation is 0 = 0 (compatible rhs); pin it to 0
+                r[0] = 0.0;
+                continue;
+            }
             // forward elimination
             double m = b_[0] + lam;
             cp[0] = c_[0] / m;
