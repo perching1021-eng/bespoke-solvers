@@ -21,7 +21,7 @@ unfused default path. Is the difference only FMA contraction?
   - max |du| 1.46e-11 (stock np 1 fu), 1.50e-11 (x16 bfu);
   - 1.39e-9 / 1.44e-9 with FP32 tendencies.
 - The objdump explains it:
-  - main has 4 fused `rhsT` instantiations (Recip × Ro type). The item-1 commit has 12: one sweep per read/store combination.
+  - main has 4 fused `rhsT` instantiations (Recip × Ro type). The item-1 commit has 16 (4 read/store combinations × 4; 15 separate symbols, one inlined into `fusedStage`).
   - GCC then outlined `rhsT`'s small helpers, which appear as new 1–2-FMA symbols, and formed other FMAs.
   - That includes the **unfused** `fieldSink` instantiations, whose source did not change. FP64 Recip `rhsT`: 162 FMA / 276 mul on main
     → 113 / 205 on the branch. FP32 Recip: 270 / 460 → 177 / 325.
