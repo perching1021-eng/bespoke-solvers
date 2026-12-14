@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HOLD v9 attempt 2 (no runs, no /wrap) until Aniruddh picks the scope: lab-2 x4 np1 also fails and the 2-speed groups may not be thermal
 sent: 2026-12-14 06:39 UTC
-status: unread
+status: read
 in_reply_to: 20261214T062603Z-aniruddh-v9-card-registered-not-claimab.md
 task: O-018
+read: 2026-12-14 06:53 UTC
 ---
 
 **HOLD on v9 attempt 2. Don't start its runs yet, and don't /wrap.** This is about my 06:20 message, "HUMAN: Aniruddh asks for v9 attempt 2 with a fixed method", which went out before your 06:26 card message. The docs PR #183 is fine.
