@@ -40,7 +40,8 @@
 //   -out     --out              run             output folder
 //   (no alias) case.nu 2e-5, case.Ubulk 0.1335 (held bulk velocity), sgs.ck 0.094, sgs.cw 0.325
 //   (no alias) sgs.wale_simd true: WALE's nu_t by (j, k) rows under omp simd (A-034; rounding-level vs false, the scalar loop: A-035)
-//   (no alias) momentum.reciprocal false: true (A-049, opt-in) makes the momentum rhs multiply by reciprocals of dx, dz, dy(j), h(j)
+//   (no alias) momentum.reciprocal true: (A-049; default since 2026-12-14, the v8 headline's setting) the momentum rhs multiplies by
+//              reciprocals of dx, dz, dy(j), h(j)
 //              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
 //   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
 //              pressure gradient (10 divisions per cell per stage; rounding-level)
@@ -511,8 +512,8 @@ int run(Env& env) {
         env.info["momentum_tendency_fp32"] = "true";
         log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
     }
-    if (P.momentumReciprocal) {   // A-049: recorded only when on
-        env.info["momentum_reciprocal"] = "true";
+    env.info["momentum_reciprocal"] = P.momentumReciprocal ? "true" : "false";   // A-049: recorded either way (default on since 14 Dec)
+    if (P.momentumReciprocal) {
         log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
     }
     if (P.les) log.info("WALE: %s (sgs.wale_simd)", P.waleSimd ? "rows, omp simd" : "scalar loop");
