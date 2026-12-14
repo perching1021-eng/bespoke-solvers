@@ -684,16 +684,29 @@ static int run(int argc, char** argv) {
     }
 
     // 3m. A-061 (A1): FP64 levels (A-054) with 2-deep ghosts (caSmooth) give bitwise the 1-deep result, as 3i does without FP64
-    // levels. The scaled problem of 3l (a hand-off level exists); every mixed mode: V- and W-cycles, fused or two-pass smoothing,
-    // with and without ghostInterp; 2 fixed cycles from zero, then warm solves to a tolerance. Before the fix a W-cycle's second
-    // visit of the hand-off level copied the FP32 rhs (its first ring never exchanged) over the FP64 one while keeping the flag
-    // that says the ring is fresh, so 2-deep smoothing read a stale rhs ring there. Also: the W-cycle's 2-cycle residual with
-    // 2-deep ghosts is within 1.5x of the FP64 solver's (the all-FP64 reference).
+    // levels. Its own mesh, 24 x Ny x 60 with dx = dz scaled as in 3l so that the hand-off level is level 1 (12 x 30: even global
+    // counts, so it sweeps 2-deep; the case grid's level 1, 20 x 15, does not, and never reaches the code path); every mixed mode:
+    // V- and W-cycles, fused or two-pass smoothing, with and without ghostInterp; 2 fixed cycles from zero, then warm solves to a
+    // tolerance. Before the fix a W-cycle's second visit of the hand-off level copied the FP32 rhs (its first ring never exchanged)
+    // over the FP64 one while keeping the flag that says the ring is fresh, so 2-deep smoothing read a stale rhs ring there. Also:
+    // the W-cycle's 2-cycle residual with 2-deep ghosts is within 1.5x of the FP64 solver's (the all-FP64 reference).
     {
+        const std::array<int, 3> gm{24, d.gn[1], 60};   // x over 1, 2, 4 ranks and z over 1, 2, 3, 5, 6 (run_tests.sh's layouts)
+        const Decomp dm = makeDecomp(MPI_COMM_WORLD, gm, {true, false, true}, {d.dims[0], 1, d.dims[2]});
         double bmax = 0;
         for (double v : b) bmax = std::max(bmax, std::fabs(v));
-        const double s = std::sqrt(2.0 * (1.0 / (dx * dx) + 1.0 / (dz * dz)) / (bmax * 2.0 * MgOptions{}.fp64Shift));
-        const double sx = s * dx, sz = s * dz;
+        const double h0 = 0.1, s = std::sqrt(2.0 * (2.0 / (h0 * h0)) / (bmax * 2.0 * MgOptions{}.fp64Shift));
+        const double sx = s * h0, sz = s * h0, cx = 1.0 / (sx * sx), cz = 1.0 / (sz * sz);
+        Field rm(dm.n);   // A(noise) with the multigrid's operator: compatible by construction
+        rm.setInterior([&](int i, int j, int k) {
+            const int I = dm.off[0] + i, K = dm.off[2] + k;
+            auto P = [&](int ii, int jj, int kk) { return noise((ii + gm[0]) % gm[0], jj, (kk + gm[2]) % gm[2]); };
+            double v = cx * (P(I + 1, j, K) + P(I - 1, j, K)) + cz * (P(I, j, K + 1) + P(I, j, K - 1)) +
+                       (b[size_t(j)] - 2.0 * (cx + cz)) * P(I, j, K);
+            if (j > 0) v += a[size_t(j)] * P(I, j - 1, K);
+            if (j + 1 < gm[1]) v += c[size_t(j)] * P(I, j + 1, K);
+            return v;
+        });
         bool same = true, handoff = true;
         double worst = 0, ratio = 0;
         for (int mode = 0; mode < 8; ++mode) {
@@ -712,16 +725,16 @@ static int run(int argc, char** argv) {
             w.warm = true;
             MgOptions f0 = f, f1 = f, w0 = w, w1 = w;
             f1.caSmooth = w1.caSmooth = true;
-            PoissonMG s0(d, sx, sz, a, b, c, f0), s1(d, sx, sz, a, b, c, f1), t0(d, sx, sz, a, b, c, w0), t1(d, sx, sz, a, b, c, w1);
-            handoff = handoff && (d.rank != 0 || s1.fp64From() > 0);
-            Field p0(d.n), p1(d.n), q0(d.n), q1(d.n);
-            s0.solve(r, p0);
-            s1.solve(r, p1);
-            t0.solve(r, q0);
-            t0.solve(r, q0, 0.5);
-            t1.solve(r, q1);
-            t1.solve(r, q1, 0.5);
-            const double e = std::max(maxAbsDiff(p1, d, toGlobal(p0, d)), maxAbsDiff(q1, d, toGlobal(q0, d)));
+            PoissonMG s0(dm, sx, sz, a, b, c, f0), s1(dm, sx, sz, a, b, c, f1), t0(dm, sx, sz, a, b, c, w0), t1(dm, sx, sz, a, b, c, w1);
+            handoff = handoff && (d.rank != 0 || s1.fp64From() == 1);
+            Field p0(dm.n), p1(dm.n), q0(dm.n), q1(dm.n);
+            s0.solve(rm, p0);
+            s1.solve(rm, p1);
+            t0.solve(rm, q0);
+            t0.solve(rm, q0, 0.5);
+            t1.solve(rm, q1);
+            t1.solve(rm, q1, 0.5);
+            const double e = std::max(maxAbsDiff(p1, dm, toGlobal(p0, dm)), maxAbsDiff(q1, dm, toGlobal(q0, dm)));
             worst = std::max(worst, e);
             const bool ok = e == 0 && t1.cycles() == t0.cycles();
             if (!ok)
@@ -732,10 +745,10 @@ static int run(int argc, char** argv) {
                 MgOptions x = f1, y = f1;
                 x.tol = y.tol = 1e-300;
                 y.mixed = false;
-                PoissonMG mx(d, sx, sz, a, b, c, x), my(d, sx, sz, a, b, c, y);
-                Field px(d.n), py(d.n);
-                mx.solve(r, px);
-                my.solve(r, py);
+                PoissonMG mx(dm, sx, sz, a, b, c, x), my(dm, sx, sz, a, b, c, y);
+                Field px(dm.n), py(dm.n);
+                mx.solve(rm, px);
+                my.solve(rm, py);
                 ratio = my.lastResidual() > 0 ? mx.lastResidual() / my.lastResidual() : 0.0;
             }
         }
