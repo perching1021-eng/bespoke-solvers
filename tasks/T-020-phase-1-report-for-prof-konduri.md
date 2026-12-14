@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: [T-018, T-019]
 created: 2026-12-11 by bootstrap
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Goal
@@ -35,3 +35,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-13 12:13 UTC aniruddh: PR #32 (unmerged by design): headline now scorecard v7 (15.39x/15.93x), decomposition + v6->v7 factors + disclosures in §1, v7 entry in §7, v8c labelled old mesh, v7 at-scale pending (v9) per orch 12:09.
 - 2026-12-13 15:55 UTC aniruddh: f905d82: v10 (o017-layout-projection-v10) in preface, §1 at-scale bullet and §5 table, with 'A-038 not credited'; v7 refinement disclosure in orch's 4-of-5 wording (preface, §1); PR #32 (unmerged by design)
 - 2026-12-13 18:22 UTC aniruddh: 2ab18cc on PR #32: v8 CANDIDATE (9.58x/9.66x, scorecard-v8-candidate-d1-recip, draft spec #152) as a pending-Aniruddh candidate below the v7 headline; O-020 outcome in the v7 refinement paragraph
+- 2026-12-14 00:39 UTC aniruddh: 00:38 UTC: #32 updated: §1 A-055 desk-audit caveat (539a7246; strong 1e6 4.61-7.08x vs v10 5.17x, v10 numbers kept until v11) and §6 cluster ask + per-rank bandwidth with few active ranks per node (f78e71bf). The ITEM 1/2 block waits on the headline-card choice.
