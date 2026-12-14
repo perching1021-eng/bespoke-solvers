@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     sim
+------------------------------
+eps_U+                  0.0426
+eps_urms+               0.0521
+eps_vrms+               0.0430
+eps_wrms+               0.0692
+eps_uv+                 0.0267
+urms+_peak              2.9146
+urms+_peak_y+          10.2560
+Re_tau                612.5487
+Re_tau_rel_err          0.0382
+sigma_U+                0.0016
+sigma_urms+             0.0056
+sigma_vrms+             0.0046
+sigma_wrms+             0.0065
+sigma_uv+               0.0032
+avg window [tau]          24.4
+(DNS Re_tau from file: 587.19)
+wrote ~/bespoke-solvers/results/rescore/v8-ofhyg/h590/errors.json

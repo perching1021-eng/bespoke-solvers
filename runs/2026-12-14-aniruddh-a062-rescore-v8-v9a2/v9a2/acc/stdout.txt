@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                    ours            OF
+--------------------------------------------
+eps_U+                  0.0345        0.1050
+eps_urms+               0.0434        0.1788
+eps_vrms+               0.0713        0.1861
+eps_wrms+               0.0711        0.1347
+eps_uv+                 0.0219        0.0723
+urms+_peak              2.8828        3.4275
+urms+_peak_y+          10.2529       17.9190
+Re_tau                393.6627      345.0601
+Re_tau_rel_err          0.0034        0.1264
+sigma_U+                0.0031        0.0018
+sigma_urms+             0.0080        0.0095
+sigma_vrms+             0.0052        0.0170
+sigma_wrms+             0.0051        0.0156
+sigma_uv+               0.0032        0.0100
+avg window [tau]          22.6          20.7
+(DNS Re_tau from file: 392.24)
+wrote ~/bespoke-solvers/results/rescore/v9a2/acc/errors.json

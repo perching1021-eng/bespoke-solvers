@@ -1,0 +1,46 @@
+{
+  "reference": {
+    "dir": "~/bespoke-solvers/cases/channel395/reference/data",
+    "Re_tau": 392.24
+  },
+  "runs": {
+    "sim": {
+      "U+": 0.021520331640266156,
+      "urms+": 0.02072777226681858,
+      "vrms+": 0.046873474674809165,
+      "wrms+": 0.05289698831100189,
+      "uv+": 0.016070345330563767,
+      "urms+_peak": 2.7595203105192447,
+      "urms+_peak_y+": 12.49921223485484,
+      "y_range_compared": [
+        0.0036874,
+        0.96319
+      ],
+      "u_tau": 0.007772391294,
+      "Re_tau": 388.61956469999996,
+      "Re_tau_rel_err": 0.016153000759493785,
+      "note": "",
+      "file": "~/bespoke-solvers/results/v8d1/conf/D1-395r/profile_face.csv",
+      "meta": {
+        "case": "channel395",
+        "solver": "channel395 d8b53e4ed6 (90x76x72, 4 ranks, dt adaptive CFL 1, WALE)",
+        "nu": "2e-05",
+        "delta": "1",
+        "u_tau": "0.007772391294   (mean driving force f: u_tau^2 = f delta)",
+        "u_tau_wall": "0.007772359563   (nu dU/dy from the first cell centre; viscous part only)",
+        "averaging": "t0=5514.094699, t1=8506.809599, samples=2793, steps=19552",
+        "window": "full",
+        "statistic": "uu, vv, ww = variances of u, v, w at their own faces (no centre average; vv formed at the y-faces, profile interpolated linearly to the centres; O-019); U, uv, nut as profile.csv",
+        "columns": "y_over_delta folded; U, uu, vv, ww, uv centred, simulation units; nut = mean eddy viscosity (extra)"
+      },
+      "avg_window_eddy_turnovers": 23.260551234184078,
+      "sigma": {
+        "U+": 0.0027511733474455055,
+        "urms+": 0.013161646519350652,
+        "vrms+": 0.007628651095780346,
+        "wrms+": 0.013367565518936359,
+        "uv+": 0.0047053281845891495
+      }
+    }
+  }
+}

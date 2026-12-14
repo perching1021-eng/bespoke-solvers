@@ -1,0 +1,20 @@
+DNS column mapping: y<-'y', y+<-'y+', U+<-'Umean', uu<-'R_uu', vv<-'R_vv', ww<-'R_ww', uv<-'R_uv'
+metric                     sim
+------------------------------
+eps_U+                  0.0215
+eps_urms+               0.0207
+eps_vrms+               0.0469
+eps_wrms+               0.0529
+eps_uv+                 0.0161
+urms+_peak              2.7595
+urms+_peak_y+          12.4992
+Re_tau                388.6196
+Re_tau_rel_err          0.0162
+sigma_U+                0.0028
+sigma_urms+             0.0132
+sigma_vrms+             0.0076
+sigma_wrms+             0.0134
+sigma_uv+               0.0047
+avg window [tau]          23.3
+(DNS Re_tau from file: 392.24)
+wrote ~/bespoke-solvers/results/rescore/v8-ofhyg/ref/errors.json
