@@ -1,8 +1,8 @@
 ---
 id: A-062
 title: Bug-fix batch B (external re-audit): harness/statistics B1-B7 [protected]; re-score v8-ofhyg and v9a2 with fixed score.py, verdicts to orch first
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p1f
 module: bench/score.py
 depends: []
@@ -14,3 +14,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 
 ## Notes log
 - 2026-12-14 11:25 UTC aniruddh: created
+- 2026-12-14 11:26 UTC aniruddh: claimed
