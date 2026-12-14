@@ -1,7 +1,7 @@
 ---
 id: A-063
 title: Bug-fix batch C (external re-audit): numerics-changing fixes C1 cfl, C2 WALE cutoff, C3 vvFace j=0; verify, PRE-REGISTER, then fix; re-gate D1 v9 keys
-status: review
+status: done
 owner: aniruddh
 phase: p1d
 module: solvers/channel395/src
@@ -23,3 +23,4 @@ Source: orch msg 20261214T112348Z (HUMAN DECISION, Aniruddh ~11:20 UTC 14 Dec). 
 - 2026-12-14 14:01 UTC aniruddh: 537 (D1-590, lab-5) FAILED (machine): thermal trip wmi5 107 C at 7 min, np 4. Re-queued on lab-4: 538 D1-590 (6d0fe968), then 539 CFL field sample (8 fields across the D1-395b window; desk results/a063/cflsample.py). orch 13:59: step 2 HELD pending Aniruddh; #201 merged.
 - 2026-12-14 14:37 UTC aniruddh: 14:37 UTC: gates PASS x3 (main score.py), dt +0.63/-0.77/-0.79 % (all <=1 %), record a063-regate-v9keys-lab-12900k-4; #196 head 255c81d9 (no-op merge of main); golden re-bless job 540 queued lab-4; report sent to orch
 - 2026-12-14 14:43 UTC aniruddh: 14:43 UTC: goldens re-blessed (job 540), #196 head f14388ce CI green; review asked of orch
+- 2026-12-14 15:04 UTC orch: review -> done -- orch: #196 merged 2d473ec1; gates PASS; dt within 1 % (Aniruddh 'A', no re-time)
