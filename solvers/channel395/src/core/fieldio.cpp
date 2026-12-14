@@ -39,25 +39,38 @@ struct BoxTypes {
     }
 };
 
-void writeFields(const std::string& path, std::initializer_list<const Field*> fields,
-                 const Decomp& d, bool durable) {
+void writeFieldsFile(const std::string& file, std::initializer_list<const Field*> fields, const Decomp& d, bool durable) {
     BoxTypes t(d);
     const MPI_Offset block = MPI_Offset(d.gn[0]) * d.gn[1] * d.gn[2] * sizeof(double);
-    const std::string tmp = path + ".tmp";   // A-056: written whole, then renamed over path
     MPI_File fh;
-    check(MPI_File_open(d.comm, tmp.c_str(), MPI_MODE_CREATE | MPI_MODE_WRONLY,
-                        MPI_INFO_NULL, &fh), "open", tmp, d);
-    check(MPI_File_set_size(fh, 0), "truncate", tmp, d);   // drop any old, longer file
+    check(MPI_File_open(d.comm, file.c_str(), MPI_MODE_CREATE | MPI_MODE_WRONLY,
+                        MPI_INFO_NULL, &fh), "open", file, d);
+    check(MPI_File_set_size(fh, 0), "truncate", file, d);   // drop any old, longer file
     MPI_Offset disp = 0;
     for (const Field* f : fields) {
         check(MPI_File_set_view(fh, disp, MPI_DOUBLE, t.fileType, "native", MPI_INFO_NULL),
-              "set_view", path, d);
+              "set_view", file, d);
         check(MPI_File_write_all(fh, f->v.data(), 1, t.memType, MPI_STATUS_IGNORE),
-              "write", tmp, d);
+              "write", file, d);
         disp += block;
     }
-    if (durable) check(MPI_File_sync(fh), "sync", tmp, d);   // collective
-    MPI_File_close(&fh);   // collective: every rank's data is in tmp
+    // A-061 (A4): the file must hold every block (a short write on a full disk is not always an error from write_all)
+    MPI_Offset size = -1;
+    check(MPI_File_get_size(fh, &size), "get_size", file, d);
+    if (size != disp) {
+        if (d.rank == 0)
+            std::fprintf(stderr, "[rank 0] write %s: size %lld bytes after writing, expected %lld\n", file.c_str(), (long long)size,
+                         (long long)disp);
+        MPI_Abort(d.comm, 1);
+    }
+    if (durable) check(MPI_File_sync(fh), "sync", file, d);   // collective
+    check(MPI_File_close(&fh), "close", file, d);              // collective: every rank's data is in the file
+}
+
+void writeFields(const std::string& path, std::initializer_list<const Field*> fields,
+                 const Decomp& d, bool durable) {
+    const std::string tmp = path + ".tmp";   // A-056: written whole, then renamed over path
+    writeFieldsFile(tmp, fields, d, durable);
     int ok = 1;
     if (d.rank == 0) {
         std::error_code ec;
@@ -103,8 +116,8 @@ void readFields(const std::string& path, std::initializer_list<Field*> fields,
     MPI_File fh;
     check(MPI_File_open(d.comm, path.c_str(), MPI_MODE_RDONLY, MPI_INFO_NULL, &fh),
           "open", path, d);
-    MPI_Offset size;
-    MPI_File_get_size(fh, &size);
+    MPI_Offset size = -1;
+    check(MPI_File_get_size(fh, &size), "get_size", path, d);   // A-061 (A4)
     if (size != block * MPI_Offset(fields.size())) {
         if (d.rank == 0)
             std::fprintf(stderr, "readFields %s: size %lld bytes, expected %lld\n",
@@ -119,7 +132,7 @@ void readFields(const std::string& path, std::initializer_list<Field*> fields,
               "read", path, d);
         disp += block;
     }
-    MPI_File_close(&fh);
+    check(MPI_File_close(&fh), "close", path, d);   // A-061 (A4)
 }
 
 }  // namespace core

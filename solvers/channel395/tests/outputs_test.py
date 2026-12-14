@@ -20,6 +20,10 @@ Checks, on 1 and 4 ranks (40 steps from the noisy laminar start, statistics from
   8. profile_face.csv (O-019), 1 and 4 ranks: uu, vv, ww equal a re-derivation from profiles.dat's face columns (uuf, wwf; vf, vvf at
      the y-faces yf, interpolated linearly to the centres, v = 0 on the top wall); U, uv and nut equal profile.csv's; uu, vv, ww differ
      from profile.csv's (the centre average filters them); the face halves exist.
+  9. Telemetry (A-061 A5), 1 rank, multigrid, 8 steps with 3 warm-up steps, poisson.mg_fp64_shift=1 (A-054 puts level 0 in FP64, so
+     the solver turns mixed off) and momentum.fused_stage=true: run.json says poisson_mg_precision double (the solver's mode, not the
+     key); mg_solves counts the measured steps only (3 per step); restart.txt's precision line has momentum.fused_stage,
+     momentum.reciprocal and projection.reciprocal (they change the rounding).
 Env (set by ctest, as for run_tests.sh): BIN, GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS. Stdlib only.
 """
 import json
@@ -232,6 +236,23 @@ def main():
                   f"(expected {'a warning' if want else 'none'})")
             pr = json.loads((od / "run.json").read_text())["results"].get("poisson_mg_precision")
             check(pr == "mixed", f"span {tag}: default poisson.mg_precision is mixed (run.json says {pr})")
+    # 9. telemetry (A-061 A5)
+    od = OUT / "telemetry"
+    od.mkdir(parents=True, exist_ok=True)
+    for f in od.glob("*"):
+        f.unlink()
+    p = run(mpicmd(1, "-grid", GRID, "-steps", "8", "-warmup", "3", "-stats", "1000000", "-log", "4", "-save", "8", "-out", str(od),
+                   "--set", "poisson.solver=mg", "--set", "poisson.mg_tol=0", "--set", "poisson.mg_max_cycles=2",
+                   "--set", "poisson.mg_fp64_shift=1", "--set", "momentum.fused_stage=true"))
+    if check(p.returncode == 0, "telemetry: channel395 runs with poisson.mg_fp64_shift=1, momentum.fused_stage=true"):
+        res = json.loads((od / "run.json").read_text())["results"]
+        check(res.get("poisson_mg_precision") == "double",
+              f"telemetry: poisson_mg_precision is the solver's mode, double (run.json says {res.get('poisson_mg_precision')})")
+        check(res.get("mg_solves") == 3 * (8 - 3),
+              f"telemetry: mg_solves counts the 5 measured steps only, 3 solves each (run.json says {res.get('mg_solves')})")
+        prec = next((ln.split(" ", 1)[1] for ln in (od / "restart.txt").read_text().splitlines() if ln.startswith("precision ")), "")
+        check(all(k in prec for k in ("momentum.fused_stage=true", "momentum.reciprocal=", "projection.reciprocal=")),
+              f"telemetry: restart.txt precision line has the rounding keys ({prec})")
     print(f"{'FAILED' if fails else 'OK'}: {len(fails)} failure(s)")
     return 1 if fails else 0
 
