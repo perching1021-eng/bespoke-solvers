@@ -1,4 +1,4 @@
-_Updated: 2026-12-14 00:08 UTC (aniruddh)_
+_Updated: 2026-12-14 00:14 UTC (aniruddh)_
 
 ## Now: the external-review items, in orch's order (Aniruddh: no STOP at 01:30; keep working until told)
 Pre-register each item before any result and send it to orch. One timing job per machine with nothing concurrent. Never the laptop.
@@ -38,16 +38,21 @@ No change to defaults, cards or the headline unless stated.
     PASSED: Opt-vs-Opt bitwise identical, tight tolerances 5.6e-13. Timing: **x16 np 4 native/Opt 0.9971**, stock 1.0023. Accuracy
     equivalent. **Not adopted** (rule ≤ 0.97). The tuned-OF baseline stands.
   - Speculative builds 473 / 474 were stopped at 00:07 (rc 143). Partial OptNative platforms are left on d1 / lab-4: unused, may be deleted.
-### Done since 23:05
+### Done since 23:05 (2)
 - **A-056 → review:** PR **#170** ready (CI green). Record `a056-check-m4`: ctest 13/13 -Werror, restart.bin IDENTICAL (c1, d1, 240x50x192),
   step branch/main 1.0009. mpicount old vs new: 514 self-messages per rank at x16 np 4 (desktop auto grid 1x1x4: momentum x halo,
   20/step; −4.5 % Isend, −7 % bytes); in-place Gather/Scatter bytes halved; pimpleFoam unaffected. Item for A-055 noted (calibrations
   fitted from old send counts). Messaged orch 23:16.
+- **A-055 read-only audit (desk, no repo change):** record `a055-mg-levels-audit-desk` (notes = `results/a055/audit.md`). The model's MG level
+  count assumes 3-D coarsening; ours is x-z only, so at scale the model is 1–3 levels short (weak) and 2 short (strong: 13 vs 11). v10
+  Decision B with the solver count: strong R(1e6) 5.17 → 4.79, R(1e5) 4.72 → 4.53; weak 10.99 → 10.90; still PASS. Sent to orch 00:13
+  with the ask to forward the review's three MG formula items verbatim. Sensitivity script `results/a055/v10_levels_sens.py`.
 
 ## Waiting on orch
 - Reviews: #164, #165, #166 (protected; CI now green), #167, #168, #170 (A-056). Post-review of kb #171.
 - The headline-card choice (v7 stock 15.39×/15.93× stays the headline until Aniruddh picks among stock / -ofhyg / -vs-tunedOF).
 - Setting A-053 / A-054 done after the merges.
+- The review's three MG formula items verbatim (for A-055).
 
 ## Next
 - Ledger (O-018; draft `results/morning/ledger-item12-draft.md`, all rows filled) + T-020 #32 (draft block `results/morning/t020-item12-draft.md`) once orch picks the card.
