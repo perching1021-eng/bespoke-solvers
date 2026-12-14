@@ -23,8 +23,8 @@ namespace core {
 void writeFields(const std::string& path, std::initializer_list<const Field*> fields,
                  const Decomp& d, bool durable = false);
 // A-061 (A4): the write itself, to FILE exactly (no rename), for a caller that renames several files as a set (the restart pair,
-// case/main.cpp). Every MPI-IO call is checked, the size after writing must be the fields' size, and with durable the data is
-// flushed to storage before the (checked) close. Any failure aborts every rank. Collective on d.comm.
+// case/main.cpp). Every MPI-IO call is checked, the size after the close must be the fields' size (rank 0, broadcast), and with
+// durable the data is flushed to storage before the (checked) close. Any failure aborts every rank. Collective on d.comm.
 void writeFieldsFile(const std::string& file, std::initializer_list<const Field*> fields, const Decomp& d, bool durable);
 // A-056: a checksum of the fields' interiors as a field file stores them, the same on any decomposition: the wrapping sum over cells
 // of a 64-bit mix of (field number, global cell index, the value's bits), summed over d.comm (integer sums are exact and

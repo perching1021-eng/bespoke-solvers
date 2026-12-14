@@ -54,17 +54,23 @@ void writeFieldsFile(const std::string& file, std::initializer_list<const Field*
               "write", file, d);
         disp += block;
     }
-    // A-061 (A4): the file must hold every block (a short write on a full disk is not always an error from write_all)
-    MPI_Offset size = -1;
-    check(MPI_File_get_size(fh, &size), "get_size", file, d);
-    if (size != disp) {
+    if (durable) check(MPI_File_sync(fh), "sync", file, d);   // collective
+    check(MPI_File_close(&fh), "close", file, d);              // collective: every rank's data is in the file
+    // A-061 (A4): the file must hold every block (a short write on a full disk is not always an error from write_all). Checked
+    // after the collective close, on rank 0: before it, MPI_File_get_size on one rank need not see the other ranks' writes.
+    long long size = -1;
+    if (d.rank == 0) {
+        std::error_code ec;
+        const auto n = std::filesystem::file_size(file, ec);
+        size = ec ? -1 : (long long)n;
+    }
+    MPI_Bcast(&size, 1, MPI_LONG_LONG, 0, d.comm);
+    if (size != (long long)disp) {
         if (d.rank == 0)
-            std::fprintf(stderr, "[rank 0] write %s: size %lld bytes after writing, expected %lld\n", file.c_str(), (long long)size,
+            std::fprintf(stderr, "[rank 0] write %s: size %lld bytes after writing, expected %lld\n", file.c_str(), size,
                          (long long)disp);
         MPI_Abort(d.comm, 1);
     }
-    if (durable) check(MPI_File_sync(fh), "sync", file, d);   // collective
-    check(MPI_File_close(&fh), "close", file, d);              // collective: every rank's data is in the file
 }
 
 void writeFields(const std::string& path, std::initializer_list<const Field*> fields,

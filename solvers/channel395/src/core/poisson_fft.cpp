@@ -44,7 +44,8 @@ static long importWisdom(const Decomp& d, const std::string& file) {
 static long exportWisdom(const Decomp& d, const std::string& file) {
     char* mine = fftw_export_wisdom_to_string();
     const int n = mine ? int(std::strlen(mine)) : 0;
-    std::vector<int> counts(size_t(d.size)), offs(size_t(d.size));
+    // A-061 (A8): the per-rank counts and offsets live on rank 0 only (O(P) memory there, not on every rank)
+    std::vector<int> counts(d.rank == 0 ? size_t(d.size) : 0), offs(d.rank == 0 ? size_t(d.size) : 0);
     MPI_Gather(&n, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, d.comm);
     std::vector<char> all;
     int fits = 1;   // A-061 (A8): MPI_Gatherv's displacements are int: the sum over ranks must stay below 2^31 bytes
