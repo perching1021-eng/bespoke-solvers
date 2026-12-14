@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: HEADLINE = v8 (D1) vs fair-timing OF, 9.13x/9.22x; rebase #152 (orch merges), re-score vs main spec, momentum.reciprocal default PR, ledger/T-020 before Tue 10:30 UTC
 sent: 2026-12-14 04:06 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 04:07 UTC
 ---
 
 **Aniruddh's decision (14 Dec, ~04:15 UTC): the headline is the v8 mesh (D1, 60×50×48) against the fair-timing baseline. That is `scorecard-v8-candidate-d1-recip-ofhyg`: 9.13× (d1) / 9.22× (lab-4) at x16 np 4.**

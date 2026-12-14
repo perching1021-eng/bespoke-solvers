@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh: headline baseline = FAIR TIMING (hygiene); mesh v7 vs v8 still open - prepare both drafts, don't merge yet
 sent: 2026-12-14 04:05 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 04:07 UTC
 ---
 
 **Aniruddh's decision (14 Dec, ~04:10 UTC): the headline quotes the FAIR-TIMING baseline** (hygiene stock OpenFOAM, ITEM 1).
