@@ -12,10 +12,14 @@ before the PDF.)_
   marked as such. A **component effect** is an internal change of our solver's cost, not a speedup against pimpleFoam.
 - **Cost ratio** = pimpleFoam ÷ ours, per unit of simulated time (ADR-0005). Above 1 means ours is cheaper.
 - A speedup against pimpleFoam is quoted only from a `bench/score.py` card that says CLAIMABLE (CLAUDE.md rule 5, ADR-0007).
+- **Every speedup in this ledger is vs stock tutorial OpenFOAM**: the openfoam.com `pimpleFoam` tutorial's settings, timed with its
+  `fieldAverage1` function object on, `runTimeModifiable true`, and each step's log through `tee` (external review, 2026-12-13).
+  That holds for every table, headline and projection below until the hygiene re-time (ITEM 1) and tuned OpenFOAM (ITEM 2, ADR-0004
+  rule 2) are scored as new cards. The existing cards are kept as they are.
 
-## 1. Speedup vs pimpleFoam (scorecards only)
+## 1. Speedup vs pimpleFoam (scorecards only; vs stock tutorial OpenFOAM)
 
-| scorecard (record) | mesh (ours / OF) | verdict (replication wording) | headline (size, np, speedup) | per-point table | gates (acc / holdout / refinement / perf) |
+| scorecard (record) | mesh (ours / OF) | verdict (replication wording) | headline (size, np, speedup vs stock tutorial OpenFOAM) | per-point table | gates (acc / holdout / refinement / perf) |
 |---|---|---|---|---|---|
 | v0, laptop, 2026-12-11 21:16 UTC (`scorecard-v0-laptop`) | 40×50×60 / 40×50×30 | NOT CLAIMABLE (FAIL); replication INCOMPLETE, 1 of 2 machines | not quotable | `scorecard-v0-laptop/card.txt` §3 | INCOMPLETE (window minimum unset) / PASS / gate not yet in spec / FAIL (x4 np 1 spread 5.1 %) |
 | null test: pimpleFoam vs itself (`o005-null-test`) | 40×50×30 / 40×50×30 | NOT CLAIMABLE (FAIL), by design | n/a: harness check, ratios 1.03 / 1.02 / 1.00 | `o005-null-test/card.txt` §3 | FAIL ($u'$, $v'$, $w'$, $uv$) / INCOMPLETE / — / FAIL (3 repeats) |
@@ -30,12 +34,12 @@ before the PDF.)_
 | **v6, v5 + A-030 + A-031 + A-032 (all bitwise identical), d1 and lab-4, 2026-12-13 07:15 UTC (`scorecard-v6-a033`)** | **60×76×90 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 2 % (limit 25 %)** | **x16, np 4, 1.72× (d1), 1.76× (lab-4)** | `scorecard-v6-a033/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (gates reused from v4: same grids, bitwise-identical restarts v5 → v6, `a033-v6-step0-lab-12900k`) |
 | v7 r0, as first built, d1 and lab-4, 2026-12-13 11:36 UTC (`scorecard-v7-a036-r0`) | 40×50×48 / 40×50×30 | NOT CLAIMABLE (FAIL on one point: d1 stock np 4, ours' spread 5.7 % under package throttling); replication line PASS, 3 % | not quotable | `scorecard-v7-a036-r0/card.txt` §3 | PASS / PASS / PASS / FAIL |
 | **v7, 40×50×48 boxes (cell ratio 1.60) + A-034, d1 and lab-4, 2026-12-13 12:05 UTC (`scorecard-v7-a036`)** | **40×50×48 / 40×50×30** | **CLAIMABLE; replicated on 2 identical machines (same model), disagreement 3 % (limit 25 %)** | **x16, np 4, 15.39× (d1), 15.93× (lab-4)** | `scorecard-v7-a036/card.txt` §3 (table below) | PASS / PASS / PASS / PASS (all gates rerun on the confirmation realisation, face statistic). Refinement: passes B.3b in 4 of 5 independent realisations (R1, R2, R4, R5 pass; R3 fails; R4–R5 were run after R3's result); urms+ worsens under refinement in all five, by +0.011 pooled (+0.002 to +0.016; face statistic), which exceeds the between-realisation noise of the mean (2σ ≈ 0.006); records `a042-fused-reductions-gates` (R3), `c1-r4-r5-realisations` (R4, R5) |
-| v8 CANDIDATE (pending Aniruddh; NOT the headline): 60×50×48 boxes (O-020's D1, cell ratio 2.40) + A-049 `momentum.reciprocal` on, DRAFT spec #152 (box_cells only, sha c5c499156873), d1 and lab-4, 2026-12-13 18:17 UTC (`scorecard-v8-candidate-d1-recip`) | 60×50×48 / 40×50×30 | CLAIMABLE on the DRAFT spec; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); stock re-timed once under a rule fixed before it ran | x16, np 4, 9.58× (d1), 9.66× (lab-4): a candidate; v7 stays the headline until Aniruddh chooses | `scorecard-v8-candidate-d1-recip/card.txt` §3 | PASS / PASS / PASS / PASS |
+| v8 CANDIDATE (pending Aniruddh; NOT the headline; d1 thermal WARNs: +12,568 throttle events, see §1 notes): 60×50×48 boxes (O-020's D1, cell ratio 2.40) + A-049 `momentum.reciprocal` on, DRAFT spec #152 (box_cells only, sha c5c499156873), d1 and lab-4, 2026-12-13 18:17 UTC (`scorecard-v8-candidate-d1-recip`) | 60×50×48 / 40×50×30 | CLAIMABLE on the DRAFT spec; replicated on 2 identical machines (same model), disagreement 1 % (limit 25 %); stock re-timed once under a rule fixed before it ran | x16, np 4, 9.58× (d1), 9.66× (lab-4): a candidate; v7 stays the headline until Aniruddh chooses | `scorecard-v8-candidate-d1-recip/card.txt` §3 | PASS / PASS / PASS / PASS |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
 
-| size | np 1 | np 2 | np 4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 |
 |---|---|---|---|
 | stock | 0.66× | 0.71× | 0.81× |
 | x4 | 0.73× | 0.85× | 0.97× |
@@ -44,7 +48,7 @@ accuracy run), pimpleFoam at 0.2:
 **Scorecard v3 per point** (CLAIMABLE, single machine d1; `scorecard-v3-a014/card.txt` §3). Multigrid FP64 at the ADR-0009 operating point,
 main b02603a as pre-registered (timing `a021-v3perf-lab-12900k`), ours at $\Delta t$ 0.172, pimpleFoam as v2:
 
-| size | np 1 | np 2 | np 4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 |
 |---|---|---|---|
 | stock | 0.63× | 0.60× | 0.54× |
 | x4 | 0.71× | 0.78× | 0.71× |
@@ -66,7 +70,7 @@ main b02603a as pre-registered (timing `a021-v3perf-lab-12900k`), ours at $\Delt
 - **pimpleFoam:** v2's d1 series; lab-4's own `perf-of-*-aniruddh-lab-12900k-4` (within 4 % of d1).
 - **Time steps:** ours at $\Delta t$ 0.1748 (the accuracy run's mean), pimpleFoam at 0.2.
 
-| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
 |---|---|---|---|---|
 | stock | 0.90× | 0.82× | 0.72× | 0.90 / 0.81 / 0.73× |
 | x4 | 1.04× | 1.12× | 0.97× | 1.03 / 1.11 / 0.99× |
@@ -96,7 +100,7 @@ in A-029 and approved by orch (03:18 UTC).
 - **pimpleFoam:** v4's series on each machine. A pre-registered control re-timed x16 np 4 (3 runs before ours' series, 3 after; bar
   ±3 %): d1 −0.33 %, lab-4 −0.14 %, so both series stand.
 
-| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
 |---|---|---|---|---|
 | stock | 0.92× | 0.83× | 0.75× | 0.91 / 0.83 / 0.76× |
 | x4 | 1.06× | 1.12× | 1.12× | 1.06 / 1.12 / 1.14× |
@@ -124,7 +128,7 @@ in A-033 and approved by orch (05:29 UTC). The timed build is the exact 4ce3d82 
 - **pimpleFoam:** v5's series on each machine. The pre-registered control (x16 np 4, 3 + 3 runs, bar ±3 %) gave d1 −0.33 % and lab-4
   +0.22 %, so both series stand.
 
-| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
 |---|---|---|---|---|
 | stock | 0.95× | 0.88× | 0.78× | 0.95 / 0.87 / 0.79× |
 | x4 | 1.10× | 1.17× | 1.18× | 1.09 / 1.16 / 1.20× |
@@ -167,7 +171,8 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     hold-out pass. Face $u'^+$ change / $k\sigma_\text{comb}$: R1 +0.0162 / 0.0166 (pass by 0.0004), R2 +0.0128 / 0.0522, R3 +0.0148 / 0.0121,
     R4 +0.0077 / 0.0116, R5 +0.0018 / 0.0136; pooled +0.0107, sd 0.0059, se 0.0026 (n = 5). The centre statistic passes in 1 of 5 (R2).
     The verdict follows each run's half-window $\sigma$. Under the spec's estimator v7 stays
-    CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.075 against the bar 0.189, so B.1 and B.3b(b) are unaffected.
+    CLAIMABLE (pre-registered on R2, and R1 passes); the refined $u'^+$ is 0.0668 on the v7 card (R2; $\varepsilon + k\sigma$ 0.0893) and 0.0749 in R1 (`a036-cell-ratio-candidates-lab-12900k-2`, C1-face),
+    against the bar 0.189, so B.1 and B.3b(b) are unaffected. (This line said 0.075 without naming R1; corrected 2026-12-13.)
     The worsening itself is real (it exceeds the noise of the mean); O-020 tests a finer scorecard mesh against it (diagnostic only).
     Which mesh is the headline is Aniruddh's decision (orch, 2026-12-13 ~14:45 UTC); no gate or spec changed.
 - **Timing records:**
@@ -176,11 +181,11 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
   - lab-4: `a036-v7perf-lab-12900k-4` (job 188).
   - pimpleFoam: v6's series. The controls gave −0.25 % and −0.41 % on d1 and +0.19 % on lab-4, so the series stand.
 
-| size | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
+| size (speedup vs stock tutorial OpenFOAM) | np 1 | np 2 | np 4 | np 1 / 2 / 4, lab-4 |
 |---|---|---|---|---|
 | stock | 7.09× | 7.53× | 8.11× | 7.04 / 7.47 / 8.58× |
 | x4 | 8.55× | 10.74× | 12.27× | 8.52 / 10.73 / 13.09× |
-| x16 | 10.18× | 13.18× | **15.39×** | 9.76 / 13.18 / **15.93×** |
+| x16 | 10.18× | 13.18× | **15.39×** | 9.76 / 13.20 / **15.93×** |
 
 - **Where the headline comes from** (x16 np 4, measured; $c$ = time per step / cells):
   $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
@@ -206,14 +211,32 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     headline is unaffected.
   - **Short runs:** the stock runs last about 9 s.
   - **Scope:** np ≤ 4 on two desktops.
-  - **At scale (v9, §4; PROJECTED, network ASSUMED (O-002 open)):**
+  - **At scale (v9, §4; PROJECTED, network ASSUMED (O-002 open); vs stock tutorial OpenFOAM):**
     - strong 12.5× at $10^3$ ranks, falling to about 4.4–4.8× at $10^5$–$10^6$;
     - weak 10.7×, flat;
     - compute-only 15.3×. The rest of the gap to the measured 15.4× is the assumed network;
     - at the 2.0 latency-exposure stress, strong is 3.15× at $10^6$.
-  - **At scale on main d5b3e50 (v10, §4; PROJECTED, network ASSUMED; orch accepted 2026-12-13 15:43 UTC):** strong 12.7× at $10^3$,
+  - **At scale on main d5b3e50 (v10, §4; PROJECTED, network ASSUMED; orch accepted 2026-12-13 15:43 UTC; vs stock tutorial OpenFOAM):** strong 12.7× at $10^3$,
     4.7× / 5.2× at $10^5$ / $10^6$; weak 11.0×, flat; compute-only 15.1×. The gain over v9 is only A-039 stage 1; **A-038 (node
     placement) is not credited**, because the model has no on-node fraction that applies to both codes.
+  - **Caveat on every projection at $p \gtrsim 10^5$ (external review ITEM 3, record `item3-fp32-coarse-shift-probe`):** v9 and v10
+    assume that the mixed multigrid converges at large $p$ as it does on the desktop meshes. On the weak problem's coarse levels FP32
+    loses the $x$-$z$ shift. In the emulated weak problem (320×$N_y$×384 stretched to $L_x = 8\sqrt{p}$), the mixed 2-cycle residual
+    equals FP64's up to $10^4$. At $10^5$ it stalls from cycle 5. At $10^6$ it is 256× ($N_y$ 50) and 1331× ($N_y$ 76) FP64's, and
+    further cycles diverge. The solver as built would therefore not converge at the $10^5$–$10^6$ points. The fix is A-054
+    (PR #168, pending): FP64 for those levels, bitwise on the scorecard meshes. This note stays until v11.
+  - **Caveat on the projections' multigrid terms for ours (A-055 desk audit, records `a055-k0-doublecount-desk`,
+    `a055-mg-real-hierarchy-desk`, `a055-fp64-levels-desk`):** v10's terms were checked against the hierarchy the solver actually builds
+    (replicated with agglomeration; at np 4 it fits 5.89 messages per cycle × level × neighbour, within 4 %). Three errors:
+    - levels counted as for 3-D coarsening (ours coarsens x and z only);
+    - the multigrid's own collectives charged twice (21 of the 25 per step measured at np 4 are its agglomeration Gather / Scatter and its
+      per-solve reduction);
+    - a face series that ignores agglomeration.
+
+    Net, the model over-counts ours' messages by 5–25 %. The bytes depend on how coarse levels on a few ranks per node share bandwidth.
+    Corrected: strong 4.97–5.83× at $10^5$ and 4.61–7.08× at $10^6$ (v10 4.72× / 5.17×); weak 11.2–11.5× (v10 10.99×); Decision B passes at
+    both ends (PROJECTED, network ASSUMED). A-054's FP64 levels start at multigrid level 7 on these meshes and add 0–3 % of multigrid
+    bytes. v10's numbers stand until v11 (A-055).
 
     v8c's ratios (§4) were calibrated on the old 60×76×90 mesh and do not describe v7.
 
@@ -274,6 +297,11 @@ Notes on the scorecards:
     With the divisions gone, DRAM bandwidth bounds it there, so the key saves less (29.6 → 23.3 core-ns, −21 %, against −60 % at x16 np 1).
   - Three stock points first failed the 5 % spread rule (short ~5 s runs; d1 throttling). One stock re-time on both machines, with the
     rule fixed before it ran (orch, 17:52 / 17:58 UTC), passed; both series are registered.
+  - **d1 thermal WARNs (disclosed next to the number):** the card has 3 thermal WARNs, all on d1's ours series, with the package throttle
+    count rising inside each: stock (re-time) +7900, x4 +311, x16 +4357, **+12,568 events in total**. The state lines at each point's
+    start and end show the package at 73–75 °C. The queue's 1-minute thermal log peaked at **93 °C** during the x4/x16 series (d1 job
+    424) and **100 °C** during the stock re-time (job 431). Throttling slows ours, so it biases d1's speedups down, not up. lab-4 had no
+    new events, and its 9.66× agrees with d1's 9.58× within 1 %.
   - Verified by orch (18:21 UTC) as a CLAIMABLE candidate. Side by side; the decision is Aniruddh's, and draft #152 stays unmerged until then:
 
   | Aniruddh's choice | x16 np 4 (d1 / lab-4) | cell ratio | refinement (B.3b, face statistic) | record |
@@ -375,10 +403,17 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
   the rule is two-sided. At matched accuracy (CFL ≈ 0.66, derived) it would be ×1.24 slower (`a045-skip-stage-projection`).
 - **Open, not built, no record:** A-005 fused RK-stage kernel, A-010 lagged Iallreduce, O-010 FP32 solver.
 
-## 4. At scale (PROJECTED, network ASSUMED; not measured)
+## 4. At scale (PROJECTED, network ASSUMED; not measured; vs stock tutorial OpenFOAM)
 > **Every projection below (v1–v8c) is calibrated on 60×76×90, the mesh of scorecards v2–v6.** None of them describes scorecard v7
 > (40×50×48). v7's at-scale projections are v9 (`o017-layout-projection-v9`, v7's binary) and v10 (`o017-layout-projection-v10`, main
 > d5b3e50 with A-039 stage 1; A-038 not credited).
+>
+> **ITEM 3 caveat:** at $p \gtrsim 10^5$ the mixed multigrid as built does not converge at the weak problem's coarse spacing
+> (`item3-fp32-coarse-shift-probe`; fix A-054, PR #168, pending). Ours' points there are a solver that would not converge until the
+> fix lands. The note stays until v11.
+>
+> **A-055 caveat (desk audit, `a055-mg-real-hierarchy-desk`):** on the solver's real multigrid hierarchy the strong ratio is 4.97–5.83× at
+> $10^5$ and 4.61–7.08× at $10^6$, and weak is 11.2–11.5×; Decision B passes at both ends. See the caveat under v10 above.
 >
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
