@@ -1,13 +1,13 @@
 ---
 id: A-057
 title: Bitwise speed-ups (external review): fused RK3 stage-0/2 R elimination; colour-split smoother (MG 1->2 fusion done as A-053)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 External review bitwise speed-up list (orch, 2026-12-13). Each item is an opt-in experiment, measured as A-051 / A-053 were: pre-registered, ABBA x 3 on lab-4 np 4 P-cores, x16 240x50x192 and C1. Default on only if bitwise.
@@ -20,3 +20,4 @@ The predicted gains come from the A-053 split (`mg_k_*` timers) and A-051's mome
 
 ## Notes log
 - 2026-12-13 20:51 UTC aniruddh: created
+- 2026-12-14 03:38 UTC aniruddh: claimed
