@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Goal (Aniruddh, 2026-12-12)
@@ -53,3 +53,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-13 04:08 UTC aniruddh: Ledger: scorecard v5 (scorecard-v5-a029, 1.51x d1 / 1.54x lab-4) in §1 with per-change attribution; A-028 row in §2; caveat (a) per orch's #99 nit. PR #100 (docs, auto-merge on CI).
 - 2026-12-13 12:08 UTC aniruddh: PR #123 (docs-only, auto-merge after CI): ledger §1 v7 rows + per-point table, decomposition, v6->v7 factors (cells x4.28, dt x1.62, cost x1.29), prediction miss, disclosures.
 - 2026-12-13 15:52 UTC aniruddh: PR #148 (docs, auto-merge): v10 in §4 with 'A-038 NOT credited' + decision B 8/8 + open model items (on-node fraction, poisson_frac 0); C1 disclosure in orch's 4-of-5 wording (§1 x3); §2 A-041 merged opt-in, A-043 row; §3 A-044, A-047, A-045 rejections
+- 2026-12-14 00:39 UTC aniruddh: 00:39 UTC: PR #172 (docs-only, auto-merge after CI): ledger caveat for the A-055 desk audit (records a055-k0-doublecount-desk, a055-mg-real-hierarchy-desk, a055-fp64-levels-desk); v10 numbers kept until v11. orch post-reviews.
