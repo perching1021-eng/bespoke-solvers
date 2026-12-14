@@ -13,6 +13,16 @@
  * Self_recv, and one to MPI_PROC_NULL (a no-op) as Null_p2p, not as the call itself, and neither pays the injected delay. A
  * collective with MPI_IN_PLACE counts this rank's own block from the arguments the standard says are used: Allgather(v) and
  * Alltoall(v) from the receive side; at the root of a Gather(v) / Scatter(v) the in-place block does not move (0 bytes).
+ * A-065: MPI_Sendrecv is two operations. The send side is classified by dest (Sendrecv / Self_send / Null_p2p, with the call's time
+ * and the injected delay), the receive side by source: Sendrecv_recv (p2p_recv) with the bytes actually received (from the status),
+ * Self_recv, or Null_p2p. A receive-only Sendrecv (dest MPI_PROC_NULL, e.g. at a wall) used to count as one no-op and no bytes.
+ * Known limits (A-065, external re-audit; by design, not changed):
+ *   - Not intercepted: MPI_File_* (MPI-IO), MPI_Comm_split/_split_type/_dup and MPI_Cart_create/_sub. In channel395 they run only at
+ *     set-up (Decomp, PoissonFFT, PoissonMG agglomeration) and at a save, never in the time loop, so per-step counts and bytes
+ *     (run_scaling.py divides the totals by the steps) do not miss them; a profile of a code that calls them every step would.
+ *   - The injected delay is a busy wait before the call, also before nonblocking ones (MPI_Isend, MPI_Iallreduce, ...): an emulated
+ *     network cannot overlap its delay with computation, so injected runs are an upper bound for codes that overlap.
+ *   - Collectives other than all-to-all pay alpha ceil(log2 P) only, no beta term (their bytes are counted, not delayed).
  */
 #include <math.h>
 #include <mpi.h>
@@ -30,6 +40,7 @@ enum {
     F_WIN_LOCK, F_WIN_UNLOCK, F_WIN_LOCK_ALL, F_WIN_UNLOCK_ALL, F_WIN_FLUSH, F_WIN_FLUSH_ALL, F_WIN_FLUSH_LOCAL,
     F_WIN_FLUSH_LOCAL_ALL, F_WIN_SYNC,
     F_SELF_SEND, F_SELF_RECV, F_NULL_P2P,   /* A-056 */
+    F_SENDRECV_RECV,                        /* A-065 */
     NF
 };
 static const char *NAME[NF] = {
@@ -39,7 +50,7 @@ static const char *NAME[NF] = {
     "Issend", "Probe", "Iprobe", "Waitany", "Waitsome", "Testall", "Testsome", "Ibarrier", "Iallgather",
     "Igather", "Ireduce", "Iscatter", "Scan", "Exscan", "Put", "Get", "Accumulate", "Fetch_and_op",
     "Win_lock", "Win_unlock", "Win_lock_all", "Win_unlock_all", "Win_flush", "Win_flush_all", "Win_flush_local",
-    "Win_flush_local_all", "Win_sync", "Self_send", "Self_recv", "Null_p2p"};
+    "Win_flush_local_all", "Win_sync", "Self_send", "Self_recv", "Null_p2p", "Sendrecv_recv"};
 /* p2p_send: a message on the wire; p2p_recv/wait: completion side; collective: latency-bound
  * tree-like; alltoall: transpose-like; probe: matching without a transfer (e.g. the NBX consensus
  * exchange: Issend + Iprobe + Ibarrier); rma: one-sided transfers; rma_sync: one-sided epoch calls. */
@@ -51,7 +62,7 @@ static const char *CAT[NF] = {
     "p2p_send", "probe", "probe", "wait", "wait", "wait", "wait", "collective", "collective",
     "collective", "collective", "collective", "collective", "collective", "rma", "rma", "rma", "rma",
     "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync", "rma_sync",
-    "p2p_self", "p2p_self", "p2p_null"};
+    "p2p_self", "p2p_self", "p2p_null", "p2p_recv"};
 
 static double T[NF], B[NF];
 static double N[NF];
@@ -142,11 +153,20 @@ int MPI_Isend(const void *b, int n, MPI_Datatype t, int d, int tag, MPI_Comm c, 
 }
 int MPI_Sendrecv(const void *sb, int sn, MPI_Datatype st, int d, int stag, void *rb, int rn,
                  MPI_Datatype rt, int s, int rtag, MPI_Comm c, MPI_Status *status) {
-    const int k = peer_kind(d, c);
+    const int k = peer_kind(d, c), ks = peer_kind(s, c);
     double by = k == 2 ? 0.0 : sn * tsize(st);
     if (k == 0) busy(alpha + beta * by);
-    BEGIN; int r = PMPI_Sendrecv(sb, sn, st, d, stag, rb, rn, rt, s, rtag, c, status);
-    END(send_fn(F_SENDRECV, k), by); return r;
+    MPI_Status own;   /* A-065: the received count needs a status even when the caller ignores it */
+    MPI_Status *sp = status == MPI_STATUS_IGNORE ? &own : status;
+    BEGIN; int r = PMPI_Sendrecv(sb, sn, st, d, stag, rb, rn, rt, s, rtag, c, sp);
+    END(send_fn(F_SENDRECV, k), by);
+    int cnt = 0;
+    if (ks != 2 && r == MPI_SUCCESS && PMPI_Get_count(sp, rt, &cnt) != MPI_SUCCESS) cnt = 0;
+    if (cnt == MPI_UNDEFINED) cnt = 0;
+    const int fr = ks == 0 ? F_SENDRECV_RECV : recv_fn(F_RECV, ks);   /* receive side: no time of its own (the call's is above) */
+    N[fr] += 1.0;
+    B[fr] += ks == 2 ? 0.0 : cnt * tsize(rt);
+    return r;
 }
 int MPI_Recv(void *b, int n, MPI_Datatype t, int s, int tag, MPI_Comm c, MPI_Status *st) {
     const int k = peer_kind(s, c);
