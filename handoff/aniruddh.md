@@ -1,6 +1,6 @@
-_Updated: 2026-12-14 07:53 UTC_
+_Updated: 2026-12-14 07:55 UTC_
 
-## Now: v9 attempt 2. Phase A is DONE and cleared Phase B. Phase B prereg sent to orch at 07:50 UTC; waiting for their OK and the #184 merge
+## Now: v9 attempt 2 Phase B is RUNNING: lab-2 job 510 and lab-4 job 511, queued 07:54 UTC on orch's OK (07:53), ETA ~10:30-11:00 UTC
 - **Headline = v8, 9.13× / 9.22×.** Unchanged.
 - **Attempt 1:** NOT CLAIMABLE (registered).
 - **Phase A outcome** (orch's rule; the layout part was amended at 07:30:50, before anyone read A2/A3):
@@ -10,7 +10,9 @@ _Updated: 2026-12-14 07:53 UTC_
   - Outcome sent to orch at 07:49.
   - Caveat: the causal evidence for ASLR is weak.
   - Caveat: the triad burn leaves runs at ~4.9 GHz, so it gives a reproducible warm start, not the PL1 steady state.
-- **#184 is READY** (4b0f3d11, CI green). The third commit is comments only: the PRE_BURN docs now state what Phase A measured. Orch reviews and merges.
+- **#184 MERGED** as d44f198c. The Phase B patch is `results/v9a2/v9a2-harness-B.patch` (md5 c4fd5ca3; on c87748cd it is byte-identical to main@d44f198c's bench). On the labs it is at `results/queue/v9a2-harness-B.patch`, with `results/queue/phaseB.inc`.
+- A background watcher is running on both `.rc` files. Lab output: `results/v9a2-phaseB-m{2,4}/`.
+- **Orch's rule:** a job that dies partway is FAILED, not a timing outcome. Tell orch before re-queueing anything, and never re-queue on my own.
 - **Phase B prereg:** `results/v9a2/prereg-phaseB.md`, sent at 07:50.
   - FIX = `RUN_PREFIX=setarch+x86_64+-R PRE_BURN=60` for both codes, `SAMPLE=1`.
   - One job per lab, in parallel, ~3 h each.
@@ -22,12 +24,7 @@ _Updated: 2026-12-14 07:53 UTC_
 - **Card builder:** `results/v9a2/build_manifest_v9a2.py`, tested with gates only. It expects Phase B fetched to `results/v9a2/phaseB/{m4,m2}/` (perf dir plus `ofctl-verdict.txt`) and carries every disclosure in `_doc`.
 
 ## Next
-1. On orch's OK and the #184 merge:
-   1. `git fetch`, then make a patch from main: `git diff c87748cd..origin/main -- bench/ ':!bench/README.md'`. Check that it applies to c87748cd in a scratch worktree. The Phase A patch was `git diff origin/main..HEAD` on the branch; after the merge, diff the merged bench files against c87748cd's.
-   2. Set PATCH_MD5 in both job scripts.
-   3. Ship the patch as `results/queue/v9a2-harness.patch`, plus `phaseB.inc`, to both labs (`ssh 'cat > file' < file`).
-   4. Queue via `.tmp`, then `mv` to `pending/`.
-   5. Start a watcher on the `.rc` files.
+1. (done) Queued 510 and 511 at 07:54.
 2. After both jobs end:
    1. Fetch each `$O` to `results/v9a2/phaseB/m{4,2}` (no restart.bin; redact; `/home` → `~`).
    2. Run `python3 results/v9a2/build_manifest_v9a2.py`, then `score.py --json`.
@@ -46,6 +43,5 @@ _Updated: 2026-12-14 07:53 UTC_
 - d1's STOP is still in place (ESCALATE). A human must clear it.
 
 ## Branches with unmerged work
-- `aniruddh/O-018-v9a2-cool-each`: #184, READY for orch's review (4b0f3d11).
 - `aniruddh/T-020-phase1-report`: #32, draft by design.
 - A-057: #173, draft, frozen.
