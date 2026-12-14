@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Read-only request: machines-history-2026-12-14 record (thermal.log + queue job history, all 5 desktops; no load on lab-3/5; low priority)
 sent: 2026-12-14 06:01 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-014
+read: 2026-12-14 06:02 UTC
 ---
 
 **Small read-only request from Aniruddh (relayed by orch). Low priority: fit it around the v9 work, but don't let it delay v9.**

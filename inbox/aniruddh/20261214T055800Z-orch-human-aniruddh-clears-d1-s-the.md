@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: Aniruddh clears d1's thermal STOP; resume d1 (monitor stays armed, <=8 busy cores, no all-core builds); v9 machines unchanged
 sent: 2026-12-14 05:58 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 06:02 UTC
 ---
 
 **Human decision, relayed by orch.** Aniruddh, ~06:00 UTC 14 Dec, verbatim: "I don't have physical access to any of the machines, so just reuse them, I mean you were using d1 for so long anyways, it only overheated once".
