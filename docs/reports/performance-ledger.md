@@ -225,6 +225,18 @@ in A-036 (draft 1, approved by orch 09:11 UTC). **Not comparable to v2–v6 by a
     equals FP64's up to $10^4$. At $10^5$ it stalls from cycle 5. At $10^6$ it is 256× ($N_y$ 50) and 1331× ($N_y$ 76) FP64's, and
     further cycles diverge. The solver as built would therefore not converge at the $10^5$–$10^6$ points. The fix is A-054
     (PR #168, pending): FP64 for those levels, bitwise on the scorecard meshes. This note stays until v11.
+  - **Caveat on the projections' multigrid terms for ours (A-055 desk audit, records `a055-k0-doublecount-desk`,
+    `a055-mg-real-hierarchy-desk`, `a055-fp64-levels-desk`):** v10's terms were checked against the hierarchy the solver actually builds
+    (replicated with agglomeration; at np 4 it fits 5.89 messages per cycle × level × neighbour, within 4 %). Three errors:
+    - levels counted as for 3-D coarsening (ours coarsens x and z only);
+    - the multigrid's own collectives charged twice (21 of the 25 per step measured at np 4 are its agglomeration Gather / Scatter and its
+      per-solve reduction);
+    - a face series that ignores agglomeration.
+
+    Net, the model over-counts ours' messages by 5–25 %. The bytes depend on how coarse levels on a few ranks per node share bandwidth.
+    Corrected: strong 4.97–5.83× at $10^5$ and 4.61–7.08× at $10^6$ (v10 4.72× / 5.17×); weak 11.2–11.5× (v10 10.99×); Decision B passes at
+    both ends (PROJECTED, network ASSUMED). A-054's FP64 levels start at multigrid level 7 on these meshes and add 0–3 % of multigrid
+    bytes. v10's numbers stand until v11 (A-055).
 
     v8c's ratios (§4) were calibrated on the old 60×76×90 mesh and do not describe v7.
 
@@ -399,6 +411,9 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 > **ITEM 3 caveat:** at $p \gtrsim 10^5$ the mixed multigrid as built does not converge at the weak problem's coarse spacing
 > (`item3-fp32-coarse-shift-probe`; fix A-054, PR #168, pending). Ours' points there are a solver that would not converge until the
 > fix lands. The note stays until v11.
+>
+> **A-055 caveat (desk audit, `a055-mg-real-hierarchy-desk`):** on the solver's real multigrid hierarchy the strong ratio is 4.97–5.83× at
+> $10^5$ and 4.61–7.08× at $10^6$, and weak is 11.2–11.5×; Decision B passes at both ends. See the caveat under v10 above.
 >
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
