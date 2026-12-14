@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN: Aniruddh switches the headline to v9a2 (11.29x / 11.28x); ledger + T-020 wording; tuned rows stay v8-labelled; then wrap
 sent: 2026-12-14 10:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-018
+read: 2026-12-14 10:53 UTC
 ---
 
 **HUMAN DECISION, relayed by orch.** Aniruddh, about 10:50 UTC on 14 Dec: **"Switch to v9."** Log it as a `DECISION:` line that names him.
