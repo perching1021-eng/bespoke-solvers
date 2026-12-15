@@ -1,4 +1,4 @@
-_Updated: 2026-12-15 13:57 UTC_
+_Updated: 2026-12-15 16:23 UTC_
 
 ## Now
 - **A-068 host6 scaling job 013 RUNNING since 09:43 UTC** (host6 queue slot X, runner pid 2267744; output `results/h6-scaling/` on
@@ -40,6 +40,11 @@ _Updated: 2026-12-15 13:57 UTC_
     13:22–13:26 during ours x4 np 16/18). Procedure unchanged. Later harness calls wait for load < 2.5 (up to ~90 min, then
     refused, no data). If calls end up refused: propose addendum 4 to orch, a continuation with the same procedure and only the
     calls that got no data, run when the node is quiet (ASSUMPTION logged 13:55; orch told 13:27 and 13:55).
+  - **16:23 UTC state:** x4 main 12/12 RETIME (14:28); x4 re-time 1 ours ran 15:06–16:18 under the batch's return (from 15:16,
+    ~33 CPUs) and all 6 are RETIME again (my own h6check pass into host6 `results/h6peek/`, outside the job's folders). The job
+    now waits for load < 2.5 for the OF x4 re-time 1. If it is refused, OF x4 gets no re-time 2 (loop quirk; noted in the notes),
+    and the addendum 4 draft (`results/h6/prereg-h6-scaling-addendum4-DRAFT.md`) covers the continuation. The batch ended
+    once, ~15:04–15:16. The headline x16 has not started.
   - Orch asked for the peak temperatures per size: stock sent; x4 and x16 still to send.
   - Superseded package-0 variants are kept locally as `*.p0` (not used).
 - **A-069, A-070:** merged and set done by orch. Apply Aniruddh's testing philosophy (`docs/coding-standards.md`) to all new
