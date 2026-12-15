@@ -674,6 +674,9 @@ fluctuation error from the wall-shear error:
   (`aniruddh-lab-xeon4410t-1`), for scaling across 2 packages (A-068). So far only its memory bandwidth is measured: 45.4 GB/s on one
   package and 83.2 GB/s on both. Only 2 of its 8 DDR5 channels per package are populated (`h6-triad-s0`, `h6-triad-2s`). OpenFOAM is
   being built there. **No timing and no speedup from host6 yet.** The scaling series for both codes is pre-registered with orch first.
+  host6 is the only cluster node we may use; multi-node access is not expected (Aniruddh, 15 Dec, via orch). So host6 measures scaling
+  inside one node (up to 18 ranks over 2 packages), and every at-scale number in this ledger stays a projection with an ASSUMED
+  network (O-002).
 - **At scale on the headline mesh and configuration (v11b):** later. v11 is on v7's mesh and calibration; D1 with v9's levers needs a lab calibration on its blocks with v10's
   recipe (pre-registered separately, after v9's lab time).
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
