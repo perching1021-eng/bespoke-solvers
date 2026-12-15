@@ -8,7 +8,9 @@
 # Each line ends with 'cpus' and the CPUs the PROC processes were seen on. Package C is the hottest package (bench/thermal.sh).
 # A summary line ends the file: samples, mean MHz, max package C, max AnonHugePages, the stack address, THP_enabled. A 'cotenant' line
 # follows it: the busy CPUs during the run on the run's own CPUs, their hyperthread siblings, the rest of the run's packages and the
-# other packages, from /proc/stat before and after the run (bench/cotenant.py; A-068, for shared nodes).
+# other packages, from /proc/stat before and after the run (bench/cotenant.py; A-068, for shared nodes). A 'throttle' line ends the
+# file: every package's package_throttle_count before and after the run and the rise, in package-id order (A-068: a per-repeat
+# thermal check on nodes where a package throttles under other users' load).
 # Usage: sample_run.sh OUT -- command args...
 OUT=$1; shift; [ "${1:-}" = -- ] && shift
 mkdir -p "$OUT"
@@ -35,13 +37,17 @@ sampler() {
 export -f sampler thermal_pkg_c thermal_pkgs_c; export SAMPLE_S PROC
 taskset -c "$SAMPLE_CPU" bash -c sampler > "$OUT/samples.txt" 2>&1 &
 SP=$!
+thr0=$(thermal_pkgs_throttle)
 grep '^cpu[0-9]' /proc/stat > "$OUT/.stat0"
 "$@"; rc=$?
 grep '^cpu[0-9]' /proc/stat > "$OUT/.stat1"
+thr1=$(thermal_pkgs_throttle)
 kill "$SP" 2>/dev/null; wait "$SP" 2>/dev/null
 awk '$5 != "na" {m += $5; n++} $3 != "na" && $3 + 0 > t {t = $3 + 0} $9 + 0 > a {a = $9 + 0} $11 != "na" && s == "" {s = $11} $13 != "na" && h == "" {h = $13}
      END {printf "summary: samples %d mean_MHz %.0f max_pkgC %d max_AnonHugePages_kB %d stack %s THP_enabled %s\n", n, (n ? m / n : 0), t, a, (s == "" ? "na" : s), (h == "" ? "na" : h)}' \
     "$OUT/samples.txt" >> "$OUT/samples.txt"
 python3 "$(dirname "${BASH_SOURCE[0]}")/cotenant.py" "$OUT/.stat0" "$OUT/.stat1" "$OUT/samples.txt" "$SAMPLE_CPU" >> "$OUT/samples.txt" 2>&1
 rm -f "$OUT/.stat0" "$OUT/.stat1"
+echo "throttle: package_throttle_count before ${thr0:-na} after ${thr1:-na} rise $(paste -d' ' <(tr , '\n' <<< "${thr0:-na}") <(tr , '\n' <<< "${thr1:-na}") |
+  awk '{print ($1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/) ? $2 - $1 : "na"}' | paste -sd, -) (per package, package-id order)" >> "$OUT/samples.txt"
 exit $rc
