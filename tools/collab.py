@@ -182,7 +182,9 @@ def coord_dirty() -> bool:
 # in the local, gitignored list PRIVATE_TERMS (one per line: hostnames, logins, other users' names; '#' starts a comment).
 # Only the lines a change adds are read. COLLAB_ALLOW_PRIVATE=1 lets a deliberate case through.
 PRIVATE_TERMS = COLLAB_DIR / "private-terms"
-PRIVATE_IP = re.compile(r"(?<![\d.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}(?![\d.])")
+# A trailing period ends a sentence, so it does not stop a match; a further '.digit' (a longer dotted string) does. The last octet
+# may be 'x' (subnet notation, e.g. 10.1.2.x); a CIDR suffix (/24) follows a full address and is caught with it.
+PRIVATE_IP = re.compile(r"(?<![\d.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.(?:\d{1,3}|[xX])(?![\dxX])(?!\.\d)")
 
 
 def private_terms() -> list:

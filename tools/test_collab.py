@@ -132,7 +132,11 @@ def main():
         r = collab(A, "run", "add", str(rd2), "--slug", "leak", check=False)
         assert r.returncode != 0 and "notes.md" in r.stderr, r.stderr
         assert "leak" not in collab(A, "run", "list").stdout and clean(A)
-        collab(A, "log", "gcc 10.2.1, Open MPI 5.0.11, 1.10.20.30.40")   # versions and longer dotted strings are not addresses
+        collab(A, "log", "gcc 10.2.1, Open MPI 5.0.11, 1.10.20.30.40, 10.20.30.40.50")   # versions, longer dotted strings
+        for leak in ("at 10.9.8.7.", "(10.0.0.1)", "the 10.9.8.x subnet", "net 10.9.8.0/24", "192.168.1.20, then"):
+            r = collab(A, "log", leak, check=False)
+            assert r.returncode != 0 and "address" in r.stderr, (leak, r.stderr)
+        assert clean(A), "dirty after a refusal"
         run([sys.executable, "tools/collab.py", "log", "deliberate 192.168.0.1"], A, env=dict(os.environ, COLLAB_ALLOW_PRIVATE="1"))
         assert "deliberate 192.168.0.1" in collab(A, "log-show").stdout
         assert "1 terms" in collab(A, "doctor").stdout

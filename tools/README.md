@@ -14,5 +14,5 @@ All stdlib Python ≥ 3.8, no installs.
 local list `.collab/private-terms`. That list is one literal per line, matched case-insensitively, with `#` for comments. It is
 gitignored, so each clone keeps its own hostnames, logins and other users' names there. A refused transaction leaves the coord
 worktree clean. A refused `save` keeps the manual edit so it can be fixed. `COLLAB_ALLOW_PRIVATE=1` lets a deliberate case through.
-`doctor` says whether the list exists. Version strings such as `10.2.1` are not addresses. Public addresses are not checked: put
+`doctor` says whether the list exists. A sentence-final address (`… 10.1.2.3.`), subnet notation (`10.1.2.x`) and CIDR (`10.1.2.0/24`) are refused; version strings such as `10.2.1` and longer dotted strings are not addresses. Public addresses are not checked: put
 those in the list too.
