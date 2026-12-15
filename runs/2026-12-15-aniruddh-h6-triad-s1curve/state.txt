@@ -1,0 +1,21 @@
+# machine state before each repeat (results/queue/h6state.sh, detection by thread): load1, other users' CPU in % of one core, the service's cpu, package C
+np1-t1-r0: 2026-12-15T09:01:10Z load1 2.21 others_cpu% 147 busy_cpu 14 pkgC 66 53
+np1-t1-r1: 2026-12-15T09:01:12Z load1 2.21 others_cpu% 148 busy_cpu 34 pkgC 66 54
+np1-t1-r2: 2026-12-15T09:01:14Z load1 2.35 others_cpu% 134 busy_cpu 34 pkgC 67 53
+np1-t1-r3: 2026-12-15T09:01:16Z load1 2.35 others_cpu% 143 busy_cpu 34 pkgC 67 54
+np1-t1-r4: 2026-12-15T09:01:19Z load1 2.25 others_cpu% 147 busy_cpu 34 pkgC 67 54
+np2-t1-r0: 2026-12-15T09:01:21Z load1 2.25 others_cpu% 206 busy_cpu 14 pkgC 66 53
+np2-t1-r1: 2026-12-15T09:01:23Z load1 2.31 others_cpu% 145 busy_cpu 16 pkgC 66 52
+np2-t1-r2: 2026-12-15T09:01:26Z load1 2.31 others_cpu% 139 busy_cpu 16 pkgC 67 51
+np2-t1-r3: 2026-12-15T09:01:28Z load1 2.36 others_cpu% 139 busy_cpu 16 pkgC 66 53
+np2-t1-r4: 2026-12-15T09:01:31Z load1 2.36 others_cpu% 147 busy_cpu 16 pkgC 66 53
+np4-t1-r0: 2026-12-15T09:01:33Z load1 2.49 others_cpu% 157 busy_cpu 16 pkgC 67 53
+np4-t1-r1: 2026-12-15T09:01:36Z load1 2.49 others_cpu% 215 busy_cpu 16 pkgC 67 53
+np4-t1-r2: 2026-12-15T09:01:39Z load1 2.69 others_cpu% 159 busy_cpu 16 pkgC 67 53
+np4-t1-r3: 2026-12-15T09:01:41Z load1 2.69 others_cpu% 149 busy_cpu 16 pkgC 67 53
+np4-t1-r4: 2026-12-15T09:01:44Z load1 2.88 others_cpu% 141 busy_cpu 16 pkgC 67 53
+np8-t1-r0: 2026-12-15T09:01:47Z load1 2.88 others_cpu% 149 busy_cpu 16 pkgC 67 53
+np8-t1-r1: 2026-12-15T09:01:50Z load1 2.89 others_cpu% 148 busy_cpu 36 pkgC 67 54
+np8-t1-r2: 2026-12-15T09:01:54Z load1 3.38 others_cpu% 153 busy_cpu 36 pkgC 67 54
+np8-t1-r3: 2026-12-15T09:01:58Z load1 3.19 others_cpu% 163 busy_cpu 36 pkgC 67 54
+np8-t1-r4: 2026-12-15T09:02:01Z load1 3.19 others_cpu% 150 busy_cpu 36 pkgC 67 54

@@ -1,0 +1,136 @@
+# per run: the cores (pe-list), the service's core as detected at launch (by thread), and each rank's package and NUMA node
+== np1-t1-r0
+mpirun --map-by pe-list=10:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+== np1-t1-r1
+mpirun --map-by pe-list=10:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+== np1-t1-r2
+mpirun --map-by pe-list=10:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+== np1-t1-r3
+mpirun --map-by pe-list=10:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+== np1-t1-r4
+mpirun --map-by pe-list=10:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+== np2-t1-r0
+mpirun --map-by pe-list=10,11:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+== np2-t1-r1
+mpirun --map-by pe-list=10,11:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+== np2-t1-r2
+mpirun --map-by pe-list=10,11:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+== np2-t1-r3
+mpirun --map-by pe-list=10,11:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+== np2-t1-r4
+mpirun --map-by pe-list=10,11:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+== np4-t1-r0
+mpirun --map-by pe-list=10,11,12,13:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+== np4-t1-r1
+mpirun --map-by pe-list=10,11,12,13:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+== np4-t1-r2
+mpirun --map-by pe-list=10,11,12,13:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+== np4-t1-r3
+mpirun --map-by pe-list=10,11,12,13:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+== np4-t1-r4
+mpirun --map-by pe-list=10,11,12,13:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+== np8-t1-r0
+mpirun --map-by pe-list=10,11,12,13,14,15,17,18:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 14 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
+== np8-t1-r1
+mpirun --map-by pe-list=10,11,12,13,14,15,17,18:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 14 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
+== np8-t1-r2
+mpirun --map-by pe-list=10,11,12,13,14,15,17,18:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 14 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
+== np8-t1-r3
+mpirun --map-by pe-list=10,11,12,13,14,15,17,18:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 14 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
+== np8-t1-r4
+mpirun --map-by pe-list=10,11,12,13,14,15,17,18:ordered (one rank per physical core, bound to the core)
+other user's busy core: 16 (thread pair 16,36), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 14 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
