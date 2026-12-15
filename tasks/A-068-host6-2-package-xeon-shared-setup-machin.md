@@ -24,3 +24,4 @@ Conditions (orch): no IPs, logins or usernames on coord or in git; don't touch t
 ## Notes log
 - 2026-12-15 07:53 UTC aniruddh: created
 - 2026-12-15 07:53 UTC aniruddh: claimed
+- 2026-12-15 07:57 UTC aniruddh: Machine file merged (#203, docs-only, CI green): bench/machines/aniruddh-lab-xeon4410t-1.md. OpenFOAM build running since 07:51 UTC; the OpenFOAM row gets a follow-up when it finishes. Next: the 2-package scaling pre-registration for orch's ack.
