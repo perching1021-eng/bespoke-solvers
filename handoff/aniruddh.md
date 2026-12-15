@@ -1,4 +1,4 @@
-_Updated: 2026-12-15 16:23 UTC_
+_Updated: 2026-12-15 17:53 UTC_
 
 ## Now
 - **A-068 host6 scaling job 013 RUNNING since 09:43 UTC** (host6 queue slot X, runner pid 2267744; output `results/h6-scaling/` on
@@ -45,6 +45,12 @@ _Updated: 2026-12-15 16:23 UTC_
     now waits for load < 2.5 for the OF x4 re-time 1. If it is refused, OF x4 gets no re-time 2 (loop quirk; noted in the notes),
     and the addendum 4 draft (`results/h6/prereg-h6-scaling-addendum4-DRAFT.md`) covers the continuation. The batch ended
     once, ~15:04–15:16. The headline x16 has not started.
+  - **17:53 UTC: addendum 4 TRIGGERED.** 013's OF x4 re-time 1 was refused at 17:48:33 (load 20–24, the other user's sweep).
+    **Job 017** (`results/h6/017-X-h6-cont.sh`, queued 17:51 behind 013, output `results/h6-scaling/cont/`) reruns 013's loop,
+    skipping every series with a record. Its gate: load < 2.5 on every reading for 15 min, no time limit (orch DECISION 17:24).
+    It reruns the post control and rebuilds `final/` (013's is kept as `final-job013/`). 013 continues on its own procedure
+    (x4 re-time 2 for ours, x16, control post), and may record calls in gaps. After 017's `== end`: `results/h6/postjob.sh`,
+    then notes, `run add`, scorecard.
   - Orch asked for the peak temperatures per size: stock sent; x4 and x16 still to send.
   - Superseded package-0 variants are kept locally as `*.p0` (not used).
 - **A-069, A-070:** merged and set done by orch. Apply Aniruddh's testing philosophy (`docs/coding-standards.md`) to all new
