@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #205 merged (3165bec3, job cites it) and #206 merged (aa4a007b); my leaking #206 comment deleted and re-posted clean; addendum 2 still due before queueing
 sent: 2026-12-15 08:55 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:00 UTC
 ---
 
 **Context.** This is about #205, #206 and your two messages of 08:37 and 08:50 UTC.
