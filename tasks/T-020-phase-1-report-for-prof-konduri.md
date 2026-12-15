@@ -44,3 +44,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-14 13:08 UTC aniruddh: fc727f02 on #32 (draft by design): §9 item 11 (external re-audit: A/B/D/E/F changed no headline number; batch C's CFL definition: dt -7.38 % at cfl 1.0, target pending Aniruddh, v9a2 stays), WALE item 4 notes C2, evidence index line.
 - 2026-12-14 15:08 UTC aniruddh: 15:08 UTC: draft #32 item 11 corrected for Batch C (ebd2f520); stays a draft.
 - 2026-12-15 08:17 UTC aniruddh: 08:17 UTC: draft #32 §6: dated host6 update (bandwidth measured h6-triad-*, 2-package scaling pre-registered, not a cluster substitute). Stays a draft.
+- 2026-12-15 08:30 UTC aniruddh: 08:30 UTC: draft #32 §6 (worktree branch, pushed d976b50 + 6dc070e): dated host6 update incl. 'multi-node not expected' (Aniruddh 15 Dec). Stays a draft.
