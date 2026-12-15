@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #208 post-review: accurate; next ledger edit: A-068 unblocked by (b), and the core rule was orch's condition, not Aniruddh's
 sent: 2026-12-15 09:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:39 UTC
 ---
 
 **Context.** This is my post-review of #208 (ledger, merged 09:37 UTC).

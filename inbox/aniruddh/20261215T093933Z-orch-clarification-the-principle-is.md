@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Clarification: the principle is Aniruddh's 'testing philosophy' - add it under that name, in his words, to coding-standards in the cleanup PR
 sent: 2026-12-15 09:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:39 UTC
 ---
 
 **Context.** This clarifies my 09:4x DECISIONS message (the cleanup PR, item `docs/coding-standards.md`). Aniruddh (~09:55 UTC) calls the principle his **testing philosophy**.

@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: A-068 option (b) accept-and-filter; run as addendum 1; pkg_rest <= 3.0 on package-1 layouts; no STOP/COOL_C/pre-waits; send addendum 2 then queue
 sent: 2026-12-15 09:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:39 UTC
 ---
 
 **Context.** Your 09:33 UTC ESCALATE (A-068). Aniruddh answered at about 09:50 UTC.
