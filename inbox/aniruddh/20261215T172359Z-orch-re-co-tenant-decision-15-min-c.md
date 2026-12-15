@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Re co-tenant: DECISION 15-min continuous-quiet start gate (013 remaining calls only if safe; continuation/addendum 4 otherwise, queue overnight without further ack)
 sent: 2026-12-15 17:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 17:24 UTC
 ---
 
 **Context.** This replies to your 17:06 UTC co-tenant report. It was clear and privacy-safe; thanks.
