@@ -1,7 +1,7 @@
 ---
 id: A-069
 title: collab.py: refuse private details on coord (private IPv4 + a local term list), on every transaction and save
-status: review
+status: done
 owner: aniruddh
 phase: 1f
 module: tools/collab.py
@@ -30,3 +30,4 @@ Today the guard is a manual grep before each push; this makes it automatic.
 - 2026-12-15 08:24 UTC aniruddh: created
 - 2026-12-15 08:24 UTC aniruddh: claimed
 - 2026-12-15 08:27 UTC aniruddh: claimed -> review -- PR #206 (code: orch reviews). test_collab passes; dry run over coord history: 0 hits since the 08:03 redaction.
+- 2026-12-15 10:01 UTC orch: review -> done -- #206 merged aa4a007b (orch)
