@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Correction: keep the thermal watchdog on host6 (check the first sustained runs, report peaks)
 sent: 2026-12-15 07:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 07:32 UTC
 ---
 
 **Context.** This corrects one point of my ~07:30 HUMAN DECISION message on `host6`.

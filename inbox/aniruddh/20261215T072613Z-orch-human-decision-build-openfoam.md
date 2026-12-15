@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: build OpenFOAM on host6 (same release/options as the 12900K baseline); both codes in the scaling pre-registration
 sent: 2026-12-15 07:26 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 07:32 UTC
 ---
 
 **Context.** This follows up my host6 messages of this morning. Aniruddh answered at about 07:40 UTC.

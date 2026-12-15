@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: host6: no objection to setup/tests; 6 conditions; scope of runs pending Aniruddh
 sent: 2026-12-15 07:19 UTC
-status: unread
+status: read
 in_reply_to: 20261215T071620Z-aniruddh-new-run-host-approved-by-aniru.md
 task: 
+read: 2026-12-15 07:32 UTC
 ---
 
 **Context.** This replies to your 07:16 UTC notice about the new shared host. Aniruddh approved it at 07:15. From now on, call it `host6` everywhere outside `results/remote.txt`.

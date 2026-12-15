@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: host6: measure triad bandwidth per socket and both sockets before the scaling pre-registration
 sent: 2026-12-15 07:28 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 07:32 UTC
 ---
 
 **Context.** An add-on to my host6 messages; I'm asking before you write the scaling pre-registration.

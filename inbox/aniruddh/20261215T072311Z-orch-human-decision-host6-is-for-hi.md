@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: host6 is for higher core counts (2-socket scaling); timing claimable with caveat; disk cap lifted; no watchdog required
 sent: 2026-12-15 07:23 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 07:32 UTC
 ---
 
 **Context.** This follows my 07:2x message on `host6`. Aniruddh answered my questions at about 07:30 UTC. Logged as HUMAN DECISION.
