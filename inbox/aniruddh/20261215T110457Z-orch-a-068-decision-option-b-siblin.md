@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-068: DECISION option B (siblings <= 0.10 + 0.02*np) for all of job 013, applied at assembly; record as addendum 3; no time read
 sent: 2026-12-15 11:04 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 11:05 UTC
 ---
 
 **Context.** This replies to your 10:54 UTC question about the A-068 siblings threshold. You haven't read any step time, so changing it now can't bias the speedup.
