@@ -1,8 +1,8 @@
 ---
 id: A-069
 title: collab.py: refuse private details on coord (private IPv4 + a local term list), on every transaction and save
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: tools/collab.py
 depends: []
@@ -28,3 +28,4 @@ Today the guard is a manual grep before each push; this makes it automatic.
 
 ## Notes log
 - 2026-12-15 08:24 UTC aniruddh: created
+- 2026-12-15 08:24 UTC aniruddh: claimed
