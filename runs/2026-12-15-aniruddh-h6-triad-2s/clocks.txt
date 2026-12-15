@@ -1,0 +1,10 @@
+# Clocks, temperatures and other users' CPU during this record's runs, 2026-12-15T07:39:05Z .. 2026-12-15T07:41:24Z (UTC), from host6's results/queue/thermal.log
+# (results/queue/monitor.sh, one line a minute; s0_MHz and s1_MHz are the mean current clocks of the physical cores of
+# sockets 0 and 1; others_cpu is other users' CPU use in % of one core, from a 0.5 s top sample).
+# host6 is SHARED: another user's sglang scheduler is bound to socket 1 and keeps one core busy. Queue slot P (socket 0) has no
+# other user's job bound to it, but the memory system, L3 of socket 1 and the inter-socket link are shared. Governor schedutil.
+# utc load1 pkg0C pkg1C s0_MHz s1_MHz throttle_cpu0 throttle_cpu10 others_cpu
+2026-12-15T07:38:17Z 1.85 69 50 1148 1119 23471072 0 139
+2026-12-15T07:39:17Z 1.90 67 53 1499 1270 23471072 0 127
+2026-12-15T07:40:18Z 4.37 78 51 2669 1120 23471072 0 159
+2026-12-15T07:41:19Z 6.37 75 51 2941 3350 23471072 0 69

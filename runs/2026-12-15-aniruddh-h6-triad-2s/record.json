@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "slug": "h6-triad-2s",
+  "question": "What triad bandwidth does host6 give to ranks split evenly over both packages (1+1, 4+4, 9+9)?",
+  "created_utc": "2026-12-15T07:40:39Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-xeon4410t-1",
+  "git": {
+    "describe": "807f2555e5",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "aniruddh-lab-xeon4410t-1",
+    "cpu": "Intel(R) Xeon(R) Silver 4410T",
+    "logical_cpus": 40,
+    "os": "Linux 6.8.0-138-generic"
+  },
+  "command": "bash results/queue/h6map.sh bal {np} {out} results/build/ch395 --mode triad",
+  "parser": "runjson",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 2,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 0.749080663,
+          "steps": 20,
+          "time_per_step_s": 0.027486844,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.544728785
+          },
+          "timers_max": {
+            "triad": 0.556026269
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 1.6022033607587218
+        },
+        {
+          "wall_s": 0.748478952,
+          "steps": 20,
+          "time_per_step_s": 0.027536407,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.534728558
+          },
+          "timers_max": {
+            "triad": 0.555626991
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 1.595992386341095
+        },
+        {
+          "wall_s": 0.75094839,
+          "steps": 20,
+          "time_per_step_s": 0.027553736,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.536150149
+          },
+          "timers_max": {
+            "triad": 0.557915652
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 1.6410613004118204
+        },
+        {
+          "wall_s": 0.747025143,
+          "steps": 20,
+          "time_per_step_s": 0.027508077,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.545991642
+          },
+          "timers_max": {
+            "triad": 0.555331368
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 1.5897888028994203
+        },
+        {
+          "wall_s": 0.743076099,
+          "steps": 20,
+          "time_per_step_s": 0.027557066,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.546825461
+          },
+          "timers_max": {
+            "triad": 0.556290725
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 1.6343499589711428
+        }
+      ],
+      "median_wall_s": 0.748478952,
+      "min_wall_s": 0.743076099,
+      "spread_pct": 1.0517718606467874,
+      "median_time_per_step_s": 0.027536407,
+      "median_run": {
+        "time_per_step_s": 0.027536407,
+        "steps": 20,
+        "dt": null,
+        "cells": null,
+        "mpi": null,
+        "of_hygiene": null
+      }
+    },
+    {
+      "np": 8,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 1.20266092,
+          "steps": 20,
+          "time_per_step_s": 0.045025928,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.940031257
+          },
+          "timers_max": {
+            "triad": 0.948138685
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.1718417797237635
+        },
+        {
+          "wall_s": 1.18044953,
+          "steps": 20,
+          "time_per_step_s": 0.045131623,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.940817756
+          },
+          "timers_max": {
+            "triad": 0.955566411
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.1050415243953466
+        },
+        {
+          "wall_s": 1.20178888,
+          "steps": 20,
+          "time_per_step_s": 0.045103591,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.933684082
+          },
+          "timers_max": {
+            "triad": 0.950754795
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.1852739257737994
+        },
+        {
+          "wall_s": 1.17921561,
+          "steps": 20,
+          "time_per_step_s": 0.045216602,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.922277825
+          },
+          "timers_max": {
+            "triad": 0.948744771
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.0700726313516498
+        },
+        {
+          "wall_s": 1.19560599,
+          "steps": 20,
+          "time_per_step_s": 0.045210541,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 0.932830182
+          },
+          "timers_max": {
+            "triad": 0.951010832
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.1324158646166325
+        }
+      ],
+      "median_wall_s": 1.19560599,
+      "min_wall_s": 1.17921561,
+      "spread_pct": 1.960956217691754,
+      "median_time_per_step_s": 0.045131623,
+      "median_run": {
+        "time_per_step_s": 0.045210541,
+        "steps": 20,
+        "dt": null,
+        "cells": null,
+        "mpi": null,
+        "of_hygiene": null
+      }
+    },
+    {
+      "np": 18,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 2.14516236,
+          "steps": 20,
+          "time_per_step_s": 0.087514406,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.76402864
+          },
+          "timers_max": {
+            "triad": 1.78316604
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.183228434994817
+        },
+        {
+          "wall_s": 2.12398343,
+          "steps": 20,
+          "time_per_step_s": 0.087137486,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.76261098
+          },
+          "timers_max": {
+            "triad": 1.78468748
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.1489960374310613
+        },
+        {
+          "wall_s": 2.14655378,
+          "steps": 20,
+          "time_per_step_s": 0.087658834,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.76952122
+          },
+          "timers_max": {
+            "triad": 1.79802653
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.142396477982402
+        },
+        {
+          "wall_s": 2.15699021,
+          "steps": 20,
+          "time_per_step_s": 0.087104304,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.75166276
+          },
+          "timers_max": {
+            "triad": 1.76996028
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.169776601716876
+        },
+        {
+          "wall_s": 2.14405032,
+          "steps": 20,
+          "time_per_step_s": 0.087000847,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.75728301
+          },
+          "timers_max": {
+            "triad": 1.77647178
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.1763326171785593
+        }
+      ],
+      "median_wall_s": 2.14516236,
+      "min_wall_s": 2.12398343,
+      "spread_pct": 1.5386611575638505,
+      "median_time_per_step_s": 0.087137486,
+      "median_run": {
+        "time_per_step_s": 0.087514406,
+        "steps": 20,
+        "dt": null,
+        "cells": null,
+        "mpi": null,
+        "of_hygiene": null
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "2x1": 1.0,
+      "8x1": 0.6101,
+      "18x1": 0.316
+    },
+    "strong_efficiency": {
+      "2x1": 1.0,
+      "8x1": 0.1525,
+      "18x1": 0.0351
+    },
+    "basis": "median_time_per_step_s"
+  }
+}
