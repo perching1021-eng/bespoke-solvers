@@ -711,6 +711,8 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
   cluster socket (about 5.5 GB/s).
 - **Pre-registered, not yet run:** both codes at np 1–18 across the 2 packages, with v9's configuration and fair timing.
 - It is not a cluster: one node, a 1 GbE link, and other users on it. So it does not replace the network measurements above.
+  It is the only cluster node we may use for now, and multi-node access is not expected (Aniruddh, 15 Dec). Until that changes,
+  behaviour across nodes stays model-only.
 
 ## 7. What we learned and what comes next
 **Evaluation integrity** (ADR-0007), the gates that keep a speedup honest:
