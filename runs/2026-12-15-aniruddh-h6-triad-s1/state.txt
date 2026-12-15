@@ -1,0 +1,6 @@
+# machine state before each repeat (results/queue/h6state.sh): load1, other users' CPU in % of one core, the busy cpu, package C
+np9-t1-r0: 2026-12-15T07:40:21Z load1 4.37 others_cpu% 130 busy_cpu 34 pkgC 75 51
+np9-t1-r1: 2026-12-15T07:40:24Z load1 4.18 others_cpu% 135 busy_cpu 14 pkgC 73 51
+np9-t1-r2: 2026-12-15T07:40:28Z load1 4.65 others_cpu% 147 busy_cpu 14 pkgC 72 52
+np9-t1-r3: 2026-12-15T07:40:32Z load1 4.44 others_cpu% 131 busy_cpu 34 pkgC 71 53
+np9-t1-r4: 2026-12-15T07:40:36Z load1 4.44 others_cpu% 141 busy_cpu 34 pkgC 70 54

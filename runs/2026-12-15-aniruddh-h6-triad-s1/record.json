@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "slug": "h6-triad-s1",
+  "question": "What triad bandwidth do the 9 free cores of host6's package 1 get (the package another user's service runs on)?",
+  "created_utc": "2026-12-15T07:40:20Z",
+  "agent": "?",
+  "machine": "aniruddh-lab-xeon4410t-1",
+  "git": {
+    "describe": "807f2555e5",
+    "branch": "main",
+    "dirty": false
+  },
+  "host": {
+    "hostname": "aniruddh-lab-xeon4410t-1",
+    "cpu": "Intel(R) Xeon(R) Silver 4410T",
+    "logical_cpus": 40,
+    "os": "Linux 6.8.0-138-generic"
+  },
+  "command": "bash results/queue/h6map.sh s1 {np} {out} results/build/ch395 --mode triad",
+  "parser": "runjson",
+  "env": {},
+  "warmup_steps": 5,
+  "cells": null,
+  "mpicount": {
+    "enabled": false,
+    "inject_us": 0.0,
+    "inject_ns_per_byte": 0.0
+  },
+  "points": [
+    {
+      "np": 9,
+      "threads": 1,
+      "runs": [
+        {
+          "wall_s": 2.10700358,
+          "steps": 20,
+          "time_per_step_s": 0.08693341,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.75504717
+          },
+          "timers_max": {
+            "triad": 1.77301167
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.0582575583830476
+        },
+        {
+          "wall_s": 2.08906924,
+          "steps": 20,
+          "time_per_step_s": 0.086210811,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.74078107
+          },
+          "timers_max": {
+            "triad": 1.75775408
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.010009376332164
+        },
+        {
+          "wall_s": 2.08095063,
+          "steps": 20,
+          "time_per_step_s": 0.08620574,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.74576442
+          },
+          "timers_max": {
+            "triad": 1.76469573
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.9833161449059844
+        },
+        {
+          "wall_s": 2.08260689,
+          "steps": 20,
+          "time_per_step_s": 0.086162555,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.74256355
+          },
+          "timers_max": {
+            "triad": 1.75674517
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 2.956324146129191
+        },
+        {
+          "wall_s": 2.10330504,
+          "steps": 20,
+          "time_per_step_s": 0.086234023,
+          "dt": null,
+          "cells": null,
+          "timers": {
+            "triad": 1.74408587
+          },
+          "timers_max": {
+            "triad": 1.75497087
+          },
+          "git_binary": "807f2555e5",
+          "external_wall_s": 3.0381533252075315
+        }
+      ],
+      "median_wall_s": 2.08906924,
+      "min_wall_s": 2.08095063,
+      "spread_pct": 1.2471080183058176,
+      "median_time_per_step_s": 0.086210811,
+      "median_run": {
+        "time_per_step_s": 0.086210811,
+        "steps": 20,
+        "dt": null,
+        "cells": null,
+        "mpi": null,
+        "of_hygiene": null
+      }
+    }
+  ],
+  "derived": {
+    "strong_speedup": {
+      "9x1": 1.0
+    },
+    "strong_efficiency": {
+      "9x1": 1.0
+    },
+    "basis": "median_time_per_step_s"
+  }
+}

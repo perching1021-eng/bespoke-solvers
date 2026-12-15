@@ -1,0 +1,13 @@
+== np9-t1-r0
+layout s1 np 9
+mpirun --map-by pe-list=10,11,12,13,15,16,17,18,19:ordered (one rank per physical core, bound to the core)
+other user's busy core: 14 (thread pair 14,34), not used
+rank -> cpu 10 package 1 numa 1
+rank -> cpu 11 package 1 numa 1
+rank -> cpu 12 package 1 numa 1
+rank -> cpu 13 package 1 numa 1
+rank -> cpu 15 package 1 numa 1
+rank -> cpu 16 package 1 numa 1
+rank -> cpu 17 package 1 numa 1
+rank -> cpu 18 package 1 numa 1
+rank -> cpu 19 package 1 numa 1
