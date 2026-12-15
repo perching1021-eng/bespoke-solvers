@@ -2,7 +2,7 @@
 # Scorecard performance evidence for channel395 on ONE machine (T-018; ADR-0005 cost rules, ADR-0007 gates).
 # Times our solver and pimpleFoam at the spec sizes (bench/eval/spec.json performance.sizes: the domain replicated in x and z),
 # np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on the scorecard machine (ADR-0007 C.6),
-# on an idle machine (it refuses to start if the 1-minute load is >= 1.0).
+# on an idle machine (it refuses to start if the 1-minute load is >= START_LOAD_MAX, default 1.0).
 #
 #   bench/perf_channel395.sh MACHINE [SIZES]        e.g.  bench/perf_channel395.sh aniruddh-laptop "stock x4 x16"
 #
@@ -26,6 +26,9 @@
 #              60x76x90 boxes). A smaller box needs more steps for the same run length (>= ~10 s at np 4, >= ~15 s at np 1);
 #              scorecard v7 (A-036, 40x50x48) uses the table's counts x 410400/96000, i.e. the same cell-steps per run. Each record's
 #              command line states its step count
+#   OF_STEPS   pimpleFoam's steps per run by size, e.g. "x16=100" (default: the size table below, 420 / 45 / 25). Like OURS_STEPS,
+#              for runs at many ranks, which the defaults make too short (A-068, host6 at np 16-18). Each record's command line
+#              states its step count
 #   OF_TIMING_HYGIENE  1 (default since the external review, 2026-12-13) | 0: passed to run_baseline.sh. 1 times pimpleFoam without the
 #              tutorial's function objects (fieldAverage1), with runTimeModifiable false and the log to a file (no tee), as ours runs
 #              with -stats/-log 1e9; 0 is the stock tutorial as timed for scorecards v0-v8. The command, the question and each run's
@@ -52,6 +55,9 @@
 #   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
 #              a series that crosses 00:00 UTC leaves its start-only push under the earlier date, and the scorecard reads the local record)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
+#   START_LOAD_MAX  the 1-minute load below which the script starts (default 1.0). Raise it only on a shared node whose other users
+#              hold a known steady load (host6: another user's service alone holds ~1.4, A-068); state the value in the run's
+#              pre-registration, and run with SAMPLE=1 so every repeat logs its co-tenant load (bench/cotenant.py)
 #
 # Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
 # FFTW measure with a wisdom file per (size, np) made by an untimed run first (A-002). It starts laminar: its cost per step does
@@ -80,20 +86,23 @@ main() {
   fi
   local load
   load=$(cut -d' ' -f1 /proc/loadavg)
-  if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
-    echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
+  if python3 -c "import sys; sys.exit(0 if float('$load') < float('${START_LOAD_MAX:-1.0}') else 1)"; then :; else
+    echo "machine busy (1-min load $load >= ${START_LOAD_MAX:-1.0}): benchmark deferred"; return 3
   fi
   local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core} DIMS=${DIMS:-mpi}
   local COOL_C=${COOL_C:-50} COOL_WAIT=${COOL_WAIT:-600}
   [[ "$COOL_C" =~ ^[0-9]+$ && "$COOL_WAIT" =~ ^[0-9]+$ ]] || { echo "COOL_C and COOL_WAIT must be whole numbers (got '$COOL_C', '$COOL_WAIT')"; return 2; }
-  local VSUF=${VARIANT:+-$VARIANT} OURS_STEPS=${OURS_STEPS:-} kv
+  local VSUF=${VARIANT:+-$VARIANT} OURS_STEPS=${OURS_STEPS:-} OF_STEPS=${OF_STEPS:-} kv
   for kv in $OURS_STEPS; do   # validate before anything runs
     [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
+  done
+  for kv in $OF_STEPS; do
+    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OF_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
   done
   local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=() PRE=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
   mkdir -p "$OUT/grids" "$OUT/wisdom"
-  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)$([ "${COOL_EACH:-0}" = 1 ] && echo ", before every repeat, load < ${LOAD_MAX:-1.0}")")  start $(date -u +%FT%TZ) load $load" \
+  echo "== perf_channel395 $MACHINE mesh $MESH per box, run.dims $DIMS, ours ${OURS_SET:-(defaults)}${OURS_STEPS:+, ours steps [$OURS_STEPS]}${OF_STEPS:+, OF steps [$OF_STEPS]}, sizes [$SIZES] np $NPS x$REPEATS, cool-down $([ "$COOL_C" = 0 ] && echo off || echo "<= $COOL_C C (max ${COOL_WAIT} s)$([ "${COOL_EACH:-0}" = 1 ] && echo ", before every repeat, load < ${LOAD_MAX:-1.0}")")  start $(date -u +%FT%TZ) load $load" \
        "governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo n/a)"
   if [ "${OF_ONLY:-0}" != 1 ]; then
     cmake -S solvers/channel395 -B "$BUILD" -DCMAKE_BUILD_TYPE=Release > "$OUT/build.log" 2>&1 &&
@@ -154,6 +163,7 @@ main() {
       *) echo "unknown size $size"; return 2 ;;
     esac
     for kv in $OURS_STEPS; do [ "${kv%%=*}" = "$size" ] && steps_ours=${kv#*=}; done
+    for kv in $OF_STEPS; do [ "${kv%%=*}" = "$size" ] && steps_of=${kv#*=}; done
     if [ "${OF_ONLY:-0}" != 1 ]; then
       local G=$OUT/grids/ours-$size.dat
       python3 solvers/channel395/tools/make_grid.py --nx $((NX * ax)) --ny "$NY" --nz $((NZ * az)) \
