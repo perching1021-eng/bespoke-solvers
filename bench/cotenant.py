@@ -12,8 +12,7 @@ lists the CPUs the run's processes were seen on. Prints one line: the busy CPUs 
   pkg_rest   every other CPU of the packages the run used: work there shares their memory bandwidth and last-level cache
   other_pkg  the CPUs of the other packages
   other_on_own  the fraction of samples in which at least one runnable thread of another user sat on the run's own CPUs (the
-             samples' 'others_on_own' field; na from an older sampler). Busy time on own CPUs cannot show this: it reads ~1 per CPU
-             whoever used it
+             samples' 'others_on_own' field). Busy time on own CPUs cannot show this: it reads ~1 per CPU whoever used it
 The sampler's own CPU is left out of every group. Busy means any process of any user plus the kernel (mpirun's daemon included), so
 an idle node reads a few hundredths, not zero. If the sampler's CPU is one of the run's own CPUs or their hyperthread siblings, a
 second line says 'cotenant: WARNING sampler on own/sibling cpu N': the sampler then shared a physical core with a rank (set
@@ -28,7 +27,7 @@ def snap(path):
         w = line.split()
         if not w or not w[0].startswith("cpu") or not w[0][3:].isdigit():
             continue
-        v = [int(x) for x in w[1:9]] + [0] * (8 - len(w[1:9]))   # user nice system idle iowait irq softirq steal
+        v = [int(x) for x in w[1:9]]   # user nice system idle iowait irq softirq steal
         d[int(w[0][3:])] = (sum(v) - v[3] - v[4], sum(v))
     return d
 
@@ -53,8 +52,7 @@ def main():
         w = line.split()
         if "cpus" in w[:-1] and w[w.index("cpus") + 1] != "na":
             own |= cpulist(w[w.index("cpus") + 1])
-            if "others_on_own" in w[:-1] and w[w.index("others_on_own") + 1].isdigit():
-                oo.append(int(w[w.index("others_on_own") + 1]))
+            oo.append(int(w[w.index("others_on_own") + 1]))
     cpus = set(s0) & set(s1)
     if not own:
         print("cotenant: n/a (no run process was sampled)")
@@ -71,9 +69,8 @@ def main():
             b += db / dt if dt > 0 else 0.0
         return b
 
-    f_oo = f"{sum(1 for n in oo if n > 0) / len(oo):.2f}" if oo else "na"
     print(f"cotenant: busy_cpus own {busy(own):.2f} siblings {busy(sib):.2f} pkg_rest {busy(rest):.2f} other_pkg {busy(other):.2f}"
-          f" other_on_own {f_oo} (own cpus {','.join(map(str, sorted(own)))}; packages {','.join(sorted(pkgs))}; sampler cpu {scpu} left out;"
+          f" other_on_own {sum(1 for n in oo if n > 0) / len(oo):.2f} (own cpus {','.join(map(str, sorted(own)))}; packages {','.join(sorted(pkgs))}; sampler cpu {scpu} left out;"
           f" any user and the kernel)")
     if scpu in own | sib:
         print(f"cotenant: WARNING sampler on own/sibling cpu {scpu}")

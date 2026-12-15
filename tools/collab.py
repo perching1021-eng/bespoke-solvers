@@ -193,23 +193,18 @@ def private_terms() -> list:
     return [t.strip() for t in read_text(PRIVATE_TERMS).splitlines() if t.strip() and not t.strip().startswith("#")]
 
 
-def private_hits(diff: str, terms: list) -> list:
-    """(path, what) for each private detail on an added line of a unified diff."""
+def check_private() -> None:
+    """Raise if the staged coord change adds a private detail (call after 'git add -A', before the commit)."""
+    if os.environ.get("COLLAB_ALLOW_PRIVATE") == "1":
+        return
+    terms = private_terms()
     hits, path, low = [], "?", [t.lower() for t in terms]
-    for line in diff.splitlines():
+    for line in cgit("diff", "--cached", "-U0", "--no-color", "--no-ext-diff").stdout.splitlines():
         if line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else line[4:]
         elif line.startswith("+"):
             hits += [(path, f"address {m}") for m in PRIVATE_IP.findall(line)]
             hits += [(path, f"listed term '{t}'") for t, tl in zip(terms, low) if tl in line.lower()]
-    return hits
-
-
-def check_private() -> None:
-    """Raise if the staged coord change adds a private detail (call after 'git add -A', before the commit)."""
-    if os.environ.get("COLLAB_ALLOW_PRIVATE") == "1":
-        return
-    hits = private_hits(cgit("diff", "--cached", "-U0", "--no-color", "--no-ext-diff").stdout, private_terms())
     if hits:
         shown = "\n".join(f"  {p}: {w}" for p, w in sorted(set(hits))[:20])
         raise CollabError(

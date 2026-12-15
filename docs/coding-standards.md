@@ -1,5 +1,12 @@
 # Coding standards
 
+## Testing philosophy (Aniruddh, 2026-12-15)
+Avoid over-defensive validations that are already asserted ahead of time or that result in acceptable errors downstream. Avoid overly
+generalised functions or small one-time-use helpers. Avoid tests that are redundant or not valuable enough. When reviewing against it,
+there may be nothing to flag; if so, just say so.
+
+Both agents apply it when writing code and tests, and in every review.
+
 ## Toolchain (ADR-0002)
 - **C++17**, **MPI** (OpenMPI or MPICH), **OpenMP**, **CMake ≥ 3.20**. GCC ≥ 10 or Clang ≥ 12.
 - Python ≥ 3.8 for tooling (stdlib only in `tools/` and `bench/`; matplotlib is optional for plots).

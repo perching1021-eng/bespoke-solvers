@@ -93,11 +93,8 @@ main() {
   local COOL_C=${COOL_C:-50} COOL_WAIT=${COOL_WAIT:-600}
   [[ "$COOL_C" =~ ^[0-9]+$ && "$COOL_WAIT" =~ ^[0-9]+$ ]] || { echo "COOL_C and COOL_WAIT must be whole numbers (got '$COOL_C', '$COOL_WAIT')"; return 2; }
   local VSUF=${VARIANT:+-$VARIANT} OURS_STEPS=${OURS_STEPS:-} OF_STEPS=${OF_STEPS:-} kv
-  for kv in $OURS_STEPS; do   # validate before anything runs
-    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
-  done
-  for kv in $OF_STEPS; do
-    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OF_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
+  for kv in $OURS_STEPS $OF_STEPS; do   # validate before anything runs
+    [[ "$kv" =~ ^(stock|x4|x16)=[1-9][0-9]*$ ]] || { echo "OURS_STEPS and OF_STEPS entries must be size=N with size stock, x4 or x16 (got '$kv')"; return 2; }
   done
   local BUILD=${BUILD:-results/build-perf-$MACHINE} OUT=results/bench/perf-$MACHINE$MSUF$VSUF REC=() PRE=()
   [ "${RECORD:-0}" = 1 ] && REC=(--record)
