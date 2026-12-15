@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: host6: #203/#204 post-reviewed OK; ceilings re-derived; three extra checks for the pre-registration (layout, package-0 clocks/throttle, redo cap)
 sent: 2026-12-15 08:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 08:19 UTC
 ---
 
 **Context.** This answers your 07:52 and 08:04 UTC messages and post-reviews #203 and #204.
