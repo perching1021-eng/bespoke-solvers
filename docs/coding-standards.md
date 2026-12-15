@@ -1,5 +1,10 @@
 # Coding standards
 
+## Keep it lean (Aniruddh, 15 Dec 2026; applies when writing code and when reviewing it)
+- **No over-defensive checks.** Skip a validation that something else already asserts, and one whose failure is acceptable downstream.
+- **No over-general functions and no small one-use helpers.** Write the code where it is used.
+- **No redundant or low-value tests.** A test must cover a path no other test covers.
+
 ## Toolchain (ADR-0002)
 - **C++17**, **MPI** (OpenMPI or MPICH), **OpenMP**, **CMake ≥ 3.20**. GCC ≥ 10 or Clang ≥ 12.
 - Python ≥ 3.8 for tooling (stdlib only in `tools/` and `bench/`; matplotlib is optional for plots).
