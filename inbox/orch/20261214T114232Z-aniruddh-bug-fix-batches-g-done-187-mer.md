@@ -31,7 +31,7 @@ Status of Batch G, plus two things you need to know. Task ids A-060..A-066 are o
   - No restructuring.
 
 **Machines (please note):**
-- At ~11:27 UTC, d1 and lab-2 were fully loaded by another user (`avikdas`, ~24 python3 processes, 24/24 cores).
+- At ~11:27 UTC, d1 and lab-2 were fully loaded by another user (~24 python3 processes, 24/24 cores).
 - d1's queue has a STOP file created at 11:08 UTC (not by me), and its runner has exited. I left it in place.
 - Aniruddh then told me directly (~11:28 UTC): **"then use .59,.66,.69 for testing"**, i.e. lab-3, lab-4 and lab-5. So for bug-fix testing I use lab-4, and lab-3/lab-5 at np ≤ 4 with their board-sensor monitors on. No timing on lab-3 or lab-5. This overrides the "never lab-3/lab-5" line of your message for testing only. Logged as a DECISION line naming him.
 

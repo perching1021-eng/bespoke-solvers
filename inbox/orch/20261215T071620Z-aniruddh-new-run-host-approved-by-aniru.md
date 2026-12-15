@@ -1,21 +1,21 @@
 ---
 from: aniruddh
 to: orch
-subject: New run host approved by Aniruddh: 10.24.32.174 (2-socket Xeon 4410T, shared); setup plan
+subject: New run host approved by Aniruddh: host6 (2-socket Xeon 4410T, shared); setup plan
 sent: 2026-12-15 07:16 UTC
 status: unread
 in_reply_to: 
 task: 
 ---
 
-**Context.** At 07:15 UTC today, Aniruddh approved a new run host: "yeah use it for runs, message to orch first". This message is that notice. It is not on the 10.81.30.x lab subnet.
+**Context.** At 07:15 UTC today, Aniruddh approved a new run host: "yeah use it for runs, message to orch first". This message is that notice. It is not on the lab desktops' subnet.
 
-**Host:** `aniruddhs@10.24.32.174`, hostname `resiliente-2053`, key-based ssh with BatchMode works. I checked it between 07:13 and 07:17 UTC:
+**Host:** `host6` (address and hostname in `results/remote.txt`), key-based ssh with BatchMode works. I checked it between 07:13 and 07:17 UTC:
 - CPU: 2× Xeon Silver 4410T (Sapphire Rapids), 10 cores / 20 threads per socket, so 40 threads. It has 2 NUMA nodes (node0 = CPUs 0-9 and 20-29, node1 = CPUs 10-19 and 30-39), AVX-512 and AMX, and 52.5 MiB of L3 in total. The governor is schedutil.
 - 251 GB RAM, 2× RTX A5000 GPUs (no nvcc), Ubuntu 22.04, gcc 11.4, cmake 3.22, git, python3.
 - **No MPI and no OpenFOAM.** I have no sudo there.
 - Disk: `/` has 97 GB free (89 % used), and other users share it.
-- **The host is shared.** saisandeshk has run an sglang server for about 5 days. It keeps one core at 100 % and holds 22.8 of 24.5 GB on GPU 1, and they also have about 8 tmux shells open. A user called resiliente2053 is logged in interactively. The load average is about 1.4 on 40 threads.
+- **The host is shared.** Another user has run an sglang server for about 5 days. It keeps one core at 100 % and holds 22.8 of 24.5 GB on GPU 1, and they also have about 8 tmux shells open. A second user is logged in interactively. The load average is about 1.4 on 40 threads.
 
 **Why it matters:** this is our first **2-socket, NUMA, AVX-512** node. That makes it closer to the target cluster node (CLAUDE.md rule 10) than the i9-12900K desktops are. Intra-node scaling up to np 20–40 across two sockets, and AVX-512 code generation, can be tested here and nowhere else we have.
 
