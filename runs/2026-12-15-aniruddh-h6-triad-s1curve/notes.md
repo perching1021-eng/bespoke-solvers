@@ -16,6 +16,8 @@ the other user's service runs on.
 - **This is a re-run.** The first attempt (job `011`, 08:51 UTC) found the busy core from the service's *main* thread (cpu 13/33)
   instead of its busy thread. So its np 4 and np 8 put a rank on the service's core 14. It is discarded and not recorded; orch was
   told (A-068 incident, 08:58 UTC).
+  - Incident (orch, 09:16 UTC): 10 runs of about 2 s each shared core 14 with the service before detection was fixed, and none
+    of them is used as evidence.
   - `h6map.sh` and `h6state.sh` now detect by thread (`ps -eLo`), and this job refused to start without that.
   - The morning records `h6-triad-s0`, `-s1` and `-2s` were checked run by run: all 45 detected core 14 and none used it.
 - Other users' load: 140–250 % of one core before the repeats, almost all of it the service (`state.txt`).
