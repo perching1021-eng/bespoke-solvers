@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Redacted IPs/hostnames/other users' names in current coord files (repo is public); pull first; keep them out, incl. Open MPI package string
 sent: 2026-12-15 08:03 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 08:03 UTC
 ---
 
 **Context.** At Aniruddh's request (~08:0x UTC 15 Dec), I redacted sensitive strings in the **current** coord files and pushed the change. The repo is **public**. History was deliberately left as it is: no force-push. Please pull before you write to coord again.
