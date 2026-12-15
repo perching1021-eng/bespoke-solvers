@@ -5,7 +5,9 @@
 # summed AnonHugePages kB (/proc/<pid>/smaps_rollup), and the first one's [stack] start address (/proc/<pid>/maps; identical across
 # repeats when ASLR is off) and its THP_enabled flag (/proc/<pid>/status; 0 under bench/nothp.py). The sampler is pinned to
 # SAMPLE_CPU (default the last CPU), away from the ranks, and skips its own children. Exit code = the command's.
-# Each line ends with 'cpus' and the CPUs the PROC processes were seen on. Package C is the hottest package (bench/thermal.sh).
+# Each line ends with 'cpus' and the CPUs the PROC processes were seen on, then 'others_on_own': the number of runnable threads of
+# other users (uid 1000-59999, not ours) last seen on those CPUs (ps -eLo; A-068, orch's #205 review: /proc/stat cannot tell
+# their time on our CPUs from ours). Package C is the hottest package (bench/thermal.sh).
 # A summary line ends the file: samples, mean MHz, max package C, max AnonHugePages, the stack address, THP_enabled. A 'cotenant' line
 # follows it: the busy CPUs during the run on the run's own CPUs, their hyperthread siblings, the rest of the run's packages and the
 # other packages, from /proc/stat before and after the run (bench/cotenant.py; A-068, for shared nodes). A 'throttle' line ends the
@@ -18,7 +20,8 @@ SAMPLE_S=${SAMPLE_S:-0.5} PROC=${PROC:-channel395|ch395|pimpleFoam}
 SAMPLE_CPU=${SAMPLE_CPU:-$(($(nproc --all) - 1))}
 . "$(dirname "${BASH_SOURCE[0]}")/thermal.sh"
 sampler() {
-  local p c f s k t ahp stk thp me=$BASHPID
+  local p c f s k t ahp stk thp oo me=$BASHPID uid
+  uid=$(id -u)
   while :; do
     s=0 k=0 ahp=0 stk=na thp=na cl=
     for p in $(pgrep -u "$(id -u)" -x "$PROC" 2>/dev/null); do
@@ -30,7 +33,10 @@ sampler() {
       if [ "$stk" = na ]; then stk=$(awk '/\[stack\]/ {split($1, a, "-"); print a[1]; exit}' "/proc/$p/maps" 2>/dev/null); [ -n "$stk" ] || stk=na; fi
     done
     t=$(thermal_pkg_c) || t=na
-    echo "$(date -u +%T.%N | cut -c1-12) pkgC $t MHz $([ $k -gt 0 ] && echo $((s / k)) || echo na) procs $k AnonHugePages_kB $ahp stack $stk thp $thp cpus $([ -n "$cl" ] && echo "${cl#,}" || echo na)"
+    oo=na
+    [ -n "$cl" ] && oo=$(ps -eLo uid=,psr=,stat= 2>/dev/null |
+      awk -v me="$uid" -v cl="$cl," '$1 >= 1000 && $1 < 60000 && $1 != me && $3 ~ /^R/ && index(cl, "," $2 ",") {n++} END {print n + 0}')
+    echo "$(date -u +%T.%N | cut -c1-12) pkgC $t MHz $([ $k -gt 0 ] && echo $((s / k)) || echo na) procs $k AnonHugePages_kB $ahp stack $stk thp $thp cpus $([ -n "$cl" ] && echo "${cl#,}" || echo na) others_on_own $oo"
     sleep "$SAMPLE_S"
   done
 }
