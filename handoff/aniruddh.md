@@ -1,4 +1,4 @@
-_Updated: 2026-12-15 17:53 UTC_
+_Updated: 2026-12-15 22:50 UTC_
 
 ## Now
 - **A-068 host6 scaling job 013 RUNNING since 09:43 UTC** (host6 queue slot X, runner pid 2267744; output `results/h6-scaling/` on
@@ -51,6 +51,13 @@ _Updated: 2026-12-15 17:53 UTC_
     It reruns the post control and rebuilds `final/` (013's is kept as `final-job013/`). 013 continues on its own procedure
     (x4 re-time 2 for ours, x16, control post), and may record calls in gaps. After 017's `== end`: `results/h6/postjob.sh`,
     then notes, `run add`, scorecard.
+  - **22:50 UTC: job 013 ENDED 22:45:55.** Control post: SERIES STAND (+0.75 %). **Headline x16 np 18 FAILED for both codes**
+    (rule (b): package 0 throttling at 99–100 °C in the np-18-only re-times; no co-tenant), so the card will be **NOT CLAIMABLE**.
+    x16 np 1–16 CLEAN for both codes; stock 12/12 CLEAN; ours x4 np 1–16 CLEAN after re-time 2, np 18 FAILED (rule (b)).
+    **Job 017 running since 22:47:04** (output `results/h6-scaling/cont/`). It skipped every recorded series as designed and
+    is gating for the OF x4 re-time 1, then the OF x4 re-time 2, the post control and the reassembly. Expected end ~01:30–02:00 UTC.
+    Then: `bash results/h6/postjob.sh`, finish the notes, `run add`, scorecard (expect NOT CLAIMABLE; quote no speedup), report.
+    Orch has the option of a separately registered x16 np 16/18 cool-down run (Aniruddh's call).
   - Orch asked for the peak temperatures per size: stock sent; x4 and x16 still to send.
   - Superseded package-0 variants are kept locally as `*.p0` (not used).
 - **A-069, A-070:** merged and set done by orch. Apply Aniruddh's testing philosophy (`docs/coding-standards.md`) to all new
