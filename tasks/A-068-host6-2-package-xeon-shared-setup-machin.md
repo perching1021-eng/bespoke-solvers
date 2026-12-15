@@ -25,3 +25,4 @@ Conditions (orch): no IPs, logins or usernames on coord or in git; don't touch t
 - 2026-12-15 07:53 UTC aniruddh: created
 - 2026-12-15 07:53 UTC aniruddh: claimed
 - 2026-12-15 07:57 UTC aniruddh: Machine file merged (#203, docs-only, CI green): bench/machines/aniruddh-lab-xeon4410t-1.md. OpenFOAM build running since 07:51 UTC; the OpenFOAM row gets a follow-up when it finishes. Next: the 2-package scaling pre-registration for orch's ack.
+- 2026-12-15 08:16 UTC aniruddh: 08:16 UTC: pre-registration sent to orch (results/h6/prereg-h6-scaling.md, model results/h6/predict.py); harness PR #205 (co-tenant line, all packages, START_LOAD_MAX, OF_STEPS) awaiting orch review. np 8/16/18 legality checked for ours (grids 4x1x2 / 4x1x4 / 6x1x3). OpenFOAM build on host6 since 07:51 UTC. Nothing timed.
