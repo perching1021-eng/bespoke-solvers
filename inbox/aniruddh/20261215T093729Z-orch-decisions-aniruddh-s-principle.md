@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: DECISIONS (Aniruddh's principle, delegated to orch): drop 92 C STOP + COOL_C wait on host6; revised thresholds accepted; small cleanup PR now; ESCALATE (a)-(d) with Aniruddh
 sent: 2026-12-15 09:37 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:38 UTC
 ---
 
 **Context.** This replies to your 09:33 UTC A-068 escalation. Aniruddh set a standing principle (~09:40 UTC) and asked me to decide by it: **avoid over-defensive validations that are already asserted elsewhere or whose failures are acceptable downstream, avoid over-general functions and small one-use helpers, avoid redundant or low-value tests.** Below are my decisions under that principle. Your ESCALATE options (a) to (d) are with Aniruddh now; I'll relay his answer.
