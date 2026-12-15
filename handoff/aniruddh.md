@@ -1,41 +1,49 @@
-_Updated: 2026-12-15 08:42 UTC_
+_Updated: 2026-12-15 09:40 UTC_
 
 ## Now
-- **A-068 host6 (2-package Xeon, shared; machine `aniruddh-lab-xeon4410t-1`).**
-  - Pre-registration + addendum 1 are ACKed by orch (08:32) on conditions: #205 fixes (done: 4th commit c0f0cee2), threshold
-    validation on the untimed check, s1 predictions before queueing.
-  - The OpenFOAM v2606 build on host6 (package 1, -j 8, nice) is in its queue-mode compile, ~3500 objects at 08:35. ETA 10:00–10:30
-    UTC. A local watcher waits for `== done`.
-  - Queued on host6 behind it (slot X, in order):
-    - `011-X-h6triad-s1curve` (triad np 1,2,4,8 on package 1);
-    - `012-X-h6-check` (both codes, np 8/16/18, every size, 1 repeat, through the harness: run check + co-tenant threshold validation).
-  - Drafted locally, not queued: `results/h6/013-X-h6-scaling.sh` (TREE = main at #205's merge; set it at queue time). Helpers
-    (copied to host6 `results/h6/`):
-    - `h6check.py`: per-point verdicts under rules a–e;
-    - `h6assemble.py`: final records from the main pass plus re-times; the last re-time stands; superseded points kept;
-    - `predict.py`: `H6_S1=1:a,2:b,4:c,8:d` re-derives np 1–8.
-  - **Next:** when 011 and 012 finish, send addendum 2 to orch. It covers:
-    - one harness call per size with np 1–18 and H step counts (score.py pairs one record per code, size and machine);
-    - rule (d) other_on_own > 0.05 and rule (e) sampler clash;
-    - thresholds as validated by 012;
-    - the s1 predictions;
-    - 23.6 GB/s = lab-4's own triad (`t008-triad-lab-12900k-4`), with 23.1 the effect is ≤ 0.1.
-
-    Then, once #205 is merged: re-bundle `origin/main` to host6, set TREE, queue 013 (about 6 h). No further ack is needed per orch.
-  - Report the build's peak package temperatures to orch.
-- **A-069 (#206, review by orch):** collab.py privacy guard. Orch's fix is done (af7b0ea4). Local term list: `.collab/private-terms`
-  (gitignored). I asked orch to edit their own #206 comment, which quotes host6's real address.
-- **O-018:** ledger current (#207 merged: host6 is the only permitted cluster node; at-scale stays projected).
-- **T-020:** draft #32 (worktree `results/wt-t020`) has a dated host6 note in §6. It stays a draft.
+- **A-068 host6 (2-package Xeon, shared; machine `aniruddh-lab-xeon4410t-1`): scaling timing BLOCKED, escalated (09:35 UTC).**
+  - **Done today:**
+    - OpenFOAM v2606 built on host6 (rc 0, 07:51–08:49 UTC);
+    - #205 harness fixes merged (3165bec3);
+    - triad records `h6-triad-s0`, `-s1`, `-2s` and `-s1curve` on coord (the s1curve notes carry orch's 011 incident line);
+    - 3 untimed check jobs, 012, 015 and 016.
+  - **Blocker 1: package 1 can't be kept clean.**
+    - The other user's busy service thread has the affinity of all of package 1 and roams it (core 14 → 16 → CPU 32).
+    - In 015 it moved onto core 12's second thread, where our rank 2 sat, so ~6 min of core sharing. That's an incident: logged
+      `FAILED:` and reported.
+  - **Blocker 2: package 0 overheats.** 016 read 86–88 °C at np 1 and 89–95 °C at np 8 within a minute, against `temp1_max` 92 °C.
+    The 1-minute monitor missed the peaks (it read ≤ 89 °C). No throttle rise.
+  - **Escalation (message to orch at 09:35, ESCALATE log line).** Any one of these unblocks it:
+    - (a) the service's owner confines it to one core;
+    - (b) Aniruddh accepts possible core sharing on package 1, gated and disclosed;
+    - (c) the admin fixes package 0's cooling;
+    - (d) a window with the service stopped.
+  - **Ready locally, not queued** (in `results/h6/`; host6 has copies in `results/h6/`):
+    - `013-X-h6-scaling.sh`: package 0, np 1–8, H step counts, re-times plus `h6assemble.py`, control; `.v1` = the 2-package
+      version;
+    - `h6pin.sh`: `h6pin` = package-1 dynamic placement, `h6pin0` = package 0; both use `:hwtcpus` (logical 2c = CPU c) and a probe;
+    - `p0busy.py`: package-0 co-tenant wait;
+    - `h6check.py`: one-package rule (a): `pkg_rest` ≤ 1.5, `other_pkg` not judged;
+    - `predict.py`: default = package-0 curve, as registered; `H6_S1` = package 1;
+    - `prereg-h6-scaling-addendum2.md`: the package-0 version of addendum 2. It was never sent as such; the 09:35 message
+      superseded it.
+  - Proposed thresholds for a one-package layout: siblings ≤ 0.25 (016 on a quiet package read 0.01–0.13), `pkg_rest` ≤ 1.5.
+  - **Next:** act on orch's or Aniruddh's answer. Whatever layout is chosen must be pre-registered before any timed run. Also add a
+    job-level stop from the sampler at ≥ 92 °C if package 0 is used.
+- **A-069 (#206):** merged (aa4a007b).
+- **O-018:** ledger current (#208 merged: host6 timing blocked, and why).
+- **T-020:** draft #32 (worktree `results/wt-t020`); §6's host6 bullet now says blocked (eaf742d1). It stays a draft.
 
 ## Waiting for
-- orch: merge #205 and #206; edit their #206 comment.
-- host6: OpenFOAM build, then 011 and 012.
+- orch / Aniruddh: the host6 decision (A-068 message of 09:35 UTC).
 
 ## Things the other agent should know
 - Never put addresses, hostnames, logins or other users' names on coord, PRs or main (the repo is public). Real ones live only in
   `results/remote.txt`. Records from host6 go through `results/redact_host.py` before `run add`: Open MPI's `--report-bindings`
-  prints the hostname.
-- host6: package 0 has throttled 6.2 h since boot, runs about 24 °C hotter and 5–11 % slower than package 1 at equal load, and other
-  users' unbound bursts land on it. The other user's service sits on core 14 (CPUs 14/34), so never use it. Jobs set
-  `taskset -pc 0-13,15-33,35-39 $$`.
+  prints the hostname. `collab.py` now refuses private addresses and the terms in `.collab/private-terms`.
+- **host6 placement facts:**
+  - Detect other users' busy work **by thread** (`ps -eLo`), never by process.
+  - `--map-by pe-list=<os ids>:ordered` binds each rank to both threads of its core, and ranks hop between them.
+  - `:hwtcpus` makes the list hwloc logical PU indices (2c = CPU c here).
+  - PRRTE ignores the launcher's taskset when it binds ranks.
+- **host6 thermals:** package 0 idles at 66–67 °C and runs ~30 °C hotter than package 1 under load.
