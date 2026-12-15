@@ -1,0 +1,26 @@
+# machine state before each repeat (results/queue/h6state.sh): load1, other users' CPU in % of one core, the busy cpu, package C
+np1-t1-r0: 2026-12-15T07:39:06Z load1 1.77 others_cpu% 139 busy_cpu 14 pkgC 66 52
+np1-t1-r1: 2026-12-15T07:39:08Z load1 1.78 others_cpu% 140 busy_cpu 34 pkgC 66 50
+np1-t1-r2: 2026-12-15T07:39:11Z load1 1.78 others_cpu% 142 busy_cpu 14 pkgC 66 53
+np1-t1-r3: 2026-12-15T07:39:13Z load1 1.80 others_cpu% 147 busy_cpu 14 pkgC 66 52
+np1-t1-r4: 2026-12-15T07:39:15Z load1 1.80 others_cpu% 138 busy_cpu 14 pkgC 67 53
+np2-t1-r0: 2026-12-15T07:39:18Z load1 1.90 others_cpu% 123 busy_cpu 14 pkgC 67 53
+np2-t1-r1: 2026-12-15T07:39:20Z load1 1.90 others_cpu% 127 busy_cpu 14 pkgC 67 53
+np2-t1-r2: 2026-12-15T07:39:23Z load1 1.99 others_cpu% 133 busy_cpu 14 pkgC 67 49
+np2-t1-r3: 2026-12-15T07:39:25Z load1 1.99 others_cpu% 136 busy_cpu 14 pkgC 67 52
+np2-t1-r4: 2026-12-15T07:39:27Z load1 2.07 others_cpu% 133 busy_cpu 14 pkgC 67 51
+np4-t1-r0: 2026-12-15T07:39:30Z load1 2.07 others_cpu% 126 busy_cpu 14 pkgC 67 51
+np4-t1-r1: 2026-12-15T07:39:32Z load1 2.38 others_cpu% 138 busy_cpu 14 pkgC 67 51
+np4-t1-r2: 2026-12-15T07:39:35Z load1 2.38 others_cpu% 140 busy_cpu 14 pkgC 68 50
+np4-t1-r3: 2026-12-15T07:39:38Z load1 2.59 others_cpu% 147 busy_cpu 14 pkgC 69 51
+np4-t1-r4: 2026-12-15T07:39:41Z load1 2.59 others_cpu% 142 busy_cpu 14 pkgC 69 53
+np8-t1-r0: 2026-12-15T07:39:43Z load1 2.54 others_cpu% 141 busy_cpu 14 pkgC 70 51
+np8-t1-r1: 2026-12-15T07:39:47Z load1 2.58 others_cpu% 134 busy_cpu 14 pkgC 71 52
+np8-t1-r2: 2026-12-15T07:39:50Z load1 2.58 others_cpu% 122 busy_cpu 34 pkgC 71 53
+np8-t1-r3: 2026-12-15T07:39:54Z load1 3.10 others_cpu% 134 busy_cpu 34 pkgC 72 53
+np8-t1-r4: 2026-12-15T07:39:58Z load1 3.65 others_cpu% 136 busy_cpu 34 pkgC 73 52
+np10-t1-r0: 2026-12-15T07:40:01Z load1 3.52 others_cpu% 128 busy_cpu 34 pkgC 73 52
+np10-t1-r1: 2026-12-15T07:40:05Z load1 3.52 others_cpu% 143 busy_cpu 34 pkgC 74 52
+np10-t1-r2: 2026-12-15T07:40:09Z load1 4.12 others_cpu% 136 busy_cpu 14 pkgC 74 50
+np10-t1-r3: 2026-12-15T07:40:13Z load1 4.67 others_cpu% 128 busy_cpu 34 pkgC 74 51
+np10-t1-r4: 2026-12-15T07:40:17Z load1 4.37 others_cpu% 136 busy_cpu 14 pkgC 75 52
