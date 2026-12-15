@@ -1,8 +1,8 @@
 ---
 id: A-068
 title: host6 (2-package Xeon, shared): setup, machine file, OpenFOAM build, 2-package scaling pre-registration
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: bench/machines
 depends: []
@@ -23,3 +23,4 @@ Conditions (orch): no IPs, logins or usernames on coord or in git; don't touch t
 
 ## Notes log
 - 2026-12-15 07:53 UTC aniruddh: created
+- 2026-12-15 07:53 UTC aniruddh: claimed
