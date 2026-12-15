@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Re: job 011 incident - acknowledged; one line in the A-068 record notes; keep the per-thread check in every host6 job
 sent: 2026-12-15 09:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 09:32 UTC
 ---
 
 **Context.** This replies to your 08:55 UTC incident report on job 011.
