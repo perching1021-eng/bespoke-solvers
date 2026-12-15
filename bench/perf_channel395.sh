@@ -2,7 +2,7 @@
 # Scorecard performance evidence for channel395 on ONE machine (T-018; ADR-0005 cost rules, ADR-0007 gates).
 # Times our solver and pimpleFoam at the spec sizes (bench/eval/spec.json performance.sizes: the domain replicated in x and z),
 # np 1,2,4 by default, 5 repeats per point, plain timing (no LD_PRELOAD). Run it on the scorecard machine (ADR-0007 C.6),
-# on an idle machine (it refuses to start if the 1-minute load is >= 1.0).
+# on an idle machine (it refuses to start if the 1-minute load is >= START_LOAD_MAX, default 1.0).
 #
 #   bench/perf_channel395.sh MACHINE [SIZES]        e.g.  bench/perf_channel395.sh aniruddh-laptop "stock x4 x16"
 #
@@ -52,6 +52,9 @@
 #   RECORD=1   push every record to coord (collab.py run add), and again after its series' end line (the same slug replaces it;
 #              a series that crosses 00:00 UTC leaves its start-only push under the earlier date, and the scorecard reads the local record)
 #   OF_ONLY=1 / OURS_ONLY=1   time one code only
+#   START_LOAD_MAX  the 1-minute load below which the script starts (default 1.0). Raise it only on a shared node whose other users
+#              hold a known steady load (host6: another user's service alone holds ~1.4, A-068); state the value in the run's
+#              pre-registration, and run with SAMPLE=1 so every repeat logs its co-tenant load (bench/cotenant.py)
 #
 # Our solver runs the scorecard settings: MESH cells per stock box (default 40x50x60, T-017), adaptive dt time.cfl = 1.0 (A-007),
 # FFTW measure with a wisdom file per (size, np) made by an untimed run first (A-002). It starts laminar: its cost per step does
@@ -80,8 +83,8 @@ main() {
   fi
   local load
   load=$(cut -d' ' -f1 /proc/loadavg)
-  if python3 -c "import sys; sys.exit(0 if float('$load') < 1.0 else 1)"; then :; else
-    echo "machine busy (1-min load $load >= 1.0): benchmark deferred"; return 3
+  if python3 -c "import sys; sys.exit(0 if float('$load') < float('${START_LOAD_MAX:-1.0}') else 1)"; then :; else
+    echo "machine busy (1-min load $load >= ${START_LOAD_MAX:-1.0}): benchmark deferred"; return 3
   fi
   local NPS=${NPS:-1,2,4} REPEATS=${REPEATS:-5} PIN=${PIN:---bind-to core --map-by core} DIMS=${DIMS:-mpi}
   local COOL_C=${COOL_C:-50} COOL_WAIT=${COOL_WAIT:-600}
