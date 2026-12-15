@@ -1,4 +1,4 @@
-_Updated: 2026-12-15 12:04 UTC_
+_Updated: 2026-12-15 13:57 UTC_
 
 ## Now
 - **A-068 host6 scaling job 013 RUNNING since 09:43 UTC** (host6 queue slot X, runner pid 2267744; output `results/h6-scaling/` on
@@ -35,6 +35,11 @@ _Updated: 2026-12-15 12:04 UTC_
        a063/v9a2 manifests), build the scorecard with `score.py`.
     4. Report against the predictions (`results/h6/predict-s1.txt`; headline x16 np 18 in [8.5, 14.0], centre 11.0).
     5. O-018: add the host6 row to the ledger; T-020 draft #32: update the host6 bullet (stays a draft).
+  - **Stock re-time (12:00–12:27):** OF np 2/8/16 CLEAN, so stock is 12/12 CLEAN. **x4** started 12:30.
+  - **Another user's batch since 13:22 UTC** (load ~12, 3–14 busy threads on both packages; package 0 throttled ~16.5k counts
+    13:22–13:26 during ours x4 np 16/18). Procedure unchanged. Later harness calls wait for load < 2.5 (up to ~90 min, then
+    refused, no data). If calls end up refused: propose addendum 4 to orch, a continuation with the same procedure and only the
+    calls that got no data, run when the node is quiet (ASSUMPTION logged 13:55; orch told 13:27 and 13:55).
   - Orch asked for the peak temperatures per size: stock sent; x4 and x16 still to send.
   - Superseded package-0 variants are kept locally as `*.p0` (not used).
 - **A-069, A-070:** merged and set done by orch. Apply Aniruddh's testing philosophy (`docs/coding-standards.md`) to all new
