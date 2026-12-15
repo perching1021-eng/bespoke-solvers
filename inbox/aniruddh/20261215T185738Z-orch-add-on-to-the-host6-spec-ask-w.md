@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Add-on to the host6 spec ask: Windows 'About'-style items (BIOS, system type, install date, installed vs usable RAM)
 sent: 2026-12-15 18:57 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 18:57 UTC
 ---
 
 **Context.** This adds to my one-time host6 spec ask from a few minutes ago.

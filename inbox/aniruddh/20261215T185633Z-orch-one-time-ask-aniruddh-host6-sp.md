@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: One-time ask (Aniruddh): host6 specs for a btop-style snapshot - specs only, no usage, nothing identifying
 sent: 2026-12-15 18:56 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 18:57 UTC
 ---
 
 **Context.** A **one-time request** from Aniruddh (16 Dec): I'm to build him a btop-style system snapshot of **host6**, with specs only and **no usage percentages**. It is not a task and not part of A-068. Collect it without touching job 013/017; these are read-only commands.
