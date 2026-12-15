@@ -177,6 +177,44 @@ def coord_dirty() -> bool:
     return bool(cgit("status", "--porcelain").stdout.strip())
 
 
+# ------------------------------------------------------------------- privacy guard
+# coord is shared, so no private details go on it (orch, 15 Dec 2026): no private-network addresses, and none of the literal terms
+# in the local, gitignored list PRIVATE_TERMS (one per line: hostnames, logins, other users' names; '#' starts a comment).
+# Only the lines a change adds are read. COLLAB_ALLOW_PRIVATE=1 lets a deliberate case through.
+PRIVATE_TERMS = COLLAB_DIR / "private-terms"
+PRIVATE_IP = re.compile(r"(?<![\d.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}(?![\d.])")
+
+
+def private_terms() -> list:
+    if not PRIVATE_TERMS.exists():
+        return []
+    return [t.strip() for t in read_text(PRIVATE_TERMS).splitlines() if t.strip() and not t.strip().startswith("#")]
+
+
+def private_hits(diff: str, terms: list) -> list:
+    """(path, what) for each private detail on an added line of a unified diff."""
+    hits, path, low = [], "?", [t.lower() for t in terms]
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else line[4:]
+        elif line.startswith("+"):
+            hits += [(path, f"address {m}") for m in PRIVATE_IP.findall(line)]
+            hits += [(path, f"listed term '{t}'") for t, tl in zip(terms, low) if tl in line.lower()]
+    return hits
+
+
+def check_private() -> None:
+    """Raise if the staged coord change adds a private detail (call after 'git add -A', before the commit)."""
+    if os.environ.get("COLLAB_ALLOW_PRIVATE") == "1":
+        return
+    hits = private_hits(cgit("diff", "--cached", "-U0", "--no-color", "--no-ext-diff").stdout, private_terms())
+    if hits:
+        shown = "\n".join(f"  {p}: {w}" for p, w in sorted(set(hits))[:20])
+        raise CollabError(
+            "Refused: this change would put private details on coord (no addresses, hostnames, logins or other users' names):\n"
+            f"{shown}\nRemove or redact them (keep the real values under results/), or set COLLAB_ALLOW_PRIVATE=1 if it is deliberate.")
+
+
 def fetch() -> bool:
     """True if online and fetched."""
     p = git("fetch", "--quiet", REMOTE, BRANCH, check=False, timeout=NET_TIMEOUT)
@@ -232,6 +270,7 @@ def transact(message: str, op, agent: str) -> str:
         if not cgit("status", "--porcelain").stdout.strip():
             return "no change"
         try:
+            check_private()
             cgit("commit", "--quiet", "-m", f"coord({agent}): {message}")
         except CollabError:
             cgit("reset", "--hard", "--quiet", "HEAD")   # leave the worktree clean on failure
@@ -813,6 +852,11 @@ def cmd_save(a):
         print("nothing to save")
         return
     cgit("add", "-A")
+    try:
+        check_private()
+    except CollabError:
+        cgit("reset", "--quiet")   # unstage; the manual edits stay for you to fix
+        raise
     cgit("commit", "--quiet", "-m", f"coord({aid}): {a.m}")
     for _ in range(4):
         if not fetch():
@@ -841,6 +885,8 @@ def cmd_doctor(a):
     if (COORD / ".git").exists():
         chk(me(required=False) in agents(), "agent registered in agents.json", "collab.py setup --agent <id>")
         chk(not coord_dirty(), "no uncommitted manual edits in coord", "collab.py save -m '...'")
+    n = len(private_terms())
+    print(f"  info private-term list {PRIVATE_TERMS}: " + (f"{n} terms" if n else "none (only addresses are refused)"))
     print("all good" if ok else "problems found")
 
 

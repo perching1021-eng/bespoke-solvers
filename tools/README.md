@@ -8,3 +8,11 @@
 | `check_repo.py` | lint: module READMEs, ADR index, technique index, broken links, large files (runs in CI) |
 
 All stdlib Python ≥ 3.8, no installs.
+
+**Privacy guard (`collab.py`, A-069).** `coord` is shared, so every transaction (`msg`, `log`, `task`, `handoff`, `run add`) and
+`save` refuses a change whose added lines contain a private-network IPv4 address (10/8, 172.16/12, 192.168/16) or a term from the
+local list `.collab/private-terms`. That list is one literal per line, matched case-insensitively, with `#` for comments. It is
+gitignored, so each clone keeps its own hostnames, logins and other users' names there. A refused transaction leaves the coord
+worktree clean. A refused `save` keeps the manual edit so it can be fixed. `COLLAB_ALLOW_PRIVATE=1` lets a deliberate case through.
+`doctor` says whether the list exists. Version strings such as `10.2.1` are not addresses. Public addresses are not checked: put
+those in the list too.

@@ -2,8 +2,8 @@
 """End-to-end test of tools/collab.py: a bare 'origin', two clones (two agents), real git.
 
 Covers: setup/registration, prefix clash, task claim race (exactly one winner), messages + read
-receipts, review sign-off rule, new task ids, handoff, logs, run records, manual edit + save,
-offline commit + later push. Runs in CI; takes a few seconds.
+receipts, review sign-off rule, new task ids, handoff, logs, run records, the privacy guard, manual
+edit + save, offline commit + later push. Runs in CI; takes a few seconds.
 """
 from __future__ import annotations
 
@@ -117,12 +117,38 @@ def main():
         collab(B, "sync")
         assert "alice-x-y" in collab(B, "run", "list").stdout
 
+        # privacy guard: private addresses and locally listed terms are refused, the worktree stays clean, the override works
+        clean = lambda c: not run(["git", "status", "--porcelain"], c / ".collab/coord").stdout.strip()
+        r = collab(A, "log", "ssh to 10.1.2.3 worked", check=False)
+        assert r.returncode != 0 and "address 10.1.2.3" in r.stderr, r.stderr
+        assert clean(A), "dirty after a refusal"
+        (A / ".collab/private-terms").write_text("# local only\nsecrethost\n")
+        r = collab(A, "msg", "send", "--to", "bob", "--subject", "x", "--body", "ran on SecretHost today", check=False)
+        assert r.returncode != 0 and "secrethost" in r.stderr, r.stderr
+        assert "SecretHost" not in collab(B, "msg", "read").stdout
+        rd2 = tmp / "rec2"
+        rd2.mkdir()
+        (rd2 / "notes.md").write_text("ran on 172.20.0.5\n")
+        r = collab(A, "run", "add", str(rd2), "--slug", "leak", check=False)
+        assert r.returncode != 0 and "notes.md" in r.stderr, r.stderr
+        assert "leak" not in collab(A, "run", "list").stdout and clean(A)
+        collab(A, "log", "gcc 10.2.1, Open MPI 5.0.11, 1.10.20.30.40")   # versions and longer dotted strings are not addresses
+        run([sys.executable, "tools/collab.py", "log", "deliberate 192.168.0.1"], A, env=dict(os.environ, COLLAB_ALLOW_PRIVATE="1"))
+        assert "deliberate 192.168.0.1" in collab(A, "log-show").stdout
+        assert "1 terms" in collab(A, "doctor").stdout
+
         # manual edit blocks transactions until saved
         tfile = next((A / ".collab/coord/tasks").glob("T-002-*.md"))
         tfile.write_text(tfile.read_text() + "\nextra\n")
         r = collab(A, "task", "claim", "T-002", check=False)
         assert r.returncode != 0 and "save" in r.stderr
         collab(A, "save", "-m", "edit T-002")
+        tfile.write_text(tfile.read_text() + "\nat 10.9.9.9\n")          # save refuses a private detail and keeps the edit
+        r = collab(A, "save", "-m", "leak", check=False)
+        assert r.returncode != 0 and "10.9.9.9" in r.stderr, r.stderr
+        assert not clean(A), "a refused save must keep the manual edit"
+        tfile.write_text(tfile.read_text().replace("at 10.9.9.9", "at host-x"))
+        collab(A, "save", "-m", "redacted")
         collab(A, "task", "claim", "T-002")
 
         # offline: commit locally, push later
