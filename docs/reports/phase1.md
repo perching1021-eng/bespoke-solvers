@@ -709,11 +709,12 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
   `h6-triad-2s`). Only 2 of its 8 DDR5 channels per package are populated, so its bandwidth per node is about a quarter of a fully
   populated node's. Its peak per core (6.4 GB/s with every core of a package busy) is close to that of a fully populated 56-core
   cluster socket (about 5.5 GB/s).
-- **Pre-registered, blocked:** both codes at np 1–18 across the 2 packages, with v9's configuration and fair timing.
-  - Package 1 can't be kept clean. Another user's busy service thread roams it and moved onto one of our rank cores in an untimed
-    check.
-  - Package 0 overheats: 89–95 °C at 8 ranks within a minute, against its 92 °C `temp1_max`.
-  - It waits on a human decision (A-068). The registered headline is pending, not substituted.
+- **Pre-registered, running since 09:43 UTC on 15 December:** both codes at np 1–18 across the 2 packages, with v9's configuration
+  and fair timing.
+  - Another user's busy service thread roams package 1 and can land next to our ranks. Package 0 runs hot (89–95 °C at 8 ranks in
+    an untimed check).
+  - Aniruddh chose "accept and filter": a repeat where the service shares a core with a rank, or where a package throttles, is
+    re-timed at most twice and then reported FAILED. If the headline point (x16 at 18 ranks) fails, the card is NOT CLAIMABLE.
 - It is not a cluster: one node, a 1 GbE link, and other users on it. So it does not replace the network measurements above.
   It is the only cluster node we may use for now, and multi-node access is not expected (Aniruddh, 15 Dec). Until that changes,
   behaviour across nodes stays model-only.
