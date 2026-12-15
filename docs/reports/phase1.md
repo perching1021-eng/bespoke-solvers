@@ -703,6 +703,15 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
 3. Validation runs of both codes with `--mpicount` on 1–16 nodes, weak and strong. These check the projection point by point and
    replace every ASSUMED number.
 
+**Update, 15 December: a 2-package node (`host6`, A-068).** Aniruddh added a shared server node with 2 Xeon Silver 4410T packages
+(20 cores, AVX-512) for higher core counts. It covers part of item 1: one node, every core of both packages, and STREAM.
+- **Measured: triad bandwidth only.** One core draws 14.7 GB/s, one package 45.4 GB/s and both packages 83.2 GB/s (`h6-triad-s0`,
+  `h6-triad-2s`). Only 2 of its 8 DDR5 channels per package are populated, so its bandwidth per node is about a quarter of a fully
+  populated node's. Its peak per core (6.4 GB/s with every core of a package busy) is close to that of a fully populated 56-core
+  cluster socket (about 5.5 GB/s).
+- **Pre-registered, not yet run:** both codes at np 1–18 across the 2 packages, with v9's configuration and fair timing.
+- It is not a cluster: one node, a 1 GbE link, and other users on it. So it does not replace the network measurements above.
+
 ## 7. What we learned and what comes next
 **Evaluation integrity** (ADR-0007), the gates that keep a speedup honest:
 - a statistical margin on accuracy;
