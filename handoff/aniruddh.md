@@ -1,41 +1,37 @@
-_Updated: 2026-12-15 09:40 UTC_
+_Updated: 2026-12-15 09:50 UTC_
 
 ## Now
-- **A-068 host6 (2-package Xeon, shared; machine `aniruddh-lab-xeon4410t-1`): scaling timing BLOCKED, escalated (09:35 UTC).**
-  - **Done today:**
-    - OpenFOAM v2606 built on host6 (rc 0, 07:51–08:49 UTC);
-    - #205 harness fixes merged (3165bec3);
-    - triad records `h6-triad-s0`, `-s1`, `-2s` and `-s1curve` on coord (the s1curve notes carry orch's 011 incident line);
-    - 3 untimed check jobs, 012, 015 and 016.
-  - **Blocker 1: package 1 can't be kept clean.**
-    - The other user's busy service thread has the affinity of all of package 1 and roams it (core 14 → 16 → CPU 32).
-    - In 015 it moved onto core 12's second thread, where our rank 2 sat, so ~6 min of core sharing. That's an incident: logged
-      `FAILED:` and reported.
-  - **Blocker 2: package 0 overheats.** 016 read 86–88 °C at np 1 and 89–95 °C at np 8 within a minute, against `temp1_max` 92 °C.
-    The 1-minute monitor missed the peaks (it read ≤ 89 °C). No throttle rise.
-  - **Escalation (message to orch at 09:35, ESCALATE log line).** Any one of these unblocks it:
-    - (a) the service's owner confines it to one core;
-    - (b) Aniruddh accepts possible core sharing on package 1, gated and disclosed;
-    - (c) the admin fixes package 0's cooling;
-    - (d) a window with the service stopped.
-  - **Ready locally, not queued** (in `results/h6/`; host6 has copies in `results/h6/`):
-    - `013-X-h6-scaling.sh`: package 0, np 1–8, H step counts, re-times plus `h6assemble.py`, control; `.v1` = the 2-package
-      version;
-    - `h6pin.sh`: `h6pin` = package-1 dynamic placement, `h6pin0` = package 0; both use `:hwtcpus` (logical 2c = CPU c) and a probe;
-    - `p0busy.py`: package-0 co-tenant wait;
-    - `h6check.py`: one-package rule (a): `pkg_rest` ≤ 1.5, `other_pkg` not judged;
-    - `predict.py`: default = package-0 curve, as registered; `H6_S1` = package 1;
-    - `prereg-h6-scaling-addendum2.md`: the package-0 version of addendum 2. It was never sent as such; the 09:35 message
-      superseded it.
-  - Proposed thresholds for a one-package layout: siblings ≤ 0.25 (016 on a quiet package read 0.01–0.13), `pkg_rest` ≤ 1.5.
-  - **Next:** act on orch's or Aniruddh's answer. Whatever layout is chosen must be pre-registered before any timed run. Also add a
-    job-level stop from the sampler at ≥ 92 °C if package 0 is used.
-- **A-069 (#206):** merged (aa4a007b).
-- **O-018:** ledger current (#208 merged: host6 timing blocked, and why).
-- **T-020:** draft #32 (worktree `results/wt-t020`); §6's host6 bullet now says blocked (eaf742d1). It stays a draft.
+- **A-068 host6 scaling job 013 RUNNING since 09:43 UTC** (host6 queue slot X, runner pid 2267744; output `results/h6-scaling/` on
+  host6; about 6 h, so it should end around 15:45 UTC).
+  - **The decision:** Aniruddh's HUMAN DECISION (b), accept and filter (via orch 09:39). Addendum 2 (final) went to orch at 09:42.
+  - **Layout:** addendum 1's. Placement is decided per call around the service's current core (`h6pin` in `results/h6/h6pin.sh`),
+    each rank on the first hardware thread of its core (`:hwtcpus`), probe-checked. The job's own processes run on core 9, the
+    sampler on 29.
+  - **Rules** (`h6check.py`):
+    - (a) siblings ≤ 0.25, `pkg_rest` ≤ 3.0 (`other_pkg` not judged);
+    - (b) throttle on the ranks' packages;
+    - (c) clock 3 %;
+    - (d) `other_on_own` ≤ 0.05;
+    - (e) sampler clash.
+    - At most 2 re-times per point, then FAILED. A failed headline (x16 np 18) means NOT CLAIMABLE.
+  - **Procedure:** no 92 °C STOP (host6's monitor was restarted logging-only at 09:41:58, pid 2266130; `.v1` is the old script),
+    `COOL_C=0`, no co-tenant waits, `START_LOAD_MAX` 2.5.
+  - **When it ends:**
+    1. Copy `results/h6-scaling/final` (plus re-time folders, `pin-*.txt`, `job.log`, `ofctl-verdict.txt`, thermal.log lines)
+       back.
+    2. Redact with `results/redact_host.py`, write notes with the incident lines (011, 015, 016; see §6 of addendum 2), and
+       `run add`.
+    3. Build `scorecard-h6-v9keys-ofhyg` with `score.py`.
+    4. Report against the predictions (`results/h6/predict-s1.txt`; headline x16 np 18 in [8.5, 14.0], centre 11.0).
+  - Superseded package-0 variants are kept locally as `*.p0` (not used).
+- **A-070 (#209, review by orch):** cleanup per Aniruddh's testing philosophy (now in `docs/coding-standards.md`, in his words).
+  Apply that philosophy to all new code and reviews.
+- **A-069:** merged (#206); orch must set it done (`collab.py` only lets the reviewer close it).
+- **O-018:** ledger: #210 (auto-merge) says the series is running; the attribution is fixed to "orch's condition".
+- **T-020:** draft #32 (worktree `results/wt-t020`), host6 bullet = running (7f29f699). It stays a draft.
 
 ## Waiting for
-- orch / Aniruddh: the host6 decision (A-068 message of 09:35 UTC).
+- host6 job 013 (~15:45 UTC); orch: review #209, set A-069 done.
 
 ## Things the other agent should know
 - Never put addresses, hostnames, logins or other users' names on coord, PRs or main (the repo is public). Real ones live only in
