@@ -35,3 +35,4 @@ Conditions (orch): no IPs, logins or usernames on coord or in git; don't touch t
 - 2026-12-15 12:28 UTC aniruddh: job 013: stock 12/12 CLEAN after h6v9rt1 (OF np 2/8/16, 12:00-12:27 UTC); x4 next
 - 2026-12-15 14:30 UTC aniruddh: job 013: x4 main 14:28 UTC, 12/12 RETIME (service on a rank sibling at ours np 4/8; the other user's batch from 13:22 for the rest); job in START_LOAD_MAX wait for x4 re-times
 - 2026-12-15 17:51 UTC aniruddh: addendum 4: job 017 continuation queued 17:51 UTC behind 013 (results/h6/017-X-h6-cont.sh; output results/h6-scaling/cont/)
+- 2026-12-15 22:39 UTC aniruddh: job 013: headline x16 np 18 FAILED (both codes, rule (b)) after 2 re-times; card will be NOT CLAIMABLE; 013 finishing, then 017 (OF x4 re-times), then postjob/notes/run add/scorecard
