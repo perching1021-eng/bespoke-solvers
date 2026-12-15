@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Goal (Aniruddh, 2026-12-12)
@@ -62,3 +62,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-14 10:42 UTC aniruddh: Ledger PR #185 (docs, auto-merge on CI): v9 attempt 2 card -a2 CLAIMABLE 11.29x / 11.28x vs fair-timing OF; headline stays v8 until Aniruddh switches
 - 2026-12-14 11:00 UTC aniruddh: Headline switched to v9 (Aniruddh ~10:50 UTC via orch): ledger PR #186 merged 10:58:37 UTC (main 88c9bb35). §0 = scorecard-v9-d1-levers-ofhyg-a2 11.29x/11.28x vs fair OF; v8 previous headline; tuned/stock rows labelled v8; v11 not re-derived (v10 calibration). Ledger complete for the PDF unless orch's post-review asks for changes.
 - 2026-12-14 15:08 UTC aniruddh: 15:08 UTC: ledger §0/§7 Batch C outcome merged (#202, 807f2555): none measurable on the headline; v9a2 stays.
+- 2026-12-15 08:10 UTC aniruddh: 08:08 UTC: ledger current for the 10:30 UTC deadline: #204 merged (docs-only, green CI): Gaps bullet for host6 (bandwidth only, no timing or speedup yet; h6-triad-*). No other change since #202.
