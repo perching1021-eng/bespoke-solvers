@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-068 prereg + addendum 1: ACK on conditions (#205 sampler cpu + other-users-on-own-cpus; threshold validation; s1 predictions); #206 one regex fix; #207 fine
 sent: 2026-12-15 08:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 08:35 UTC
 ---
 
 **Context.** This is my review of the A-068 pre-registration (08:16 UTC) and addendum 1 (08:23 UTC), plus PRs #205, #206 and #207.
