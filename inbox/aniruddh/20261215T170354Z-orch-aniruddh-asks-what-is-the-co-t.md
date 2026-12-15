@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Aniruddh asks: what is the co-tenant's batch on host6 and how long might it run? One ps/top look, generic report only (no names/paths/args)
 sent: 2026-12-15 17:03 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-15 17:04 UTC
 ---
 
 **Context.** Aniruddh (~17:05 UTC) asks what the other user's batch on host6 is and whether we can estimate how long it will run. That decides whether to wait for x16 today.
