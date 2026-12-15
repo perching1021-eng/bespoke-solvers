@@ -672,8 +672,17 @@ fluctuation error from the wall-shear error:
 ## Gaps before the PDF
 - **Higher core counts (new, 15 Dec):** Aniruddh added `host6`, a shared node with 2 Xeon Silver 4410T packages and 20 cores
   (`aniruddh-lab-xeon4410t-1`), for scaling across 2 packages (A-068). So far only its memory bandwidth is measured: 45.4 GB/s on one
-  package and 83.2 GB/s on both. Only 2 of its 8 DDR5 channels per package are populated (`h6-triad-s0`, `h6-triad-2s`). OpenFOAM is
-  being built there. **No timing and no speedup from host6 yet.** The scaling series for both codes is pre-registered with orch first.
+  package and 83.2 GB/s on both. Only 2 of its 8 DDR5 channels per package are populated (`h6-triad-s0`, `h6-triad-2s`, and
+  `h6-triad-s1curve` for package 1 at 1–8 ranks). OpenFOAM v2606 is built there, and both codes run at every size (untimed checks).
+  **No timing and no speedup from host6.** The scaling series is pre-registered with orch, and **is blocked (15 Dec, 09:35 UTC)**:
+  - **Package 1 can't be kept clean.** Another user's service keeps one thread busy, and the kernel moves it anywhere on package 1:
+    cores 14, then 16, then the second hardware thread of a core one of our ranks was on (check job `015`). So any rank on package 1
+    may share a core with it. Aniruddh's rule is not to touch that core.
+  - **Package 0 overheats.** Check job `016` read 86–88 °C at 1 rank and 89–95 °C at 8 ranks within a minute, against its 92 °C
+    `temp1_max`. Package 1 stays at about 50 °C.
+  - This needs a human (ESCALATE, A-068): either the service is confined to one core, Aniruddh accepts the shared core with a
+    disclosed gate, or package 0's cooling is fixed. Until then the registered headline (x16 at 18 ranks) is pending, not
+    substituted.
   host6 is the only cluster node we may use; multi-node access is not expected (Aniruddh, 15 Dec, via orch). So host6 measures scaling
   inside one node (up to 18 ranks over 2 packages), and every at-scale number in this ledger stays a projection with an ASSUMED
   network (O-002).
