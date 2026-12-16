@@ -1,0 +1,32 @@
+48c48
+< V8 = Path("results/v8comm"); CAL9 = Path("results/v9cal-m2"); CAL10 = Path("results/v10cal-m2"); OUT = Path("results/v11b/out" if V11B else "results/v11b/out-v111repro")
+---
+> V8 = Path("results/v8comm"); CAL9 = Path("results/v9cal-m2"); CAL10 = Path("results/v10cal-m2"); OUT = Path("results/v11b/zface-rec/out" if V11B else "results/v11b/out-v111repro")
+172a173,196
+>     import math as _m
+>     def _mgs_z(N, P_, st, R):
+>         S = _mgs_bytes(N, P_, st, R)
+>         if not st.get("zface_fix"):
+>             return S
+>         px, pz, nx, nz = geometry.reference_tiling(N, P_, st)
+>         xc, zc = N[0] / P_[0], N[2] / P_[2]
+>         bx, _, bz = st["box_cells"]
+>         hx, hz = st["box_len"][0] / bx, st["box_len"][1] / bz
+>         H = geometry.mg_hierarchy(px * nx, pz * nz, px, pz, hx, hz, st.get("max_factor", 3), st.get("aniso", 2.0), st.get("agg_group", 2))
+>         ny = N[1]; thr = st.get("fp64_shift_below"); byts = cbyts = 0.0
+>         for idx, (kind, _a, _b, qx, qz, lx, lz, hlx, hlz) in enumerate(H):
+>             if kind == "agg":
+>                 continue
+>             w = 1.0 if st.get("share", "node") == "raw" else max(1.0 / R, qx * qz / (px * pz))
+>             m = 2.0 if (thr is not None and 2.0 * (1.0 / hlx ** 2 + 1.0 / hlz ** 2) < thr) else 1.0
+>             b = 0.0
+>             if qx > 1: b += 2 * ny * lz * (zc / nz) * w * m
+>             if qz > 1: b += 2 * ny * (lx * (xc / nx) + 2) * w * m
+>             if idx == len(H) - 1: cbyts += b; continue
+>             b *= 7.0 / 6.0 if (idx + 1 < len(H) and H[idx + 1][0] == "agg") else 1.0
+>             byts += b
+>         return dict(S, bytes=st["zface_c"] * byts + geometry.FP32_BYTES * cbyts)
+>     geometry.mg_structure = _mgs_z
+231a256,257
+>     ROWSB.insert(1, ("v11b node share, fair, MG bytes with z ghost columns + 1 exchange above an agglomeration (desk check)", dict(ST, share="node", zface_fix=True, zface_c=23.074), None, True))
+>     V111ROW[ROWSB[1][0]] = None

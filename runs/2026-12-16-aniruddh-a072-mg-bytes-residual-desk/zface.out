@@ -1,0 +1,13 @@
+z face lx   : refit c = 24.641 B/face cell; np4: meas/model 0.974  np16: meas/model 1.040  np64: meas/model 1.136
+z face lx+2G: refit c = 23.758 B/face cell; np4: meas/model 0.982  np16: meas/model 1.025  np64: meas/model 1.085
+  np4 levels (NX x NZ on qx x qz, block lx x lz, FP64 x2?): 240x192 2x2 120x96 m1; 120x96 2x2 60x48 m1; 60x48 2x2 30x24 m1; 30x24 2x2 15x12 m1; 15x12 1x2 15x6 m1; 5x6 1x2 5x3 m1; 5x3 1x1 5x3 m1; 5x1 1x1 5x1 m2
+  np16 levels (NX x NZ on qx x qz, block lx x lz, FP64 x2?): 240x192 4x4 60x48 m1; 120x96 4x4 30x24 m1; 60x48 4x4 15x12 m1; 30x24 2x4 15x6 m1; 15x12 1x4 15x3 m1; 5x6 1x2 5x3 m1; 5x3 1x1 5x3 m1; 5x1 1x1 5x1 m2
+  np64 levels (NX x NZ on qx x qz, block lx x lz, FP64 x2?): 240x192 8x8 30x24 m1; 120x96 8x8 15x12 m1; 60x48 4x8 15x6 m1; 30x24 2x8 15x3 m1; 15x12 1x4 15x3 m1; 5x6 1x2 5x3 m1; 5x3 1x1 5x3 m1; 5x1 1x1 5x1 m2
+
+-- with the inter-cycle exchange as its own term (measured per solve / 2 cycles), the levels fitted on the rest --
+z face lx   : c = 23.647; np4: 0.971 (ic 43613)  np16: 1.043 (ic 22005)  np64: 1.150 (ic 11200)
+z face lx+2G: c = 22.802; np4: 0.979 (ic 43613)  np16: 1.028 (ic 22005)  np64: 1.099 (ic 11200)
+
+-- + the level directly above an agglomeration: one more exchange per cycle (prolongFrom from an agg returns 0: no post-sweep skip) --
+z face lx   , above-agg x7/6: c = 24.003; np4: 0.987 (2 levels above an agg with comm)  np16: 1.017 (4 levels above an agg with comm)  np64: 1.058 (5 levels above an agg with comm)
+z face lx+2G, above-agg x7/6: c = 23.074; np4: 0.997 (2 levels above an agg with comm)  np16: 1.003 (4 levels above an agg with comm)  np64: 1.011 (5 levels above an agg with comm)
