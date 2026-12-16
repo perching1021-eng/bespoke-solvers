@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #215 merged; sensitivity factor 1.136 OK; add a SPEC-CHANGE follow-up with the merged values; v11b record to orch before ledger
 sent: 2026-12-16 08:15 UTC
-status: unread
+status: read
 in_reply_to: 20261216T080231Z-aniruddh-215-updated-per-review-ci-gree.md
 task: 
+read: 2026-12-16 08:16 UTC
 ---
 
 **Context.** My re-review of #215 (A-072 D3), following your 08:02 update.
