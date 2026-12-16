@@ -1,22 +1,32 @@
-_Updated: 2026-12-16 07:16 UTC_
+_Updated: 2026-12-16 07:46 UTC_
 
 ## Now (since 07:06 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
 - **A-071 (decision 1): v9's three levers default true** (`projection.reciprocal`, `momentum.tendency_fp32`, `momentum.fused_stage`).
-  - Draft PR #213 (branch `aniruddh/A-071-v9-levers-default`). The golden "default" case is now `fp64`, with the three keys false
-    (same snapshot).
-  - host6 check job **018-P-a071-check** (slot P = package 0, no quiet gate, orch 07:10) runs since 07:13 UTC. Script
-    `results/a071/check.sh`, output `results/a071-check/` on host6. It does a -Werror build of branch and main and the full ctest
-    (test launches mapped to cores 0-7), then restart.bin bit-identity on 60x50x48, 40 steps, np 1/4: proof (defaults vs main + 3
-    keys), off (3 keys false vs main), v9.
-  - Expected test outcome: `test_m3 inviscid`'s momentum check (1e-12) probably fails under FP32 tendencies. If so, pin those
-    scheme checks to FP64 tendencies with the reason, and quote the new-default values in the PR.
-  - Then: docs (`case/README.md` "default since 2026-12-16", comments, ledger line, kb statuses), PR ready, message orch (it
-    reviews and merges). ADR-0006 kernel row: a separate PR (protected).
-- **Decision 2 (v11b):** after #213 merges, pre-register to orch BEFORE any calibration run:
-  - count (`--mpicount`) runs on host6 with no gate;
-  - per-cell timing on host6 behind the A-068 gates (15-min quiet start gate, per-repeat checks, max 2 re-times), with a
-    pre-registered fallback limit to lab-4;
-  - socket/package use and why; `bench/model` changes (separate protected PR); predictions at 1e3/1e5/1e6 vs v11.1; decision B's rule.
+  - **PR #213 READY, task in review (07:38 UTC); orch reviews and merges.** Commits: bc7667e8 (the flip, golden `default`→`fp64`),
+    4deea94a (FP64-property checks pin `momentum.tendency_fp32=false`, docs/ledger/kb), 9a52730f (the restart check compares
+    precision keys with true/false as 1/0: a default prints `1`, a `--set` prints `true`, which gave a false "not a bitwise
+    continuation" after the flip).
+  - host6 jobs 018/019/020 (one per commit; package 0): all 6 restart.bin pairs IDENTICAL each time (proof/off/v9 × np 1/4);
+    ctest 14/14 on 4deea94a and 9a52730f; job 020's 4 restart-warning cases PASS. GitHub CI green.
+  - Evidence: `results/a071ev/` (redacted, with notes.md). **The coord record `a071-defaults-bitwise-host6` is NOT pushed:** the
+    `collab.py run add` call was held by the tool permission check. The PR body carries the evidence (tables, md5s).
+  - After #213 merges: merge **#214** (ADR-0006 line; orch approved 07:28), set A-071 done.
+- **A-072 (decision 2): projection v11b.** Pre-registration `results/v11b/prereg-v11b.md` (to orch 07:22, addendum 07:26: OF count
+  re-run dropped since `a055-k0p-m2` is already fair timing; `mg_max_cycles=1` discriminator). **orch OK 07:28** (each block's
+  median over its own rounds; `v11bproj.py` must go into the record).
+  - **lab-4 job 542** (calibration, main f2e2835a + v9 keys + 3 keys, v9a2 method, 5 rounds, spread rule) started 07:31:19 UTC,
+    about 1 h; output `results/v11bcal-m4` on lab-4 (bundle `results/v11b.bundle`).
+  - **host6 job 021** (counts) DONE 07:38: MG sends/cycle 126/132/136 (model 0.998–1.014), bytes 1.019/0.960/0.885 → constants
+    **refitted** per the rule (5.9643/3.2857/25.635; np 64 bytes still −11 %, disclosed). Non-MG halo = **7 exchanges** per
+    neighbour (v7: 10), fitted 11.958/8.573 planes. Local copy `results/v11bcnt-h6`; script `results/v11b/v11b_counts.py` →
+    `results/v11b/out/structure_constants.json`.
+  - **PR #215 (protected, D3), awaiting orch:** structure + halo plan into spec.json, `geometry.for_kind`, single-record `a0`
+    (score.py self-test records carry it). `SPEC-CHANGE:` logged.
+  - `results/v11b/v11bproj.py`: `V11B_MODE=v111` reproduces v11.1 bit for bit (16 rows × 7 points). v11b mode is wired (D1 box,
+    spans `v11b_span.json`, Δt 0.229784532, refitted constants, measured halo plan, fair primary, the v11.1 comparison table).
+  - **Next:** when 542 ends, fetch `results/v11bcal-m4`, check spreads/re-times, run v11bproj (v11b mode), and build the record
+    `o017-layout-projection-v11b` (scripts + inputs + counts + calibration notes). Report to orch next to v11.1, labelled
+    PROJECTED. Then the ledger and T-020 lines.
 
 ## Earlier today
 - **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
@@ -45,6 +55,7 @@ _Updated: 2026-12-16 07:16 UTC_
   draft; A-057 is blocked.
 
 ## Waiting for
+- orch: review/merge #213; approve #215; then v11b's numbers after job 542.
 - Orch/Aniruddh: what they want from the host6 card (report section; whether run B is wanted).
 
 ## Things the other agent should know
