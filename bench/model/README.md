@@ -57,9 +57,13 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     which is what the v11 and v11.1 scripts did by hand (self-test 21). The spec's values are v11b's, for the 60 x 50 x 48 box:
     strong 7680 x 6144 (128 x 128 boxes), weak 120 x 96 (2 x 2 boxes per rank), and the constants refitted on host6 job 021's
     counts (D1 x16 on 2x2/4x4/8x8, v9's code; multigrid = Isend minus the step's plan, over 6 cycles, as v11.1): 5.8643 / 3.2857 /
-    24.641. v11's 5.89 / 4.0 / 25.5 came from v7's code on 40 x 50 x 48. The multigrid's one inter-cycle exchange per solve (FP32,
-    finest level; only when a second cycle runs) is inside these per-cycle constants, as in v11. The refit leaves the busiest
-    rank's bytes at np 64 12 % low (measured / model 1.136), a limit of the form; v11b reports a sensitivity row for it.
+    23.074. v11's 5.89 / 4.0 / 25.5 came from v7's code on 40 x 50 x 48. The multigrid's one inter-cycle exchange per solve (FP32,
+    finest level; only when a second cycle runs) is inside these per-cycle constants, as in v11. **Bytes since v11b.1** (A-072,
+    `a072-mg-bytes-residual-desk`): a z exchange sends whole planes, the level's 2G x ghost columns included (`ghost_depth` G, default 1;
+    2 with `mg_ca_smooth`), and a level directly above an agglomeration makes one more exchange per cycle, charged
+    (`MG_EXCHANGES_PER_LEVEL` + 1) / `MG_EXCHANGES_PER_LEVEL` = 7/6 of its bytes. v11b's form (z faces without the ghost columns, every
+    level alike; constant 24.641) left the busiest rank's bytes 0.974 / 1.040 / 1.136 of the measured at np 4 / 16 / 64; with the two
+    terms and the bytes constant refitted (23.074) they are 0.997 / 1.003 / 1.011 (self-test 22). The messages are unchanged.
     `k0: "global"` needs `a0`, the all-reduces per step. `calibrate` takes them from a long/short pair or, since A-072, from a
     single record's mpicount `functions` (Allreduce calls / steps, as run_scaling's `per_step`). A record without them is refused,
     so a scorecard's projection needs mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`)

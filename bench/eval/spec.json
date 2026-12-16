@@ -69,7 +69,7 @@
                                        "iters_per_decade": 0, "halo_planes": 6.916, "halo_msgs": 7.117, "reductions_per_cycle": 0.5,
                                        "agglomeration": {"group": 4, "coarse_ranks": 25},
                                        "structure": {"msgs_per_level_neighbour": 5.8643, "msgs_per_agg": 3.2857,
-                                                     "bytes_per_face_cell": 24.641, "box_len": [4.0, 2.0],
+                                                     "bytes_per_face_cell": 23.074, "box_len": [4.0, 2.0],
                                                      "fp64_shift_below": 0.2717783108687206, "k0": "global", "share": "node",
                                                      "reference": {"strong": {"mesh": [7680, 6144]}, "weak": {"block": [120, 96]}}},
                                        "_note": "the v10 base row as registered (o017-layout-projection-v10, script results/v10/v10proj.py): 3 solves per step (one per RK stage), 2 fixed V-cycles per solve (mg_max_cycles 2, tol 0), the compute calibrated on multigrid records so cost_factor 1 and poisson_frac 0 (the solve is already in c_cell), halo_planes = 8 x 0.8645 (bytes) and halo_msgs = 8 x 0.8897 (messages) per cycle and level (v9 H 8 scaled by main d5b3e50's measured multigrid bytes and sends), one reduction per solve, agglomeration as built (A-015). A-053 (bitwise, fewer halo bytes, the same exchanges) is not in these numbers. Used only without pressure.structure; with it (v11b) these halo and agglomeration terms are not used"},

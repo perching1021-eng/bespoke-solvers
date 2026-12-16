@@ -249,6 +249,9 @@ def mg_hierarchy(Nx, Nz, px, pz, hx, hz, max_factor=3, aniso=2.0, agg_group=2):
 
 
 FP32_BYTES = 4.0          # one FP32 value (the mixed-precision multigrid's levels)
+MG_EXCHANGES_PER_LEVEL = 6.0   # A-072: a smoothed level's ghost exchanges per V(2,1) cycle (poisson_mg.cpp vcycle: 3 pre-smoothing with
+                               # the zero-phi skip, 1 residual, 1 post-smoothing after the interpolation's skip, 1 as the coarse level of a
+                               # prolongation); a level directly above an agglomeration makes one more (its post-smoothing cannot skip)
 MG_COARSEST_MAX = 4096   # PoissonMG refuses a coarsest grid above this many x-z cells (poisson_mg.cpp, "coarsest grid too large")
 
 
@@ -310,27 +313,35 @@ def mg_structure(N, P, st, ranks_per_node):
     The hierarchy needs an integer mesh, so it is evaluated on the point's reference tiling (reference_tiling: weak 80 x 96 blocks on
     q x q, strong 5120 x 6144 tiled exactly), not on the continuous grid being searched; so the grid search cannot exploit hierarchy
     quirks of odd grids. Messages and agglomerations are counted on the busiest rank's chain (a rank holding every level: the critical
-    path); face bytes are scaled from the reference blocks to the searched grid's blocks (the point's own cells per rank)."""
+    path); face bytes are scaled from the reference blocks to the searched grid's blocks (the point's own cells per rank).
+    A-072 (host6 job 021, a072-mg-bytes-residual-desk): a z exchange sends whole planes, the level's 2G x ghost columns included
+    (poisson_mg.cpp ghosts(): D x L.sp, L.sp = (nx + 2G) Ny; G = st["ghost_depth"], 1, or 2 with mg_ca_smooth), and a level directly
+    above an agglomeration makes one more exchange per cycle (prolongFrom() from an agglomerated level returns 0 fresh rings, so the
+    first post-smoothing sweep keeps its exchange): its bytes are charged (MG_EXCHANGES_PER_LEVEL + 1) / MG_EXCHANGES_PER_LEVEL.
+    The messages need neither: msgs_per_agg absorbs the extra exchange, and a plane is one message."""
     px, pz, nx, nz = reference_tiling(N, P, st)
     xc, zc = N[0] / P[0], N[2] / P[2]   # the searched grid's blocks, for the bytes
     bx, _, bz = st["box_cells"]
     hx, hz = st["box_len"][0] / bx, st["box_len"][1] / bz
     H = mg_hierarchy(px * nx, pz * nz, px, pz, hx, hz, st.get("max_factor", 3), st.get("aniso", 2.0), st.get("agg_group", 2))
     ny = N[1]
+    G = st.get("ghost_depth", 1)
     nbr = aggs = 0
     agg_lat = 0.0
     byts = 0.0
     thr = st.get("fp64_shift_below")
-    for kind, _, _, qx, qz, lx, lz, hlx, hlz in H[:-1]:
+    for i, (kind, _, _, qx, qz, lx, lz, hlx, hlz) in enumerate(H[:-1]):
         if kind == "agg":
             aggs += 1
             continue
         w = 1.0 if st.get("share", "node") == "raw" else max(1.0 / ranks_per_node, qx * qz / (px * pz))
         m = 2.0 if (thr is not None and 2.0 * (1.0 / hlx ** 2 + 1.0 / hlz ** 2) < thr) else 1.0
+        if H[i + 1][0] == "agg":   # A-072: one more exchange per cycle above an agglomeration
+            m *= (MG_EXCHANGES_PER_LEVEL + 1.0) / MG_EXCHANGES_PER_LEVEL
         if qx > 1:
             nbr += 2; byts += 2 * ny * lz * (zc / nz) * w * m
         if qz > 1:
-            nbr += 2; byts += 2 * ny * lx * (xc / nx) * w * m
+            nbr += 2; byts += 2 * ny * (lx * (xc / nx) + 2 * G) * w * m
     # A-064 (D2): prolongFrom() exchanges the coarse level's ghosts before interpolating, on every non-agglomerated coarse level,
     # the coarsest included (poisson_mg.cpp prolongFrom). The loop above skips the coarsest (the fitted msgs_per_level_neighbour
     # covers the other levels' exchanges); where the coarsest is spread over ranks it adds one exchange per neighbour per cycle,
@@ -343,7 +354,7 @@ def mg_structure(N, P, st, ranks_per_node):
         if qx > 1:
             cmsgs += 2; cbyts += 2 * ny * lz * (zc / nz) * w * m
         if qz > 1:
-            cmsgs += 2; cbyts += 2 * ny * lx * (xc / nx) * w * m
+            cmsgs += 2; cbyts += 2 * ny * (lx * (xc / nx) + 2 * G) * w * m
     prev = H[0]
     for e in H[1:]:
         if e[0] == "agg":   # gather onto the group's leader, then scatter back, per cycle
@@ -737,7 +748,8 @@ def self_test():
     for q in (2, 4, 8):
         assert mg_structure((160, 50, 192), (q, 1, q), st16, 48)["coarsest_ghost_msgs"] == 0
     st20 = dict(st16, reference={"block": [80, 96]}, share="raw")
-    face = 2 * 50 * 1 + 2 * 50 * 1   # the coarsest 11 x 11 on 11 x 11 ranks: 1 x 1 blocks, 50 cells in y, both axes, both sides
+    face = 2 * 50 * 1 + 2 * 50 * (1 + 2)   # the coarsest 11 x 11 on 11 x 11 ranks: 1 x 1 blocks, 50 cells in y, both axes, both
+                                           # sides; the z planes carry the 2G = 2 x ghost columns (A-072)
     S32 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), st20, 48)
     S64 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), dict(st20, fp64_shift_below=1e9), 48)
     assert S32["coarsest_ghost_bytes"] == FP32_BYTES * face and S64["coarsest_ghost_bytes"] == 2 * FP32_BYTES * face, (S32, S64)
@@ -750,6 +762,14 @@ def self_test():
         gk = json.loads(json.dumps(g17)); gk["pressure"]["structure"]["reference"] = ref21
         assert for_kind(g21, kind21) == gk, kind21
     assert for_kind(g17, "weak") is g17 and g21["pressure"]["structure"]["reference"] == refs21
+    # 22. A-072: the structure's bytes reproduce the measured busiest-rank multigrid bytes per cycle on D1's x16 (host6 job 021,
+    #     o017-layout-projection-v11b: Isend bytes max of the 2-cycle runs minus the step's plan, over 6 cycles), within 2 %; without
+    #     the z planes' ghost columns and the exchange above each agglomeration the np 64 point is 13.6 % above the model
+    st22 = {"msgs_per_level_neighbour": 5.8643, "msgs_per_agg": 3.2857, "bytes_per_face_cell": 23.074, "box_len": [4.0, 2.0],
+            "box_cells": [60, 50, 48], "fp64_shift_below": 0.2717783108687206, "share": "raw"}
+    for q, meas in ((2, 1019610.0), (4, 589205.0), (8, 392000.0)):
+        b22 = mg_structure((240, 50, 192), (q, 1, q), st22, 48)["bytes"]
+        assert abs(meas / b22 - 1) < 0.02, (q, b22, meas)
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
