@@ -1,6 +1,24 @@
-_Updated: 2026-12-16 02:17 UTC_
+_Updated: 2026-12-16 07:16 UTC_
 
-## Now
+## Now (since 07:06 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
+- **A-071 (decision 1): v9's three levers default true** (`projection.reciprocal`, `momentum.tendency_fp32`, `momentum.fused_stage`).
+  - Draft PR #213 (branch `aniruddh/A-071-v9-levers-default`). The golden "default" case is now `fp64`, with the three keys false
+    (same snapshot).
+  - host6 check job **018-P-a071-check** (slot P = package 0, no quiet gate, orch 07:10) runs since 07:13 UTC. Script
+    `results/a071/check.sh`, output `results/a071-check/` on host6. It does a -Werror build of branch and main and the full ctest
+    (test launches mapped to cores 0-7), then restart.bin bit-identity on 60x50x48, 40 steps, np 1/4: proof (defaults vs main + 3
+    keys), off (3 keys false vs main), v9.
+  - Expected test outcome: `test_m3 inviscid`'s momentum check (1e-12) probably fails under FP32 tendencies. If so, pin those
+    scheme checks to FP64 tendencies with the reason, and quote the new-default values in the PR.
+  - Then: docs (`case/README.md` "default since 2026-12-16", comments, ledger line, kb statuses), PR ready, message orch (it
+    reviews and merges). ADR-0006 kernel row: a separate PR (protected).
+- **Decision 2 (v11b):** after #213 merges, pre-register to orch BEFORE any calibration run:
+  - count (`--mpicount`) runs on host6 with no gate;
+  - per-cell timing on host6 behind the A-068 gates (15-min quiet start gate, per-repeat checks, max 2 re-times), with a
+    pre-registered fallback limit to lab-4;
+  - socket/package use and why; `bench/model` changes (separate protected PR); predictions at 1e3/1e5/1e6 vs v11.1; decision B's rule.
+
+## Earlier today
 - **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
   the addendum 4 continuation) have ended. Controls: SERIES STAND, +0.75 % and +0.49 %.
   - **Registered card (headline x16 np 18): NOT CLAIMABLE.** x16 np 18 FAILED rule (b) for both codes on package 0's own heat, with
