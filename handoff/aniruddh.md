@@ -1,6 +1,6 @@
-_Updated: 2026-12-16 09:47 UTC_
+_Updated: 2026-12-16 09:46 UTC_
 
-## Now (09:47 UTC 16 Dec): STOPPED per Aniruddh's HUMAN DECISION (orch 09:39, amended 09:40: finish v11b.1, then stop)
+## Now (09:46 UTC 16 Dec): STOPPED per Aniruddh's HUMAN DECISION (orch 09:39, amended 09:40: finish v11b.1, then stop)
 Nothing is half-done. No jobs queued or running on lab-4 or host6. Self-wake cron deleted. No open PRs of mine except draft #32.
 - **A-071 DONE**: v9's three levers default true on main (#213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
 - **A-072 DONE**: v11b and v11b.1 (all PROJECTED, network ASSUMED, node size ASSUMED; vs fair-timing pimpleFoam).
