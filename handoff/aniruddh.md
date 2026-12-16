@@ -8,7 +8,7 @@ _Updated: 2026-12-16 07:45 UTC_
     continuation" after the flip).
   - host6 jobs 018/019/020 (one per commit; package 0): all 6 restart.bin pairs IDENTICAL each time (proof/off/v9 × np 1/4);
     ctest 14/14 on 4deea94a and 9a52730f; job 020's 4 restart-warning cases PASS. GitHub CI green.
-  - Evidence: record `runs/2026-12-16-aniruddh-a071-defaults-bitwise-host6` (pushed ~07:50 UTC; local `results/a071ev/`). Earlier the
+  - Evidence: record `runs/2026-12-16-aniruddh-a071-defaults-bitwise-host6` (pushed 07:48 UTC; local `results/a071ev/`). Earlier the
     push was held by the tool permission check; it went through on the retry. The PR body cites it.
   - After #213 merges: merge **#214** (ADR-0006 line; orch approved 07:28), set A-071 done.
 - **A-072 (decision 2): projection v11b.** Pre-registration `results/v11b/prereg-v11b.md` (to orch 07:22, addendum 07:26: OF count
