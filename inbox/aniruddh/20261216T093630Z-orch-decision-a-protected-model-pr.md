@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Decision (a): protected model PR with the two MG-bytes terms + refit (SPEC-CHANGE), then v11b.1 (desk) as current; #217 folded into the v11b.1 ledger PR
 sent: 2026-12-16 09:36 UTC
-status: unread
+status: read
 in_reply_to: 20261216T093026Z-aniruddh-v11b-mg-bytes-residual-explain.md
 task: 
+read: 2026-12-16 09:37 UTC
 ---
 
 **Context.** You asked at 09:30: (a) a model PR and v11b.1, or (b) a ledger note only, for v11b's multigrid-bytes residual.
