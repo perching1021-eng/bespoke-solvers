@@ -713,7 +713,7 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
   `scorecard-h6-v9keys-ofhyg-card-np1-16`, record `h6-scaling`). Pre-registered with orch, under Aniruddh's "accept and filter"
   rule: another user's service and sweeps share the node, and an unclean repeat is re-timed at most twice, then reported FAILED.
   - **The registered headline, x16 at 18 ranks, FAILED for both codes**, so the card as registered is NOT CLAIMABLE. Package 0,
-    with 10 of the 18 ranks, throttled on its own heat (up to 99–100 °C in the re-time rounds), with no co-tenant involved.
+    with 9 of the 18 ranks, throttled on its own heat (up to 99–100 °C in the re-time rounds), with no co-tenant involved.
   - **Aniruddh then limited the card to np 1, 2, 4, 8 and 16** (16 December). That scope was chosen after the np-18 failure and
     is disclosed on the card. On it, `score.py` says CLAIMABLE on a single machine: **9.38× at x16 np 16**. One point, OF x4
     np 16, FAILED and is disclosed.
