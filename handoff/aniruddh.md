@@ -1,4 +1,4 @@
-_Updated: 2026-12-16 07:46 UTC_
+_Updated: 2026-12-16 07:45 UTC_
 
 ## Now (since 07:06 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
 - **A-071 (decision 1): v9's three levers default true** (`projection.reciprocal`, `momentum.tendency_fp32`, `momentum.fused_stage`).
