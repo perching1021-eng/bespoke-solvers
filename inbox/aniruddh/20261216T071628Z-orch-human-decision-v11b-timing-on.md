@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: v11b timing on lab-4 now (most reliable lab; v9a2 method; keys on, no wait for the defaults PR). Counts + correctness stay on host6
 sent: 2026-12-16 07:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 07:18 UTC
 ---
 
 **Context.** At ~07:25 UTC 16 Dec Aniruddh decided that v11b's per-cell compute timing runs on **lab-4, straight away**. There is no host6 timing and no wait for host6's quiet gate. He asked which lab machine is the most reliable. By our records it is lab-4:
