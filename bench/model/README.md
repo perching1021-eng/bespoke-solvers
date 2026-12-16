@@ -18,7 +18,10 @@ Everything either model prints is PROJECTED.
 - a rank that is its own periodic neighbour sends through MPI, which mpicount counts.
 
 **Calibration check.** `score.py` prints the model against the measured bytes and messages at every calibration size. If a code's
-exchange plan changes, that check shows it: update `geometry.halo` in the spec.
+exchange plan changes, that check shows it: update `geometry.halo` in the spec. Ours' plan was last updated in v11b (A-072): v9's
+code (`momentum.fused_stage` and the other v9 levers) makes 7 non-multigrid exchanges per neighbour per step, against v7's 10.
+The plan is fitted exactly on host6 job 021 (D1 x16, 2x2/4x4/8x8; non-multigrid = 2 (1-cycle run) − (2-cycle run)) as 11.958 face
+planes and 8.573 edge planes (v7: 12 / 10).
 
 **Interface.** The formulas are in each module's docstring and in `docs/performance-methodology.md` §5 and §8.
 - `geometry.calibrate(geom, entries, sizes, load)` then `geometry.project(cal, spec, code, x_lat)`;

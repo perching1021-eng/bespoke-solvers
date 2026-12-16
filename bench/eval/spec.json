@@ -64,7 +64,7 @@
     "ours": {"halo_exponent": 0.5, "alltoall_partners": "sqrt",
              "_note": "as built since scorecard v3 (ADR-0009): the multigrid pressure solve on a px x 1 x pz grid (y whole, A-013), halo exchanges only, no all-to-all (poisson.solver mg; scorecards v3-v8 and the v10 projection use it). The x-pencil FFT layout (ADR-0006: 1 x py x pz, 4 Alltoallv transposes per Poisson solve) was v0-v2. The halo plan below is still the FFT-era step plan (10 exchanges per step); the multigrid adds about 225 per step over its levels (x16 np 4: 235 exchanges, 514 messages per step, a053-mg-e1-fp32), and which the pressure block below models with the v10 base parameters",
              "geometry": {"box_cells": [60, 50, 48], "decomp": "y-pencil",
-                          "halo": {"model": "planes", "edges": 10, "faces": 12, "exchanges": 10},
+                          "halo": {"model": "planes", "edges": 8.573, "faces": 11.958, "exchanges": 7},
                           "pressure": {"model": "mg", "solves_per_step": 3, "cost_factor": 1.0, "poisson_frac": 0.0, "iters": 2.0,
                                        "iters_per_decade": 0, "halo_planes": 6.916, "halo_msgs": 7.117, "reductions_per_cycle": 0.5,
                                        "agglomeration": {"group": 4, "coarse_ranks": 25},
