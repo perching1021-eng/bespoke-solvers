@@ -119,7 +119,8 @@
 //                   layout-free checksum and size of restart.bin. Both are written whole to .tmp, then renamed as a pair (A-061;
 //                   io.restart_sync, default true: flushed to storage first). A restart refuses a different mesh or grid file, a
 //                   restart.bin that is not the restart.txt's (checksum) and a missing or unreadable restart.txt (A-061), and warns
-//                   on different precision keys or commit; a one-line restart.txt (before A-056) is read unchecked, with a warning.
+//                   on different precision keys (bool words as 1/0, A-071) or commit; a one-line restart.txt (before A-056) is
+//                   read unchecked, with a warning.
 //   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
 //                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
 //   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
@@ -223,6 +224,21 @@ std::string restartPrecision(const ch395::core::Config& cfg) {   // the keys tha
             s += (s.empty() ? "" : " ") + k + "=" + val;
         }
     return s.empty() ? "-" : s;
+}
+// A-071: a key set to "true" and the same key's default (printed "1" by Config) are one setting; the restart check compares the two
+// precision lines with the bool words as 1/0, so a run on the new defaults continues a v9-keyed restart without a false warning
+std::string canonPrecision(const std::string& s) {
+    std::istringstream is(s);
+    std::string t, out;
+    while (is >> t) {
+        if (const auto e = t.find('='); e != std::string::npos) {
+            const std::string v = t.substr(e + 1);
+            if (v == "true" || v == "on" || v == "yes") t = t.substr(0, e + 1) + "1";
+            else if (v == "false" || v == "off" || v == "no") t = t.substr(0, e + 1) + "0";
+        }
+        out += (out.empty() ? "" : " ") + t;
+    }
+    return out;
 }
 std::string restartHeader(const chan::Grid& g, const Decomp& d, const ch395::core::Config& cfg) {
     return "format ch395-restart 2\nfields u v w p\nmesh " + restartMesh(g) + "\n" + strf("grid %016llx\n", (unsigned long long)gridHash(g)) +
@@ -656,7 +672,7 @@ int run(Env& env) {
                 if (hd["checksum"] != strf("%016llx", (unsigned long long)cs))
                     refuse("restart.bin's checksum " + strf("%016llx", (unsigned long long)cs) + " is not restart.txt's " + hd["checksum"] +
                            ": the two files are not a pair (an interrupted save?) or restart.bin is damaged");
-                if (hd["precision"] != restartPrecision(cfg))
+                if (canonPrecision(hd["precision"]) != canonPrecision(restartPrecision(cfg)))
                     log.warn("restart written with precision keys [%s], this run uses [%s]: not a bitwise continuation",
                              hd["precision"].c_str(), restartPrecision(cfg).c_str());
                 if (hd["commit"] != ch395::build::git)

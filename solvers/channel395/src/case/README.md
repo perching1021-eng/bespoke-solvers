@@ -87,7 +87,9 @@ FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the reference 1-r
 **Default since 2026-12-16 (A-071, Aniruddh's decision).** `projection.reciprocal`, `momentum.tendency_fp32` and `momentum.fused_stage`
 are on by default: the v9 headline's setting, validated by `scorecard-v9-d1-levers-ofhyg-a2` and `a063-regate-v9keys-lab-12900k-4`.
 Each key stays; `=false` restores the path before. A run with the new defaults is bit-for-bit main's old defaults plus the three keys
-true (restart.bin, 60×50×48, np 1 and 4; PR #213). run.json records the three `info` fields either way. Tests that pin FP64 properties
+true (restart.bin, 60×50×48, np 1 and 4; PR #213). run.json records the three `info` fields either way. The restart check
+compares the precision keys with `true`/`false` as `1`/`0` (a default prints as `1`), so a run on the new defaults continues a
+restart written with the keys set true without the "not a bitwise continuation" warning. Tests that pin FP64 properties
 set `momentum.tendency_fp32` false: `test_m3 inviscid` (x-momentum to round-off: 5e-12 to 6e-11 with FP32 tendencies; the energy check
 passes either way), `restart_test.sh`'s
 wale-simd and reductions-fused checks (1e-12 rounding-level bounds), and the golden test's `fp64` case (all three keys false; called
