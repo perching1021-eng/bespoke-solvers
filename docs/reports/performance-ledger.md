@@ -678,8 +678,8 @@ fluctuation error from the wall-shear error:
   **Result (16 Dec; §1 row `scorecard-h6-v9keys-ofhyg-card-np1-16`, record `h6-scaling`):** jobs 013 and 017 ran 09:43 UTC 15 Dec to
   01:57 UTC 16 Dec under Aniruddh's "accept and filter" rule: another user's service and sweeps share the node, and an unclean
   repeat is re-timed at most twice, then FAILED, never dropped.
-  - **The registered headline, x16 at 18 ranks, FAILED for both codes**, so the registered card is NOT CLAIMABLE. Package 0, with 10
-    ranks, throttled in 2–3 of 5 np-18 repeats in the main round (88–93 °C) and in all 5 in each back-to-back re-time round
+  - **The registered headline, x16 at 18 ranks, FAILED for both codes**, so the registered card is NOT CLAIMABLE. Package 0, with 9 of
+    the 18 ranks, throttled in 2–3 of 5 np-18 repeats in the main round (88–93 °C) and in all 5 in each back-to-back re-time round
     (99–100 °C), on a quiet node: its own heat, not a co-tenant.
   - **Aniruddh then limited the card to np 1–16** (orch 01:42 UTC 16 Dec), a deviation disclosed on the card. score.py on it:
     CLAIMABLE [NOT REPLICATED], **9.38× at x16 np 16**, single machine. OF x4 np 16 is FAILED and disclosed.
