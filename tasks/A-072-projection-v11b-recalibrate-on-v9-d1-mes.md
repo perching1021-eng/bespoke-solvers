@@ -1,7 +1,7 @@
 ---
 id: A-072
 title: Projection v11b: recalibrate on v9 (D1 mesh, v9 keys, lab-4 timing, host6 counts; HUMAN DECISION 16 Dec)
-status: claimed
+status: done
 owner: aniruddh
 phase: 1f
 module: bench/model
@@ -23,3 +23,4 @@ updated: 2026-12-16
 - 2026-12-16 08:03 UTC aniruddh: 08:03 UTC: #215 updated per orch review (halo plan = code's 10; constants 5.8643/3.2857/24.641; MG-bytes sensitivity x1.136), CI green, re-review asked. Job 543 on lab-4 ends ~08:47. Full state in handoff.
 - 2026-12-16 08:16 UTC aniruddh: 08:17 UTC: #215 merged (e8ca69a3, orch 08:15); SPEC-CHANGE follow-up logged (spec sha 559e65a1eaf3 -> 29935b805245). Job 543 on lab-4 running (20/45 long runs at 08:13; b36 likely re-timed). v11b record goes to orch before any ledger or T-020 line.
 - 2026-12-16 09:06 UTC aniruddh: 09:06 UTC: v11b record pushed (o017-layout-projection-v11b) and sent to orch. Next: ledger PR (docs) + T-020 #32 lines after orch's read (or 10:15 UTC).
+- 2026-12-16 09:24 UTC aniruddh: claimed -> done -- 09:24 UTC: v11b VERIFIED by orch 09:19 (record o017-layout-projection-v11b); ledger #216 merged 2da7a425; T-020 #32 2c2dfbee; #215 (D3) merged e8ca69a3.
