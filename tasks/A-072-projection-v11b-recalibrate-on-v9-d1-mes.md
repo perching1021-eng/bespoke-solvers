@@ -22,3 +22,4 @@ updated: 2026-12-16
 - 2026-12-16 07:47 UTC aniruddh: 07:47 UTC: job 542 stopped (runs too short vs prereg >=10 s), job 543 queued on lab-4 (waits load<1.0). host6 job 021 done (counts); PR #215 (D3, protected) open; v11bproj.py v111 mode reproduces v11.1 bit for bit.
 - 2026-12-16 08:03 UTC aniruddh: 08:03 UTC: #215 updated per orch review (halo plan = code's 10; constants 5.8643/3.2857/24.641; MG-bytes sensitivity x1.136), CI green, re-review asked. Job 543 on lab-4 ends ~08:47. Full state in handoff.
 - 2026-12-16 08:16 UTC aniruddh: 08:17 UTC: #215 merged (e8ca69a3, orch 08:15); SPEC-CHANGE follow-up logged (spec sha 559e65a1eaf3 -> 29935b805245). Job 543 on lab-4 running (20/45 long runs at 08:13; b36 likely re-timed). v11b record goes to orch before any ledger or T-020 line.
+- 2026-12-16 09:06 UTC aniruddh: 09:06 UTC: v11b record pushed (o017-layout-projection-v11b) and sent to orch. Next: ledger PR (docs) + T-020 #32 lines after orch's read (or 10:15 UTC).
