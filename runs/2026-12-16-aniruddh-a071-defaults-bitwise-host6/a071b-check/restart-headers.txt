@@ -1,0 +1,120 @@
+run-a071b-off-np1: 12.000000000000007 40 0.29999999999999999
+run-a071b-off-np1: format ch395-restart 2
+run-a071b-off-np1: fields u v w p
+run-a071b-off-np1: mesh 60 50 48 4 2 2
+run-a071b-off-np1: grid a63151f08180a556
+run-a071b-off-np1: decomp 1 1 1
+run-a071b-off-np1: precision momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false
+run-a071b-off-np1: commit 4deea94aff
+run-a071b-off-np1: checksum 855865ae15ea6bcc
+run-a071b-off-np1: bytes 4608000
+run-a071b-off-np4: 12.000000000000007 40 0.29999999999999999
+run-a071b-off-np4: format ch395-restart 2
+run-a071b-off-np4: fields u v w p
+run-a071b-off-np4: mesh 60 50 48 4 2 2
+run-a071b-off-np4: grid a63151f08180a556
+run-a071b-off-np4: decomp 1 4 1
+run-a071b-off-np4: precision momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false
+run-a071b-off-np4: commit 4deea94aff
+run-a071b-off-np4: checksum b827cf503e02777f
+run-a071b-off-np4: bytes 4608000
+run-a071b-proof-np1: 12.000000000000007 40 0.29999999999999999
+run-a071b-proof-np1: format ch395-restart 2
+run-a071b-proof-np1: fields u v w p
+run-a071b-proof-np1: mesh 60 50 48 4 2 2
+run-a071b-proof-np1: grid a63151f08180a556
+run-a071b-proof-np1: decomp 1 1 1
+run-a071b-proof-np1: precision momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1
+run-a071b-proof-np1: commit 4deea94aff
+run-a071b-proof-np1: checksum e3052b5a57f0bde7
+run-a071b-proof-np1: bytes 4608000
+run-a071b-proof-np4: 12.000000000000007 40 0.29999999999999999
+run-a071b-proof-np4: format ch395-restart 2
+run-a071b-proof-np4: fields u v w p
+run-a071b-proof-np4: mesh 60 50 48 4 2 2
+run-a071b-proof-np4: grid a63151f08180a556
+run-a071b-proof-np4: decomp 1 4 1
+run-a071b-proof-np4: precision momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1
+run-a071b-proof-np4: commit 4deea94aff
+run-a071b-proof-np4: checksum fac1c49602988375
+run-a071b-proof-np4: bytes 4608000
+run-a071b-v9-np1: 9.7365669437877251 40 0.26266398578714212
+run-a071b-v9-np1: format ch395-restart 2
+run-a071b-v9-np1: fields u v w p
+run-a071b-v9-np1: mesh 60 50 48 4 2 2
+run-a071b-v9-np1: grid a63151f08180a556
+run-a071b-v9-np1: decomp 1 1 1
+run-a071b-v9-np1: precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-a071b-v9-np1: commit 4deea94aff
+run-a071b-v9-np1: checksum 8400e73c1b7b1b53
+run-a071b-v9-np1: bytes 4608000
+run-a071b-v9-np4: 9.7365669470247251 40 0.26266398651598472
+run-a071b-v9-np4: format ch395-restart 2
+run-a071b-v9-np4: fields u v w p
+run-a071b-v9-np4: mesh 60 50 48 4 2 2
+run-a071b-v9-np4: grid a63151f08180a556
+run-a071b-v9-np4: decomp 1 1 4
+run-a071b-v9-np4: precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-a071b-v9-np4: commit 4deea94aff
+run-a071b-v9-np4: checksum 09261eeb1abf2992
+run-a071b-v9-np4: bytes 4608000
+run-main-a071b-off-np1: 12.000000000000007 40 0.29999999999999999
+run-main-a071b-off-np1: format ch395-restart 2
+run-main-a071b-off-np1: fields u v w p
+run-main-a071b-off-np1: mesh 60 50 48 4 2 2
+run-main-a071b-off-np1: grid a63151f08180a556
+run-main-a071b-off-np1: decomp 1 1 1
+run-main-a071b-off-np1: precision momentum.fused_stage=0 momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=0
+run-main-a071b-off-np1: commit f2e2835a95
+run-main-a071b-off-np1: checksum 855865ae15ea6bcc
+run-main-a071b-off-np1: bytes 4608000
+run-main-a071b-off-np4: 12.000000000000007 40 0.29999999999999999
+run-main-a071b-off-np4: format ch395-restart 2
+run-main-a071b-off-np4: fields u v w p
+run-main-a071b-off-np4: mesh 60 50 48 4 2 2
+run-main-a071b-off-np4: grid a63151f08180a556
+run-main-a071b-off-np4: decomp 1 4 1
+run-main-a071b-off-np4: precision momentum.fused_stage=0 momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=0
+run-main-a071b-off-np4: commit f2e2835a95
+run-main-a071b-off-np4: checksum b827cf503e02777f
+run-main-a071b-off-np4: bytes 4608000
+run-main-a071b-proof-np1: 12.000000000000007 40 0.29999999999999999
+run-main-a071b-proof-np1: format ch395-restart 2
+run-main-a071b-proof-np1: fields u v w p
+run-main-a071b-proof-np1: mesh 60 50 48 4 2 2
+run-main-a071b-proof-np1: grid a63151f08180a556
+run-main-a071b-proof-np1: decomp 1 1 1
+run-main-a071b-proof-np1: precision momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-main-a071b-proof-np1: commit f2e2835a95
+run-main-a071b-proof-np1: checksum e3052b5a57f0bde7
+run-main-a071b-proof-np1: bytes 4608000
+run-main-a071b-proof-np4: 12.000000000000007 40 0.29999999999999999
+run-main-a071b-proof-np4: format ch395-restart 2
+run-main-a071b-proof-np4: fields u v w p
+run-main-a071b-proof-np4: mesh 60 50 48 4 2 2
+run-main-a071b-proof-np4: grid a63151f08180a556
+run-main-a071b-proof-np4: decomp 1 4 1
+run-main-a071b-proof-np4: precision momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-main-a071b-proof-np4: commit f2e2835a95
+run-main-a071b-proof-np4: checksum fac1c49602988375
+run-main-a071b-proof-np4: bytes 4608000
+run-main-a071b-v9-np1: 9.7365669437877251 40 0.26266398578714212
+run-main-a071b-v9-np1: format ch395-restart 2
+run-main-a071b-v9-np1: fields u v w p
+run-main-a071b-v9-np1: mesh 60 50 48 4 2 2
+run-main-a071b-v9-np1: grid a63151f08180a556
+run-main-a071b-v9-np1: decomp 1 1 1
+run-main-a071b-v9-np1: precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-main-a071b-v9-np1: commit f2e2835a95
+run-main-a071b-v9-np1: checksum 8400e73c1b7b1b53
+run-main-a071b-v9-np1: bytes 4608000
+run-main-a071b-v9-np4: 9.7365669470247251 40 0.26266398651598472
+run-main-a071b-v9-np4: format ch395-restart 2
+run-main-a071b-v9-np4: fields u v w p
+run-main-a071b-v9-np4: mesh 60 50 48 4 2 2
+run-main-a071b-v9-np4: grid a63151f08180a556
+run-main-a071b-v9-np4: decomp 1 1 4
+run-main-a071b-v9-np4: precision momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+run-main-a071b-v9-np4: commit f2e2835a95
+run-main-a071b-v9-np4: checksum 09261eeb1abf2992
+run-main-a071b-v9-np4: bytes 4608000

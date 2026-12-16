@@ -1,0 +1,33 @@
+Test project ~/bespoke-solvers/results/build-a071b
+      Start  1: test_config_np1
+ 1/14 Test  #1: test_config_np1 ..................   Passed    0.91 sec
+      Start  2: test_core_mpi_np2
+ 2/14 Test  #2: test_core_mpi_np2 ................   Passed    0.92 sec
+      Start  3: test_procgrid
+ 3/14 Test  #3: test_procgrid ....................   Passed    0.82 sec
+      Start  4: test_teardown_np2
+ 4/14 Test  #4: test_teardown_np2 ................   Passed    0.98 sec
+      Start  5: solver_m1
+ 5/14 Test  #5: solver_m1 ........................   Passed    8.04 sec
+      Start  6: solver_m2
+ 6/14 Test  #6: solver_m2 ........................   Passed   84.80 sec
+      Start  7: solver_m3
+ 7/14 Test  #7: solver_m3 ........................   Passed   59.37 sec
+      Start  8: solver_m4
+ 8/14 Test  #8: solver_m4 ........................   Passed   18.99 sec
+      Start  9: solver_restart
+ 9/14 Test  #9: solver_restart ...................   Passed   78.43 sec
+      Start 10: solver_robustness
+10/14 Test #10: solver_robustness ................   Passed   17.34 sec
+      Start 11: solver_golden
+11/14 Test #11: solver_golden ....................   Passed   12.11 sec
+      Start 12: solver_fftw_plan
+12/14 Test #12: solver_fftw_plan .................   Passed    3.74 sec
+      Start 13: solver_outputs
+13/14 Test #13: solver_outputs ...................   Passed   10.56 sec
+      Start 14: solver_comm_plan
+14/14 Test #14: solver_comm_plan .................   Passed    4.99 sec
+
+100% tests passed out of 14
+
+Total Test time (real) = 302.01 sec

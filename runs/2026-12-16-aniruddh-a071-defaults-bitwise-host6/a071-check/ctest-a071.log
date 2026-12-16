@@ -1,0 +1,105 @@
+Test project ~/bespoke-solvers/results/build-a071
+      Start  1: test_config_np1
+ 1/14 Test  #1: test_config_np1 ..................   Passed    0.89 sec
+      Start  2: test_core_mpi_np2
+ 2/14 Test  #2: test_core_mpi_np2 ................   Passed    0.91 sec
+      Start  3: test_procgrid
+ 3/14 Test  #3: test_procgrid ....................   Passed    0.74 sec
+      Start  4: test_teardown_np2
+ 4/14 Test  #4: test_teardown_np2 ................   Passed    0.90 sec
+      Start  5: solver_m1
+ 5/14 Test  #5: solver_m1 ........................   Passed    8.08 sec
+      Start  6: solver_m2
+ 6/14 Test  #6: solver_m2 ........................   Passed   82.19 sec
+      Start  7: solver_m3
+ 7/14 Test  #7: solver_m3 ........................***Failed   55.17 sec
+PASS  m3-proj-1    ranks=1  (max |div| 2.06e+02 -> 3.00e-13) (max change 8.88e-16)
+PASS  m3-proj-4    ranks=4  (max |div| 2.06e+02 -> 3.00e-13) (max change 8.88e-16)
+PASS  m3-proj-8    ranks=8  (max |div| 2.06e+02 -> 3.00e-13) (max change 8.88e-16)
+PASS  m3-cfl-1     ranks=1  (11.038004 vs 11.038004) (2 dy)
+PASS  m3-cfl-4     ranks=4  (11.038004 vs 11.038004) (2 dy)
+PASS  m3-lam-1     ranks=1  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+PASS  m3-lam-4     ranks=4  (max diff 7.05e-11, 1.58e-11) (error 7.42e-03 -> 1.87e-03, order 1.99)
+FAIL  m3-inv-1     ranks=1  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-1.log)
+FAIL  m3-inv-4     ranks=4  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-4.log)
+FAIL  m3-inv-g-1   ranks=1  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-g-1.log)
+FAIL  m3-inv-g-4   ranks=4  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-g-4.log)
+PASS  m3-dec-1     ranks=1  (3.3e-16)
+PASS  m3-dec-2y    ranks=2  (3.1e-16) (max diff 9.44e-16, max |U| 0.220)
+PASS  m3-dec-2z    ranks=2  (3.3e-16) (max diff 5.00e-16, max |U| 0.220)
+PASS  m3-dec-4     ranks=4  (3.1e-16) (max diff 9.71e-16, max |U| 0.220)
+PASS  m3-dec-6     ranks=6  (3.3e-16) (max diff 1.25e-15, max |U| 0.220)
+PASS  m3-dec-8     ranks=8  (3.9e-16) (max diff 1.19e-15, max |U| 0.220)
+PASS  m3-lastp-1   ranks=1  (3.3e-16) (20 in 20 steps)
+PASS  m3-lastp-4   ranks=4  (3.1e-16) (20 in 20 steps)
+PASS  m3-laste-1   ranks=1  (3.1e-16) (20 in 20 steps)
+PASS  m3-laste-4   ranks=4  (3.1e-16) (20 in 20 steps)
+PASS  m3-lastz-1   ranks=1  (3.1e-16) (20 in 20 steps)
+PASS  m3-lastz-4   ranks=4  (3.3e-16) (20 in 20 steps)
+PASS  m3-drcp-1    ranks=1  (3.1e-16) (max diff 3.89e-16, max |U| 0.220)
+PASS  m3-drcp-4    ranks=4  (3.3e-16) (max diff 9.99e-16, max |U| 0.220)
+PASS  m3-dprc-4    ranks=4  (3.1e-16) (max diff 1.03e-15, max |U| 0.220)
+PASS  m3-dprc-mg-4 ranks=4  (1.2e-15) (max diff 5.34e-15, max |U| 0.220)
+PASS  m3-dtf-1     ranks=1  (3.3e-16) (max diff 8.58e-10, max |U| 0.220)
+PASS  m3-dtf-mg-4  ranks=4  (1.3e-15) (max diff 9.68e-10, max |U| 0.220)
+PASS  m3-dfu-1     ranks=1  (3.3e-16) (max diff 0.00e+00, max |U| 0.220)
+PASS  m3-dfu-mg-4  ranks=4  (1.4e-15) (max diff 5.29e-15, max |U| 0.220)
+PASS  m3-dxz-1     ranks=1  (1.2e-15) (max diff 4.93e-15, max |U| 0.220)
+PASS  m3-dxz-2     ranks=2  (1.2e-15) (max diff 5.37e-15, max |U| 0.220)
+PASS  m3-dxz-6     ranks=6  (1.3e-15) (max diff 5.59e-15, max |U| 0.220)
+PASS  m3-dxz-8     ranks=8  (1.2e-15) (max diff 5.47e-15, max |U| 0.220)
+
+      Start  8: solver_m4
+ 8/14 Test  #8: solver_m4 ........................   Passed   17.06 sec
+      Start  9: solver_restart
+ 9/14 Test  #9: solver_restart ...................***Failed   77.91 sec
+PASS  guess-extrapolated-start ranks=1  (2 steps == previous, bitwise; 3 steps differ)
+PASS  guess-extrapolated-start ranks=4  (2 steps == previous, bitwise; 3 steps differ)
+PASS  restart-fixed         ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999)
+PASS  restart-adaptive      ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.9658697432965875 20 0.35768019605358725)
+PASS  restart-last          ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999)
+PASS  restart-last-adaptive ranks=1  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.9838931105620548 20 0.36007078802669695)
+PASS  restart-fixed         ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999)
+PASS  restart-adaptive      ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.965869743296639 20 0.35768019605360041)
+PASS  restart-last          ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 5.9999999999999982 20 0.29999999999999999)
+PASS  restart-last-adaptive ranks=4  (20 steps == 10 + restart + 10, bitwise; time, steps, dt: 6.9838931105575313 20 0.36007078802432313)
+PASS  projection-fused-fft      ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=1  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-fft      ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg       ranks=4  (fused == separate passes after 12 steps, bitwise)
+PASS  projection-fused-mg-last  ranks=4  (fused == separate passes after 12 steps, bitwise)
+FAIL  wale-simd ranks=1  (restart.bin max |diff| 1.0263533078980203e-11 > 1e-12: ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np1/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np1/off)
+FAIL  wale-simd ranks=4  (restart.bin max |diff| 1.026353394634194e-11 > 1e-12: ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np4/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np4/off)
+PASS  node-blocks ranks=4  (node-block placement == default order after 12 steps, bitwise; 2 node(s) of 2 ranks (virtual, run.node_size); blocks 1 x 1 x 2 per node; off-node neighbour messages per exchange 8 of 16 (50.0 %), MPI's default order 8 (50.0 %))
+PASS  node-blocks ranks=6  (node-block placement == default order after 12 steps, bitwise; 3 node(s) of 2 ranks (virtual, run.node_size); blocks 2 x 1 x 1 per node; off-node neighbour messages per exchange 12 of 24 (50.0 %), MPI's default order 20 (83.3 %))
+FAIL  reductions-fused-mg      ranks=1  (max |diff| 4.4e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: ~/bespoke-solvers/results/build-a071/test-out/restart/red-np1-mg/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/red-np1-mg/off)
+FAIL  reductions-fused-mg      ranks=4  (max |diff| 4.2e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: ~/bespoke-solvers/results/build-a071/test-out/restart/red-np4-mg/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/red-np4-mg/off)
+PASS  reductions-fused-mg-last ranks=4  (fused vs separate after 12 steps: max |diff| 8.1e-15, all-reduces per step 4.71429 -> 3.71429 <= 1e-12; -1 per step)
+PASS  restart-mg-fused-false ranks=1  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-true  ranks=1  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-false ranks=4  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  restart-mg-fused-true  ranks=4  (v7 multigrid keys, mixed: 20 steps == 10 + restart + 10, bitwise)
+PASS  mg-ca-smooth-mg      ranks=1  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 10.2857143 vs 10.2857143)
+PASS  mg-ca-smooth-mg      ranks=4  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 115.285714 vs 127.285714)
+PASS  mg-ca-smooth-mg-last ranks=4  (2-deep == 1-deep ghosts after 12 steps, bitwise; halo exchanges per step 41.2857143 vs 45.2857143)
+
+      Start 10: solver_robustness
+10/14 Test #10: solver_robustness ................   Passed   20.62 sec
+      Start 11: solver_golden
+11/14 Test #11: solver_golden ....................   Passed   13.65 sec
+      Start 12: solver_fftw_plan
+12/14 Test #12: solver_fftw_plan .................   Passed    4.19 sec
+      Start 13: solver_outputs
+13/14 Test #13: solver_outputs ...................   Passed   11.11 sec
+      Start 14: solver_comm_plan
+14/14 Test #14: solver_comm_plan .................   Passed    5.37 sec
+
+86% tests passed, 2 tests failed out of 14
+
+Total Test time (real) = 298.80 sec
+
+The following tests FAILED:
+	  7 - solver_m3 (Failed)
+	  9 - solver_restart (Failed)
+Errors while running CTest

@@ -1,0 +1,43 @@
+== 020-P-a071-check3 slot P start 2026-12-16T07:29:46Z load 39.19 other_users_cpu% 3747
+== start 2026-12-16T07:29:47Z load 39.19 37.61 33.41 slot P cpus 0-9,20-29
+rank 0 cpus 0,20
+rank 1 cpus 1,21
+rank 2 cpus 2,22
+rank 3 cpus 3,23
+test flags: --map-by pe-list=0,1,2,3,4,5,6,7:ordered:OVERSUBSCRIBE
+a071c: 9a52730 solver(case): restart check compares precision keys with true/false as 1/0 (A-071)
+build a071c ok 07:30:10
+main-a071c: f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl
+build main-a071c ok 07:30:34
+== ctest a071c 2026-12-16T07:30:34Z
+ctest a071c rc=0
+100% tests passed out of 14
+== bitwise 2026-12-16T07:35:37Z
+restart.bin 60x50x48 40 steps proof np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps proof np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 4: branch vs main IDENTICAL (4608000 bytes)
+proof: precision momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1
+proof: precision momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+off: precision momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false
+off: precision momentum.fused_stage=0 momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=0
+proof a071c {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+proof main-a071c {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off a071c {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off main-a071c {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+[     0.012s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.012s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.012s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.015s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+== done 2026-12-16T07:36:07Z load 40.26 37.83 34.91
+== restart warning 2026-12-16T07:36:07Z
+cont v9keys-to-defaults (build-a071c, from run-main-a071c-v9-np4): no warning, expected no warning PASS
+cont defaults-to-v9keys (build-a071c, from run-a071c-proof-np4): no warning, expected no warning PASS
+cont off-to-defaults (build-a071c, from run-a071c-off-np4): WARNS, expected WARNS PASS
+[     0.023s r0 WARN ] restart written with precision keys [momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false], this run uses [momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg
+cont v9keys-to-defaults-before-fix (build-a071b, from run-main-a071c-v9-np4): WARNS, expected WARNS PASS
+[     0.027s r0 WARN ] restart written with precision keys [momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true], this run uses [momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg
+== done 2026-12-16T07:36:14Z load 40.46 37.95 34.98
+== 020-P-a071-check3 end 2026-12-16T07:36:14Z rc=0

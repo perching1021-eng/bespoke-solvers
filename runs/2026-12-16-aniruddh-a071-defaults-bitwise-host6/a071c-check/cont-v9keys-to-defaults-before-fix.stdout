@@ -1,0 +1,19 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=4 threads/rank=1 config=(none) out=~/bespoke-solvers/results/a071c-check/cont-v9keys-to-defaults-before-fix
+[     0.000s r0 INFO ] process grid auto: 1 x 4 x 1, model 8.01e+03 us/step (latency 66 + bandwidth 7.94e+03); MPI default 1 x 2 x 2: valid, 9.84e+03 us/step
+[     0.001s r0 INFO ] node placement: 1 node(s) of 4 ranks (shared memory); blocks 1 x 4 x 1 per node; off-node neighbour messages per exchange 0 of 6 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.016s r0 INFO ] FFTW plans: estimate in 0.008 s (max over ranks); wisdom (none): 0 bytes read, 0 written
+[     0.016s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.016s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.016s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.016s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.016s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.016s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.016s r0 INFO ] channel395: mesh 60x50x48, ranks 4 (process grid 1x4x1), dt 0.3, LES WALE, init restart:~/bespoke-solvers/results/a071c-check/run-main-a071c-v9-np4/restart.bin
+[     0.027s r0 WARN ] restart written with precision keys [momentum.fused_stage=true momentum.reciprocal=true momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true], this run uses [momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1]: not a bitwise continuation
+[     0.027s r0 WARN ] restart written by f2e2835a95, this build is 4deea94aff
+[     0.027s r0 INFO ] restart ~/bespoke-solvers/results/a071c-check/run-main-a071c-v9-np4/restart.bin: header checked (mesh, grid, checksum 09261eeb1abf2992); written on decomp 1 1 4
+[     0.029s r0 INFO ] initial: bulk 0.133500  max|div| 1.15e-04  rms|div| 1.60e-05  CFL 1.143
+[     0.029s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     0.865s r0 INFO ]       85      23.24  1.051  0.1335000  8.0059e-06  0.002829  0.002843  5.55e-16  1.41e-16    18.58
+[     0.885s r0 INFO ] time per step 19.025 ms over 45 measured steps (max over ranks); per step, rank 0: 10.0 halo exchanges, 50.2 messages, 1039.0 kB; 12.0 all-to-alls (1313.3 kB); 3.1 global reductions (incl. logging)
+[     0.886s r0 INFO ] done in 0.886 s; wrote ~/bespoke-solvers/results/a071c-check/cont-v9keys-to-defaults-before-fix/run.json

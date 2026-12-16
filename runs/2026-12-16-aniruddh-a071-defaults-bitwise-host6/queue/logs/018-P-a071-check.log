@@ -1,0 +1,45 @@
+== 018-P-a071-check slot P start 2026-12-16T07:13:45Z load 39.09 other_users_cpu% 3685
+== start 2026-12-16T07:13:46Z load 39.09 33.34 25.65 slot P cpus 0-9,20-29
+rank 0 cpus 0,20
+rank 1 cpus 1,21
+rank 2 cpus 2,22
+rank 3 cpus 3,23
+test flags: --map-by pe-list=0,1,2,3,4,5,6,7:ordered:OVERSUBSCRIBE
+a071: bc7667e solver(case): projection.reciprocal, momentum.tendency_fp32 and momentum.fused_stage default true (A-071, Anirud
+build a071 ok 07:14:09
+main-a071: f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl
+build main-a071 ok 07:14:31
+== ctest a071 2026-12-16T07:14:31Z
+ctest a071 rc=8
+ 7/14 Test  #7: solver_m3 ........................***Failed   55.17 sec
+ 9/14 Test  #9: solver_restart ...................***Failed   77.91 sec
+86% tests passed, 2 tests failed out of 14
+FAIL  m3-inv-1     ranks=1  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-1.log)
+FAIL  m3-inv-4     ranks=4  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-4.log)
+FAIL  m3-inv-g-1   ranks=1  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-g-1.log)
+FAIL  m3-inv-g-4   ranks=4  (rc=1, see ~/bespoke-solvers/results/build-a071/test-out/m3-inv-g-4.log)
+FAIL  reductions-fused-mg      ranks=1  (max |diff| 4.4e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: ~/bespoke-solvers/results/build-a071/test-out/restart/red-np1-mg/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/red-np1-mg/off)
+FAIL  reductions-fused-mg      ranks=4  (max |diff| 4.2e-12, all-reduces per step 6.71429 -> 3.71429; want <= 1e-12 and -3 per step: ~/bespoke-solvers/results/build-a071/test-out/restart/red-np4-mg/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/red-np4-mg/off)
+FAIL  wale-simd ranks=1  (restart.bin max |diff| 1.0263533078980203e-11 > 1e-12: ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np1/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np1/off)
+FAIL  wale-simd ranks=4  (restart.bin max |diff| 1.026353394634194e-11 > 1e-12: ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np4/on vs ~/bespoke-solvers/results/build-a071/test-out/restart/wale-np4/off)
+== bitwise 2026-12-16T07:19:30Z
+restart.bin 60x50x48 40 steps proof np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps proof np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 4: branch vs main IDENTICAL (4608000 bytes)
+proof: precision momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1
+proof: precision momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+off: precision momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false
+off: precision momentum.fused_stage=0 momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=0
+proof a071 {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+proof main-a071 {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off a071 {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off main-a071 {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+[     0.022s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.022s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.022s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.022s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+== done 2026-12-16T07:19:59Z load 39.25 35.79 29.34
+== 018-P-a071-check end 2026-12-16T07:19:59Z rc=0

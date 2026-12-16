@@ -1,0 +1,4 @@
+rank 0 cpus 0,20
+rank 1 cpus 1,21
+rank 2 cpus 2,22
+rank 3 cpus 3,23

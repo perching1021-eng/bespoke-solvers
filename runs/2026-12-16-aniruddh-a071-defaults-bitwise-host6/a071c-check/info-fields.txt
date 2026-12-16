@@ -1,0 +1,16 @@
+run-a071c-off-np1/run.json {'projection_reciprocal': 'false', 'momentum_fused_stage': 'false', 'momentum_tendency_fp32': 'false', 'momentum_reciprocal': 'true'}
+run-a071c-off-np4/run.json {'projection_reciprocal': 'false', 'momentum_fused_stage': 'false', 'momentum_tendency_fp32': 'false', 'momentum_reciprocal': 'true'}
+run-a071c-proof-np1/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-a071c-proof-np4/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-a071c-v9-np1/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-a071c-v9-np4/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-main-a071c-off-np1/run.json {'projection_reciprocal': None, 'momentum_fused_stage': None, 'momentum_tendency_fp32': None, 'momentum_reciprocal': 'true'}
+run-main-a071c-off-np4/run.json {'projection_reciprocal': None, 'momentum_fused_stage': None, 'momentum_tendency_fp32': None, 'momentum_reciprocal': 'true'}
+run-main-a071c-proof-np1/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-main-a071c-proof-np4/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-main-a071c-v9-np1/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+run-main-a071c-v9-np4/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+cont-defaults-to-v9keys/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+cont-off-to-defaults/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+cont-v9keys-to-defaults/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}
+cont-v9keys-to-defaults-before-fix/run.json {'projection_reciprocal': 'true', 'momentum_fused_stage': 'true', 'momentum_tendency_fp32': 'true', 'momentum_reciprocal': 'true'}

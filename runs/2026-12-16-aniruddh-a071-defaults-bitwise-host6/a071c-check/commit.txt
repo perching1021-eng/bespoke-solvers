@@ -1,0 +1,2 @@
+a071c: 9a52730 solver(case): restart check compares precision keys with true/false as 1/0 (A-071)
+main-a071c: f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl

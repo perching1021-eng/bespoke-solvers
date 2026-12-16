@@ -1,0 +1,35 @@
+== 019-P-a071-check2 slot P start 2026-12-16T07:20:05Z load 39.23 other_users_cpu% 3866
+== start 2026-12-16T07:20:06Z load 39.23 35.85 29.39 slot P cpus 0-9,20-29
+rank 0 cpus 0,20
+rank 1 cpus 1,21
+rank 2 cpus 2,22
+rank 3 cpus 3,23
+test flags: --map-by pe-list=0,1,2,3,4,5,6,7:ordered:OVERSUBSCRIBE
+a071b: 4deea94 solver(case), tests, docs: A-071 follow-up: FP64-property checks pin momentum.tendency_fp32=false (inviscid mome
+build a071b ok 07:20:29
+main-a071b: f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl
+build main-a071b ok 07:20:52
+== ctest a071b 2026-12-16T07:20:52Z
+ctest a071b rc=0
+100% tests passed out of 14
+== bitwise 2026-12-16T07:25:54Z
+restart.bin 60x50x48 40 steps proof np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps proof np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps off np 4: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 1: branch vs main IDENTICAL (4608000 bytes)
+restart.bin 60x50x48 40 steps v9 np 4: branch vs main IDENTICAL (4608000 bytes)
+proof: precision momentum.fused_stage=1 momentum.reciprocal=1 momentum.tendency_fp32=1 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=1
+proof: precision momentum.fused_stage=true momentum.reciprocal=1 momentum.tendency_fp32=true poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=true
+off: precision momentum.fused_stage=false momentum.reciprocal=1 momentum.tendency_fp32=false poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=false
+off: precision momentum.fused_stage=0 momentum.reciprocal=1 momentum.tendency_fp32=0 poisson.mg_e1_fp32=1 poisson.mg_fp64_shift=1.52588e-05 poisson.mg_precision=mixed projection.reciprocal=0
+proof a071b {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+proof main-a071b {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off a071b {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+off main-a071b {'projection_reciprocal': None, 'momentum_tendency_fp32': None, 'momentum_fused_stage': None, 'momentum_reciprocal': None}
+[     0.016s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.016s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.016s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.016s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+== done 2026-12-16T07:26:22Z load 34.07 36.02 31.98
+== 019-P-a071-check2 end 2026-12-16T07:26:22Z rc=0
