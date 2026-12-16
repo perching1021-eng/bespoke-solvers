@@ -714,7 +714,7 @@ fluctuation error from the wall-shear error:
   network (O-002).
 - **At scale on the headline mesh and configuration (v11b):** done 16 Dec (§4, `o017-layout-projection-v11b`, PROJECTED). Open: ours'
   multigrid bytes at np 64 are ×1.136 the refitted model and the residual grows with np (the sensitivity row brackets it; the
-  under-count at $10^5$–$10^6$ may be larger); b32 and b36 time bimodally on lab-4 (excluded by the spread rule, not diagnosed).
+  under-count at $10^5$–$10^6$ may be larger); b32 and b36 exceeded the spread rule on lab-4 and were excluded (b36 bimodal, not diagnosed).
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
 - **Strong dip at $10^4$–$10^5$ (v8b):** explained by block shape (A-027); v8c is primary; its condition (the auto grid picks sized blocks) is met by A-028 (§4).
   - Symmetric pimpleFoam check: done at $10^4$ (1.17 with a like-for-like pimpleFoam point, against the published 1.06; `o017-v8c-ofcal-lab-12900k`). $10^5$ needs a mesh smaller than stock at np 4, which tiling cannot make.
