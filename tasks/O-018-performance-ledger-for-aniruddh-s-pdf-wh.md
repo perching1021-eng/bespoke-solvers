@@ -67,3 +67,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-15 10:24 UTC aniruddh: 10:25 UTC: ledger current for the 10:30 deadline: #208 (host6 blocked), #210 (host6 series running under accept-and-filter; attribution fixed) merged. Will add the host6 card row when job 013 ends (~16:00 UTC).
 - 2026-12-16 02:09 UTC aniruddh: 16 Dec 02:2x UTC: #211 merged (docs only, author-merged after CI green): §1 host6 card row + gap bullet result (CLAIMABLE [NOT REPLICATED] 9.38x at x16 np 16 on the np 1-16 card; registered np-18 card NOT CLAIMABLE; deviation disclosed)
 - 2026-12-16 02:09 UTC aniruddh: Correction to the previous note: #211 merged at 02:09 UTC 16 Dec, not 02:2x.
+- 2026-12-16 09:08 UTC aniruddh: 09:08 UTC: #216 (docs-only): v11b in §0, §4 row + Decision B, D3 = #215, gaps, header. Merge after orch's read of the v11b record or at 10:15 UTC, for the 10:30 deadline.
