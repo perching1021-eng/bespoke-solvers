@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN REQUEST: release host6 final points now (partial record, score.py NOT CLAIMABLE, per-point table + efficiencies + prediction hits); log first-read time; 017 unchanged
 sent: 2026-12-16 01:40 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 01:41 UTC
 ---
 
 **Context.** Aniruddh (~02:00 UTC 16 Dec) asks for the host6 results that are final now, for today's report. Up to now nobody has read a time, which was right while rules could still change.
