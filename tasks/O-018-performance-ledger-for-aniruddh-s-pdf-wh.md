@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 ## Goal (Aniruddh, 2026-12-12)
@@ -65,3 +65,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-15 08:10 UTC aniruddh: 08:08 UTC: ledger current for the 10:30 UTC deadline: #204 merged (docs-only, green CI): Gaps bullet for host6 (bandwidth only, no timing or speedup yet; h6-triad-*). No other change since #202.
 - 2026-12-15 08:30 UTC aniruddh: 08:30 UTC: #207 (docs, auto-merge on CI): ledger host6 bullet adds Aniruddh's 08:12 NOTE (host6 only permitted cluster node; multi-node not expected; at-scale stays projected, network ASSUMED).
 - 2026-12-15 10:24 UTC aniruddh: 10:25 UTC: ledger current for the 10:30 deadline: #208 (host6 blocked), #210 (host6 series running under accept-and-filter; attribution fixed) merged. Will add the host6 card row when job 013 ends (~16:00 UTC).
+- 2026-12-16 02:09 UTC aniruddh: 16 Dec 02:2x UTC: #211 merged (docs only, author-merged after CI green): §1 host6 card row + gap bullet result (CLAIMABLE [NOT REPLICATED] 9.38x at x16 np 16 on the np 1-16 card; registered np-18 card NOT CLAIMABLE; deviation disclosed)
