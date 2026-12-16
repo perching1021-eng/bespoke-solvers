@@ -47,13 +47,15 @@ struct Params {
     bool momentumReciprocal = true;                        // momentum.reciprocal (A-049; default since 2026-12-14, the v8 headline's
                                                            // setting; false restores the divisions): rhs multiplies by reciprocals of
                                                            // the row-invariant lengths instead of dividing (rounding-level)
-    bool projectionReciprocal = false;                     // projection.reciprocal (A-050, opt-in): the same for the divergence,
-                                                           // the correction and the RK update's pressure gradient (rounding-level)
-    bool tendencyFp32 = false;                             // momentum.tendency_fp32 (A-046, opt-in): the RK tendencies (Rnew, Rold)
-                                                           // stored in FP32; the arithmetic stays FP64 (6e-8 relative error per
+    // A-071: the next three are default since 2026-12-16 (Aniruddh's decision; the v9 headline's setting, validated by
+    // scorecard-v9-d1-levers-ofhyg-a2 and a063-regate-v9keys). `=false` restores the path before, bitwise.
+    bool projectionReciprocal = true;                      // projection.reciprocal (A-050): the same for the divergence, the
+                                                           // correction and the RK update's pressure gradient (rounding-level)
+    bool tendencyFp32 = true;                              // momentum.tendency_fp32 (A-046): the RK tendencies (Rnew, Rold) stored
+                                                           // in FP32; the arithmetic stays FP64 (6e-8 relative error per
                                                            // increment); 48 of momentum's ~184 B per cell-stage fewer (A-046 record)
-    bool fusedStage = false;                               // momentum.fused_stage (A-051, opt-in): rhs and the RK update in one sweep
-                                                           // over k planes, R written in place (FP64: the same expressions)
+    bool fusedStage = true;                                // momentum.fused_stage (A-051): rhs and the RK update in one sweep over
+                                                           // k planes, R written in place (FP64: the same expressions)
 };
 
 // Wall-clock seconds spent in the parts of a step (this rank), for profiling.

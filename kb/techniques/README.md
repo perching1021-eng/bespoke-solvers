@@ -22,7 +22,7 @@ Add new cards to the index below.
 | [process-grid-autotune](process-grid-autotune.md) | 5 | technique | claimed (cuDecomp, 2DECOMP&FFT docs) |
 | [alltoallw-subarray-transpose](alltoallw-subarray-transpose.md) | 4, 5 | technique | claimed (Dalcin et al. 2019) |
 | [overlap-transpose-fft](overlap-transpose-fft.md) | 5, 6 | technique | claimed (FLUPS, CROFT) |
-| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | verified: adopted opt-in (A-051, `momentum.fused_stage`: x16 np 4 step −9.0 % FP64 bitwise, −5.3 % on FP32 tendencies; predictions missed slow); A-005 had rejected it while compute-bound |
+| [fused-rk-stage-kernel](fused-rk-stage-kernel.md) | 4 | technique | verified: adopted, default since 2026-12-16 (A-071; A-051, `momentum.fused_stage`: x16 np 4 step −9.0 % FP64 bitwise, −5.3 % on FP32 tendencies; predictions missed slow); A-005 had rejected it while compute-bound |
 | [temporal-blocking-across-rk-stages](temporal-blocking-across-rk-stages.md) | 4 | anti-pattern | structural (global pressure solve per stage) |
 | [cfl-limited-time-step](cfl-limited-time-step.md) | 3 | technique | verified (A-006: $\Delta t$ 0.3 at unchanged accuracy; CaNS `chkdt` read) |
 | [pressure-once-per-rk-step](pressure-once-per-rk-step.md) | 3, 2 | technique | claimed (Le & Moin 1991; Sanderse & Koren 2012) |

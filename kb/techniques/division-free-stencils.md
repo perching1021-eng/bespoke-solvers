@@ -6,7 +6,7 @@
   reading `channel_rhs.cpp`
 - **Novelty:** established (a textbook optimisation; `-ffast-math`/`-freciprocal-math` do it globally), but **our idea** as the explanation
   of A-005's "compute-bound" momentum kernel
-- **Status:** **adopted opt-in** (A-049, #151; accuracy n = 3 survives); A-050 extends it (**adopted opt-in**, #155; accuracy n = 3 survives). A-049's timing **passes** its bar (`momentum` −64.7 %, step −22.3 % on C1 np 4, record
+- **Status:** **adopted, default** (A-049, #151, default since 2026-12-14; accuracy n = 3 survives); A-050 extends it (**adopted, default since 2026-12-16**, #155 and A-071; accuracy n = 3 survives). A-049's timing **passes** its bar (`momentum` −64.7 %, step −22.3 % on C1 np 4, record
   `a049-division-free-momentum`); opt-in key `momentum.reciprocal` in PR #151; accuracy judged by the v8 D1 candidate's gates (key on)
 - **Predicted gain for channel395:** cost per cell-step. `momentum` −50 to −75 %, step −18 to −26 % on the v7 mesh (C1 np 4), headline
   cost factor ×1.22–1.35 if accuracy holds (rounding-level change, so it should). At scale it acts on the compute share of ours' step
