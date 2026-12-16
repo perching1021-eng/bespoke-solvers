@@ -149,6 +149,7 @@ is **based on v7's mesh (40×50×48) and its calibration**, computed before the 
 | v8 vs tuned OpenFOAM, primary rule (`scorecard-v8-candidate-d1-recip-vs-tuned`) | 60×50×48 / 40×50×30 | CLAIMABLE; disagreement 1 %; d1 thermal WARNs | x16, np 4, 8.90× (d1), 8.99× (lab-4) vs tuned | its `card.txt` §3 | as v8 |
 | tuned **S1** (C4 = D\* + pFinal relTol 0.05; the A-009 precedent rule; the meaningful tuned reading, §0), d1 and lab-4 (`scorecard-v7-vs-tunedof-s1-c4`; v8: `scorecard-v8cand-vs-tunedof-s1-c4`) | 40×50×48 (v8: 60×50×48) / 40×50×30 | CLAIMABLE; disagreement 4 % (v8 1 %); d1 thermal WARNs only | x16, np 4, v7 11.66× / 12.10×; **v8 7.26× / 7.34×** vs tuned S1 | `card.txt` §3 of each | as v7 / v8 (OF records `item2-oftuned-series-c4-d1` / `-m4`; paired C4/fair 0.794 / 0.797) |
 | tuned **S2** (C8 = D\* + nCorrectors 1; the point-estimate rule), d1 and lab-4 (`scorecard-v7-vs-tunedof-s2-c8`; v8: `scorecard-v8cand-vs-tunedof-s2-c8`) | 40×50×48 (v8: 60×50×48) / 40×50×30 | CLAIMABLE; disagreement 4 % (v8 1 %); d1 thermal WARNs only | x16, np 4, v7 12.24× / 12.67×; v8 7.61× / 7.69× vs tuned S2 | `card.txt` §3 of each | as v7 / v8 (OF records `item2-oftuned-series-c8-d1` / `-m4`; paired C8/fair 0.834 / 0.833) |
+| host6, 2-package scaling (A-068): v9 configuration (a063 keys, `NODE` grid model) vs fair-timing OpenFOAM at np 1, 2, 4, 8 and 16 on 2× Xeon Silver 4410T, shared with another user's service. Pre-registered with addenda 1–4 (accept and filter: an unclean point is re-timed at most twice, then FAILED). **Card scope np 1–16 by Aniruddh's decision (orch 01:42 UTC 16 Dec), taken after the registered headline x16 np 18 FAILED rule (b) for both codes, a disclosed deviation.** Scored 2026-12-16 against spec 559e65a1eaf3 (`scorecard-h6-v9keys-ofhyg-card-np1-16`) | 60×50×48 / 40×50×30 | **CLAIMABLE [NOT REPLICATED: 1 machine; quote as single-machine]** for the np 1–16 card. **The registered card (headline x16 np 18) is NOT CLAIMABLE** (addendum 1): package 0's own heat raised its throttle count in np-18 rounds, with no co-tenant involved. OF x4 np 16 is FAILED (rule b), kept in the card and disclosed. score.py's 13 thermal WARNs are per series; checked per point, the kept points are CLEAN on rule (b) except OF x4 np 16, and every kept spread is ≤ 3.72 %. Controls +0.75 % and +0.49 % | **x16, np 16, 9.38× (host6)**: single machine, scope chosen after the failure. Per size over np 1–16: stock 7.12 → 4.82 (ours' efficiency at np 16 is 0.26 against OF's 0.38), x4 8.36–8.54, x16 9.38–11.20 (efficiency at np 16: 0.50 ours, 0.53 OF) | `h6-scaling/table-card.txt` (with Δt, cost, efficiency, predictions); `scorecard-h6-v9keys-ofhyg-card-np1-16/card.txt` §3 | PASS / PASS / PASS / PASS (a063's gates) |
 
 **Scorecard v2 per point** (CLAIMABLE, single machine d1; `scorecard-v2-o014/card.txt` §3). Ours at $\Delta t$ 0.174 (mean CFL-limited step of the
 accuracy run), pimpleFoam at 0.2:
@@ -674,18 +675,19 @@ fluctuation error from the wall-shear error:
   (`aniruddh-lab-xeon4410t-1`), for scaling across 2 packages (A-068). So far only its memory bandwidth is measured: 45.4 GB/s on one
   package and 83.2 GB/s on both. Only 2 of its 8 DDR5 channels per package are populated (`h6-triad-s0`, `h6-triad-2s`, and
   `h6-triad-s1curve` for package 1 at 1–8 ranks). OpenFOAM v2606 is built there, and both codes run at every size (untimed checks).
-  **No timing and no speedup from host6 yet.** The scaling series for both codes is pre-registered with orch and **running since
-  09:43 UTC, 15 Dec** (A-068, about 6 h). It was briefly blocked at 09:35 for two reasons:
-  - **Package 1 can't be kept clean.** Another user's service keeps one thread busy, and the kernel moves it anywhere on package 1:
-    cores 14, then 16, then the second hardware thread of a core one of our ranks was on (check job `015`). Orch's condition was not
-    to touch that core.
-  - **Package 0 runs hot.** Check job `016` read 86–88 °C at 1 rank and 89–95 °C at 8 ranks within a minute, against its 92 °C
-    `temp1_max`. Package 1 stays at about 50 °C.
-  - **Aniruddh decided "accept and filter"** (about 09:50 UTC). The series runs as registered. A repeat where the service shares a
-    core with a rank, or where a package throttles, is unclean: it is re-timed at most twice, then reported FAILED, never dropped.
-    If the headline point (x16 at 18 ranks) fails this way, the card is NOT CLAIMABLE.
+  **Result (16 Dec; §1 row `scorecard-h6-v9keys-ofhyg-card-np1-16`, record `h6-scaling`):** jobs 013 and 017 ran 09:43 UTC 15 Dec to
+  01:57 UTC 16 Dec under Aniruddh's "accept and filter" rule: another user's service and sweeps share the node, and an unclean
+  repeat is re-timed at most twice, then FAILED, never dropped.
+  - **The registered headline, x16 at 18 ranks, FAILED for both codes**, so the registered card is NOT CLAIMABLE. Package 0, with 10
+    ranks, throttled in 2–3 of 5 np-18 repeats in the main round (88–93 °C) and in all 5 in each back-to-back re-time round
+    (99–100 °C), on a quiet node: its own heat, not a co-tenant.
+  - **Aniruddh then limited the card to np 1–16** (orch 01:42 UTC 16 Dec), a deviation disclosed on the card. score.py on it:
+    CLAIMABLE [NOT REPLICATED], **9.38× at x16 np 16**, single machine. OF x4 np 16 is FAILED and disclosed.
+  - The ratio grows with size (stock 4.8–7.1, x4 8.4–8.5, x16 9.4–11.2). At stock it falls with np because ours' small grid scales
+    worse than pimpleFoam on this node.
+  - These records carry no `--mpicount` profile, so they do not feed the large-$p$ projection.
   host6 is the only cluster node we may use; multi-node access is not expected (Aniruddh, 15 Dec, via orch). So host6 measures scaling
-  inside one node (up to 18 ranks over 2 packages), and every at-scale number in this ledger stays a projection with an ASSUMED
+  inside one node (18 ranks measured, 16 on the card, over 2 packages), and every at-scale number in this ledger stays a projection with an ASSUMED
   network (O-002).
 - **At scale on the headline mesh and configuration (v11b):** later. v11 is on v7's mesh and calibration; D1 with v9's levers needs a lab calibration on its blocks with v10's
   recipe (pre-registered separately, after v9's lab time).
