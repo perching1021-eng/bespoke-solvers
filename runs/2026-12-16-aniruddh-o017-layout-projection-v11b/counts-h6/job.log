@@ -1,0 +1,35 @@
+== start 2026-12-16T07:36:27Z load 40.24 37.99 35.02 slot P cpus 0-9,20-29
+f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl
+build ok 07:36:50
+rank 0 cpus 0-9,20-29
+rank 1 cpus 0-9,20-29
+rank 2 cpus 0-9,20-29
+rank 3 cpus 0-9,20-29
+flags: --map-by :OVERSUBSCRIBE --bind-to none taskset -c 0-9,20-29
+c2 np 4 done 07:37:02
+c2 np 16 done 07:37:19
+c2 np 64 done 07:37:45
+c1 np 4 done 07:37:54
+c1 np 16 done 07:38:09
+c1 np 64 done 07:38:28
+ours D1 x16 240x50x192, v9 keys + the three keys, main f2e2835a, forced q x q; per rank per step = (22-step - 12-step)/10
+MG per cycle = (c2 - c1)/3; MG per step (2 cycles x 3 solves) = 2 (c2 - c1); non-MG = 2 c1 - c2
+np  4 c2: Isend min/mean/max   628.0   706.0   784.0  Isend bytes mean/max     9793100     9974300  Allreduce  7.00  Gather 12.00  Scatter 12.00  Irecv   784.0  Send   0.0  Recv   0.0  collectives(mean)  25.00
+np  4 c1: Isend min/mean/max   328.0   367.0   406.0  Isend bytes mean/max     6694070     6784630  Allreduce  7.00  Gather  6.00  Scatter  6.00  Irecv   406.0  Send   0.0  Recv   0.0  collectives(mean)  16.00
+np  4 mean         : MG sends per step   678.0 (per cycle 113.00)  non-MG sends   28.0
+np  4 max (busiest): MG sends per step   756.0 (per cycle 126.00)  non-MG sends   28.0
+np  4 bytes mean: MG bytes per step     6198060  non-MG bytes     3595040
+np  4 bytes max : MG bytes per step     6379340  non-MG bytes     3594960
+np 16 c2: Isend min/mean/max   484.0   599.5   820.0  Isend bytes mean/max     4961540     5471870  Allreduce  7.00  Gather 24.00  Scatter 24.00  Irecv   820.0  Send   0.0  Recv   0.0  collectives(mean)  29.50
+np 16 c1: Isend min/mean/max   256.0   313.8   424.0  Isend bytes mean/max     3383090     3638240  Allreduce  7.00  Gather 12.00  Scatter 12.00  Irecv   424.0  Send   0.0  Recv   0.0  collectives(mean)  18.25
+np 16 mean         : MG sends per step   571.5 (per cycle  95.25)  non-MG sends   28.0
+np 16 max (busiest): MG sends per step   792.0 (per cycle 132.00)  non-MG sends   28.0
+np 16 bytes mean: MG bytes per step     3156900  non-MG bytes     1804640
+np 16 bytes max : MG bytes per step     3667260  non-MG bytes     1804610
+np 64 c2: Isend min/mean/max   340.0   473.9   844.0  Isend bytes mean/max     2501760     3328640  Allreduce  7.00  Gather 30.00  Scatter 30.00  Irecv   844.0  Send   0.0  Recv   0.0  collectives(mean)  29.12
+np 64 c1: Isend min/mean/max   184.0   250.9   436.0  Isend bytes mean/max     1705600     2119040  Allreduce  7.00  Gather 15.00  Scatter 15.00  Irecv   436.0  Send   0.0  Recv   0.0  collectives(mean)  18.06
+np 64 mean         : MG sends per step   445.9 (per cycle  74.31)  non-MG sends   28.0
+np 64 max (busiest): MG sends per step   816.0 (per cycle 136.00)  non-MG sends   28.0
+np 64 bytes mean: MG bytes per step     1592320  non-MG bytes      909440
+np 64 bytes max : MG bytes per step     2419200  non-MG bytes      909440
+== done 2026-12-16T07:38:28Z load 69.94 47.92 38.88

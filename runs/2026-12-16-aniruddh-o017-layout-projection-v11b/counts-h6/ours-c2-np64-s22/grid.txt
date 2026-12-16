@@ -1,0 +1,4 @@
+[     0.001s r0 INFO ] process grid (multigrid): 8 x 1 x 8, multigrid span 1.16
+[     0.001s r0 WARN ] multigrid span 1.16 > 1.10 on 8 x 1 x 8: the hierarchy's critical-path work is 16 % above a perfect spread (coarse levels on fewer ranks), so the solve scales poorly. Size the r
+[     0.308s r0 INFO ] Poisson: multigrid, levels 240x50x192 > 120x50x96 > [8x1x8 -> 4x1x8 ranks] > 60x50x48 > [4x1x8 -> 2x1x8 ranks] > 30x50x24 > [2x1x8 -> 1x1x4 ranks] > 15x50x12 > [1x1x4 -> 1x1x2 r
+[     0.308s r0 INFO ] channel395: mesh 240x50x192, ranks 64 (process grid 8x1x8), dt adaptive (CFL 1), LES WALE, init laminar

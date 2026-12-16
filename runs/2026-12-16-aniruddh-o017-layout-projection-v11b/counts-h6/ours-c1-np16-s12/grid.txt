@@ -1,0 +1,3 @@
+[     0.015s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.03
+[     0.271s r0 INFO ] Poisson: multigrid, levels 240x50x192 > 120x50x96 > 60x50x48 > [4x1x4 -> 2x1x4 ranks] > 30x50x24 > [2x1x4 -> 1x1x4 ranks] > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -
+[     0.271s r0 INFO ] channel395: mesh 240x50x192, ranks 16 (process grid 4x1x4), dt adaptive (CFL 1), LES WALE, init laminar

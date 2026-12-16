@@ -1,0 +1,1 @@
+f2e2835 docs(ledger): host6 np 18 puts 9 ranks on package 0, not 10 (orch's #211 post-review; checked in all 17 np-18 pl

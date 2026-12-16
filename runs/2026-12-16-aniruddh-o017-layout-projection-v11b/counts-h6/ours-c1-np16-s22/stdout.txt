@@ -1,0 +1,16 @@
+[     0.000s r0 INFO ] ch395 starting: mode=channel395 ranks=16 threads/rank=1 config=(none) out=~/bespoke-solvers/results/v11bcnt-h6/ours-c1-np16-s22/run
+[     0.027s r0 INFO ] process grid (multigrid): 4 x 1 x 4, multigrid span 1.03
+[     0.209s r0 INFO ] node placement: 1 node(s) of 16 ranks (shared memory); blocks 4 x 1 x 4 per node; off-node neighbour messages per exchange 0 of 64 (0.0 %), MPI's default order 0 (0.0 %)
+[     0.361s r0 INFO ] Poisson: multigrid, levels 240x50x192 > 120x50x96 > 60x50x48 > [4x1x4 -> 2x1x4 ranks] > 30x50x24 > [2x1x4 -> 1x1x4 ranks] > 15x50x12 > [1x1x4 -> 1x1x2 ranks] > 5x50x6 > [1x1x2 -> 1x1x1 ranks] > 5x50x3 > 5x50x1; V(2,1) cycles to tol 0 (max 1), aniso 2, cold start, FP32 cycles + FP64 residual (mixed), fused sweeps, fused restriction
+[     0.361s r0 INFO ] Projection: fused passes (poisson.projection_fused)
+[     0.361s r0 INFO ] Projection: reciprocals instead of divisions (projection.reciprocal, A-050)
+[     0.361s r0 INFO ] Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)
+[     0.361s r0 INFO ] Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)
+[     0.361s r0 INFO ] Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)
+[     0.361s r0 INFO ] WALE: rows, omp simd (sgs.wale_simd)
+[     0.361s r0 INFO ] channel395: mesh 240x50x192, ranks 16 (process grid 4x1x4), dt adaptive (CFL 1), LES WALE, init laminar
+[     0.723s r0 INFO ] initial: bulk 0.133500  max|div| 1.35e-01  rms|div| 1.49e-02  CFL 1.322
+[     0.723s r0 INFO ]     step       time    CFL       bulk       force    utau_f    utau_w  max|div|  rms|div|  ms/step
+[     6.560s r0 INFO ]       22       5.02  0.998  0.1335000  7.8626e-06  0.002804  0.002817  6.95e-04  6.74e-05   265.30
+[     7.266s r0 INFO ] time per step 274.943 ms over 20 measured steps (max over ranks); per step, rank 0: 127.1 halo exchanges, 448.4 messages, 3862.7 kB; 0.0 all-to-alls (0.0 kB); 7.2 global reductions (incl. logging)
+[     7.315s r0 INFO ] done in 7.290 s; wrote ~/bespoke-solvers/results/v11bcnt-h6/ours-c1-np16-s22/run/run.json
