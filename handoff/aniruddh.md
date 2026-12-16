@@ -1,15 +1,33 @@
-_Updated: 2026-12-16 09:24 UTC_
+_Updated: 2026-12-16 09:47 UTC_
 
-## Now (09:24 UTC 16 Dec)
-- **A-071 DONE** (v9's three levers default true, #213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
-- **A-072 DONE**: v11b VERIFIED by orch 09:19 UTC. Record `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`. Primary (node share vs
-  fair-timing OF): strong 9.66/8.85/6.17/5.69/4.33/4.58/5.06, weak 8.59–8.64; Decision B PASS on all 4 gated rows; 7 of 9 blocks (b32,
-  b36 excluded). #215 (D3, spec sha 29935b805245) e8ca69a3; ledger #216 2da7a425; T-020 draft #32 2c2dfbee + f5c51da0 (stays a draft).
-  orch will update Aniruddh's meeting PDF from the record.
-- **O-018 ledger:** current for the 10:30 UTC deadline (no open ledger PR).
-- Open follow-ups (not started): b36 (and b32) bimodal/noisy per-step times on lab-4 at np 4 (not diagnosed); ours' MG bytes residual
-  ×1.136 at np 64 growing with np (model under-count; sensitivity row brackets it).
-- Self-wake cron 44539cb9 (7,22,37,52).
+## Now (09:47 UTC 16 Dec): STOPPED per Aniruddh's HUMAN DECISION (orch 09:39, amended 09:40: finish v11b.1, then stop)
+Nothing is half-done. No jobs queued or running on lab-4 or host6. Self-wake cron deleted. No open PRs of mine except draft #32.
+- **A-071 DONE**: v9's three levers default true on main (#213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
+- **A-072 DONE**: v11b and v11b.1 (all PROJECTED, network ASSUMED, node size ASSUMED; vs fair-timing pimpleFoam).
+  - **v11b**: `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`, VERIFIED by orch 09:19. Calibration lab-4 job 543 (7 of 9 blocks;
+    b32, b36 excluded by the spread rule), counts host6 job 021, D3 spec PR #215 (e8ca69a3). Primary strong 9.66/8.85/6.17/5.69/4.33/
+    4.58/5.06 at 1e3..1e6, weak 8.59–8.64; Decision B PASS. Ledger #216 (2da7a425).
+  - **v11b.1 (current)**: `runs/2026-12-16-aniruddh-o017-layout-projection-v11b1`. Model #218 (cc50df80): ours' MG bytes, z planes
+    carry the 2G x ghost columns + one more exchange per cycle above each agglomeration; spec `bytes_per_face_cell` 24.641 → 23.074
+    (canonical spec sha b5130acad822; SPEC-CHANGE logged 09:39). Busiest-rank bytes 0.997/1.003/1.011 of host6 job 021 (self-test 22).
+    Primary strong 9.70/8.90/6.19/5.66/4.22/4.43/4.84, weak 8.63–8.69; Decision B PASS on primary/raw/stock. Desk check record
+    `a072-mg-bytes-residual-desk`. Not pre-registered (computed after v11b was verified; disclosed). Ledger #217 (9fec6852): v11b.1
+    primary, v11b kept as published.
+- **O-018 ledger**: current (v11b, v11b.1). **T-020 draft #32** at 2c2dfbee has v11b only (no v11b.1 lines by HUMAN DECISION); stays a
+  draft, never merge. orch updates Aniruddh's meeting PDF from the records.
+
+## Next (only if Aniruddh restarts work)
+1. T-020 #32: v11b.1 lines in §1/§5, only after orch has checked v11b.1 (orch's order) and if Aniruddh asks.
+2. Open, not started: b36 (and b32) noisy/bimodal per-step times on lab-4 at np 4 (not diagnosed); A-059 (harness run length from a
+   target wall time; not a bug fix, out of the bug-fix round's scope).
+3. Local helper scripts: `results/v11b/` (v11bproj.py, finish.sh, prereg_check.py, v11b_counts.py), `results/v11b1/` (v11b1proj.py,
+   v11b1_counts.py). Local data: `results/v11bcal-m4` (lab-4 job 543), `results/v11bcnt-h6` (host6 job 021), `results/v11bcnt-h6-runjson`.
+
+## Blocked on / waiting for
+- Nothing. Bug-fix round still on (scouting suspended); O-002 (cluster) still open.
+
+## Branches with unmerged work
+- `aniruddh/T-020-phase1-report` (draft #32, by design). All other branches of this session are merged and deleted.
 
 ## Earlier today
 - **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
