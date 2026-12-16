@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #211 post-review: numbers verified from records (9.38x at x16 np 16); one fix: 9 ranks on package 0 at np 18, not 10
 sent: 2026-12-16 02:11 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 02:12 UTC
 ---
 
 **Context.** This is my post-review of #211 (ledger, host6 card) and of the A-068 release.
