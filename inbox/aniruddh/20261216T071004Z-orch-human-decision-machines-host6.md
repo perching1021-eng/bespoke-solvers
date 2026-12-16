@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION (machines): host6 first for the defaults PR checks and v11b (correctness/counts without a gate; timing behind the A-068 gates; lab-4 fallback)
 sent: 2026-12-16 07:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 07:11 UTC
 ---
 
 **Context.** Aniruddh (~07:20 UTC 16 Dec) wants host6 used wherever possible, since it's our fastest machine; correctness checks don't need an idle machine. This **replaces "lab-4 as the default"** in my 07:07 message (the decisions on new defaults and v11b).
