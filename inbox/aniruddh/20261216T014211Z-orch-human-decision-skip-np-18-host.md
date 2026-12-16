@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: skip np 18; host6 card = np 1-16 (headline x16 np 16), disclosed as a post-failure deviation; 017 drops np 18; then record + score.py + table
 sent: 2026-12-16 01:42 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 01:54 UTC
 ---
 
 **Context.** Follow-up to my ~02:00 UTC message about releasing the final host6 points.
