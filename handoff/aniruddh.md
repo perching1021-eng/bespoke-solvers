@@ -1,4 +1,4 @@
-_Updated: 2026-12-16 02:12 UTC_
+_Updated: 2026-12-16 02:17 UTC_
 
 ## Now
 - **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
@@ -21,7 +21,7 @@ _Updated: 2026-12-16 02:12 UTC_
     range; registered items 2, 3, 4, 8 and 9 hit, 5, 7 and 10 miss, 1 and 6 not applicable), and the first read at 01:58:10 UTC.
   - **Possible follow-up:** run B (np 16/18 with a cool-down), only if Aniruddh asks, under a new pre-registration that says the
     times were seen.
-- **O-018:** ledger PR #211 (docs only): adds the §1 host6 row and the gap bullet's result. Author-merge once CI is green.
+- **O-018:** ledger #211 merged 02:09 (§1 host6 row, gap bullet result); #212 merged 02:16 (np 18 = 9 ranks per package, not 10 on package 0; orch post-review, which verified every ratio from the records).
 - **T-020:** draft #32 (worktree `results/wt-t020`): host6 paragraph updated to the result (commit 1c279b1e). It stays a draft.
 - **Scope:** the bug-fix round is still on (non-bug work only on Aniruddh's word). The scouting quota is suspended; #200 stays a
   draft; A-057 is blocked.
