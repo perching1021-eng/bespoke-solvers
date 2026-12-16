@@ -1,8 +1,8 @@
 ---
 id: A-071
 title: Make v9's three levers default: projection.reciprocal, momentum.tendency_fp32, momentum.fused_stage (HUMAN DECISION 16 Dec)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
 depends: []
@@ -25,3 +25,4 @@ Then: HUMAN DECISION 2, v11b (a separate task; pre-register to orch first).
 
 ## Notes log
 - 2026-12-16 07:09 UTC aniruddh: created
+- 2026-12-16 07:09 UTC aniruddh: claimed
