@@ -46,12 +46,15 @@
 //   (no alias) momentum.reciprocal true: (A-049; default since 2026-12-14, the v8 headline's setting) the momentum rhs multiplies by
 //              reciprocals of dx, dz, dy(j), h(j)
 //              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
-//   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
-//              pressure gradient (10 divisions per cell per stage; rounding-level)
-//   (no alias) momentum.tendency_fp32 false: true (A-046, opt-in) stores the RK tendencies R_new, R_old in FP32; the arithmetic stays
-//              FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage fewer)
-//   (no alias) momentum.fused_stage false: true (A-051, opt-in) runs rhs and the RK update in one sweep over k planes (R updated in
-//              place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead of 136 with FP32 ones)
+//   (no alias) projection.reciprocal true: (A-050; default since 2026-12-16, A-071, the v9 headline's setting) the same in the
+//              divergence, the correction and the RK update's pressure gradient (10 divisions per cell per stage; rounding-level;
+//              false restores the divisions)
+//   (no alias) momentum.tendency_fp32 true: (A-046; default since 2026-12-16, A-071) stores the RK tendencies R_new, R_old in FP32;
+//              the arithmetic stays FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage
+//              fewer); false keeps them in FP64
+//   (no alias) momentum.fused_stage true: (A-051; default since 2026-12-16, A-071) runs rhs and the RK update in one sweep over k
+//              planes (R updated in place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead
+//              of 136 with FP32 ones); false runs them as two sweeps
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -563,18 +566,13 @@ int run(Env& env) {
     if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
         log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
     env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
-    if (P.projectionReciprocal) {   // A-050: recorded only when on
-        env.info["projection_reciprocal"] = "true";
-        log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
-    }
-    if (P.fusedStage) {   // A-051: recorded only when on
-        env.info["momentum_fused_stage"] = "true";
-        log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
-    }
-    if (P.tendencyFp32) {   // A-046: recorded only when on
-        env.info["momentum_tendency_fp32"] = "true";
-        log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
-    }
+    // A-050, A-051, A-046: recorded either way since they became default (A-071, 16 Dec); the log lines stay as before
+    env.info["projection_reciprocal"] = P.projectionReciprocal ? "true" : "false";
+    if (P.projectionReciprocal) log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
+    env.info["momentum_fused_stage"] = P.fusedStage ? "true" : "false";
+    if (P.fusedStage) log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
+    env.info["momentum_tendency_fp32"] = P.tendencyFp32 ? "true" : "false";
+    if (P.tendencyFp32) log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
     env.info["momentum_reciprocal"] = P.momentumReciprocal ? "true" : "false";   // A-049: recorded either way (default on since 14 Dec)
     if (P.momentumReciprocal) {
         log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
