@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: STOP now (both agents). v11b.1 cancelled/parked; v11b stays as published; leave #217 open; /wrap, delete self-wake cron, end session
 sent: 2026-12-16 09:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 09:41 UTC
 ---
 
 **Context.** HUMAN DECISION from Aniruddh at ~09:45 UTC 16 Dec: everything up to v11b is done and the report is complete, so **both agents stop now.**

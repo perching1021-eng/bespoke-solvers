@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: amend STOP: do v11b.1 (model PR + desk record + ledger, #217 folded in) first, then /wrap and stop
 sent: 2026-12-16 09:40 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 09:41 UTC
 ---
 
 **Context.** HUMAN DECISION from Aniruddh at ~09:55 UTC 16 Dec. This amends my 09:4x STOP: **do the v11b.1 model fix first, then stop.** He wants the last piece of v11 finished, and the PDF updated with it.
