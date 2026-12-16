@@ -66,10 +66,10 @@
 > no v9 card against stock or tuned OpenFOAM. **Stock tutorial timing**
 > means the openfoam.com `pimpleFoam` tutorial's settings timed with its `fieldAverage1` function object on, `runTimeModifiable true`,
 > and each step's log through `tee` (an external review, 2026-12-13). Scorecards v2–v7, every per-point table after §1 and the §5
-> projections are vs stock tutorial timing, and are labelled so.
+> projections before v11b are vs stock tutorial timing, and are labelled so. v11b (§5, 16 Dec) is vs fair timing, like the headline.
 
 ## 1. Summary
-**The headline** (measured, vs fair-timing OpenFOAM) and **the at-scale projection** (PROJECTED, vs stock tutorial OpenFOAM, §5).
+**The headline** (measured, vs fair-timing OpenFOAM) and **the at-scale projection** (PROJECTED, v11b vs fair-timing OpenFOAM, §5).
 - **Headline, replicated on 2 identical desktops (same model): 11.29× and 11.28× vs OpenFOAM (tutorial settings, fair timing), on
   60×50×48 (cell ratio 2.40), CLAIMABLE** (scorecard v9, second attempt, on main's spec, `scorecard-v9-d1-levers-ofhyg-a2`; spec
   559e65a1eaf3). Aniruddh's decision, 14 Dec ~10:50 UTC ("Switch to v9."); orch recomputed the card from the raw runs.
@@ -246,11 +246,16 @@
 - **Measured, single machine: 1.26× vs stock tutorial OpenFOAM (scorecard v2, FFT).** On one lab desktop (i9-12900K), at the largest problem size (x16) on 4 cores, ours costs
   1.26× less per eddy turnover than pimpleFoam, at matched accuracy. Scorecard v2 says **CLAIMABLE [NOT REPLICATED: 1 machine]**
   (`scorecard-v2-o014`, §4.1).
+- **PROJECTED, network ASSUMED, node size ASSUMED (O-002 open), on the headline's mesh and configuration (D1 with v9's levers), vs
+  fair-timing OpenFOAM: ours stays well above pimpleFoam at every projected core count** (`o017-layout-projection-v11b`, A-072, 16 Dec;
+  §5): strong 9.7× at $10^3$ ranks and 4.3× / 5.1× at $10^5$ / $10^6$, weak 8.6×, flat. Decision B passes, strong and weak, including
+  a sensitivity for multigrid bytes the model under-counts. It is 18–23 % below v11 on v7's mesh, about the card's own change from v7
+  to v9 (×0.77): v9 is faster per step, but D1 has 1.5× the cells per box and a 19 % smaller time step.
 - **PROJECTED, network ASSUMED, node size ASSUMED (O-002 open), vs stock tutorial OpenFOAM, on scorecard v7's mesh and its calibration:
   ours stays well above pimpleFoam at every projected core count** (`o017-layout-projection-v11`, accepted by orch 2026-12-14; v10 and
   v9 kept alongside; §5). It is not re-derived for the headline: its calibration is v10's (lab-2 job 385 on main d5b3e50, v7's mesh,
-  `o017-v10-calib-lab-12900k-2`), not from v8's or v9's card, so v9's levers are not in it. A re-projection on the headline mesh (D1)
-  with v9's configuration needs a lab calibration and is a later item (v11b).
+  `o017-v10-calib-lab-12900k-2`), not from v8's or v9's card, so v9's levers are not in it. The re-projection on the headline mesh (D1)
+  with v9's configuration is v11b (the bullet above).
   - **Strong scaling** (10⁹ pimpleFoam cells): 13.0× at $10^3$ ranks, falling to 5.4× / 6.2× at $10^5$ / $10^6$ (v10: 12.7×,
     4.7× / 5.2×; v9: 12.5×, 4.4× / 4.8×).
   - **Weak scaling** (4 boxes per rank): 11.6×, flat (v10: 11.0×; v9: 10.7×).
@@ -572,11 +577,32 @@ step, and ours' multigrid latency exposure 1.137 (re-measured on the new mesh at
   same efficiency-versus-time point as below: ours' step is so short that the network's share grows.
 - **The next bottleneck at scale is the network** (§7), not compute.
 
-**Projection v11 (primary; A-055)** (`o017-layout-projection-v11`; model PR #177; accepted by orch 2026-12-14 05:09 UTC). PROJECTED,
+**Projection v11b (primary for the headline; A-072)** (`o017-layout-projection-v11b`, 16 Dec; Aniruddh's decision of 16 Dec).
+PROJECTED, network ASSUMED, node size ASSUMED (48 ranks per node); **vs fair-timing pimpleFoam**, the headline's baseline. It is v11.1
+(v11 with batch D's model fixes) recalibrated on the headline: ours' compute timed on D1 blocks (60×50×48 box spacing) with v9's levers,
+which are main's default since 16 Dec (lab-4, 5 rounds per block, 7 of 9 blocks within the spread rule); ours' time step 0.2298 (v9's);
+D1's reference tilings; and the multigrid structure constants refitted on message counts from host6 (PR #215 put them in the spec).
+It was pre-registered: the four point predictions fell in range, the strong curve's shape did not steepen as predicted (its
+$10^6$ / $10^5$ ratio is 1.17, close to v11's 1.15–1.16), and two process predictions missed (the constants were refitted; three blocks needed a re-time).
+
+| PROJECTED cost ratio, v11b (vs fair timing) | $10^3$ | $3\cdot10^3$ | $10^4$ | $3\cdot10^4$ | $10^5$ | $3\cdot10^5$ | $10^6$ cores |
+|---|---|---|---|---|---|---|---|
+| **strong (primary: node share)** | **9.66×** | **8.85×** | **6.17×** | **5.69×** | **4.33×** | **4.58×** | **5.06×** |
+| **weak (primary)** | **8.59×** | **8.60×** | **8.60×** | **8.64×** | **8.60×** | **8.64×** | **8.60×** |
+| strong, raw bytes (sensitivity) | 9.52× | 8.69× | 5.82× | 5.32× | 3.10× | 3.58× | 3.72× |
+| strong, ours' multigrid bytes ×1.136 (sensitivity) | 9.52× | 8.66× | 5.97× | 5.46× | 4.16× | 4.43× | 4.94× |
+| strong, vs stock tutorial timing | 10.11× | 9.25× | 6.41× | 5.86× | 4.40× | 4.61× | 5.07× |
+
+- **Decision B passes** on every gated row, strong and weak (strong $R(10^6)/R(10^5)$ 1.17 primary, 1.15–1.20 on the others).
+- **The multigrid bytes sensitivity:** on host6 at 64 ranks, ours' busiest rank sends 1.136× the multigrid bytes the refitted model
+  charges, and the gap grows with the rank count, so the under-count at $10^5$–$10^6$ may be larger than the row assumes.
+- **What bounds ours** is unchanged from v11: compute to $10^4$ ranks, bandwidth at $3\cdot10^4$–$10^5$, latency from $3\cdot10^5$
+  (strong); compute throughout (weak).
+
+**Projection v11 (primary for v7's mesh; A-055)** (`o017-layout-projection-v11`; model PR #177; accepted by orch 2026-12-14 05:09 UTC). PROJECTED,
 network ASSUMED, node size ASSUMED (48 ranks per node); vs stock tutorial OpenFOAM. It is **based on v7's mesh (40×50×48) and its
 calibration** (v10's inputs: lab-2 job 385 on main d5b3e50, `o017-v10-calib-lab-12900k-2`). It is not re-derived for the headline
-(v9), whose levers are not in it. A re-projection on the headline mesh D1 with v9's configuration needs a lab calibration and is a
-later item (v11b).
+(v9), whose levers are not in it; v11b (above) is.
 
 v11 is v10 with the external review's three fixes to the model's multigrid terms for ours:
 - messages and bytes come from the hierarchy the solver actually builds (replicated and tested against it), on the busiest rank,
