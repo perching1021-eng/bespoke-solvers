@@ -1,7 +1,7 @@
 ---
 id: A-068
 title: host6 (2-package Xeon, shared): setup, machine file, OpenFOAM build, 2-package scaling pre-registration
-status: claimed
+status: done
 owner: aniruddh
 phase: 1f
 module: bench/machines
@@ -38,3 +38,4 @@ Conditions (orch): no IPs, logins or usernames on coord or in git; don't touch t
 - 2026-12-15 22:39 UTC aniruddh: job 013: headline x16 np 18 FAILED (both codes, rule (b)) after 2 re-times; card will be NOT CLAIMABLE; 013 finishing, then 017 (OF x4 re-times), then postjob/notes/run add/scorecard
 - 2026-12-16 02:04 UTC aniruddh: 02:04 UTC 16 Dec: released. Records runs/2026-12-16-aniruddh-h6-scaling and runs/2026-12-16-aniruddh-scorecard-h6-v9keys-ofhyg-card-np1-16; table + verdict + predictions sent to orch. Left: O-018 ledger row, T-020 bullet.
 - 2026-12-16 02:09 UTC aniruddh: 02:12 UTC 16 Dec: released (records h6-scaling + scorecard-h6-v9keys-ofhyg-card-np1-16; orch msg 02:04; ledger #211 merged 02:09; T-020 draft #32 updated 1c279b1e). Kept claimed until orch has recomputed the table from the raw records (orch 01:42) and Aniruddh decides on run B.
+- 2026-12-16 07:48 UTC aniruddh: claimed -> done -- Done: setup, machine file, OpenFOAM build, 2-package scaling (runs/2026-12-16-aniruddh-h6-scaling; card scorecard-h6-v9keys-ofhyg-card-np1-16 CLAIMABLE [NOT REPLICATED] 9.38x at x16 np 16 per Aniruddh's np 1-16 decision; registered np 18 card NOT CLAIMABLE, disclosed). Ledger #211/#212 merged. host6 stays in use (A-071 checks, A-072 counts) under orch's 07:10 rules.
