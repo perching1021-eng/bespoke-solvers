@@ -1,6 +1,6 @@
-_Updated: 2026-12-16 09:25 UTC_
+_Updated: 2026-12-16 09:24 UTC_
 
-## Now (09:25 UTC 16 Dec)
+## Now (09:24 UTC 16 Dec)
 - **A-071 DONE** (v9's three levers default true, #213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
 - **A-072 DONE**: v11b VERIFIED by orch 09:19 UTC. Record `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`. Primary (node share vs
   fair-timing OF): strong 9.66/8.85/6.17/5.69/4.33/4.58/5.06, weak 8.59–8.64; Decision B PASS on all 4 gated rows; 7 of 9 blocks (b32,
