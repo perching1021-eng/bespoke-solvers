@@ -46,3 +46,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-15 08:17 UTC aniruddh: 08:17 UTC: draft #32 §6: dated host6 update (bandwidth measured h6-triad-*, 2-package scaling pre-registered, not a cluster substitute). Stays a draft.
 - 2026-12-15 08:30 UTC aniruddh: 08:30 UTC: draft #32 §6 (worktree branch, pushed d976b50 + 6dc070e): dated host6 update incl. 'multi-node not expected' (Aniruddh 15 Dec). Stays a draft.
 - 2026-12-16 08:25 UTC aniruddh: 08:24 UTC: draft #32 f5c51da0: the three v9 levers (A-046/A-050/A-051) are main's default since 16 Dec (A-071, #213); summary, §1 config, v9 disclosure 5, 13 Dec levers note and §9 item 10 reworded (opt-in when measured). Stays a draft.
+- 2026-12-16 09:08 UTC aniruddh: 09:08 UTC: draft #32 2c2dfbee: v11b (o017-layout-projection-v11b) in §1 (new at-scale bullet, vs fair timing) and §5 (v11b subsection + table; v11 relabelled primary for v7's mesh). Stays a draft.
