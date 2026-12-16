@@ -1,0 +1,59 @@
+{
+  "thermal_warnings": [
+    "stock/aniruddh-lab-xeon4410t-1/OF: of-stock: package throttle count rose 23471072 -> 23471077 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/ours: ours-x4: package throttle count rose 23471077 -> 23500249 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/ours: ours-x4.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1: package throttle count rose 23748373 -> 24061507 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/ours: ours-x4.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2: package throttle count rose 24998117 -> 24998144 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/OF: of-x4: package throttle count rose 23500273 -> 23659011 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/OF: of-x4.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1: package throttle count rose 25053412 -> 25089320 during the series (heating inside it)",
+    "x4/aniruddh-lab-xeon4410t-1/OF: of-x4.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2: package throttle count rose 25275600 -> 25300128 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/ours: ours-x16: package throttle count rose 24998150 -> 24998177 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/ours: ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1: package throttle count rose 24998187 -> 25010994 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/ours: ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2: package throttle count rose 25022473 -> 25038581 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/OF: of-x16: package throttle count rose 24998177 -> 24998187 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/OF: of-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1: package throttle count rose 25011026 -> 25022465 during the series (heating inside it)",
+    "x16/aniruddh-lab-xeon4410t-1/OF: of-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2: package throttle count rose 25038597 -> 25053406 during the series (heating inside it)"
+  ],
+  "spec_sha": "559e65a1eaf3",
+  "accuracy": "PASS",
+  "holdout": "PASS",
+  "refinement": "PASS",
+  "perf": "PASS",
+  "overall": "PASS",
+  "claimable": true,
+  "replicated": false,
+  "machines": [
+    "aniruddh-lab-xeon4410t-1"
+  ],
+  "speedups": {
+    "stock": {
+      "aniruddh-lab-xeon4410t-1": {
+        "1": 7.1154078305216135,
+        "2": 6.678715853776582,
+        "4": 6.358485457124748,
+        "8": 5.198960495612232,
+        "16": 4.818468571344234
+      }
+    },
+    "x4": {
+      "aniruddh-lab-xeon4410t-1": {
+        "1": 8.539494335955121,
+        "2": 8.355983558911865,
+        "4": 8.38613331999517,
+        "8": 8.50742871672116,
+        "16": 7.462207166002068
+      }
+    },
+    "x16": {
+      "aniruddh-lab-xeon4410t-1": {
+        "1": 9.90996529956926,
+        "2": 10.088898000994503,
+        "4": 10.293914486154655,
+        "8": 11.204306412481575,
+        "16": 9.383905439739028
+      }
+    }
+  },
+  "reasons": [],
+  "projection": {}
+}

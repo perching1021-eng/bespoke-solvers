@@ -1,0 +1,51 @@
+{
+ "_doc": "A-068 host6 2-package scaling (aniruddh-lab-xeon4410t-1, 2x Xeon Silver 4410T, shared with another user's service): jobs 013 + 017 (addendum 4 continuation) on tree 3165bec3, v9a2 keys + NODE grid model, OpenFOAM timing hygiene, pre-registration + addenda 1-4 (accept-and-filter; last re-time stands; h6assemble). CARD SCOPE np 1, 2, 4, 8, 16 by Aniruddh's decision (orch 01:42 UTC 16 Dec), taken after x16 np 18 (both codes) and ours x4 np 18 FAILED rule (b) on package 0's own heat: the pre-registered headline was x16 np 18, so this card's scope was chosen after that failure (a disclosed deviation). np 18 stays in the full records (results/h6-scaling/final), marked FAILED and excluded here (card/ = final/ without np 18, h6card.py). OF x4 np 16 is FAILED (rule b) and stays in the card, disclosed. Accuracy, hold-out, refinement inputs and dt.ours are a063-regate-v9keys' (tree-rule.txt). One machine: NOT REPLICATED. score.py and spec are main's.",
+ "accuracy": {
+  "file": "acc/errors.json",
+  "ours": "ours",
+  "openfoam": "OF"
+ },
+ "holdout": {
+  "chan590": {
+   "file": "h590/errors.json",
+   "ours": "sim"
+  }
+ },
+ "configs": {
+  "main": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-395b/run.json",
+  "holdout_chan590": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-590/run.json"
+ },
+ "refinement": {
+  "file": "ref/errors.json",
+  "refined": "sim",
+  "config": "/home/bespoke/bespoke-solvers/results/a063/conf/D1-395r/run.json"
+ },
+ "dt": {
+  "ours": 0.229784532,
+  "openfoam": 0.2
+ },
+ "perf": {
+  "ours": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/ours-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/ours-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/ours-x16/record/record.json"
+   ]
+  },
+  "openfoam": {
+   "stock": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/of-stock/record/record.json"
+   ],
+   "x4": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/of-x4/record/record.json"
+   ],
+   "x16": [
+    "/home/bespoke/bespoke-solvers/results/h6-scaling/card/of-x16/record/record.json"
+   ]
+  }
+ }
+}

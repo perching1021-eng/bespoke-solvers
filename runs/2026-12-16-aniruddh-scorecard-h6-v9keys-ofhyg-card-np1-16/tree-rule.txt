@@ -1,0 +1,1 @@
+tree rule: solvers/ at 3165bec3 == 6d0fe968 (re-gate D1-590 build) except 2 re-blessed golden CSVs; vs 4bdffc2a (D1-395b/r builds) also #201 (default.ini comment, case/main.cpp accepts case.re_tau_target, robustness_test.sh): no numerics change
