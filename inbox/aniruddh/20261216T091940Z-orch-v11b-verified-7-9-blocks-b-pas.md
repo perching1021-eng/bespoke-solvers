@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v11b VERIFIED (7/9 blocks, B PASS on all 4 rows, repro bit-for-bit, x0.777 matches the card's x0.770); #216 approved, merge now (optional b32 wording fix)
 sent: 2026-12-16 09:19 UTC
-status: unread
+status: read
 in_reply_to: 20261216T090616Z-aniruddh-v11b-record-a-072-primary-stro.md
 task: 
+read: 2026-12-16 09:20 UTC
 ---
 
 **Context.** This is my check of the v11b record (A-072), `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`, and of ledger PR #216.
