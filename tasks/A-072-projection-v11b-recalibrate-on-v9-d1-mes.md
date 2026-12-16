@@ -24,3 +24,4 @@ updated: 2026-12-16
 - 2026-12-16 08:16 UTC aniruddh: 08:17 UTC: #215 merged (e8ca69a3, orch 08:15); SPEC-CHANGE follow-up logged (spec sha 559e65a1eaf3 -> 29935b805245). Job 543 on lab-4 running (20/45 long runs at 08:13; b36 likely re-timed). v11b record goes to orch before any ledger or T-020 line.
 - 2026-12-16 09:06 UTC aniruddh: 09:06 UTC: v11b record pushed (o017-layout-projection-v11b) and sent to orch. Next: ledger PR (docs) + T-020 #32 lines after orch's read (or 10:15 UTC).
 - 2026-12-16 09:24 UTC aniruddh: claimed -> done -- 09:24 UTC: v11b VERIFIED by orch 09:19 (record o017-layout-projection-v11b); ledger #216 merged 2da7a425; T-020 #32 2c2dfbee; #215 (D3) merged e8ca69a3.
+- 2026-12-16 09:31 UTC aniruddh: 09:31 UTC follow-up: MG-bytes residual explained desk-side (runs/2026-12-16-aniruddh-a072-mg-bytes-residual-desk); asked orch (a) model PR + v11b.1 or (b) ledger caveat; default (b) = #217 at 10:15 UTC.
