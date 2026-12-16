@@ -2,7 +2,7 @@
 """Golden short-run regression test (O-003): "did the answer change?" for the fast optimisation loop.
 
   python3 tests/golden_test.py                       (ctest: solver_golden; ~20 s)
-  python3 tests/golden_test.py --bless --because RUN_RECORD_SLUG [--case default|v9|v9-restart]
+  python3 tests/golden_test.py --bless --because RUN_RECORD_SLUG [--case fp64|v9|v9-restart]
 
 A short deterministic run is compared with a stored snapshot, tests/golden/profile-40x50x30.csv:
   - the stock grid (build/case/grid.dat), laminar start with the deterministic noise (the same field on any decomposition),
@@ -15,9 +15,14 @@ A-066 (F2): two more snapshots pin the headline (v9) stack, the run's own CLI ke
 "v9-restart": 30 steps, a restart file, then 30 steps from it (statistics from the restart's first step), so the restart path
 (restart.txt header checks, precision keys, the pressure from the file) is in the loop. Their tolerance is RTOL_V9 = 1e-6: FP32
 tendencies round the 1e-12 layout differences of the multigrid (np 1 vs np 4) to whole FP32 ulps, which then grow over the steps
-(np 4 differs from the snapshot by up to 2.3e-9; the default case's np 4 run is identical to its np 1 snapshot).
+(np 4 differs from the snapshot by up to 2.3e-9; the fp64 case's np 4 run is identical to its np 1 snapshot).
 
-Tolerance: |value - golden| <= 1e-8 * max|golden column| per column (default case). Bitwise comparison is not portable: -march=native, FMA
+A-071 (16 Dec): projection.reciprocal, momentum.tendency_fp32 and momentum.fused_stage became default (true). The first case, called
+"default" until then, now sets the three keys false. It runs the same path as before, so its snapshot (blessed when those were the
+defaults; its header lists the args without the keys) is unchanged, and it keeps the FP64 path (`=false`) under the tight tolerance.
+It is called "fp64". The v9 cases set the keys true explicitly, as before; they are now also the defaults.
+
+Tolerance: |value - golden| <= 1e-8 * max|golden column| per column (fp64 case). Bitwise comparison is not portable: -march=native, FMA
 contraction, FFTW's codelets and the MPI reduction order all change the last bits between machines and rank counts. Round-off
 grows little over 60 steps (~1e-13 relative); any change to the numerics (a stencil, a coefficient, a boundary row, a
 time-stepping or projection change, FP32 anywhere) moves these values by far more than 1e-8.
@@ -52,9 +57,12 @@ V9 = [w for kv in ("poisson.solver=mg", "poisson.mg_guess=zero", "poisson.mg_tol
                                 "poisson.mg_precision=mixed", "time.cfl=1.0", "momentum.reciprocal=true",
                                 "projection.reciprocal=true", "momentum.tendency_fp32=true", "momentum.fused_stage=true",
                                 "run.dims=auto") for w in ("--set", kv)]
+# A-071: the three keys that became default on 16 Dec, set false: the FP64 path the "fp64" snapshot pins
+FP64 = [w for kv in ("projection.reciprocal=false", "momentum.tendency_fp32=false", "momentum.fused_stage=false")
+        for w in ("--set", kv)]
 RTOL_V9 = 1e-6   # np 4 vs the 1-rank snapshot: <= 2.3e-9 (lab-5, Open MPI 5, 8128211); ~400x margin
 CASES = {   # name: (snapshot, tolerance, runs: [(args, restart from the previous run?)])
-    "default": (GOLDEN, RTOL, [(ARGS, False)]),
+    "fp64": (GOLDEN, RTOL, [(ARGS + FP64, False)]),
     "v9": (HERE / "tests" / "golden" / "profile-40x50x30-v9.csv", RTOL_V9, [(ARGS + V9, False)]),
     "v9-restart": (HERE / "tests" / "golden" / "profile-40x50x30-v9-restart.csv", RTOL_V9,
                    [(["-init", "laminar", "-noise", "0.3", "-dt", "0.3", "-steps", "30", "-stats", "1000000", "-log", "30",
@@ -64,7 +72,7 @@ CASES = {   # name: (snapshot, tolerance, runs: [(args, restart from the previou
 }
 
 
-def run(n, out, case="default"):
+def run(n, out, case="fp64"):
     """The case's runs on n ranks in out (out/partK for a chain); -> the last run's profile.csv"""
     prev = None
     for k, (args, restart) in enumerate(CASES[case][2]):
@@ -119,7 +127,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bless", action="store_true", help="write the snapshot from the 1-rank run (needs --because)")
     ap.add_argument("--because", help="slug of the validated run record that justifies the new snapshot")
-    ap.add_argument("--case", choices=list(CASES), default="default", help="with --bless: the snapshot to write")
+    ap.add_argument("--case", choices=list(CASES), default="fp64", help="with --bless: the snapshot to write")
     ap.add_argument("--report", action="store_true", help="print each case's largest relative difference (to set a tolerance)")
     a = ap.parse_args()
     if a.bless:

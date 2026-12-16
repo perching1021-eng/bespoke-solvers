@@ -5,7 +5,7 @@
 - **Evidence level:** claimed (papers, including incompressible channel flow at $Re_\tau = 550$); the RK-tendency slice verified in our code (A-046)
 - **Novelty:** recent (systematic studies 2024–2025: Karp et al.; Siklósi et al.). Planned in the project notes as idea "3b" (FP32
   instead of FP64), this card adds the literature and the safeguards.
-- **Status:** slice 2 measured (A-046): the FP32 RK tendencies (the SPDP-like variant) **pass** their bar, opt-in key
+- **Status:** slice 2 measured (A-046): the FP32 RK tendencies (the SPDP-like variant) **pass** their bar; key **default since 2026-12-16** (A-071, Aniruddh's decision; `=false` restores FP64 tendencies), before that opt-in key
   `momentum.tendency_fp32` (merged #158). The full FP32 state is not tried.
 - **Predicted gain for channel395:** bytes everywhere: memory traffic of the bandwidth-bound kernels and all-to-all volume both halve,
   SIMD width doubles. Up to about 2x in the weak-scaling regime; $G \approx 0.3$ at $p = 10^3$–$10^4$ (estimate, basis below). About zero

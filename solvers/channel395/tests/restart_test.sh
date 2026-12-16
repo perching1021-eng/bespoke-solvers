@@ -14,6 +14,9 @@
 # Also (A-041): poisson.mg_ca_smooth true == false, bitwise, with multigrid (below).
 # Also (A-034): sgs.wale_simd true vs false, NOT bitwise (FMA contraction differs between the vector and scalar loops): the key must take
 # effect and the two restart.bin agree to 1e-12 absolute.
+# A-071: these two rounding-level checks (A-034, A-042) run with momentum.tendency_fp32=false. Since that key became default, FP32
+# tendencies round a 1e-16 change up to whole FP32 ulps of the increments (CI on #213: wale np 1 2.7e-12, reductions np 4 2.4e-10),
+# as mg_precision=double already does for the mixed multigrid below; the FP32 path is judged by the golden v9 cases and the gates.
 #   bash tests/restart_test.sh
 # Env (set by ctest, same as run_tests.sh): BIN (folder with channel395), GRID, OUT_DIR, MPIRUN, MPIRUN_FLAGS
 set -u
@@ -123,7 +126,7 @@ for n in 1 4; do
     v=true; [ "$f" = off ] && v=false
     # shellcheck disable=SC2086
     timeout 300 ${MPIRUN:-mpirun} -n "$n" ${MPIRUN_FLAGS} "$bin" -grid "$G" -steps 12 -save 12 \
-      -stats 1000 -log 12 -out "$d/$f" -init laminar --set sgs.wale_simd=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
+      -stats 1000 -log 12 -out "$d/$f" -init laminar --set momentum.tendency_fp32=false --set sgs.wale_simd=$v >"$d/$f/stdout.txt" 2>&1 || ok=0
   done
   if [ $ok -eq 0 ]; then
     printf 'FAIL  wale-simd ranks=%-2s (a run failed; see %s/*/stdout.txt)\n' "$n" "$d"
@@ -190,7 +193,8 @@ for c in 1:mg:3 4:mg:3 4:mg-last:1; do
   d=$out/red-np$n-$sv
   rm -rf "$d"
   mkdir -p "$d/on" "$d/off"
-  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=double)
+  extra=(--set poisson.solver=mg --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=double
+         --set momentum.tendency_fp32=false)   # A-071: FP64 tendencies, as the multigrid's FP64 (header)
   [[ "$sv" == *last ]] && extra+=(--set time.pressure_stages=last --set time.pressure_guess=previous)
   ok=1
   for f in on off; do

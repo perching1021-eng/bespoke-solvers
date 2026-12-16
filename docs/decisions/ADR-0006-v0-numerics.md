@@ -52,7 +52,7 @@ above have all been run since. One row changed for scale, by ADR-0009 (accepted 
 | SGS | as above: WALE in OpenFOAM's $k$-form, $\nu_t = 0$ at walls |
 | Decomposition | $x$-pencils for the FFT path; $p_x \times 1 \times p_z$ for the multigrid (ADR-0009), with the process grid chosen by modelled cost (`run.dims auto`, A-028) and node-aware placement (A-038) |
 | Resolution | not OpenFOAM's mesh: the cheapest mesh that passes every gate, counted by ADR-0005. 60×76×90 per box (v2–v6), 40×50×48 (v7), and 60×50×48 for the headline (v8; 2.40× pimpleFoam's cells) |
-| Kernels | `momentum.reciprocal` on by default (A-049, PR #175). `projection.reciprocal`, `momentum.tendency_fp32` and `momentum.fused_stage` are opt-in (A-050, A-046, A-051) |
+| Kernels | `momentum.reciprocal` on by default (A-049, PR #175). `projection.reciprocal`, `momentum.tendency_fp32` and `momentum.fused_stage` on by default since 2026-12-16 (A-050, A-046, A-051; Aniruddh's decision, A-071, PR #213); each `=false` restores the path before |
 
 **Evidence:** the CLAIMABLE scorecards v2–v8 (headline `scorecard-v8-ofhyg`), and the module READMEs under `solvers/channel395/src/`.
 

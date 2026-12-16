@@ -56,30 +56,46 @@ per call or row instead. That is a rounding-level change (≤ 1 ulp per operatio
 default 1-rank run on 1 and 4 ranks, with and without LES, to $10^{-10}$ of $\max|U|$). `momentum.reciprocal=false` instantiates
 `rhsT<false>`, the original expressions term for term.
 
-`projection.reciprocal` (A-050, opt-in, default false; `info.projection_reciprocal`) does the same for the other per-cell divisions of a
-stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$), the correction ($a\Delta t/\Delta x$, $/h_j$, $/\Delta z$) and
-the RK update's pressure gradient. These are 10 per cell per stage, in loops that the compiler may leave scalar. Each loop keeps main's
-form in the `else` branch, chosen per row, so the default is unchanged. Tests: `test_m3 decomp ... precip` (FFT) and
-`... precip recip mg` (multigrid, the fused divergence rows), against the default 1-rank run.
+`projection.reciprocal` (A-050; **default true since 2026-12-16**, A-071; `info.projection_reciprocal`) does the same for the other
+per-cell divisions of a stage: the divergence ($/\Delta x$, $/\Delta y_j$, $/\Delta z$, $/(a\Delta t)$), the correction
+($a\Delta t/\Delta x$, $/h_j$, $/\Delta z$) and the RK update's pressure gradient. These are 10 per cell per stage, in loops that the
+compiler may leave scalar. Each loop keeps main's form in the `else` branch, chosen per row, so `=false` gives the divisions as before.
+Tests: `test_m3 decomp ... precip` (FFT) and `... precip recip mg` (multigrid, the fused divergence rows), against the reference 1-rank
+run (every lever off).
 
-**FP32 tendencies (opt-in, A-046).** With `momentum.tendency_fp32=true` (default false; `info.momentum_tendency_fp32`, log line
+**FP32 tendencies (A-046; default since 2026-12-16, A-071).** With `momentum.tendency_fp32=true` (the default; `false` keeps them in FP64;
+`info.momentum_tendency_fp32`, log line
 `Momentum: RK tendencies stored in FP32`), the RK tendencies $R^{new}$, $R^{old}$ are `core::VecFieldT<float>` (`RnewF_`, `RoldF_`; the FP64
 pair is then left empty). `rhsT<Recip, float>` computes in FP64 and rounds once at the store, and the RK update promotes the values back
 (`gam[s] * R` is FP64), so each increment $\Delta t\,R$ carries a relative error of about $6\times10^{-8}$. The point is bytes: with
 A-049's key the kernel is DRAM-bound out of cache on 4 cores (run record `a046-momentum-roofline`), and the tendencies are 48 of its
-~184 B per cell-stage. Tests: `test_m3 decomp ... tf32` (FFT, LES with both reciprocal keys, and multigrid) against the default
-1-rank run: the difference must lie below $10^{-6}$ and above $10^{-12}$ of $\max|U|$ (the key must change something). The default
+~184 B per cell-stage. Tests: `test_m3 decomp ... tf32` (FFT, LES with both reciprocal keys, and multigrid) against the reference
+1-rank run: the difference must lie below $10^{-6}$ and above $10^{-12}$ of $\max|U|$ (the key must change something). `=false`
 instantiates `rhsT<Recip, double>`, where the store's `RT(x)` is `x`, and the update is the same expression on the FP64 pair.
 
-**Fused stage (opt-in, A-051).** `rhsT<Recip, Sink>` writes each row through a sink (`rowAt(c, j, k)`, then `planeDone(k)` after each
-plane); the default sink is the tendency array itself. With `momentum.fused_stage=true` (default false; `info.momentum_fused_stage`, log
-line `Momentum: rhs and RK update fused by k planes`), `fusedStage()` gives it a 2-plane FP64 buffer (`fbuf_`) and, once plane $k$ is
-complete, runs the RK update of plane $k-1$. Nothing reads plane $k-1$'s old velocity any more (the stencil reaches $k \pm 1$ only, and the
-$z$ ghosts are copies made before the stage). The update reads $R^{old}$ and writes $R^{new}$ into the same array, so there is no $R^{new}$
-array and no swap. Compulsory traffic is about 112 instead of 184 B per cell-stage (88 instead of 136 with FP32 tendencies). The update's
-expressions are `step()`'s term for term, so FP64 tendencies give the unfused result. With FP32 tendencies the current stage's $R$ enters
-unrounded and only the stored $R^{old}$ is rounded. Tests: `test_m3 decomp ... fused` on 1 rank, on 4 ranks with LES and both reciprocal
-keys, with the multigrid (2×1×2), and with FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the default 1-rank run.
+**Fused stage (A-051; default since 2026-12-16, A-071).** `rhsT<Recip, Sink>` writes each row through a sink (`rowAt(c, j, k)`, then
+`planeDone(k)` after each plane); the default sink is the tendency array itself. With `momentum.fused_stage=true` (the default; `false`
+runs rhs and the update as two sweeps; `info.momentum_fused_stage`, log line `Momentum: rhs and RK update fused by k planes`),
+`fusedStage()` gives it a 2-plane FP64 buffer (`fbuf_`) and, once plane $k$ is complete, runs the RK update of plane $k-1$. Nothing reads
+plane $k-1$'s old velocity any more (the stencil reaches $k \pm 1$ only, and the $z$ ghosts are copies made before the stage). The update
+reads $R^{old}$ and writes $R^{new}$ into the same array, so there is no $R^{new}$ array and no swap. Compulsory traffic is about 112
+instead of 184 B per cell-stage (88 instead of 136 with FP32 tendencies). The update's expressions are `step()`'s term for term, so FP64
+tendencies give the unfused result. With FP32 tendencies the current stage's $R$ enters unrounded and only the stored $R^{old}$ is
+rounded. Tests: `test_m3 decomp ... fused` on 1 rank, on 4 ranks with LES and both reciprocal keys, with the multigrid (2×1×2), and with
+FP32 tendencies on a 1×1×4 grid (4 ranks along $z$), against the reference 1-rank run.
+
+**Default since 2026-12-16 (A-071, Aniruddh's decision).** `projection.reciprocal`, `momentum.tendency_fp32` and `momentum.fused_stage`
+are on by default: the v9 headline's setting, validated by `scorecard-v9-d1-levers-ofhyg-a2` and `a063-regate-v9keys-lab-12900k-4`.
+Each key stays; `=false` restores the path before. A run with the new defaults is bit-for-bit main's old defaults plus the three keys
+true (restart.bin, 60×50×48, np 1 and 4; PR #213). run.json records the three `info` fields either way. The restart check
+compares the precision keys with `true`/`false` as `1`/`0` (a default prints as `1`), so a run on the new defaults continues a
+restart written with the keys set true without the "not a bitwise continuation" warning. Tests that pin FP64 properties
+set `momentum.tendency_fp32` false: `test_m3 inviscid` (x-momentum to round-off: 5e-12 to 6e-11 with FP32 tendencies; the energy check
+passes either way), `restart_test.sh`'s
+wale-simd and reductions-fused checks (1e-12 rounding-level bounds), and the golden test's `fp64` case (all three keys false; called
+`default` before). FP32 tendencies round a $10^{-16}$ change up to whole FP32 ulps of the increments, so those bounds would test the
+rounding of FP32, not the lever.
+
 WALE (`updateNut`) is compute-bound the same way: 19 ns per cell per step at every size and rank count on a desktop
 (`a031-residual-restrict-lab-12900k-4`). Its scalar loop stays as the reference. With `sgs.wale_simd` (A-034, default true;
 `info.sgs_wale_simd`; log line `WALE: rows, omp simd`), `updateNutRows` runs the same expressions term for term by $(j, k)$ rows

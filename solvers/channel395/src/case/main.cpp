@@ -46,12 +46,15 @@
 //   (no alias) momentum.reciprocal true: (A-049; default since 2026-12-14, the v8 headline's setting) the momentum rhs multiplies by
 //              reciprocals of dx, dz, dy(j), h(j)
 //              instead of dividing by them (48 divisions per cell per stage; rounding-level, <= 1 ulp per operation)
-//   (no alias) projection.reciprocal false: true (A-050, opt-in) does the same in the divergence, the correction and the RK update's
-//              pressure gradient (10 divisions per cell per stage; rounding-level)
-//   (no alias) momentum.tendency_fp32 false: true (A-046, opt-in) stores the RK tendencies R_new, R_old in FP32; the arithmetic stays
-//              FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage fewer)
-//   (no alias) momentum.fused_stage false: true (A-051, opt-in) runs rhs and the RK update in one sweep over k planes (R updated in
-//              place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead of 136 with FP32 ones)
+//   (no alias) projection.reciprocal true: (A-050; default since 2026-12-16, A-071, the v9 headline's setting) the same in the
+//              divergence, the correction and the RK update's pressure gradient (10 divisions per cell per stage; rounding-level;
+//              false restores the divisions)
+//   (no alias) momentum.tendency_fp32 true: (A-046; default since 2026-12-16, A-071) stores the RK tendencies R_new, R_old in FP32;
+//              the arithmetic stays FP64 (6e-8 relative error per increment dt R; momentum moves 48 of its ~184 B per cell-stage
+//              fewer); false keeps them in FP64
+//   (no alias) momentum.fused_stage true: (A-051; default since 2026-12-16, A-071) runs rhs and the RK update in one sweep over k
+//              planes (R updated in place; FP64 tendencies: the same expressions; ~112 instead of ~184 B per cell-stage, 88 instead
+//              of 136 with FP32 ones); false runs them as two sweeps
 //   (no alias) time.cfl 0: > 0 makes dt adaptive, dt = time.cfl / max(|u|/dx + |v|/dy + |w|/dz), re-set every
 //              time.cfl_every (1) steps of the global step count, capped at time.dt_max (1.0); time.dt is then
 //              only the first step's dt. Statistics are then weighted by time. A-007: time.cfl 1.0 reproduces the
@@ -116,7 +119,8 @@
 //                   layout-free checksum and size of restart.bin. Both are written whole to .tmp, then renamed as a pair (A-061;
 //                   io.restart_sync, default true: flushed to storage first). A restart refuses a different mesh or grid file, a
 //                   restart.bin that is not the restart.txt's (checksum) and a missing or unreadable restart.txt (A-061), and warns
-//                   on different precision keys or commit; a one-line restart.txt (before A-056) is read unchecked, with a warning.
+//                   on different precision keys (bool words as 1/0, A-071) or commit; a one-line restart.txt (before A-056) is
+//                   read unchecked, with a warning.
 //   profile.csv     statistics in the profile CSV contract (docs/validation-protocol.md §3); at the
 //                   end also profile_h1.csv / profile_h2.csv, the two halves of the window (ADR-0007)
 //   profiles.dat    raw per-row statistics, both walls (tools/profiles.py)
@@ -220,6 +224,21 @@ std::string restartPrecision(const ch395::core::Config& cfg) {   // the keys tha
             s += (s.empty() ? "" : " ") + k + "=" + val;
         }
     return s.empty() ? "-" : s;
+}
+// A-071: a key set to "true" and the same key's default (printed "1" by Config) are one setting; the restart check compares the two
+// precision lines with the bool words as 1/0, so a run on the new defaults continues a v9-keyed restart without a false warning
+std::string canonPrecision(const std::string& s) {
+    std::istringstream is(s);
+    std::string t, out;
+    while (is >> t) {
+        if (const auto e = t.find('='); e != std::string::npos) {
+            const std::string v = t.substr(e + 1);
+            if (v == "true" || v == "on" || v == "yes") t = t.substr(0, e + 1) + "1";
+            else if (v == "false" || v == "off" || v == "no") t = t.substr(0, e + 1) + "0";
+        }
+        out += (out.empty() ? "" : " ") + t;
+    }
+    return out;
 }
 std::string restartHeader(const chan::Grid& g, const Decomp& d, const ch395::core::Config& cfg) {
     return "format ch395-restart 2\nfields u v w p\nmesh " + restartMesh(g) + "\n" + strf("grid %016llx\n", (unsigned long long)gridHash(g)) +
@@ -563,18 +582,13 @@ int run(Env& env) {
     if (P.reductionsFused && P.poissonSolver == chan::PoissonSolver::Mg && P.forcing == chan::Forcing::FlowRate)
         log.info("Reductions: the flow-rate bulk rides on the multigrid solve's all-reduce (poisson.reductions_fused, A-042)");
     env.info["sgs_wale_simd"] = P.waleSimd ? "true" : "false";
-    if (P.projectionReciprocal) {   // A-050: recorded only when on
-        env.info["projection_reciprocal"] = "true";
-        log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
-    }
-    if (P.fusedStage) {   // A-051: recorded only when on
-        env.info["momentum_fused_stage"] = "true";
-        log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
-    }
-    if (P.tendencyFp32) {   // A-046: recorded only when on
-        env.info["momentum_tendency_fp32"] = "true";
-        log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
-    }
+    // A-050, A-051, A-046: recorded either way since they became default (A-071, 16 Dec); the log lines stay as before
+    env.info["projection_reciprocal"] = P.projectionReciprocal ? "true" : "false";
+    if (P.projectionReciprocal) log.info("Projection: reciprocals instead of divisions (projection.reciprocal, A-050)");
+    env.info["momentum_fused_stage"] = P.fusedStage ? "true" : "false";
+    if (P.fusedStage) log.info("Momentum: rhs and RK update fused by k planes (momentum.fused_stage, A-051)");
+    env.info["momentum_tendency_fp32"] = P.tendencyFp32 ? "true" : "false";
+    if (P.tendencyFp32) log.info("Momentum: RK tendencies stored in FP32 (momentum.tendency_fp32, A-046)");
     env.info["momentum_reciprocal"] = P.momentumReciprocal ? "true" : "false";   // A-049: recorded either way (default on since 14 Dec)
     if (P.momentumReciprocal) {
         log.info("Momentum: reciprocals instead of divisions (momentum.reciprocal, A-049)");
@@ -658,7 +672,7 @@ int run(Env& env) {
                 if (hd["checksum"] != strf("%016llx", (unsigned long long)cs))
                     refuse("restart.bin's checksum " + strf("%016llx", (unsigned long long)cs) + " is not restart.txt's " + hd["checksum"] +
                            ": the two files are not a pair (an interrupted save?) or restart.bin is damaged");
-                if (hd["precision"] != restartPrecision(cfg))
+                if (canonPrecision(hd["precision"]) != canonPrecision(restartPrecision(cfg)))
                     log.warn("restart written with precision keys [%s], this run uses [%s]: not a bitwise continuation",
                              hd["precision"].c_str(), restartPrecision(cfg).c_str());
                 if (hd["commit"] != ch395::build::git)

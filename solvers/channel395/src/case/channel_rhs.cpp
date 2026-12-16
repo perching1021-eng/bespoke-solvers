@@ -22,13 +22,14 @@ using core::VecField;
 // With distance weights instead, the inviscid energy error at the case grading (10.7) is +1.9%
 // and does not shrink with dt (tests/run_tests.sh m3-inv-g).
 //
-// A-049 (opt-in `momentum.reciprocal`): with Recip, every division by a row-invariant length (dx, dz, dy(j), dy(j-1), h(j), h(j+1))
-// becomes a multiplication by its reciprocal, computed once per call or row. The 48 divisions per cell are the kernel's bound on x86
-// (vdivpd: ~2 cycles per element; A-005 measured 22 ns per cell per stage, compute-bound). A rounding-level change (<= 1 ulp per
-// operation). Without it (the default) the expressions below are the original ones, term for term: rhsT<false> is main's rhs.
+// A-049 (`momentum.reciprocal`, default since 2026-12-14): with Recip, every division by a row-invariant length (dx, dz, dy(j),
+// dy(j-1), h(j), h(j+1)) becomes a multiplication by its reciprocal, computed once per call or row. The 48 divisions per cell are the
+// kernel's bound on x86 (vdivpd: ~2 cycles per element; A-005 measured 22 ns per cell per stage, compute-bound). A rounding-level
+// change (<= 1 ulp per operation). With `=false` the expressions below are the original ones, term for term: rhsT<false>.
 //
-// A-046 (opt-in `momentum.tendency_fp32`): RT = float stores R in FP32 (one rounding per value, after the FP64 arithmetic below), halving
-// the bytes of its write here and of its two reads in step()'s RK update. RT = double is the default: RT(x) is then x, bitwise.
+// A-046 (`momentum.tendency_fp32`, default since 2026-12-16, A-071): RT = float stores R in FP32 (one rounding per value, after the
+// FP64 arithmetic below), halving the bytes of its write here and of its two reads in step()'s RK update. With `=false`, RT = double:
+// RT(x) is then x, bitwise.
 namespace {
 // A-051: where rhsT puts row (j, k) of component c (rowAt), and what runs once plane k is complete (planeDone). RT is the stored type.
 template <class RT_, class RowFn, class DoneFn>
@@ -169,12 +170,12 @@ void Channel::rhsT(Sink& out) {
     }
 }
 
-// A-051 (opt-in `momentum.fused_stage`): one sweep per RK stage. rhsT writes plane k's rows into fbuf_ (2 planes x 3 components,
-// FP64); once plane k is complete, plane k-1 is updated: nothing reads its old values any more (the stencil reaches k +- 1 only, and
-// the z ghosts are copies made before the stage). The update reads R_old and writes R_new into the same array, so there is no R_new
-// array, no swap, and neither R_new's write-allocate nor its re-read; u, v, w of plane k-1 are still in cache from the stencil.
-// The expressions are step()'s, term for term, so with FP64 tendencies the result is the unfused one. With FP32 tendencies
-// (A-046) the current stage's R enters unrounded and only the stored R_old is rounded.
+// A-051 (`momentum.fused_stage`, default since 2026-12-16, A-071): one sweep per RK stage. rhsT writes plane k's rows into fbuf_ (2 planes
+// x 3 components, FP64); once plane k is complete, plane k-1 is updated: nothing reads its old values any more (the stencil reaches k +- 1
+// only, and the z ghosts are copies made before the stage). The update reads R_old and writes R_new into the same array, so there is no
+// R_new array, no swap, and neither R_new's write-allocate nor its re-read; u, v, w of plane k-1 are still in cache from the stencil. The
+// expressions are step()'s, term for term, so with FP64 tendencies the result is the unfused one. With FP32 tendencies (A-046) the current
+// stage's R enters unrounded and only the stored R_old is rounded.
 void Channel::fusedStage(double gs, double zs, double a, double dt) {
     const int n0 = d_.n[0], n1 = d_.n[1], n2 = d_.n[2];
     const long s1 = U[0].s1;
