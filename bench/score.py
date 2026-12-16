@@ -646,7 +646,8 @@ def self_test():
         man.pop("comm")
         # geometry model: comm records labelled by size; cells must match the spec's box mesh; strong = same physical problem
         bo, bf = (spec["codes"][c]["geometry"]["box_cells"] for c in ("ours", "openfoam"))   # x16 = 4 x 4 boxes
-        go = geometry._synthetic("go", 4, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
+        # A-072: ours' records carry their all-reduces (a0), which the spec's pressure.structure.k0 "global" needs
+        go = geometry._synthetic("go", 4, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7, a0=4.0)
         gf = geometry._synthetic("gf", 4, (4 * bf[0], bf[1], 4 * bf[2]), 1.25, 3.2e7, 2400, 414)
         go["points"][0]["median_run"]["dt"] = 0.31                        # a short laminar start: not the scorecard dt
         (td / "go.json").write_text(json.dumps(go))
@@ -662,7 +663,7 @@ def self_test():
         assert f"{s_w:.2f}x" in line, (line, s_w)                         # manifest dt wins over the record's
         # weak boxes per rank must match: ours inferred from x16 (a 4 x 4 tiling) on 2 ranks (8 per rank), openfoam from x16 on 4
         # (4 per rank); both pass the tiling guard, so only the equality check stops the weak ratio (spec key absent, as before #128)
-        g16 = geometry._synthetic("g16", 2, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7)
+        g16 = geometry._synthetic("g16", 2, (4 * bo[0], bo[1], 4 * bo[2]), 0.24, 5.9e6, 50, 4, 12, 2.3e7, a0=4.0)
         (td / "g16.json").write_text(json.dumps(g16))
         man["comm"]["ours"] = {"x16": str(td / "g16.json")}
         sp_nokey = json.loads(json.dumps(spec)); sp_nokey["projection"].pop("weak_boxes_per_rank", None)

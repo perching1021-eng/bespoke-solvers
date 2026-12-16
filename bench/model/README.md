@@ -18,7 +18,9 @@ Everything either model prints is PROJECTED.
 - a rank that is its own periodic neighbour sends through MPI, which mpicount counts.
 
 **Calibration check.** `score.py` prints the model against the measured bytes and messages at every calibration size. If a code's
-exchange plan changes, that check shows it: update `geometry.halo` in the spec.
+exchange plan changes, that check shows it: update `geometry.halo` in the spec. Ours' plan (10 calls, 10 edge + 12 face
+field-planes) is the step's own and is unchanged by v9's levers; `solver_comm_plan` pins it, and v11b counted it again on the
+multigrid build (host6 job 021).
 
 **Interface.** The formulas are in each module's docstring and in `docs/performance-methodology.md` §5 and §8.
 - `geometry.calibrate(geom, entries, sizes, load)` then `geometry.project(cal, spec, code, x_lat)`;
@@ -50,16 +52,18 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     $q$ in $|\log(q^2/p)|$ (174, 315, 549 at $3\cdot10^4$, $10^5$, $3\cdot10^5$); strong: a refused mesh raises `ValueError`. The
     coarsest level's prolongation ghost exchange is counted too (one message per neighbour per cycle where the coarsest grid is
     spread over ranks, FP32 bytes, x2 for an FP64 level; `coarsest_ghost_msgs`, `coarsest_ghost_bytes`).
-    **Not in `bench/eval/spec.json`** (A-064 D3; orch ruled 14 Dec: fold into v11b, and no spec `_note`, because any edit moves
-    the canonical sha every card cites). So a spec-driven projection (`project.py`, `score.py`) still uses the v10 terms. The
-    `structure` projections are the run records `o017-layout-projection-v11` and `o017-layout-projection-v11-1`: each carries the
-    script that sets `structure` and its references, and reruns to a 0.0 difference. Two limits stand in the way of a plain copy
-    into the spec. First, the model takes one `structure.reference` for both kinds (`project` → `best_grid` → `step` →
-    `mg_structure` share one geometry), while v11 and v11.1 pass one per kind from the script (strong `{"mesh": [5120, 6144]}`,
-    weak `{"block": [80, 96]}`); a spec entry needs a per-kind `reference` and the kind threaded through `best_grid` and `step`.
-    Second, those fits and the 80 x 96 block belong to the 40 x 50 x 48 box and v7's calibration, while the spec's box is now
-    60 x 50 x 48. v11b is to do both: the per-kind reference and the spec entry, calibrated on the headline mesh, in one protected
-    PR with `SPEC-CHANGE:`.
+    **In `bench/eval/spec.json` since v11b** (A-072, D3; protected PR, `SPEC-CHANGE:`). `reference` may hold one entry per kind,
+    `{"strong": {"mesh": [X, Z]}, "weak": {"block": [bx, bz]}}`; `project` hands each kind a geometry with its own (`for_kind`),
+    which is what the v11 and v11.1 scripts did by hand (self-test 21). The spec's values are v11b's, for the 60 x 50 x 48 box:
+    strong 7680 x 6144 (128 x 128 boxes), weak 120 x 96 (2 x 2 boxes per rank), and the constants refitted on host6 job 021's
+    counts (D1 x16 on 2x2/4x4/8x8, v9's code; multigrid = Isend minus the step's plan, over 6 cycles, as v11.1): 5.8643 / 3.2857 /
+    24.641. v11's 5.89 / 4.0 / 25.5 came from v7's code on 40 x 50 x 48. The multigrid's one inter-cycle exchange per solve (FP32,
+    finest level; only when a second cycle runs) is inside these per-cycle constants, as in v11. The refit leaves the busiest
+    rank's bytes at np 64 12 % low (measured / model 1.136), a limit of the form; v11b reports a sensitivity row for it.
+    `k0: "global"` needs `a0`, the all-reduces per step. `calibrate` takes them from a long/short pair or, since A-072, from a
+    single record's mpicount `functions` (Allreduce calls / steps, as run_scaling's `per_step`). A record without them is refused,
+    so a scorecard's projection needs mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`)
+    set `structure` from their scripts and still rerun to a 0.0 difference.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
