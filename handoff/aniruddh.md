@@ -1,6 +1,6 @@
-_Updated: 2026-12-16 09:10 UTC_
+_Updated: 2026-12-16 09:08 UTC_
 
-## Now (09:10 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
+## Now (09:08 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
 - **A-071 DONE.** v9's three levers (`projection.reciprocal`, `momentum.tendency_fp32`, `momentum.fused_stage`) default true on main
   since **02ce7f79** (#213). ADR-0006 line #214 (bd5b3db6). Record `runs/2026-12-16-aniruddh-a071-defaults-bitwise-host6`.
 - **A-072 projection v11b: computed, record pushed, sent to orch 09:06 UTC; waiting for orch's read.**
