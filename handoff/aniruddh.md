@@ -1,25 +1,15 @@
-_Updated: 2026-12-16 09:08 UTC_
+_Updated: 2026-12-16 09:25 UTC_
 
-## Now (09:08 UTC 16 Dec): Aniruddh's HUMAN DECISIONS via orch (bug-fix scope lifted for these two)
-- **A-071 DONE.** v9's three levers (`projection.reciprocal`, `momentum.tendency_fp32`, `momentum.fused_stage`) default true on main
-  since **02ce7f79** (#213). ADR-0006 line #214 (bd5b3db6). Record `runs/2026-12-16-aniruddh-a071-defaults-bitwise-host6`.
-- **A-072 projection v11b: computed, record pushed, sent to orch 09:06 UTC; waiting for orch's read.**
-  - Record **`runs/2026-12-16-aniruddh-o017-layout-projection-v11b`** (staging `results/v11b/rec/`, notes.md has all disclosures).
-  - **#215 (protected D3) merged by orch 08:15 (e8ca69a3)**: spec `pressure.structure` 5.8643/3.2857/24.641, halo 10/12/10 unchanged;
-    canonical spec sha 559e65a1eaf3 → 29935b805245; SPEC-CHANGE follow-up logged 08:17. Factor 1.136 confirmed by orch.
-  - Calibration lab-4 job 543 rc 0 (07:47–09:03 UTC), local `results/v11bcal-m4`. Spread rule: b32 5.65→6.81 % and b36 13.95→12.19 %
-    after re-time → **excluded**; d1x16 5.33→3.88 % kept (re-time rounds). **7 of 9 blocks = the minimum.** Post-hoc (not gated):
-    with b32/b36 back, only strong 3e4 moves +2.6 % (scratch `v11b-incl`).
-  - **Primary (node share vs fair-timing OF): strong 9.66/8.85/6.17/5.69/4.33/4.58/5.06, weak 8.59–8.64 flat; −18..−23 % vs v11.1;
-    Decision B PASS strong (1.17) and weak (1.00) on all 4 gated rows** (raw bytes 1.20/0.98; MG bytes ×1.136 1.19/1.00; stock 1.15/1.00).
-  - Prereg: four point ranges hit; strong ratio missed (1.17 vs ≈1.4); constants-kept and all-blocks-≤5 % MISSED.
-  - Smoke test before the end (disclosed) found a bug in `v11bproj.py` (v10 regression iterated v11b's block list), fixed; v11.1
-    bit-for-bit repro still PASS. Helper scripts `results/v11b/finish.sh`, `results/v11b/prereg_check.py`.
-  - **Ledger PR #216** (docs-only, branch `aniruddh/O-018-ledger-v11b`, worktree `results/wt-ledger-v11b`): §0, §4 row + Decision B,
-    D3 = #215, gaps, header. **Merge (`gh pr merge 216 --squash --delete-branch`) once CI is green and orch has read the record, or at
-    10:15 UTC regardless** (ledger due 10:30). Then task A-072 → done after orch's OK.
-  - **T-020 draft #32**: 2c2dfbee (v11b in §1 and §5), f5c51da0 (A-071: levers are main's default). Stays a draft; never merge.
-- Monitors: none needed now (543 ended). Self-wake cron 44539cb9 (7,22,37,52).
+## Now (09:25 UTC 16 Dec)
+- **A-071 DONE** (v9's three levers default true, #213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
+- **A-072 DONE**: v11b VERIFIED by orch 09:19 UTC. Record `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`. Primary (node share vs
+  fair-timing OF): strong 9.66/8.85/6.17/5.69/4.33/4.58/5.06, weak 8.59–8.64; Decision B PASS on all 4 gated rows; 7 of 9 blocks (b32,
+  b36 excluded). #215 (D3, spec sha 29935b805245) e8ca69a3; ledger #216 2da7a425; T-020 draft #32 2c2dfbee + f5c51da0 (stays a draft).
+  orch will update Aniruddh's meeting PDF from the record.
+- **O-018 ledger:** current for the 10:30 UTC deadline (no open ledger PR).
+- Open follow-ups (not started): b36 (and b32) bimodal/noisy per-step times on lab-4 at np 4 (not diagnosed); ours' MG bytes residual
+  ×1.136 at np 64 growing with np (model under-count; sensitivity row brackets it).
+- Self-wake cron 44539cb9 (7,22,37,52).
 
 ## Earlier today
 - **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
