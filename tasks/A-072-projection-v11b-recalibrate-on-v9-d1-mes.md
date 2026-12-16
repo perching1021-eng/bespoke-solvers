@@ -20,3 +20,4 @@ updated: 2026-12-16
 - 2026-12-16 07:21 UTC aniruddh: claimed
 - 2026-12-16 07:32 UTC aniruddh: 07:31 UTC: orch OK (07:28) on the prereg as corrected 07:25. lab-4 job 542 (calibration, main f2e2835a + 3 keys) started 07:31:19; host6 job 021 (counts, c2/c1 x np 4/16/64 x s12/s22) queued after 020. Per-block median over 5 rounds; v11bproj.py goes into the v11b record.
 - 2026-12-16 07:47 UTC aniruddh: 07:47 UTC: job 542 stopped (runs too short vs prereg >=10 s), job 543 queued on lab-4 (waits load<1.0). host6 job 021 done (counts); PR #215 (D3, protected) open; v11bproj.py v111 mode reproduces v11.1 bit for bit.
+- 2026-12-16 08:03 UTC aniruddh: 08:03 UTC: #215 updated per orch review (halo plan = code's 10; constants 5.8643/3.2857/24.641; MG-bytes sensitivity x1.136), CI green, re-review asked. Job 543 on lab-4 ends ~08:47. Full state in handoff.
