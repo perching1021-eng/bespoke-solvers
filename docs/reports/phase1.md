@@ -703,18 +703,24 @@ Phase 2 needs an allocation on a multi-node CPU cluster: a few node-hours to cal
 3. Validation runs of both codes with `--mpicount` on 1–16 nodes, weak and strong. These check the projection point by point and
    replace every ASSUMED number.
 
-**Update, 15 December: a 2-package node (`host6`, A-068).** Aniruddh added a shared server node with 2 Xeon Silver 4410T packages
+**Update, 15–16 December: a 2-package node (`host6`, A-068).** Aniruddh added a shared server node with 2 Xeon Silver 4410T packages
 (20 cores, AVX-512) for higher core counts. It covers part of item 1: one node, every core of both packages, and STREAM.
-- **Measured: triad bandwidth only.** One core draws 14.7 GB/s, one package 45.4 GB/s and both packages 83.2 GB/s (`h6-triad-s0`,
+- **Triad bandwidth.** One core draws 14.7 GB/s, one package 45.4 GB/s and both packages 83.2 GB/s (`h6-triad-s0`,
   `h6-triad-2s`). Only 2 of its 8 DDR5 channels per package are populated, so its bandwidth per node is about a quarter of a fully
   populated node's. Its peak per core (6.4 GB/s with every core of a package busy) is close to that of a fully populated 56-core
   cluster socket (about 5.5 GB/s).
-- **Pre-registered, running since 09:43 UTC on 15 December:** both codes at np 1–18 across the 2 packages, with v9's configuration
-  and fair timing.
-  - Another user's busy service thread roams package 1 and can land next to our ranks. Package 0 runs hot (89–95 °C at 8 ranks in
-    an untimed check).
-  - Aniruddh chose "accept and filter": a repeat where the service shares a core with a rank, or where a package throttles, is
-    re-timed at most twice and then reported FAILED. If the headline point (x16 at 18 ranks) fails, the card is NOT CLAIMABLE.
+- **Scaling, np 1–16, both codes, v9's configuration and fair timing** (jobs 013 and 017, 09:43 UTC 15 Dec to 01:57 UTC 16 Dec;
+  `scorecard-h6-v9keys-ofhyg-card-np1-16`, record `h6-scaling`). Pre-registered with orch, under Aniruddh's "accept and filter"
+  rule: another user's service and sweeps share the node, and an unclean repeat is re-timed at most twice, then reported FAILED.
+  - **The registered headline, x16 at 18 ranks, FAILED for both codes**, so the card as registered is NOT CLAIMABLE. Package 0,
+    with 10 of the 18 ranks, throttled on its own heat (up to 99–100 °C in the re-time rounds), with no co-tenant involved.
+  - **Aniruddh then limited the card to np 1, 2, 4, 8 and 16** (16 December). That scope was chosen after the np-18 failure and
+    is disclosed on the card. On it, `score.py` says CLAIMABLE on a single machine: **9.38× at x16 np 16**. One point, OF x4
+    np 16, FAILED and is disclosed.
+  - The ratio grows with problem size: stock 4.8–7.1×, x4 8.4–8.5×, x16 9.4–11.2× over np 1–16. At the stock size it falls with
+    np (7.12× → 4.82×): our small grid scales worse than pimpleFoam on this node (efficiency 0.26 against 0.38 at np 16). At x16
+    the two codes scale alike (0.50 and 0.53 at np 16).
+  - These runs carry no MPI traffic profile, so they do not feed the large-$p$ projection.
 - It is not a cluster: one node, a 1 GbE link, and other users on it. So it does not replace the network measurements above.
   It is the only cluster node we may use for now, and multi-node access is not expected (Aniruddh, 15 Dec). Until that changes,
   behaviour across nodes stays model-only.
