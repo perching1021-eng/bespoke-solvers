@@ -16,7 +16,7 @@ results/v11b/out/structure_constants.json (read by v11bproj.py) and prints the t
 Run from the repo root: python3 results/v11b/v11b_counts.py [counts dir]"""
 import json, sys
 from pathlib import Path
-sys.path.insert(0, "results/wt-model-bytes/bench/model")   # v11b.1: the PR's model (A-072 MG bytes)
+sys.path.insert(0, "bench/model")   # v11b.1: main after #218 (cc50df80)
 import geometry  # noqa: E402
 
 D = Path(sys.argv[1] if len(sys.argv) > 1 else "results/v11bcnt-h6")

@@ -1,7 +1,7 @@
 19c19
 < sys.path.insert(0, "bench/model")
 ---
-> sys.path.insert(0, "results/wt-model-bytes/bench/model")   # v11b.1: the PR's model (A-072 MG bytes)
+> sys.path.insert(0, "bench/model")   # v11b.1: main after #218 (cc50df80)
 23c23
 < OUT = Path("results/v11b/out"); OUT.mkdir(parents=True, exist_ok=True)
 ---

@@ -4,7 +4,7 @@
   at 09:36 UTC 16 Dec and Aniruddh's HUMAN DECISION relayed at 09:40 UTC ("do v11b.1 first, then stop"). **PROJECTED, network ASSUMED
   (O-002 open), node size 48 ASSUMED.**
 - **Changed from v11b, nothing else:**
-  1. the model's multigrid bytes (protected PR #218, branch `aniruddh/A-072-model-mg-bytes` at eea90088; `model.patch`):
+  1. the model's multigrid bytes (protected PR #218, branch `aniruddh/A-072-model-mg-bytes` at eea90088, merged as cc50df80; `model.patch`):
      - a z exchange sends whole planes, the level's 2G x ghost columns included (`poisson_mg.cpp` `ghosts()`: `D × L.sp`, with
        `L.sp = (nx + 2G) × Ny`, G = 1);
      - a level directly above an agglomeration makes one more exchange per cycle, charged 7/6 (`prolongFrom()` from an
@@ -55,8 +55,9 @@
   was verified by orch (09:19 UTC) and before the model change was proposed (09:30). The change rests on the count match from the
   code (0.974 / 1.040 / 1.136 → 0.997 / 1.003 / 1.011, and the inter-cycle exchange's bytes reproduced exactly), not on the outcome.
 - v11b stays in the ledger as published, with v11b.1 beside it as the current projection.
-- The model is PR #218's, not yet merged when this ran. If it merges unchanged, `V11B1_MODEL=bench/model` on main gives the same
-  numbers (the script asserts the desk check either way).
+- The model is PR #218's (eea90088) in `run.log`. #218 was then approved and merged by orch at 09:42 UTC as **cc50df80**. Rerun at
+  09:43 UTC on main with `V11B1_MODEL=bench/model` (`run-main-cc50df80.log`): all 10 rows are identical, and the refit on main's model
+  gives the same 5.8643 / 3.2857 / 23.074.
 
 ## Files
 `v11b1proj.py`, `v11b1proj-vs-v11bproj.diff`, `run.log`, `proj.md`, `proj.json`, `v111repro.log`, `v11b1_counts.py`,
