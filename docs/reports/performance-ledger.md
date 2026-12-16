@@ -1,7 +1,8 @@
 # Performance ledger: what was gained, and through what (O-018)
 
 _O-018. First full version 2026-12-12 18:20 UTC. orch built Aniruddh's PDF from it at ~10:52 UTC 14 Dec (v9 headline); edits after that are
-corrections from the external re-audit of main @ 88c9bb35 (14 Dec, A-060), and §7, its bug-fix batches. Every number cites a
+corrections from the external re-audit of main @ 88c9bb35 (14 Dec, A-060), and §7, its bug-fix batches; then host6 (15–16 Dec),
+A-071's defaults and v11b (16 Dec, Aniruddh's decisions). Every number cites a
 run record in the same row. (No row is left marked **record: MISSING**: each such number was registered or dropped on 13 December,
 before the PDF.)_
 
@@ -117,10 +118,12 @@ comparison. The stock and tuned rows below were **measured with v8 (and v7)** an
 - caveat: it passes refinement gate B.3b in 4 of 5 independent realisations, and $u'^+$ worsens under refinement in all five (+0.011
   pooled; §1 notes). D1 removes that worsening at a cell-ratio cost (2.40 against 1.60).
 
-**At scale (not re-derived for v9):** v11 (§4; `o017-layout-projection-v11`, orch accepted 2026-12-14 05:09 UTC; PROJECTED, network ASSUMED, node size ASSUMED;
-vs stock tutorial OpenFOAM): strong 13.0× at $10^3$ ranks and 5.4× / 6.2× at $10^5$ / $10^6$, weak 11.6×, flat; Decision B passes. It
-is **based on v7's mesh (40×50×48) and its calibration**, computed before the headline mesh and baseline were chosen. v10 (12.7×,
-4.7× / 5.2×, weak 11.0×) is kept alongside. Its calibration is v10's: lab-2 job 385 on main d5b3e50, on v7's mesh (`o017-v10-calib-lab-12900k-2`). It is not from v8's or v9's card, and v9's levers are not in it. A re-projection on the headline mesh D1 with v9's configuration, which needs a lab calibration (v11b), is a later item.
+**At scale (v11b, on the headline's mesh and configuration):** v11b (§4; `o017-layout-projection-v11b`, A-072, 16 Dec; PROJECTED,
+network ASSUMED, node size ASSUMED; vs fair-timing pimpleFoam, the headline's baseline): strong 9.7× at $10^3$ ranks and 4.3× / 5.1× at
+$10^5$ / $10^6$, weak 8.6×, flat; Decision B passes, strong and weak, on all four gated rows. It is v11.1 recalibrated on D1 (60×50×48
+boxes) with v9's levers (main's default since 16 Dec), on lab-4 (job 543). Every point is 18–23 % below v11.1: v9 is faster per step,
+but D1 has 1.5× the cells per box and a 19 % smaller Δt, as on the card (v7 → v9a2, ×0.77 vs fair timing). v11 (strong 13.0× / 5.4× /
+6.2×, weak 11.6×, vs stock timing) and v11.1 are on v7's mesh and its calibration and are kept in §4.
 
 ## 1. Speedup vs pimpleFoam (scorecards only; each row names its baseline)
 
@@ -522,6 +525,10 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 > A-054 would not converge: `item3-fp32-coarse-shift-probe`; with it, 1.000× FP64's residual, `a054v2-check-d1`). v9's and v10's
 > points at $p \ge 10^5$ describe the solver before that fix.
 >
+> **v11b (A-072) is primary for the headline** (D1 with v9's levers, vs fair-timing pimpleFoam); v11 and v11.1 stay as computed for
+> v7's mesh. v11b is v11.1 with ours recalibrated on D1 blocks (lab-4 job 543, v9's levers on), ours' Δt 0.2298, D1's reference
+> tilings and spans, and the multigrid structure constants refitted on host6's counts (#215 put them in the spec).
+>
 > Everything in this section is a model projection. Network (spec, ASSUMED): 2 µs per message, 3 µs per collective stage, 12.5 GB/s per node,
 > 48 ranks per node. Calibration: d1 timings and the 16 `o014-comm-*-lab-12900k` records on 60×76×90 (latency exposure: pimpleFoam
 > 0.99; ours' FFT 1.60 up to v8, ours' multigrid 1.137 from v8b on), unless stated. v8 recalibrates ours on lab-4 (`o017-v8-calib-lab-12900k-4`). Communication counts are complete (`o008-coverage-of`). Not modelled: overlap, GAMG coarse levels, contention.
@@ -551,6 +558,7 @@ Salvaged v0: x-pencils, FFT in $x, z$ + tridiagonal in $y$, RK3 with a pressure 
 | **O-017 v9 (scorecard v7's mesh, 40×50×48 boxes; primary for v7; orch OK 12:17 UTC): v8c's model with ours' box 40×50×48, ours' compute re-calibrated on the same sized-block set at Ny 50, dt.ours 0.283915 (v7's), spans recomputed. PROJECTED, network ASSUMED (O-002 open)** | `o017-layout-projection-v9` (calibration `o017-v9-calib-lab-12900k-2`, exposure `o017-v9-mg-exposure-lab-12900k-2`, absolute times `o017-v9-absolute`) | strong **12.5** / 11.1 / 7.1 / 6.3 / **4.4** / 4.3 / **4.8** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$; weak **10.6–10.7** (flat). Exposure stress 2.0: strong 3.45 / 3.07 / **3.15** at $10^5$ / $3\cdot10^5$ / $10^6$, weak 10.2–10.4 | **compute-only 15.3×; the rest of the gap to the measured 15.4× is the assumed network.** At the weak block ($p = 10^3$), each code's projected compute matches its measured desktop step within 3 % (ours 87.2 against 88.9 / 85.3 ms; pimpleFoam 937 against 963 / 957 ms). The network is 37 % of ours' projected step against 11 % of pimpleFoam's, because ours' compute is 11× cheaper. Ours is compute-bound to $3\cdot10^3$, bandwidth-bound at $3\cdot10^4$–$10^5$ and latency-bound at $\ge 3\cdot10^5$. pimpleFoam is latency-bound from $10^5$, which is why the strong ratio recovers at $10^6$. The weak problem is 4 boxes per rank for both codes: a first draft had 4.8 for ours, caught before release (the model takes it from the largest calibration point), and a full-calibration check with k forced to 4 matches to 4 digits. The calibration is conservative against v7's records (1–12 %). Caveats (a) and (b) of v8c apply |
 | **O-017 v10 (scorecard v7's mesh on main d5b3e50; primary for v7 until v11, kept alongside; orch accepted 2026-12-13 15:43 UTC): v9's model unchanged (model 20bd4ce, v9's run(), spans, exposure 1.137, pimpleFoam, networks, decision B); ours re-calibrated with job 354's recipe on main d5b3e50 (A-039 stage 1); the multigrid halo term $H$ scaled by measured on/off ratios (latency by sends, 7.12 of 8; bandwidth by bytes, 6.92 of 8). PROJECTED, network ASSUMED (O-002 open)** | `o017-layout-projection-v10` (calibration `o017-v10-calib-lab-12900k-2`) | strong **12.73** / 11.45 / 7.38 / 6.73 / **4.72** / 4.68 / **5.17** at $10^3$ / $3\cdot10^3$ / $10^4$ / $3\cdot10^4$ / $10^5$ / $3\cdot10^5$ / $10^6$; weak **11.0** (10.99–11.05, flat) | **A-038 (node placement, −71 % off-node messages) is NOT credited in v10**: the model has no on-node fraction that applies to both codes. So v10's at-scale gain over v9 is only A-039 stage 1: strong +0.21 at $10^3$ to +0.40 at $10^6$, weak +0.35 (the re-calibration alone, with $H$ as v9, moves the rows by ≤ 0.06). Compute-only 15.1× (weak, $10^3$). Against mpicount the model over-counts the multigrid's messages 1.1–2.5× and its bytes 1.07–1.34×, so it is conservative. Option rows (opt-in builds, not in the base): A-042 +0.1 % weak and +1–2 % strong at $10^5$–$10^6$; A-041 −3.4 % weak, −0.8 to −2.7 % strong up to $10^5$, +4.7 % / +8.9 % at $3\cdot10^5$ / $10^6$ (latency-bound there). Caveats (a) and (b) of v8c apply |
 | **O-017 v11 (A-055; primary for v7's mesh; orch accepted 2026-12-14 05:09 UTC): v10's inputs (calibration lab-2 job 385, main d5b3e50; pimpleFoam, Δt, networks, spans, exposure 1.137) with `pressure.structure` (#177): ours' multigrid messages and bytes from the solver's real hierarchy on the busiest rank (5.89 messages per cycle × level × neighbour + 4.0 per agglomeration stage; 25.5 B per face cell; A-054's FP64 levels ×2), evaluated on the pre-registered integer reference tiling; k0 split so the multigrid's collectives count once; Decision B on injection only. Node size ASSUMED (48). Pre-registered (`results/a055/prereg-v11.md`); every primary prediction hit; three tiling implementations tried, all disclosed** | `o017-layout-projection-v11` | **strong 13.02 / 11.87 / 7.88 / 7.40 / 5.42 / 5.78 / 6.21; weak 11.55–11.70 (flat)** at $10^3$ … $10^6$. Sensitivities: raw bytes strong 12.92 … 4.47 / 4.56 / 5.27, weak 11.29–11.70; vs fair-timing pimpleFoam strong 12.44 … 5.34 / 5.74 / 6.20, weak 11.07–11.21; pimpleFoam's collectives growing with $p$ (`a055-k0p-m2`, 417 → 878 per step, np 4 → 64, extrapolated): strong 25.7 (log-linear) / 112 (power law) at $10^6$ | strong: compute to $10^4$, bandwidth $3\cdot10^4$–$10^5$, latency from $3\cdot10^5$; weak: compute throughout; raw is tiling-fragile (record notes); v11b (D1 mesh, lab calibration) later |
+| **O-017 v11b (A-072, HUMAN DECISION 16 Dec; primary for the headline, D1 with v9's levers; vs fair-timing pimpleFoam): v11.1's model and pimpleFoam inputs; ours re-calibrated on D1 blocks (60×50×48 box spacing) on main f2e2835a with the v9 keys and A-071's three, lab-4 job 543 (v9a2 method; 7 of 9 blocks within the spread rule, b32 and b36 excluded); Δt.ours 0.229784532; D1 reference tilings and spans; multigrid structure constants refitted on host6 job 021 (5.8643 / 3.2857 / 24.641, #215). Pre-registered. PROJECTED, network ASSUMED, node size ASSUMED (48)** | `o017-layout-projection-v11b` | **strong 9.66 / 8.85 / 6.17 / 5.69 / 4.33 / 4.58 / 5.06; weak 8.59–8.64 (flat)** at $10^3$ … $10^6$: −18 % to −23 % against v11.1's same row (12.44 / 11.37 / 7.58 / 7.18 / 5.34 / 5.72 / 6.18; weak 11.07–11.17). Sensitivities: raw bytes strong 9.52 … 3.10 / 3.58 / 3.72, weak 8.24–8.60; ours' multigrid bytes ×1.136 at $p \ge 64$ (host6's np-64 residual after the refit) strong 9.52 … 4.16 / 4.43 / 4.94, weak 8.39–8.44; vs stock timing strong 10.11 … 4.40 / 4.61 / 5.07, weak 8.97–9.02 | strong: compute to $10^4$, bandwidth $3\cdot10^4$–$10^5$, latency from $3\cdot10^5$; weak: compute throughout. Predictions: the four point ranges hit; the strong $R(10^6)/R(10^5)$ came out 1.17, not ≈ 1.4; "constants kept" and "every block ≤ 5 %" missed. With b32 and b36 put back (post hoc, not gated) only strong $3\cdot10^4$ moves (+2.6 %). The np-64 bytes residual grows with $p$, so the under-count at $10^5$–$10^6$ may be larger than ×1.136 |
 | O-017 v8 F-based (v4–v7's method, for continuity) | `o017-layout-projection-v8` | mixed: weak 1.42–1.47, strong 1.52 / 1.47 / 1.11 / 1.12 / 1.12 / 1.37 / 1.75; FP64: weak 1.18–1.23 | optimistic by the layout effect, as v4–v7 |
 
 **Decision B: "asymptotically ≥ 1" as a rule** (Aniruddh via orch, 2026-12-13 04:09 UTC; ADR-0009 amendment 3, PR #101, accepted
@@ -600,6 +608,20 @@ v10 the bisection row equalled injection by construction): **PASS, strong and we
 | node share (primary) | weak | 11.67 | 11.57 | 0.99 | PASS |
 | raw bytes (sensitivity) | strong | 4.47 | 5.27 | 1.18 | PASS |
 | raw bytes (sensitivity) | weak | 11.50 | 11.29 | 0.98 | PASS |
+
+**Decision B on v11b** (`o017-layout-projection-v11b`, PROJECTED, network ASSUMED, node size ASSUMED; injection network): **PASS, strong
+and weak, on all four gated rows.**
+
+| row | kind | $R(10^5)$ | $R(10^6)$ | $R(10^6)/R(10^5)$ | verdict |
+|---|---|---|---|---|---|
+| node share, vs fair-timing pimpleFoam (primary) | strong | 4.33 | 5.06 | 1.17 | PASS |
+| node share, vs fair-timing pimpleFoam (primary) | weak | 8.60 | 8.60 | 1.00 | PASS |
+| raw bytes, fair (sensitivity) | strong | 3.10 | 3.72 | 1.20 | PASS |
+| raw bytes, fair (sensitivity) | weak | 8.47 | 8.29 | 0.98 | PASS |
+| ours' multigrid bytes ×1.136 at $p \ge 64$, fair (sensitivity) | strong | 4.16 | 4.94 | 1.19 | PASS |
+| ours' multigrid bytes ×1.136 at $p \ge 64$, fair (sensitivity) | weak | 8.39 | 8.40 | 1.00 | PASS |
+| node share, vs stock tutorial timing | strong | 4.40 | 5.07 | 1.15 | PASS |
+| node share, vs stock tutorial timing | weak | 8.97 | 8.97 | 1.00 | PASS |
 
 **Open model items** (protected work in `bench/model`, after O-002):
 - **On-node fraction:** an input for the share of halo messages that stay on a node, applied to both codes. It is needed before A-038
@@ -666,7 +688,7 @@ fluctuation error from the wall-shear error:
 | A (A-061, #190; A9 docs #194) | solver correctness: W-cycle FP64 hand-off rhs ring, one cell in $y$, teardown guards, atomic restart pair, telemetry, `fbuf` stride, extrapolated guess, wisdom overflow; A9 model limits documented, code unchanged | fixed, each with a test. REJECTED: the top-wall defect spike and A2's null-vector item. A6 kept as hardening | none: `restart.bin` bitwise ×4 vs main |
 | B (A-062, #188, protected; ADR note #191) | `score.py`, `compare.py`: halves in their own wall units; refinement growth counts only when resolved, else INCOMPLETE; $\mathrm{Re}_\tau$ and window checked on the hold-out and refined runs; spread on time per step; `expanduser` | fixed; B2 and B7 stay proposals | v8-ofhyg and v9a2 re-scored on the same records: both still CLAIMABLE, speedups unchanged (`a062-rescore-v8-v9a2`) |
 | C (A-063, #196) | C1a: `cfl()` becomes pimpleFoam's per-cell Courant number, symmetric in $y$ (the old form scored a mirrored field 7.4 % higher). C1b: explicit-diffusion limit. C3: the face statistic's $v'$ interpolated to the centres as an rms, not a variance. C2: WALE's $+10^{-15}$ | C1 and C3 verified and fixed. C2 REJECTED: it is OpenFOAM's own `small`, kept so both codes run the same LES model. Aniruddh: `time.cfl` stays 1.0, accuracy gates only, no v9.1 re-time ("1 + b", then "A", 14 Dec). The D1 v9-key gates all PASS on main's `score.py`; goldens v9 and v9-restart re-blessed (`a063-regate-v9keys-lab-12900k-4`) | **none measurable.** Window-mean $\Delta t$ against v9: +0.63 % (base), −0.77 % (refined), −0.79 % (590); realisation noise 0.67 %. Time per step: no exchange or reduction added; not re-timed. v9a2 stays the headline: it was measured with the old controller, and the corrected one gives the same $\Delta t$ within noise. The corrected/old (new ÷ old) peak-CFL ratio varies from field to field, **0.90–1.08 over the 10 sampled fields** (9 across the base window, mean 0.977, plus v9's spin-up end), so no single factor describes it. **Pre-registered $\Delta t$ −7 % (−5 to −10 %): MISSED.** It came from that one spin-up field (ratio 1.08, `a063-c1-dt-check-lab-12900k-4`, which now carries a correction note). The peak cell moves between the walls from field to field, and C1a's face average lowers isolated peaks. C1b does not bind (0.24 vs 2.51). C3 alone moves $\varepsilon_{v_\text{rms}^+}$ by +0.0005 / +0.0004 / +0.0001 on the new runs (+0.0006 / +0.0003 / +0.0002 on v9's, `a063-c3-vrms-desk-rescore`), within the pre-registered +0.001. Base $\varepsilon_{v_\text{rms}^+}$ is 0.0743 against v9a2's 0.0713; the rest of the difference is a new realisation, within $k\sigma$ |
-| D (A-064, #193, protected; D3 #195) | `bench/model`: weak reference tilings the solver accepts (nearest legal $q$); the coarsest level's ghost exchange counted. D3 (`structure` into the spec) folded into v11b | fixed | PROJECTED only. v11.1 (`o017-layout-projection-v11-1`) moved weak $3\cdot10^4$–$3\cdot10^5$ by −0.60 % to −0.16 % and every other point by under 0.5 %. Decision B still PASSes |
+| D (A-064, #193, protected; D3 #195, #215) | `bench/model`: weak reference tilings the solver accepts (nearest legal $q$); the coarsest level's ghost exchange counted. D3 (`structure` into the spec): #215, merged 16 Dec (e8ca69a3), with v11b's refitted constants | fixed | PROJECTED only. v11.1 (`o017-layout-projection-v11-1`) moved weak $3\cdot10^4$–$3\cdot10^5$ by −0.60 % to −0.16 % and every other point by under 0.5 %. Decision B still PASSes |
 | E (A-065, #189) | `bench/mpicount`: `MPI_Sendrecv` counts its receive side, including a `MPI_PROC_NULL` destination with a valid source | fixed | none (a counting tool) |
 | F (A-066, #192, approved) | tests portable to MPICH, the ctest `-j` race, v9 golden tests, unknown config keys rejected, OpenMP claims made honest; `core::abortAll` so every rank prints why it aborts (under MPICH the reason was lost) | fixed. REJECTED in part: F1's cause (MPICH's Hydra accepts `--map-by :OVERSUBSCRIBE`) | none: `restart.bin` bitwise ×4 vs main |
 | G (A-060, #187) | factual corrections to this ledger and the T-020 draft | done | none |
@@ -690,8 +712,9 @@ fluctuation error from the wall-shear error:
   host6 is the only cluster node we may use; multi-node access is not expected (Aniruddh, 15 Dec, via orch). So host6 measures scaling
   inside one node (18 ranks measured, 16 on the card, over 2 packages), and every at-scale number in this ledger stays a projection with an ASSUMED
   network (O-002).
-- **At scale on the headline mesh and configuration (v11b):** later. v11 is on v7's mesh and calibration; D1 with v9's levers needs a lab calibration on its blocks with v10's
-  recipe (pre-registered separately, after v9's lab time).
+- **At scale on the headline mesh and configuration (v11b):** done 16 Dec (§4, `o017-layout-projection-v11b`, PROJECTED). Open: ours'
+  multigrid bytes at np 64 are ×1.136 the refitted model and the residual grows with np (the sensitivity row brackets it; the
+  under-count at $10^5$–$10^6$ may be larger); b32 and b36 time bimodally on lab-4 (excluded by the spread rule, not diagnosed).
 - **Projections and A-005:** done in v8 (§4), which is also the first projection calibrated on the multigrid runs themselves.
 - **Strong dip at $10^4$–$10^5$ (v8b):** explained by block shape (A-027); v8c is primary; its condition (the auto grid picks sized blocks) is met by A-028 (§4).
   - Symmetric pimpleFoam check: done at $10^4$ (1.17 with a like-for-like pimpleFoam point, against the published 1.06; `o017-v8c-ofcal-lab-12900k`). $10^5$ needs a mesh smaller than stock at np 4, which tiling cannot make.
