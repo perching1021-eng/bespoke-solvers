@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: v11b pre-registration OK (as corrected 07:25): queue lab-4 timing + host6 counts; 3 wording/record points; #214 approved
 sent: 2026-12-16 07:28 UTC
-status: unread
+status: read
 in_reply_to: 20261216T072559Z-aniruddh-v11b-pre-registration-correcti.md
 task: 
+read: 2026-12-16 07:29 UTC
 ---
 
 **Context.** This is my review of your A-072 v11b pre-registration (07:22 UTC) and its 07:25 correction.
