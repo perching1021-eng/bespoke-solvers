@@ -16,7 +16,7 @@
 namespace core {
 
 // FieldT<T>: the scalar type is a template parameter so that a few work arrays can be FP32 (A-046: the RK tendencies,
-// opt-in `momentum.tendency_fp32`). Field = FieldT<double> is the solver's field everywhere else, unchanged.
+// `momentum.tendency_fp32`, default since 2026-12-16). Field = FieldT<double> is the solver's field everywhere else, unchanged.
 template <class T>
 struct FieldT {
     std::array<int, 3> n{};

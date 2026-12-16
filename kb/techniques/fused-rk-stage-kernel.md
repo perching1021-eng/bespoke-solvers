@@ -5,7 +5,7 @@
 - **Evidence level:** verified: measured in our code (A-051, record `a051-fused-rk-stage`). On 12 Dec A-005 found `momentum` compute-bound, so the
   precondition failed; after A-049 removed the divisions it is DRAM-bound out of cache (`a046-momentum-roofline`) and the precondition holds
 - **Novelty:** established (kernel fusion and cache blocking are standard. For a related method, PyFR reports 1.67-3.67x from cache blocking used instead of fusion)
-- **Status:** **adopted opt-in** (A-051, `momentum.fused_stage`, PR #160): x16 np 4 step −9.0 % (FP64, bitwise) / −5.3 % on FP32 tendencies;
+- **Status:** **adopted, default since 2026-12-16** (A-071, Aniruddh's decision; A-051, `momentum.fused_stage`, PR #160): x16 np 4 step −9.0 % (FP64, bitwise) / −5.3 % on FP32 tendencies;
   the pre-registered bands (−10..−14 % / −7..−10 %) were missed on the slow side. History: rejected on 12 Dec (A-005) when the kernel was
   compute-bound; vectorising `Channel::rhs` paid then (`momentum` −48 %, see *Measured* below)
 - **Predicted gain for channel395:** memory traffic of `momentum` (56 % of a step at 2 ranks, run record `runs/2026-12-11-aniruddh-o006-halves-new-scheme`).

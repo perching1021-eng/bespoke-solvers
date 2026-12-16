@@ -246,6 +246,10 @@ static void inviscidRun(const char* grid, const char* dims, double dt, double tE
     P.nu = 0.0;
     P.dt = dt;
     P.forcing = chan::Forcing::None;
+    // A-071: x-momentum to round-off (1e-12 of sum|u|V) is a property of the FP64 tendencies. With FP32 ones (default since 16 Dec)
+    // each increment dt R is rounded to FP32 (6e-8 relative), so the flux sum no longer cancels exactly: 4.6e-12 to 5.8e-11 here
+    // (host6 job 018), while the energy check still gives ratio 8.00. FP32 tendencies are tested in `decomp ... tf32` and golden v9.
+    P.tendencyFp32 = false;
     if (mgTol >= 0) {
         P.poissonSolver = chan::PoissonSolver::Mg;
         P.mg.tol = mgTol;

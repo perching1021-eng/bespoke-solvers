@@ -112,7 +112,7 @@ void Channel::project(double adt) {
     const bool fused = P_.projectionFused;
     const bool redBulk = P_.reductionsFused && mg_ && P_.forcing == Forcing::FlowRate;   // A-042
     double bStar = 0;   // A-042: this rank's bulk() sum of u before the correction
-    const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): reciprocals instead of divisions; the else branches are main's loops
+    const bool rc = P_.projectionReciprocal;   // A-050 (default, A-071): reciprocals; the else branches keep the divisions
     const double idx = 1.0 / dx_, idz = 1.0 / dz_, iadt = 1.0 / adt;
     auto divRow = [&](int j, int k, double* D) {
         const bool topRow = top_ && j == n1 - 1;   // v above is the top wall: 0
@@ -313,17 +313,17 @@ void Channel::step() {
             timers.halo += MPI_Wtime() - t2;
             t1 = MPI_Wtime();
         }
-        if (P_.fusedStage) {   // A-051 (opt-in): rhs and the update below in one sweep (channel_rhs.cpp)
+        if (P_.fusedStage) {   // A-051 (default, A-071): rhs and the update below in one sweep (channel_rhs.cpp)
             fusedStage(gam[s], zet[s], a, dt);
             timers.rhs += MPI_Wtime() - t1;
         } else {
-            const bool f32 = P_.tendencyFp32;   // A-046 (opt-in): the tendencies stored in FP32, the arithmetic below still FP64
+            const bool f32 = P_.tendencyFp32;   // A-046 (default, A-071): the tendencies stored in FP32, the arithmetic below still FP64
             if (f32) rhs(RnewF_);
             else rhs(Rnew_);
             timers.rhs += MPI_Wtime() - t1;
             t1 = MPI_Wtime();
             Field &u = U[0], &v = U[1], &w = U[2];
-            const bool rc = P_.projectionReciprocal;   // A-050 (opt-in): the pressure gradient by reciprocals; else main's loop
+            const bool rc = P_.projectionReciprocal;   // A-050 (default, A-071): the pressure gradient by reciprocals; else the divisions
             // The RK update over either tendency pair (Rnew_/Rold_ by default, RnewF_/RoldF_ with A-046's key); a float is promoted
             // to double in gam[s] * R, so the expressions are main's, term for term.
             auto update = [&](auto& Rn, auto& Ro) {
