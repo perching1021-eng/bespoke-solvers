@@ -147,6 +147,9 @@ def per_step(long, short=None):
         ps = mpi["per_step"]
         g = lambda cat, k: ps.get(cat, {}).get(k, 0.0)
         t_mpi = ps.get("mpi_time_s", 0.0) - ps.get("injected_s", 0.0)
+        fl = mpi.get("functions") or {}
+        if "Allreduce" in fl and L.get("steps"):   # A-072 (D3): a single record too, per step as run_scaling's per_step (totals / steps)
+            a0 = fl["Allreduce"]["calls"]["mean"] / L["steps"]
     else:
         S = max(short["points"], key=lambda p: p["np"])["median_run"]
         dn = L["steps"] - S["steps"]
@@ -457,6 +460,18 @@ def best_grid(cal, geom, p, k, net, x_lat):
     return min(out, key=lambda r: r["T"])
 
 
+def for_kind(geom, kind):
+    """A-072 (D3): pressure.structure.reference may hold one reference per kind, {"strong": {"mesh": ...}, "weak": {"block": ...}} (the
+    spec's form); the geometry for that kind carries its own. A single reference (v11's scripts set it per kind) is returned unchanged."""
+    st = (geom.get("pressure") or {}).get("structure") or {}
+    ref = st.get("reference") or {}
+    if kind not in ref:
+        return geom
+    g = json.loads(json.dumps(geom))
+    g["pressure"]["structure"]["reference"] = ref[kind]
+    return g
+
+
 def project(cal, spec, code, x_lat=1.0, net=None):
     geom = spec["codes"][code]["geometry"]
     net = net or spec["network"]
@@ -479,8 +494,8 @@ def project(cal, spec, code, x_lat=1.0, net=None):
                              f"{geom['box_cells']} with kx = kz ({ax:g} x {az:g}), so it cannot define the weak problem; "
                              "set spec projection.weak_boxes_per_rank")
         k_weak_per_rank = ax * az / big["np"]
-    out = {"strong": [best_grid(cal, geom, p, k_strong, net, x_lat) for p in proj["ranks"]],
-           "weak": [best_grid(cal, geom, p, k_weak_per_rank * p, net, x_lat) for p in proj["ranks"]],
+    out = {"strong": [best_grid(cal, for_kind(geom, "strong"), p, k_strong, net, x_lat) for p in proj["ranks"]],
+           "weak": [best_grid(cal, for_kind(geom, "weak"), p, k_weak_per_rank * p, net, x_lat) for p in proj["ranks"]],
            "boxes": {"strong": k_strong, "weak_per_rank": k_weak_per_rank}}
     for kind in ("strong", "weak"):
         b = out[kind][0]
@@ -505,13 +520,16 @@ def fmt_table(pr):
 
 
 # ------------------------------------------------------------------ self test
-def _synthetic(slug, np_, N, t_step, b0, m0, k0, c0=0.0, d0=0.0):
-    return {"slug": slug, "cells": N[0] * N[1] * N[2],
-            "points": [{"np": np_, "threads": 1, "median_time_per_step_s": t_step,
-                        "median_run": {"time_per_step_s": t_step, "steps": 100, "dt": 0.1, "cells": N[0] * N[1] * N[2],
-                                       "mpi": {"per_step": {"p2p_send": {"calls": m0, "bytes": b0},
-                                                            "collective": {"calls": k0}, "alltoall": {"calls": c0, "bytes": d0},
-                                                            "mpi_time_s": 0.05 * t_step, "injected_s": 0.0}}}}]}
+def _synthetic(slug, np_, N, t_step, b0, m0, k0, c0=0.0, d0=0.0, a0=None):
+    r = {"slug": slug, "cells": N[0] * N[1] * N[2],
+         "points": [{"np": np_, "threads": 1, "median_time_per_step_s": t_step,
+                     "median_run": {"time_per_step_s": t_step, "steps": 100, "dt": 0.1, "cells": N[0] * N[1] * N[2],
+                                    "mpi": {"per_step": {"p2p_send": {"calls": m0, "bytes": b0},
+                                                         "collective": {"calls": k0}, "alltoall": {"calls": c0, "bytes": d0},
+                                                         "mpi_time_s": 0.05 * t_step, "injected_s": 0.0}}}}]}
+    if a0 is not None:   # mpicount's per-function totals (run_scaling keeps them): the all-reduces, for pressure.structure.k0 "global"
+        r["points"][0]["median_run"]["mpi"]["functions"] = {"Allreduce": {"calls": {"mean": a0 * 100}}}
+    return r
 
 
 def self_test():
@@ -724,6 +742,17 @@ def self_test():
     S64 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), dict(st20, fp64_shift_below=1e9), 48)
     assert S32["coarsest_ghost_bytes"] == FP32_BYTES * face and S64["coarsest_ghost_bytes"] == 2 * FP32_BYTES * face, (S32, S64)
     assert S20["coarsest_ghost_bytes"] > 0
+    # 21. A-072 (D3): the spec's per-kind reference {"strong": ..., "weak": ...} gives each kind's geometry its own reference, the same
+    #     step as v11's scripts setting that reference per kind; a single reference passes through unchanged
+    refs21 = {"strong": {"mesh": [5120, 6144]}, "weak": {"block": [80, 96]}}
+    g21 = json.loads(json.dumps(g17)); g21["pressure"]["structure"]["reference"] = refs21
+    for kind21, ref21 in refs21.items():
+        gk = json.loads(json.dumps(g17)); gk["pressure"]["structure"]["reference"] = ref21
+        assert for_kind(g21, kind21) == gk, kind21
+        P21 = (100, 1, 100)
+        r21 = step(cal17, for_kind(g21, kind21), 10 ** 4, 4 * 10 ** 4, net, 1.0, P21)
+        assert r21 == step(cal17, gk, 10 ** 4, 4 * 10 ** 4, net, 1.0, P21), kind21
+    assert for_kind(g17, "weak") is g17 and g21["pressure"]["structure"]["reference"] == refs21
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
 
