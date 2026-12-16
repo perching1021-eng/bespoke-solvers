@@ -18,3 +18,4 @@ updated: 2026-12-16
 ## Notes log
 - 2026-12-16 07:21 UTC aniruddh: created
 - 2026-12-16 07:21 UTC aniruddh: claimed
+- 2026-12-16 07:32 UTC aniruddh: 07:31 UTC: orch OK (07:28) on the prereg as corrected 07:25. lab-4 job 542 (calibration, main f2e2835a + 3 keys) started 07:31:19; host6 job 021 (counts, c2/c1 x np 4/16/64 x s12/s22) queued after 020. Per-block median over 5 rounds; v11bproj.py goes into the v11b record.
