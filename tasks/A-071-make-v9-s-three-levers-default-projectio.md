@@ -27,3 +27,4 @@ Then: HUMAN DECISION 2, v11b (a separate task; pre-register to orch first).
 - 2026-12-16 07:09 UTC aniruddh: created
 - 2026-12-16 07:09 UTC aniruddh: claimed
 - 2026-12-16 07:14 UTC aniruddh: 07:15 UTC: draft PR #213 (bc7667e8); host6 job 018-P-a071-check (slot P, package 0) running since 07:13, output host6 results/a071-check/; orch synced.
+- 2026-12-16 07:32 UTC aniruddh: 07:32 UTC: host6 job 019 (4deea94a): ctest 14/14, bitwise proof/off/v9 np 1+4 IDENTICAL. Added 9a52730f (restart check compares precision keys with true/false as 1/0; a default prints '1', a --set 'true'; spurious 'not a bitwise continuation' after the flip). host6 job 020 re-checks 9a52730f + 4 restart continuations. Evidence copied to results/a071ev.
