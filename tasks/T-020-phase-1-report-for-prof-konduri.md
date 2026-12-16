@@ -7,7 +7,7 @@ phase: 1f
 module: docs/reports
 depends: [T-018, T-019]
 created: 2026-12-11 by bootstrap
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 ## Goal
@@ -45,3 +45,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-14 15:08 UTC aniruddh: 15:08 UTC: draft #32 item 11 corrected for Batch C (ebd2f520); stays a draft.
 - 2026-12-15 08:17 UTC aniruddh: 08:17 UTC: draft #32 §6: dated host6 update (bandwidth measured h6-triad-*, 2-package scaling pre-registered, not a cluster substitute). Stays a draft.
 - 2026-12-15 08:30 UTC aniruddh: 08:30 UTC: draft #32 §6 (worktree branch, pushed d976b50 + 6dc070e): dated host6 update incl. 'multi-node not expected' (Aniruddh 15 Dec). Stays a draft.
+- 2026-12-16 08:25 UTC aniruddh: 08:24 UTC: draft #32 f5c51da0: the three v9 levers (A-046/A-050/A-051) are main's default since 16 Dec (A-071, #213); summary, §1 config, v9 disclosure 5, 13 Dec levers note and §9 item 10 reworded (opt-in when measured). Stays a draft.
