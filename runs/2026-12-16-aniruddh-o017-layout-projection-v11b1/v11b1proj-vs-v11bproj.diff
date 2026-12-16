@@ -1,0 +1,70 @@
+2c2,10
+< """O-017 projection v11b (A-072; Aniruddh's HUMAN DECISION 2 of 16 Dec, relayed by orch 07:06/07:16 UTC) = v11.1 recalibrated on v9:
+---
+> """O-017 projection v11b.1 (A-072 follow-up; orch's decision (a), 09:36 UTC 16 Dec) = v11b with ours' multigrid bytes corrected in
+> bench/model (PR #218: z planes carry the 2G x ghost columns; one more exchange per cycle on a level directly above an agglomeration;
+> bytes constant refitted 24.641 -> 23.074 on host6 job 021, results/v11b1/v11b1_counts.py). Everything else is v11b's (calibration,
+> dt, geometry, spans, pimpleFoam, rows). The x1.136 sensitivity row is dropped: its reason (the np 64 bytes residual) is fixed, the
+> busiest-rank bytes are now 0.997 / 1.003 / 1.011 of the measured at np 4 / 16 / 64. Not pre-registered: computed desk-side
+> (a072-mg-bytes-residual-desk) after v11b was verified and before the model change was proposed. The primary row is asserted equal to
+> that desk check's. Model: V11B1_MODEL (default bench/model, main after #218). Run from the repo root: python3 results/v11b1/v11b1proj.py
+> --- v11b's docstring follows ---
+> O-017 projection v11b (A-072; Aniruddh's HUMAN DECISION 2 of 16 Dec, relayed by orch 07:06/07:16 UTC) = v11.1 recalibrated on v9:
+48c56
+< V8 = Path("results/v8comm"); CAL9 = Path("results/v9cal-m2"); CAL10 = Path("results/v10cal-m2"); OUT = Path("results/v11b/out" if V11B else "results/v11b/out-v111repro")
+---
+> V8 = Path("results/v8comm"); CAL9 = Path("results/v9cal-m2"); CAL10 = Path("results/v10cal-m2"); OUT = Path("results/v11b1/out" if V11B else "results/v11b1/out-v111repro")
+158c166
+<     SC = json.load(open("results/v11b/out/structure_constants.json"))
+---
+>     SC = json.load(open("results/v11b1/out/structure_constants.json"))   # v11b.1: refitted with the corrected form (23.074)
+172a181,186
+>     # v11b.1: ours' multigrid bytes from the corrected model (PR #218); step() looks mg_structure up in this module at call time
+>     import importlib.util as _ilu
+>     _spec = _ilu.spec_from_file_location("geometry_v11b1", os.path.join(os.environ.get("V11B1_MODEL", "bench/model"), "geometry.py"))
+>     GEO1 = _ilu.module_from_spec(_spec); _spec.loader.exec_module(GEO1)
+>     assert hasattr(GEO1, "MG_EXCHANGES_PER_LEVEL"), "V11B1_MODEL is not the corrected model (PR #218)"
+>     geometry.mg_structure = GEO1.mg_structure
+223,225c237,238
+< if V11B:
+<     ROWSB.insert(3, (f"v11b node share, fair, ours' MG bytes x{BYTES_FAC:.3f} at p >= 64 (np 64 residual; sensitivity)",
+<                      dict(ST, share="node", mg_bytes_factor=BYTES_FAC), None, True))
+---
+> # v11b.1: the x1.136 sensitivity row is dropped (its reason, the np 64 bytes residual, is fixed in the model)
+> ROWSB = [(n.replace("v11b ", "v11b.1 "), *r) for n, *r in ROWSB]
+230,232c243
+< if V11B:
+<     V111ROW[ROWSB[5][0]] = None
+< L = [f"## Projection {'v11b' if V11B else 'v11 (v11.1 inputs)'}: pimpleFoam / ours cost per unit simulated time (PROJECTED, network ASSUMED; "
+---
+> L = [f"## Projection {'v11b.1' if V11B else 'v11 (v11.1 inputs)'}: pimpleFoam / ours cost per unit simulated time (PROJECTED, network ASSUMED; "
+258c269
+< for name, *_ in (ROWS[:4] if V11B else ROWS[:3]):   # v11.1: v10 base, primary (stock), raw; v11b: primary, raw, stock, MG-bytes
+---
+> for name, *_ in ROWS[:3]:   # v11.1: v10 base, primary (stock), raw; v11b.1: primary, raw, stock (v11b's x1.136 row dropped)
+327a339,363
+>     # v11b.1 next to v11b (the same rows, renamed), and the desk check's primary (a072-mg-bytes-residual-desk) reproduced
+>     v11b = json.load(open("results/v11b/out/proj.json"))
+>     L += ["", "## v11b.1 against v11b (PROJECTED; R and relative change, v11b.1 / v11b - 1)", "",
+>           "| row | kind | " + " | ".join(f"{p:.0e}" for p in P) + " |", "|---|---|" + "---|" * len(P)]
+>     out["vs_v11b"] = {}
+>     for name, *_ in ROWS:
+>         for kind in ("strong", "weak"):
+>             new = out["rows"][f"{name}|{kind}"]; old = v11b["rows"][f"{name.replace('v11b.1 ', 'v11b ')}|{kind}"]
+>             d = [a / b - 1 for a, b in zip(new, old)]
+>             out["vs_v11b"][f"{name}|{kind}"] = {"v11b": old, "v11b1": new, "rel": d}
+>             L.append(f"| {name} | {kind} | " + " | ".join(f"{a:.2f} vs {b:.2f} ({100 * x:+.1f}%)" for a, b, x in zip(new, old, d)) + " |")
+>     desk = json.load(open("results/v11b/zface-rec/out/proj.json"))["rows"]
+>     DK = "v11b node share, fair, MG bytes with z ghost columns + 1 exchange above an agglomeration (desk check)"
+>     for kind in ("strong", "weak"):
+>         a_, b_ = out["rows"][f"{PRIM}|{kind}"], desk[f"{DK}|{kind}"]
+>         assert max(abs(x / y - 1) for x, y in zip(a_, b_)) < 1e-9, ("desk check not reproduced", kind, a_, b_)
+>     L += ["", "The primary equals the desk check's corrected row (a072-mg-bytes-residual-desk) to 1e-9 at every point.", "",
+>           "## Ours' busiest-rank multigrid bytes per cycle vs the model (host6 job 021; results/v11b1/out/structure_constants.json)", "",
+>           "| np | measured (max) | v11b model (24.641, z faces nx) | ratio | v11b.1 model (23.074) | ratio |", "|---|---|---|---|---|---|"]
+>     SC0 = json.load(open("results/v11b/out/structure_constants.json"))
+>     for r0, r1 in zip(SC0["rows"], SC["rows"]):
+>         mb = r1["mg_bytes_per_cycle"]["max"]
+>         L.append(f"| {r1['np']} | {mb:.0f} | {r0['refit_bytes']:.0f} | {mb / r0['refit_bytes']:.3f} | {r1['refit_bytes']:.0f} | {mb / r1['refit_bytes']:.3f} |")
+>     out["bytes_check"] = [{"np": r1["np"], "measured": r1["mg_bytes_per_cycle"]["max"], "v11b_model": r0["refit_bytes"],
+>                            "v11b1_model": r1["refit_bytes"]} for r0, r1 in zip(SC0["rows"], SC["rows"])]

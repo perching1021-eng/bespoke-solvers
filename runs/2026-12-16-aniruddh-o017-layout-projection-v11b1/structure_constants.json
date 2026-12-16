@@ -1,0 +1,181 @@
+{
+ "_doc": "v11b (A-072) input (4): the multigrid structure constants against host6 job 021's counts (results/v11bcnt-h6; pre-registration\nresults/v11b/prereg-v11b.md \u00a71.4 + addendum 07:26 UTC; orch's review of #215, 07:52 UTC). Ours D1 x16 240x50x192 (Lx 16, Lz 8) on forced\nq x q (np 4/16/64), main f2e2835a + the v9 keys + the three A-071 keys; per rank per step = (22-step run - 12-step run)/10; runs with\npoisson.mg_max_cycles 2 (the setting) and 1 (the discriminator).\nThe step's non-multigrid plan is the code's (channel.cpp step(): 3 exchangeAll(U) + 1 exchangeAll(nu) + 3 x [exchange(U) +\nexchange(phi)] = 10 calls, 10 edge + 12 face field-planes; geometry.halo with spec codes.ours.geometry.halo; the same plan\nsolver_comm_plan pins on the FFT build). Multigrid = busiest rank's Isend minus the plan, per cycle over 3 solves x 2 cycles (v11.1's\nmethod, \"Isend - 40\"). The 1-cycle runs check the split: MG(2 cycles) - 2 MG(1 cycle) = 3 x the multigrid's inter-cycle exchange\n(one per solve, only when a second cycle runs; the first cycle starts from a zero guess), which a linear 2 c1 - c2 split had put into\nthe step (the 7 exchanges of the first version of this script). Model: geometry.mg_structure on the same mesh and grid, raw bytes\n(mpicount counts every byte), A-054's FP64 levels (THR as v11.1), 48 ranks per node as test 16. Rule: keep 5.89 / 4.0 / 25.5 if the\nmodel's messages and bytes per cycle are within 5 % of the measured at every np; otherwise refit the same form by least squares\n(messages: a nbr + b aggs + coarsest ghosts; bytes: c face cells + the coarsest's FP32 ghosts) and report both. Writes\nresults/v11b/out/structure_constants.json (read by v11bproj.py) and prints the table.\nRun from the repo root: python3 results/v11b/v11b_counts.py [counts dir]",
+ "verdict": "refitted (outside 5 % at some np)",
+ "constants": {
+  "msgs_per_level_neighbour": 5.8643,
+  "msgs_per_agg": 3.2857,
+  "bytes_per_face_cell": 23.074
+ },
+ "constants_fit": {
+  "msgs_per_level_neighbour": 5.864285714285714,
+  "msgs_per_agg": 3.2857142857142856,
+  "bytes_per_face_cell": 23.073945382270725
+ },
+ "v111_constants": {
+  "msgs_per_level_neighbour": 5.89,
+  "msgs_per_agg": 4.0,
+  "bytes_per_face_cell": 25.5
+ },
+ "source": "host6 job 021 counts, results/v11bcnt-h6",
+ "halo": {
+  "model": "planes",
+  "edges": 10,
+  "faces": 12,
+  "exchanges": 10
+ },
+ "rows": [
+  {
+   "np": 4,
+   "grid": "2x1x2",
+   "levels": 8,
+   "aggs": 2,
+   "mg_sends_per_cycle": {
+    "max": 124.0,
+    "mean": 111.0
+   },
+   "mg_bytes_per_cycle": {
+    "max": 1019610.0,
+    "mean": 989410.0
+   },
+   "model_msgs": 125.8,
+   "model_bytes": 1129650.0,
+   "msgs_ratio": 1.014516129032258,
+   "bytes_ratio": 1.1079236178538854,
+   "intercycle_sends_per_solve": {
+    "max": 4.0,
+    "mean": 4.0
+   },
+   "intercycle_bytes_per_solve": {
+    "max": 87226.66666666667,
+    "mean": 87200.0
+   },
+   "linear_split_step_sends": {
+    "max": 28.0,
+    "mean": 28.0
+   },
+   "linear_split_step_bytes": {
+    "max": 3594960.0,
+    "mean": 3595040.0
+   },
+   "halo_model_sends": 40.0,
+   "halo_model_bytes": 3856640.0,
+   "collectives_max_c2": {
+    "Allreduce": 7.0,
+    "Gather": 12.0,
+    "Scatter": 12.0
+   },
+   "isend_c2": {
+    "max": 784.0,
+    "mean": 706.0
+   },
+   "isend_c1": {
+    "max": 406.0,
+    "mean": 367.0
+   },
+   "refit_msgs": 123.85714285714285,
+   "refit_bytes": 1022175.7804345931
+  },
+  {
+   "np": 16,
+   "grid": "4x1x4",
+   "levels": 8,
+   "aggs": 4,
+   "mg_sends_per_cycle": {
+    "max": 130.0,
+    "mean": 93.25
+   },
+   "mg_bytes_per_cycle": {
+    "max": 589205.0,
+    "mean": 504150.0
+   },
+   "model_msgs": 133.8,
+   "model_bytes": 649399.9999999999,
+   "msgs_ratio": 1.0292307692307694,
+   "bytes_ratio": 1.102163084155769,
+   "intercycle_sends_per_solve": {
+    "max": 4.0,
+    "mean": 4.0
+   },
+   "intercycle_bytes_per_solve": {
+    "max": 44010.0,
+    "mean": 44000.0
+   },
+   "linear_split_step_sends": {
+    "max": 28.0,
+    "mean": 28.0
+   },
+   "linear_split_step_bytes": {
+    "max": 1804610.0,
+    "mean": 1804640.0
+   },
+   "halo_model_sends": 40.0,
+   "halo_model_bytes": 1936640.0,
+   "collectives_max_c2": {
+    "Allreduce": 7.0,
+    "Gather": 24.0,
+    "Scatter": 24.0
+   },
+   "isend_c2": {
+    "max": 820.0,
+    "mean": 599.5
+   },
+   "isend_c1": {
+    "max": 424.0,
+    "mean": 313.75
+   },
+   "refit_msgs": 130.42857142857142,
+   "refit_bytes": 587616.4757351611
+  },
+  {
+   "np": 64,
+   "grid": "8x1x8",
+   "levels": 8,
+   "aggs": 5,
+   "mg_sends_per_cycle": {
+    "max": 134.0,
+    "mean": 72.313
+   },
+   "mg_bytes_per_cycle": {
+    "max": 392000.0,
+    "mean": 254186.66666666666
+   },
+   "model_msgs": 137.8,
+   "model_bytes": 428400.0000000001,
+   "msgs_ratio": 1.028358208955224,
+   "bytes_ratio": 1.0928571428571432,
+   "intercycle_sends_per_solve": {
+    "max": 4.0,
+    "mean": 4.000666666666689
+   },
+   "intercycle_bytes_per_solve": {
+    "max": 22400.0,
+    "mean": 22400.0
+   },
+   "linear_split_step_sends": {
+    "max": 28.0,
+    "mean": 27.997999999999934
+   },
+   "linear_split_step_bytes": {
+    "max": 909440.0,
+    "mean": 909440.0
+   },
+   "halo_model_sends": 40.0,
+   "halo_model_bytes": 976640.0,
+   "collectives_max_c2": {
+    "Allreduce": 7.0,
+    "Gather": 30.0,
+    "Scatter": 30.0
+   },
+   "isend_c2": {
+    "max": 844.0,
+    "mean": 473.878
+   },
+   "isend_c1": {
+    "max": 436.0,
+    "mean": 250.93799999999996
+   },
+   "refit_msgs": 133.7142857142857,
+   "refit_bytes": 387642.2824221483
+  }
+ ]
+}
