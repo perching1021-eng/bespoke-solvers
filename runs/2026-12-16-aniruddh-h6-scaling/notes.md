@@ -132,7 +132,7 @@ speedup does `score.py` give there?
   FAILED** on rule (b), with no co-tenant (quiet node).
 - **Loop quirk:** if a re-time 1 call is refused (no data), that code gets no re-time 2 for the size, because round 2 takes its
   points from round 1's check. Disclose if it happens.
-- **Temperatures (stock):** package 1 (ranks 1–8) peaked at 67–75 °C; package 0 (ranks 9–18) at 93–98 °C at np 16/18, above its
+- **Temperatures (stock):** package 1 (ranks 1–8, and rank 17 at np 18) peaked at 67–75 °C; package 0 (ranks 9–16, and rank 18 at np 18: 9 ranks; corrected 16 Dec, it said ranks 9–18) at 93–98 °C at np 16/18, above its
   92 °C `temp1_max` and under TjMax 100 °C. Under addendum 2 there is no temperature stop; only throttle rises count.
 
 - **Job 017 end (01:57:02 UTC 16 Dec):** post control SERIES STAND (+0.49 %; job 013's was +0.75 %). OF x4 np 16 and 18
@@ -197,7 +197,7 @@ from np 1 per code:
 pimpleFoam over np 1–16 and the three sizes (single machine; np 1–16 by a post-failure decision; OF x4 np 16 FAILED). The ratio grows
 with size (stock 4.8–7.1, x4 8.4–8.5, x16 9.4–11.2). At stock it falls with np (7.12 → 4.82) because ours' small grid scales worse than
 pimpleFoam on this node. At x16 the two codes' efficiencies at np 16 are close (0.50 and 0.53). The registered headline (x16 np 18)
-could not be measured clean: package 0 heats past its throttle point with 10 ranks on it in back-to-back rounds, whatever the
+could not be measured clean: package 0 heats past its throttle point with 9 ranks on it (the layout puts 9 on each package at np 18) in back-to-back rounds, whatever the
 co-tenant does.
 
 **Next:** O-018 ledger row and the T-020 report bullet, with the deviation, NOT REPLICATED and OF x4 np 16 FAILED. These host6 records
