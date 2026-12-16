@@ -18,10 +18,9 @@ Everything either model prints is PROJECTED.
 - a rank that is its own periodic neighbour sends through MPI, which mpicount counts.
 
 **Calibration check.** `score.py` prints the model against the measured bytes and messages at every calibration size. If a code's
-exchange plan changes, that check shows it: update `geometry.halo` in the spec. Ours' plan was last updated in v11b (A-072): v9's
-code (`momentum.fused_stage` and the other v9 levers) makes 7 non-multigrid exchanges per neighbour per step, against v7's 10.
-The plan is fitted exactly on host6 job 021 (D1 x16, 2x2/4x4/8x8; non-multigrid = 2 (1-cycle run) − (2-cycle run)) as 11.958 face
-planes and 8.573 edge planes (v7: 12 / 10).
+exchange plan changes, that check shows it: update `geometry.halo` in the spec. Ours' plan (10 calls, 10 edge + 12 face
+field-planes) is the step's own and is unchanged by v9's levers; `solver_comm_plan` pins it, and v11b counted it again on the
+multigrid build (host6 job 021).
 
 **Interface.** The formulas are in each module's docstring and in `docs/performance-methodology.md` §5 and §8.
 - `geometry.calibrate(geom, entries, sizes, load)` then `geometry.project(cal, spec, code, x_lat)`;
@@ -57,11 +56,13 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     `{"strong": {"mesh": [X, Z]}, "weak": {"block": [bx, bz]}}`; `project` hands each kind a geometry with its own (`for_kind`),
     which is what the v11 and v11.1 scripts did by hand (self-test 21). The spec's values are v11b's, for the 60 x 50 x 48 box:
     strong 7680 x 6144 (128 x 128 boxes), weak 120 x 96 (2 x 2 boxes per rank), and the constants refitted on host6 job 021's
-    counts (D1 x16 on 2x2/4x4/8x8, v9's code): 5.9643 / 3.2857 / 25.635. v11's 5.89 / 4.0 / 25.5 came from v7's code on 40 x 50 x 48.
-    The refit leaves the busiest rank's bytes at np 64 11 % low, a limit of the form. `k0: "global"` needs `a0`, the all-reduces
-    per step. `calibrate` takes them from a long/short pair or, since A-072, from a single record's mpicount `functions`
-    (Allreduce calls / steps, as run_scaling's `per_step`). A record without them is refused, so a scorecard's projection needs
-    mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`) set `structure` from their scripts
+    counts (D1 x16 on 2x2/4x4/8x8, v9's code; multigrid = Isend minus the step's plan, over 6 cycles, as v11.1): 5.8643 / 3.2857 /
+    24.641. v11's 5.89 / 4.0 / 25.5 came from v7's code on 40 x 50 x 48. The multigrid's one inter-cycle exchange per solve (FP32,
+    finest level; only when a second cycle runs) is inside these per-cycle constants, as in v11. The refit leaves the busiest
+    rank's bytes at np 64 12 % low (measured / model 1.136), a limit of the form; v11b reports a sensitivity row for it.
+    `k0: "global"` needs `a0`, the all-reduces per step. `calibrate` takes them from a long/short pair or, since A-072, from a
+    single record's mpicount `functions` (Allreduce calls / steps, as run_scaling's `per_step`). A record without them is refused,
+    so a scorecard's projection needs mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`) set `structure` from their scripts
     and still rerun to a 0.0 difference.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 

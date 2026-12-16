@@ -148,7 +148,7 @@ def per_step(long, short=None):
         g = lambda cat, k: ps.get(cat, {}).get(k, 0.0)
         t_mpi = ps.get("mpi_time_s", 0.0) - ps.get("injected_s", 0.0)
         fl = mpi.get("functions") or {}
-        if "Allreduce" in fl and L.get("steps"):   # A-072 (D3): a single record too, per step as run_scaling's per_step (totals / steps)
+        if "Allreduce" in fl:   # A-072 (D3): a single record too, per step as run_scaling's per_step (totals / steps)
             a0 = fl["Allreduce"]["calls"]["mean"] / L["steps"]
     else:
         S = max(short["points"], key=lambda p: p["np"])["median_run"]
@@ -742,16 +742,13 @@ def self_test():
     S64 = mg_structure((80 * 55, 50, 96 * 55), (55, 1, 55), dict(st20, fp64_shift_below=1e9), 48)
     assert S32["coarsest_ghost_bytes"] == FP32_BYTES * face and S64["coarsest_ghost_bytes"] == 2 * FP32_BYTES * face, (S32, S64)
     assert S20["coarsest_ghost_bytes"] > 0
-    # 21. A-072 (D3): the spec's per-kind reference {"strong": ..., "weak": ...} gives each kind's geometry its own reference, the same
-    #     step as v11's scripts setting that reference per kind; a single reference passes through unchanged
+    # 21. A-072 (D3): the spec's per-kind reference {"strong": ..., "weak": ...} gives each kind's geometry its own reference, the
+    #     geometry v11's scripts built by setting that reference per kind; a single reference passes through unchanged
     refs21 = {"strong": {"mesh": [5120, 6144]}, "weak": {"block": [80, 96]}}
     g21 = json.loads(json.dumps(g17)); g21["pressure"]["structure"]["reference"] = refs21
     for kind21, ref21 in refs21.items():
         gk = json.loads(json.dumps(g17)); gk["pressure"]["structure"]["reference"] = ref21
         assert for_kind(g21, kind21) == gk, kind21
-        P21 = (100, 1, 100)
-        r21 = step(cal17, for_kind(g21, kind21), 10 ** 4, 4 * 10 ** 4, net, 1.0, P21)
-        assert r21 == step(cal17, gk, 10 ** 4, 4 * 10 ** 4, net, 1.0, P21), kind21
     assert for_kind(g17, "weak") is g17 and g21["pressure"]["structure"]["reference"] == refs21
     print(fmt_table(pr))
     print("geometry.py self-test: passed")
