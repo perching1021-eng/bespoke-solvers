@@ -1,8 +1,8 @@
 ---
 id: A-072
 title: Projection v11b: recalibrate on v9 (D1 mesh, v9 keys, lab-4 timing, host6 counts; HUMAN DECISION 16 Dec)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 1f
 module: bench/model
 depends: []
@@ -17,3 +17,4 @@ updated: 2026-12-16
 
 ## Notes log
 - 2026-12-16 07:21 UTC aniruddh: created
+- 2026-12-16 07:21 UTC aniruddh: claimed
