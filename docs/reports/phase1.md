@@ -3,8 +3,9 @@
 > **Headline (Aniruddh's decision, 14 December ~10:50 UTC, relayed by orch: "Switch to v9."): 11.29× and 11.28× vs OpenFOAM
 > (tutorial settings, fair timing), on 60×50×48 (cell ratio 2.40), CLAIMABLE, replicated** (scorecard v9, second attempt, scored on
 > main's spec, `scorecard-v9-d1-levers-ofhyg-a2`, §1). x16 on 4 cores, two identical desktops (lab-4, lab-2), 0 % apart. v9 is the D1
-> mesh plus three merged, opt-in levers (A-046, A-050, A-051). It passed on its second attempt, after Aniruddh overrode the no-retry
-> rule and the timing procedure was fixed for both codes (§1, v9 disclosure 2). "Fair timing" means the tutorial's settings and
+> mesh plus three merged levers (A-046, A-050, A-051), opt-in when it was measured and main's default since 16 Dec (A-071). It
+> passed on its second attempt, after Aniruddh overrode the no-retry rule and the timing procedure was fixed for both codes (§1, v9
+> disclosure 2). "Fair timing" means the tutorial's settings and
 > numerics, timed without its per-step function object, with `runTimeModifiable false`, and with the log written to a file. The
 > baseline ladder (stock, fair, tuned) and the disclosures that travel with the number are in §1. The stock and tuned rows were
 > measured with v8; there is no v9 card against them. Scorecard v8 (9.13× / 9.22× vs fair timing, `scorecard-v8-ofhyg`) is the
@@ -73,9 +74,9 @@
   60×50×48 (cell ratio 2.40), CLAIMABLE** (scorecard v9, second attempt, on main's spec, `scorecard-v9-d1-levers-ofhyg-a2`; spec
   559e65a1eaf3). Aniruddh's decision, 14 Dec ~10:50 UTC ("Switch to v9."); orch recomputed the card from the raw runs.
   - At x16 on 4 cores, ours costs 11.29× (lab-4) and 11.28× (lab-2) less per eddy turnover than pimpleFoam at matched accuracy (0 % apart).
-  - **Configuration:** the D1 mesh with A-049 (`momentum.reciprocal`, main's default), plus the merged, opt-in levers A-046 (FP32 RK
+  - **Configuration:** the D1 mesh with A-049 (`momentum.reciprocal`, main's default), plus the merged levers A-046 (FP32 RK
     tendencies), A-050 (division-free projection) and A-051 (fused RK stage), set on in every ours run of the card; the card's gates ran
-    with them on.
+    with them on. They were opt-in keys then and are main's default since 16 Dec (A-071, below).
   - **How the number is made** (x16, 4 cores, measured; $c$ = time per step ÷ cells):
     $$S = \frac{c_\mathrm{OF}}{c_\mathrm{ours}} \cdot \frac{N_\mathrm{OF}}{N_\mathrm{ours}} \cdot \frac{\Delta t_\mathrm{ours}}{\Delta t_\mathrm{OF}}
     = \frac{972\ \mathrm{ns}}{41.0\ \mathrm{ns}} \cdot \frac{1}{2.40} \cdot \frac{0.2283}{0.2} = 23.73 \times 0.417 \times 1.142 = 11.29$$
@@ -148,8 +149,10 @@
      - Setup gap: pimpleFoam's case setup (blockMesh, decomposePar) runs after the burn and lets its power budget partly refill. That
        favours pimpleFoam.
      - np 8: the np 8 curve points stay noisy (5.9–21.8 %) and are not on the card.
-  5. **Opt-in levers:** A-046, A-050 and A-051 are opt-in keys, set on in every ours run of the card; main's default leaves them off.
-     Making them the default is Aniruddh's choice. A-049 (`momentum.reciprocal`) is main's default (#175).
+  5. **The levers' default:** A-046, A-050 and A-051 were opt-in keys when the card was measured, set on in every ours run of it.
+     Since 16 Dec they are main's default (Aniruddh's decision, A-071, #213); each key stays, and `=false` restores the previous path.
+     On main, the new defaults are bitwise main with the three keys set (`a071-defaults-bitwise-host6`). A-049 (`momentum.reciprocal`)
+     is main's default (#175).
   6. **One desktop model, np ≤ 4:** two i9-12900K machines. Nothing here is measured at scale. The at-scale numbers are PROJECTED with an
      ASSUMED network (§5), and they are not re-derived for v9.
   7. **Tutorial numerics:** OpenFOAM keeps the tutorial's discretisation and solver settings in the fair row. There is no v9 card against
@@ -1004,7 +1007,7 @@ $p_x \times 1 \times p_z$ decomposition. Measured on the 12900K desktops (A-012;
   difference of a few σ between two of our runs, e.g. v3's 590 hold-out against v2's ($4.4\,\sigma$, 0.0024 absolute), is not by
   itself evidence of a solver difference. An ensemble of runs would measure the spread properly.
 - **Node-level levers measured on 13 Dec** (opt-in; the component timings below come from one desktop, so they are not speedup claims; making
-  any of them the default is Aniruddh's choice). A-049 is on in v8 (the previous headline) and in v9. A-050, A-046 and A-051 are on in `scorecard-v9-d1-levers-ofhyg-a2`, the headline,
+  any of them the default was Aniruddh's choice: A-050, A-046 and A-051 are main's default since 16 Dec, A-071). A-049 is on in v8 (the previous headline) and in v9. A-050, A-046 and A-051 are on in `scorecard-v9-d1-levers-ofhyg-a2`, the headline,
   **CLAIMABLE at 11.29× / 11.28×** (§1, v9 disclosure 2). Together they add about +21 % over v8 on lab-4. Each was pre-registered with a predicted range and judged for accuracy by the same
   rule: 3 realisations against our 5-run ensemble (A-044), plus B.1.
 
@@ -1122,7 +1125,7 @@ effect, for the reader to weigh. The first three are statistics criticisms from 
     no-retry rule, and the timing procedure was changed before the re-time (Phase A, pre-registered; one rule amendment, made before its
     results were read). The fixes apply identically to both codes, and against attempt 1 they moved the ratio by about +1 % (lab-4) and
     +1.9 % (lab-2) (§1, v9 disclosure 3). The reader should still weigh that the card quoted is the one measured after a failure, and
-    that the levers it measures are opt-in, not main's default.
+    that the levers it measures were opt-in when it was measured (main's default since 16 Dec, A-071).
 11. **The external re-audit of 14 Dec and the CFL definition.** After the v9 headline, an external re-audit of main found bugs.
     Aniruddh ordered bug fixes only: no new levers, and every solver fix bitwise on the headline configuration except one batch.
     - **No headline number changed** in batches A, B, D, E and F. The solver fixes are bitwise. The fixed `score.py` re-scores v8 and v9a2
