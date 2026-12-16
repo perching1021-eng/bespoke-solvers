@@ -1,0 +1,6 @@
+of-stock: 6 points, sources ['main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'main'], 3 superseded
+of-x16: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 2 superseded
+of-x4: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'main'], 0 superseded
+ours-stock: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'main'], 0 superseded
+ours-x16: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 2 superseded
+ours-x4: 6 points, sources ['retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 12 superseded

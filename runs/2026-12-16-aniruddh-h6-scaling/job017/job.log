@@ -1,0 +1,236 @@
+== A-068 host6 scaling continuation (addendum 4) start 2026-12-15T22:47:04Z
+throttle counters at start: 25053412,0
+   h6v9 stock: both series recorded by job 013: skip
+ours     stock np1   CLEAN  median    16.233 ms spread  1.91 % MHz 3839  -
+ours     stock np2   CLEAN  median     9.613 ms spread  1.94 % MHz 3767  -
+ours     stock np4   CLEAN  median     6.240 ms spread  3.61 % MHz 3431  -
+ours     stock np8   CLEAN  median     5.404 ms spread  3.72 % MHz 3000  -
+ours     stock np16  CLEAN  median     3.956 ms spread  1.02 % MHz 2995  -
+ours     stock np18  CLEAN  median     3.859 ms spread  1.13 % MHz 2997  -
+openfoam stock np1   CLEAN  median   100.531 ms spread  0.97 % MHz 3870  -
+openfoam stock np2   RETIME median    55.352 ms spread  4.25 % MHz 3691  clock
+    r3: clock (3529 MHz < 97 % of median 3691)
+openfoam stock np4   CLEAN  median    34.534 ms spread  3.61 % MHz 3260  -
+openfoam stock np8   RETIME median    28.673 ms spread  1.89 % MHz 3101  co-tenant
+    r0: co-tenant (siblings 1.02, rest 0.21)
+    r1: co-tenant (siblings 1.02, rest 0.20)
+    r2: co-tenant (siblings 1.02, rest 0.21)
+    r3: co-tenant (siblings 1.01, rest 0.21)
+    r4: co-tenant (siblings 1.03, rest 0.20)
+openfoam stock np16  RETIME median    19.254 ms spread 14.44 % MHz 3057  co-tenant, spread
+    r0: co-tenant (siblings 1.09, rest 0.39)
+    r1: co-tenant (siblings 1.28, rest 0.20)
+    r2: co-tenant (siblings 1.12, rest 0.44)
+    r3: co-tenant (siblings 1.11, rest 0.44)
+openfoam stock np18  CLEAN  median    16.320 ms spread  1.18 % MHz 3036  -
+   h6v9rt1 of stock: recorded by job 013: skip
+openfoam stock np2   CLEAN  median    55.882 ms spread  2.05 % MHz 3643  -
+openfoam stock np8   CLEAN  median    24.455 ms spread  2.77 % MHz 3029  -
+openfoam stock np16  CLEAN  median    16.593 ms spread  2.32 % MHz 3029  -
+   h6v9 x4: both series recorded by job 013: skip
+ours     x4    np1   RETIME median    65.450 ms spread  1.69 % MHz 3818  clock
+    r0: clock (3701 MHz < 97 % of median 3818)
+ours     x4    np2   RETIME median    36.424 ms spread  2.76 % MHz 3702  clock
+    r0: clock (3574 MHz < 97 % of median 3702)
+ours     x4    np4   RETIME median    27.909 ms spread  2.39 % MHz 3676  co-tenant
+    r0: co-tenant (siblings 1.00, rest 0.20)
+    r1: co-tenant (siblings 1.00, rest 0.20)
+    r2: co-tenant (siblings 1.01, rest 0.22)
+    r3: co-tenant (siblings 1.00, rest 0.20)
+    r4: co-tenant (siblings 1.00, rest 0.20)
+ours     x4    np8   RETIME median    15.707 ms spread 23.80 % MHz 3026  co-tenant, spread
+    r0: co-tenant (siblings 1.01, rest 0.21)
+ours     x4    np16  RETIME median    10.391 ms spread 45.84 % MHz 2984  co-tenant, throttle, spread
+    r1: co-tenant (siblings 0.83, rest 1.52)
+    r3: co-tenant (siblings 1.19, rest 1.27)
+    r4: co-tenant (siblings 11.96, rest 4.49); throttle (rise [2144, 0] on packages [0, 1])
+ours     x4    np18  RETIME median    12.560 ms spread 16.31 % MHz 2916  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 9.07, rest 1.75); throttle (rise [2301, 0] on packages [0, 1])
+    r1: co-tenant (siblings 3.42, rest 0.50); throttle (rise [2464, 0] on packages [0, 1])
+    r2: co-tenant (siblings 1.90, rest 1.56); throttle (rise [1248, 0] on packages [0, 1])
+    r3: co-tenant (siblings 8.65, rest 1.40); throttle (rise [2507, 0] on packages [0, 1]); other-on-own (0.06 of samples)
+    r4: co-tenant (siblings 8.11, rest 2.02); throttle (rise [2954, 0] on packages [0, 1])
+openfoam x4    np1   RETIME median   508.750 ms spread  3.71 % MHz 3526  co-tenant
+    r0: co-tenant (siblings 0.00, rest 4.45)
+    r1: co-tenant (siblings 0.01, rest 4.26)
+    r2: co-tenant (siblings 0.06, rest 4.60)
+    r3: co-tenant (siblings 0.06, rest 4.33)
+    r4: co-tenant (siblings 0.01, rest 4.43)
+openfoam x4    np2   RETIME median   280.982 ms spread  8.50 % MHz 3518  clock, co-tenant, spread
+    r0: co-tenant (siblings 0.01, rest 3.81); clock (3346 MHz < 97 % of median 3518)
+    r1: co-tenant (siblings 0.03, rest 4.08)
+    r2: co-tenant (siblings 0.23, rest 4.02)
+    r3: co-tenant (siblings 0.17, rest 3.87)
+    r4: co-tenant (siblings 0.03, rest 3.98)
+openfoam x4    np4   RETIME median   168.884 ms spread  1.32 % MHz 3438  co-tenant
+    r0: co-tenant (siblings 0.49, rest 2.74)
+    r1: co-tenant (siblings 0.60, rest 2.86)
+    r2: co-tenant (siblings 0.64, rest 2.92)
+    r3: co-tenant (siblings 0.45, rest 2.89)
+    r4: co-tenant (siblings 0.30, rest 3.00)
+openfoam x4    np8   RETIME median   129.821 ms spread  6.58 % MHz 3219  co-tenant, spread
+    r0: co-tenant (siblings 1.30, rest 0.97)
+    r1: co-tenant (siblings 1.48, rest 0.98)
+    r2: co-tenant (siblings 1.83, rest 0.46)
+    r3: co-tenant (siblings 2.07, rest 0.80)
+    r4: co-tenant (siblings 1.91, rest 0.84)
+openfoam x4    np16  RETIME median    82.321 ms spread  8.36 % MHz 2831  co-tenant, throttle, spread
+    r0: co-tenant (siblings 6.20, rest 2.20); throttle (rise [3841, 0] on packages [0, 1])
+    r1: co-tenant (siblings 4.05, rest 2.87); throttle (rise [3296, 0] on packages [0, 1])
+    r2: co-tenant (siblings 5.82, rest 2.46); throttle (rise [2167, 0] on packages [0, 1])
+    r3: co-tenant (siblings 5.60, rest 3.03); throttle (rise [3752, 0] on packages [0, 1])
+    r4: co-tenant (siblings 5.47, rest 3.40); throttle (rise [3817, 0] on packages [0, 1])
+openfoam x4    np18  RETIME median    81.116 ms spread 20.78 % MHz 2793  co-tenant, throttle, spread
+    r0: co-tenant (siblings 3.29, rest 1.23); throttle (rise [2714, 0] on packages [0, 1])
+    r1: co-tenant (siblings 7.73, rest 1.88); throttle (rise [2566, 0] on packages [0, 1])
+    r2: co-tenant (siblings 7.33, rest 1.29); throttle (rise [3523, 0] on packages [0, 1])
+    r3: co-tenant (siblings 6.69, rest 1.81); throttle (rise [3426, 0] on packages [0, 1])
+    r4: co-tenant (siblings 5.06, rest 1.42); throttle (rise [3299, 0] on packages [0, 1])
+   h6v9rt1 ours x4: recorded by job 013: skip
+   gate: load < 2.5 for 15 min (waiting since 22:47:04), passed 23:02:05
+h6pin h6v9rt1-x4-np1_2_4_8_16_18-OF_ONLY-cont1: service on core 14; PIN --map-by pe-list=20,22,24,26,30,32,34,36,0,2,4,6,8,10,12,14,38,16:ordered:hwtcpus (probe ok)
+-- harness h6v9rt1 x4 np 1,2,4,8,16,18 OF_ONLY cont try 1 start 23:02:05 load 1.00
+   rc=0 end 23:58:01
+   2x1          0.261786      1.9    1.822   0.91
+   4x1          0.156562      1.1    3.046   0.76
+   8x1          0.112902      0.2    4.224   0.53
+   16x1         0.055536      0.6    8.588   0.54
+   18x1         0.056339     29.4    8.465   0.47
+openfoam x4    np1   RETIME median   476.920 ms spread  0.83 % MHz 3756  clock
+    r0: clock (3530 MHz < 97 % of median 3756)
+openfoam x4    np2   CLEAN  median   261.786 ms spread  1.89 % MHz 3783  -
+openfoam x4    np4   CLEAN  median   156.562 ms spread  1.07 % MHz 3423  -
+openfoam x4    np8   CLEAN  median   112.902 ms spread  0.19 % MHz 3125  -
+openfoam x4    np16  RETIME median    55.536 ms spread  0.62 % MHz 3045  throttle
+    r1: throttle (rise [344, 0] on packages [0, 1])
+    r2: throttle (rise [415, 0] on packages [0, 1])
+    r3: throttle (rise [1030, 0] on packages [0, 1])
+    r4: throttle (rise [1321, 0] on packages [0, 1])
+openfoam x4    np18  RETIME median    56.339 ms spread 29.37 % MHz 2991  clock, co-tenant, throttle, spread
+    r0: throttle (rise [1685, 0] on packages [0, 1])
+    r1: throttle (rise [1679, 0] on packages [0, 1])
+    r2: throttle (rise [1620, 0] on packages [0, 1])
+    r3: co-tenant (siblings 3.06, rest 2.19); throttle (rise [3915, 0] on packages [0, 1]); clock (2818 MHz < 97 % of median 2991)
+    r4: co-tenant (siblings 2.26, rest 1.39); throttle (rise [4051, 0] on packages [0, 1]); clock (2897 MHz < 97 % of median 2991)
+ours     x4    np1   RETIME median    64.839 ms spread 75.93 % MHz 3889  clock, co-tenant, spread
+    r3: co-tenant (siblings 0.48, rest 10.60); clock (3088 MHz < 97 % of median 3889)
+    r4: co-tenant (siblings 1.00, rest 10.26); clock (3190 MHz < 97 % of median 3889)
+ours     x4    np2   RETIME median    61.495 ms spread  2.74 % MHz 3063  co-tenant
+    r0: co-tenant (siblings 1.59, rest 9.36)
+    r1: co-tenant (siblings 1.54, rest 8.83)
+    r2: co-tenant (siblings 1.55, rest 9.16)
+    r3: co-tenant (siblings 1.44, rest 8.86)
+    r4: co-tenant (siblings 1.34, rest 8.82)
+ours     x4    np4   RETIME median    33.782 ms spread  2.11 % MHz 3046  co-tenant
+    r0: co-tenant (siblings 2.97, rest 7.88)
+    r1: co-tenant (siblings 2.03, rest 6.76)
+    r2: co-tenant (siblings 2.32, rest 6.54)
+    r3: co-tenant (siblings 2.62, rest 6.77)
+    r4: co-tenant (siblings 2.17, rest 6.52)
+ours     x4    np8   RETIME median    21.225 ms spread  4.30 % MHz 3012  co-tenant
+    r0: co-tenant (siblings 4.61, rest 2.20)
+    r1: co-tenant (siblings 3.11, rest 2.02)
+    r2: co-tenant (siblings 4.41, rest 2.31)
+    r3: co-tenant (siblings 4.00, rest 2.08)
+    r4: co-tenant (siblings 3.81, rest 2.21)
+ours     x4    np16  RETIME median    20.420 ms spread 24.90 % MHz 2562  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 13.38, rest 5.87); throttle (rise [3129, 0] on packages [0, 1]); other-on-own (0.26 of samples)
+    r1: co-tenant (siblings 12.25, rest 5.54); throttle (rise [3141, 0] on packages [0, 1]); other-on-own (0.13 of samples)
+    r2: co-tenant (siblings 11.66, rest 4.88); throttle (rise [2766, 0] on packages [0, 1]); other-on-own (0.15 of samples)
+    r3: co-tenant (siblings 12.50, rest 5.01); throttle (rise [2933, 0] on packages [0, 1]); other-on-own (0.24 of samples)
+    r4: co-tenant (siblings 12.80, rest 5.49); throttle (rise [4250, 0] on packages [0, 1]); other-on-own (0.43 of samples)
+ours     x4    np18  RETIME median    28.646 ms spread 28.37 % MHz 2591  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 16.59, rest 2.67); throttle (rise [5115, 0] on packages [0, 1]); other-on-own (0.69 of samples)
+    r1: co-tenant (siblings 16.42, rest 2.58); throttle (rise [4662, 0] on packages [0, 1]); other-on-own (0.55 of samples)
+    r2: co-tenant (siblings 16.82, rest 2.74); throttle (rise [4313, 0] on packages [0, 1]); other-on-own (0.59 of samples)
+    r3: co-tenant (siblings 16.24, rest 2.63); throttle (rise [3714, 0] on packages [0, 1]); other-on-own (0.62 of samples)
+    r4: co-tenant (siblings 14.99, rest 2.63); throttle (rise [3491, 0] on packages [0, 1]); other-on-own (0.43 of samples)
+   h6v9rt2 ours x4: recorded by job 013: skip
+   gate: load < 2.5 for 15 min (waiting since 23:58:01), passed 01:04:44
+h6pin h6v9rt2-x4-np1_16_18-OF_ONLY-cont1: service on core 16; PIN --map-by pe-list=20,22,24,26,28,30,34,36,0,2,4,6,8,10,12,14,38,16:ordered:hwtcpus (probe ok)
+-- harness h6v9rt2 x4 np 1,16,18 OF_ONLY cont try 1 start 01:04:45 load 1.15
+   rc=0 end 01:33:16
+   1x1          0.480580      0.4    1.000   1.00
+   16x1         0.056161      1.2    8.557   0.53
+   18x1         0.057098      1.8    8.417   0.47
+openfoam x4    np1   CLEAN  median   480.580 ms spread  0.39 % MHz 3880  -
+openfoam x4    np16  RETIME median    56.161 ms spread  1.22 % MHz 3023  throttle
+    r1: throttle (rise [127, 0] on packages [0, 1])
+    r2: throttle (rise [213, 0] on packages [0, 1])
+    r3: throttle (rise [649, 0] on packages [0, 1])
+    r4: throttle (rise [740, 0] on packages [0, 1])
+openfoam x4    np18  RETIME median    57.098 ms spread  1.80 % MHz 2974  throttle
+    r0: throttle (rise [1752, 0] on packages [0, 1])
+    r1: throttle (rise [1522, 0] on packages [0, 1])
+    r2: throttle (rise [1781, 0] on packages [0, 1])
+    r3: throttle (rise [1716, 0] on packages [0, 1])
+    r4: throttle (rise [1840, 0] on packages [0, 1])
+ours     x4    np1   CLEAN  median    64.658 ms spread  0.75 % MHz 3891  -
+ours     x4    np2   CLEAN  median    35.995 ms spread  1.40 % MHz 3759  -
+ours     x4    np4   CLEAN  median    21.449 ms spread  1.28 % MHz 3513  -
+ours     x4    np8   CLEAN  median    15.247 ms spread  0.24 % MHz 3027  -
+ours     x4    np16  CLEAN  median     8.647 ms spread  0.71 % MHz 2986  -
+ours     x4    np18  RETIME median     8.526 ms spread  0.80 % MHz 2981  throttle
+    r1: throttle (rise [4, 0] on packages [0, 1])
+    r2: throttle (rise [3, 0] on packages [0, 1])
+    r3: throttle (rise [5, 0] on packages [0, 1])
+    r4: throttle (rise [9, 0] on packages [0, 1])
+   h6v9 x16: both series recorded by job 013: skip
+ours     x16   np1   CLEAN  median   274.939 ms spread  0.17 % MHz 3932  -
+ours     x16   np2   CLEAN  median   148.647 ms spread  0.74 % MHz 3820  -
+ours     x16   np4   CLEAN  median    89.815 ms spread  0.75 % MHz 3544  -
+ours     x16   np8   CLEAN  median    67.437 ms spread  0.09 % MHz 3057  -
+ours     x16   np16  CLEAN  median    34.498 ms spread  0.23 % MHz 3014  -
+ours     x16   np18  RETIME median    32.971 ms spread  0.18 % MHz 3018  throttle
+    r2: throttle (rise [6, 0] on packages [0, 1])
+    r3: throttle (rise [11, 0] on packages [0, 1])
+    r4: throttle (rise [10, 0] on packages [0, 1])
+openfoam x16   np1   CLEAN  median  2371.471 ms spread  0.29 % MHz 3937  -
+openfoam x16   np2   CLEAN  median  1305.294 ms spread  0.88 % MHz 3823  -
+openfoam x16   np4   CLEAN  median   804.706 ms spread  0.41 % MHz 3664  -
+openfoam x16   np8   CLEAN  median   657.647 ms spread  0.18 % MHz 3270  -
+openfoam x16   np16  CLEAN  median   281.765 ms spread  0.42 % MHz 3111  -
+openfoam x16   np18  RETIME median   287.941 ms spread  0.49 % MHz 3112  throttle
+    r0: throttle (rise [7, 0] on packages [0, 1])
+    r2: throttle (rise [3, 0] on packages [0, 1])
+   h6v9rt1 ours x16: recorded by job 013: skip
+   h6v9rt1 of x16: recorded by job 013: skip
+openfoam x16   np18  RETIME median   287.941 ms spread  0.82 % MHz 3136  throttle
+    r0: throttle (rise [377, 0] on packages [0, 1])
+    r1: throttle (rise [993, 0] on packages [0, 1])
+    r2: throttle (rise [1327, 0] on packages [0, 1])
+    r3: throttle (rise [1737, 0] on packages [0, 1])
+    r4: throttle (rise [1597, 0] on packages [0, 1])
+ours     x16   np18  RETIME median    34.474 ms spread  7.39 % MHz 2907  clock, throttle, spread
+    r0: throttle (rise [9, 0] on packages [0, 1])
+    r1: throttle (rise [814, 0] on packages [0, 1])
+    r2: throttle (rise [1511, 0] on packages [0, 1])
+    r3: throttle (rise [1043, 0] on packages [0, 1]); clock (2817 MHz < 97 % of median 2907)
+    r4: throttle (rise [872, 0] on packages [0, 1]); clock (2792 MHz < 97 % of median 2907)
+   h6v9rt2 ours x16: recorded by job 013: skip
+   h6v9rt2 of x16: recorded by job 013: skip
+openfoam x16   np18  RETIME median   288.235 ms spread  0.16 % MHz 3114  throttle
+    r0: throttle (rise [324, 0] on packages [0, 1])
+    r1: throttle (rise [1031, 0] on packages [0, 1])
+    r2: throttle (rise [1386, 0] on packages [0, 1])
+    r3: throttle (rise [1599, 0] on packages [0, 1])
+    r4: throttle (rise [1547, 0] on packages [0, 1])
+ours     x16   np18  RETIME median    36.225 ms spread  8.82 % MHz 2753  throttle, spread
+    r0: throttle (rise [812, 0] on packages [0, 1])
+    r1: throttle (rise [733, 0] on packages [0, 1])
+    r2: throttle (rise [766, 0] on packages [0, 1])
+    r3: throttle (rise [1381, 0] on packages [0, 1])
+    r4: throttle (rise [781, 0] on packages [0, 1])
+   gate: load < 2.5 for 15 min (waiting since 01:33:16), passed 01:50:56
+h6pin ofctl-post: service on core 16; PIN --map-by pe-list=20,22,24,26,28,30,34,36,0,2,4,6,8,10,12,14,38,16:ordered:hwtcpus (probe ok)
+-- pimpleFoam control post 01:50:57 load 1.49
+4x1          0.804706      0.1    1.000   1.00
+of-stock: 6 points, sources ['main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'main'], 3 superseded
+of-x16: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 2 superseded
+of-x4: 6 points, sources ['retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 9 superseded
+ours-stock: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'main'], 0 superseded
+ours-x16: 6 points, sources ['main', 'main', 'main', 'main', 'main', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 2 superseded
+ours-x4: 6 points, sources ['retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2', 'retime perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2'], 12 superseded
+control runs [0.8259, 0.8135, 0.8124, 0.805, 0.8026, 0.8047] median 0.80868 s/step vs this job's of-x16 np 4 0.80471: +0.49 % -> SERIES STAND
+throttle counters at end: 25300156,0
+== end 2026-12-16T01:57:02Z

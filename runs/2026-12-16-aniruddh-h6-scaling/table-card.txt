@@ -1,0 +1,29 @@
+Registered card (pre-registration, headline x16 np 18): NOT CLAIMABLE, the headline is FAILED for both codes (addendum 1).
+Card per Aniruddh's decision (orch 01:42 UTC 16 Dec): np 1-16, headline x16 np 16, a deviation chosen after the np 18 failure; its verdict is score.py's (results/eval/h6-v9keys-ofhyg/card.txt).
+This table: the card (np 1-16; np 18 is in the full records, FAILED or excluded). FAILED points are shown in brackets.
+cost = time per step / dt (s per unit simulated time); ratio = cost OF / cost ours; eff = t(1) / (np t(np)) per code
+dt ours 0.229784532 (manifest), dt OF 0.2
+
+stock
+ np   ours ms     OF ms  ours cost    OF cost  ratio eff ours  eff OF      pred A [range] pred B  verdict
+  1    16.233    100.53     0.0706      0.503   7.12     1.00    1.00    6.52 [ 6.4- 6.6] OUT   6.50  ours CLEAN, OF CLEAN
+  2     9.613     55.88     0.0418      0.279   6.68     0.84    0.90    6.69 [ 6.2- 7.1]  in   6.65  ours CLEAN, OF CLEAN
+  4     6.240     34.53     0.0272      0.173   6.36     0.65    0.73    6.93 [ 5.9- 8.0]  in   7.03  ours CLEAN, OF CLEAN
+  8     5.404     24.45     0.0235      0.122   5.20     0.38    0.51    7.38 [ 5.9- 9.3] OUT   7.46  ours CLEAN, OF CLEAN
+ 16     3.956     16.59     0.0172      0.083   4.82     0.26    0.38    7.38 [ 5.9- 9.3] OUT   7.46  ours CLEAN, OF CLEAN
+
+x4
+ np   ours ms     OF ms  ours cost    OF cost  ratio eff ours  eff OF      pred A [range] pred B  verdict
+  1    64.658    480.58     0.2814      2.403   8.54     1.00    1.00    7.95 [ 7.8- 8.1] OUT   7.95  ours CLEAN, OF CLEAN
+  2    35.995    261.79     0.1566      1.309   8.36     0.90    0.92    8.36 [ 7.7- 8.9]  in   8.38  ours CLEAN, OF CLEAN
+  4    21.449    156.56     0.0933      0.783   8.39     0.75    0.77    8.92 [ 7.7-10.3]  in   8.83  ours CLEAN, OF CLEAN
+  8    15.247    112.90     0.0664      0.565   8.51     0.53    0.53    9.88 [ 8.0-12.4]  in   9.97  ours CLEAN, OF CLEAN
+ 16     8.647     56.16     0.0376      0.281 [7.46]     0.47  [0.53]    9.87 [ 8.0-12.4]   -   9.96  ours CLEAN, OF FAILED
+
+x16
+ np   ours ms     OF ms  ours cost    OF cost  ratio eff ours  eff OF      pred A [range] pred B  verdict
+  1   274.939   2371.47     1.1965     11.857   9.91     1.00    1.00    9.04 [ 8.8- 9.3] OUT   9.11  ours CLEAN, OF CLEAN
+  2   148.647   1305.29     0.6469      6.526  10.09     0.92    0.91    9.74 [ 9.0-10.4]  in   9.92  ours CLEAN, OF CLEAN
+  4    89.815    804.71     0.3909      4.024  10.29     0.77    0.74   10.63 [ 9.3-12.2]  in  10.11  ours CLEAN, OF CLEAN
+  8    67.437    657.65     0.2935      3.288  11.20     0.51    0.45   12.00 [ 9.9-14.9]  in   9.57  ours CLEAN, OF CLEAN
+ 16    34.498    281.76     0.1501      1.409   9.38     0.50    0.53   11.99 [ 9.9-14.9] OUT   9.56  ours CLEAN, OF CLEAN

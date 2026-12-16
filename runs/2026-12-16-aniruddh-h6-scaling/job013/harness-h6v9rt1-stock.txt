@@ -1,0 +1,11 @@
+== perf_channel395 aniruddh-lab-xeon4410t-1 mesh 60x50x48 per box, run.dims auto, ours --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set momentum.reciprocal=true --set projection.reciprocal=true --set momentum.tendency_fp32=true --set momentum.fused_stage=true --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10, ours steps [stock=9000 x4=2000 x16=400], OF steps [stock=1400 x4=230 x16=40], sizes [stock] np 2,8,16 x5, cool-down off  start 2026-12-15T12:00:05Z load 2.47 governor schedutil
+state of-stock-start 2026-12-15T12:00:07Z load 2.47 governor schedutil cpu0-15_MHz 1399 pkg_C 61 pkg_throttle_count 23471077 pkgs_C 61,48 pkgs_throttle_count 23471077,0
+-- openfoam stock 12:00:07 load 2.47
+record: results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1/of-stock/record/record.json
+point          median  spread%  speedup    eff   (basis: median_time_per_step_s)
+2x1          0.055882      2.1    1.000   1.00
+8x1          0.024455      2.8    2.285   0.57
+16x1         0.016593      2.3    3.368   0.42
+state of-stock-end 2026-12-15T12:27:30Z load 17.00 governor schedutil cpu0-15_MHz 3117 pkg_C 85 pkg_throttle_count 23471077 pkgs_C 85,52 pkgs_throttle_count 23471077,0
+manifest fragment: results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1/manifest-perf.json
+== done 2026-12-15T12:27:30Z load 17.00 15.10 11.57

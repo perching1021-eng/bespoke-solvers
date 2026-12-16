@@ -1,0 +1,13 @@
+# NUMA layout from /sys/devices/system/node (numactl not installed on this host)
+node0 cpus: 0-9,20-29  mem: 125.6 GiB  free: 26.8 GiB  distances: 10 21
+node1 cpus: 10-19,30-39  mem: 125.9 GiB  free: 57.7 GiB  distances: 21 10
+# Populated DIMMs (no dmidecode): from the udev DMI database and the EDAC driver
+DIMM0: SIZE=68719476736 LOCATOR=P1-DIMMA1 SPEED_MTS=4800 CONFIGURED_SPEED=4000
+DIMM6: SIZE=68719476736 LOCATOR=P1-DIMMG1 SPEED_MTS=4800 CONFIGURED_SPEED=4000
+DIMM8: SIZE=68719476736 LOCATOR=P2-DIMMA1 SPEED_MTS=4800 CONFIGURED_SPEED=4000
+DIMM14: SIZE=68719476736 LOCATOR=P2-DIMMG1 SPEED_MTS=4800 CONFIGURED_SPEED=4000
+edac CPU_SrcID#0_MC#0_Chan#0_DIMM#0 size 65536 MiB
+edac CPU_SrcID#0_MC#3_Chan#0_DIMM#0 size 65536 MiB
+edac CPU_SrcID#1_MC#0_Chan#0_DIMM#0 size 65536 MiB
+edac CPU_SrcID#1_MC#3_Chan#0_DIMM#0 size 65536 MiB
+# Populated: 2 of 8 DDR5 channels per socket (A1 and G1), 64 GiB each, configured 4000 MT/s. Peak 2 x 4000e6 x 8 B = 64 GB/s per socket.

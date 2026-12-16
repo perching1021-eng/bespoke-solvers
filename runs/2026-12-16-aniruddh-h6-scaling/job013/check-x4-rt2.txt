@@ -1,0 +1,10 @@
+ours     x4    np1   CLEAN  median    64.658 ms spread  0.75 % MHz 3891  -
+ours     x4    np2   CLEAN  median    35.995 ms spread  1.40 % MHz 3759  -
+ours     x4    np4   CLEAN  median    21.449 ms spread  1.28 % MHz 3513  -
+ours     x4    np8   CLEAN  median    15.247 ms spread  0.24 % MHz 3027  -
+ours     x4    np16  CLEAN  median     8.647 ms spread  0.71 % MHz 2986  -
+ours     x4    np18  RETIME median     8.526 ms spread  0.80 % MHz 2981  throttle
+    r1: throttle (rise [4, 0] on packages [0, 1])
+    r2: throttle (rise [3, 0] on packages [0, 1])
+    r3: throttle (rise [5, 0] on packages [0, 1])
+    r4: throttle (rise [9, 0] on packages [0, 1])

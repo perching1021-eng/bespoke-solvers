@@ -1,0 +1,9 @@
+THP always [madvise] never defrag always defer defer+madvise [madvise] never
+ASLR 2 governor schedutil EPP 
+RUN_PREFIX setarch x86_64 -R PRE_BURN 60 SAMPLE 1 SAMPLE_CPU 29 COOL_C 0 START_LOAD_MAX 2.5 OF_TIMING_HYGIENE 1
+OURS_STEPS stock=9000 x4=2000 x16=400; OF_STEPS stock=1400 x4=230 x16=40; NPS 1,2,4,8,16,18
+KEYS --set poisson.solver=mg --set poisson.mg_guess=zero --set poisson.mg_tol=0 --set poisson.mg_max_cycles=2 --set poisson.mg_precision=mixed --set momentum.reciprocal=true --set projection.reciprocal=true --set momentum.tendency_fp32=true --set momentum.fused_stage=true
+NODE --set run.grid_alpha_s=5e-7 --set run.grid_beta_s_per_byte=4.7e-10
+placement: h6pin.sh (copied to the output), decided again before every harness call and control; each decision in pin-<tag>.txt
+throttle counters (package order): 23471072,0
+throttle counters at end: 25053412,0

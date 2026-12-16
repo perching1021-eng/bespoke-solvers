@@ -1,0 +1,2 @@
+state ours-x4-start 2026-12-15T15:06:27Z load 2.16 governor schedutil cpu0-17_MHz 1742 pkg_C 75 pkg_throttle_count 23748373 pkgs_C 75,56 pkgs_throttle_count 23748373,0
+state ours-x4-end 2026-12-15T16:18:26Z load 38.88 governor schedutil cpu0-17_MHz 1777 pkg_C 99 pkg_throttle_count 24061507 pkgs_C 99,65 pkgs_throttle_count 24061507,0

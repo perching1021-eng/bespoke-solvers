@@ -1,0 +1,58 @@
+ours     x4    np1   RETIME median    65.450 ms spread  1.69 % MHz 3818  clock
+    r0: clock (3701 MHz < 97 % of median 3818)
+ours     x4    np2   RETIME median    36.424 ms spread  2.76 % MHz 3702  clock
+    r0: clock (3574 MHz < 97 % of median 3702)
+ours     x4    np4   RETIME median    27.909 ms spread  2.39 % MHz 3676  co-tenant
+    r0: co-tenant (siblings 1.00, rest 0.20)
+    r1: co-tenant (siblings 1.00, rest 0.20)
+    r2: co-tenant (siblings 1.01, rest 0.22)
+    r3: co-tenant (siblings 1.00, rest 0.20)
+    r4: co-tenant (siblings 1.00, rest 0.20)
+ours     x4    np8   RETIME median    15.707 ms spread 23.80 % MHz 3026  co-tenant, spread
+    r0: co-tenant (siblings 1.01, rest 0.21)
+ours     x4    np16  RETIME median    10.391 ms spread 45.84 % MHz 2984  co-tenant, throttle, spread
+    r1: co-tenant (siblings 0.83, rest 1.52)
+    r3: co-tenant (siblings 1.19, rest 1.27)
+    r4: co-tenant (siblings 11.96, rest 4.49); throttle (rise [2144, 0] on packages [0, 1])
+ours     x4    np18  RETIME median    12.560 ms spread 16.31 % MHz 2916  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 9.07, rest 1.75); throttle (rise [2301, 0] on packages [0, 1])
+    r1: co-tenant (siblings 3.42, rest 0.50); throttle (rise [2464, 0] on packages [0, 1])
+    r2: co-tenant (siblings 1.90, rest 1.56); throttle (rise [1248, 0] on packages [0, 1])
+    r3: co-tenant (siblings 8.65, rest 1.40); throttle (rise [2507, 0] on packages [0, 1]); other-on-own (0.06 of samples)
+    r4: co-tenant (siblings 8.11, rest 2.02); throttle (rise [2954, 0] on packages [0, 1])
+openfoam x4    np1   RETIME median   508.750 ms spread  3.71 % MHz 3526  co-tenant
+    r0: co-tenant (siblings 0.00, rest 4.45)
+    r1: co-tenant (siblings 0.01, rest 4.26)
+    r2: co-tenant (siblings 0.06, rest 4.60)
+    r3: co-tenant (siblings 0.06, rest 4.33)
+    r4: co-tenant (siblings 0.01, rest 4.43)
+openfoam x4    np2   RETIME median   280.982 ms spread  8.50 % MHz 3518  clock, co-tenant, spread
+    r0: co-tenant (siblings 0.01, rest 3.81); clock (3346 MHz < 97 % of median 3518)
+    r1: co-tenant (siblings 0.03, rest 4.08)
+    r2: co-tenant (siblings 0.23, rest 4.02)
+    r3: co-tenant (siblings 0.17, rest 3.87)
+    r4: co-tenant (siblings 0.03, rest 3.98)
+openfoam x4    np4   RETIME median   168.884 ms spread  1.32 % MHz 3438  co-tenant
+    r0: co-tenant (siblings 0.49, rest 2.74)
+    r1: co-tenant (siblings 0.60, rest 2.86)
+    r2: co-tenant (siblings 0.64, rest 2.92)
+    r3: co-tenant (siblings 0.45, rest 2.89)
+    r4: co-tenant (siblings 0.30, rest 3.00)
+openfoam x4    np8   RETIME median   129.821 ms spread  6.58 % MHz 3219  co-tenant, spread
+    r0: co-tenant (siblings 1.30, rest 0.97)
+    r1: co-tenant (siblings 1.48, rest 0.98)
+    r2: co-tenant (siblings 1.83, rest 0.46)
+    r3: co-tenant (siblings 2.07, rest 0.80)
+    r4: co-tenant (siblings 1.91, rest 0.84)
+openfoam x4    np16  RETIME median    82.321 ms spread  8.36 % MHz 2831  co-tenant, throttle, spread
+    r0: co-tenant (siblings 6.20, rest 2.20); throttle (rise [3841, 0] on packages [0, 1])
+    r1: co-tenant (siblings 4.05, rest 2.87); throttle (rise [3296, 0] on packages [0, 1])
+    r2: co-tenant (siblings 5.82, rest 2.46); throttle (rise [2167, 0] on packages [0, 1])
+    r3: co-tenant (siblings 5.60, rest 3.03); throttle (rise [3752, 0] on packages [0, 1])
+    r4: co-tenant (siblings 5.47, rest 3.40); throttle (rise [3817, 0] on packages [0, 1])
+openfoam x4    np18  RETIME median    81.116 ms spread 20.78 % MHz 2793  co-tenant, throttle, spread
+    r0: co-tenant (siblings 3.29, rest 1.23); throttle (rise [2714, 0] on packages [0, 1])
+    r1: co-tenant (siblings 7.73, rest 1.88); throttle (rise [2566, 0] on packages [0, 1])
+    r2: co-tenant (siblings 7.33, rest 1.29); throttle (rise [3523, 0] on packages [0, 1])
+    r3: co-tenant (siblings 6.69, rest 1.81); throttle (rise [3426, 0] on packages [0, 1])
+    r4: co-tenant (siblings 5.06, rest 1.42); throttle (rise [3299, 0] on packages [0, 1])

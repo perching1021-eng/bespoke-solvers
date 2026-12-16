@@ -1,0 +1,4 @@
+state of-stock-start 2026-12-15T10:55:38Z load 19.60 governor schedutil cpu0-17_MHz 1092 pkg_C 93 pkg_throttle_count 23471072 pkgs_C 93,53 pkgs_throttle_count 23471072,0
+state of-stock-end 2026-12-15T11:57:24Z load 18.77 governor schedutil cpu0-17_MHz 2715 pkg_C 96 pkg_throttle_count 23471077 pkgs_C 96,53 pkgs_throttle_count 23471077,0
+state of-stock.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1-start 2026-12-15T12:00:07Z load 2.47 governor schedutil cpu0-15_MHz 1399 pkg_C 61 pkg_throttle_count 23471077 pkgs_C 61,48 pkgs_throttle_count 23471077,0
+state of-stock.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1-end 2026-12-15T12:27:30Z load 17.00 governor schedutil cpu0-15_MHz 3117 pkg_C 85 pkg_throttle_count 23471077 pkgs_C 85,52 pkgs_throttle_count 23471077,0

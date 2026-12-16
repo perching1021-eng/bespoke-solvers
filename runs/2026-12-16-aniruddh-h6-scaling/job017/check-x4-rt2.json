@@ -1,0 +1,1045 @@
+[
+ {
+  "code": "openfoam",
+  "size": "x4",
+  "np": 1,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4",
+  "median_time_per_step_s": 0.4805803571428572,
+  "spread_pct": 0.39,
+  "median_MHz": 3880,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np1-t1-r0/samples.txt",
+    "samples": 187,
+    "mean_MHz": 3765,
+    "own": 0.96,
+    "siblings": 0.0,
+    "pkg_rest": 1.12,
+    "other_pkg": 0.22,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np1-t1-r1/samples.txt",
+    "samples": 187,
+    "mean_MHz": 3915,
+    "own": 0.96,
+    "siblings": 0.0,
+    "pkg_rest": 1.09,
+    "other_pkg": 0.19,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np1-t1-r2/samples.txt",
+    "samples": 187,
+    "mean_MHz": 3880,
+    "own": 0.96,
+    "siblings": 0.0,
+    "pkg_rest": 1.09,
+    "other_pkg": 0.2,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np1-t1-r3/samples.txt",
+    "samples": 187,
+    "mean_MHz": 3927,
+    "own": 0.96,
+    "siblings": 0.0,
+    "pkg_rest": 1.09,
+    "other_pkg": 0.17,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np1-t1-r4/samples.txt",
+    "samples": 180,
+    "mean_MHz": 3836,
+    "own": 0.96,
+    "siblings": 0.0,
+    "pkg_rest": 1.09,
+    "other_pkg": 0.2,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "openfoam",
+  "size": "x4",
+  "np": 16,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4",
+  "median_time_per_step_s": 0.056160714285714286,
+  "spread_pct": 1.22,
+  "median_MHz": 3023,
+  "unclean_repeats": [
+   {
+    "repeat": 1,
+    "why": [
+     "throttle (rise [127, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 2,
+    "why": [
+     "throttle (rise [213, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 3,
+    "why": [
+     "throttle (rise [649, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 4,
+    "why": [
+     "throttle (rise [740, 0] on packages [0, 1])"
+    ]
+   }
+  ],
+  "reasons": [
+   "throttle"
+  ],
+  "verdict": "RETIME",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np16-t1-r0/samples.txt",
+    "samples": 17,
+    "mean_MHz": 3049,
+    "own": 10.22,
+    "siblings": 0.11,
+    "pkg_rest": 1.43,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,14,15,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np16-t1-r1/samples.txt",
+    "samples": 17,
+    "mean_MHz": 3011,
+    "own": 10.23,
+    "siblings": 0.13,
+    "pkg_rest": 1.38,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,14,15,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     127,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np16-t1-r2/samples.txt",
+    "samples": 17,
+    "mean_MHz": 3046,
+    "own": 10.0,
+    "siblings": 0.17,
+    "pkg_rest": 1.47,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,14,15,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     213,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np16-t1-r3/samples.txt",
+    "samples": 18,
+    "mean_MHz": 3007,
+    "own": 10.16,
+    "siblings": 0.12,
+    "pkg_rest": 1.42,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,14,15,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     649,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np16-t1-r4/samples.txt",
+    "samples": 17,
+    "mean_MHz": 3023,
+    "own": 9.97,
+    "siblings": 0.16,
+    "pkg_rest": 1.42,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,14,15,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     740,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "openfoam",
+  "size": "x4",
+  "np": 18,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4",
+  "median_time_per_step_s": 0.05709821428571428,
+  "spread_pct": 1.8,
+  "median_MHz": 2974,
+  "unclean_repeats": [
+   {
+    "repeat": 0,
+    "why": [
+     "throttle (rise [1752, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 1,
+    "why": [
+     "throttle (rise [1522, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 2,
+    "why": [
+     "throttle (rise [1781, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 3,
+    "why": [
+     "throttle (rise [1716, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 4,
+    "why": [
+     "throttle (rise [1840, 0] on packages [0, 1])"
+    ]
+   }
+  ],
+  "reasons": [
+   "throttle"
+  ],
+  "verdict": "RETIME",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np18-t1-r0/samples.txt",
+    "samples": 17,
+    "mean_MHz": 3012,
+    "own": 11.24,
+    "siblings": 0.2,
+    "pkg_rest": 1.41,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     1752,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np18-t1-r1/samples.txt",
+    "samples": 17,
+    "mean_MHz": 2965,
+    "own": 11.15,
+    "siblings": 0.18,
+    "pkg_rest": 1.33,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     1522,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np18-t1-r2/samples.txt",
+    "samples": 17,
+    "mean_MHz": 2966,
+    "own": 11.29,
+    "siblings": 0.39,
+    "pkg_rest": 1.4,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     1781,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np18-t1-r3/samples.txt",
+    "samples": 17,
+    "mean_MHz": 2974,
+    "own": 11.18,
+    "siblings": 0.19,
+    "pkg_rest": 1.37,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     1716,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/of-x4/runs/np18-t1-r4/samples.txt",
+    "samples": 17,
+    "mean_MHz": 2978,
+    "own": 11.19,
+    "siblings": 0.18,
+    "pkg_rest": 1.36,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     1840,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 1,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.0646583557,
+  "spread_pct": 0.75,
+  "median_MHz": 3891,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np1-t1-r0/samples.txt",
+    "samples": 225,
+    "mean_MHz": 3875,
+    "own": 1.0,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.1,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np1-t1-r1/samples.txt",
+    "samples": 224,
+    "mean_MHz": 3891,
+    "own": 1.0,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.09,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np1-t1-r2/samples.txt",
+    "samples": 225,
+    "mean_MHz": 3857,
+    "own": 1.0,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.1,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np1-t1-r3/samples.txt",
+    "samples": 223,
+    "mean_MHz": 3922,
+    "own": 1.0,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.1,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np1-t1-r4/samples.txt",
+    "samples": 225,
+    "mean_MHz": 3898,
+    "own": 1.0,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.11,
+    "other_on_own": 0.0,
+    "own_cpus": "10",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 2,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.03599475,
+  "spread_pct": 1.4,
+  "median_MHz": 3759,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np2-t1-r0/samples.txt",
+    "samples": 124,
+    "mean_MHz": 3759,
+    "own": 1.98,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.06,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np2-t1-r1/samples.txt",
+    "samples": 124,
+    "mean_MHz": 3799,
+    "own": 1.98,
+    "siblings": 0.0,
+    "pkg_rest": 1.03,
+    "other_pkg": 0.08,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np2-t1-r2/samples.txt",
+    "samples": 123,
+    "mean_MHz": 3817,
+    "own": 1.98,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.1,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np2-t1-r3/samples.txt",
+    "samples": 124,
+    "mean_MHz": 3756,
+    "own": 1.98,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.07,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np2-t1-r4/samples.txt",
+    "samples": 124,
+    "mean_MHz": 3738,
+    "own": 1.98,
+    "siblings": 0.0,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.07,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 4,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.0214494806,
+  "spread_pct": 1.28,
+  "median_MHz": 3513,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np4-t1-r0/samples.txt",
+    "samples": 72,
+    "mean_MHz": 3514,
+    "own": 3.94,
+    "siblings": 0.0,
+    "pkg_rest": 1.01,
+    "other_pkg": 0.04,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np4-t1-r1/samples.txt",
+    "samples": 73,
+    "mean_MHz": 3429,
+    "own": 3.94,
+    "siblings": 0.0,
+    "pkg_rest": 1.01,
+    "other_pkg": 0.12,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np4-t1-r2/samples.txt",
+    "samples": 73,
+    "mean_MHz": 3513,
+    "own": 3.95,
+    "siblings": 0.0,
+    "pkg_rest": 1.01,
+    "other_pkg": 0.06,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np4-t1-r3/samples.txt",
+    "samples": 73,
+    "mean_MHz": 3469,
+    "own": 3.94,
+    "siblings": 0.0,
+    "pkg_rest": 1.01,
+    "other_pkg": 0.03,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np4-t1-r4/samples.txt",
+    "samples": 72,
+    "mean_MHz": 3602,
+    "own": 3.95,
+    "siblings": 0.0,
+    "pkg_rest": 1.01,
+    "other_pkg": 0.05,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 8,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.015247312,
+  "spread_pct": 0.24,
+  "median_MHz": 3027,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np8-t1-r0/samples.txt",
+    "samples": 51,
+    "mean_MHz": 3035,
+    "own": 7.83,
+    "siblings": 0.01,
+    "pkg_rest": 1.0,
+    "other_pkg": 0.05,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13,15,16,17,18",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np8-t1-r1/samples.txt",
+    "samples": 51,
+    "mean_MHz": 3036,
+    "own": 7.84,
+    "siblings": 0.01,
+    "pkg_rest": 1.0,
+    "other_pkg": 0.08,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13,15,16,17,18",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np8-t1-r2/samples.txt",
+    "samples": 50,
+    "mean_MHz": 3027,
+    "own": 7.84,
+    "siblings": 0.01,
+    "pkg_rest": 1.0,
+    "other_pkg": 0.04,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13,15,16,17,18",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np8-t1-r3/samples.txt",
+    "samples": 51,
+    "mean_MHz": 3026,
+    "own": 7.83,
+    "siblings": 0.01,
+    "pkg_rest": 1.0,
+    "other_pkg": 0.04,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13,15,16,17,18",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np8-t1-r4/samples.txt",
+    "samples": 50,
+    "mean_MHz": 3026,
+    "own": 7.83,
+    "siblings": 0.01,
+    "pkg_rest": 1.0,
+    "other_pkg": 0.04,
+    "other_on_own": 0.0,
+    "own_cpus": "10,11,12,13,15,16,17,18",
+    "packages": [
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 16,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.00864681398,
+  "spread_pct": 0.71,
+  "median_MHz": 2986,
+  "unclean_repeats": [],
+  "reasons": [],
+  "verdict": "CLEAN",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np16-t1-r0/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2986,
+    "own": 15.39,
+    "siblings": 0.04,
+    "pkg_rest": 1.04,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,15,16,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np16-t1-r1/samples.txt",
+    "samples": 26,
+    "mean_MHz": 3001,
+    "own": 15.45,
+    "siblings": 0.01,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,15,16,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np16-t1-r2/samples.txt",
+    "samples": 26,
+    "mean_MHz": 3004,
+    "own": 15.43,
+    "siblings": 0.02,
+    "pkg_rest": 1.04,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,15,16,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np16-t1-r3/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2976,
+    "own": 15.37,
+    "siblings": 0.02,
+    "pkg_rest": 1.03,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,15,16,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np16-t1-r4/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2976,
+    "own": 15.37,
+    "siblings": 0.02,
+    "pkg_rest": 1.04,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,10,11,12,13,15,16,17,18",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "code": "ours",
+  "size": "x4",
+  "np": 18,
+  "series": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4",
+  "median_time_per_step_s": 0.00852627987,
+  "spread_pct": 0.8,
+  "median_MHz": 2981,
+  "unclean_repeats": [
+   {
+    "repeat": 1,
+    "why": [
+     "throttle (rise [4, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 2,
+    "why": [
+     "throttle (rise [3, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 3,
+    "why": [
+     "throttle (rise [5, 0] on packages [0, 1])"
+    ]
+   },
+   {
+    "repeat": 4,
+    "why": [
+     "throttle (rise [9, 0] on packages [0, 1])"
+    ]
+   }
+  ],
+  "reasons": [
+   "throttle"
+  ],
+  "verdict": "RETIME",
+  "repeats": [
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np18-t1-r0/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2981,
+    "own": 17.28,
+    "siblings": 0.03,
+    "pkg_rest": 1.03,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     0,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np18-t1-r1/samples.txt",
+    "samples": 25,
+    "mean_MHz": 2974,
+    "own": 17.27,
+    "siblings": 0.04,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     4,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np18-t1-r2/samples.txt",
+    "samples": 25,
+    "mean_MHz": 3003,
+    "own": 17.3,
+    "siblings": 0.02,
+    "pkg_rest": 1.05,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     3,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np18-t1-r3/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2978,
+    "own": 17.31,
+    "siblings": 0.07,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     5,
+     0
+    ]
+   },
+   {
+    "file": "~/bespoke-solvers/results/wt-h6/results/bench/perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2/ours-x4/runs/np18-t1-r4/samples.txt",
+    "samples": 26,
+    "mean_MHz": 2987,
+    "own": 17.25,
+    "siblings": 0.03,
+    "pkg_rest": 1.02,
+    "other_pkg": 0.0,
+    "other_on_own": 0.0,
+    "own_cpus": "0,1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,19",
+    "packages": [
+     0,
+     1
+    ],
+    "rise": [
+     9,
+     0
+    ]
+   }
+  ]
+ }
+]

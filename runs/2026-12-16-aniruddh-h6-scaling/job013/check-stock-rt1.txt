@@ -1,0 +1,3 @@
+openfoam stock np2   CLEAN  median    55.882 ms spread  2.05 % MHz 3643  -
+openfoam stock np8   CLEAN  median    24.455 ms spread  2.77 % MHz 3029  -
+openfoam stock np16  CLEAN  median    16.593 ms spread  2.32 % MHz 3029  -

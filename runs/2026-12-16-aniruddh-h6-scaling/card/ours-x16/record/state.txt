@@ -1,0 +1,6 @@
+state ours-x16-start 2026-12-15T20:03:37Z load 2.18 governor schedutil cpu0-17_MHz 2538 pkg_C 70 pkg_throttle_count 24998150 pkgs_C 70,51 pkgs_throttle_count 24998150,0
+state ours-x16-end 2026-12-15T20:56:05Z load 17.76 governor schedutil cpu0-17_MHz 2766 pkg_C 95 pkg_throttle_count 24998177 pkgs_C 95,52 pkgs_throttle_count 24998177,0
+state ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1-start 2026-12-15T22:00:46Z load 2.35 governor schedutil cpu0-17_MHz 2114 pkg_C 73 pkg_throttle_count 24998187 pkgs_C 73,53 pkgs_throttle_count 24998187,0
+state ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt1-end 2026-12-15T22:07:04Z load 18.85 governor schedutil cpu0-17_MHz 2244 pkg_C 99 pkg_throttle_count 25010994 pkgs_C 99,61 pkgs_throttle_count 25010994,0
+state ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2-start 2026-12-15T22:20:29Z load 2.08 governor schedutil cpu0-17_MHz 2016 pkg_C 76 pkg_throttle_count 25022473 pkgs_C 76,54 pkgs_throttle_count 25022473,0
+state ours-x16.perf-aniruddh-lab-xeon4410t-1-m60x50x48-h6v9rt2-end 2026-12-15T22:26:49Z load 19.19 governor schedutil cpu0-17_MHz 1905 pkg_C 99 pkg_throttle_count 25038581 pkgs_C 99,64 pkgs_throttle_count 25038581,0

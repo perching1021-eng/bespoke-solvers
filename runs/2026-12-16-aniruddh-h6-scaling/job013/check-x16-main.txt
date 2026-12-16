@@ -1,0 +1,17 @@
+ours     x16   np1   CLEAN  median   274.939 ms spread  0.17 % MHz 3932  -
+ours     x16   np2   CLEAN  median   148.647 ms spread  0.74 % MHz 3820  -
+ours     x16   np4   CLEAN  median    89.815 ms spread  0.75 % MHz 3544  -
+ours     x16   np8   CLEAN  median    67.437 ms spread  0.09 % MHz 3057  -
+ours     x16   np16  CLEAN  median    34.498 ms spread  0.23 % MHz 3014  -
+ours     x16   np18  RETIME median    32.971 ms spread  0.18 % MHz 3018  throttle
+    r2: throttle (rise [6, 0] on packages [0, 1])
+    r3: throttle (rise [11, 0] on packages [0, 1])
+    r4: throttle (rise [10, 0] on packages [0, 1])
+openfoam x16   np1   CLEAN  median  2371.471 ms spread  0.29 % MHz 3937  -
+openfoam x16   np2   CLEAN  median  1305.294 ms spread  0.88 % MHz 3823  -
+openfoam x16   np4   CLEAN  median   804.706 ms spread  0.41 % MHz 3664  -
+openfoam x16   np8   CLEAN  median   657.647 ms spread  0.18 % MHz 3270  -
+openfoam x16   np16  CLEAN  median   281.765 ms spread  0.42 % MHz 3111  -
+openfoam x16   np18  RETIME median   287.941 ms spread  0.49 % MHz 3112  throttle
+    r0: throttle (rise [7, 0] on packages [0, 1])
+    r2: throttle (rise [3, 0] on packages [0, 1])

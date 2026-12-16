@@ -1,0 +1,33 @@
+ours     x4    np1   RETIME median    64.839 ms spread 75.93 % MHz 3889  clock, co-tenant, spread
+    r3: co-tenant (siblings 0.48, rest 10.60); clock (3088 MHz < 97 % of median 3889)
+    r4: co-tenant (siblings 1.00, rest 10.26); clock (3190 MHz < 97 % of median 3889)
+ours     x4    np2   RETIME median    61.495 ms spread  2.74 % MHz 3063  co-tenant
+    r0: co-tenant (siblings 1.59, rest 9.36)
+    r1: co-tenant (siblings 1.54, rest 8.83)
+    r2: co-tenant (siblings 1.55, rest 9.16)
+    r3: co-tenant (siblings 1.44, rest 8.86)
+    r4: co-tenant (siblings 1.34, rest 8.82)
+ours     x4    np4   RETIME median    33.782 ms spread  2.11 % MHz 3046  co-tenant
+    r0: co-tenant (siblings 2.97, rest 7.88)
+    r1: co-tenant (siblings 2.03, rest 6.76)
+    r2: co-tenant (siblings 2.32, rest 6.54)
+    r3: co-tenant (siblings 2.62, rest 6.77)
+    r4: co-tenant (siblings 2.17, rest 6.52)
+ours     x4    np8   RETIME median    21.225 ms spread  4.30 % MHz 3012  co-tenant
+    r0: co-tenant (siblings 4.61, rest 2.20)
+    r1: co-tenant (siblings 3.11, rest 2.02)
+    r2: co-tenant (siblings 4.41, rest 2.31)
+    r3: co-tenant (siblings 4.00, rest 2.08)
+    r4: co-tenant (siblings 3.81, rest 2.21)
+ours     x4    np16  RETIME median    20.420 ms spread 24.90 % MHz 2562  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 13.38, rest 5.87); throttle (rise [3129, 0] on packages [0, 1]); other-on-own (0.26 of samples)
+    r1: co-tenant (siblings 12.25, rest 5.54); throttle (rise [3141, 0] on packages [0, 1]); other-on-own (0.13 of samples)
+    r2: co-tenant (siblings 11.66, rest 4.88); throttle (rise [2766, 0] on packages [0, 1]); other-on-own (0.15 of samples)
+    r3: co-tenant (siblings 12.50, rest 5.01); throttle (rise [2933, 0] on packages [0, 1]); other-on-own (0.24 of samples)
+    r4: co-tenant (siblings 12.80, rest 5.49); throttle (rise [4250, 0] on packages [0, 1]); other-on-own (0.43 of samples)
+ours     x4    np18  RETIME median    28.646 ms spread 28.37 % MHz 2591  co-tenant, other-on-own, throttle, spread
+    r0: co-tenant (siblings 16.59, rest 2.67); throttle (rise [5115, 0] on packages [0, 1]); other-on-own (0.69 of samples)
+    r1: co-tenant (siblings 16.42, rest 2.58); throttle (rise [4662, 0] on packages [0, 1]); other-on-own (0.55 of samples)
+    r2: co-tenant (siblings 16.82, rest 2.74); throttle (rise [4313, 0] on packages [0, 1]); other-on-own (0.59 of samples)
+    r3: co-tenant (siblings 16.24, rest 2.63); throttle (rise [3714, 0] on packages [0, 1]); other-on-own (0.62 of samples)
+    r4: co-tenant (siblings 14.99, rest 2.63); throttle (rise [3491, 0] on packages [0, 1]); other-on-own (0.43 of samples)

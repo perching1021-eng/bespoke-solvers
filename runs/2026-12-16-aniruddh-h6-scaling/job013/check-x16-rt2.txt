@@ -1,0 +1,12 @@
+openfoam x16   np18  RETIME median   288.235 ms spread  0.16 % MHz 3114  throttle
+    r0: throttle (rise [324, 0] on packages [0, 1])
+    r1: throttle (rise [1031, 0] on packages [0, 1])
+    r2: throttle (rise [1386, 0] on packages [0, 1])
+    r3: throttle (rise [1599, 0] on packages [0, 1])
+    r4: throttle (rise [1547, 0] on packages [0, 1])
+ours     x16   np18  RETIME median    36.225 ms spread  8.82 % MHz 2753  throttle, spread
+    r0: throttle (rise [812, 0] on packages [0, 1])
+    r1: throttle (rise [733, 0] on packages [0, 1])
+    r2: throttle (rise [766, 0] on packages [0, 1])
+    r3: throttle (rise [1381, 0] on packages [0, 1])
+    r4: throttle (rise [781, 0] on packages [0, 1])

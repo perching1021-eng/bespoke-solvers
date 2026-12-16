@@ -1,0 +1,22 @@
+ours     stock np1   CLEAN  median    16.233 ms spread  1.91 % MHz 3839  -
+ours     stock np2   CLEAN  median     9.613 ms spread  1.94 % MHz 3767  -
+ours     stock np4   CLEAN  median     6.240 ms spread  3.61 % MHz 3431  -
+ours     stock np8   CLEAN  median     5.404 ms spread  3.72 % MHz 3000  -
+ours     stock np16  CLEAN  median     3.956 ms spread  1.02 % MHz 2995  -
+ours     stock np18  CLEAN  median     3.859 ms spread  1.13 % MHz 2997  -
+openfoam stock np1   CLEAN  median   100.531 ms spread  0.97 % MHz 3870  -
+openfoam stock np2   RETIME median    55.352 ms spread  4.25 % MHz 3691  clock
+    r3: clock (3529 MHz < 97 % of median 3691)
+openfoam stock np4   CLEAN  median    34.534 ms spread  3.61 % MHz 3260  -
+openfoam stock np8   RETIME median    28.673 ms spread  1.89 % MHz 3101  co-tenant
+    r0: co-tenant (siblings 1.02, rest 0.21)
+    r1: co-tenant (siblings 1.02, rest 0.20)
+    r2: co-tenant (siblings 1.02, rest 0.21)
+    r3: co-tenant (siblings 1.01, rest 0.21)
+    r4: co-tenant (siblings 1.03, rest 0.20)
+openfoam stock np16  RETIME median    19.254 ms spread 14.44 % MHz 3057  co-tenant, spread
+    r0: co-tenant (siblings 1.09, rest 0.39)
+    r1: co-tenant (siblings 1.28, rest 0.20)
+    r2: co-tenant (siblings 1.12, rest 0.44)
+    r3: co-tenant (siblings 1.11, rest 0.44)
+openfoam stock np18  CLEAN  median    16.320 ms spread  1.18 % MHz 3036  -

@@ -1,0 +1,2 @@
+state ours-x16-start 2026-12-15T22:20:29Z load 2.08 governor schedutil cpu0-17_MHz 2016 pkg_C 76 pkg_throttle_count 25022473 pkgs_C 76,54 pkgs_throttle_count 25022473,0
+state ours-x16-end 2026-12-15T22:26:49Z load 19.19 governor schedutil cpu0-17_MHz 1905 pkg_C 99 pkg_throttle_count 25038581 pkgs_C 99,64 pkgs_throttle_count 25038581,0

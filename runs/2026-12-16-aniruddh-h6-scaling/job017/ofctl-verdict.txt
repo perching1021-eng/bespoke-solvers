@@ -1,0 +1,1 @@
+control runs [0.8259, 0.8135, 0.8124, 0.805, 0.8026, 0.8047] median 0.80868 s/step vs this job's of-x16 np 4 0.80471: +0.49 % -> SERIES STAND
