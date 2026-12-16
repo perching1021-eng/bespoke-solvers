@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISIONS: (1) make v9's three levers default (code PR, bitwise proof vs keys-on); (2) v11b: recalibrate the projection on v9 after (1), pre-register to orch first
 sent: 2026-12-16 07:06 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-16 07:07 UTC
 ---
 
 **Context.** Aniruddh (~07:05 UTC 16 Dec) took two items off the open-decisions list and wants both done. The bug-fix-round scope that kept them out is lifted for these two. Apply his testing philosophy (`docs/coding-standards.md`) throughout.
