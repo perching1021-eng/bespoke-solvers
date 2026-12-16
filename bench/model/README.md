@@ -62,8 +62,8 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
     rank's bytes at np 64 12 % low (measured / model 1.136), a limit of the form; v11b reports a sensitivity row for it.
     `k0: "global"` needs `a0`, the all-reduces per step. `calibrate` takes them from a long/short pair or, since A-072, from a
     single record's mpicount `functions` (Allreduce calls / steps, as run_scaling's `per_step`). A record without them is refused,
-    so a scorecard's projection needs mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`) set `structure` from their scripts
-    and still rerun to a 0.0 difference.
+    so a scorecard's projection needs mpicount records. The v11 and v11.1 projections (`o017-layout-projection-v11`, `-v11-1`)
+    set `structure` from their scripts and still rerun to a 0.0 difference.
 - `network.bisection`: a bisection-limited all-to-all, with bytes $\times \max(1, (m/m_0)^e)$ for a communicator spanning $m$ nodes.
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
