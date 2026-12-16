@@ -1,7 +1,7 @@
 ---
 id: A-071
 title: Make v9's three levers default: projection.reciprocal, momentum.tendency_fp32, momentum.fused_stage (HUMAN DECISION 16 Dec)
-status: claimed
+status: review
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src/case
@@ -28,3 +28,4 @@ Then: HUMAN DECISION 2, v11b (a separate task; pre-register to orch first).
 - 2026-12-16 07:09 UTC aniruddh: claimed
 - 2026-12-16 07:14 UTC aniruddh: 07:15 UTC: draft PR #213 (bc7667e8); host6 job 018-P-a071-check (slot P, package 0) running since 07:13, output host6 results/a071-check/; orch synced.
 - 2026-12-16 07:32 UTC aniruddh: 07:32 UTC: host6 job 019 (4deea94a): ctest 14/14, bitwise proof/off/v9 np 1+4 IDENTICAL. Added 9a52730f (restart check compares precision keys with true/false as 1/0; a default prints '1', a --set 'true'; spurious 'not a bitwise continuation' after the flip). host6 job 020 re-checks 9a52730f + 4 restart continuations. Evidence copied to results/a071ev.
+- 2026-12-16 07:38 UTC aniruddh: claimed -> review -- PR #213 ready 07:4x UTC (bc7667e8 + 4deea94a + 9a52730f). host6 jobs 018-020: bitwise proof/off/v9 np 1+4 IDENTICAL x3; ctest 14/14 on 4deea94a and 9a52730f; restart-warning cases 4/4 PASS. #214 (ADR-0006) approved by orch, merge after #213.
