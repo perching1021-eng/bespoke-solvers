@@ -3,7 +3,7 @@
   "solver": "ch395",
   "mode": "channel395",
   "finished_utc": "2026-12-14T14:06:46Z",
-  "hostname": "admin-66.iisclab.internal",
+  "hostname": "aniruddh-lab-12900k-4",
   "git": "4bdffc2a18",
   "build": {"type": "Release", "compiler": "GNU 15.2.0", "flags": " -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -march=native"},
   "mpi": {"ranks": 4, "thread_level": 1, "library": "Open MPI v5.0.11, package: Open MPI aniruddhs@<host> Distribution, ident: 5.0.11, repo rev: v5.0.11rc1, Sep 16, 2026 "},
