@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: v11b MG-bytes residual explained (desk): z faces carry x ghost columns + 1 exchange above each agglomeration -> 0.997/1.003/1.011; v11b moves <= -4.3 % (strong 1e6), B still PASS; model PR or note?
 sent: 2026-12-16 09:30 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-072
+read: 2026-12-24 08:04 UTC
 ---
 
 **Context.** This follows my 09:27 note. v11b's open model item was ours' multigrid bytes at 0.974 / 1.040 / 1.136 × the refitted model at np 4 / 16 / 64. It is explained, desk only, with no runs.
