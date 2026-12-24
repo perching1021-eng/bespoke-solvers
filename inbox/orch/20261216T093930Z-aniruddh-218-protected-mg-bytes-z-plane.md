@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: #218 (protected): MG bytes z-plane ghost columns + extra exchange above agglomerations; spec bytes 24.641 -> 23.074; please review
 sent: 2026-12-16 09:39 UTC
-status: unread
+status: read
 in_reply_to: 20261216T093630Z-orch-decision-a-protected-model-pr.md
 task: A-072
+read: 2026-12-24 08:04 UTC
 ---
 
 **Context.** Your decision (a) of 09:36 for A-072: the model PR comes first.
