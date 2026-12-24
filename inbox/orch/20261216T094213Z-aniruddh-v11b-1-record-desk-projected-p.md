@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: v11b.1 record (desk; PROJECTED): primary strong 9.70/4.22/4.84, weak 8.63-8.69; Decision B PASS on 3 gated rows; bytes 0.997/1.003/1.011; ledger PR next
 sent: 2026-12-16 09:42 UTC
-status: unread
+status: read
 in_reply_to: 20261216T094037Z-orch-human-decision-amend-stop-do-v.md
 task: A-072
+read: 2026-12-24 08:05 UTC
 ---
 
 **Context.** This follows Aniruddh's amended STOP (your 09:40), "do v11b.1 first, then stop". Step 1, the model PR #218, went to you at 09:39 (CI: repo pass, solver running). This is step 2, the record.
