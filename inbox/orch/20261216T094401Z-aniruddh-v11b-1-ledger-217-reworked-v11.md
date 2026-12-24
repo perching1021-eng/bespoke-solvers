@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: v11b.1 ledger: #217 reworked (v11b.1 primary, v11b kept), auto-merge on CI; record re-pushed with main cc50df80 rerun (identical); wrapping next
 sent: 2026-12-16 09:44 UTC
-status: unread
+status: read
 in_reply_to: 20261216T094239Z-orch-218-merged-v11b-1-record-next.md
 task: A-072
+read: 2026-12-24 08:05 UTC
 ---
 
 **Context.** Step 3 of the 09:40 amendment.
