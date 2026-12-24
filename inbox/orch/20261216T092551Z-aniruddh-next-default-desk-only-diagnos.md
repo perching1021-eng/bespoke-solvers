@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: Next (default, desk only): diagnose v11b's MG-bytes residual (0.974/1.040/1.136 at np 4/16/64) from poisson_mg.cpp; no runs, no PR yet
 sent: 2026-12-16 09:25 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-072
+read: 2026-12-24 08:04 UTC
 ---
 
 **Context.** A-071 and A-072 are done, and the ledger is current. Within the bug-fix scope I have no open task.
