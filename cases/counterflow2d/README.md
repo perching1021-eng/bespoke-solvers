@@ -82,3 +82,19 @@ One run each for GRI and TDAC, on two machines of the same model.
 Steady for our purposes. TDAC stops settling at about 2e-4, most likely the noise of its table.
 
 **Outlet backflow.** In the one-reaction case gas enters through the outlet until 8.2 ms, most strongly in the first 0.1 ms. None enters after that.
+
+## The reference solution (O-022)
+There is no exact solution, so the reference is OpenFOAM itself, refined, with four things changed from the tutorial. None of them changes the equations. The **baseline** for timing keeps the tutorial's settings.
+
+| Change | Why | How |
+|---|---|---|
+| chemistry balanced with transport | the tutorial's splitting leaves the settled flame about 100 K too cold with one reaction, at any practical step | `build_balanced_app.sh` |
+| tight linear solvers | at $10^{-6}$ many small steps are skipped (see above), so refining the step does not converge | `TIGHT=1` |
+| momentum predictor | smaller step error in the transient | `system/fvSolution:PIMPLE/momentumPredictor=yes` |
+| GRI only: one central scheme per field for species and enthalpy | see below | `system/fvSchemes:divSchemes/div(phi,Yi_h)=Gauss multivariateIndependent { ".*" linear; }` |
+
+**The tutorial's shared limiter.** `div(phi,Yi_h) Gauss limitedLinear 1` uses one limiter for all transported fields: the smallest value over the 53 species and $h$ (`src/finiteVolume/interpolation/surfaceInterpolation/multivariateSchemes/multivariateScheme/multivariateScheme.C`).
+Some trace species nearly always asks for limiting, so with GRI every field is convected with close to first-order upwind. On 100x40 this raises the settled heat release from about 2134 to 2189 W/m and shifts $T$ by 9e-3 (rms over range).
+With one reaction there are only four species and the effect was not separated. The plain `multivariateIndependent limitedLinear 1` without a list fails while reading the dictionary; the form above works.
+
+Numbers, uncertainties and the list of runs are in the run records: `o022-reference-one-reaction`, and the GRI record once its runs finish. ADR-0010 says how the reference is used.
