@@ -1,7 +1,7 @@
 ---
 id: O-031
 title: counterflow2d: faster flow and pressure steps, less communication
-status: claimed
+status: review
 owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/flow
@@ -18,3 +18,4 @@ updated: 2026-12-28
 - 2026-12-28 17:08 UTC orch: created
 - 2026-12-28 19:28 UTC aniruddh: aniruddh: prototype on branch aniruddh/O-031-scalar-blocks (transport stages for a few species at a time; same results bit for bit on 1 and 4 ranks); timing queued on lab-2. Not opened as a PR: O-028's record and O-029 come first.
 - 2026-12-28 21:34 UTC aniruddh: claimed
+- 2026-12-28 22:26 UTC aniruddh: claimed -> review -- PRs #238, #239, #240 (stacked)
