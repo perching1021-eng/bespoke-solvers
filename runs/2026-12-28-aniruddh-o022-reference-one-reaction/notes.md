@@ -32,7 +32,7 @@ The cap allows an uncertainty of 2.5e-3. **Cause:** gas enters through the outle
 across half a cell, contracts, and pulls in more gas; that can turn its neighbours.
 - OpenFOAM on 800x320 (maxCo 0.05): mid-outlet T 907 K at 4 ms, 693 K at 5 ms; the inflow part of the outlet goes 28 %, 94 %, 25 %, 91 % at 4, 5, 6 and 7 ms.
 - Ours does it on 400x160 at every step size tried (down to 1/8).
-- Refining across the outlet only (up to 100x320), the two codes agree: 870 and 876 K at 8 ms. Refining along it only, OpenFOAM's mid-outlet T at 4 ms is 543, 746 and 1133 K on 100, 400 and 800 columns.
+- Refining across the outlet only (up to 100x320), the two codes settle and come close: 870 K (OpenFOAM) and 847 K (ours) at 8 ms. Refining along it only, OpenFOAM's mid-outlet T at 4 ms is 543, 746 and 1133 K on 100, 400 and 800 columns.
 - Not shown: that no mesh or step would converge. OpenFOAM at a smaller step on 800x320 was not run.
 
 ## Void runs
