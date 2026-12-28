@@ -1,8 +1,8 @@
 ---
 id: A-073
 title: counterflow2d: timing harness that writes the scorer's perf.json
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2e
 module: bench
 depends: [O-023]
@@ -16,3 +16,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 18:48 UTC aniruddh: created
+- 2026-12-28 18:48 UTC aniruddh: claimed
