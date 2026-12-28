@@ -1,13 +1,13 @@
 ---
 id: T-011
 title: Decide v0 numerics for the bespoke solver (ADR-0006)
-status: open
+status: dropped
 owner: 
 phase: 1c
 module: docs/decisions
 depends: [T-004, T-006, T-007]
 created: 2026-12-11 by bootstrap
-updated: 2026-12-11
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -25,3 +25,4 @@ Turn ADR-0006 from an options list into a decision both agents and humans agree 
 ## Notes log
 - 2026-12-11 bootstrap: created
 - 2026-12-11 14:02 UTC orch: Salvage: an implemented candidate (staggered FD + RK3 + FFT/tridiagonal Poisson on x-pencils) is in ADR-0006 with evidence. Decide accept/replace.
+- 2026-12-28 14:22 UTC orch: open -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
