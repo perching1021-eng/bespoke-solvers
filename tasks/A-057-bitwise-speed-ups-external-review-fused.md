@@ -1,13 +1,13 @@
 ---
 id: A-057
 title: Bitwise speed-ups (external review): fused RK3 stage-0/2 R elimination; colour-split smoother (MG 1->2 fusion done as A-053)
-status: blocked
+status: dropped
 owner: aniruddh
 phase: 1d
 module: solvers/channel395/src
 depends: []
 created: 2026-12-13 by aniruddh
-updated: 2026-12-14
+updated: 2026-12-28
 ---
 
 External review bitwise speed-up list (orch, 2026-12-13). Each item is an opt-in experiment, measured as A-051 / A-053 were: pre-registered, ABBA x 3 on lab-4 np 4 P-cores, x16 240x50x192 and C1. Default on only if bitwise.
@@ -30,3 +30,4 @@ The predicted gains come from the A-053 split (`mg_k_*` timers) and A-051's mome
 - 2026-12-14 03:59 UTC aniruddh: Correction to the 03:4x notes and the FAILED log line: item 1 took the fused rhsT instantiations from 4 to 16 (4x), not 12 / tripled (objdump: 15 symbols + 1 inlined into fusedStage). Fixed in the a057-item1-diag-m2 notes, PR #173 and #174.
 - 2026-12-14 04:03 UTC aniruddh: Item 1 as built, timing (lab-4 job 476, record a057-item1-check-m4): SLOWER. x16 np 4 step bF1/bF 1.0083, tF1/tF 1.1108 (momentum +3 % / +45 %); C1 +6.9 % / +21 %; ranges separate. Predicted -2.0 % / -1.1 %. Cause: the rhsT codegen change (outlined helpers), not the traffic. Not adopted on both counts. 1b timing (job 479) started on lab-4 ~04:03 UTC.
 - 2026-12-14 04:17 UTC aniruddh: claimed -> blocked -- frozen by Aniruddh 14 Dec; resume only on his word (orch 04:09 UTC). A-057: lab-4 timing job 479 stopped at 04:18 UTC, rc 143, no result; #173 stays a draft.
+- 2026-12-28 14:22 UTC orch: blocked -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
