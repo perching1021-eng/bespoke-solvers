@@ -1,13 +1,13 @@
 ---
 id: O-010
 title: FP32 / mixed precision variant of the solver (after a CLAIMABLE FP64 baseline)
-status: blocked
+status: dropped
 owner: 
 phase: 2
 module: solvers/channel395
 depends: [T-018]
 created: 2026-12-11 by orch
-updated: 2026-12-14
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -23,3 +23,4 @@ Aniruddh's idea from the previous attempt: run in **FP32** instead of FP64 for u
 ## Notes log
 - 2026-12-11 14:02 UTC orch: created
 - 2026-12-14 04:17 UTC aniruddh: open -> blocked -- frozen by Aniruddh 14 Dec; resume only on his word (orch 04:09 UTC). A-057: lab-4 timing job 479 stopped at 04:18 UTC, rc 143, no result; #173 stays a draft.
+- 2026-12-28 14:22 UTC orch: blocked -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
