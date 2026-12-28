@@ -16,3 +16,4 @@ updated: 2026-12-28
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 16:31 UTC aniruddh: claimed
+- 2026-12-28 16:44 UTC aniruddh: PR #227 (GRI, sharing, rate reuse); record o027-gri-100x40; 200x80 GRI run going on host6 (results/o027/gb2-200x80)
