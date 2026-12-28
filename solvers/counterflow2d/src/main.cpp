@@ -125,6 +125,7 @@ int main(int argc, char** argv) {
     num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
     num.balance = c.number("balance") != 0;
+    num.elements = c.number("elements") != 0;
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
 
     const std::string out = c.text("out");
@@ -133,20 +134,33 @@ int main(int argc, char** argv) {
     double output = 0;
     long stages = 0, iterations = 0;
     double mass_worst = 0, mass_when = 0;
+    std::vector<double> element_worst(mech.elements.size(), 0.), element_when(mech.elements.size(), 0.);
     for (const double stop : c.list("snapshots")) {
       while (s.t < stop - 1e-12) {
         const flow::Report& r = s.step(stop);
         stages += r.stages;
         if (std::fabs(r.mass_error) > mass_worst) { mass_worst = std::fabs(r.mass_error); mass_when = s.t; }
+        for (size_t e = 0; e < s.element_error.size(); ++e)
+          if (std::fabs(s.element_error[e]) > std::fabs(element_worst[e])) { element_worst[e] = s.element_error[e]; element_when[e] = s.t; }
         iterations += r.iterations;
         if (block.rank == 0 && (s.steps % every == 0 || s.t >= stop - 1e-12))
           std::printf("%ld t %.6g dt %.3g Tmax %.2f heat %.3f mass-err %.2e stages %d its %d chem %.0f s\n", s.steps, s.t, r.dt, r.t_max, r.heat, r.mass_error, r.stages, r.iterations, s.seconds.chemistry);
+        if (block.rank == 0 && !s.element_error.empty() && (s.steps % every == 0 || s.t >= stop - 1e-12)) {
+          std::printf("ELEMENTS t %.6g", s.t);
+          for (size_t e = 0; e < s.element_error.size(); ++e) std::printf(" %s %.2e", mech.elements[e].c_str(), s.element_error[e]);
+          std::printf("\n");
+        }
       }
       const double a = MPI_Wtime();
       char name[32];
       std::snprintf(name, sizeof name, "%g", stop);
       if (out != "none") write(s, block, mech, out, name);
       output += MPI_Wtime() - a;
+    }
+    if (block.rank == 0 && !s.element_error.empty()) {
+      std::printf("LARGEST error of an element's total over all steps, over the mass of the gas:");
+      for (size_t e = 0; e < element_worst.size(); ++e) std::printf(" %s %.2e at %.4g s;", mech.elements[e].c_str(), element_worst[e], element_when[e]);
+      std::printf("\n");
     }
     double sec[4] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.momentum, s.seconds.pressure}, most[4];
     MPI_Reduce(sec, most, 4, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
