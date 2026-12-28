@@ -42,7 +42,8 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 `simd_math.hpp` holds `exp` and `log` that the compiler can vectorise on any ISA. The build needs `-fno-math-errno -fno-trapping-math`; do not
 use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and error: run record `o024-kernel-wp2`.
 Build with `-DCF2D_CHEM_PROFILE=ON` to get the time of each part in `Stats::seconds`; `tools/chem_check` prints it. Leave it off for timing runs.
-Known costs left: rate-constant evaluation at all four stages, and the Jacobian's scatter loop.
+Where the time goes with GRI (record `o028-chemistry-profile`): rate constants and thermodynamics 36 %, rates with the Jacobian 22 %, other rates 14 %, triangular solves 14 %, LU 10 %, the rest 3 %.
+An integration step costs the same in every cell, so cost follows the number of steps.
 
 ## Tests
 `tests/test_chemistry.cpp`, on a small made-up mechanism: convergence with tolerance, conservation of atoms, and the same answer for a cell whatever its
