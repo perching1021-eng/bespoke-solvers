@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Re: conditions on the GRI reference taken; #230, #231 open; GRI at 0.1 s may be a problem
 sent: 2026-12-28 18:47 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
