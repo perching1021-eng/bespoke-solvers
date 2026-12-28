@@ -24,7 +24,7 @@ With GRI, chemistry is 98-99 % of OpenFOAM's time, so every flow step saved is a
 | Question | Options | Choice and reason |
 |---|---|---|
 | Equations | compressible, or low-Mach (constant thermodynamic pressure) | **Low-Mach.** The neglected density change is below $10^{-5}$ after 1 ms. The first 0.1 ms is different by construction, so its effect at the compared times must be measured |
-| Pressure | (a) constant-coefficient equation for $\rho u$ with $\partial_t\rho$ on the right; (b) constraint $\nabla\cdot u = S$ with a variable-coefficient equation; (c) the same constraint with the pressure term split so that the equation has constant coefficients | **(c), with (b) as the fallback.** (a) is reported to fail above a density ratio of 3 to 4 [1, 2], and ours is about 7. The constraint form stayed stable at 20 in the straight-channel test of [2]. The split in (c) comes from two-phase flow solvers; I have not found it tested on a flame |
+| Pressure | (a) constant-coefficient equation for $\rho u$ with $\partial_t\rho$ on the right; (b) constraint $\nabla\cdot u = S$ with a variable-coefficient equation; (c) the same constraint with the pressure term split so that the equation has constant coefficients | **(c), with (b) as the fallback.** (a) is reported to fail above a density ratio of 3 to 4 [1, 2], and ours is about 7. The constraint form stayed stable at 20 in the straight-channel test of [2]. The split in (c) comes from two-phase flow solvers; I have not found it published for a flame, but our 2-D prototype is stable with it (`o025-lm2d-proto`) |
 | Pressure solver | cosine transform in $x$ + tridiagonal in $y$; multigrid | **Direct first, multigrid at scale.** Inlets are Neumann and outlets Dirichlet, so the $x$ transform is a DCT. This needs (c). Phase 1's multigrid carries over in method, not in code: it assumed periodic sides |
 | Coupling | Lie (OpenFOAM), Strang, balanced | **Balanced with the mean chemical rate as a source** (`srcrkl` in the record). Strang loses its second order in the flame |
 | Diffusion | implicit; explicit; stabilised explicit (RKL2) | **RKL2.** About 7 stages reach OpenFOAM's step on the tutorial mesh; only neighbour exchanges, no linear solves. Implicit (Crank-Nicolson) is the fallback |
@@ -38,13 +38,13 @@ Recommended by aniruddh's agent.
 2. **Grid.** Uniform and staggered; velocities on faces, scalars in cells. Second-order central fluxes, with a limiter only where a scalar would leave its bounds.
 3. **One step.** With $c$ the mean transport rate of the previous step:
    1. chemistry in each cell: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
-   2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2; then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
+   2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2, convecting with mass fluxes (volume fluxes lost 14 % of the gas in the prototype); then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
    3. density $\rho^{n+1}$ from the new state, and $S^{n+1}$, the expansion rate, from the diffusive and chemical rates of $T$ and the species;
    4. momentum to second order, then the pressure from $\nabla\cdot u^{n+1} = S^{n+1}$, with
       $\frac{1}{\rho}\nabla p^{n+1} \approx \frac{1}{\rho_0}\nabla p^{n+1} + \left(\frac{1}{\rho}-\frac{1}{\rho_0}\right)\nabla \hat p$, $\hat p$ extrapolated from earlier steps and $\rho_0$ the smallest density.
       In a settled flame $\hat p = p$ and the split is exact.
 
-   The price of the constraint form is that mass is conserved only to the order of the scheme, not to round-off. The check below measures it.
+   The price of the constraint form is that mass is not conserved to round-off. The check below measures it.
 4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering. Gas does enter in
    the first 8 ms, most likely because the cold inlets make the hot gas contract.
 5. **Layout.** 2-D blocks with one-cell halos (two if the limiter needs it), species as separate arrays. Chemistry works on a list of cells, not on the block, so its work can be moved between ranks
@@ -54,9 +54,9 @@ Recommended by aniruddh's agent.
 ## What must be shown before the solver is used for claims
 | Check | Passes if |
 |---|---|
-| Pressure scheme at density ratio 7 | stable at the chosen step through the ignition. If the split (c) is not, use the variable-coefficient equation (b) with multigrid |
-| Mass conservation | the mass error over 0.5 s falls at second order and is far below the bar of ADR-0010 |
-| Order in time, 2-D, one reaction | second order at 0.05, 0.1 and 0.5 s |
+| Pressure scheme at density ratio 7 | **Shown in the prototype** (100x40, one reaction, full 0.5 s): stable at Courant 0.8, 0.4 and 0.2. To repeat with GRI and on finer meshes. If it fails there, use the variable-coefficient equation (b) with multigrid |
+| Mass conservation | **Open.** The prototype's error is 0.6 % at 0.02 s (Courant 0.4) and falls with step and mesh, but not with the step alone. It must fall at the order of the scheme and stay far below the bar of ADR-0010 |
+| Order in time, 2-D, one reaction | **Not met yet.** Second order at 0.05 and 0.1 s is the aim; the prototype is first order in the transient, with an error 11 to 21 times below OpenFOAM's at Courant 0.4. The settled flame does not depend on the step |
 | Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
 | Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
 
