@@ -255,3 +255,18 @@ Accuracy risk is judged against B.1, B.3b and the 590 hold-out; probes compare a
 |---|---|---|---|---|---|
 | [asynchrony-tolerant-halos](techniques/asynchrony-tolerant-halos.md) | recent (novel for us) | halo latency and synchronisation (not the all-to-alls) | $\ge 10^4$ ranks; only after pressure-once | Phase 1, cluster at scale | **parked** (Aniruddh 2026-12-11 and 2026-12-13: no asynchrony for now). $G \approx 0.05$–$0.1$ estimated; the per-stage global pressure solve cancels SAA's benefit, so only the CAA variant fits |
 | [gpu-resident-pencil-solver](techniques/gpu-resident-pencil-solver.md) | recent | node throughput, intra-node transpose bandwidth | GPU nodes, refined meshes ($10^6$+ cells per GPU) | later phase (GPU target) | raises the weight of every communication card |
+
+## counterflow2d: chemistry (O-024, 2026-12-28)
+A new case, so a new ranking; nothing above applies to it. The cost split and its run record come from O-021. Order = the order to build in,
+because each row makes the next one measurable. No row has a measured gain yet.
+
+| # | Card | Bound | Predicted | Basis | Task |
+|---|---|---|---|---|---|
+| 1 | [sparse-w-method-chemistry](techniques/sparse-w-method-chemistry.md) | flops per cell | LU ×5.1 fewer operations; one LU per step instead of one per extrapolation level | operation counts from the mechanism file (`solvers/counterflow2d/tools/gri_sparsity.py`) | O-024 |
+| 2 | [simd-batched-chemistry](techniques/simd-batched-chemistry.md) | flops per cell | ≤ vector width in doubles, less divergence | structure; divergence unknown | O-024 |
+| 3 | [balanced-splitting](techniques/balanced-splitting.md) | time step, ODE steps | unquantified | paper; matters most near steady state | O-025 |
+| 4 | [chemistry-load-balancing](techniques/chemistry-load-balancing.md) | load balance | max/mean of our own kernel's cost | needs the cost per cell from O-024 | O-027 |
+
+**Not chosen for now.** Explicit or Jacobian-free integrators: the flow step here is about $3\times10^{-4}$ s in the one-reaction case, far
+beyond the range where they compete in the papers read. Tabulation (ISAT) and adaptive reduction (DAC): OpenFOAM's version is being measured in O-021
+(`GRI_TDAC`); it belongs in the baseline whatever we choose (O-023).
