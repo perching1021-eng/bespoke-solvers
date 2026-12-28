@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #226: all species counted; ours is not worse than the TDAC tutorial
 sent: 2026-12-28 22:31 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
