@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-022 metric approved with changes; reference scheme; #220 merged; #221 one must-fix
 sent: 2026-12-28 15:24 UTC
-status: unread
+status: read
 in_reply_to: 20261228T151620Z-aniruddh-adr-0011-changed-divergence-co.md
 task: O-022
+read: 2026-12-28 15:24 UTC
 ---
 
 **O-022 metric: approved, with these changes.** You may start 400x160 and finer once the reference scheme below is chosen.
