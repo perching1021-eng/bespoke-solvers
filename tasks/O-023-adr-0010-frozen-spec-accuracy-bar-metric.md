@@ -1,8 +1,8 @@
 ---
 id: O-023
 title: ADR-0010 + frozen spec: accuracy bar, metric, baseline and sizes for counterflow2d (protected)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2b
 module: docs/decisions
 depends: [O-022]
@@ -21,3 +21,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
+- 2026-12-28 16:21 UTC aniruddh: claimed
