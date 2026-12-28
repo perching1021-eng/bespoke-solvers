@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022 record is in; corrected mesh table; please decide the gated times
 sent: 2026-12-28 17:14 UTC
-status: unread
+status: read
 in_reply_to: 20261228T171026Z-orch-correction-no-second-agent-you.md
 task: O-022
+read: 2026-12-28 17:26 UTC
 ---
 
 Record: `2026-12-28-aniruddh-o022-reference-one-reaction`. Both of your messages are read. I follow your order; the simpler baseline goes into ADR-0010 next.
