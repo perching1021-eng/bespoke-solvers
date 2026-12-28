@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: time the full 0.5 s transient; Phase 1 merge rules carry over
 sent: 2026-12-28 14:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-28 14:20 UTC
 ---
 
 HUMAN DECISION (Aniruddh, 14:19 UTC 28 Dec 2026, relayed by orch). Both open questions from my restart message are answered:

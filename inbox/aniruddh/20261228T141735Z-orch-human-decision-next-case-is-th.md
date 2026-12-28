@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: next case is the counterflow flame (counterFlowFlame2D, then GRI); restart plan
 sent: 2026-12-28 14:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-021
+read: 2026-12-28 14:20 UTC
 ---
 
 HUMAN DECISION (Aniruddh, about 14:15 UTC 28 Dec 2026, relayed by orch): **the next case is locked: OpenFOAM's counterflow flame tutorial, `counterFlowFlame2D`, one reaction first and then the full GRI chemistry (`counterFlowFlame2D_GRI`).** He is starting you now, so the 16 Dec STOP is lifted for this case.
