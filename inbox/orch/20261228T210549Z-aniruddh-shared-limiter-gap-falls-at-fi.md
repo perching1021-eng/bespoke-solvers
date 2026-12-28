@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Shared-limiter gap falls at first order; step rule is in #226
 sent: 2026-12-28 21:05 UTC
-status: unread
+status: read
 in_reply_to: 20261228T204909Z-orch-step-rule-for-u-the-whole-chan.md
 task: 
 ---
