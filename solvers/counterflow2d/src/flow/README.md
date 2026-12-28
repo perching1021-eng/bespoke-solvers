@@ -23,9 +23,10 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
-4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$, plus the **mass feedback** $\theta\,D/(\rho\,\Delta t)$.
-   $D$ is the mass per volume that the fluxes have brought into the cell so far and its density does not show. With the constraint alone $D$ grows without bound; with $\theta$ = `mass_feedback` = 0.1 it
-   decays over about ten steps. $\theta = 0.5$ is unstable: on 200x80 the flame settles into a small cycle (on 100x40 it does not show). 0.35 and below are clean.
+4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$, plus the **mass feedback** $D/(\rho\,\tau)$.
+   $D$ is the mass per volume that the fluxes have brought into the cell so far and its density does not show. With the constraint alone $D$ builds up; with the feedback it decays over
+   $\tau$ = `mass_time` = 1 ms, or over ten steps if that is longer. Two limits, both measured (record `o025-mass-feedback`): decay within two steps is unstable (on 200x80, not on 100x40),
+   within three is not; and $\tau$ must not shrink with the step, or the solution stops converging in time.
 5. **Momentum** by RKL2 with the extrapolated pressure gradient, then the **pressure** correction so that $\nabla\cdot u^{n+1} = S^{n+1}$.
 
 **Boundaries** are ghost cells. For scalars, a boundary value is the mean of cell and ghost, so the inner loop has no branches: each cell has four neighbour weights,
@@ -48,7 +49,9 @@ With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction 
 move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small.
 
 ## Open questions / TODO
-- Mass is not conserved to round-off (the price of the divergence constraint). Measured: up to 0.4 % on 100x40 and 0.2 % on 200x80, at the start.
+- Mass is not conserved to round-off (the price of the divergence constraint). Largest error with the feedback: 0.17 % on 200x80 (both mechanisms) and 0.10 % on 400x160, in the first 13 ms; about $10^{-6}$ in the settled
+  flame (record `o025-mass-feedback`).
 - GRI against a converged reference (O-022). Its own step and tolerance error on 100x40 is at most 4e-3 at 0.02 s and 1e-3 at 0.05 s in the gated fields except CO and OH (record `o027-gri-100x40`).
 - **Outlets while gas comes in (first 8 ms).** On 400x160 a face that turns from outflow to inflow (293 K) can turn its neighbours, face by face, at any step size. `reactingFoam` does it on 800x320, so it belongs to
   the tutorial's outlet condition. The first 50 ms therefore depend on the mesh in both codes; from 0.1 s on they agree (O-022).
+  On 400x160, small changes of the scheme that alter which faces turn still change $T$ by up to 1.2e-2 (rms over range) at 0.1 s and 1.5e-3 at 0.2 s.
