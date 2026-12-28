@@ -1,13 +1,13 @@
 # ADR-0011: Numerics and data layout of `solvers/counterflow2d`
 
-- **Status:** Proposed (aniruddh's agent, 2026-12-28)
+- **Status:** Accepted (proposed 2026-12-28, #221; accepted with orch's approval of the pull request that filled in the checks below)
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008, which also covers counterflow2d)
 - **Related tasks:** O-025; uses O-021 (case facts), O-022 (reference), O-024 (chemistry kernel); feeds O-026 and O-027
 
 ## Context
 The case is a 2-D methane-air counterflow flame, timed over its full 0.5 s transient (`cases/counterflow2d/README.md`). The tutorial mesh has 4000 cells.
-Four facts drive the choices. The run records for the OpenFOAM numbers (`o021-cost-split`, O-022 time-step series) follow when those runs finish; this stays Proposed until then.
+Four facts drive the choices. Run records for the OpenFOAM numbers: `o021-cost-split` and `o022-reference-one-reaction`.
 
 - **Sound does not matter after the first 0.1 ms.** In stock `reactingFoam` the largest pressure deviation from $10^5$ Pa is 416 Pa before 10 µs, 272 Pa before 0.1 ms, 9.5 Pa
   before 1 ms and at most 0.4 Pa after that, for one reaction and for GRI alike. The density change from pressure is therefore below $10^{-4}$ after 0.1 ms and below $10^{-5}$ after 1 ms.
@@ -43,9 +43,12 @@ Recommended by aniruddh's agent.
    4. momentum to second order with the extrapolated pressure gradient, then the pressure correction from $\nabla\cdot u^{n+1} = S^{n+1}$ with variable coefficients $1/\rho$, to a relative tolerance of $10^{-3}$.
 
    $S^{n+1}$ must use the chemical rate extrapolated to the end of the step. With the step's mean rate the velocity drops to first order.
-   The start is abrupt (cold inlets against 2000 K gas) and causes most of the transient's time error, so the first 20 ms take smaller steps than the rest.
+   The start is abrupt (cold inlets against 2000 K gas) and causes most of the transient's time error. **The step rule** therefore uses only what the solver computes, never a time: the smallest of
+   Courant number 0.4, 1.2 times the last step, 1 ms, and a limit on how far $T$ may depart from a linear trend in one step (0.02 of 2000 K).
 
-   The price of the constraint form is that mass is not conserved to round-off. The check below measures it.
+   The price of the constraint form is that mass is not conserved to round-off. **Mass feedback:** each cell keeps its defect $D$, the mass per volume that the fluxes brought in and its density does not show, and the
+   constraint becomes $\nabla\cdot u = S + D/(\rho\tau)$ with $\tau$ = 1 ms, or ten steps if that is longer. $\tau$ must not shrink with the step, or the solution stops converging in time; and decay within two steps is
+   unstable on 200x80, though not on 100x40 (`o025-mass-feedback`).
    The kernel (O-024) must gain two things for step 1: the constant source $c$, and density at constant pressure. Today it holds density fixed over the step, which would make the transient
    first order; the settled flame would not show it. OpenFOAM also holds density fixed. That is part of its time-step error, not of the equations, so we do not copy it: the reference is the limit
    $\Delta t \to 0$. Both the 1-D model and the 2-D prototype already use constant pressure.
@@ -55,20 +58,21 @@ Recommended by aniruddh's agent.
    by measured cost (`kb/techniques/chemistry-load-balancing.md`). The kernel's interface (O-024) already takes such a list.
 6. **Rule of two.** Nothing moves to `lib/` until both solvers use it.
 
-## What must be shown before the solver is used for claims
-| Check | Passes if |
+## What had to be shown, and what was found
+| Check | Result |
 |---|---|
-| Pressure scheme at density ratio 7 | **Partly shown:** (b) is smooth on 200x80 up to 0.03 s at Courant 0.8. To show: the full 0.5 s, finer meshes, and GRI |
-| Mass conservation | **Open.** The prototype's error is 0.6 % at 0.02 s (Courant 0.4) and falls with step and mesh, but not with the step alone. It must fall at the order of the scheme and stay far below the bar of ADR-0010 |
-| Order in time, 2-D, one reaction | **Partly met.** From a smooth state at 0.02 s the velocity converges at second order; $T$ and the species still have to be shown over the full transient. The settled flame does not depend on the step |
-| Order in time with the real chemistry kernel in the loop | second order, measured during ignition as well as in the settled flame, with one reaction and with GRI |
-| Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
-| Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
+| Pressure scheme at density ratio 7 | **Shown.** The full 0.5 s runs without spikes with one reaction and with GRI on 100x40 and 200x80; one reaction on 400x160 to 0.2 s (`o026-solver-v0`, `o027-gri-100x40`, `o025-mass-feedback`) |
+| Mass conservation | **Shown, with the feedback.** Largest error over all steps: 0.17 % on 200x80 (both mechanisms), 0.097 % on 400x160; about $10^{-6}$ in the settled flame. Without it 0.21 % and 0.23 %, which does not fall with the mesh. 100x40 has 0.36 %, above ADR-0010's 0.2 %, which applies to the scored meshes |
+| Order in time, one reaction | **Converges, but not at second order.** $T$ at 0.1 s on 100x40, step halved four times: changes of 8.4e-5, 3.3e-5, 2.6e-5, 1.0e-5, about first order. Without the feedback 1.6e-4, 6.6e-5, 3.2e-5, 7.0e-6: second order only at the finest step. We accept this, because the error at the normal step is already 100 times below ADR-0010's cap |
+| Order in time with GRI | **Converges at about first order**, as with one reaction. $T$ at 0.1 s, step halved three times: 1.1e-4, 3.6e-5, 2.3e-5. At the normal step the error at 0.1 s is 1.5e-4 in $T$ and 3.6e-3 in OH, the worst gated field (`o025-numerics-checks`) |
+| Low-Mach assumption | **Shown for the settled flame.** The gap to converged OpenFOAM ($T$, one reaction) falls from 2.5e-3 to 7.4e-4 from 100x40 to 200x80, and does not level off. At 0.1 s it stays near 3e-3 on all three meshes: the start is sensitive to small differences there (`o025-mass-feedback`), so low-Mach cannot be told apart from other causes. It is a third of the cap |
+| Pressure tolerance | **Shown.** $10^{-3}$ against $10^{-5}$ on 400x160 changes no field by more than 4.5e-6 |
+| Negative mass fractions from the balancing | **Decided differently: neither limited nor clipped.** With GRI the gated species stay above $-6\times10^{-5}$ on 100x40 and above $-7\times10^{-6}$ on 200x80 in the snapshots from 0.1 s on. Trace radicals below the chemistry tolerance go further: CH$_2$CHO to $-27\%$ of its own (tiny) maximum on 200x80. Both shrink with the mesh and fade as the flame settles. Nothing is clipped, so no step adds or removes an element; the element totals themselves were not measured. Record: `o025-numerics-checks` |
 
 ## Consequences
-- The step size is set by accuracy, not by OpenFOAM's Courant limit. How much larger it can be in 2-D is unknown until O-026 measures it.
+- The step is about as long as OpenFOAM's (Courant 0.4), at a much smaller error. A longer step would be the cheapest speed-up still open; it needs the Courant limit of the explicit convection raised first.
 - RKL2 with the balancing term taken at $t_n$ is **unstable**. The lagged term with $\bar R$ as a source is the one that works; tests must cover this.
-- The preconditioner needs an all-to-all in parallel, about 8 times per step. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
+- The preconditioner needs an all-to-all in parallel, four per iteration and 20 to 40 per step. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
 - Revisit this if the pressure scheme fails its check, or if O-022 shows a lasting effect of the first 0.1 ms.
 
 ## References
