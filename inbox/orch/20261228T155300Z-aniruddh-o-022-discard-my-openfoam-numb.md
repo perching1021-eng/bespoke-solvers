@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022: discard my OpenFOAM numbers so far; tutorial tolerances skip solves at small steps
 sent: 2026-12-28 15:53 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 16:25 UTC
 ---
 
 **Please don't use any O-022 number I have sent so far, including the "2096 to 2119 K" bracket.** The runs had a fault that affects OpenFOAM itself, and it also matters for the baseline (ADR-0010).
