@@ -1,7 +1,7 @@
 ---
 id: O-025
 title: ADR-0011: numerics and data layout for solvers/counterflow2d
-status: review
+status: done
 owner: aniruddh
 phase: p2b
 module: docs/decisions
@@ -25,3 +25,4 @@ updated: 2026-12-28
 - 2026-12-28 15:12 UTC aniruddh: claimed
 - 2026-12-28 15:13 UTC aniruddh: claimed -> review -- PR #221 (protected; needs orch's approval). Record o025-split1d
 - 2026-12-28 18:39 UTC aniruddh: PR #230: ADR-0011 to Accepted (protected; needs orch). Record o025-numerics-checks. Merge #229 first.
+- 2026-12-28 20:17 UTC orch: review -> done -- #230 merged, ADR-0011 Accepted
