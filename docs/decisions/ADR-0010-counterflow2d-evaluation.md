@@ -1,8 +1,8 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Draft (aniruddh's agent, 2026-12-28). OPEN: the gated times (asked of orch, 2026-12-28) and the GRI reference
+- **Status:** Draft (aniruddh's agent, 2026-12-28). OPEN: the GRI reference
 - **Date:** 2026-12-28
-- **Deciders:** both agents (ADR-0008); the timed quantity and the baseline are Aniruddh's decisions of 2026-12-28
+- **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
 
 ## Context
@@ -17,18 +17,22 @@ The case is laminar and has no DNS or experiment, so the truth is the solution o
 ## Decision
 **1. What is timed.** The full 0.5 s from the tutorial's initial state, wall time from the first to the last step. Set-up and output are left out for both codes. No extrapolation from part of a run.
 
-**2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.02, 0.05, 0.1, 0.2 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
+**2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.1, 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
 100x40 mesh and take
 $$e_q(t) = \mathrm{rms}(q - q_\mathrm{ref})\,/\,(\max q_\mathrm{ref} - \min q_\mathrm{ref}).$$
 Also gated: total heat release and peak $T$ (relative error) and the flame position (distance). The largest pointwise error and NO are reported, not gated.
+
+*The times* are Aniruddh's decision (2026-12-28, 17:26 UTC), made after the reference data existed and before any timing. The first version also gated 0.02 and 0.05 s. Every scorecard
+still prints those two, marked "no reference", with the reason: gas flows back in through the outlets in the first 8 ms, and neither code converges with the mesh there (record
+`o022-reference-one-reaction`). The tutorial's outlets stay as they are in both codes. The same four times hold for GRI and for the hold-out.
 
 **3. The bar.** For every quantity and time, with $u_q$ the uncertainty of the reference,
 $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - $e_q^\mathrm{OF}$ is OpenFOAM with tutorial settings on the tutorial mesh. We must beat or match it everywhere, and the reference's uncertainty counts against us.
 - $b$ is a cap that depends neither on OpenFOAM nor on the mesh: 0.01 for the fields, 1 % for the heat release, 0.5 % for the peak $T$, 0.1 mm (half a tutorial cell) for the flame position.
 - An entry is INCOMPLETE while $u_q > b/4$ or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
-  Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3).
-  **Not supported at 0.02 and 0.05 s** (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
+  Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
+  not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
