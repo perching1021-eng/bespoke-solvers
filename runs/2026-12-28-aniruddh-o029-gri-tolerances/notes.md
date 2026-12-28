@@ -62,7 +62,19 @@ Two builds that differ only in fused multiply-add, same settings. OH, over its r
 - **Tried and dropped:** keep a rate only while one step moves the cell by less than 0.1 tolerance. On 100x40 the growth disappeared (OH 1.2e-9 at 0.5 s). On 200x80 it came back (1.5e-3, rms 1.4e-4), at about 1.5 times the chemistry work.
   A test on one mesh would have accepted it.
 
-## 4. Not chosen
+## 4. Mass fractions below zero go further than ADR-0011 says — `raw/negative.txt`
+ADR-0011 accepts them unclipped, on numbers measured at 1e-3, 1e-10. Lowest value in the snapshots from 0.1 s on:
+
+| rel., abs. tolerance (rates kept) | gated species, 100x40 / 200x80 | settled, 0.5 s, 200x80 | trace radical against its own largest value, 100x40 / 200x80 |
+|---|---|---|---|
+| 1e-3, 1e-10 (ADR-0011) | -5.8e-5 / -6.2e-6 (CH4) | -2.7e-9 | -64 % / -27 % (CH2CHO) |
+| 1e-2, 1e-8 | -5.9e-5 / -6.1e-6 (CH4) | -2.1e-7 | -231 % / -98 % (CH2CHO) |
+| **1e-2, 1e-7 (chosen)** | -6.0e-5 / -5.9e-6 (CH4) | -2.0e-6 | -906 % / -860 % (C3H7) |
+
+- The gated species stay within the ADR's bounds. **They no longer fade to zero in the settled flame, but stop at the level of the tolerance.**
+- The radicals concerned have mass fractions of at most about 2e-8. The element totals stay clean (section 1), because nothing is clipped.
+
+## 5. Not chosen
 - **Two stages (ROS2) instead of four:** 71.6 s instead of 76.9 on 200x80 and 20.8 instead of 23.6 on 100x40 (medians of 3). More sensitive to rounding early on, same final accuracy. A separate change, for after O-031.
 - **Longer time steps** (`raw/larger-steps.txt`): Courant 0.8 instead of 0.4 leaves the times from 0.2 s on below 1.5e-3, but at 0.1 s OH changes by 2.5e-3 (200x80) and 7.7e-3 (100x40). At Courant 1.2 the settled flame on 200x80 is no longer
   steady (T 1.3e-3 at 0.5 s), on 100x40 it is. Not adopted.
