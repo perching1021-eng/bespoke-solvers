@@ -1,0 +1,22 @@
+---
+id: O-022
+title: counterflow2d: mesh-converged reference solution (one reaction, then GRI)
+status: open
+owner: 
+phase: p2a
+module: cases/counterflow2d
+depends: [O-021]
+created: 2026-12-28 by orch
+updated: 2026-12-28
+---
+
+**Goal.** A mesh-converged reference solution, because this case has no DNS and no experiment.
+**Do.**
+- One-reaction case first: at least four meshes, each 2x finer in both directions, starting at 100x40. Run each until settled and report the drift. Then the GRI case on as many levels as the lab machines can afford.
+- Report per quantity (T, main species, velocity, flame position, peak T): difference between levels, observed order, and an uncertainty for the reference. Check time step and chemistry tolerances too, so mesh error is not confused with them.
+- Send orch the quantities, norms and sampling lines BEFORE the finest runs, so the metric is fixed before the answer is known.
+**Context.** orch's v1912 one-reaction trial (exploratory, no run record, do not cite): the error more than halved per level, but peak T was still rising at 400x160, so 400x160 is not fine enough. A 400x160 run mapped from a coarser one looked settled long before it was: check drift.
+**Limits to state.** This shows we solve the same equations, not that the flame is physically right. The independent checks are our own solver's fine-mesh limit, and the chemistry-only test (kernel task). Cantera's counterflow flame is axisymmetric and this one is planar, so it is not a like-for-like reference.
+
+## Notes log
+- 2026-12-28 14:17 UTC orch: created
