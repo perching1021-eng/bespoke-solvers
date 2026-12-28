@@ -41,7 +41,7 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
 - Only the mesh, the number of ranks and the output may change. Ranks: 1, 2, 4 and 8, the fastest counts. The decomposition is the tutorial's kind (`hierarchical`), as square as the ranks allow.
 - **It does not meet our bar.** At its shipped time step the settled flame is about 100 K too cold with one reaction (O-022). With GRI there is a second cause: its convection scheme uses one limiter for all
-  53 species and $h$, which comes close to first-order upwind. On the tutorial mesh this alone raises the settled heat release by about 2.5 % (GRI reference, below). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
+  53 species and $h$, which comes close to first-order upwind. On the tutorial mesh this alone raises the settled heat release by 2.3 %, from 2139.5 to 2188.3 W/m, and shifts $T$ by 8.6e-3 (GRI, record below). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
 - *Lightly tuned, reported next to the headline:* our solver's optimisation flags (`-O3 -march=native`), GAMG for the pressure, and `Treact` 500 K, each tried once, then all that helped together. Nothing else is searched.
 - *Not compared:* faster open-source chemistry add-ons for OpenFOAM exist (DLBFoam, for example). The report says so.
 
