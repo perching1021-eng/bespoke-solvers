@@ -1,8 +1,8 @@
 ---
 id: O-026
 title: counterflow2d v0: one-reaction solver, correct against the reference
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2d
 module: solvers/counterflow2d
 depends: [O-025]
@@ -15,3 +15,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
+- 2026-12-28 15:55 UTC aniruddh: claimed
