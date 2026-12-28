@@ -2,7 +2,7 @@
 Info<< "chemistry: dt " << runTime.deltaTValue() << " time " << chemStart.elapsed() << endl;
 if (dump)
 {
-    PtrList<const volScalarField::Internal> RR(Y.size());
+    UPtrList<const volScalarField::Internal> RR(Y.size());               // not PtrList: the chemistry model owns these fields
     forAll(Y, i) RR.set(i, &mesh.lookupObject<volScalarField::Internal>("RR." + Y[i].name()));
     dump() << mesh.nCells() << ' ' << Y.size() << nl;
     forAll(rho0, c)
