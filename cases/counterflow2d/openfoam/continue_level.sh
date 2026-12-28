@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Continues a finished run from its last snapshot with other settings (O-022), e.g. smaller steps to see whether the settled flame moves.
+# Usage: [APP=solver] continue_level.sh SRC OUTDIR END_TIME [FILE:ENTRY=VALUE ...]   Snapshots every 0.01 s, first step 1e-6 s. SRC must be a run_level.sh run.
+set -euo pipefail
+: "${WM_PROJECT_DIR:?OpenFOAM environment not loaded}"
+SRC=$1 OUT=$2 END=$3; shift 3
+[ -e "$OUT" ] && { echo "$OUT exists, refusing"; exit 1; }
+LAST=$(cd "$SRC" && foamListTimes -latestTime); mkdir -p "$OUT"
+cp -r "$SRC"/{constant,system,"$LAST"} "$OUT"; rm -rf "$OUT/$LAST/uniform"; cd "$OUT"
+echo "continues $SRC from $LAST" > changes.txt
+for kv in system/controlDict:startFrom=latestTime system/controlDict:endTime="$END" system/controlDict:deltaT=1e-6 "$@"; do
+  f=${kv%%:*} e=${kv#*:}
+  foamDictionary "$f" -entry "${e%%=*}" -set "${e#*=}" > /dev/null
+  echo "$kv" >> changes.txt
+done
+"${APP:-reactingFoam}" > log.reactingFoam 2>&1
