@@ -1,0 +1,33 @@
+add_isat.out
+cpu_add.out
+cpu_grow.out
+cpu_reduce.out
+cpu_retrieve.out
+cpu_solve.out
+found_isat.out
+growth_isat.out
+nActiveSpecies.out
+size_isat.out
+ExecutionTime = 1770.54 s  ClockTime = 1777 s
+system/controlDict:writeInterval=0.01
+system/controlDict:writePrecision=12
+1.20004800192e-06    2.7935e-05
+2.64017474137e-06    4.7447e-05
+4.36832682871e-06    0.00120801
+steps 1627
+0.02 whole step us/cell 489, dt 4.92e-04
+0.05 whole step us/cell 742, dt 5.00e-04
+0.1 whole step us/cell 654, dt 3.47e-04
+0.2 whole step us/cell 314, dt 2.86e-04
+0.3 whole step us/cell 100, dt 2.86e-04
+0.49 whole step us/cell 77, dt 2.86e-04
+add_isat.out           238 421 605 144 31.1 29.7  total 2.631e+05 n 1627
+cpu_add.out            0.47 0.834 0.909 0.279 0.0499 0.0418  total 443.5 n 1627
+cpu_grow.out           1.4 2.06 1.64 0.913 0.27 0.203  total 1219 n 1627
+cpu_reduce.out         0.209 0.246 0.212 0.0843 0.0327 0.0312  total 142.2 n 1627
+cpu_retrieve.out       0.0116 0.00846 0.0093 0.0131 0.0171 0.0158  total 22.54 n 1627
+cpu_solve.out          1.49 2.43 2.09 1.04 0.272 0.199  total 1394 n 1627
+found_isat.out         2.38e+03 2.05e+03 2.33e+03 3.34e+03 3.74e+03 3.76e+03  total 5.391e+06 n 1627
+growth_isat.out        1.39e+03 1.53e+03 1.06e+03 519 225 214  total 8.538e+05 n 1627
+nActiveSpecies.out     48.4 46.1 44.7 46 47.2 47.2  total 7.531e+04 n 1627
+size_isat.out          1.08e+03 1.09e+03 1.13e+03 1.14e+03 1.68e+03 953  total 1.855e+06 n 1627

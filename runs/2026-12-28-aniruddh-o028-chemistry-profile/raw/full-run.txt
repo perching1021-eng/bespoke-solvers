@@ -1,0 +1,7 @@
+==> out/s0.log <==
+CHEMISTRY cells integrated 100.0 %; steps per integrated cell 1.57, rejected 0.02, idle lanes 0.0 %; 13.52 us per cell step; kernel 144.5 s on the slowest rank, 1.00 times the mean
+END steps 1674 ranks 1 (1 x 1) wall 152.625 s; slowest rank: chemistry 146.810 scalars 4.983 momentum 0.229 pressure 0.399; output 0.188; per step: stages 7.1 iterations 5.0
+
+==> out/s1.log <==
+CHEMISTRY cells integrated 40.7 %; steps per integrated cell 2.42, rejected 0.05, idle lanes 0.1 %; 13.76 us per cell step; kernel 92.6 s on the slowest rank, 1.00 times the mean
+END steps 1674 ranks 1 (1 x 1) wall 100.695 s; slowest rank: chemistry 94.814 scalars 4.881 momentum 0.224 pressure 0.577; output 0.190; per step: stages 7.1 iterations 7.5

@@ -1,0 +1,50 @@
+== balanced states at 0.02 s (errors only; machine not idle)
+53 species, 325 reactions
+cells 1000 of 4000, dt 0.000520729 s; reference uncertainty (1e-7 against 1e-8): 1.3e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.24e-02 | 249.40 | 2.99 | 0.0 | 0.1 | 10 |
+  largest species errors: CH2CO 9.8e-03 C3H7 7.1e-03 C2H5 3.7e-03 HCNO 3.3e-03 C3H8 3.0e-03 C2H6 2.9e-03; largest of the gated ones 1.0e-03
+| 1e-2 | 1.23e-02 | 300.06 | 3.54 | 0.7 | 0.1 | 14 |
+  largest species errors: CH2CO 9.7e-03 C3H7 7.1e-03 C2H5 3.7e-03 HCNO 3.2e-03 C3H8 2.9e-03 C2H6 2.8e-03; largest of the gated ones 1.0e-03
+| 1e-3 | 1.23e-02 | 368.50 | 4.21 | 4.5 | 0.1 | 25 |
+  largest species errors: CH2CO 9.6e-03 C3H7 7.1e-03 C2H5 3.6e-03 HCNO 3.2e-03 C3H8 2.9e-03 C2H6 2.7e-03; largest of the gated ones 1.0e-03
+== balanced states at 0.05 s (errors only; machine not idle)
+53 species, 325 reactions
+cells 1000 of 4000, dt 0.000253015 s; reference uncertainty (1e-7 against 1e-8): 2.5e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 2.43e-02 | 108.79 | 2.44 | 0.0 | 0.0 | 10 |
+  largest species errors: CH2CHO 2.4e-02 CH 4.6e-03 HCNN 3.5e-03 CH2OH 3.5e-03 CH2(S) 2.6e-03 C2H 2.2e-03; largest of the gated ones 5.7e-05
+| 1e-2 | 2.77e-02 | 134.14 | 2.98 | 0.1 | 0.1 | 14 |
+  largest species errors: CH2CHO 2.7e-02 CH 4.5e-03 HCNN 3.4e-03 CH2OH 3.3e-03 CH2(S) 2.3e-03 C2H 1.9e-03; largest of the gated ones 4.5e-05
+| 1e-3 | 2.95e-02 | 160.50 | 3.55 | 0.7 | 0.3 | 20 |
+  largest species errors: CH2CHO 2.9e-02 CH 4.5e-03 HCNN 3.3e-03 CH2OH 3.1e-03 CH2(S) 2.0e-03 C2H 1.7e-03; largest of the gated ones 3.7e-05
+== balanced states at 0.1 s (errors only; machine not idle)
+53 species, 325 reactions
+cells 1000 of 4000, dt 0.00029944 s; reference uncertainty (1e-7 against 1e-8): 2.1e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 3.12e-02 | 82.39 | 1.99 | 0.0 | 2.0 | 20 |
+  largest species errors: C3H7 3.0e-02 CH2CHO 1.2e-02 C2H5 8.1e-03 C2H 7.7e-03 C2H3 6.2e-03 CH3O 5.3e-03; largest of the gated ones 1.0e-04
+| 1e-2 | 3.12e-02 | 95.74 | 2.30 | 0.4 | 2.3 | 32 |
+  largest species errors: C3H7 3.0e-02 CH2CHO 1.2e-02 C2H5 8.0e-03 C2H 7.5e-03 C2H3 6.2e-03 CH3O 5.2e-03; largest of the gated ones 9.2e-05
+| 1e-3 | 3.11e-02 | 115.18 | 2.74 | 0.6 | 3.0 | 48 |
+  largest species errors: C3H7 3.0e-02 CH2CHO 1.2e-02 C2H5 8.0e-03 C2H 7.2e-03 C2H3 6.2e-03 CH3O 5.1e-03; largest of the gated ones 8.0e-05
+== balanced states at 0.2 s (errors only; machine not idle)
+53 species, 325 reactions
+cells 1000 of 4000, dt 0.000286071 s; reference uncertainty (1e-7 against 1e-8): 8.8e-04
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 3.33e-03 | 52.96 | 1.21 | 0.0 | 0.0 | 6 |
+  largest species errors: CH 3.3e-03 C 1.7e-03 CH2(S) 8.4e-04 HCNN 8.1e-04 CH2CHO 4.3e-04 C2H 3.2e-04; largest of the gated ones 8.5e-06
+| 1e-2 | 3.33e-03 | 55.46 | 1.27 | 0.0 | 0.2 | 8 |
+  largest species errors: CH 3.3e-03 C 1.7e-03 CH2(S) 8.4e-04 HCNN 8.1e-04 CH2CHO 4.2e-04 C2H 3.2e-04; largest of the gated ones 4.5e-06
+| 1e-3 | 3.33e-03 | 58.72 | 1.36 | 0.0 | 0.3 | 11 |
+  largest species errors: CH 3.3e-03 C 1.7e-03 CH2(S) 8.4e-04 HCNN 8.1e-04 CH2CHO 4.2e-04 C2H 3.2e-04; largest of the gated ones 3.3e-06
+== balanced states at 0.49 s (errors only; machine not idle)
+53 species, 325 reactions
+cells 1000 of 4000, dt 0.000277778 s; reference uncertainty (1e-7 against 1e-8): 6.9e-04
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 2.02e-03 | 41.88 | 1.00 | 0.0 | 0.0 | 1 |
+  largest species errors: CH 1.9e-03 C 9.1e-04 HCNN 5.9e-04 CH2(S) 5.6e-04 CH2CHO 5.2e-04 C2H 1.5e-04; largest of the gated ones 1.5e-06
+| 1e-2 | 2.02e-03 | 41.30 | 1.00 | 0.0 | 0.0 | 1 |
+  largest species errors: CH 1.9e-03 C 9.1e-04 HCNN 5.9e-04 CH2(S) 5.6e-04 CH2CHO 5.2e-04 C2H 1.5e-04; largest of the gated ones 1.5e-06
+| 1e-3 | 2.02e-03 | 41.01 | 1.00 | 0.0 | 0.0 | 1 |
+  largest species errors: CH 1.9e-03 C 9.1e-04 HCNN 5.9e-04 CH2(S) 5.6e-04 CH2CHO 5.2e-04 C2H 1.5e-04; largest of the gated ones 1.5e-06

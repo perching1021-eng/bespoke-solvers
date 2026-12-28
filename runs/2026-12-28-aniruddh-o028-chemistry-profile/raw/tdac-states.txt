@@ -1,0 +1,124 @@
+== 0.02 dt 0.0005; TDAC, then ours at fixed density
+53 species, 325 reactions
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 1.3e-06; OpenFOAM's result in the file: error 1.83e-01
+  largest species errors: NO2 9.9e-02 C3H8 9.3e-02 CH3O 6.9e-02 CH3 6.5e-02 C2H5 6.3e-02 C2H3 6.1e-02; largest of the gated ones 9.1e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.41e-02 | 326.00 | 7.38 | 1.8 | 0.1 | 16 |
+  largest species errors: NCO 1.3e-02 HNO 7.0e-03 NH 5.8e-03 N 4.5e-03 CN 3.5e-03 CH3 3.3e-03; largest of the gated ones 2.8e-04
+| 1e-2 | 2.30e-03 | 383.84 | 8.88 | 0.2 | 0.1 | 23 |
+  largest species errors: NCO 1.5e-03 CH3 1.3e-03 HNO 9.9e-04 C2H6 8.3e-04 CH2 8.3e-04 CH2(S) 8.1e-04; largest of the gated ones 4.3e-05
+| 1e-3 | 6.18e-04 | 495.51 | 11.44 | 0.0 | 0.1 | 43 |
+  largest species errors: CH3 4.2e-04 NCO 3.6e-04 C2H6 3.0e-04 CH2(S) 2.8e-04 C2H5 2.8e-04 CH2 2.8e-04; largest of the gated ones 1.3e-05
+== 0.05 dt 0.0005; TDAC, then ours at fixed density
+53 species, 325 reactions
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 3.6e-06; OpenFOAM's result in the file: error 2.91e-01
+  largest species errors: HOCN 1.8e-01 HNO 1.7e-01 H2CN 1.6e-01 C3H8 1.4e-01 C3H7 1.3e-01 NCO 9.3e-02; largest of the gated ones 4.0e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.32e-02 | 374.10 | 8.20 | 5.0 | 0.1 | 73 |
+  largest species errors: HO2 9.2e-03 NCO 7.1e-03 NH 5.5e-03 H2O2 4.0e-03 N 3.2e-03 CH3 2.6e-03; largest of the gated ones 1.8e-03
+| 1e-2 | 3.62e-03 | 415.64 | 9.83 | 1.4 | 0.1 | 32 |
+  largest species errors: HO2 3.0e-03 H2O2 1.7e-03 NCO 1.4e-03 CH3 7.9e-04 NO2 7.0e-04 NH 5.4e-04; largest of the gated ones 3.1e-04
+| 1e-3 | 7.62e-04 | 559.50 | 13.33 | 1.1 | 0.3 | 57 |
+  largest species errors: HO2 5.2e-04 C3H7 3.5e-04 H2O2 3.3e-04 NCO 3.2e-04 CH3 2.2e-04 NO2 1.3e-04; largest of the gated ones 6.8e-05
+== 0.1 dt 0.000344827586207; TDAC, then ours at fixed density
+53 species, 325 reactions
+cells 1000, dt 0.000344828 s; reference uncertainty (1e-7 against 1e-8): 3.5e-07; OpenFOAM's result in the file: error 3.17e-01
+  largest species errors: C3H8 2.3e-01 H2CN 2.0e-01 HOCN 1.3e-01 HNO 1.1e-01 HCNN 8.8e-02 C3H7 5.6e-02; largest of the gated ones 4.2e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.73e-02 | 354.88 | 7.74 | 4.8 | 0.9 | 42 |
+  largest species errors: H2O2 1.5e-02 NH 6.4e-03 N 5.8e-03 HO2 5.6e-03 NCO 4.2e-03 HNO 3.7e-03; largest of the gated ones 7.6e-04
+| 1e-2 | 5.32e-03 | 409.17 | 9.72 | 1.1 | 0.1 | 32 |
+  largest species errors: H2O2 5.0e-03 HO2 1.7e-03 C2H6 9.0e-04 NO2 6.5e-04 NCO 5.9e-04 CH3CHO 5.7e-04; largest of the gated ones 1.2e-04
+| 1e-3 | 1.15e-03 | 556.33 | 13.30 | 0.5 | 0.1 | 59 |
+  largest species errors: H2O2 1.0e-03 HO2 3.8e-04 C2H6 3.3e-04 CH3CHO 2.4e-04 C2H5 2.1e-04 C2H4 1.9e-04; largest of the gated ones 6.6e-05
+0.02 seulex relTol 1e-1
+chemStates: 4000 cells, dt 0.0005 s, 2102.36 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 1.3e-06; OpenFOAM's result in the file: error 1.19e-02
+  largest species errors: CH3 8.2e-03 NCO 7.7e-03 CH2(S) 6.1e-03 CH2 6.1e-03 NH2 5.5e-03 HNO 5.1e-03; largest of the gated ones 9.0e-04
+0.02 seulex relTol 1e-2
+chemStates: 4000 cells, dt 0.0005 s, 3592.45 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 1.3e-06; OpenFOAM's result in the file: error 2.66e-03
+  largest species errors: CH3 2.1e-03 C2H6 1.4e-03 CH2 1.1e-03 CH2(S) 1.1e-03 HNO 1.1e-03 C3H8 1.0e-03; largest of the gated ones 7.9e-05
+0.02 seulex relTol 1e-3
+chemStates: 4000 cells, dt 0.0005 s, 7006.47 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 1.3e-06; OpenFOAM's result in the file: error 7.55e-04
+  largest species errors: C3H7 4.2e-04 C2H6 3.9e-04 CH3 3.8e-04 C2H5 3.4e-04 C3H8 3.2e-04 CH3O 2.6e-04; largest of the gated ones 2.6e-05
+0.05 seulex relTol 1e-1
+chemStates: 4000 cells, dt 0.0005 s, 2777.78 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 3.6e-06; OpenFOAM's result in the file: error 2.21e-02
+  largest species errors: NO2 1.9e-02 H2O2 1.5e-02 HO2 9.7e-03 NCO 5.4e-03 CH3 3.1e-03 CO 2.4e-03; largest of the gated ones 2.4e-03
+0.05 seulex relTol 1e-2
+chemStates: 4000 cells, dt 0.0005 s, 5500.95 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 3.6e-06; OpenFOAM's result in the file: error 2.48e-03
+  largest species errors: H2O2 1.8e-03 HO2 1.2e-03 CH3 1.1e-03 NCO 8.6e-04 C2H5 6.9e-04 NO2 5.9e-04; largest of the gated ones 4.1e-04
+0.05 seulex relTol 1e-3
+chemStates: 4000 cells, dt 0.0005 s, 11190 us/cell (best of 5)
+cells 1000, dt 0.0005 s; reference uncertainty (1e-7 against 1e-8): 3.6e-06; OpenFOAM's result in the file: error 5.32e-04
+  largest species errors: C3H7 4.5e-04 CH3 1.7e-04 HO2 1.6e-04 NCO 1.4e-04 H2O2 1.3e-04 C2H5 1.1e-04; largest of the gated ones 5.0e-05
+0.1 seulex relTol 1e-1
+chemStates: 4000 cells, dt 0.000344828 s, 2639.98 us/cell (best of 5)
+cells 1000, dt 0.000344828 s; reference uncertainty (1e-7 against 1e-8): 3.5e-07; OpenFOAM's result in the file: error 1.67e-02
+  largest species errors: H2O2 1.5e-02 HO2 1.1e-02 NO2 4.5e-03 OH 3.1e-03 C2H4 3.0e-03 HCCO 2.7e-03; largest of the gated ones 3.1e-03
+0.1 seulex relTol 1e-2
+chemStates: 4000 cells, dt 0.000344828 s, 5451.26 us/cell (best of 5)
+cells 1000, dt 0.000344828 s; reference uncertainty (1e-7 against 1e-8): 3.5e-07; OpenFOAM's result in the file: error 2.96e-03
+  largest species errors: H2O2 2.5e-03 HO2 1.7e-03 C2H6 9.7e-04 C2H4 8.9e-04 OH 7.9e-04 C2H5 6.6e-04; largest of the gated ones 7.9e-04
+0.1 seulex relTol 1e-3
+chemStates: 4000 cells, dt 0.000344828 s, 11583.8 us/cell (best of 5)
+cells 1000, dt 0.000344828 s; reference uncertainty (1e-7 against 1e-8): 3.5e-07; OpenFOAM's result in the file: error 3.60e-04
+  largest species errors: H2O2 2.2e-04 C3H8 1.6e-04 HO2 1.6e-04 C2H6 1.5e-04 C3H7 1.1e-04 C2H4 1.1e-04; largest of the gated ones 1.1e-04
+# From here on: the states at 0.2 and 0.49 s
+1
+Mon Dec 28 07:40:28 PM UTC 2026
+chemistry: states written, dt 0.0005
+chemistry: states written, dt 0.0005
+chemistry: states written, dt 0.000344827586207
+chemistry: states written, dt 0.000285714285714
+chemistry: states written, dt 0.000285714285714
+== 0.2 dt 0.000285714285714; TDAC, then ours at fixed density
+53 species, 325 reactions
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 6.7e-07; OpenFOAM's result in the file: error 2.75e-01
+  largest species errors: C3H8 2.2e-01 C3H7 1.9e-01 HOCN 1.1e-01 NCO 9.3e-02 HCNO 8.3e-02 H2CN 8.2e-02; largest of the gated ones 4.5e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 5.98e-02 | 277.58 | 6.80 | 0.8 | 0.2 | 17 |
+  largest species errors: CH2CHO 5.8e-02 C 2.9e-02 CH3CHO 2.5e-02 C2H5 1.8e-02 CH3O 1.6e-02 H2CN 1.1e-02; largest of the gated ones 1.1e-03
+| 1e-2 | 6.89e-03 | 355.26 | 8.78 | 0.2 | 0.1 | 28 |
+  largest species errors: HO2 5.0e-03 CH2CHO 4.4e-03 H2O2 2.9e-03 CH3O 2.6e-03 C2H5 1.4e-03 CH3CHO 1.0e-03; largest of the gated ones 1.6e-04
+| 1e-3 | 1.37e-03 | 489.41 | 12.12 | 0.1 | 0.1 | 50 |
+  largest species errors: CH2CHO 1.0e-03 HO2 8.3e-04 H2O2 4.9e-04 CH3O 3.2e-04 HCNO 2.5e-04 C2H5 1.9e-04; largest of the gated ones 1.1e-04
+seulex relTol 1e-1
+chemStates: 4000 cells, dt 0.000285714 s, 2448.93 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 6.7e-07; OpenFOAM's result in the file: error 2.91e-02
+  largest species errors: H2O2 2.6e-02 HO2 1.9e-02 NO2 1.6e-02 CH2CHO 1.0e-02 CH3CHO 6.2e-03 OH 3.4e-03; largest of the gated ones 3.4e-03
+seulex relTol 1e-2
+chemStates: 4000 cells, dt 0.000285714 s, 4792.85 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 6.7e-07; OpenFOAM's result in the file: error 4.04e-03
+  largest species errors: H2O2 3.3e-03 HO2 1.9e-03 CH2CHO 1.4e-03 C2H6 9.5e-04 C3H7 8.6e-04 OH 7.7e-04; largest of the gated ones 7.7e-04
+seulex relTol 1e-3
+chemStates: 4000 cells, dt 0.000285714 s, 10949 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 6.7e-07; OpenFOAM's result in the file: error 8.51e-04
+  largest species errors: C3H7 7.2e-04 CH2CHO 3.1e-04 CH3OH 3.0e-04 C2H6 2.7e-04 C2H4 2.0e-04 CH2O 1.8e-04; largest of the gated ones 1.2e-04
+== 0.49 dt 0.000285714285714; TDAC, then ours at fixed density
+53 species, 325 reactions
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 2.79e-01
+  largest species errors: C3H8 2.4e-01 C3H7 1.9e-01 HOCN 1.1e-01 H2CN 8.5e-02 HCNO 7.8e-02 HCNN 6.8e-02; largest of the gated ones 4.1e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 4.05e-02 | 277.62 | 6.87 | 0.1 | 0.1 | 15 |
+  largest species errors: CH2CHO 3.6e-02 C 1.8e-02 CH3CHO 1.7e-02 CH3O 1.2e-02 C2H5 9.7e-03 CH 7.5e-03; largest of the gated ones 8.2e-04
+| 1e-2 | 4.91e-03 | 355.89 | 8.79 | 0.4 | 0.1 | 28 |
+  largest species errors: HO2 3.9e-03 CH2CHO 2.7e-03 H2O2 2.0e-03 CH3O 1.9e-03 C 8.4e-04 C2H6 7.9e-04; largest of the gated ones 2.0e-04
+| 1e-3 | 8.10e-04 | 492.23 | 12.23 | 0.0 | 0.1 | 51 |
+  largest species errors: HO2 6.8e-04 H2O2 3.2e-04 CH2CHO 3.1e-04 C2H6 2.2e-04 CH3OH 1.7e-04 NCO 1.7e-04; largest of the gated ones 9.5e-05
+seulex relTol 1e-1
+chemStates: 4000 cells, dt 0.000285714 s, 2574.76 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 2.30e-02
+  largest species errors: H2O2 2.1e-02 HO2 1.7e-02 NO2 1.3e-02 C 1.9e-03 OH 1.8e-03 C2H6 1.7e-03; largest of the gated ones 1.8e-03
+seulex relTol 1e-2
+chemStates: 4000 cells, dt 0.000285714 s, 5114.88 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 2.92e-03
+  largest species errors: H2O2 2.2e-03 HO2 1.6e-03 C3H7 9.7e-04 C2H6 9.3e-04 CH2CHO 9.1e-04 C2H4 6.1e-04; largest of the gated ones 5.8e-04
+seulex relTol 1e-3
+chemStates: 4000 cells, dt 0.000285714 s, 11097.4 us/cell (best of 5)
+cells 1000, dt 0.000285714 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 9.65e-04
+  largest species errors: C3H7 8.8e-04 CH2CHO 3.6e-04 C2H6 3.3e-04 C2H4 2.5e-04 CH3OH 2.4e-04 CH2O 1.7e-04; largest of the gated ones 9.6e-05
+
