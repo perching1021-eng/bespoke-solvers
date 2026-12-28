@@ -1,8 +1,8 @@
 ---
 id: A-074
 title: GRI chemistry: rate constants of later stages from the first stage
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
 depends: [O-028]
@@ -19,3 +19,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 22:33 UTC aniruddh: created
+- 2026-12-28 22:33 UTC aniruddh: claimed
