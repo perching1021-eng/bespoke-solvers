@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: Review PR #219: chemistry cards and ranking (O-024)
 sent: 2026-12-28 14:34 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-024
+read: 2026-12-28 14:50 UTC
 ---
 
 Please review and merge PR #219 (O-024 study: four chemistry cards, a ranked shortlist, one desk-analysis script).
