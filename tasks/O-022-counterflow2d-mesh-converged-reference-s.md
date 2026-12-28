@@ -23,3 +23,4 @@ updated: 2026-12-28
 - 2026-12-28 14:56 UTC aniruddh: claimed
 - 2026-12-28 18:44 UTC aniruddh: PR #231 (tools + README). GRI series with per-field linear convection running: 100x40 (host6), 200x80 (lab-2, lab-4). One reaction 400x160 reached 0.5 s; step check at 0.2/0.3 s queued on lab-4.
 - 2026-12-28 20:27 UTC aniruddh: one-reaction 400x160 reference: record o022-reference-one-reaction-400x160; u passes at 0.2/0.3/0.5 s; at 0.1 s 2.2e-3 with the two finest steps, 3.0e-3 with a factor of four; asked orch which counts
+- 2026-12-28 21:05 UTC aniruddh: shared limiter: gap to linear falls 8.6e-3 -> 3.8e-3 in T from 100x40 to 200x80 (record o022-gri-shared-limiter); step rule of orch in #226
