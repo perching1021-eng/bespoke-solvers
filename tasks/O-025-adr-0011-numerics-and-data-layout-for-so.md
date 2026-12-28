@@ -1,8 +1,8 @@
 ---
 id: O-025
 title: ADR-0011: numerics and data layout for solvers/counterflow2d
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2b
 module: docs/decisions
 depends: [O-021]
@@ -22,3 +22,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
+- 2026-12-28 15:12 UTC aniruddh: claimed
