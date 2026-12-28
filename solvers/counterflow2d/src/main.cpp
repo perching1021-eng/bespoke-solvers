@@ -1,4 +1,4 @@
-// counterflow2d CONFIG [key=value ...]   See config/one-reaction.ini for the keys.
+// counterflow2d CONFIG [CONFIG or key=value ...]   Later settings win. See config/one-reaction.ini for the keys.
 #include <mpi.h>
 #include <sys/stat.h>
 
@@ -100,13 +100,15 @@ void write(const flow::Solver& s, const grid::Block& b, const chemistry::Mechani
 
 int main(int argc, char** argv) {
   MPI_Init(&argc, &argv);
-  if (argc < 2) grid::fatal("usage: counterflow2d CONFIG [key=value ...]");
+  if (argc < 2) grid::fatal("usage: counterflow2d CONFIG [CONFIG or key=value ...]");
   {
     Config c;
-    std::ifstream in(argv[1]);
-    if (!in) grid::fatal("cannot open the configuration");
-    for (std::string line; std::getline(in, line);) c.set(line);
-    for (int a = 2; a < argc; ++a) c.set(argv[a]);
+    for (int a = 1; a < argc; ++a) {
+      if (std::string(argv[a]).find('=') != std::string::npos) { c.set(argv[a]); continue; }
+      std::ifstream in(argv[a]);
+      if (!in) grid::fatal((std::string("cannot open the configuration ") + argv[a]).c_str());
+      for (std::string line; std::getline(in, line);) c.set(line);
+    }
 
     const chemistry::Mechanism mech = chemistry::read_openfoam(c.text("reactions"), c.text("thermo"));
     grid::Block block(MPI_COMM_WORLD, int(c.number("nx")), int(c.number("ny")), int(c.number("px")), int(c.number("py")));
