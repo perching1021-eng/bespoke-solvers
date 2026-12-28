@@ -18,6 +18,8 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
 1. **Mass fluxes** at the half step, extrapolated in time. The density on a face is that of the mean specific volume, which makes the flux divergence consistent with $\nabla\cdot u$.
 2. **Chemistry** per cell over $\Delta t$ at constant pressure: $\dot q = R(q) + c$ from $q^n$. Keep its mean chemical rate $\bar R$.
    With `keep_rate` $=k>0$, a cell reuses its last $\bar R$ until its state, or $c\,\Delta t$, has moved by more than $k$ chemistry tolerances since that integration.
+   Limit: while a cell reuses its rate, a species that grows exponentially from below its tolerance grows only linearly. This gas starts at 2000 K and lights at once, so it does not show here.
+   `keep_rate` is **not safe for a flame with a slow ignition delay**.
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
@@ -46,3 +48,5 @@ move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the ma
 ## Open questions / TODO
 - Mass is not conserved to round-off (the price of the divergence constraint). Measured: up to 0.4 % on 100x40 and 0.2 % on 200x80, at the start.
 - GRI against a converged reference (O-022). Its own step and tolerance error on 100x40 is at most 4e-3 at 0.02 s and 1e-3 at 0.05 s in the gated fields except CO and OH (record `o027-gri-100x40`).
+- **Outlets while gas comes in (first 8 ms).** On 400x160 a face that turns from outflow to inflow (293 K) can turn its neighbours, face by face, at any step size. `reactingFoam` does it on 800x320, so it belongs to
+  the tutorial's outlet condition. The first 50 ms therefore depend on the mesh in both codes; from 0.1 s on they agree (O-022).
