@@ -4,6 +4,7 @@
 //   chem_check REACTIONS THERMO rates FILE STRIDE              prints T, then c and dc/dt per species, for tools/cantera_rates.py
 //   chem_check REACTIONS THERMO balance FILE DT STRIDE REL MIX   constant pressure with a source, for tools/cantera_balance.py: per cell
 //                                                             n and T before, the source (mixing with the next cell at MIX [1/s]), n and T after
+//   chem_check REACTIONS THERMO balanced FILE STRIDE [REL ...]   the same table for FILE = chemistry.txt from counterflow2d save_chemistry=1
 // FILE (from cases/counterflow2d/openfoam/chemStates): "cells species", then per cell: rho T, Y before, Y after OpenFOAM's solve.
 #include <algorithm>
 #include <chrono>
@@ -12,6 +13,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <numeric>
 #include <string>
 #include <vector>
 
@@ -71,6 +73,45 @@ static int ignition(const Mechanism& m, const Integrator& in, const char* senk) 
   return 0;
 }
 
+// Where the time went (in a build with CF2D_CHEM_PROFILE), and which cells took the steps
+template <class Temperature>
+static void print_split(const Stats& s, const vector<int>& cost, Temperature t_of) {
+  const int cells = static_cast<int>(cost.size());
+  double sum = 0;
+  for (double x : s.seconds) sum += x;
+  if (sum > 0)
+    std::printf("  parts %% (us/cell %.2f): constants %.1f, rates with Jacobian %.1f, rates %.1f, LU %.1f, solves %.1f, rest %.1f\n", 1e6 * sum / cells,
+                100 * s.seconds[0] / sum, 100 * s.seconds[1] / sum, 100 * s.seconds[2] / sum, 100 * s.seconds[3] / sum, 100 * s.seconds[4] / sum, 100 * s.seconds[5] / sum);
+  std::printf("  start T [K]: cells %%, steps %%, steps/cell:");
+  const double edge[] = {0, 400, 800, 1200, 1600, 1e9};
+  for (int b = 0; b < 5; ++b) {
+    long k = 0, st = 0;
+    for (int c = 0; c < cells; ++c) if (t_of(c) >= edge[b] && t_of(c) < edge[b + 1]) { ++k; st += cost[c]; }
+    std::printf("  >%g: %.1f, %.1f, %.1f", edge[b], 100.0 * k / cells, 100.0 * st / s.steps, k ? double(st) / k : 0.0);
+  }
+  std::puts("");
+}
+
+static const char* kHeader = "| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |";
+static void print_row(const char* rel, double e, double best, const Stats& s, const vector<int>& cost) {
+  std::printf("| %s | %.2e | %.2f | %.2f | %.1f | %.1f | %d |\n", rel, e, 1e6 * best / cost.size(), double(s.steps) / cost.size(),
+              100.0 * s.rejected / (s.steps + s.rejected), 100.0 * (1 - double(s.steps + s.rejected) / s.lane_steps), *std::max_element(cost.begin(), cost.end()));
+}
+
+// Which species make the error: the largest rms errors (each over the cells, relative to that species' scale), and the largest one among the
+// species that the accuracy gate reads (ADR-0010). rms[i] < 0: species i is not counted.
+static void print_species(const Mechanism& m, const vector<double>& rms) {
+  vector<int> by(rms.size());
+  std::iota(by.begin(), by.end(), 0);
+  std::sort(by.begin(), by.end(), [&](int a, int b) { return rms[a] > rms[b]; });
+  std::printf("  largest species errors:");
+  for (int k = 0; k < 6; ++k) std::printf(" %s %.1e", m.species[by[k]].c_str(), rms[by[k]]);
+  double gated = 0;
+  for (const char* g : {"CH4", "O2", "CO2", "H2O", "CO", "OH"})
+    for (size_t i = 0; i < rms.size(); ++i) if (m.species[i] == g) gated = std::max(gated, rms[i]);
+  std::printf("; largest of the gated ones %.1e\n", gated);
+}
+
 static int states(const Mechanism& m, const Integrator& in, int argc, char** argv) {
   const double dt = std::atof(argv[1]);
   const int stride = std::atoi(argv[2]);
@@ -113,23 +154,92 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
     }
     return std::sqrt(s / cells);
   };
+  auto by_species = [&](const vector<double>& Y) {
+    vector<double> e(n, -1.0);
+    for (int i = 0; i < n; ++i) if (scale[i] > 1e-12) {
+      double s = 0;
+      for (int c = 0; c < cells; ++c) { const double d = (Y[c * n + i] - ref[c * n + i]) / scale[i]; s += d * d; }
+      e[i] = std::sqrt(s / cells);
+    }
+    return e;
+  };
   const auto r7 = run(1e-7, h = vector<double>(cells, 0.0), sr, nullptr);
   std::printf("cells %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e; OpenFOAM's result in the file: error %.2e\n", cells, dt, error(r7), error(Yof));
-  std::puts("| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |");
+  print_species(m, by_species(Yof));
+  std::puts(kHeader);
   for (int a = 3; a < argc; ++a) {
     vector<double> h1(cells, 0.0);
     Stats warm; vector<int> cost(cells);
     run(std::atof(argv[a]), h1, warm, nullptr);           // first pass finds each cell's step size, as in a running solver
-    double best = 1e30, e = 0; Stats s;
+    double best = 1e30, e = 0; Stats s; vector<double> es;
     for (int r = 0; r < 5; ++r) {
       vector<double> h2 = h1; s = Stats{};
       const auto t0 = std::chrono::steady_clock::now();
       const auto Y = run(std::atof(argv[a]), h2, s, &cost);
       best = std::min(best, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
-      e = error(Y);
+      e = error(Y); es = by_species(Y);
     }
-    std::printf("| %s | %.2e | %.2f | %.2f | %.1f | %.1f | %d |\n", argv[a], e, 1e6 * best / cells, double(s.steps) / cells,
-                100.0 * s.rejected / (s.steps + s.rejected), 100.0 * (1 - double(s.steps + s.rejected) / s.lane_steps), *std::max_element(cost.begin(), cost.end()));
+    print_row(argv[a], e, best, s, cost);
+    print_species(m, es);
+    print_split(s, cost, [&](int c) { return y0[c * neq + n]; });
+  }
+  return 0;
+}
+
+// The flow solver's own calls, saved with save_chemistry = 1. Error: as in states(), of each species' mean rate over the step.
+static int balanced(const Mechanism& m, const Integrator& in, int argc, char** argv) {
+  std::ifstream f(argv[0]);
+  int all, neq;
+  double dt, p;
+  f >> all >> neq >> dt >> p;
+  const int stride = std::atoi(argv[1]), cells = (all + stride - 1) / stride, n = neq - 1;
+  if (!f || n != static_cast<int>(m.species.size())) { std::puts("bad file"); return 1; }
+  vector<double> y0(size_t(cells) * neq), s0(y0.size()), h0(cells);
+  for (int k = 0; k < all; ++k) {
+    const size_t c = k / stride;
+    for (vector<double>* v : {&y0, &s0}) for (int i = 0; i < neq; ++i) f >> (*v)[c * neq + i];
+    f >> h0[c];
+  }
+  if (!f) { std::puts("short file"); return 1; }
+  auto run = [&](double rel, Stats& s, vector<int>& cost, double& sec) {
+    Tolerance tol; tol.rel = rel; tol.abs_c = 1e-10 * std::min(1.0, rel / 1e-3); tol.abs_t = rel;   // at 1e-3: config/gri.ini
+    vector<double> y = y0, h = h0;
+    const auto t0 = std::chrono::steady_clock::now();
+    in.advance_constant_pressure(cells, dt, p, y.data(), s0.data(), h.data(), tol, s, cost.data());
+    sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    for (size_t i = 0; i < y.size(); ++i) y[i] = (y[i] - y0[i]) / dt - s0[i];
+    return y;
+  };
+  Stats sr; vector<int> cost(cells); double sec;
+  const auto ref = run(1e-8, sr, cost, sec);
+  vector<double> scale(n, 0.0);
+  for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) scale[i] = std::max(scale[i], std::fabs(ref[c * neq + i]));
+  auto error = [&](const vector<double>& r) {
+    double s = 0;
+    for (int c = 0; c < cells; ++c) {
+      double e = 0;
+      for (int i = 0; i < n; ++i) if (scale[i] * m.weight[i] * dt > 1e-12) e = std::max(e, std::fabs(r[c * neq + i] - ref[c * neq + i]) / scale[i]);
+      s += e * e;
+    }
+    return std::sqrt(s / cells);
+  };
+  auto by_species = [&](const vector<double>& r) {
+    vector<double> e(n, -1.0);
+    for (int i = 0; i < n; ++i) if (scale[i] * m.weight[i] * dt > 1e-12) {
+      double s = 0;
+      for (int c = 0; c < cells; ++c) { const double d = (r[c * neq + i] - ref[c * neq + i]) / scale[i]; s += d * d; }
+      e[i] = std::sqrt(s / cells);
+    }
+    return e;
+  };
+  std::printf("cells %d of %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e\n", cells, all, dt, error(run(1e-7, sr, cost, sec)));
+  std::puts(kHeader);
+  for (int a = 2; a < argc; ++a) {
+    double best = 1e30, e = 0; Stats s; vector<double> es;
+    for (int r = 0; r < 5; ++r) { s = Stats{}; const auto y = run(std::atof(argv[a]), s, cost, sec); e = error(y); es = by_species(y); best = std::min(best, sec); }
+    print_row(argv[a], e, best, s, cost);
+    print_species(m, es);
+    print_split(s, cost, [&](int c) { return y0[size_t(c) * neq + n]; });
   }
   return 0;
 }
@@ -197,7 +307,7 @@ static int balance(const Mechanism& m, const Integrator& in, char** a) {
 
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
-  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...]"); return 1; }
+  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL ...]"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
   if (std::string(argv[3]) == "rates" && argc == 6) {
@@ -210,5 +320,6 @@ int main(int argc, char** argv) {
   }
   std::printf("%zu species, %zu reactions\n", m.species.size(), m.reactions.size());
   if (std::string(argv[3]) == "ignition") return ignition(m, in, argv[4]);
+  if (std::string(argv[3]) == "balanced") return argc > 6 ? balanced(m, in, argc - 4, argv + 4) : 1;
   return argc > 6 ? states(m, in, argc - 4, argv + 4) : 1;
 }
