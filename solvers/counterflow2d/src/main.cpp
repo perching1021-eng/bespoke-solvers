@@ -1,4 +1,4 @@
-// counterflow2d CONFIG [key=value ...]   See config/one-reaction.ini for the keys.
+// counterflow2d CONFIG [CONFIG or key=value ...]   Later settings win. See config/one-reaction.ini for the keys.
 #include <mpi.h>
 #include <sys/stat.h>
 
@@ -100,13 +100,15 @@ void write(const flow::Solver& s, const grid::Block& b, const chemistry::Mechani
 
 int main(int argc, char** argv) {
   MPI_Init(&argc, &argv);
-  if (argc < 2) grid::fatal("usage: counterflow2d CONFIG [key=value ...]");
+  if (argc < 2) grid::fatal("usage: counterflow2d CONFIG [CONFIG or key=value ...]");
   {
     Config c;
-    std::ifstream in(argv[1]);
-    if (!in) grid::fatal("cannot open the configuration");
-    for (std::string line; std::getline(in, line);) c.set(line);
-    for (int a = 2; a < argc; ++a) c.set(argv[a]);
+    for (int a = 1; a < argc; ++a) {
+      if (std::string(argv[a]).find('=') != std::string::npos) { c.set(argv[a]); continue; }
+      std::ifstream in(argv[a]);
+      if (!in) grid::fatal((std::string("cannot open the configuration ") + argv[a]).c_str());
+      for (std::string line; std::getline(in, line);) c.set(line);
+    }
 
     const chemistry::Mechanism mech = chemistry::read_openfoam(c.text("reactions"), c.text("thermo"));
     grid::Block block(MPI_COMM_WORLD, int(c.number("nx")), int(c.number("ny")), int(c.number("px")), int(c.number("py")));
@@ -120,6 +122,8 @@ int main(int argc, char** argv) {
     num.change = c.number("change");
     num.pressure_tol = c.number("pressure_tol");
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t")};
+    num.keep_rate = c.number("keep_rate");
+    num.balance = c.number("balance") != 0;
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
 
     const std::string out = c.text("out");
@@ -133,7 +137,7 @@ int main(int argc, char** argv) {
         stages += r.stages;
         iterations += r.iterations;
         if (block.rank == 0 && (s.steps % every == 0 || s.t >= stop - 1e-12))
-          std::printf("%ld t %.6g dt %.3g Tmax %.2f heat %.3f mass-err %.2e stages %d its %d\n", s.steps, s.t, r.dt, r.t_max, r.heat, r.mass_error, r.stages, r.iterations);
+          std::printf("%ld t %.6g dt %.3g Tmax %.2f heat %.3f mass-err %.2e stages %d its %d chem %.0f s\n", s.steps, s.t, r.dt, r.t_max, r.heat, r.mass_error, r.stages, r.iterations, s.seconds.chemistry);
       }
       const double a = MPI_Wtime();
       char name[32];
@@ -143,6 +147,14 @@ int main(int argc, char** argv) {
     }
     double sec[4] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.momentum, s.seconds.pressure}, most[4];
     MPI_Reduce(sec, most, 4, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    long w[5] = {s.work.cells, s.work.integrated, s.work.steps, s.work.rejected, s.work.lane_steps};
+    MPI_Allreduce(MPI_IN_PLACE, w, 5, MPI_LONG, MPI_SUM, MPI_COMM_WORLD);
+    double busy = s.seconds.kernel, slow = busy;
+    MPI_Allreduce(MPI_IN_PLACE, &busy, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+    MPI_Allreduce(MPI_IN_PLACE, &slow, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+    if (block.rank == 0)
+      std::printf("CHEMISTRY cells integrated %.1f %%; steps per integrated cell %.2f, rejected %.2f, idle lanes %.1f %%; %.2f us per cell step; kernel %.1f s on the slowest rank, %.2f times the mean\n",
+                  100. * w[1] / w[0], double(w[2]) / w[1], double(w[3]) / w[1], 100. * (1 - double(w[2] + w[3]) / w[4]), 1e6 * busy / (w[2] + w[3]), slow, slow * block.ranks / busy);
     if (block.rank == 0)
       std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f\n",
                   s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], output, double(stages) / s.steps, double(iterations) / s.steps);

@@ -17,11 +17,14 @@ Solver::Inflow Solver::inflow(const Stream& s) const {
 
 Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const Problem& prob, const Numerics& num)
     : gas(m, inert, prob.pressure), b_(b), chem_(m), prob_(prob), num_(num), dx_(prob.lx / b.gnx), dy_(prob.ly / b.gny), n_(b.size()),
-      nq_(gas.species), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
+      nq_(gas.species), share_(b.comm), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
   const int cells = b.nx * b.ny;
   y_.resize(size_t(cells) * (nq_ + 1));
   src_.resize(y_.size());
+  y_ref_.resize(y_.size());
+  src_ref_.resize(y_.size());
   h_.assign(cells, num.dt_first);
+  steps_.assign(cells, 1);
   for (Field* f : {&q, &rate, &transport_, &rate_old_, &a_, &bb_, &c_, &m0_, &m1_}) f->assign(size_t(nq_) * n_, 0.);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
@@ -146,11 +149,61 @@ void Solver::react(double dt) {
     y[nq_] = T[k];
     s[nq_] = dh + gas.h_form[inert] * s[inert];
   }
-  chemistry::Stats stats;
-  chem_.advance_constant_pressure(cells, dt, prob_.pressure, y_.data(), src_.data(), h_.data(), num_.chemistry, stats);
+  // The cells to integrate. In a settling flame most rates stop changing long before the end.
+  const auto& tol = num_.chemistry;
+  list_.clear();
   for (int c = 0; c < cells; ++c) {
-    const int k = b_.at(c % b_.nx, c / b_.nx);
-    const double *y = &y_[size_t(c) * m], *s = &src_[size_t(c) * m];
+    const double *y = &y_[size_t(c) * m], *s = &src_[size_t(c) * m], *y0 = &y_ref_[size_t(c) * m], *s0 = &src_ref_[size_t(c) * m];
+    double moved = steps && num_.keep_rate > 0 ? 0 : 1e300;
+    if (moved == 0) {
+      for (int a = 0; a < nq_; ++a) {
+        const double scale = tol.abs_c + tol.rel * std::fabs(y0[a]);
+        moved = std::max({moved, std::fabs(y[a] - y0[a]) / scale, dt * std::fabs(s[a] - s0[a]) / scale});
+      }
+      moved = std::max(moved, std::fabs(y[nq_] - y0[nq_]) / (tol.abs_t + tol.rel * y0[nq_]));
+    }
+    if (moved > num_.keep_rate) list_.push_back(c);
+  }
+  const int busy = static_cast<int>(list_.size());
+  cost_.resize(busy);
+  for (int l = 0; l < busy; ++l) cost_[l] = steps_[list_[l]];
+  const int keep = num_.balance ? share_.plan(cost_) : busy, guests = num_.balance ? share_.guests() : 0;
+  // My rows, then room for the guests'. The rows given away come back into their old places.
+  pack_y_.resize(size_t(busy + guests) * m);
+  pack_src_.resize(pack_y_.size());
+  pack_h_.resize(busy + guests);
+  taken_.assign(busy + guests, 0);
+  for (int l = 0; l < busy; ++l) {
+    const size_t o = size_t(list_[l]) * m;
+    std::copy_n(&y_[o], m, &pack_y_[size_t(l) * m]);
+    std::copy_n(&src_[o], m, &pack_src_[size_t(l) * m]);
+    std::copy_n(&y_[o], m, &y_ref_[o]);
+    std::copy_n(&src_[o], m, &src_ref_[o]);
+    pack_h_[l] = h_[list_[l]];
+  }
+  double *gy = pack_y_.data() + size_t(busy) * m, *gs = pack_src_.data() + size_t(busy) * m, *gh = pack_h_.data() + busy;
+  chemistry::Stats stats;
+  auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps) {
+    if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps);
+  };
+  if (num_.balance) { share_.out(pack_y_.data(), gy, m); share_.out(pack_src_.data(), gs, m); share_.out(pack_h_.data(), gh, 1); }
+  const double t0 = MPI_Wtime();
+  integrate(keep, pack_y_.data(), pack_src_.data(), pack_h_.data(), taken_.data());
+  integrate(guests, gy, gs, gh, taken_.data() + busy);
+  seconds.kernel += MPI_Wtime() - t0;
+  cost_.assign(taken_.begin(), taken_.end());
+  if (num_.balance) { share_.back(gy, pack_y_.data(), m); share_.back(gh, pack_h_.data(), 1); share_.back(cost_.data() + busy, cost_.data(), 1); }
+  work.cells += cells;
+  work.integrated += busy;
+  work.steps += stats.steps;
+  work.rejected += stats.rejected;
+  work.lane_steps += stats.lane_steps;
+  for (int a = 0; a < nq_; ++a) std::copy_n(&rate_old_[size_t(a) * n_], n_, &rate[size_t(a) * n_]);
+  for (int l = 0; l < busy; ++l) {
+    const int c = list_[l], k = b_.at(c % b_.nx, c / b_.nx);
+    const double *y = &pack_y_[size_t(l) * m], *s = &src_[size_t(c) * m];
+    h_[c] = pack_h_[l];
+    steps_[c] = cost_[l];
     double dm = 0, dh = 0;
     for (int a = 0; a < nq_; ++a) {
       if (a == inert) continue;

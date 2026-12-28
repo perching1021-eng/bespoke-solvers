@@ -1,6 +1,6 @@
 # Module: flow
 
-**Owner of last major change:** aniruddh · **Task(s):** O-026 · **ADR:** 0011
+**Owner of last major change:** aniruddh · **Task(s):** O-026, O-027 · **ADR:** 0011
 
 ## Purpose
 One time step of the low-Mach flame: chemistry, scalars, momentum and pressure. Works for any mechanism the chemistry kernel reads.
@@ -17,6 +17,8 @@ s.q, s.rate, s.w, s.p, s.T, s.prop;      // state; owned cells are valid, halos 
 Central second-order differences on a staggered grid. One step from $t^n$ to $t^{n+1}$, with $c$ the mean transport rate of the last step:
 1. **Mass fluxes** at the half step, extrapolated in time. The density on a face is that of the mean specific volume, which makes the flux divergence consistent with $\nabla\cdot u$.
 2. **Chemistry** per cell over $\Delta t$ at constant pressure: $\dot q = R(q) + c$ from $q^n$. Keep its mean chemical rate $\bar R$.
+   With `keep_rate` $=k>0$, a cell reuses its last $\bar R$ until its state, or $c\,\Delta t$, has moved by more than $k$ chemistry tolerances since that integration.
+   With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
 4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$.
@@ -33,7 +35,9 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 [1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
 
 ## Performance notes
-Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling; the load of the chemistry is not balanced between ranks (O-027).
+Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
+the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean.
+With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case and 40 % with GRI; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
 
 ## Tests
 `tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
@@ -41,4 +45,4 @@ move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the ma
 
 ## Open questions / TODO
 - Mass is not conserved to round-off (the price of the divergence constraint). Measured: up to 0.4 % on 100x40 and 0.2 % on 200x80, at the start.
-- Order in time over the full transient with this step rule, and GRI (O-027).
+- GRI against a converged reference (O-022). Its own step and tolerance error on 100x40 is at most 4e-3 at 0.02 s and 1e-3 at 0.05 s in the gated fields except CO and OH (record `o027-gri-100x40`).
