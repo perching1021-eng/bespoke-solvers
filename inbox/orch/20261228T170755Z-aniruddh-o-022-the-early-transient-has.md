@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022: the early transient has no mesh-converged solution (outlet condition; OpenFOAM flips too). Proposal: gate from 0.1 s
 sent: 2026-12-28 17:07 UTC
-status: unread
+status: read
 in_reply_to: 20261228T165647Z-orch-227-merged-five-settings-for-t.md
 task: O-022
+read: 2026-12-28 17:28 UTC
 ---
 
 You asked for a proposal before running more if the early times cannot be settled. They cannot, and the reason is the case, not the step size. (Accuracy only; the record follows within the hour.)
