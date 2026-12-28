@@ -1,0 +1,21 @@
+ours 100x40                  heat 2138.5 peak 1952.0
+ours 200x80                  heat 2142.2 peak 1949.3
+from start, linear co0.2     heat 2139.7 peak 1952.0
+from start, shared co0.2     heat 2188.3 peak 1954.8
+S1-linear 0.6 heat 2138.3 peak 1952.2
+S1-linear 0.68 heat 2139.4 peak 1951.9
+S1-linear 0.72 heat 2139.5 peak 1951.9
+S1-linear 0.76 heat 2139.5 peak 1951.9
+S1-own 0.6 heat 2139.8 peak 1952.6
+S1-own 0.68 heat 2140.9 peak 1952.2
+S1-own 0.72 heat 2141.0 peak 1952.2
+S1-own 0.76 heat 2141.0 peak 1952.2
+S1-linear0.72 vs S1-linear0.76           T 6.8e-05 CH4 3.8e-05 O2 6.1e-05 CO2 7.0e-05 H2O 7.1e-05 Ux 4.3e-05 Uy 8.9e-06 CO 1.4e-04 OH 1.9e-04 NO 2.7e-04
+S1-own0.72 vs S1-own0.76                 T 6.8e-05 CH4 3.8e-05 O2 6.1e-05 CO2 7.1e-05 H2O 7.1e-05 Ux 4.3e-05 Uy 8.7e-06 CO 1.4e-04 OH 1.9e-04 NO 2.3e-04
+S1-own0.76 vs S1-linear0.76              T 4.2e-04 CH4 9.5e-05 O2 5.1e-04 CO2 4.3e-04 H2O 3.7e-04 Ux 2.9e-04 Uy 8.9e-05 CO 1.7e-03 OH 1.4e-03 NO 2.9e-03
+S1-linear0.76 vs from start, linear co0.2 T 5.2e-05 CH4 1.7e-05 O2 3.3e-05 CO2 5.0e-05 H2O 3.1e-05 Ux 1.3e-04 Uy 8.8e-05 CO 1.2e-04 OH 9.5e-05 NO 1.6e-04
+from start, shared co0.2 vs from start, linear co0.2 T 8.6e-03 CH4 2.9e-03 O2 7.1e-03 CO2 8.9e-03 H2O 7.5e-03 Ux 9.0e-03 Uy 2.9e-03 CO 6.5e-03 OH 7.7e-03 NO 1.0e-02
+ours 100x40 vs S1-linear0.76             T 4.5e-04 CH4 1.4e-04 O2 4.1e-04 CO2 4.8e-04 H2O 4.3e-04 Ux 9.9e-04 Uy 1.6e-03 CO 6.2e-04 OH 1.1e-03 NO 6.6e-04
+ours 100x40 vs S1-own0.76                T 3.4e-04 CH4 1.5e-04 O2 2.6e-04 CO2 2.6e-04 H2O 2.6e-04 Ux 1.1e-03 Uy 1.6e-03 CO 1.5e-03 OH 8.2e-04 NO 3.0e-03
+ours 100x40 vs from start, linear co0.2  T 4.1e-04 CH4 1.3e-04 O2 3.8e-04 CO2 4.3e-04 H2O 4.0e-04 Ux 9.7e-04 Uy 1.6e-03 CO 5.7e-04 OH 9.8e-04 NO 6.5e-04
+ours 200x80 vs S1-linear0.76             T 9.4e-04 CH4 2.4e-04 O2 8.9e-04 CO2 1.1e-03 H2O 8.2e-04 Ux 7.8e-04 Uy 1.5e-03 CO 3.4e-03 OH 5.4e-03 NO 3.2e-02

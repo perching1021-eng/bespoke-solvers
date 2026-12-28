@@ -1,0 +1,19 @@
+100 shared           heat 2188.30 peak 1954.82
+100 linear           heat 2139.66 peak 1951.96
+200 shared 0.59      heat 2161.86 peak 1950.80
+200 shared 0.61      heat 2162.41 peak 1950.79
+200 shared 0.62      heat 2162.30 peak 1950.78
+200 linear 0.3       heat 2142.39 peak 1949.34
+200 linear           heat 2142.65 peak 1949.29
+ours 100             heat 2138.54 peak 1951.96
+ours 200             heat 2142.15 peak 1949.34
+100 shared vs 100 linear                 T 8.6e-03 CH4 2.9e-03 O2 7.1e-03 CO2 8.9e-03 H2O 7.5e-03 Ux 9.0e-03 Uy 2.9e-03 CO 6.5e-03 OH 7.7e-03 NO 1.0e-02
+200 shared 0.62 vs 200 linear            T 3.8e-03 CH4 1.2e-03 O2 3.0e-03 CO2 3.8e-03 H2O 3.2e-03 Ux 3.6e-03 Uy 1.1e-03 CO 2.6e-03 OH 2.8e-03 NO 4.1e-03
+200 shared 0.61 vs 200 shared 0.62       T 1.2e-04 CH4 4.6e-05 O2 1.2e-04 CO2 1.4e-04 H2O 1.2e-04 Ux 7.7e-04 Uy 2.2e-04 CO 1.3e-04 OH 2.3e-04 NO 1.8e-04
+200 shared 0.59 vs 200 shared 0.62       T 3.5e-04 CH4 1.1e-04 O2 3.2e-04 CO2 3.8e-04 H2O 3.4e-04 Ux 8.2e-04 Uy 3.9e-04 CO 5.1e-04 OH 8.9e-04 NO 6.5e-04
+200 linear 0.3 vs 200 linear             T 7.7e-04 CH4 4.5e-04 O2 6.8e-04 CO2 9.0e-04 H2O 9.1e-04 Ux 4.6e-04 Uy 8.9e-05 CO 1.4e-03 OH 2.1e-03 NO 9.9e-04
+100 linear vs 200 linear                 T 7.3e-04 CH4 1.7e-04 O2 6.9e-04 CO2 9.4e-04 H2O 5.9e-04 Ux 5.3e-04 Uy 1.3e-03 CO 3.2e-03 OH 5.2e-03 NO 3.1e-02
+100 shared vs 200 shared 0.62            T 4.2e-03 CH4 1.6e-03 O2 3.6e-03 CO2 4.5e-03 H2O 3.9e-03 Ux 5.2e-03 Uy 2.5e-03 CO 3.1e-03 OH 5.6e-03 NO 2.6e-02
+ours 100 vs 100 linear                   T 4.1e-04 CH4 1.3e-04 O2 3.8e-04 CO2 4.3e-04 H2O 4.0e-04 Ux 9.7e-04 Uy 1.6e-03 CO 5.7e-04 OH 9.8e-04 NO 6.5e-04
+ours 200 vs 200 linear                   T 2.4e-04 CH4 6.4e-05 O2 2.3e-04 CO2 2.6e-04 H2O 2.3e-04 Ux 3.6e-04 Uy 3.3e-04 CO 3.4e-04 OH 6.0e-04 NO 3.0e-04
+100 shared vs 200 linear                 T 8.0e-03 CH4 2.8e-03 O2 6.6e-03 CO2 8.3e-03 H2O 7.0e-03 Ux 8.7e-03 Uy 3.4e-03 CO 4.8e-03 OH 7.4e-03 NO 2.4e-02
