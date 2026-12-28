@@ -1,7 +1,7 @@
 ---
 id: O-029
 title: GRI chemistry: cheaper integration of each cell
-status: review
+status: done
 owner: aniruddh
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
@@ -19,3 +19,4 @@ updated: 2026-12-28
 - 2026-12-28 18:30 UTC aniruddh: claimed
 - 2026-12-28 21:34 UTC aniruddh: claimed -> review -- PR #235, record o029-gri-tolerances
 - 2026-12-28 22:22 UTC aniruddh: #235 changed to chem_abs 1e-8 with its numbers (orch's review); ADR-0011 row in its own PR, branch aniruddh/O-029-adr-negative
+- 2026-12-28 22:31 UTC orch: review -> done -- #235 merged at 1e-2, 1e-8; ADR-0011 row in #237
