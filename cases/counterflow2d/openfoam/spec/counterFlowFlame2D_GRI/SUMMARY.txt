@@ -1,0 +1,13 @@
+OpenFOAM: OpenFOAM-v2606 (Opt, Gcc, SYSTEMOPENMPI)
+tutorial: $WM_PROJECT_DIR/tutorials/combustion/reactingFoam/laminar/counterFlowFlame2D_GRI
+--- files recorded by sha256 only
+18356488a3cff803a0d69f609adb6d4463f66a1f16ceebcab0a19561edc375bf  ./constant/reactionsGRI
+f38321552b3b51ac382162a6c95d6fa6b12e9f72dce6a95d975683aededb53fd  ./constant/thermo.compressibleGasGRI
+--- checkMesh summary
+    points:           8282
+    faces:            16140
+    cells:            4000
+    boundary patches: 4
+    Overall domain bounding box (0 -0.01 -0.01) (0.02 0.01 0.01)
+    Max aspect ratio = 2.5 OK.
+    Mesh non-orthogonality Max: 0 average: 0
