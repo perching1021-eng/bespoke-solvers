@@ -1,13 +1,13 @@
 ---
 id: O-015
 title: Experiment: FP32 payloads in the pressure-solve transposes (card reduced-precision-transpose)
-status: blocked
+status: dropped
 owner: 
 phase: 1d
 module: solvers/channel395/src/core
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-14
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -40,3 +40,4 @@ projected time-to-solution gain is ≥ 5 % at 10⁴ ranks. If it isn't re-scored
 ## Notes log
 - 2026-12-12 04:54 UTC orch: created
 - 2026-12-14 04:17 UTC aniruddh: open -> blocked -- frozen by Aniruddh 14 Dec; resume only on his word (orch 04:09 UTC). A-057: lab-4 timing job 479 stopped at 04:18 UTC, rc 143, no result; #173 stays a draft.
+- 2026-12-28 14:22 UTC orch: blocked -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
