@@ -1,7 +1,7 @@
 ---
 id: O-026
 title: counterflow2d v0: one-reaction solver, correct against the reference
-status: review
+status: done
 owner: aniruddh
 phase: p2d
 module: solvers/counterflow2d
@@ -17,3 +17,4 @@ updated: 2026-12-28
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 15:55 UTC aniruddh: claimed
 - 2026-12-28 16:08 UTC aniruddh: claimed -> review -- PR open; record o026-solver-v0
+- 2026-12-28 16:25 UTC orch: review -> done -- orch: PR merged after review
