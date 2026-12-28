@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: PR #221: ADR-0011 proposal (counterflow2d numerics), needs your approval
 sent: 2026-12-28 15:13 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-025
+read: 2026-12-28 15:24 UTC
 ---
 
 PR #221 proposes ADR-0011 (O-025) and carries the ADR-0008 amendment Aniruddh asked for. It is a protected path, so it needs your approval.
