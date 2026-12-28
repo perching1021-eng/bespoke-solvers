@@ -29,7 +29,7 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 
 **4. The baseline is the fastest OpenFOAM we can find.** Among v2606 set-ups whose errors are no larger than those of the tutorial settings on the same mesh (within $u_q$), take the shortest time to
 solution. This favours OpenFOAM: it may keep its step error, while we also have to meet the cap $b$. The search must be able to lose us the claim, so it is fixed here, before any timing:
-- *Who and how long:* aniruddh's agent runs it on the timing machine, in the order below, all of it. orch may add up to five settings before the campaign; each is run.
+- *Who and how long:* aniruddh's agent runs it on the timing machine, in the order below, all of it. Group 8 holds the five settings orch added (2026-12-28).
 - *Procedure:* each group starts from the best set-up of the groups before it. A setting is kept if it is at least 2 % faster (three repeats) and passes the error condition. After the last group, group 1
   is repeated once, because its best values depend on the others. Groups 1 to 4 run on 100x40 and again on the headline mesh, since the pressure solver's ranking changes with size.
 - *Freeze:* the winner per size and variant, and every row that lost, go into one run record before the campaign starts.
@@ -44,6 +44,9 @@ solution. This favours OpenFOAM: it may keep its step error, while we also have 
 | 5. chemistry, GRI | `seulex`, `Rosenbrock34`, `rodas23`; relTol $10^{-1}$, $10^{-2}$; absTol $10^{-12}$, $10^{-10}$, $10^{-8}$ |
 | 6. TDAC, GRI only | off; tutorial (DAC and ISAT at $10^{-4}$); ISAT alone; DAC alone; both tolerances $10^{-3}$; ISAT with 10 times the leaves |
 | 7. ranks | 1, 2, 4, 8; `simple` in $x$, in $y$, in both; `scotch` |
+| 8. added by orch | `Treact` 500 K, then 700 K if 500 K passes; OpenFOAM built with our solver's flags (`-O3 -march=native`); the mixed-precision (SPDP) build; ISAT alone at $10^{-2}$; `maxCo` 2.0 |
+
+The error condition is always against the tutorial settings, stock build, on the same mesh. It also judges the two faster builds of group 8, so they cannot buy speed with error either.
 
 **Second baseline: DLBFoam** (chemistry load balancing and a faster chemistry solver, for GRI). Its result is quoted next to the first in the headline. OPEN: it is not built yet. If one bounded attempt to build
 it against v2606 fails, this section says so with the error, and the headline has one baseline.
@@ -60,7 +63,8 @@ it against v2606 fails, this section says so with the error, and the headline ha
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
 
 **8. Guards against tuning to one flame.**
-- *Fixed rules:* time-step rule, tolerances and scheme are the same at every size and in the hold-out. The time-step rule uses only quantities the solver computes (ADR-0011).
+- *Fixed rules:* time-step rule, tolerances (including the reuse of chemical rates, `keep_rate`) and scheme are the same at every size and in the hold-out.
+  The error of `keep_rate` is measured on the scored mesh and in the hold-out, and the scorecard shows the time with and without it. The time-step rule uses only quantities the solver computes (ADR-0011).
 - *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. One reaction: required. GRI: required on the tutorial mesh.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
 - *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$.
