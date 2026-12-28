@@ -20,6 +20,8 @@ import argparse, copy, json, statistics, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
+from accuracy import species, species_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 
 
@@ -77,6 +79,11 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             if gated:
                 card.gate(name, s, f"t {t} {q}: ours {e if e is None else format(e, '.2e')}; {note}")
             bad.append((q, e, u, of, s if gated else "no reference"))
+        if variant == "gri" and against is None:       # reported, not gated: the species that no gate sees (orch, 2026-12-28)
+            for run, label in (("ours", "ours"), ("openfoam", "OpenFOAM"), ("openfoam-scored", "OpenFOAM on the scored mesh")):
+                x = o.get("species", {}).get(run)
+                if x or run != "openfoam-scored":
+                    card.p(f"    all species, not gated, {label}: " + (species_line(x) if x else "NOT MEASURED"))
         for q, e, u, of, s in bad:
             f = lambda x: "      -" if x is None else f"{x:.1e}"
             timed = runs.get("openfoam-scored", {}).get(q)
@@ -298,12 +305,30 @@ def self_test():
              ("the runs since the freeze not listed", lambda f, m: m["frozen"].pop("runs"), False),
              ("no hold-out", lambda f, m: m["accuracy"].pop("holdout"), False)]
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
-    sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
-    from accuracy import step_part
     steps = [("the change falls with the step", ([4e-4, 2e-4], 6e-4), (2e-4, True)), ("it grows", ([8e-4, 1.2e-3], 2e-3), (2e-3, False)),
              ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
     bad += [n for n, given, right in steps if step_part(*given) != right]
     cases += steps
+    with tempfile.TemporaryDirectory() as d:   # the count over all species, on two small runs
+        def write(run, **fields):
+            for n, (dim, v) in fields.items():
+                f = Path(d) / run / "0.1" / n
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(("" if dim is None else f"class volScalarField;\ndimensions [{dim}];\n") + "internalField nonuniform List<scalar>\n4000\n(\n" + "\n".join(f"{x:.12g}" for x in v) + "\n)\n;\n")   # our solver writes no dimensions
+            (Path(d) / run / "system").mkdir(exist_ok=True)
+            (Path(d) / run / "system/blockMeshDict").write_text("(100 40 1)")
+        ramp, one = [i / 3999 for i in range(4000)], "0 0 0 0 0 0 0"
+        a, b, c, flat = [0.1 * x for x in ramp], [0.2 * x for x in ramp], [1e-9 * x for x in ramp], [0.3] * 4000
+        inert = [1 - sum(x) for x in zip(a, b, c, flat)]
+        write("ref", A=(one, a), B=(one, b), C=(one, c), AR=(one, flat), N2=(one, inert), T=("0 0 0 1 0 0 0", ramp))
+        write("run", A=(None, a), B=(None, [x + 0.004 for x in b]), C=(None, [1.5 * x for x in c]), AR=(None, flat), T=(None, ramp))
+        write("less", A=(one, a), B=(one, b), AR=(one, flat), T=("0 0 0 1 0 0 0", ramp))
+        x, y = species(Path(d) / "run", Path(d) / "ref", "0.1"), species(Path(d) / "less", Path(d) / "ref", "0.1")
+    counts = [("species: errors of 2 %, 29 % and, in the inert, 1.3 % of the range", (x["over_1pct"], x["over_10pct"], x["of"], x["absent"]), (3, 1, 4, [])),
+              ("species: the inert carries the others' error", round(x["errors"]["N2"], 4), 0.0133),
+              ("species: two fields a run does not write are named", y["absent"], ["C", "N2"])]
+    bad += [f"{n}: {got}" for n, got, right in counts if got != right]
+    cases += counts
     print(f"self-test: {len(cases) - len(bad)} of {len(cases)} cases right" + "".join(f"\n  wrong: {n}" for n in bad))
     return 1 if bad else 0
 

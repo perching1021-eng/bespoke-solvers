@@ -8,6 +8,9 @@ Runs are directories in OpenFOAM's ascii layout (both codes write it). A list DI
 Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference, per quantity and time: its change from --ref-coarser (the
 next coarser mesh, taken in full although the error left is smaller) plus its change with the time step, from the series A:B:C of runs that differ
 in the time step only, largest step first. If the change falls at every halving, the two finest runs count; if not, the whole change from A to C.
+
+With GRI it also counts, over all species whose field varies in the reference, how many are off by more than 1 % and 10 % of their own range
+(rms). Reported, not gated: most of them are traces.
 """
 import argparse, json, math, re, sys
 from pathlib import Path
@@ -76,10 +79,44 @@ def errors(a, ref):
     return e, worst
 
 
+def species_names(run, t):
+    """The species in a time directory: scalar fields without a dimension."""
+    if not (run / t).is_dir():
+        return []
+    head = {f.name: f.read_text()[:2000] for f in (run / t).iterdir() if f.is_file()}
+    return sorted(n for n, h in head.items() if "volScalarField" in h and re.search(r"dimensions\s+\[0 0 0 0 0 0 0\]", h) and n != "Ydefault")
+
+
+def species(run, ref, t):
+    """Every species' rms error over its own range in the reference, on the 100x40 mesh; and how many exceed 1 % and 10 %."""
+    e, absent, names, rest = {}, [], species_names(ref, t), None
+    have = [n for n in names if (run / t / n).is_file()]
+    if len(names) - len(have) == 1:            # our solver leaves out the inert: it is what the others leave of 1
+        m = mesh(run)
+        rest = [1 - sum(x) for x in zip(*(values(run, t, n, m) for n in have))]
+    for n in names:
+        r = average(values(ref, t, n, mesh(ref)), mesh(ref))
+        span = max(r) - min(r)
+        if span <= 0:
+            continue
+        if n not in have and rest is None:
+            absent.append(n)
+            continue
+        a = average(values(run, t, n, mesh(run)) if n in have else rest, mesh(run))
+        e[n] = math.sqrt(sum((x - y) ** 2 for x, y in zip(a, r)) / len(r)) / span
+    return {"over_1pct": sum(x > 0.01 for x in e.values()), "over_10pct": sum(x > 0.1 for x in e.values()), "of": len(e), "absent": absent, "errors": e}
+
+
 def step_part(changes, whole):
     """The time step's part of u: the last change if the changes fall along the series, else the whole change (or a single one, if larger). And whether they fall."""
     falls = all(b < a for a, b in zip(changes, changes[1:]))
     return (changes[-1] if falls else max(whole, *changes)), falls
+
+
+def species_line(x):
+    worst = sorted(x["errors"], key=x["errors"].get, reverse=True)[:4]
+    return (f"{x['over_1pct']} of {x['of']} off by more than 1 % of their range, {x['over_10pct']} by more than 10 %; worst "
+            + ", ".join(f"{n} {x['errors'][n]:.1e}" for n in worst) + (f"; not written by this run: {' '.join(x['absent'])}" if x["absent"] else ""))
 
 
 def main():
@@ -120,6 +157,9 @@ def main():
             if s:
                 out["runs"][name], out["largest"][name] = errors(s, ref)
                 out.setdefault("mesh", {})[name] = s["mesh"]
+                if a.variant == "gri":
+                    at = lambda runs: next(x for x in runs if (x / t / "T").is_file())
+                    out.setdefault("species", {})[name] = species(at(dirs(where)), at(dirs(a.ref)), t)
         res["times"][t] = out
     Path(a.out).write_text(json.dumps(res, indent=1))
     for t, o in res["times"].items():
@@ -130,6 +170,8 @@ def main():
             print(f"  {q}: halving the step does not reduce the change ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts")
         for n, e in [("u", o["u"])] + list(o["runs"].items()):
             print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and at least two time steps at this time"))
+        for n, x in o.get("species", {}).items():
+            print(f"  {n:10s} all species: {species_line(x)}")
 
 
 if __name__ == "__main__":
