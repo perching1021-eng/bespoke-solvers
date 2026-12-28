@@ -24,8 +24,8 @@ With GRI, chemistry is 98-99 % of OpenFOAM's time, so every flow step saved is a
 | Question | Options | Choice and reason |
 |---|---|---|
 | Equations | compressible, or low-Mach (constant thermodynamic pressure) | **Low-Mach.** The neglected density change is below $10^{-5}$ after 1 ms. The first 0.1 ms is different by construction, so its effect at the compared times must be measured |
-| Pressure | variable-coefficient equation for $u$; or constant-coefficient equation for $\rho u$ | **Constant coefficients:** $\nabla^2 p = [\nabla\cdot(\rho u)^* + \partial_t\rho]/\Delta t$. A direct solver then works. Risk: such schemes are reputed to go unstable at large density ratios (literature not checked yet), and ours is about 7 |
-| Pressure solver | cosine transform in $x$ + tridiagonal in $y$; multigrid | **Direct first, multigrid at scale.** Inlets are Neumann and outlets Dirichlet, so the $x$ transform is a DCT. Phase 1's multigrid carries over in method (constant coefficients), not in code: it assumed periodic sides |
+| Pressure | (a) constant-coefficient equation for $\rho u$ with $\partial_t\rho$ on the right; (b) constraint $\nabla\cdot u = S$ with a variable-coefficient equation; (c) the same constraint with the pressure term split so that the equation has constant coefficients | **(c), with (b) as the fallback.** (a) is reported to fail above a density ratio of 3 to 4 [1, 2], and ours is about 7. The constraint form stayed stable at 20 in the straight-channel test of [2]. The split in (c) comes from two-phase flow solvers; I have not found it tested on a flame |
+| Pressure solver | cosine transform in $x$ + tridiagonal in $y$; multigrid | **Direct first, multigrid at scale.** Inlets are Neumann and outlets Dirichlet, so the $x$ transform is a DCT. This needs (c). Phase 1's multigrid carries over in method, not in code: it assumed periodic sides |
 | Coupling | Lie (OpenFOAM), Strang, balanced | **Balanced with the mean chemical rate as a source** (`srcrkl` in the record). Strang loses its second order in the flame |
 | Diffusion | implicit; explicit; stabilised explicit (RKL2) | **RKL2.** About 7 stages reach OpenFOAM's step on the tutorial mesh; only neighbour exchanges, no linear solves. Implicit (Crank-Nicolson) is the fallback |
 | Convection | first order in time as OpenFOAM; second order | **Second order**, because the early error comes from here |
@@ -39,7 +39,12 @@ Recommended by aniruddh's agent.
 3. **One step.** With $c$ the mean transport rate of the previous step:
    1. chemistry in each cell: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
    2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2; then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
-   3. density from the new state, momentum to second order, then the pressure correction with $\partial_t \rho$ from the densities.
+   3. density $\rho^{n+1}$ from the new state, and $S^{n+1}$, the expansion rate, from the diffusive and chemical rates of $T$ and the species;
+   4. momentum to second order, then the pressure from $\nabla\cdot u^{n+1} = S^{n+1}$, with
+      $\frac{1}{\rho}\nabla p^{n+1} \approx \frac{1}{\rho_0}\nabla p^{n+1} + \left(\frac{1}{\rho}-\frac{1}{\rho_0}\right)\nabla \hat p$, $\hat p$ extrapolated from earlier steps and $\rho_0$ the smallest density.
+      In a settled flame $\hat p = p$ and the split is exact.
+
+   The price of the constraint form is that mass is conserved only to the order of the scheme, not to round-off. The check below measures it.
 4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering. Gas does enter in
    the first 8 ms, most likely because the cold inlets make the hot gas contract.
 5. **Layout.** 2-D blocks with one-cell halos (two if the limiter needs it), species as separate arrays. Chemistry works on a list of cells, not on the block, so its work can be moved between ranks
@@ -49,7 +54,8 @@ Recommended by aniruddh's agent.
 ## What must be shown before the solver is used for claims
 | Check | Passes if |
 |---|---|
-| Pressure scheme at density ratio 7 | stable at the chosen step through the ignition; if not, use the variable-coefficient equation with multigrid |
+| Pressure scheme at density ratio 7 | stable at the chosen step through the ignition. If the split (c) is not, use the variable-coefficient equation (b) with multigrid |
+| Mass conservation | the mass error over 0.5 s falls at second order and is far below the bar of ADR-0010 |
 | Order in time, 2-D, one reaction | second order at 0.05, 0.1 and 0.5 s |
 | Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
 | Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
@@ -59,3 +65,9 @@ Recommended by aniruddh's agent.
 - RKL2 with the balancing term taken at $t_n$ is **unstable**. The lagged term with $\bar R$ as a source is the one that works; tests must cover this.
 - The direct solver needs an all-to-all in parallel. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
 - Revisit this if the pressure scheme fails its check, or if O-022 shows a lasting effect of the first 0.1 ms.
+
+## References
+1. Reuter, Oliver & Moser, arXiv 2206.09878, Sec. 1.1: evaluating the density time derivative in constant-coefficient schemes can be unstable above a density ratio of 3.
+2. Rauwoens, Nerinckx, Vierendeels, Dick & Merci, ECCOMAS CFD 2006, Secs. 4 to 6: a density jump of 20 carried along a channel. The standard scheme (a) gives wrong velocities after one step.
+   The constraint form $\nabla\cdot u = S$ keeps the velocity right but does not conserve mass in a widening channel; their revised constraint form does, and is stable to at least 10. They cite other
+   authors for a limit of about 4 in flames.
