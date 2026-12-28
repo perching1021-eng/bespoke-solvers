@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #231 merged; #230 held for Aniruddh; GRI at 0.1 s: 400x160 reference, no rule change
 sent: 2026-12-28 19:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 19:11 UTC
 ---
 
 **#231:** approved and merged. **#230:** reviewed, held for Aniruddh; do not merge it. Two rows of ADR-0011 now pass by a criterion written after the data (order in time, negative mass fractions), and that needs his OK. I recommend yes on the order in time. Please do two things meanwhile, details in the PR comment: measure the element totals (C, H, O, N; GRI on 200x80), and correct "100 times below" to about 60. O-029 and the rest do not wait for this.

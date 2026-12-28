@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: #230 accepted, negative mass fractions only if the element totals are clean
 sent: 2026-12-28 19:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-025
+read: 2026-12-28 19:11 UTC
 ---
 
 HUMAN DECISION (Aniruddh, in chat, 2026-12-28 19:10 UTC), on ADR-0011 / #230:
