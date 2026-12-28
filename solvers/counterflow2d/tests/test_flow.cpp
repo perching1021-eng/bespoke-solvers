@@ -1,0 +1,111 @@
+// The flow solver on several ranks against one rank, and the properties the scheme is built for (ADR-0011).
+#include <mpi.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <string>
+
+#include "flow/solver.hpp"
+
+using namespace cf2d;
+
+namespace {
+
+int failures = 0, world_rank = 0;
+
+void check(bool ok, const char* what, double value) {
+  if (world_rank == 0) std::printf("%s %s: %.3g\n", ok ? "ok  " : "FAIL", what, value);
+  failures += !ok;
+}
+
+double all_max(double x) {
+  MPI_Allreduce(MPI_IN_PLACE, &x, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+  return x;
+}
+
+// Density ratio 7 and a known solution: x and 1/rho from global indices, f from the difference formula, then solve for x.
+void pressure() {
+  const int nx = 37, ny = 26;
+  const double dx = 0.02 / nx, dy = 0.02 / ny;
+  grid::Block b(MPI_COMM_WORLD, nx, ny);
+  auto exact = [&](int i, int j) {            // even about the x walls, odd about the outlet faces
+    if (i < 0) i = 0;
+    if (i >= nx) i = nx - 1;
+    const double s = j < 0 || j >= ny ? -1 : 1;
+    j = std::min(std::max(j, 0), ny - 1);
+    return s * (std::sin(1.7 * i + 0.3 * j) + 0.01 * i * j);
+  };
+  auto spec_vol = [&](int i, int j) { return 1 + 6 / (1 + std::exp(4 * std::sin(0.5 * i) + std::cos(0.8 * j))); };
+  grid::Field rx(b.size()), ry(b.size()), f(b.size()), x(b.size());
+  for (int j = 0; j <= b.ny; ++j)
+    for (int i = 0; i <= b.nx; ++i) { rx[b.at(i, j)] = spec_vol(2 * (b.x0 + i), 2 * (b.y0 + j) + 1); ry[b.at(i, j)] = spec_vol(2 * (b.x0 + i) + 1, 2 * (b.y0 + j)); }
+  for (int j = 0; j < b.ny; ++j)
+    for (int i = 0; i < b.nx; ++i) {
+      const int k = b.at(i, j), gi = b.x0 + i, gj = b.y0 + j;
+      const double c = exact(gi, gj);
+      f[k] = (rx[k + 1] * (exact(gi + 1, gj) - c) - rx[k] * (c - exact(gi - 1, gj))) / (dx * dx) + (ry[k + b.row()] * (exact(gi, gj + 1) - c) - ry[k] * (c - exact(gi, gj - 1))) / (dy * dy);
+    }
+  flow::Pressure solver(b, dx, dy);
+  const int it = solver.solve(rx.data(), ry.data(), f, x, 1e-11);
+  double err = 0;
+  for (int j = 0; j < b.ny; ++j)
+    for (int i = 0; i < b.nx; ++i) err = std::max(err, std::fabs(x[b.at(i, j)] - exact(b.x0 + i, b.y0 + j)));
+  check(all_max(err) < 1e-8, "pressure: error of a known solution at density ratio 7", all_max(err));
+  check(it < 60, "pressure: iterations to 1e-11", it);
+}
+
+flow::Problem flame(const chemistry::Mechanism& m) {
+  flow::Problem p;
+  for (flow::Stream* s : {&p.fuel, &p.air, &p.outlet}) s->mass_fraction.assign(m.species.size(), 0);
+  p.fuel.velocity = p.air.velocity = 0.1;
+  p.fuel.mass_fraction[m.index("CH4")] = 1;
+  p.air.mass_fraction[m.index("O2")] = 0.23;
+  p.air.mass_fraction[m.index("N2")] = 0.77;
+  p.outlet.mass_fraction[m.index("N2")] = 1;
+  return p;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  MPI_Init(&argc, &argv);
+  MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
+  if (argc != 2) grid::fatal("usage: test_flow DATA_DIR");
+  pressure();
+  {
+    const std::string data = argv[1];
+    const chemistry::Mechanism m = chemistry::read_openfoam(data + "/one-reaction/reactions", data + "/one-reaction/thermo");
+    const int inert = m.index("N2"), nx = 40, ny = 20;
+    flow::Numerics num;
+    grid::Block split(MPI_COMM_WORLD, nx, ny), whole(MPI_COMM_SELF, nx, ny), whole2(MPI_COMM_SELF, nx, ny);
+    flow::Solver a(split, m, inert, flame(m), num), one(whole, m, inert, flame(m), num);
+    auto difference = [&] {                   // of T and v, on this rank's cells
+      double d = 0;
+      for (int j = 0; j < split.ny; ++j)
+        for (int i = 0; i < split.nx; ++i) {
+          const int k = split.at(i, j), g = whole.at(split.x0 + i, split.y0 + j);
+          d = std::max({d, std::fabs(a.T[k] - one.T[g]) / 2000, std::fabs(a.w[split.size() + k] - one.w[whole.size() + g])});
+        }
+      return all_max(d);
+    };
+    while (a.t < 0.05 - 1e-12) { a.step(0.05); one.step(0.05); }   // through the start, with gas coming back in, to ignition
+    check(difference() < 1e-9, "flame at 0.05 s: this many ranks against one, T and v", difference());
+
+    // Balanced coupling: the settled flame does not depend on the time step
+    num.courant = 0.2;
+    flow::Solver fine(whole2, m, inert, flame(m), num);
+    flow::Report ra, rf;
+    while (one.t < 0.6 - 1e-12) ra = one.step(0.6);
+    while (fine.t < 0.6 - 1e-12) rf = fine.step(0.6);
+    double d = 0;
+    for (int j = 0; j < ny; ++j)
+      for (int i = 0; i < nx; ++i) d = std::max(d, std::fabs(one.T[whole.at(i, j)] - fine.T[whole.at(i, j)]));
+    check(d < 0.05 && ra.t_max > 1900, "settled flame: change of T [K] when the step is halved", d);
+    check(std::fabs(ra.heat / 2370 - 1) < 0.02, "settled flame: heat release [W/m], against 2370 on fine meshes (OpenFOAM 2368)", ra.heat);
+    check(std::fabs(ra.mass_error) < 0.03, "mass: domain against boundary fluxes, over the mass", ra.mass_error);
+  }
+  MPI_Allreduce(MPI_IN_PLACE, &failures, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+  MPI_Finalize();
+  return failures != 0;
+}
