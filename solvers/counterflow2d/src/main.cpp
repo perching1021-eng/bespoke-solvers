@@ -122,6 +122,7 @@ int main(int argc, char** argv) {
     num.change = c.number("change");
     num.pressure_tol = c.number("pressure_tol");
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t")};
+    num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
     num.balance = c.number("balance") != 0;
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
