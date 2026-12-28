@@ -37,6 +37,7 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 ## Performance notes
 Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
 the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean.
+With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case and 40 % with GRI; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
 
 ## Tests
 `tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
@@ -44,4 +45,4 @@ move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the ma
 
 ## Open questions / TODO
 - Mass is not conserved to round-off (the price of the divergence constraint). Measured: up to 0.4 % on 100x40 and 0.2 % on 200x80, at the start.
-- Order in time over the full transient with this step rule, and GRI (O-027).
+- GRI against a converged reference (O-022). Its own step and tolerance error on 100x40 is at most 4e-3 at 0.02 s and 1e-3 at 0.05 s in the gated fields except CO and OH (record `o027-gri-100x40`).

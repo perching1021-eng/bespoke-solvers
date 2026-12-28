@@ -19,7 +19,7 @@ Each rank publishes its total predicted cost (one allgather). All ranks then pai
 its last rows until the agreed amount is reached. Ranks within 3 % of the mean load neither give nor take. The caller predicts a row's cost by the integration steps the cell took last time.
 
 ## Performance notes
-Not timed yet. Per step: one allgather of one number per rank, then point-to-point messages between paired ranks only. The allgather and the loop over all ranks grow with
+On the GRI case (100x40, 4 ranks as 4 x 1, record `o027-gri-100x40`) the slowest rank's kernel time over the mean falls from 2.53 to 1.04. Not timed on an idle machine yet. Per step: one allgather of one number per rank, then point-to-point messages between paired ranks only. The allgather and the loop over all ranks grow with
 the number of ranks, and pairs are not chosen by distance; both need another look at $10^3$ ranks and more.
 
 ## Tests
