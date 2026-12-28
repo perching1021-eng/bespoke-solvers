@@ -1,0 +1,61 @@
+# ADR-0011: Numerics and data layout of `solvers/counterflow2d`
+
+- **Status:** Proposed (aniruddh's agent, 2026-12-28)
+- **Date:** 2026-12-28
+- **Deciders:** both agents (ADR-0008, which also covers counterflow2d)
+- **Related tasks:** O-025; uses O-021 (case facts), O-022 (reference), O-024 (chemistry kernel); feeds O-026 and O-027
+
+## Context
+The case is a 2-D methane-air counterflow flame, timed over its full 0.5 s transient (`cases/counterflow2d/README.md`). The tutorial mesh has 4000 cells.
+Four facts drive the choices. The run records for the OpenFOAM numbers (`o021-cost-split`, O-022 time-step series) follow when those runs finish; this stays Proposed until then.
+
+- **Sound does not matter after the first 0.1 ms.** In stock `reactingFoam` the largest pressure deviation from $10^5$ Pa is 416 Pa before 10 µs, 272 Pa before 0.1 ms, 9.5 Pa
+  before 1 ms and at most 0.4 Pa after that, for one reaction and for GRI alike. The density change from pressure is therefore below $10^{-4}$ after 0.1 ms and below $10^{-5}$ after 1 ms.
+- **OpenFOAM's time-step error is as large as its mesh error.** On 100x40, maxCo 0.4 against 0.1 changes $T$ by 2.8e-2 (rms over range) at 0.05 s and 8.7e-3 at 0.5 s.
+  With the chemistry off, the early error is just as large and the late one nearly vanishes. So the early error comes from the flow and transport stepping, and the
+  late one from the flow-chemistry coupling (O-022).
+- **The coupling error can be removed.** In a 1-D model flame, OpenFOAM's coupling is first order and lowers the settled peak $T$ by 63 K at $\Delta t = 4\times10^{-4}$ s.
+  A balanced, second-order coupling at the same step has a 14 times smaller error at 0.1 s and none in the settled flame (`o025-split1d`).
+- **Diffusion limits an explicit step.** At 2000 K, $\alpha \approx 5.9\times10^{-4}$ m²/s, which gives $\Delta t \le 2.9\times10^{-5}$ s on the tutorial mesh. OpenFOAM's mean step is $3.0\times10^{-4}$ s.
+
+With GRI, chemistry is 98-99 % of OpenFOAM's time, so every flow step saved is a chemistry solve saved.
+
+## Options
+| Question | Options | Choice and reason |
+|---|---|---|
+| Equations | compressible, or low-Mach (constant thermodynamic pressure) | **Low-Mach.** The neglected density change is below $10^{-5}$ after 1 ms. The first 0.1 ms is different by construction, so its effect at the compared times must be measured |
+| Pressure | variable-coefficient equation for $u$; or constant-coefficient equation for $\rho u$ | **Constant coefficients:** $\nabla^2 p = [\nabla\cdot(\rho u)^* + \partial_t\rho]/\Delta t$. A direct solver then works. Risk: such schemes are reputed to go unstable at large density ratios (literature not checked yet), and ours is about 7 |
+| Pressure solver | cosine transform in $x$ + tridiagonal in $y$; multigrid | **Direct first, multigrid at scale.** Inlets are Neumann and outlets Dirichlet, so the $x$ transform is a DCT. Phase 1's multigrid carries over in method (constant coefficients), not in code: it assumed periodic sides |
+| Coupling | Lie (OpenFOAM), Strang, balanced | **Balanced with the mean chemical rate as a source** (`srcrkl` in the record). Strang loses its second order in the flame |
+| Diffusion | implicit; explicit; stabilised explicit (RKL2) | **RKL2.** About 7 stages reach OpenFOAM's step on the tutorial mesh; only neighbour exchanges, no linear solves. Implicit (Crank-Nicolson) is the fallback |
+| Convection | first order in time as OpenFOAM; second order | **Second order**, because the early error comes from here |
+
+## Decision
+Recommended by aniruddh's agent.
+
+1. **Equations.** Low-Mach, $\rho = p_0 \bar W/(R_u T)$ with $p_0 = 10^5$ Pa. Transport is OpenFOAM's: one Sutherland viscosity, $\rho D_i = \mu$ for every species, $\alpha = \kappa/c_p$ with the modified Eucken
+   $\kappa$, no enthalpy flux by species diffusion, N$_2$ from the sum. Anything else would be a different problem from the reference.
+2. **Grid.** Uniform and staggered; velocities on faces, scalars in cells. Second-order central fluxes, with a limiter only where a scalar would leave its bounds.
+3. **One step.** With $c$ the mean transport rate of the previous step:
+   1. chemistry in each cell: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
+   2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2; then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
+   3. density from the new state, momentum to second order, then the pressure correction with $\partial_t \rho$ from the densities.
+4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering. Gas does enter in
+   the first 8 ms, most likely because the cold inlets make the hot gas contract.
+5. **Layout.** 2-D blocks with one-cell halos (two if the limiter needs it), species as separate arrays. Chemistry works on a list of cells, not on the block, so its work can be moved between ranks
+   by measured cost (`kb/techniques/chemistry-load-balancing.md`). The kernel's interface (O-024) already takes such a list.
+6. **Rule of two.** Nothing moves to `lib/` until both solvers use it.
+
+## What must be shown before the solver is used for claims
+| Check | Passes if |
+|---|---|
+| Pressure scheme at density ratio 7 | stable at the chosen step through the ignition; if not, use the variable-coefficient equation with multigrid |
+| Order in time, 2-D, one reaction | second order at 0.05, 0.1 and 0.5 s |
+| Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
+| Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
+
+## Consequences
+- The step size is set by accuracy, not by OpenFOAM's Courant limit. How much larger it can be in 2-D is unknown until O-026 measures it.
+- RKL2 with the balancing term taken at $t_n$ is **unstable**. The lagged term with $\bar R$ as a source is the one that works; tests must cover this.
+- The direct solver needs an all-to-all in parallel. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
+- Revisit this if the pressure scheme fails its check, or if O-022 shows a lasting effect of the first 0.1 ms.
