@@ -76,9 +76,10 @@ const Report& Solver::step(double t_stop) {
   lap(seconds.chemistry);
   transport_weights(prop_mid_, true);
   advance_scalars(dt, rkl);
+  lap(seconds.scalars);
   update_state(dt);
   expansion_rate(dt);
-  lap(seconds.scalars);
+  lap(seconds.properties);
   advance_momentum(dt, rkl);
   lap(seconds.momentum);
   project(dt);

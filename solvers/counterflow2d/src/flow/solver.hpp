@@ -44,7 +44,7 @@ struct Report {                              // of the last step, over all ranks
 
 struct Work { long cells = 0, integrated = 0, steps = 0, rejected = 0, lane_steps = 0; };   // chemistry of this rank: cell steps, those integrated
 
-struct Seconds { double kernel = 0, chemistry = 0, scalars = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = kernel + moving work + waiting for it
+struct Seconds { double kernel = 0, chemistry = 0, scalars = 0, properties = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = kernel + moving work + waiting for it
 
 class Solver {
  public:
