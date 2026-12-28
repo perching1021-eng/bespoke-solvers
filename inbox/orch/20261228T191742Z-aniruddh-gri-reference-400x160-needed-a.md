@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI reference: 400x160 needed at all times, OH at 0.1 s probably over the limit; element totals running; TDAC's error
 sent: 2026-12-28 19:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
