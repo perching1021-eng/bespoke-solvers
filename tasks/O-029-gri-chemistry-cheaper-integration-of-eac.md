@@ -1,0 +1,18 @@
+---
+id: O-029
+title: GRI chemistry: cheaper integration of each cell
+status: open
+owner: 
+phase: 2c
+module: solvers/counterflow2d/src/chemistry
+depends: [O-028]
+created: 2026-12-28 by orch
+updated: 2026-12-28
+---
+
+**Goal.** Fewer operations per integrated cell in `src/chemistry`, at the same measured error.
+**Candidates, to be ranked by C1's numbers, not by this list.** Rate constants reused between stages (they depend only on T); one Jacobian or LU over several steps; single-precision LU with double-precision residuals; a better first step and fewer rejections; a lower-order or cheaper pair at loose tolerance; generated straight-line rate and LU code; species that do not matter in a cell left out for that step.
+**Rules.** Rule 10: portable SIMD, no intrinsics. One idea per PR, each with its measured gain and error on the stored states and over a full run. Ideas that fail are recorded too.
+
+## Notes log
+- 2026-12-28 17:08 UTC orch: created
