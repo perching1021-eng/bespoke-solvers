@@ -1,13 +1,13 @@
 ---
 id: A-067
 title: Probe: ensemble decorrelation time T_d on D1 (ensemble-averaging card; FROZEN until Aniruddh lifts the freeze)
-status: blocked
+status: dropped
 owner: 
 phase: 1b
 module: kb/techniques
 depends: []
 created: 2026-12-14 by aniruddh
-updated: 2026-12-14
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -35,3 +35,4 @@ Cross-member correlation of each logged series against time since branching. $T_
 - 2026-12-14 13:13 UTC aniruddh: created
 - 2026-12-14 13:13 UTC aniruddh: open -> blocked -- Frozen (14 Dec freeze: bug fixes only); a probe, runs on Aniruddh's word.
 - 2026-12-14 13:21 UTC aniruddh: Out of scope this round (orch 13:15 STOP: bug fixes only, scouting suspended). Card content in draft PR #200; stays blocked.
+- 2026-12-28 14:22 UTC orch: blocked -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
