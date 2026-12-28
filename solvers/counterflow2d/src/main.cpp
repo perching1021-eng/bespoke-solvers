@@ -128,6 +128,13 @@ int main(int argc, char** argv) {
     num.elements = c.number("elements") != 0;
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
 
+    if (block.rank == 0) {                     // which solver and which settings: the scorer compares them between runs (ADR-0010)
+      std::printf("COMMIT %s\nSETTINGS {", CF2D_COMMIT);
+      const char* comma = "";
+      for (const auto& [k, x] : c.v) { std::printf("%s\"%s\": \"%s\"", comma, k.c_str(), (k == "reactions" || k == "thermo" ? x.substr(x.rfind('/') + 1) : x).c_str()); comma = ", "; }
+      std::puts("}");
+    }
+
     const std::string out = c.text("out");
     const int every = int(c.number("report_every"));
     const double t0 = MPI_Wtime();
