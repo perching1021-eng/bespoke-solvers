@@ -33,7 +33,7 @@ struct Numerics {
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
   bool balance = true;                       // share the chemistry between ranks by measured cost
-  int scalar_block = 0;                      // scalars that go through the transport stages together; 0: all. Few: better use of cache, more messages
+  double scalar_cache = 1000;                // kB: as many scalars as fit go through the transport stages together; 0: all. Few: less memory traffic, more messages
   bool elements = false;                     // measure the error of each element's total (Solver::element_error)
 };
 
@@ -93,7 +93,8 @@ class Solver {
   const Problem prob_;
   const Numerics num_;
   const double dx_, dy_;
-  const int n_, nq_, block_;                 // length of one field; number of scalars; how many go through the RKL2 stages together
+  const int n_, nq_;                         // length of one field; number of scalars
+  int block_;                                // how many scalars go through the RKL2 stages together, the same on all ranks
   balance::Share share_;
   Pressure poisson_;
   const Inflow fuel_, air_, back_;

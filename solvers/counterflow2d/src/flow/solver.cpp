@@ -17,8 +17,11 @@ Solver::Inflow Solver::inflow(const Stream& s) const {
 
 Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const Problem& prob, const Numerics& num)
     : gas(m, inert, prob.pressure), b_(b), chem_(m), prob_(prob), num_(num), dx_(prob.lx / b.gnx), dy_(prob.ly / b.gny), n_(b.size()),
-      nq_(gas.species), block_(num.scalar_block > 0 ? std::min(num.scalar_block, nq_) : nq_), share_(b.comm), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
+      nq_(gas.species), share_(b.comm), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
   const int cells = b.nx * b.ny;
+  const double fields = 8;                   // that advance_scalars reads or writes per scalar
+  block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(double) * n_)), 1, nq_) : nq_;
+  MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
   y_.resize(size_t(cells) * (nq_ + 1));
   src_.resize(y_.size());
   y_ref_.resize(y_.size());

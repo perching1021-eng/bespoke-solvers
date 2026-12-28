@@ -126,7 +126,7 @@ int main(int argc, char** argv) {
     num.keep_rate = c.number("keep_rate");
     num.balance = c.number("balance") != 0;
     num.elements = c.number("elements") != 0;
-    num.scalar_block = int(c.number("scalar_block"));
+    num.scalar_cache = c.number("scalar_cache");
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
 
     if (block.rank == 0) {                     // which solver and which settings: the scorer compares them between runs (ADR-0010)

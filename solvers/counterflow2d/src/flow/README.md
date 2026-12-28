@@ -44,8 +44,12 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 [1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
 
 ## Performance notes
-Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
-the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean.
+**Scalars in cache.** On 200x80 the 53 species and their stages are far larger than a core's cache, so one stage after another is limited by memory. `advance_scalars` therefore takes a few scalars at a time
+through all stages: as many as fit into `scalar_cache` kB, with 8 fields each. The results do not change, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
+per rank all scalars fit, and there is one exchange per stage as before. Measurements: record `o031-transport`.
+
+The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
+the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean; `properties` is the time for $T$, $\rho$, $\mu$, $\alpha$ and the expansion rate.
 With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case and 40 % with GRI; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
 
 ## Tests
