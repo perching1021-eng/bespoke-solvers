@@ -1,6 +1,6 @@
 _Updated: 2026-12-28 15:02 UTC_
 
-## Now (15:10 UTC 28 Dec): counterflow2d, first day
+## Now (15:02 UTC 28 Dec): counterflow2d, first day
 - **O-021 (case facts, cost split), claimed.** Branch `aniruddh/O-021-counterflow2d-facts`: README facts, spec snapshot, run kit. No PR yet; it waits for the GRI run.
   - Done: one reaction (lab-4 job 600; 21 s for the full 0.5 s; chemistry 40 % in the first window, 53-63 % later). TDAC (lab-2 job 602; 1765 s; chemistry
     92-99 %; 2.9 s per step at the peak, 0.34 s when settled).
