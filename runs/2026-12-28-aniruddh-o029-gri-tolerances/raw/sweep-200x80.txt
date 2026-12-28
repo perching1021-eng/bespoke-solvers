@@ -1,0 +1,15 @@
+x-J2.log CHEMISTRY cells integrated 11.7 %; steps per integrated cell 1.24, rejected 0.00 END steps 3367 ranks 4 (4 x 1) wall 159.531 s; slowest rank: chemistry 72.981 scalars 76.444 momentum 3.408 pr
+x-J4.log CHEMISTRY cells integrated 11.7 %; steps per integrated cell 1.05, rejected 0.00 END steps 3367 ranks 4 (4 x 1) wall 162.524 s; slowest rank: chemistry 87.149 scalars 62.214 momentum 3.397 pr
+x-K2.log CHEMISTRY cells integrated 10.4 %; steps per integrated cell 1.23, rejected 0.03 END steps 3367 ranks 4 (4 x 1) wall 1225.531 s; slowest rank: chemistry 163.016 scalars 243.499 momentum 143.6
+x-N4.log CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01 END steps 3367 ranks 4 (4 x 1) wall 469.876 s; slowest rank: chemistry 126.381 scalars 139.309 momentum 37.985
+END steps 3981 ranks 4 (4 x 1) wall 1065.666 s; slowest rank: chemistry 582.547 scalars 406.967 momentum 24.962 pressure
+END steps 7176 ranks 4 (4 x 1) wall 276.413 s; slowest rank: chemistry 93.137 scalars 101.097 moment
+reference ../omass/tk200-s2
+  ../omass/G200 0.02 T 7.9e-04 max OH 3.9e-03 | 0.05 T 2.4e-04 max OH 1.7e-03 | 0.1 T 8.7e-05 max OH 5.9e-04 | 0.2 T 1.2e-05 max OH 6.9e-05 | 0.3 T 1.3e-06 max OH 9.4e-06 | 0.5 T 5.5e-07 max CO 3.8e-06
+  ../o029/x-J2 0.02 T 7.9e-04 max OH 3.9e-03 | 0.05 T 2.4e-04 max OH 1.8e-03 | 0.1 T 8.0e-05 max OH 6.7e-04 | 0.2 T 4.7e-05 max OH 3.9e-04 | 0.3 T 4.4e-05 max OH 3.8e-04 | 0.5 T 3.4e-05 max OH 2.3e-04
+  ../o029/x-J4 0.02 T 7.9e-04 max OH 3.2e-03 | 0.05 T 2.5e-04 max OH 1.6e-03 | 0.1 T 7.8e-05 max OH 6.8e-04 | 0.2 T 4.8e-05 max OH 4.0e-04 | 0.3 T 4.3e-05 max OH 4.1e-04 | 0.5 T 3.3e-05 max OH 2.2e-04
+reference ../omass/G200
+  ../o029/x-J2 0.02 T 4.3e-06 max CO2 1.7e-04 | 0.05 T 9.9e-06 max OH 2.0e-04 | 0.1 T 5.0e-05 max OH 2.6e-04 | 0.2 T 5.2e-05 max OH 3.7e-04 | 0.3 T 4.4e-05 max OH 3.7e-04 | 0.5 T 3.4e-05 max OH 2.3e-04
+  ../o029/x-J4 0.02 T 1.1e-05 max CO 2.2e-03 | 0.05 T 1.9e-05 max CO 1.1e-03 | 0.1 T 4.7e-05 max OH 3.2e-04 | 0.2 T 5.3e-05 max OH 3.8e-04 | 0.3 T 4.3e-05 max OH 4.0e-04 | 0.5 T 3.3e-05 max OH 2.2e-04
+  ../o029/x-N4 0.02 T 1.5e-05 max CO 1.0e-03 | 0.05 T 7.2e-06 max CO 1.1e-04 | 0.1 T 2.7e-05 max CO 1.4e-04 | 0.2 T 3.8e-05 max OH 2.6e-04 | 0.3 T 3.1e-05 max CO 2.0e-04 | 0.5 T 2.1e-05 max OH 1.2e-04
+  ../o029/x-K2 0.02 T 2.8e-05 max CO 1.7e-03 | 0.05 T 1.1e-05 max CO 2.4e-04 | 0.1 T 2.9e-05 max OH 1.6e-04 | 0.2 T 6.5e-05 max CO 3.5e-04 | 0.3 T 3.5e-05 max CO 1.7e-04 | 0.5 T 2.1e-05 max OH 1.2e-04

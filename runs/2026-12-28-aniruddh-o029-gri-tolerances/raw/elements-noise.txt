@@ -1,0 +1,74 @@
+ELEMENTS
+LARGEST error of an element's total over all steps, over the mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s;
+LARGEST error of an element's total over all steps, over the mass of the gas: AR 0.00e+00 at 0 s; C -3.37e-04 at 0.008973 s; H -1.13e-04 at 0.008973 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s;
+CHEMISTRY cells integrated 11.7 %; steps per integrated cell 1.05, rejected 0.00, idle lanes 1.2 %; 25.71 us per cell step; kernel 45.5 s on the slowest rank, 1.07 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 115.957 s; slowest rank: chemistry 56.659 scalars 49.467 momentum 1.914 pressure 4.923; output 1.718; per step: stages 11.0 iterations 7.9; largest mass error 1.70e
+100 nowa 0.1: OH 2.0e-05 heat 3.2e-05 peak 3.2e-06 flame 1.0e-05|0.2: OH 1.8e-06 heat 5.0e-07 peak 2.0e-07 flame 2.8e-06|0.3: OH 5.0e-06 heat 7.8e-06 peak 8.7e-07 flame 4.8e-06|0.5: OH 4.6e-06 heat 6.4e-07 peak 4.1e-07 flame 1.0e-05
+100 offa 0.1: OH 1.5e-04 heat 2.4e-04 peak 4.4e-05 flame 9.3e-06|0.2: OH 2.5e-04 heat 3.2e-05 peak 2.1e-05 flame 9.1e-05|0.3: OH 2.6e-04 heat 6.8e-05 peak 2.7e-05 flame 2.0e-04|0.5: OH 9.1e-05 heat 2.2e-05 peak 1.1e-05 flame 1.6e-04
+100 off7a 0.1: OH 3.5e-04 heat 3.8e-04 peak 1.2e-04 flame 2.4e-04|0.2: OH 4.5e-04 heat 2.0e-04 peak 4.3e-05 flame 1.4e-04|0.3: OH 4.7e-04 heat 9.5e-05 peak 5.5e-05 flame 6.4e-04|0.5: OH 3.8e-04 heat 1.0e-04 peak 3.1e-05 flame 6.8e-04
+100 k8a 0.1: OH 1.4e-04 heat 2.6e-04 peak 3.9e-05 flame 1.3e-05|0.2: OH 2.4e-05 heat 3.2e-06 peak 3.8e-06 flame 8.7e-06|0.3: OH 9.4e-06 heat 1.4e-06 peak 3.7e-07 flame 1.2e-05|0.5: OH 5.0e-06 heat 1.3e-06 peak 3.2e-07 flame 2.4e-07
+100 k7a 0.1: OH 3.0e-04 heat 3.8e-04 peak 1.1e-04 flame 2.3e-04|0.2: OH 3.9e-05 heat 7.1e-06 peak 4.2e-06 flame 3.9e-05|0.3: OH 1.1e-05 heat 1.1e-06 peak 5.4e-07 flame 2.9e-05|0.5: OH 4.4e-06 heat 1.6e-06 peak 3.0e-07 flame 1.2e-06
+200 h0a 0.1: OH 6.0e-06 heat 1.9e-06 peak 1.2e-06 flame 7.6e-06|0.2: CO 5.8e-06 heat 4.7e-06 peak 9.8e-07 flame 3.7e-06|0.3: CO 1.0e-05 heat 1.2e-05 peak 1.2e-06 flame 1.0e-05|0.5: OH 4.6e-06 heat 1.8e-06 peak 4.6e-07 flame 8.7e-06
+200 hoff8a 0.1: CO 1.4e-04 heat 1.7e-04 peak 1.9e-05 flame 4.1e-05|0.2: OH 2.8e-04 heat 1.2e-04 peak 2.7e-05 flame 1.3e-04|0.3: CO 2.0e-04 heat 9.4e-05 peak 1.9e-05 flame 2.3e-04|0.5: CO 1.2e-04 heat 5.3e-05 peak 1.5e-05 flame 1.9e-04
+200 hoff7a 0.1: OH 3.2e-04 heat 1.9e-04 peak 2.5e-05 flame 3.9e-05|0.2: OH 3.9e-04 heat 1.8e-04 peak 3.8e-05 flame 2.2e-04|0.3: OH 4.3e-04 heat 1.5e-04 peak 2.7e-05 flame 4.7e-04|0.5: OH 2.8e-04 heat 1.2e-04 peak 2.3e-05 flame 4.7e-04
+200 hk7a 
+200 h7s2a 0.1: OH 3.8e-05 heat 1.4e-05 peak 7.3e-06 flame 2.2e-05|0.2: CO 2.2e-04 heat 1.0e-04 peak 2.6e-05 flame 1.2e-04|0.3: CO 2.5e-04 heat 6.9e-05 peak 1.8e-05 flame 2.4e-04|0.5: CO 2.6e-04 heat 7.7e-05 peak 3.9e-06 flame 2.4e-04
+200 el200 0.1: OH 3.2e-04 heat 1.9e-04 peak 2.5e-05 flame 3.9e-05|0.2: OH 4.2e-04 heat 2.0e-04 peak 3.2e-05 flame 2.4e-04|0.3: OH 3.8e-04 heat 8.3e-05 peak 2.0e-05 flame 3.4e-04|0.5: OH 2.6e-04 heat 7.8e-05 peak 2.5e-05 flame 4.8e-04
+NOISE
+== h0
+0.1 CH2CHO max 2.3e-10 at cell (46,64); rms 5.9e-12; ce
+0.1 OH max 3.3e-12 at cell (18,1); rms 9.2e-14; cells a
+0.1 T max 6.2e-12 at cell (22,75); rms 9.9e-14; cells a
+0.2 CH2CHO max 2.5e-06 at cell (42,119); rms 3.8e-08; c
+0.2 OH max 1.1e-08 at cell (42,119); rms 3.4e-10; cells
+0.2 T max 5.5e-09 at cell (43,69); rms 1.8e-10; cells a
+0.5 CH2CHO max 1.7e-02 at cell (52,70); rms 1.6e-03; ce
+0.5 OH max 4.9e-05 at cell (11,71); rms 2.3e-06; cells 
+0.5 T max 1.5e-06 at cell (20,35); rms 1.3e-07; cells a
+== hoff8
+0.1 CH2CHO max 3.4e-09 at cell (57,34); rms 2.2e-10; ce
+0.1 OH max 9.1e-09 at cell (47,79); rms 2.1e-10; cells 
+0.1 T max 7.2e-09 at cell (49,79); rms 1.4e-10; cells a
+0.2 CH2CHO max 4.0e-01 at cell (69,78); rms 2.3e-02; ce
+0.2 OH max 1.1e-03 at cell (15,127); rms 6.9e-05; cells
+0.2 T max 2.0e-05 at cell (18,121); rms 2.3e-06; cells 
+0.5 CH2CHO max 3.1e-01 at cell (77,78); rms 2.5e-02; ce
+0.5 OH max 1.3e-03 at cell (16,55); rms 5.7e-05; cells 
+0.5 T max 3.3e-05 at cell (18,107); rms 3.0e-06; cells 
+== hoff7
+0.1 CH2CHO max 6.6e-08 at cell (67,142); rms 1.9e-09; c
+0.1 OH max 1.7e-08 at cell (48,101); rms 4.9e-10; cells
+0.1 T max 1.1e-08 at cell (47,69); rms 3.3e-10; cells a
+0.2 CH2CHO max 1.9e-01 at cell (85,72); rms 2.0e-02; ce
+0.2 OH max 2.4e-03 at cell (15,85); rms 1.6e-04; cells 
+0.2 T max 2.9e-05 at cell (22,159); rms 2.9e-06; cells 
+0.5 CH2CHO max 2.0e-01 at cell (70,86); rms 2.4e-02; ce
+0.5 OH max 2.7e-03 at cell (16,145); rms 1.6e-04; cells
+0.5 T max 6.8e-05 at cell (19,67); rms 9.8e-06; cells a
+== off
+0.1 CH2CHO max 1.4e-06 at cell (25,22); rms 4.5e-08; ce
+0.1 OH max 3.1e-11 at cell (21,20); rms 1.1e-12; cells 
+0.1 T max 6.2e-12 at cell (45,23); rms 2.5e-13; cells a
+0.2 CH2CHO max 2.4e-01 at cell (37,17); rms 2.3e-02; ce
+0.2 OH max 1.6e-03 at cell (58,28); rms 1.0e-04; cells 
+0.2 T max 3.9e-05 at cell (59,17); rms 3.7e-06; cells a
+0.5 CH2CHO max 3.3e-01 at cell (37,3); rms 2.3e-02; cel
+0.5 OH max 2.4e-03 at cell (58,16); rms 7.6e-05; cells 
+0.5 T max 5.6e-05 at cell (59,9); rms 4.5e-06; cells ab
+== off7
+0.1 CH2CHO max 1.6e-06 at cell (23,11); rms 4.5e-08; ce
+0.1 OH max 4.5e-10 at cell (22,28); rms 1.8e-11; cells 
+0.1 T max 6.8e-12 at cell (17,10); rms 5.3e-13; cells a
+0.2 CH2CHO max 1.3e-01 at cell (39,29); rms 1.2e-02; ce
+0.2 OH max 2.2e-03 at cell (57,28); rms 1.7e-04; cells 
+0.2 T max 3.9e-05 at cell (59,30); rms 4.4e-06; cells a
+0.5 CH2CHO max 8.7e-01 at cell (32,20); rms 9.4e-02; ce
+0.5 OH max 3.0e-03 at cell (57,17); rms 2.4e-04; cells 
+0.5 T max 1.0e-04 at cell (55,13); rms 1.3e-05; cells a
+== 1 rank against 4 ranks
+0.1 OH max 6.0e-08 at cell (41,87); rms 4.0e-09; cells 
+0.1 T max 4.5e-08 at cell (43,87); rms 1.3e-09; cells a
+0.2 OH max 2.9e-03 at cell (15,49); rms 1.7e-04; cells 
+0.2 T max 4.3e-05 at cell (18,71); rms 3.3e-06; cells a
+0.5 OH max 3.6e-03 at cell (16,25); rms 2.0e-04; cells 
+0.5 T max 8.4e-05 at cell (20,31); rms 1.3e-05; cells a

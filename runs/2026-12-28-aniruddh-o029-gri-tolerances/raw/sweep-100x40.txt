@@ -1,0 +1,19 @@
+
+w-E2 CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.93, rejected 0.05, idle lan END steps 1692 ranks 1 (1 x 1) wall 114.675 s; slowest rank:
+w-I2 CHEMISTRY cells integrated 12.3 %; steps per integrated cell 2.59, rejected 0.11, idle lan END steps 1692 ranks 1 (1 x 1) wall 72.807 s; slowest rank: 
+w-J2 CHEMISTRY cells integrated 16.1 %; steps per integrated cell 1.48, rejected 0.02, idle lan END steps 1692 ranks 1 (1 x 1) wall 39.109 s; slowest rank: 
+w-K2 CHEMISTRY cells integrated 16.3 %; steps per integrated cell 1.47, rejected 0.10, idle lan END steps 1692 ranks 1 (1 x 1) wall 55.116 s; slowest rank: 
+w-L2 CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.96, rejected 0.07, idle lan END steps 1692 ranks 1 (1 x 1) wall 61.821 s; slowest rank: 
+w-M2 CHEMISTRY cells integrated 21.3 %; steps per integrated cell 2.23, rejected 0.08, idle lan END steps 1692 ranks 1 (1 x 1) wall 93.749 s; slowest rank: 
+w-N4 CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.37, rejected 0.04, idle lan END steps 1692 ranks 1 (1 x 1) wall 58.177 s; slowest rank: 
+w-O2 CHEMISTRY cells integrated 40.4 %; steps per integrated cell 4.12, rejected 0.08, idle lan END steps 1692 ranks 1 (1 x 1) wall 254.371 s; slowest rank:
+reference ../omass/tk-s1
+  ../o029/w-E2 0.02 T 3.5e-06 max CO2 1.1e-04 | 0.05 T 5.3e-06 max OH 1.1e-04 | 0.1 T 2.8e-05 max OH 7.5e-05 | 0.2 T 3.3e-05 max OH 2.5e-04 | 0.3 T 2.8e-05 max OH 2.3e-04 | 0.5 T 1.3e-05 max OH 6.9e-05
+  ../o029/w-I2 0.02 T 3.5e-06 max CO2 1.1e-04 | 0.05 T 7.3e-06 max Ux 4.8e-04 | 0.1 T 6.2e-05 max OH 3.5e-04 | 0.2 T 1.0e-04 max OH 8.6e-04 | 0.3 T 6.9e-05 max OH 6.2e-04 | 0.5 T 3.0e-05 max OH 2.4e-04
+  ../o029/w-J2 0.02 T 1.1e-05 max OH 5.5e-04 | 0.05 T 1.0e-05 max CO 3.0e-04 | 0.1 T 6.2e-05 max CO 1.7e-04 | 0.2 T 6.1e-05 max OH 4.1e-04 | 0.3 T 4.4e-05 max OH 4.5e-04 | 0.5 T 2.7e-05 max OH 2.9e-04
+  ../o029/w-K2 0.02 T 2.4e-05 max OH 2.6e-03 | 0.05 T 1.0e-05 max OH 5.4e-04 | 0.1 T 6.8e-05 max OH 2.4e-04 | 0.2 T 4.6e-05 max OH 1.9e-04 | 0.3 T 2.2e-05 max OH 1.1e-04 | 0.5 T 1.2e-05 max OH 1.3e-04
+  ../o029/w-L2 0.02 T 6.3e-06 max OH 4.7e-04 | 0.05 T 5.5e-06 max Ux 4.3e-04 | 0.1 T 6.1e-05 max OH 2.4e-04 | 0.2 T 7.4e-05 max OH 3.8e-04 | 0.3 T 4.3e-05 max OH 2.6e-04 | 0.5 T 3.1e-05 max OH 1.9e-04
+  ../o029/w-M2 0.02 T 1.8e-06 max CO 5.9e-05 | 0.05 T 3.3e-06 max OH 3.5e-05 | 0.1 T 2.2e-05 max OH 5.2e-05 | 0.2 T 2.3e-05 max OH 1.4e-04 | 0.3 T 1.9e-05 max OH 1.3e-04 | 0.5 T 7.9e-06 max OH 6.6e-05
+  ../o029/w-N4 0.02 T 2.1e-05 max CO 7.1e-04 | 0.05 T 1.1e-05 max OH 2.8e-04 | 0.1 T 5.8e-05 max OH 1.4e-04 | 0.2 T 4.6e-05 max OH 2.8e-04 | 0.3 T 3.3e-05 max OH 2.8e-04 | 0.5 T 1.3e-05 max OH 7.1e-05
+  ../o029/w-O2 0.02 T 1.6e-07 max CO 9.8e-06 | 0.05 T 6.3e-07 max CO 7.4e-06 | 0.1 T 5.0e-06 max OH 1.3e-05 | 0.2 T 9.9e-07 max OH 2.9e-06 | 0.3 T 5.9e-07 max OH 2.8e-06 | 0.5 T 5.3e-07 max OH 3.0e-06
+  ../omass/sw-E 0.02 T 2.1e-05 max CO 7.1e-04 | 0.05 T 1.1e-05 max OH 2.8e-04 | 0.1 T 5.8e-05 max OH 1.4e-04 | 0.2 T 4.4e-05 max OH 2.5e-04 | 0.3 T 3.2e-05 max OH 2.7e-04 | 0.5 T 1.3e-05 max OH 8.6e-05

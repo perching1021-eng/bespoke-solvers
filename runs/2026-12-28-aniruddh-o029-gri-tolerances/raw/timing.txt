@@ -1,0 +1,35 @@
+# lab-2, exclusive slot. a: 100x40, 1 rank; b: 200x80, 4 ranks. now 1e-3,1e-10; N4 1e-2,1e-8; J4 1e-2,1e-7; J2 the same with two stages; E2 1e-2,1e-8 with two stages. now0, J40: keep_rate 0
+# job 650
+a1-E2 integrated 19.2 % cell 1.94,  wall 29.293 chemistry 24.061 scalars 4.447 momentum 0.188 pressure 0.591 
+a1-J2 integrated 16.1 % cell 1.48,  wall 20.699 chemistry 15.422 scalars 4.475 momentum 0.189 pressure 0.607 
+a1-J4 integrated 16.0 % cell 1.16,  wall 23.597 chemistry 18.320 scalars 4.473 momentum 0.193 pressure 0.605 
+a1-N4 integrated 19.2 % cell 1.37,  wall 34.161 chemistry 28.923 scalars 4.448 momentum 0.189 pressure 0.594 
+a1-now integrated 40.3 % cell 2.42,  wall 96.218 chemistry 90.992 scalars 4.470 momentum 0.194 pressure 0.556 
+a2-E2 integrated 19.2 % cell 1.94,  wall 28.841 chemistry 23.572 scalars 4.483 momentum 0.189 pressure 0.591 
+a2-J2 integrated 16.1 % cell 1.48,  wall 20.816 chemistry 15.559 scalars 4.459 momentum 0.193 pressure 0.598 
+a2-J4 integrated 16.0 % cell 1.16,  wall 23.586 chemistry 18.312 scalars 4.473 momentum 0.195 pressure 0.600 
+a2-N4 integrated 19.2 % cell 1.37,  wall 31.092 chemistry 25.834 scalars 4.468 momentum 0.191 pressure 0.593 
+a2-now integrated 40.3 % cell 2.42,  wall 96.430 chemistry 91.159 scalars 4.510 momentum 0.195 pressure 0.559 
+a3-E2 integrated 19.2 % cell 1.94,  wall 29.029 chemistry 23.696 scalars 4.540 momentum 0.193 pressure 0.594 
+a3-J2 integrated 16.1 % cell 1.48,  wall 25.811 chemistry 20.472 scalars 4.534 momentum 0.194 pressure 0.605 
+a3-J4 integrated 16.0 % cell 1.16,  wall 27.096 chemistry 21.857 scalars 4.442 momentum 0.194 pressure 0.596 
+a3-N4 integrated 19.2 % cell 1.37,  wall 30.952 chemistry 25.725 scalars 4.435 momentum 0.188 pressure 0.598 
+a3-now integrated 40.3 % cell 2.42,  wall 98.409 chemistry 93.160 scalars 4.495 momentum 0.193 pressure 0.553 
+b-E2 integrated 13.8 % cell 1.50,  wall 79.599 chemistry 35.185 scalars 41.512 momentum 1.075 pressure 2.253 
+b-J2 integrated 11.7 % cell 1.24,  wall 71.634 chemistry 27.063 scalars 41.636 momentum 1.074 pressure 2.205 
+b-J4 integrated 11.7 % cell 1.05,  wall 76.889 chemistry 32.386 scalars 41.551 momentum 1.033 pressure 2.234 
+b-N4 integrated 13.8 % cell 1.17,  wall 85.721 chemistry 40.967 scalars 41.977 momentum 1.059 pressure 2.265 
+b-now integrated 33.2 % cell 1.70,  wall 168.757 chemistry 123.517 scalars 42.673 momentum 1.116 pressure 2.346 
+# job 6505
+a-J40 integrated 100.0 % cell 1.02,  wall 98.491 chemistry 93.348 scalars 4.563 
+a-now0 integrated 100.0 % cell 1.57,  wall 149.905 chemistry 144.740 scalars 4.584 
+b2-J2 integrated 11.7 % cell 1.24,  wall 71.483 chemistry 27.232 scalars 41.333 
+b2-J4 integrated 11.7 % cell 1.05,  wall 76.871 chemistry 32.389 scalars 41.468 
+b2-N4 integrated 13.8 % cell 1.17,  wall 88.202 chemistry 43.553 scalars 44.358 
+b2-now integrated 33.2 % cell 1.70,  wall 169.312 chemistry 124.531 scalars 42.758 
+b3-J2 integrated 11.7 % cell 1.24,  wall 71.644 chemistry 27.135 scalars 41.600 
+b3-J4 integrated 11.7 % cell 1.05,  wall 79.770 chemistry 35.298 scalars 42.491 
+b3-N4 integrated 13.8 % cell 1.17,  wall 87.437 chemistry 42.586 scalars 43.131 
+b3-now integrated 33.2 % cell 1.70,  wall 169.761 chemistry 124.944 scalars 42.051 
+b-J40 integrated 100.0 % cell 1.01,  wall 255.834 chemistry 209.492 scalars 49.247 
+b-now0 integrated 100.0 % cell 1.23,  wall 306.513 chemistry 261.204 scalars 46.911 
