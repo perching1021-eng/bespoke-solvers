@@ -55,6 +55,27 @@ void pressure() {
   check(it < 60, "pressure: iterations to 1e-11", it);
 }
 
+// All the work starts on rank 0. Afterwards no rank has much more than its share, and every row comes back changed once.
+void sharing() {
+  int ranks;
+  MPI_Comm_size(MPI_COMM_WORLD, &ranks);
+  const int n = world_rank ? 3 : 1000;
+  std::vector<double> cost(n), row(2 * n);
+  for (int k = 0; k < n; ++k) { cost[k] = world_rank ? 0.1 : 1 + k % 7; row[2 * k] = 1000 * world_rank + k; row[2 * k + 1] = cost[k]; }
+  balance::Share s(MPI_COMM_WORLD);
+  const int keep = s.plan(cost);
+  std::vector<double> guest(2 * s.guests());
+  s.out(row.data(), guest.data(), 2);
+  double load = 0, total, wrong = 0;
+  for (int k = 0; k < keep; ++k) { load += row[2 * k + 1]; row[2 * k] += 0.5; }
+  for (int k = 0; k < s.guests(); ++k) { load += guest[2 * k + 1]; guest[2 * k] += 0.5; }
+  s.back(guest.data(), row.data(), 2);
+  for (int k = 0; k < n; ++k) wrong += row[2 * k] != 1000 * world_rank + k + 0.5;
+  MPI_Allreduce(&load, &total, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+  check(all_max(wrong) == 0, "sharing: rows that did not come back right", all_max(wrong));
+  check(all_max(load) < 1.05 * total / ranks, "sharing: largest load over the mean", all_max(load) * ranks / total);
+}
+
 flow::Problem flame(const chemistry::Mechanism& m) {
   flow::Problem p;
   for (flow::Stream* s : {&p.fuel, &p.air, &p.outlet}) s->mass_fraction.assign(m.species.size(), 0);
@@ -73,6 +94,7 @@ int main(int argc, char** argv) {
   MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
   if (argc != 2) grid::fatal("usage: test_flow DATA_DIR");
   pressure();
+  sharing();
   {
     const std::string data = argv[1];
     const chemistry::Mechanism m = chemistry::read_openfoam(data + "/one-reaction/reactions", data + "/one-reaction/thermo");
