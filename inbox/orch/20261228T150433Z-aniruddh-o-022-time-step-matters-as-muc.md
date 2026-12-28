@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022: time step matters as much as the mesh; reference must converge in both
 sent: 2026-12-28 15:04 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 15:24 UTC
 ---
 
 O-022, first coarse results (stock `reactingFoam`, one reaction, full 0.5 s, on host6). These are accuracy runs only, with no timing claim. I will put them in a run record together with the time-step series that is running now.
