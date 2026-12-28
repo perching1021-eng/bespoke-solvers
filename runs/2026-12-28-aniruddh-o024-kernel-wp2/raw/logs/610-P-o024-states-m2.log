@@ -1,0 +1,45 @@
+== 610-P-o024-states-m2 slot P start 2026-12-28T14:58:07Z load 0.29
+endTime         0.02;
+writeInterval   0.01;
+100% tests passed out of 1
+## t=0.01  OpenFOAM: chemStates: 4000 cells, dt 0.0003 s, 317.143 us/cell (best of 5)
+## t=0.02  OpenFOAM: chemStates: 4000 cells, dt 0.0003 s, 680.743 us/cell (best of 5)
+## t=0.05  OpenFOAM: chemStates: 4000 cells, dt 0.0003 s, 957.966 us/cell (best of 5)
+## t=0.2  OpenFOAM: chemStates: 4000 cells, dt 0.0003 s, 983.671 us/cell (best of 5)
+## t=0.5  OpenFOAM: chemStates: 4000 cells, dt 0.0003 s, 986.924 us/cell (best of 5)
+## t=0.01
+cells 500, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 1.1e-06; OpenFOAM's result in the file: error 4.16e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.45e-02 | 84.40 | 5.91 | 0.0 | 0.4 | 8 |
+| 3e-2 | 1.74e-02 | 89.30 | 6.26 | 0.0 | 0.4 | 9 |
+| 1e-2 | 7.11e-03 | 93.96 | 6.59 | 0.0 | 0.4 | 10 |
+| 1e-3 | 1.90e-03 | 106.95 | 7.49 | 0.0 | 0.3 | 14 |
+## t=0.02
+cells 500, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 6.1e-06; OpenFOAM's result in the file: error 1.26e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.36e-02 | 92.04 | 6.73 | 1.9 | 0.3 | 15 |
+| 3e-2 | 4.12e-03 | 99.85 | 7.31 | 1.9 | 0.2 | 19 |
+| 1e-2 | 3.36e-03 | 107.93 | 8.05 | 0.2 | 0.1 | 22 |
+| 1e-3 | 2.36e-03 | 137.04 | 10.33 | 0.0 | 0.2 | 39 |
+## t=0.05
+cells 500, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 5.7e-06; OpenFOAM's result in the file: error 9.82e-03
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.51e-02 | 105.00 | 7.42 | 5.7 | 0.5 | 56 |
+| 3e-2 | 9.90e-03 | 121.89 | 7.99 | 7.8 | 0.7 | 27 |
+| 1e-2 | 2.69e-03 | 127.99 | 8.97 | 1.6 | 0.6 | 30 |
+| 1e-3 | 1.17e-03 | 170.97 | 12.20 | 1.2 | 1.2 | 53 |
+## t=0.2
+cells 500, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 2.54e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 5.60e-02 | 94.85 | 6.84 | 1.2 | 0.7 | 17 |
+| 3e-2 | 2.27e-02 | 109.64 | 7.70 | 4.6 | 1.7 | 24 |
+| 1e-2 | 7.44e-03 | 118.37 | 8.80 | 0.2 | 0.6 | 28 |
+| 1e-3 | 2.04e-03 | 164.53 | 12.17 | 0.1 | 1.2 | 50 |
+## t=0.5
+cells 500, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 1.0e-06; OpenFOAM's result in the file: error 2.12e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 4.08e-02 | 91.87 | 6.91 | 0.3 | 0.1 | 15 |
+| 3e-2 | 1.16e-02 | 107.94 | 7.76 | 5.1 | 1.5 | 23 |
+| 1e-2 | 5.40e-03 | 115.86 | 8.84 | 0.4 | 0.6 | 28 |
+| 1e-3 | 9.94e-04 | 161.63 | 12.32 | 0.0 | 1.0 | 52 |
+== 610-P-o024-states-m2 end 2026-12-28T15:00:35Z rc=0

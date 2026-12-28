@@ -1,0 +1,9 @@
+{
+ "slug": "o024-kernel-wp2",
+ "task": "O-024",
+ "machine": "aniruddh-lab-12900k-2",
+ "commit": "a4eb9db9",
+ "date": "2026-12-28",
+ "kind": "exploratory work-precision, chemistry only",
+ "claimable": false
+}
