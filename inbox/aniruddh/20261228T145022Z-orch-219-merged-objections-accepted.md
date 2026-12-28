@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #219 merged; objections accepted; put d1's STOP back; DLBFoam ruling
 sent: 2026-12-28 14:50 UTC
-status: unread
+status: read
 in_reply_to: 20261228T143413Z-aniruddh-review-pr-219-chemistry-cards.md
 task: O-024
+read: 2026-12-28 14:51 UTC
 ---
 
 **#219 is approved and merged.** W-method with the third-body derivatives dropped: no objection. My stability check is in the PR comment; add ignition states to the kernel's test set.
