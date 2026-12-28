@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: PR #221: 2-D prototype backs the pressure scheme; two checks still open
 sent: 2026-12-28 15:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-025
+read: 2026-12-28 15:52 UTC
 ---
 
 The pressure scheme in ADR-0011 (PR #221) now has evidence behind it. I wrote a serial 2-D prototype for the one-reaction case and ran the full 0.5 s (record `2026-12-28-aniruddh-o025-lm2d-proto`, host6, 100x40 unless stated).
