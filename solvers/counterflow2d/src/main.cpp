@@ -122,6 +122,7 @@ int main(int argc, char** argv) {
     num.change = c.number("change");
     num.pressure_tol = c.number("pressure_tol");
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t")};
+    num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
     num.balance = c.number("balance") != 0;
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
@@ -131,10 +132,12 @@ int main(int argc, char** argv) {
     const double t0 = MPI_Wtime();
     double output = 0;
     long stages = 0, iterations = 0;
+    double mass_worst = 0, mass_when = 0;
     for (const double stop : c.list("snapshots")) {
       while (s.t < stop - 1e-12) {
         const flow::Report& r = s.step(stop);
         stages += r.stages;
+        if (std::fabs(r.mass_error) > mass_worst) { mass_worst = std::fabs(r.mass_error); mass_when = s.t; }
         iterations += r.iterations;
         if (block.rank == 0 && (s.steps % every == 0 || s.t >= stop - 1e-12))
           std::printf("%ld t %.6g dt %.3g Tmax %.2f heat %.3f mass-err %.2e stages %d its %d chem %.0f s\n", s.steps, s.t, r.dt, r.t_max, r.heat, r.mass_error, r.stages, r.iterations, s.seconds.chemistry);
@@ -157,8 +160,8 @@ int main(int argc, char** argv) {
       std::printf("CHEMISTRY cells integrated %.1f %%; steps per integrated cell %.2f, rejected %.2f, idle lanes %.1f %%; %.2f us per cell step; kernel %.1f s on the slowest rank, %.2f times the mean\n",
                   100. * w[1] / w[0], double(w[2]) / w[1], double(w[3]) / w[1], 100. * (1 - double(w[2] + w[3]) / w[4]), 1e6 * busy / (w[2] + w[3]), slow, slow * block.ranks / busy);
     if (block.rank == 0)
-      std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f\n",
-                  s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], output, double(stages) / s.steps, double(iterations) / s.steps);
+      std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f; largest mass error %.2e at %.4g s\n",
+                  s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], output, double(stages) / s.steps, double(iterations) / s.steps, mass_worst, mass_when);
   }
   MPI_Finalize();
 }
