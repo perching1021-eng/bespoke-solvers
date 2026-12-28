@@ -86,7 +86,7 @@ struct Integrator::Tables {
   std::vector<Exceptions> body;
   int rev = 0;                                           // number of reversible reactions = rows of 1/Kc
   std::vector<int> diag, row_of, col_of;                 // per slot, in the original numbering
-  std::vector<int> t_row_slot;                           // slot (T, j)
+  std::vector<int> t_row_slot, t_col_slot;               // slots (T, j) and (i, T)
   std::vector<int> order;                                // elimination position -> variable
   std::vector<int> row, piv;                             // slots of position k's row: [row[k], row[k+1]), diagonal at piv[k]
   std::vector<std::uint16_t> col;                        // per slot: elimination position of its column, ascending in a row
@@ -95,10 +95,11 @@ struct Integrator::Tables {
   explicit Tables(const Mechanism& m);
 
   struct Work {
-    std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j;              // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots
+    std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j, n, ct;       // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
   };
   Work work() const;
-  void rates(const Vec* y, Vec* f, Work& w, bool jac) const;
+  // p > 0: y is n, T at constant pressure p, and src (may be null) is added; p = 0: y is c, T at fixed density.
+  void rates(const Vec* y, Vec* f, Work& w, bool jac, double p = 0, const Vec* src = nullptr) const;
   void factor(Vec* a) const;
   void solve(const Vec* a, Vec* b) const;
 };
@@ -174,7 +175,7 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
     }
   }
   row.push_back(nnz);
-  for (int i = 0; i < neq; ++i) { diag.push_back(slot[i * neq + i]); t_row_slot.push_back(slot[n * neq + i]); }
+  for (int i = 0; i < neq; ++i) { diag.push_back(slot[i * neq + i]); t_row_slot.push_back(slot[n * neq + i]); t_col_slot.push_back(slot[i * neq + n]); }
   for (Rxn& q : rx)
     for (int k = 0; k < 7; ++k) {                         // k = 0: d/dT; k = 1..6: d/d(concentration of in[k - 1])
       q.jac[k] = static_cast<int>(jac_t.size());
@@ -188,12 +189,12 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
 Integrator::Tables::Work Integrator::Tables::work() const {
   Work w;
   w.g.resize(n); w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
-  w.k.resize(arr.size()); w.kc.resize(rev); w.m.resize(body.size()); w.j.resize(nnz);
+  w.k.resize(arr.size()); w.kc.resize(rev); w.m.resize(body.size()); w.j.resize(nnz); w.n.resize(n); w.ct.resize(n);
   LANES w.c[n][l] = 1.0;
   return w;
 }
 
-void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
+void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p, const Vec* src) const {
   const double lpr = std::log(kPstd / kR);
   Vec T, ti, lt, lp;                                     // T, 1/T, ln T, ln(Pstd/(R T))
   LANES {
@@ -221,7 +222,11 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
   }
   Vec total;
   LANES total[l] = 0.0;
-  for (int i = 0; i < n; ++i) LANES { w.c[i][l] = vmax(y[i][l], 0.0); total[l] += w.c[i][l]; }
+  for (int i = 0; i < n; ++i) LANES { w.n[i][l] = vmax(y[i][l], 0.0); total[l] += w.n[i][l]; }
+  Vec rho;                                               // 1 at fixed density, where y holds c = rho n already
+  LANES rho[l] = 1.0;
+  if (p > 0) LANES { rho[l] = p * ti[l] / (kR * total[l]); total[l] *= rho[l]; }
+  for (int i = 0; i < n; ++i) LANES w.c[i][l] = rho[l] * w.n[i][l];
   for (size_t b = 0; b < body.size(); ++b) {
     Vec M = total;
     for (int e = body[b].begin; e < body[b].end; ++e) LANES M[l] += exc[e].nu * w.c[exc[e].to][l];
@@ -289,11 +294,29 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
       for (int t = r.jac[v]; t < (v < 6 ? r.jac[v + 1] : end); ++t) LANES w.j[jac_t[t].to][l] += jac_t[t].nu * dq[v][l];
   }
 
-  // Energy: dT/dt = -T sum(h/RT omega) / sum(c cp/R)
+  if (p > 0) {                                           // from omega(c, T) to omega(rho n, T)/rho; rho's dependence on n is left out (W-method)
+    Vec ir;
+    LANES ir[l] = 1.0 / rho[l];
+    if (jac) {
+      for (int i = 0; i < n; ++i) LANES w.ct[i][l] = f[i][l];
+      for (int k = 0; k < nnz; ++k) {
+        const int i = row_of[k], j = col_of[k];
+        if (i < n && j < n) LANES w.ct[i][l] -= w.j[k][l] * w.c[j][l];
+      }
+      for (int i = 0; i < n; ++i) { const int k = t_col_slot[i]; LANES w.j[k][l] = (w.j[k][l] + w.ct[i][l] * ti[l]) * ir[l]; }
+    }
+    for (int i = 0; i < n; ++i) LANES f[i][l] *= ir[l];
+    if (src) for (int i = 0; i < n; ++i) LANES f[i][l] += src[i][l];
+  }
+
+  // Energy: dT/dt = (source/R - T sum(h/RT dn/dt)) / sum(n cp/R)
   Vec hw, cc, ic;
   LANES { hw[l] = 0.0; cc[l] = 0.0; }
-  for (int i = 0; i < n; ++i) LANES { hw[l] += w.h[i][l] * f[i][l]; cc[l] += w.c[i][l] * w.cp[i][l]; }
-  LANES { ic[l] = 1.0 / cc[l]; f[n][l] = -T[l] * hw[l] * ic[l]; }
+  for (int i = 0; i < n; ++i) LANES { hw[l] += w.h[i][l] * f[i][l]; cc[l] += w.n[i][l] * w.cp[i][l]; }
+  Vec sh;
+  LANES sh[l] = 0.0;
+  if (src) LANES sh[l] = src[n][l] / kR;
+  LANES { ic[l] = 1.0 / cc[l]; f[n][l] = (sh[l] - T[l] * hw[l]) * ic[l]; }
   if (!jac) return;
   for (int k = 0; k < nnz; ++k) {
     const int i = row_of[k], tgt = t_row_slot[col_of[k]];
@@ -303,7 +326,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
   LANES { cpw[l] = 0.0; cdc[l] = 0.0; }
   for (int i = 0; i < n; ++i) {
     LANES w.j[t_row_slot[i]][l] -= f[n][l] * ic[l] * w.cp[i][l];
-    LANES { cpw[l] += w.cp[i][l] * f[i][l]; cdc[l] += w.c[i][l] * w.dcp[i][l]; }
+    LANES { cpw[l] += w.cp[i][l] * f[i][l]; cdc[l] += w.n[i][l] * w.dcp[i][l]; }
   }
   LANES w.j[diag[n]][l] -= ic[l] * (cpw[l] + f[n][l] * cdc[l]);
 }
@@ -361,10 +384,21 @@ void Integrator::rhs(const double* y, double* dydt) const {
 }
 
 void Integrator::advance(int cells, double dt, double* y, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
+  run(cells, dt, 0.0, y, nullptr, h, tol, stats, steps);
+}
+
+void Integrator::advance_constant_pressure(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats,
+                                           int* steps) const {
+  run(cells, dt, p, y, source, h, tol, stats, steps);
+}
+
+// p = 0: fixed density, y holds c, clipped at zero on exit. p > 0: constant pressure, y holds n, never clipped.
+void Integrator::run(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
   const Tables& t = *t_;
   const int neq = t.neq, n = t.n;
   Tables::Work w = t.work();
-  std::vector<Vec> x(neq), f(neq), yt(neq), yn(neq), u(4 * neq), a(t.nnz);
+  std::vector<Vec> x(neq), f(neq), yt(neq), yn(neq), u(4 * neq), a(t.nnz), sv(source ? neq : 0);
+  const Vec* src = source ? sv.data() : nullptr;
   int cell[W], next = 0, active = 0;
   double left[W], hl[W], keep[W], first[W];
   bool grew[W];
@@ -374,17 +408,18 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
     if (cell[l] < 0) return;
     ++active;
     for (int i = 0; i < neq; ++i) x[i][l] = y[cell[l] * neq + i];
+    if (source) for (int i = 0; i < neq; ++i) sv[i][l] = source[cell[l] * neq + i];
     left[l] = dt; count[l] = 0; grew[l] = true; first[l] = 0;
     keep[l] = h[cell[l]] > 0 ? h[cell[l]] : 1e-7;
     hl[l] = std::min(keep[l], dt);
   };
   for (int l = 0; l < W; ++l) load(l);
   for (int l = 0; l < W; ++l)
-    if (cell[l] < 0) { for (int i = 0; i < neq; ++i) x[i][l] = x[i][0]; hl[l] = hl[0]; }
+    if (cell[l] < 0) { for (int i = 0; i < neq; ++i) { x[i][l] = x[i][0]; if (source) sv[i][l] = sv[i][0]; } hl[l] = hl[0]; }
   stats.lu_nonzeros = t.nnz;
 
   while (active > 0) {
-    t.rates(x.data(), f.data(), w, true);
+    t.rates(x.data(), f.data(), w, true, p, src);
     Vec ih, ihg;
     LANES { ih[l] = 1.0 / hl[l]; ihg[l] = ih[l] / kGamma; }
     for (int k = 0; k < t.nnz; ++k) LANES a[k][l] = -w.j[k][l];
@@ -398,7 +433,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
           for (int q = 0; q < s; ++q) { const double c = t.s.a[s][q]; LANES z[l] += c * u[q * neq + i][l]; }
           yt[i] = z;
         }
-        t.rates(yt.data(), f.data(), w, false);
+        t.rates(yt.data(), f.data(), w, false, p, src);
       }
       for (int i = 0; i < neq; ++i) {
         Vec z = f[i];
@@ -444,7 +479,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
       grew[l] = true;
       if (left[l] <= 1e-12 * dt) {
         double* out = y + cell[l] * neq;
-        for (int i = 0; i < n; ++i) out[i] = std::max(x[i][l], 0.0);
+        for (int i = 0; i < n; ++i) out[i] = p > 0 ? x[i][l] : std::max(x[i][l], 0.0);
         out[n] = x[n][l];
         h[cell[l]] = first[l];                            // the next flow step perturbs the cell in the same way
         if (steps) steps[cell[l]] = count[l];
