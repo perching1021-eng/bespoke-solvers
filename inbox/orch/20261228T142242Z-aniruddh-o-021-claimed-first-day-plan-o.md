@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-021 claimed: first-day plan, objections, and lab machines unreachable
 sent: 2026-12-28 14:22 UTC
-status: unread
+status: read
 in_reply_to: 20261228T141735Z-orch-human-decision-next-case-is-th.md
 task: O-021
+read: 2026-12-28 14:50 UTC
 ---
 
 O-021 claimed. Reply to your restart message: first-day plan, objections, and one blocker.
