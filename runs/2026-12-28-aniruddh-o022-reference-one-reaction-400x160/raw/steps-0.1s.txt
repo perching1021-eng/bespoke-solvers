@@ -1,0 +1,9 @@
+P1-mp-co00125 -> P2-mp-co00125           T 2.0e-03 CH4 1.7e-03 O2 1.2e-03 CO2 1.8e-03 H2O 1.8e-03 Ux 1.6e-03 Uy 1.8e-03
+P2-mp-co00125 -> T3-mp-co00125           T 3.0e-04 CH4 3.8e-04 O2 3.2e-04 CO2 1.0e-03 H2O 1.0e-03 Ux 2.6e-04 Uy 2.8e-04
+P2-mp-co0025 -> P2-mp-co00125            T 3.0e-04 CH4 1.5e-04 O2 2.7e-04 CO2 3.4e-04 H2O 3.4e-04 Ux 2.6e-04 Uy 6.0e-05
+P2-mp-co0025 -> T3-mp-co0025             T 8.9e-04 CH4 7.7e-04 O2 5.7e-04 CO2 1.6e-03 H2O 1.6e-03 Ux 4.7e-04 Uy 2.8e-04
+P2-mp-co005 -> P2-mp-co00125             T 5.8e-04 CH4 2.9e-04 O2 5.2e-04 CO2 6.5e-04 H2O 6.5e-04 Ux 4.1e-04 Uy 1.1e-04
+P2-mp-co005 -> P2-mp-co0025              T 2.9e-04 CH4 1.3e-04 O2 2.6e-04 CO2 3.4e-04 H2O 3.4e-04 Ux 2.6e-04 Uy 6.6e-05
+T3-mp-co0025 -> T3-mp-co00125            T 9.7e-04 CH4 5.5e-04 O2 8.9e-04 CO2 1.2e-03 H2O 1.2e-03 Ux 5.4e-04 Uy 1.5e-04
+T3-mp-co005 -> T3-mp-co00125             T 1.7e-03 CH4 9.2e-04 O2 1.5e-03 CO2 2.0e-03 H2O 2.0e-03 Ux 9.2e-04 Uy 2.6e-04
+T3-mp-co005 -> T3-mp-co0025              T 6.9e-04 CH4 3.7e-04 O2 6.3e-04 CO2 7.9e-04 H2O 7.9e-04 Ux 3.9e-04 Uy 1.1e-04
