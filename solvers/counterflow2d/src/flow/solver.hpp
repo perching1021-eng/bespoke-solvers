@@ -1,5 +1,6 @@
 // One time step of the low-Mach counterflow flame (ADR-0011): balanced chemistry, scalar transport, momentum, pressure.
 #pragma once
+#include <string>
 #include <vector>
 
 #include "balance/share.hpp"
@@ -56,6 +57,7 @@ class Solver {
   long steps = 0;
   Seconds seconds;
   Work work;
+  std::string save_chemistry;                // if set, the next step writes the rows it gives to the chemistry kernel to this file (one rank only)
   const gas::Gas gas;
   // With Numerics::elements, per element of the mechanism, for the last step: its mass in the domain, minus that at the start, minus what
   // crossed the boundaries, over the mass of all gas in the domain.

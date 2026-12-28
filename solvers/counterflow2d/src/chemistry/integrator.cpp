@@ -1,6 +1,7 @@
 #include "chemistry/integrator.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -31,6 +32,15 @@ struct alignas(8 * W) Vec {
   double operator[](int l) const { return v[l]; }
 };
 inline double vmax(double a, double b) { return a > b ? a : b; }   // by value: std::max's references stop GCC vectorising
+
+#ifdef CF2D_CHEM_PROFILE
+struct Clock {                                           // adds the time since the last lap to `sum`
+  std::chrono::steady_clock::time_point last = std::chrono::steady_clock::now();
+  void lap(double& sum) { const auto t = std::chrono::steady_clock::now(); sum += std::chrono::duration<double>(t - last).count(); last = t; }
+};
+#else
+struct Clock { void lap(double&) {} };
+#endif
 
 // ROS34PW2 (Rang & Angermann, BIT 45, 2005): order 3 for any matrix in place of the Jacobian, stiffly accurate, embedded order 2.
 constexpr double kGamma = 4.3586652150845900e-01;
@@ -96,6 +106,8 @@ struct Integrator::Tables {
 
   struct Work {
     std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j, n, ct;       // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
+    Clock clock;
+    double constants = 0;
   };
   Work work() const;
   // p > 0: y is n, T at constant pressure p, and src (may be null) is added; p = 0: y is c, T at fixed density.
@@ -247,6 +259,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
   double* kc = w.kc[0].v;
 #pragma omp simd
   for (int q = 0; q < rev * W; ++q) kc[q] = vexp(kc[q]);
+  w.clock.lap(w.constants);
 
   for (int i = 0; i < neq; ++i) LANES f[i][l] = 0.0;
   if (jac) for (int q = 0; q < nnz; ++q) LANES w.j[q][l] = 0.0;
@@ -418,13 +431,18 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
     if (cell[l] < 0) { for (int i = 0; i < neq; ++i) { x[i][l] = x[i][0]; if (source) sv[i][l] = sv[i][0]; } hl[l] = hl[0]; }
   stats.lu_nonzeros = t.nnz;
 
+  double* sec = stats.seconds;
   while (active > 0) {
+    w.clock.lap(sec[Stats::rest]);
     t.rates(x.data(), f.data(), w, true, p, src);
+    w.clock.lap(sec[Stats::rates_jacobian]);
     Vec ih, ihg;
     LANES { ih[l] = 1.0 / hl[l]; ihg[l] = ih[l] / kGamma; }
     for (int k = 0; k < t.nnz; ++k) LANES a[k][l] = -w.j[k][l];
     for (int i = 0; i < neq; ++i) LANES a[t.diag[i]][l] += ihg[l];
+    w.clock.lap(sec[Stats::rest]);
     t.factor(a.data());
+    w.clock.lap(sec[Stats::lu]);
     for (int s = 0; s < 4; ++s) {
       Vec* us = &u[s * neq];
       if (s > 0) {
@@ -433,14 +451,18 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
           for (int q = 0; q < s; ++q) { const double c = t.s.a[s][q]; LANES z[l] += c * u[q * neq + i][l]; }
           yt[i] = z;
         }
+        w.clock.lap(sec[Stats::rest]);
         t.rates(yt.data(), f.data(), w, false, p, src);
+        w.clock.lap(sec[Stats::rates]);
       }
       for (int i = 0; i < neq; ++i) {
         Vec z = f[i];
         for (int q = 0; q < s; ++q) { const double c = t.s.c[s][q]; LANES z[l] += c * ih[l] * u[q * neq + i][l]; }
         us[i] = z;
       }
+      w.clock.lap(sec[Stats::rest]);
       t.solve(a.data(), us);
+      w.clock.lap(sec[Stats::solves]);
     }
     Vec err;
     LANES err[l] = 0.0;
@@ -490,6 +512,8 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
       }
     }
   }
+  w.clock.lap(sec[Stats::rest]);
+  sec[Stats::constants] += w.constants;
 }
 
 }  // namespace cf2d::chemistry

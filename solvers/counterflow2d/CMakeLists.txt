@@ -24,6 +24,11 @@ if(CF2D_LANES)
   target_compile_definitions(cf2d_chemistry PRIVATE CF2D_LANES=${CF2D_LANES})
 endif()
 
+option(CF2D_CHEM_PROFILE "Time the parts of the chemistry kernel (Stats::seconds)" OFF)
+if(CF2D_CHEM_PROFILE)
+  target_compile_definitions(cf2d_chemistry PRIVATE CF2D_CHEM_PROFILE)
+endif()
+
 find_package(MPI REQUIRED COMPONENTS CXX)
 find_path(FFTW3_INCLUDE_DIR fftw3.h REQUIRED)
 find_library(FFTW3_LIBRARY fftw3 REQUIRED)

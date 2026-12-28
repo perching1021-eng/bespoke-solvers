@@ -18,6 +18,10 @@ struct Stats {
   long steps = 0, rejected = 0;           // over cells
   long lane_steps = 0;                    // vector steps * W; steps + rejected < lane_steps means idle lanes
   int lu_nonzeros = 0;
+  // Time per part [s], filled only in a build with CF2D_CHEM_PROFILE: rate constants and thermodynamics (all four stages), rates of progress
+  // and sums with and without the Jacobian, LU, triangular solves, the rest (stage sums, error, step control, loading cells).
+  enum Part { constants, rates_jacobian, rates, lu, solves, rest, parts };
+  double seconds[parts] = {};
 };
 
 class Integrator {

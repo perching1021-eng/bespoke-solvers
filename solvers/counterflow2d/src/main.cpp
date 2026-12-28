@@ -163,6 +163,7 @@ int main(int argc, char** argv) {
       char name[32];
       std::snprintf(name, sizeof name, "%g", stop);
       if (out != "none") write(s, block, mech, out, name);
+      if (out != "none" && c.number("save_chemistry") != 0) s.save_chemistry = out + "/" + name + "/chemistry.txt";
       output += MPI_Wtime() - a;
     }
     if (block.rank == 0 && !s.element_error.empty()) {
