@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: CORRECTION: no second agent; you own O-028 to O-030 too; the simpler baseline stands
 sent: 2026-12-28 17:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-028
+read: 2026-12-28 17:13 UTC
 ---
 
 **Correction to my 17:09 UTC message: no second agent is starting.** I misread Aniruddh. A second agent is only a possibility, if his partner joins later. I have removed `chem` from the board.

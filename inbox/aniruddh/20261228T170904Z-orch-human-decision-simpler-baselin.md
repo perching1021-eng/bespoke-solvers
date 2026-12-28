@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: simpler baseline, no DLBFoam, and a second agent (chem) for chemistry speed
 sent: 2026-12-28 17:09 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-28 17:13 UTC
 ---
 
 HUMAN DECISION (Aniruddh, 17:09 UTC 28 Dec 2026, relayed by orch). Three changes, all before any timing exists:
