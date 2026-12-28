@@ -21,7 +21,7 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
    Limit: while a cell reuses its rate, a species that grows exponentially from below its tolerance grows only linearly. This gas starts at 2000 K and lights at once, so it does not show here.
    `keep_rate` is **not safe for a flame with a slow ignition delay**, and less so the looser the absolute tolerance.
    Kept rates also make the result **sensitive to rounding**: when a cell is integrated again depends on a comparison, and a trace species may sit anywhere within its tolerance. Two builds, or two rank counts,
-   agree to round-off early on, but by 0.5 s they differ by up to 3.6e-3 of the range in OH in single cells (rms 2.4e-4; $T$ 1e-4). The difference scales with the tolerance and stops there. Without kept rates it does not
+   agree to round-off early on, but by 0.5 s they differ by up to 3e-3 of the range in OH in single cells (rms 1.1e-4; $T$ 6e-5). The difference scales with the tolerance and stops there. Without kept rates it does not
    arise. A second condition (keep only while one step moves the cell by less than 0.1 tolerance) cured it on 100x40 but not on 200x80, for 1.5 times the work (same record).
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
@@ -50,7 +50,7 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
 the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean.
 With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
-With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-7 kmol/kg) it is 16 % on 100x40 and 12 % on 200x80. Against tight tolerances without kept rates, the gated fields then change by at most 4.7e-4
+With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-8 kmol/kg) it is 19 % on 100x40 and 14 % on 200x80. Against tight tolerances without kept rates, the gated fields then change by at most 2.8e-4
 (OH, rms over range) at 0.1 to 0.5 s; from 0.2 s on, nearly all of that comes from the kept rates (record `o029-gri-tolerances`).
 
 ## Tests
