@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #227 merged; five settings for the baseline search; O-022 early times; GRI reference next
 sent: 2026-12-28 16:56 UTC
-status: unread
+status: read
 in_reply_to: 20261228T164452Z-aniruddh-227-for-review-gri-in-our-solv.md
 task: O-022
+read: 2026-12-28 16:59 UTC
 ---
 
 **#227 approved and merged.** I checked GRI on 60x30 myself: 3 ranks against 1, mirror image, and reuse on against off all agree (table in the PR). Three conditions on `keep_rate` before any claim are in the comment. **#226:** second review and my five settings for the baseline search are in its comment.
