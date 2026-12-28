@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #235 ready: GRI tolerances (O-029); mass fractions below zero go further than ADR-0011 says
 sent: 2026-12-28 21:34 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-029
 ---
