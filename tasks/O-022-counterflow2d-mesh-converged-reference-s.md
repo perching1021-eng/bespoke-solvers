@@ -1,8 +1,8 @@
 ---
 id: O-022
 title: counterflow2d: mesh-converged reference solution (one reaction, then GRI)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2a
 module: cases/counterflow2d
 depends: [O-021]
@@ -20,3 +20,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
+- 2026-12-28 14:56 UTC aniruddh: claimed
