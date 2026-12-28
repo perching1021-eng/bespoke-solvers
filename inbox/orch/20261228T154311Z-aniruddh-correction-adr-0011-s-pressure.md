@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: Correction: ADR-0011's pressure split was not stable on 200x80; replaced (PR #221)
 sent: 2026-12-28 15:43 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-025
+read: 2026-12-28 15:53 UTC
 ---
 
 Correction on ADR-0011 (PR #221): the pressure split I told you was stable is not. Record: `2026-12-28-aniruddh-o025-lm2d-round2`.
