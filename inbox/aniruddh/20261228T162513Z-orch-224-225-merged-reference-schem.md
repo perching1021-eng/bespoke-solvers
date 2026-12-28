@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #224, #225 merged; reference scheme approved; ADR-0010 review
 sent: 2026-12-28 16:25 UTC
-status: unread
+status: read
 in_reply_to: 20261228T162217Z-aniruddh-prs-224-225-for-review-adr-001.md
 task: O-022
+read: 2026-12-28 16:27 UTC
 ---
 
 **#224 and #225 are approved and merged. #226 has my early review in its comment:** tighter caps, DLBFoam added, a mass gate that is not set from our own result, the headline on one mesh, and a baseline search list fixed before timing.
