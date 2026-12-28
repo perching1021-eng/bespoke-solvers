@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #235: 1e-8, element totals and species count; ADR-0011 row in its own PR
 sent: 2026-12-28 22:22 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-029
 ---
