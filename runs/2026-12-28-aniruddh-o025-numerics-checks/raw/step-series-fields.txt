@@ -1,0 +1,18 @@
+reference tq-s8
+  tq-s4      0.02 T 5.8e-04 CH4 8.2e-05 O2 5.3e-05 CO2 3.0e-04 H2O 4.0e-04 Ux 2.5e-04 Uy 2.7e-04 CO 5.6e-04 OH 9.7e-04 NO 4.7e-04
+      0.05 T 1.1e-04 CH4 6.6e-05 O2 3.3e-05 CO2 1.9e-04 H2O 2.2e-04 Ux 1.1e-04 Uy 4.4e-05 CO 3.8e-04 OH 3.0e-04 NO 6.8e-04
+      0.1 T 2.3e-05 CH4 6.1e-06 O2 1.5e-05 CO2 2.9e-05 H2O 5.4e-05 Ux 1.6e-05 Uy 5.8e-06 CO 1.3e-04 OH 2.3e-04 NO 7.0e-05
+  tq-s2      0.02 T 1.5e-03 CH4 2.6e-04 O2 1.7e-04 CO2 1.1e-03 H2O 1.7e-03 Ux 7.0e-04 Uy 7.7e-04 CO 2.5e-03 OH 4.3e-03 NO 2.1e-03
+      0.05 T 3.3e-04 CH4 2.0e-04 O2 1.0e-04 CO2 5.9e-04 H2O 7.0e-04 Ux 3.2e-04 Uy 1.3e-04 CO 1.3e-03 OH 1.3e-03 NO 3.5e-03
+      0.1 T 5.8e-05 CH4 7.2e-06 O2 4.2e-05 CO2 8.1e-05 H2O 1.6e-04 Ux 4.8e-05 Uy 1.7e-05 CO 4.1e-04 OH 1.0e-03 NO 3.0e-04
+  tq-s1      0.02 T 2.7e-03 CH4 5.7e-04 O2 2.4e-04 CO2 2.9e-03 H2O 5.3e-03 Ux 1.4e-03 Uy 1.7e-03 CO 6.9e-03 OH 1.1e-02 NO 6.4e-03
+      0.05 T 7.2e-04 CH4 4.6e-04 O2 3.0e-04 CO2 1.4e-03 H2O 1.8e-03 Ux 1.1e-03 Uy 2.6e-04 CO 4.1e-03 OH 4.0e-03 NO 2.2e-02
+      0.1 T 1.5e-04 CH4 5.8e-05 O2 1.7e-04 CO2 1.9e-04 H2O 3.9e-04 Ux 1.6e-04 Uy 8.2e-05 CO 1.6e-03 OH 3.6e-03 NO 1.7e-03
+reference tq-s4
+  tq-s2      0.02 T 9.7e-04 CH4 1.7e-04 O2 1.1e-04 CO2 7.7e-04 H2O 1.3e-03 Ux 4.4e-04 Uy 5.0e-04 CO 1.9e-03 OH 3.4e-03 NO 1.6e-03
+      0.05 T 2.2e-04 CH4 1.3e-04 O2 7.2e-05 CO2 4.0e-04 H2O 4.8e-04 Ux 2.1e-04 Uy 8.3e-05 CO 9.6e-04 OH 1.0e-03 NO 2.8e-03
+      0.1 T 3.6e-05 CH4 4.1e-06 O2 2.9e-05 CO2 5.3e-05 H2O 1.1e-04 Ux 3.3e-05 Uy 1.1e-05 CO 2.9e-04 OH 7.9e-04 NO 2.4e-04
+reference tq-s2
+  tq-s1      0.02 T 1.1e-03 CH4 3.3e-04 O2 1.4e-04 CO2 1.9e-03 H2O 3.8e-03 Ux 7.3e-04 Uy 9.0e-04 CO 4.6e-03 OH 7.5e-03 NO 4.7e-03
+      0.05 T 4.0e-04 CH4 2.7e-04 O2 2.2e-04 CO2 7.8e-04 H2O 1.1e-03 Ux 9.6e-04 Uy 2.9e-04 CO 2.8e-03 OH 3.0e-03 NO 1.9e-02
+      0.1 T 1.1e-04 CH4 6.2e-05 O2 1.3e-04 CO2 1.6e-04 H2O 2.4e-04 Ux 1.2e-04 Uy 6.9e-05 CO 1.2e-03 OH 2.6e-03 NO 1.5e-03

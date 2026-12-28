@@ -1,0 +1,33 @@
+== tq-s1
+83 t 0.02 dt 0.000458 Tmax 1844.73 heat 102.310 mass-err -6.84e-05 stages 9 its 7 chem 82 s
+145 t 0.05 dt 0.000211 Tmax 1762.03 heat 1201.417 mass-err 9.77e-06 stages 7 its 8 chem 434 s
+296 t 0.1 dt 0.00029 Tmax 1915.37 heat 1987.960 mass-err 1.13e-05 stages 7 its 4 chem 682 s
+CHEMISTRY cells integrated 100.0 %; steps per integrated cell 16.68, rejected 0.24, idle lanes 1.0 %; 33.96 us per cell step; kernel 680.6 s on the slowest rank, 1.00 times the mean
+END steps 296 ranks 1 (1 x 1) wall 685.017 s; slowest rank: chemistry 681.829 scalars 2.533 momentum 0.112 pressure 0.227; output 0.313; per step: stages 7.4 iterations 5.3; largest mass error 3.55e-03 at 0.0001756 s
+== tq-s2
+143 t 0.02 dt 0.000247 Tmax 1846.02 heat 106.937 mass-err 9.64e-06 stages 7 its 5 chem 82 s
+265 t 0.05 dt 0.000191 Tmax 1763.48 heat 1193.505 mass-err 3.58e-06 stages 5 its 5 chem 267 s
+565 t 0.1 dt 0.000144 Tmax 1915.24 heat 1989.281 mass-err 5.73e-06 stages 5 its 4 chem 494 s
+CHEMISTRY cells integrated 100.0 %; steps per integrated cell 5.39, rejected 0.08, idle lanes 0.3 %; 39.69 us per cell step; kernel 490.7 s on the slowest rank, 1.00 times the mean
+END steps 565 ranks 1 (1 x 1) wall 499.196 s; slowest rank: chemistry 493.508 scalars 4.607 momentum 0.199 pressure 0.486; output 0.389; per step: stages 5.6 iterations 5.2; largest mass error 3.53e-03 at 0.0001784 s
+== tq-s4
+274 t 0.02 dt 0.000123 Tmax 1846.34 heat 109.280 mass-err 6.19e-06 stages 5 its 5 chem 100 s
+517 t 0.05 dt 9.64e-05 Tmax 1764.01 heat 1195.985 mass-err 1.89e-06 stages 5 its 4 chem 240 s
+1116 t 0.1 dt 7.36e-05 Tmax 1915.23 heat 1989.613 mass-err 3.97e-06 stages 5 its 3 chem 502 s
+CHEMISTRY cells integrated 100.0 %; steps per integrated cell 2.84, rejected 0.01, idle lanes 0.5 %; 39.05 us per cell step; kernel 496.6 s on the slowest rank, 1.00 times the mean
+END steps 1116 ranks 1 (1 x 1) wall 511.954 s; slowest rank: chemistry 501.920 scalars 8.299 momentum 0.350 pressure 0.981; output 0.389; per step: stages 4.8 iterations 5.4; largest mass error 3.50e-03 at 0.0001699 s
+== tq-s8
+539 t 0.02 dt 6.17e-05 Tmax 1846.39 heat 110.362 mass-err 5.18e-06 stages 3 its 5 chem 142 s
+1024 t 0.05 dt 5.06e-05 Tmax 1764.19 heat 1197.202 mass-err 1.85e-06 stages 3 its 5 chem 318 s
+2222 t 0.1 dt 3.67e-05 Tmax 1915.23 heat 1989.770 mass-err 3.97e-06 stages 3 its 5 chem 619 s
+CHEMISTRY cells integrated 100.0 %; steps per integrated cell 1.88, rejected 0.00, idle lanes 0.4 %; 36.47 us per cell step; kernel 609.5 s on the slowest rank, 1.00 times the mean
+END steps 2222 ranks 1 (1 x 1) wall 635.452 s; slowest rank: chemistry 619.460 scalars 13.055 momentum 0.489 pressure 2.029; output 0.393; per step: stages 3.0 iterations 6.0; largest mass error 3.50e-03 at 0.0001747 s
+== G200
+139 t 0.02 dt 0.000249 Tmax 1847.16 heat 120.978 mass-err -1.97e-06 stages 13 its 6 chem 16 s
+264 t 0.05 dt 0.000195 Tmax 1773.28 heat 1224.278 mass-err 8.44e-07 stages 11 its 4 chem 45 s
+567 t 0.1 dt 0.000148 Tmax 1915.19 heat 1993.827 mass-err 1.47e-06 stages 11 its 6 chem 89 s
+1263 t 0.2 dt 0.00014 Tmax 1951.52 heat 2138.673 mass-err 1.68e-06 stages 11 its 9 chem 158 s
+1965 t 0.3 dt 0.000136 Tmax 1952.30 heat 2141.909 mass-err 1.64e-06 stages 11 its 9 chem 187 s
+3367 t 0.5 dt 0.000137 Tmax 1952.28 heat 2142.158 mass-err 1.65e-06 stages 11 its 9 chem 201 s
+CHEMISTRY cells integrated 33.2 %; steps per integrated cell 1.70, rejected 0.02, idle lanes 1.0 %; 21.48 us per cell step; kernel 188.2 s on the slowest rank, 1.14 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 255.746 s; slowest rank: chemistry 201.056 scalars 67.101 momentum 3.354 pressure 5.690; output 2.204; per step: stages 11.0 iterations 8.1; largest mass error 1.70e-03 at 4.644e-05 s
