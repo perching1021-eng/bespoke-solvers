@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: CORRECTION O-022: the momentum-predictor result is withdrawn (loose tolerance in those runs); mesh-gap table stands
 sent: 2026-12-28 16:42 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 16:56 UTC
 ---
 
 Correction to my 16:31 UTC message (O-022).
