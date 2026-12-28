@@ -37,7 +37,7 @@ Recommended by aniruddh's agent.
    $\kappa$, no enthalpy flux by species diffusion, N$_2$ from the sum. Anything else would be a different problem from the reference.
 2. **Grid.** Uniform and staggered; velocities on faces, scalars in cells. Second-order central fluxes, with a limiter only where a scalar would leave its bounds.
 3. **One step.** With $c$ the mean transport rate of the previous step:
-   1. chemistry in each cell: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
+   1. chemistry in each cell **at constant pressure**, so that density follows $T$ and composition within the step: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$, with $y$ the mass fractions and enthalpy; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
    2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2, convecting with mass fluxes (volume fluxes lost 14 % of the gas in the prototype); then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
    3. density $\rho^{n+1}$ from the new state, and $S^{n+1}$, the expansion rate, from the diffusive and chemical rates of $T$ and the species;
    4. momentum to second order, then the pressure from $\nabla\cdot u^{n+1} = S^{n+1}$, with
@@ -45,6 +45,9 @@ Recommended by aniruddh's agent.
       In a settled flame $\hat p = p$ and the split is exact.
 
    The price of the constraint form is that mass is not conserved to round-off. The check below measures it.
+   The kernel (O-024) must gain two things for step 1: the constant source $c$, and density at constant pressure. Today it holds density fixed over the step, which would make the transient
+   first order; the settled flame would not show it. OpenFOAM also holds density fixed. That is part of its time-step error, not of the equations, so we do not copy it: the reference is the limit
+   $\Delta t \to 0$. Both the 1-D model and the 2-D prototype already use constant pressure.
 4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering. Gas does enter in
    the first 8 ms, most likely because the cold inlets make the hot gas contract.
 5. **Layout.** 2-D blocks with one-cell halos (two if the limiter needs it), species as separate arrays. Chemistry works on a list of cells, not on the block, so its work can be moved between ranks
@@ -57,6 +60,7 @@ Recommended by aniruddh's agent.
 | Pressure scheme at density ratio 7 | **Shown in the prototype** (100x40, one reaction, full 0.5 s): stable at Courant 0.8, 0.4 and 0.2. To repeat with GRI and on finer meshes. If it fails there, use the variable-coefficient equation (b) with multigrid |
 | Mass conservation | **Open.** The prototype's error is 0.6 % at 0.02 s (Courant 0.4) and falls with step and mesh, but not with the step alone. It must fall at the order of the scheme and stay far below the bar of ADR-0010 |
 | Order in time, 2-D, one reaction | **Not met yet.** Second order at 0.05 and 0.1 s is the aim; the prototype is first order in the transient, with an error 11 to 21 times below OpenFOAM's at Courant 0.4. The settled flame does not depend on the step |
+| Order in time with the real chemistry kernel in the loop | second order, measured during ignition as well as in the settled flame, with one reaction and with GRI |
 | Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
 | Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
 
