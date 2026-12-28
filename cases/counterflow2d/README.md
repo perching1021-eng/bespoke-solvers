@@ -44,11 +44,41 @@ the GRI mechanism and thermo files are recorded there by sha256 only. In the Sou
 | species, reactions | 5, 1 | 53, 325 | as GRI |
 | rate law | CH$_4$ + 2 O$_2$ → CO$_2$ + 2 H$_2$O, irreversible, $A = 5.2\times10^{16}$, $T_a = 14906$ K | 268 reversible Arrhenius, 16 irreversible, 12 third-body, 26 Troe and 3 Lindemann fall-off | as GRI |
 | chemistry integrator | `EulerImplicit`, `cTauChem 1`: first order, **no error control** | `seulex`, absTol $10^{-12}$, relTol $0.1$ | as GRI, plus DAC reduction ($10^{-4}$) and ISAT tabulation ($10^{-4}$, up to 2000 leaves) |
-| outlet backflow gas | every species 0, **N$_2$ included** (mass fractions sum to 0) | N$_2$ = 1 | N$_2$ = 1 |
+| `inletValue` of N$_2$ at the outlet | 0 | 1 | 1 |
 | function object | Bilger mixture fraction, every step | none | none |
 
-Everything else is the same up to formatting (`diff -r` of the tutorials). The backflow row matters only if gas enters through the
-outlet; `openfoam/run_split.sh` logs the outlet's in- and outflow every step so this can be checked.
+Everything else is the same up to formatting (`diff -r` of the tutorials). **The N$_2$ row has no effect:** `YEqn.H` sets N$_2$ to one minus the other species on the boundary too, so gas that comes
+back in is pure N$_2$ in all three. Checked by running the one-reaction case with `inletValue` 1: $T$, $U$, CH$_4$ and CO$_2$ are identical, digit for digit, at 0.05, 0.1, 0.2 and 0.5 s.
 
 ## Cost split and steadiness
-Pending: the runs are described in `openfoam/README.md`.
+OpenFOAM v2606 as shipped, serial, one i9-12900K P-core per machine, the full 0.5 s. `reactingFoamProf` gave the same fields as the stock solver in the
+one-reaction case (T, U, p and all species at 0.5 s, compared as written). Run record: `o021-cost-split`.
+
+| variant | steps | time [s] | s/step, first 0.05 s | s/step, last 0.05 s | chemistry | species | enthalpy | momentum | pressure | other |
+|---|---|---|---|---|---|---|---|---|---|---|
+| one reaction | 1675 | 20.9 (20.7 to 21.1 over 3 runs) | 0.013 | 0.011 | 55 % | 8 % | 10 % | 4 % | 19 % | 4 % |
+| GRI | 1620 | 6062 | 2.39 | 3.86 | 99.2 % | 0.4 % | 0.3 % | 0.0 % | 0.1 % | 0.0 % |
+| GRI_TDAC | 1619 | 1765 | 1.59 | 0.34 | 97.2 % | 1.5 % | 0.9 % | 0.0 % | 0.3 % | 0.1 % |
+
+One run each for GRI and TDAC, on two machines of the same model.
+
+- **The cost is not constant**, so it must be summed over the whole transient. A step of the settled flame costs 1.6 times one at the start with GRI and 0.2 times with TDAC.
+- **TDAC's cost falls as the flame settles**, because its table then answers most cells. It differs from direct integration by at most 1.4e-3 in $T$, $U$ and the major species, 3.0e-3 in CO and
+  4.8e-3 in OH from 0.1 s on (rms over range), and by 7.4e-4 in $T$ at 0.5 s. NO, still tiny early on, differs by 9.9e-2 at 0.05 s and 2.7e-3 at 0.5 s. This is the difference between two runs with the
+  same time steps and tolerances, not an error against the reference.
+- **The tutorial's linear-solver tolerance makes OpenFOAM skip work.** Species, enthalpy and velocity are solved to an absolute residual of $10^{-6}$. Late in the run many steps start below that, get
+  zero iterations and leave the field unchanged: 18 to 31 % of the solves in the one-reaction case, depending on the field; with GRI 25 % for CH$_4$ and at most 2 % for the other fields checked; none
+  with TDAC. Smaller steps are skipped more often, so refining the step without tightening the tolerance does not converge (O-022).
+- With GRI, everything except chemistry takes about 50 s of the run. A chemistry kernel that costs nothing would leave that.
+
+**Is it steady at 0.5 s?** Change between the last two snapshots (0.45 and 0.5 s), rms over the cells divided by the field's range:
+
+| variant | T | U | CH$_4$ | O$_2$ | CO$_2$ | H$_2$O | CO | OH | NO |
+|---|---|---|---|---|---|---|---|---|---|
+| one reaction | 2.5e-5 | 3.0e-5 | 1.5e-5 | 2.2e-5 | 2.8e-5 | 2.8e-5 | | | |
+| GRI | 5.4e-5 | 1.4e-5 | 3.3e-5 | 4.1e-5 | 6.8e-5 | 7.3e-5 | 9.3e-5 | 2.5e-4 | 1.1e-4 |
+| GRI_TDAC | 2.1e-4 | 9.0e-5 | 1.5e-4 | 2.0e-4 | 2.8e-4 | 2.6e-4 | 2.8e-4 | 4.6e-4 | 1.8e-3 |
+
+Steady for our purposes. TDAC stops settling at about 2e-4, most likely the noise of its table.
+
+**Outlet backflow.** In the one-reaction case gas enters through the outlet until 8.2 ms, most strongly in the first 0.1 ms. None enters after that.
