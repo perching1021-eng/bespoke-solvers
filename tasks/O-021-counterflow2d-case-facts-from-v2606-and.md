@@ -21,3 +21,4 @@ updated: 2026-12-28
 ## Notes log
 - 2026-12-28 14:16 UTC orch: created
 - 2026-12-28 14:20 UTC aniruddh: claimed
+- 2026-12-28 14:29 UTC aniruddh: Runs: lab-4 queue 600 (one reaction, done), 601 (GRI, serial), 603 (N2 backflow + repeats); lab-2 queue 602 (TDAC, serial). Output in results/o021/runs on each. VPN drops for seconds at a time; jobs are detached.
