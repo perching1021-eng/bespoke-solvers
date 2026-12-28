@@ -1,8 +1,8 @@
 ---
 id: O-027
 title: counterflow2d: full GRI chemistry with load balancing, then timing
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2e
 module: solvers/counterflow2d
 depends: [O-023, O-024, O-026]
@@ -15,3 +15,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
+- 2026-12-28 16:31 UTC aniruddh: claimed
