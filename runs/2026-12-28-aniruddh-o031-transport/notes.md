@@ -37,7 +37,7 @@ Seconds in the scalars, from the start to 0.002 s (400x160: 0.0005 s), chemistry
 
 ## 3. Results unchanged (host6, shared: no timing)
 - **Scalars in cache** (`scalar_cache = 1000`) against main, tolerances 1e-2, 1e-8, snapshots at 0.02 and 0.1 s: 100x40 on 1 rank and 200x80 on 4 ranks, **0 of 110 files differ** in each (`raw/bitwise.sh`).
-- **Cells selected on the fields** (rebased directly on the change above, `raw/bitwise-2.sh`) against main, same settings: 0 of 110 files differ on both layouts. Also over the full 0.5 s with kept rates, 100x40 on 4 ranks (2x2): 0 of 330 files differ.
+- **Cells selected on the fields** (rebased directly on the change above, `raw/bitwise-2.sh`) against main, same settings: 0 of 110 files differ on both layouts. Also over the full 0.5 s with kept rates, 100x40 on 4 ranks (4x1): 0 of 330 files differ.
   In the table of section 1 it was timed on top of the cheaper gas properties.
 - Cheaper gas properties: sums in another order, so equal to round-off only; at most 1.6e-8 of the range over a full run without kept rates. With kept rates at 0.1 s: OH 1.4e-9 (100x40) and 2.6e-8 (200x80) in the worst cell.
 - `ctest` 3 of 3 with `-Werror` for each.
