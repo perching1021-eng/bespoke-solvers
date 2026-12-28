@@ -1,0 +1,1 @@
+{"kind": "profile", "task": "O-021", "case": "counterflow2d: one reaction, GRI, GRI_TDAC", "machine": "aniruddh-lab-12900k-4, aniruddh-lab-12900k-2", "date": "2026-12-28", "claim": "none: cost split of OpenFOAM v2606 with tutorial settings"}

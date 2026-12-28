@@ -1,0 +1,42 @@
+== logs/603-X-o021-backflow-repeats-m4.log
+== 603-X-o021-backflow-repeats-m4 slot X start 2026-12-28T16:09:11Z load 0.85
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 1;
+        value           uniform 1;
+    }
+## one-prof-r2
+finished: yes; steps 1675
+ExecutionTime 21.05 s
+| 0.5 | 179 | 0.01131 | 62.1 | 6.7 | 12.0 | 3.7 | 12.8 | 2.7 |
+Drift between consecutive snapshots: rms change / field range at the end
+## one-prof-r3
+finished: yes; steps 1675
+ExecutionTime 20.74 s
+| 0.5 | 179 | 0.01108 | 62.9 | 6.9 | 10.7 | 3.8 | 13.0 | 2.7 |
+Drift between consecutive snapshots: rms change / field range at the end
+## one-n2backflow
+finished: yes; steps 1675
+ExecutionTime 20.95 s
+| 0.5 | 179 | 0.01119 | 62.7 | 6.8 | 10.6 | 4.2 | 12.9 | 2.7 |
+Drift between consecutive snapshots: rms change / field range at the end
+0.05 T rms/range 0.00e+00 max/range 0.00e+00
+0.05 U rms/range 0.00e+00 max/range 0.00e+00
+0.05 CH4 rms/range 0.00e+00 max/range 0.00e+00
+0.05 CO2 rms/range 0.00e+00 max/range 0.00e+00
+0.1 T rms/range 0.00e+00 max/range 0.00e+00
+0.1 U rms/range 0.00e+00 max/range 0.00e+00
+0.1 CH4 rms/range 0.00e+00 max/range 0.00e+00
+0.1 CO2 rms/range 0.00e+00 max/range 0.00e+00
+0.2 T rms/range 0.00e+00 max/range 0.00e+00
+0.2 U rms/range 0.00e+00 max/range 0.00e+00
+0.2 CH4 rms/range 0.00e+00 max/range 0.00e+00
+0.2 CO2 rms/range 0.00e+00 max/range 0.00e+00
+0.5 T rms/range 0.00e+00 max/range 0.00e+00
+0.5 U rms/range 0.00e+00 max/range 0.00e+00
+0.5 CH4 rms/range 0.00e+00 max/range 0.00e+00
+0.5 CO2 rms/range 0.00e+00 max/range 0.00e+00
+== 603-X-o021-backflow-repeats-m4 end 2026-12-28T16:10:15Z rc=0
+== logs/603-X-o021-backflow-repeats-m4.rc
+0
