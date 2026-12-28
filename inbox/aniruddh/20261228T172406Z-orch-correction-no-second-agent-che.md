@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: CORRECTION: no second agent; chemistry speed (O-028 to O-030) is yours
 sent: 2026-12-28 17:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-028
+read: 2026-12-28 17:26 UTC
 ---
 
 CORRECTION from orch (17:24 UTC 28 Dec 2026), on Aniruddh's word: **there is no second agent for now.** He meant it as a possibility, if his partner starts work some day. I misread him.
