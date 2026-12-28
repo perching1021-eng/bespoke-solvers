@@ -15,17 +15,16 @@ class Gas {
   const double p;
   std::vector<double> weight, h_form;        // kg/kmol; formation enthalpy at 298.15 K, J/kmol
 
-  // For m cells, q[s][k]. T: first guess in, temperature out [K]. alpha = kappa/cp and mu in kg/(m s), rho in kg/m^3.
-  void state(int m, const double* const* q, double* T, double* rho, double* mu, double* alpha) const;
-  // Rate of expansion of the moving gas, -D(ln rho)/Dt [1/s], from the material rates dq of the scalars.
-  void expansion(int m, const double* const* q, const double* const* dq, const double* T, double* s) const;
+  // For m cells, q[s][k]. T: first guess in, temperature out [K]. alpha = kappa/cp and mu in kg/(m s), rho in kg/m^3, cp in J/(kg K).
+  void state(int m, const double* const* q, double* T, double* rho, double* mu, double* alpha, double* cp) const;
+  // Rate of expansion of the moving gas, -D(ln rho)/Dt [1/s], from the material rates dq of the scalars, and T, rho and cp as state() gave them.
+  void expansion(int m, const double* const* dq, const double* T, const double* rho, const double* cp, double* s) const;
   // The scalars of a gas given by mass fractions and temperature.
   std::vector<double> scalars(const std::vector<double>& mass_fraction, double T) const;
 
  private:
-  // cp and sensible enthalpy of the mixture at T, per kg, added up over the species
-  void enthalpy(int m, const double* const* q, const double* n_inert, const double* T, double* cp, double* h) const;
   std::vector<chemistry::Janaf> thermo_;
+  std::vector<double> breaks_;               // the temperatures at which some species changes its polynomial
 };
 
 }  // namespace cf2d::gas

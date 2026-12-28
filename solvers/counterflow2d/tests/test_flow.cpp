@@ -76,6 +76,42 @@ void sharing() {
   check(all_max(load) < 1.05 * total / ranks, "sharing: largest load over the mean", all_max(load) * ranks / total);
 }
 
+// The gas: T from h for any first guess, on both sides of the polynomials' break at 1000 K; the expansion rate against a finite difference.
+void properties(const chemistry::Mechanism& m) {
+  const gas::Gas g(m, m.index("N2"), 1e5);
+  const int cells = 100, ns = g.species;       // more than one batch
+  std::vector<double> y(ns, 0.), q(size_t(ns) * cells), dq(q.size()), q1(q.size()), T(cells), rho(cells), mu(cells), al(cells), cp(cells), out(cells), T1(cells), rho1(cells);
+  std::vector<const double*> z(ns), dz(ns), z1(ns);
+  const double eps = 1e-6;
+  auto right = [](int k) { return 305. + 20 * k; };   // not 1000 itself: the two polynomials differ by 3 mK there
+  for (int k = 0; k < cells; ++k) {
+    double sum = 0;
+    for (int s = 0; s < ns; ++s) sum += y[s] = 1 + std::sin(1. + 3 * s + 0.1 * k);
+    for (int s = 0; s < ns; ++s) y[s] /= sum;
+    const std::vector<double> one = g.scalars(y, right(k));
+    for (int s = 0; s < ns; ++s) {
+      const size_t o = size_t(s) * cells + k;
+      q[o] = one[s];
+      dq[o] = 0.1 * one[s] * std::cos(2. * s + k);
+      q1[o] = q[o] + eps * dq[o];
+    }
+    T[k] = k % 2 ? 400. : 2500.;
+  }
+  for (int s = 0; s < ns; ++s) { z[s] = &q[size_t(s) * cells]; dz[s] = &dq[size_t(s) * cells]; z1[s] = &q1[size_t(s) * cells]; }
+  g.state(cells, z.data(), T.data(), rho.data(), mu.data(), al.data(), cp.data());
+  g.expansion(cells, dz.data(), T.data(), rho.data(), cp.data(), out.data());
+  T1 = T;
+  g.state(cells, z1.data(), T1.data(), rho1.data(), mu.data(), al.data(), cp.data());
+  double dT = 0, de = 0, big = 0;
+  for (int k = 0; k < cells; ++k) {
+    dT = std::max(dT, std::fabs(T[k] - right(k)));
+    de = std::max(de, std::fabs(-std::log(rho1[k] / rho[k]) / eps - out[k]));
+    big = std::max(big, std::fabs(out[k]));
+  }
+  check(dT < 1e-6, "gas: error of T [K] from the enthalpy, bad first guess", dT);
+  check(de < 1e-4 * big, "gas: expansion rate against a finite difference, over the largest", de / big);
+}
+
 flow::Problem flame(const chemistry::Mechanism& m) {
   flow::Problem p;
   for (flow::Stream* s : {&p.fuel, &p.air, &p.outlet}) s->mass_fraction.assign(m.species.size(), 0);
@@ -98,6 +134,7 @@ int main(int argc, char** argv) {
   {
     const std::string data = argv[1];
     const chemistry::Mechanism m = chemistry::read_openfoam(data + "/one-reaction/reactions", data + "/one-reaction/thermo");
+    properties(m);
     const int inert = m.index("N2"), nx = 40, ny = 20;
     flow::Numerics num;
     grid::Block split(MPI_COMM_WORLD, nx, ny), whole(MPI_COMM_SELF, nx, ny), whole2(MPI_COMM_SELF, nx, ny);

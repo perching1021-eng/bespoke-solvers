@@ -113,9 +113,9 @@ class Solver {
   Field m_;                                  // mass fluxes at the half step through the west and south faces
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
   Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
-  Field prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
+  Field cp_, prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
   Field a_, bb_, c_, m0_;                    // RKL2 stages and the first rate, of `block_` scalars
-  Field m1_;                                 // rates of all scalars
+  std::vector<double> row_rate_;             // rates of all scalars in one row of cells
 };
 
 }  // namespace cf2d::flow
