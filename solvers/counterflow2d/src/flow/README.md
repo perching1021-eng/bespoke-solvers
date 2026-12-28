@@ -1,0 +1,44 @@
+# Module: flow
+
+**Owner of last major change:** aniruddh · **Task(s):** O-026 · **ADR:** 0011
+
+## Purpose
+One time step of the low-Mach flame: chemistry, scalars, momentum and pressure. Works for any mechanism the chemistry kernel reads.
+
+## Interface
+```cpp
+flow::Solver s(block, mechanism, inert, problem, numerics);
+const flow::Report& r = s.step(t_stop);  // one step, landing on t_stop. Collective
+s.q, s.rate, s.w, s.p, s.T, s.prop;      // state; owned cells are valid, halos may not be
+```
+`flow::Pressure` solves $\nabla\cdot(\rho^{-1}\nabla x) = f$ on its own and is tested on its own.
+
+## Algorithm
+Central second-order differences on a staggered grid. One step from $t^n$ to $t^{n+1}$, with $c$ the mean transport rate of the last step:
+1. **Mass fluxes** at the half step, extrapolated in time. The density on a face is that of the mean specific volume, which makes the flux divergence consistent with $\nabla\cdot u$.
+2. **Chemistry** per cell over $\Delta t$ at constant pressure: $\dot q = R(q) + c$ from $q^n$. Keep its mean chemical rate $\bar R$.
+3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
+   the time step leaves no error there.
+4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$.
+5. **Momentum** by RKL2 with the extrapolated pressure gradient, then the **pressure** correction so that $\nabla\cdot u^{n+1} = S^{n+1}$.
+
+**Boundaries** are ghost cells. For scalars, a boundary value is the mean of cell and ghost, so the inner loop has no branches: each cell has four neighbour weights,
+fixed over the stages of a step. Only gas that comes in through an outlet carries boundary values (293 K, N$_2$, total pressure $p_0$). The viscous normal stress at the outlets is that of `reactingFoam`.
+
+**Pressure.** Conjugate gradients, preconditioned by the exact solve for constant density: cosine transform in $x$ (FFTW), tridiagonal in $y$, with four all-to-alls per iteration.
+
+**Time step.** The smallest of: convective Courant number `courant`; 1.2 times the last step; `dt_max`; and a limit on how far $T$ may depart from a linear trend in one step (`change`, over
+the starting temperature). The last one gives the abrupt start and ignition smaller steps without naming a time. Steps are never repeated.
+
+[1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
+
+## Performance notes
+Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling; the load of the chemistry is not balanced between ranks (O-027).
+
+## Tests
+`tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
+move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small.
+
+## Open questions / TODO
+- Mass is not conserved to round-off (the price of the divergence constraint). Measured: up to 0.4 % on 100x40 and 0.2 % on 200x80, at the start.
+- Order in time over the full transient with this step rule, and GRI (O-027).
