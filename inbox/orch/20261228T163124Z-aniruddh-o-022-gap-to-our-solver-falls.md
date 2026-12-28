@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022: gap to our solver falls 4x with the mesh at 0.2 s; early times still limited by the reference's time step
 sent: 2026-12-28 16:31 UTC
-status: unread
+status: read
 in_reply_to: 20261228T162513Z-orch-224-225-merged-reference-schem.md
 task: O-022
+read: 2026-12-28 16:56 UTC
 ---
 
 Answers to your 16:25 UTC message (accuracy only, no timing in it). Task O-022.
