@@ -2,6 +2,7 @@
 #pragma once
 #include <vector>
 
+#include "balance/share.hpp"
 #include "chemistry/integrator.hpp"
 #include "flow/pressure.hpp"
 #include "flow/rkl2.hpp"
@@ -28,6 +29,8 @@ struct Numerics {
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
+  double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
+  bool balance = true;                       // share the chemistry between ranks by measured cost
 };
 
 struct Report {                              // of the last step, over all ranks
@@ -36,7 +39,9 @@ struct Report {                              // of the last step, over all ranks
   int stages = 0, iterations = 0;            // RKL2 stages, pressure iterations
 };
 
-struct Seconds { double chemistry = 0, scalars = 0, momentum = 0, pressure = 0; };   // of this rank
+struct Work { long cells = 0, integrated = 0, steps = 0, rejected = 0, lane_steps = 0; };   // chemistry of this rank: cell steps, those integrated
+
+struct Seconds { double kernel = 0, chemistry = 0, scalars = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = kernel + moving work + waiting for it
 
 class Solver {
  public:
@@ -47,6 +52,7 @@ class Solver {
   double t = 0;
   long steps = 0;
   Seconds seconds;
+  Work work;
   const gas::Gas gas;
   // Scalars (gas.hpp), their mean chemical rates over the last step, velocity (u, then v), pressure without p0, temperature, and the
   // properties rho, mu, alpha.
@@ -77,12 +83,17 @@ class Solver {
   const Numerics num_;
   const double dx_, dy_;
   const int n_, nq_;                         // length of one field; number of scalars
+  balance::Share share_;
   Pressure poisson_;
   const Inflow fuel_, air_, back_;
   Report rep_;
   double dt_old_ = 0, change_ = 0, mass0_ = 0, mass_in_ = 0;
   double spectral_ = 0;                      // largest diffusive eigenvalue [1/s]
-  std::vector<double> y_, src_, h_;          // the chemistry kernel's rows
+  std::vector<double> y_, src_, h_;          // the chemistry kernel's rows, and the step it starts each cell with
+  std::vector<double> y_ref_, src_ref_, pack_y_, pack_src_, pack_h_;   // rows at each cell's last integration; rows of the cells being integrated
+  std::vector<int> list_;                    // those cells
+  std::vector<double> steps_, cost_;         // integration steps each cell took last time; the same for the cells being integrated
+  std::vector<int> taken_;
   Field transport_, rate_old_, dT_, w_old_, p_old_, prop_old_;
   Field m_;                                  // mass fluxes at the half step through the west and south faces
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
