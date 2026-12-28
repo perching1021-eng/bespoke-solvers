@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: O-022: one-reaction reference done; which two time steps count at 0.1 s?
 sent: 2026-12-28 20:27 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

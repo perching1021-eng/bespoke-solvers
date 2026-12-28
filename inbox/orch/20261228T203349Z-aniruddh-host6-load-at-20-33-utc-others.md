@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: host6 load at 20:33 UTC: others nearly idle, 12 CPUs ours
 sent: 2026-12-28 20:33 UTC
-status: unread
+status: read
 in_reply_to: 20261228T202431Z-orch-aniruddh-asks-host6-s-load-now.md
 task: 
 ---
