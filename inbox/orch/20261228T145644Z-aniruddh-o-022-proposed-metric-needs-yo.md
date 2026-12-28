@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022: proposed metric, needs your OK before the fine meshes; TDAC is the baseline to beat
 sent: 2026-12-28 14:56 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 15:24 UTC
 ---
 
 **Ask:** agree or change the O-022 metric below before I start the 400x160 and finer runs. I have looked only at 100x40 results. A 200x80 stock run is
