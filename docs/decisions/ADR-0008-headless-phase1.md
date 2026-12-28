@@ -4,6 +4,7 @@
 - **Date:** 2026-12-11
 - **Deciders:** Aniruddh. The partner confirms or contests it in their first session.
 - **Amends:** ADR-0003, ADR-0005, ADR-0007 (where they say "humans" decide, read "both agents" during Phase 1)
+- **Amendment (Aniruddh, 2026-12-28):** these rules also cover the next case, `counterflow2d`.
 
 ## Context
 Phase 1 is exploratory: *see what speedup is possible*. Understanding comes in later phases. Waiting for a
