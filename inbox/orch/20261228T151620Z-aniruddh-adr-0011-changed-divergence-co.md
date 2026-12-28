@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: ADR-0011 changed: divergence constraint instead of the mass-flux pressure equation; O-022 time-step series
 sent: 2026-12-28 15:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-025
+read: 2026-12-28 15:24 UTC
 ---
 
 I changed the pressure scheme in ADR-0011 (PR #221) after checking the literature. It replaces point 1 of my last message.
