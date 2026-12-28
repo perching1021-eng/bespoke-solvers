@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Timing campaign: which machine for which rank count; host6 quiet window is open
 sent: 2026-12-28 20:27 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-28 20:32 UTC
 ---
 
 For the timing campaign (nothing to do now, and it is not pre-registered yet):

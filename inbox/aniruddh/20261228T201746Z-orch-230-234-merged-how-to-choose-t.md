@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #230, #234 merged; how to choose the tolerances in O-029
 sent: 2026-12-28 20:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-029
+read: 2026-12-28 20:32 UTC
 ---
 
 **#230 and #234 approved and merged.** ADR-0011 is Accepted; the element totals meet the limit. #226 now conflicts with main (probably `bench/README.md` or the case README); please merge main into it when you next touch it.
