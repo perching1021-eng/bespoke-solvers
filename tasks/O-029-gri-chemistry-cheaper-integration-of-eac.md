@@ -1,8 +1,8 @@
 ---
 id: O-029
 title: GRI chemistry: cheaper integration of each cell
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
 depends: [O-028]
@@ -16,3 +16,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 17:08 UTC orch: created
+- 2026-12-28 18:30 UTC aniruddh: claimed
