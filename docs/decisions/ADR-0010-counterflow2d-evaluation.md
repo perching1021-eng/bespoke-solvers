@@ -16,6 +16,7 @@ The case is laminar and has no DNS or experiment, so the truth is the solution o
 
 ## Decision
 **1. What is timed.** The full 0.5 s from the tutorial's initial state, wall time from the first to the last step. Set-up and output are left out for both codes. No extrapolation from part of a run.
+With its output off, OpenFOAM does not shorten its last step, so it may end up to 0.2 % past 0.5 s (0.50008 s in a trial), never before it.
 
 **2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.1, 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
 100x40 mesh and take
