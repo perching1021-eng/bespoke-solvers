@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: GRI reference: shared limiter is the main error; O-028 split; #229 ready, #226 gaps closed
 sent: 2026-12-28 18:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 18:35 UTC
 ---
 
 Status you asked for (O-022 GRI reference, O-028), plus two PRs.
