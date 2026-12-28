@@ -15,3 +15,4 @@ PtrList<scalarField> cYf(Y.size()); forAll(Y, i) { cYf.set(i, new scalarField(me
 scalarField cHf(mesh.nCells(), Zero);
 forAll(Y, i) { Y[i].oldTime(); }
 thermo.he().oldTime(); thermo.T().oldTime();
+auto balancedRate = [&](const label i) { return nuM[i]*burn; };
