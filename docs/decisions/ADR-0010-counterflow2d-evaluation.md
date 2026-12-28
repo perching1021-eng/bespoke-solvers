@@ -39,7 +39,8 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
 - Only the mesh, the number of ranks and the output may change. Ranks: 1, 2, 4 and 8, the fastest counts. The decomposition is the tutorial's kind (`hierarchical`), as square as the ranks allow.
-- **It does not meet our bar.** At its shipped time step the settled flame is about 100 K too cold with one reaction (O-022). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
+- **It does not meet our bar.** At its shipped time step the settled flame is about 100 K too cold with one reaction (O-022). With GRI there is a second cause: its convection scheme uses one limiter for all
+  53 species and $h$, which comes close to first-order upwind. On the tutorial mesh this alone raises the settled heat release by about 2.5 % (GRI reference, below). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
 - *Lightly tuned, reported next to the headline:* our solver's optimisation flags (`-O3 -march=native`), GAMG for the pressure, and `Treact` 500 K, each tried once, then all that helped together. Nothing else is searched.
 - *Not compared:* faster open-source chemistry add-ons for OpenFOAM exist (DLBFoam, for example). The report says so.
 
@@ -57,6 +58,8 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
   The error of `keep_rate` is measured on the scored mesh and in the hold-out, and the scorecard shows the time with and without it. The time-step rule uses only quantities the solver computes (ADR-0011).
 - *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. One reaction: required. GRI: required on the tutorial mesh.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
+- *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
+  and the scorecard lists every run made since the freeze.
 - *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$.
 - *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one.
 

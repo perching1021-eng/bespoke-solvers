@@ -9,7 +9,8 @@ The manifest is JSON; paths are relative to it:
   accuracy   {main, holdout, finer}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
              baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With rates reused (keep_rate > 0), main and holdout also hold "ours-keep_rate-0"
   ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error} of our three runs
-  frozen     {commit, log}: the frozen solver and the DECISION: log line that says so
+  frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
+             order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
              pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "keep_rate-0" for ours
              without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
@@ -179,6 +180,13 @@ def score(spec, man, base):
     frozen = man.get("frozen", {})
     same = {r.get("commit") for r in ours.values()} == {frozen.get("commit")} and frozen.get("commit") and frozen.get("log")
     card.gate("frozen", PASS if same and len(ours) == 3 else FAIL, "all three runs must use the frozen commit, named in a DECISION: log line")
+    runs = frozen.get("runs", [])
+    for part in ("main", "holdout", "finer"):
+        n = sum(r.get("part") == part and not r.get("void") for r in runs)
+        card.gate("frozen", PASS if n == 1 else FAIL, f"{part}: {n} accuracy runs count; the first one after the freeze is the only one that may")
+    card.p("  every accuracy run since the freeze, in order:")
+    for r in runs:
+        card.p(f"    {r.get('part')}: {r.get('name')}" + (f"   void: {r['void']}" if r.get("void") else ""))
     m, f = main.get("max_mass_error"), ours.get("finer", {}).get("max_mass_error")
     card.gate("mass", INC if m is None or f is None else PASS if m < spec["max_mass_error"] and f < m else FAIL, f"largest mass error {m} (limit {spec['max_mass_error']}), {f} on the finer mesh")
     card.p(f"  largest mass error {m}, on the finer mesh {f}; limit {spec['max_mass_error']}. Hold-out: {ours.get('holdout', {}).get('max_mass_error')} (reported)")
@@ -231,7 +239,7 @@ def self_test():
                {**p, "version": "v2606", "changes": ["system/blockMeshDict", "system/controlDict:writeInterval"]}
     files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3), "f": acc("400x160", 5e-4),
              "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "keep_rate-0", 100.)) for n in (1, 2, 4, 8)]}}
-    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x"},
+    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer")]},
            "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
                     "holdout": {"settings": {**keys, "nx": "100", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
 
@@ -279,6 +287,9 @@ def self_test():
              ("OpenFOAM not as shipped", lambda f, m: timed(f, "tutorial-tdac")["changes"].append("system/controlDict:maxCo"), False),
              ("OpenFOAM's changes not listed", lambda f, m: timed(f, "tutorial-tdac").pop("changes"), False),
              ("another OpenFOAM version", lambda f, m: timed(f, "tutorial-tdac", version="v2512"), False),
+             ("a crashed run repeated, with the reason", lambda f, m: m["frozen"]["runs"].insert(0, {"part": "main", "name": "main-0", "void": "crash"}), True),
+             ("a run repeated without a reason", lambda f, m: m["frozen"]["runs"].append({"part": "main", "name": "main-2"}), False),
+             ("the runs since the freeze not listed", lambda f, m: m["frozen"].pop("runs"), False),
              ("no hold-out", lambda f, m: m["accuracy"].pop("holdout"), False)]
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
     print(f"self-test: {len(cases) - len(bad)} of {len(cases)} cases right" + "".join(f"\n  wrong: {n}" for n in bad))
