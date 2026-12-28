@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Errors of counterflow2d runs against the reference, as ADR-0010 defines them (O-023). Standard library only. Writes the accuracy.json that
+bench/score_counterflow2d.py reads.
+
+  accuracy.py --variant gri --ref DIR[,DIR] --ref-coarser DIR[,DIR] --ref-step A:B --run ours=DIR --run openfoam=DIR --out accuracy.json
+
+Runs are directories in OpenFOAM's ascii layout (both codes write it). A list DIR,DIR means: for each time, the first that has it.
+Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference, per quantity and time: its change from --ref-coarser (the
+next coarser mesh, taken in full although the error left is smaller) plus the change between the runs A and B, which differ in time step only.
+"""
+import argparse, json, math, re, sys
+from pathlib import Path
+
+SPEC = Path(__file__).resolve().parents[2] / "bench/eval/counterflow2d.json"
+BASE = (100, 40)
+LENGTH = 0.02   # m, both directions
+
+
+def mesh(run):
+    return tuple(map(int, re.search(r"\((\d+) (\d+) 1\)", (run / "system/blockMeshDict").read_text()).groups()))
+
+
+def values(run, t, name, m):
+    s = (run / t / name).read_text()
+    u = re.search(r"internalField\s+uniform\s+([^;(]+);", s)
+    if u:
+        return [float(u.group(1))] * (m[0] * m[1])
+    g = re.search(r"internalField\s+nonuniform List<(\w+)>\s*\d+\s*\((.*?)\n\)", s, re.S)
+    v = [float(x) for x in re.findall(r"[-+0-9.eE]+", g.group(2))]
+    v = v if g.group(1) == "scalar" else (v[0::3], v[1::3])
+    if len(v if g.group(1) == "scalar" else v[0]) != m[0] * m[1]:
+        sys.exit(f"{run / t / name}: does not have {m[0]}x{m[1]} values")
+    return v
+
+
+def average(v, m, to=BASE):
+    a, b = m[0] // to[0], m[1] // to[1]
+    if (a * to[0], b * to[1]) != m:
+        sys.exit(f"mesh {m} is not a refinement of {to}")
+    return [sum(v[(j * b + q) * m[0] + i * a + p] for q in range(b) for p in range(a)) / (a * b) for j in range(to[1]) for i in range(to[0])]
+
+
+def flame_position(T, to=BASE):
+    """x [mm] of the largest T on the centreline: a parabola through the hottest cell and its neighbours."""
+    nx, ny = to
+    row = [0.5 * (T[(ny // 2 - 1) * nx + i] + T[(ny // 2) * nx + i]) for i in range(nx)]
+    i = min(max(row.index(max(row)), 1), nx - 2)
+    a, b, c = row[i - 1:i + 2]
+    curve = a - 2 * b + c
+    return (i + 0.5 + (0.5 * (a - c) / curve if curve else 0)) * 1e3 * LENGTH / nx
+
+
+def state(runs, t, names):
+    for run in runs:
+        if (run / t / "T").is_file():
+            m = mesh(run)
+            d = {n: values(run, t, n, m) for n in names if n not in ("Ux", "Uy")}
+            d["Ux"], d["Uy"] = values(run, t, "U", m)
+            heat = sum(values(run, t, "Qdot", m)) * LENGTH * LENGTH / (m[0] * m[1])
+            d = {n: average(v, m) for n, v in d.items()}
+            return {"fields": d, "heat": heat, "peak_T": max(d["T"]), "flame_mm": flame_position(d["T"]), "mesh": f"{m[0]}x{m[1]}", "run": run.name}
+    return None
+
+
+def errors(a, ref):
+    """rms over the reference's range per field, the relative error of heat and peak T, the distance of the flame; and the largest pointwise errors."""
+    e, worst = {}, {}
+    for n, r in ref["fields"].items():
+        span = max(r) - min(r) or 1.0
+        d = [abs(x - y) for x, y in zip(a["fields"][n], r)]
+        e[n], worst[n] = math.sqrt(sum(x * x for x in d) / len(d)) / span, max(d) / span
+    for n in ("heat", "peak_T"):
+        e[n] = abs(a[n] / ref[n] - 1)
+    e["flame_mm"] = abs(a["flame_mm"] - ref["flame_mm"])
+    return e, worst
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--variant", required=True)
+    for o in ("--ref", "--ref-coarser"):
+        ap.add_argument(o, required=True)
+    ap.add_argument("--ref-step", required=True, action="append", help="A:B, two runs that differ in time step only; repeat it for other times")
+    ap.add_argument("--run", action="append", default=[], help="name=DIR")
+    ap.add_argument("--spec", default=SPEC)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    acc = json.loads(Path(a.spec).read_text())["accuracy"]
+    names = acc["fields"][a.variant] + (["NO"] if a.variant == "gri" else [])
+    dirs = lambda s: [Path(x) for x in s.split(",")]
+    res = {"variant": a.variant, "uncertainty": "change from the next coarser mesh + change between two time steps", "times": {}}
+    for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
+        ref, coarser = state(dirs(a.ref), t, names), state(dirs(a.ref_coarser), t, names)
+        if not ref:
+            res["times"][t] = {"missing": "reference"}
+            continue
+        out = {"reference": f"{ref['run']} {ref['mesh']}", "u": None, "runs": {}, "largest": {}}
+        step = None
+        for pair in a.ref_step:
+            x, y = (state([Path(p)], t, names) for p in pair.split(":"))
+            if x and y and not step:
+                step = errors(x, y)[0]
+        if coarser and coarser["mesh"] != ref["mesh"] and step:
+            by_mesh = errors(coarser, ref)[0]
+            out["u"] = {q: by_mesh[q] + step[q] for q in by_mesh}
+        for r in a.run:
+            name, where = r.split("=", 1)
+            s = state(dirs(where), t, names)
+            if s:
+                out["runs"][name], out["largest"][name] = errors(s, ref)
+                out.setdefault("mesh", {})[name] = s["mesh"]
+        res["times"][t] = out
+    Path(a.out).write_text(json.dumps(res, indent=1))
+    for t, o in res["times"].items():
+        if "missing" in o:
+            print(f"t {t}: no reference run has it"); continue
+        print(f"t {t}  reference {o['reference']}")
+        for n, e in [("u", o["u"])] + list(o["runs"].items()):
+            print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and two time steps at this time"))
+
+
+if __name__ == "__main__":
+    main()

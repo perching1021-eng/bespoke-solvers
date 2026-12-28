@@ -11,6 +11,7 @@
 | `mpicount/` | PMPI `LD_PRELOAD` library: MPI calls, bytes and time per step, plus optional injected latency (`make -C bench/mpicount`). A-056: point-to-point calls to the calling rank itself are counted as `Self_send` / `Self_recv` (category `p2p_self`), and calls to `MPI_PROC_NULL` as `Null_p2p`. Neither counts as a message or pays the injected delay. `MPI_IN_PLACE` collectives count this rank's block from the arguments the standard uses |
 | `eval/spec.json` | the frozen definition of "better" (ADR-0007); changes need both humans |
 | `score.py` | the scorecard: evidence manifest → CLAIMABLE / NOT CLAIMABLE, with reasons. §3 also shows each perf record's thermal state (`state.txt` next to `record.json`, written by `perf_channel395.sh` since #127) and prints a WARN when the package throttle count rose inside a series or a cool-down timed out; a WARN never changes a gate |
+| `eval/counterflow2d.json`, `score_counterflow2d.py` | the same for the case `counterflow2d` (ADR-0010). `cases/counterflow2d/accuracy.py` makes its accuracy files |
 
 Examples (more in `docs/performance-methodology.md` and the `/record-run` skill):
 ```bash

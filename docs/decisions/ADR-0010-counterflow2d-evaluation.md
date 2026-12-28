@@ -20,7 +20,7 @@ The case is laminar and has no DNS or experiment, so the truth is the solution o
 **2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.1, 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
 100x40 mesh and take
 $$e_q(t) = \mathrm{rms}(q - q_\mathrm{ref})\,/\,(\max q_\mathrm{ref} - \min q_\mathrm{ref}).$$
-Also gated: total heat release and peak $T$ (relative error) and the flame position (distance). The largest pointwise error and NO are reported, not gated.
+Also gated: total heat release and peak $T$ (relative error) and the flame position (distance; the $T$ maximum on the centreline, from a parabola through three cells). The largest pointwise error and NO are reported, not gated.
 
 *The times* are Aniruddh's decision (2026-12-28, 17:26 UTC), made after the reference data existed and before any timing. The first version also gated 0.02 and 0.05 s. Every scorecard
 still prints those two, marked "no reference", with the reason: gas flows back in through the outlets in the first 8 ms, and neither code converges with the mesh there (record
@@ -30,6 +30,7 @@ still prints those two, marked "no reference", with the reason: gas flows back i
 $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - $e_q^\mathrm{OF}$ is OpenFOAM with tutorial settings on the tutorial mesh. We must beat or match it everywhere, and the reference's uncertainty counts against us.
 - $b$ is a cap that depends neither on OpenFOAM nor on the mesh: 0.01 for the fields, 1 % for the heat release, 0.5 % for the peak $T$, 0.1 mm (half a tutorial cell) for the flame position.
+- $u_q$ is the reference's change from the next coarser mesh, taken in full, plus its change between two time steps. `cases/counterflow2d/accuracy.py` computes it and all errors.
 - An entry is INCOMPLETE while $u_q > b/4$ or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
   Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
   not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
@@ -61,5 +62,5 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 ## Consequences
 - The headline speed-up is against OpenFOAM at a larger error than ours. That is stated wherever it is quoted.
 - We need a reference for four flames: both variants, each with its hold-out.
-- `bench/score.py` is written for the channel. This case gets its own spec file, `bench/eval/counterflow2d.json`, and a scorer that prints CLAIMABLE only if every gate passes. Both come in the PR that turns this draft into a proposal.
+- `bench/score.py` is written for the channel. This case has its own spec file, `bench/eval/counterflow2d.json`, and scorer, `bench/score_counterflow2d.py`, which prints CLAIMABLE only if every gate passes.
 - What would make us revisit this: a cluster (then the headline size grows), or a gate that blocks a better design.
