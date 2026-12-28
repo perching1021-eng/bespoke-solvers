@@ -32,6 +32,7 @@ struct Numerics {
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
   bool balance = true;                       // share the chemistry between ranks by measured cost
+  int scalar_block = 0;                      // scalars that go through the transport stages together; 0: all. Few: better use of cache, more messages
   bool elements = false;                     // measure the error of each element's total (Solver::element_error)
 };
 
@@ -71,11 +72,11 @@ class Solver {
   void mass_fluxes(double dt);
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
-  void scalar_ghosts(Field& z);
+  void scalar_ghosts(double* z, int first, int count);
   void advance_scalars(double dt, const Rkl2& rkl);
-  void element_shares(const Field& z, int k, double* share) const;
+  void element_shares(const double* z, int first, int count, int k, double* share) const;
   std::vector<double> element_mass() const;
-  std::vector<double> element_inflow(const Field& z) const;
+  std::vector<double> element_inflow(const double* z, int first, int count) const;
   void update_state(double dt);
   void property_ghosts();
   void expansion_rate(double dt);
@@ -90,7 +91,7 @@ class Solver {
   const Problem prob_;
   const Numerics num_;
   const double dx_, dy_;
-  const int n_, nq_;                         // length of one field; number of scalars
+  const int n_, nq_, block_;                 // length of one field; number of scalars; how many go through the RKL2 stages together
   balance::Share share_;
   Pressure poisson_;
   const Inflow fuel_, air_, back_;
@@ -109,7 +110,8 @@ class Solver {
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
   Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
   Field prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
-  Field a_, bb_, c_, m0_, m1_;               // RKL2 stages and rates
+  Field a_, bb_, c_, m0_;                    // RKL2 stages and the first rate, of `block_` scalars
+  Field m1_;                                 // rates of all scalars
 };
 
 }  // namespace cf2d::flow
