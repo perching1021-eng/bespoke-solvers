@@ -1,0 +1,28 @@
+== r1
+83 t 0.02 dt 0.000455 Tmax 1868.77 heat 158.042 mass-err -3.69e-03 stages 9 its 7
+145 t 0.05 dt 0.000399 Tmax 1846.70 heat 1306.562 mass-err -2.65e-03 stages 9 its 4
+301 t 0.1 dt 0.000283 Tmax 2054.78 heat 2199.532 mass-err -2.15e-03 stages 7 its 6
+666 t 0.2 dt 0.000265 Tmax 2111.05 heat 2366.616 mass-err -1.58e-03 stages 7 its 4
+1772 t 0.5 dt 0.000257 Tmax 2112.29 heat 2369.572 mass-err 9.75e-05 stages 7 its 6
+END steps 1772 ranks 1 (1 x 1) wall 14.963 s; slowest rank: chemistry 9.124 scalars 2.620 momentum 0.933 pressure 2.034; output 0.216; per step: stages 7.1 iterations 5.0
+== r4
+83 t 0.02 dt 0.000455 Tmax 1868.77 heat 158.042 mass-err -3.69e-03 stages 9 its 7
+145 t 0.05 dt 0.000399 Tmax 1846.70 heat 1306.562 mass-err -2.65e-03 stages 9 its 4
+301 t 0.1 dt 0.000283 Tmax 2054.78 heat 2199.532 mass-err -2.15e-03 stages 7 its 6
+666 t 0.2 dt 0.000265 Tmax 2111.05 heat 2366.616 mass-err -1.58e-03 stages 7 its 4
+1772 t 0.5 dt 0.000257 Tmax 2112.29 heat 2369.572 mass-err 9.75e-05 stages 7 its 6
+END steps 1772 ranks 4 (4 x 1) wall 129.909 s; slowest rank: chemistry 4.395 scalars 29.430 momentum 19.196 pressure 77.688; output 0.251; per step: stages 7.1 iterations 5.0
+== r2t
+107 t 0.02 dt 0.000465 Tmax 1868.73 heat 158.094 mass-err -3.31e-03 stages 9 its 7
+169 t 0.05 dt 0.0004 Tmax 1846.92 heat 1307.271 mass-err -2.37e-03 stages 9 its 4
+325 t 0.1 dt 0.000284 Tmax 2054.83 heat 2199.658 mass-err -1.91e-03 stages 7 its 6
+690 t 0.2 dt 0.000265 Tmax 2111.05 heat 2366.618 mass-err -1.35e-03 stages 7 its 4
+1796 t 0.5 dt 0.000257 Tmax 2112.29 heat 2369.572 mass-err 3.33e-04 stages 7 its 6
+END steps 1796 ranks 2 (2 x 1) wall 5.782 s; slowest rank: chemistry 3.426 scalars 2.379 momentum 0.359 pressure 0.921; output 0.083; per step: stages 7.0 iterations 5.0
+== L2
+139 t 0.02 dt 0.000242 Tmax 1871.09 heat 179.142 mass-err -1.68e-03 stages 13 its 6
+266 t 0.05 dt 0.000184 Tmax 1853.79 heat 1343.653 mass-err -1.22e-03 stages 11 its 5
+582 t 0.1 dt 0.00014 Tmax 2055.55 heat 2202.698 mass-err -1.03e-03 stages 11 its 5
+1316 t 0.2 dt 0.00013 Tmax 2110.28 heat 2366.877 mass-err -8.79e-04 stages 11 its 4
+3539 t 0.5 dt 0.000129 Tmax 2112.19 heat 2369.973 mass-err -4.59e-04 stages 11 its 5
+END steps 3539 ranks 4 (4 x 1) wall 27.093 s; slowest rank: chemistry 12.917 scalars 11.495 momentum 2.816 pressure 4.465; output 0.345; per step: stages 11.0 iterations 5.1
