@@ -31,13 +31,13 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 
 ## Performance notes
 `simd_math.hpp` holds `exp` and `log` that the compiler can vectorise on any ISA. The build needs `-fno-math-errno -fno-trapping-math`; do not
-use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and error: run record `o024-kernel-wp1`.
+use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and error: run record `o024-kernel-wp2`.
 Known costs left: rate-constant evaluation at all four stages, and the Jacobian's scatter loop.
 
 ## Tests
 `tests/test_chemistry.cpp`, on a small made-up mechanism: convergence with tolerance, conservation of atoms, and the same answer for a cell whatever its
-lane or batch. With GRI (needs the OpenFOAM files, so not in ctest): `chem_check ... ignition` against `chemFoam/gri/chemkin/senk.out`.
+lane or batch. Rates agree with Cantera at flame states (`tools/cantera_rates.py`, same record). With GRI (needs the OpenFOAM files, so not in ctest): `chem_check ... ignition` against `chemFoam/gri/chemkin/senk.out`.
 
 ## Open questions / TODO
-- Compare with Cantera at flame conditions. Add ignition-phase states to the work–precision set (orch, #219).
+- OpenFOAM's TDAC is cheaper per cell than this kernel in the settled flame, so some reuse between steps or cells is needed.
 - At very loose tolerances the error estimate is dominated by a few cells; choose the working tolerance from the flow solver's error, not here.

@@ -1,6 +1,7 @@
 // Checks and work-precision data for the chemistry integrator (O-024).
 //   chem_check REACTIONS THERMO ignition SENK_OUT              constant-pressure GRI ignition against CHEMKIN's senk.out
 //   chem_check REACTIONS THERMO states FILE DT STRIDE [REL ...]  every STRIDE-th cell of FILE; error against a 1e-8 reference, time per cell
+//   chem_check REACTIONS THERMO rates FILE STRIDE              prints T, then c and dc/dt per species, for tools/cantera_rates.py
 // FILE (from cases/counterflow2d/openfoam/chemStates): "cells species", then per cell: rho T, Y before, Y after OpenFOAM's solve.
 #include <algorithm>
 #include <chrono>
@@ -124,11 +125,35 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
   return 0;
 }
 
+static int rates(const Mechanism& m, const Integrator& in, const char* file, int stride) {
+  std::ifstream f(file);
+  int all, n;
+  f >> all >> n;
+  vector<double> y(n + 1), d(n + 1);
+  for (int k = 0; k < all; ++k) {
+    double rho, v;
+    f >> rho >> y[n];
+    for (int i = 0; i < n; ++i) { f >> v; y[i] = rho * v / m.weight[i]; }
+    for (int i = 0; i < n; ++i) f >> v;
+    if (k % stride) continue;
+    in.rhs(y.data(), d.data());
+    std::printf("%.16g", y[n]);
+    for (int i = 0; i < n; ++i) std::printf(" %.16g", y[i]);
+    for (int i = 0; i < n; ++i) std::printf(" %.16g", d[i]);
+    std::printf("\n");
+  }
+  return 0;
+}
+
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
   if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...]"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
+  if (std::string(argv[3]) == "rates" && argc == 6) {
+    std::puts([&] { std::string h; for (const auto& x : m.species) h += x + " "; return h; }().c_str());
+    return rates(m, in, argv[4], std::atoi(argv[5]));
+  }
   std::printf("%zu species, %zu reactions\n", m.species.size(), m.reactions.size());
   if (std::string(argv[3]) == "ignition") return ignition(m, in, argv[4]);
   return argc > 6 ? states(m, in, argc - 4, argv + 4) : 1;
