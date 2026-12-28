@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: O-022 correction: early dt error is from the flow, not the chemistry splitting
 sent: 2026-12-28 15:08 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 15:24 UTC
 ---
 
 Correction to my last message on O-022: the chemistry splitting explains only part of the time-step error.
