@@ -1,0 +1,7 @@
+// A two-reaction test mechanism (hydrogen recombination and dissociation), written for this test; not a physical model.
+species ( H2 H N2 );
+reactions
+{
+    fast { type reversibleArrheniusReaction; reaction "H2 + H = 3H"; A 1e11; beta 0; Ta 20000; }
+    body { type reversiblethirdBodyArrheniusReaction; reaction "2H = H2"; A 1e12; beta -1; Ta 0; coeffs 3 ( (H2 2) (H 1) (N2 1) ); }
+}

@@ -19,6 +19,11 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Smoke run
         run: OMP_NUM_THREADS=1 mpiexec --oversubscribe -n 2 build/ch395 --mode triad --set triad.array_mb=8 --out /tmp/triad && cat /tmp/triad/run.json
+      - name: counterflow2d build and tests
+        run: |
+          cmake -S solvers/counterflow2d -B build-cf2d -DCF2D_NATIVE=OFF -DCMAKE_CXX_FLAGS=-Werror
+          cmake --build build-cf2d -j
+          ctest --test-dir build-cf2d --output-on-failure
       - name: MPI accounting library (bench/mpicount)
         run: make -C bench/mpicount test
       - name: Harness with --mpicount

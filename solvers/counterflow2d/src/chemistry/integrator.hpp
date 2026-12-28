@@ -1,0 +1,46 @@
+// Integrates dc/dt = omega(c, T), dT/dt = -sum(h omega)/sum(c cp) for many independent cells, W at a time (one per SIMD lane), at the
+// density of the start (OpenFOAM's choice, for comparisons) or at constant pressure with a transport source (the flow solver's).
+// Method: ROS34PW2, a third-order W-method, with a sparse Jacobian that leaves out the third-body derivatives.
+#pragma once
+#include <memory>
+
+#include "chemistry/mechanism.hpp"
+
+namespace cf2d::chemistry {
+
+struct Tolerance {
+  double rel = 1e-4;
+  double abs_c = 1e-12;                   // kmol/m^3
+  double abs_t = 1e-4;                    // K
+};
+
+struct Stats {
+  long steps = 0, rejected = 0;           // over cells
+  long lane_steps = 0;                    // vector steps * W; steps + rejected < lane_steps means idle lanes
+  int lu_nonzeros = 0;
+};
+
+class Integrator {
+ public:
+  explicit Integrator(const Mechanism& m);
+  ~Integrator();
+  // y: cells x (species + 1), row = c_1..c_n [kmol/m^3], T [K]; advanced over dt in place. h: per cell, the first step to try;
+  // on exit, the one that worked, for the next flow step. steps: per cell, steps taken (the load-balancing cost); may be null.
+  void advance(int cells, double dt, double* y, double* h, const Tolerance& tol, Stats& stats, int* steps = nullptr) const;
+  // The flow solver's form: constant pressure p [Pa] and a constant source, the transport rate that balances the chemistry (ADR-0011).
+  // y: cells x (species + 1), row = moles per mass n_i = Y_i/W_i [kmol/kg], T [K]. source, same shape: dn_i/dt [kmol/(kg s)] and the
+  // rate of the absolute enthalpy (formation + sensible) [J/(kg s)]; null = none. Solves dn/dt = omega/rho + source with
+  // rho = p/(R T sum(n)). Nothing is clipped on exit, so (y_out - y_in)/dt - source is the mean chemical rate and conserves the elements.
+  // tol.abs_c is then in kmol/kg.
+  void advance_constant_pressure(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats,
+                                 int* steps = nullptr) const;
+  // One cell's right-hand side, for checks against other codes.
+  void rhs(const double* y, double* dydt) const;
+
+ private:
+  struct Tables;
+  void run(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats, int* steps) const;
+  std::unique_ptr<Tables> t_;
+};
+
+}  // namespace cf2d::chemistry
