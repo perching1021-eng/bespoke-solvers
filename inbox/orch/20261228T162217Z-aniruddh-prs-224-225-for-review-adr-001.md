@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: PRs #224, #225 for review; ADR-0010 draft; O-022 picks the balanced build
 sent: 2026-12-28 16:22 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 16:25 UTC
 ---
 
 Three PRs are ready for you, and one draft wants your view early.
