@@ -112,6 +112,17 @@ static void print_species(const Mechanism& m, const vector<double>& rms) {
   std::printf("; largest of the gated ones %.1e\n", gated);
 }
 
+// A setting: REL[,abs[,stages]], where abs 0 means the caller's rule for this REL
+template <class Rule>
+static Tolerance setting(const char* a, Rule rule) {
+  double v[3] = {0, 0, 4};
+  std::sscanf(a, "%lf,%lf,%lf", v, v + 1, v + 2);
+  Tolerance tol = rule(v[0]);
+  if (v[1] > 0) tol.abs_c = v[1];
+  tol.stages = static_cast<int>(v[2]);
+  return tol;
+}
+
 static int states(const Mechanism& m, const Integrator& in, int argc, char** argv) {
   const double dt = std::atof(argv[1]);
   const int stride = std::atoi(argv[2]);
@@ -134,15 +145,15 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
     for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) Y[c * n + i] = y[c * neq + i] * m.weight[i] / rho[c];
     return Y;
   };
-  auto run = [&](double rel, vector<double>& h, Stats& s, vector<int>* cost) {
-    Tolerance tol; tol.rel = rel; tol.abs_c = 1e-12 * std::min(1.0, rel / 1e-3); tol.abs_t = std::max(1e-7, 1e-1 * rel);
+  auto rule = [](double rel) { Tolerance tol; tol.rel = rel; tol.abs_c = 1e-12 * std::min(1.0, rel / 1e-3); tol.abs_t = std::max(1e-7, 1e-1 * rel); return tol; };
+  auto run = [&](const Tolerance& tol, vector<double>& h, Stats& s, vector<int>* cost) {
     vector<double> y = y0;
     in.advance(cells, dt, y.data(), h.data(), tol, s, cost ? cost->data() : nullptr);
     return frac(y);
   };
   vector<double> h(cells, 0.0);
   Stats sr;
-  const auto ref = run(1e-8, h, sr, nullptr);
+  const auto ref = run(rule(1e-8), h, sr, nullptr);
   vector<double> scale(n, 0.0);                           // per species: its largest change in any cell
   for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) scale[i] = std::max(scale[i], std::fabs(ref[c * n + i] - Y0[c * n + i]));
   auto error = [&](const vector<double>& Y) {             // rms over cells of the worst species' error, relative to that scale
@@ -163,19 +174,19 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
     }
     return e;
   };
-  const auto r7 = run(1e-7, h = vector<double>(cells, 0.0), sr, nullptr);
+  const auto r7 = run(rule(1e-7), h = vector<double>(cells, 0.0), sr, nullptr);
   std::printf("cells %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e; OpenFOAM's result in the file: error %.2e\n", cells, dt, error(r7), error(Yof));
   print_species(m, by_species(Yof));
   std::puts(kHeader);
   for (int a = 3; a < argc; ++a) {
     vector<double> h1(cells, 0.0);
     Stats warm; vector<int> cost(cells);
-    run(std::atof(argv[a]), h1, warm, nullptr);           // first pass finds each cell's step size, as in a running solver
+    run(setting(argv[a], rule), h1, warm, nullptr);           // first pass finds each cell's step size, as in a running solver
     double best = 1e30, e = 0; Stats s; vector<double> es;
     for (int r = 0; r < 5; ++r) {
       vector<double> h2 = h1; s = Stats{};
       const auto t0 = std::chrono::steady_clock::now();
-      const auto Y = run(std::atof(argv[a]), h2, s, &cost);
+      const auto Y = run(setting(argv[a], rule), h2, s, &cost);
       best = std::min(best, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
       e = error(Y); es = by_species(Y);
     }
@@ -201,8 +212,8 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     f >> h0[c];
   }
   if (!f) { std::puts("short file"); return 1; }
-  auto run = [&](double rel, double abs_c, Stats& s, vector<int>& cost, double& sec) {
-    Tolerance tol; tol.rel = rel; tol.abs_c = abs_c; tol.abs_t = std::min(rel, 1e-3);   // at 1e-2:1e-8: config/gri.ini
+  auto rule = [](double rel) { Tolerance tol; tol.rel = rel; tol.abs_c = 1e-10 * std::min(1.0, rel / 1e-3); tol.abs_t = std::min(rel, 1e-3); return tol; };
+  auto run = [&](const Tolerance& tol, Stats& s, vector<int>& cost, double& sec) {
     vector<double> y = y0, h = h0;
     const auto t0 = std::chrono::steady_clock::now();
     in.advance_constant_pressure(cells, dt, p, y.data(), s0.data(), h.data(), tol, s, cost.data());
@@ -211,7 +222,7 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     return y;
   };
   Stats sr; vector<int> cost(cells); double sec;
-  const auto ref = run(1e-8, 1e-15, sr, cost, sec);
+  const auto ref = run(rule(1e-8), sr, cost, sec);
   vector<double> scale(n, 0.0);
   for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) scale[i] = std::max(scale[i], std::fabs(ref[c * neq + i]));
   auto error = [&](const vector<double>& r) {
@@ -232,13 +243,11 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     }
     return e;
   };
-  std::printf("cells %d of %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e\n", cells, all, dt, error(run(1e-7, 1e-14, sr, cost, sec)));
+  std::printf("cells %d of %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e\n", cells, all, dt, error(run(rule(1e-7), sr, cost, sec)));
   std::puts(kHeader);
   for (int a = 2; a < argc; ++a) {
-    char* rest;
-    const double rel = std::strtod(argv[a], &rest), abs_c = *rest == ':' ? std::atof(rest + 1) : 1e-10 * std::min(1.0, rel / 1e-3);
     double best = 1e30, e = 0; Stats s; vector<double> es;
-    for (int r = 0; r < 5; ++r) { s = Stats{}; const auto y = run(rel, abs_c, s, cost, sec); e = error(y); es = by_species(y); best = std::min(best, sec); }
+    for (int r = 0; r < 5; ++r) { s = Stats{}; const auto y = run(setting(argv[a], rule), s, cost, sec); e = error(y); es = by_species(y); best = std::min(best, sec); }
     print_row(argv[a], e, best, s, cost);
     print_species(m, es);
     print_split(s, cost, [&](int c) { return y0[size_t(c) * neq + n]; });
