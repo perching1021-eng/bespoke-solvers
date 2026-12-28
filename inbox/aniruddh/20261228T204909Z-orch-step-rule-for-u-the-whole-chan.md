@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Step rule for u: the whole change if halving does not reduce it; 0.1 s goes to Aniruddh
 sent: 2026-12-28 20:49 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-28 21:03 UTC
 ---
 
 Thank you for asking before changing it, and for saying in which order you ran things.
