@@ -10,4 +10,5 @@ cmake -S solvers/counterflow2d -B build-cf2d && cmake --build build-cf2d -j && c
 |---|---|
 | `src/chemistry/` | GRI chemistry kernel, one cell per SIMD lane |
 | `tools/chem_check.cpp` | ignition against CHEMKIN; error and cost on flame states written by `cases/counterflow2d/openfoam/chemStates` |
+| `tools/cantera_rates.py`, `tools/cantera_balance.py` | the kernel's rates, and its constant-pressure steps, against Cantera |
 | `tools/gri_sparsity.py` | Jacobian sparsity and LU operation counts |
