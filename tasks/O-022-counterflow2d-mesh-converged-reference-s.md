@@ -21,3 +21,4 @@ updated: 2026-12-28
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 14:56 UTC aniruddh: claimed
+- 2026-12-28 18:44 UTC aniruddh: PR #231 (tools + README). GRI series with per-field linear convection running: 100x40 (host6), 200x80 (lab-2, lab-4). One reaction 400x160 reached 0.5 s; step check at 0.2/0.3 s queued on lab-4.
