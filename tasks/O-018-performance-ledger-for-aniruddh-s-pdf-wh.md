@@ -1,13 +1,13 @@
 ---
 id: O-018
 title: Performance ledger for Aniruddh's PDF (what was gained, through what), complete by Tue 15 Dec 10:30 UTC
-status: claimed
+status: dropped
 owner: aniruddh
 phase: 1f
 module: docs/reports
 depends: []
 created: 2026-12-12 by orch
-updated: 2026-12-16
+updated: 2026-12-28
 ---
 
 ## Goal (Aniruddh, 2026-12-12)
@@ -69,3 +69,4 @@ The ledger exists with every row filled from records by **Tue 15 Dec 10:30 UTC**
 - 2026-12-16 02:09 UTC aniruddh: Correction to the previous note: #211 merged at 02:09 UTC 16 Dec, not 02:2x.
 - 2026-12-16 09:08 UTC aniruddh: 09:08 UTC: #216 (docs-only): v11b in §0, §4 row + Decision B, D3 = #215, gaps, header. Merge after orch's read of the v11b record or at 10:15 UTC, for the 10:30 deadline.
 - 2026-12-16 09:46 UTC aniruddh: 09:46 UTC: ledger current: #216 (v11b, 2da7a425) and #217 (v11b.1, 9fec6852) merged. Stopping per HUMAN DECISION (09:39/09:40); status left as it stands.
+- 2026-12-28 14:22 UTC orch: claimed -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
