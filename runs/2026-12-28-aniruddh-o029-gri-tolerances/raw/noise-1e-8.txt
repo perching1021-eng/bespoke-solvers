@@ -1,0 +1,52 @@
+END steps 1692 ranks 1 (1 x 1) wall 108.818 s; slowest rank:
+END steps 1692 ranks 1 (1 x 1) wall 128.059 s; slowest rank:
+END steps 3367 ranks 1 (1 x 1) wall 628.991 s; slowest rank:
+END steps 3367 ranks 1 (1 x 1) wall 704.580 s; slowest rank:
+END steps 1692 ranks 2 (2 x 1) wall 25.981 s; slowest rank: 
+END steps 3367 ranks 4 (4 x 1) wall 96.075 s; slowest rank: 
+== offa offb
+0.1 OH max 3.1e-11 at cell (21,20); rms 1.1e-12; cells above
+0.1 T max 6.2e-12 at cell (45,23); rms 2.5e-13; cells above 
+0.2 OH max 1.6e-03 at cell (58,28); rms 1.0e-04; cells above
+0.2 T max 3.9e-05 at cell (59,17); rms 3.7e-06; cells above 
+0.3 OH max 2.8e-03 at cell (59,1); rms 1.1e-04; cells above 
+0.3 T max 5.5e-05 at cell (58,18); rms 4.8e-06; cells above 
+0.5 OH max 2.4e-03 at cell (58,16); rms 7.6e-05; cells above
+0.5 T max 5.6e-05 at cell (59,9); rms 4.5e-06; cells above 1
+== offa e8-100
+0.1 OH max 5.9e-11 at cell (21,20); rms 2.0e-12; cells above
+0.1 T max 1.4e-11 at cell (77,19); rms 9.6e-13; cells above 
+0.2 OH max 1.8e-03 at cell (58,22); rms 1.1e-04; cells above
+0.2 T max 3.9e-05 at cell (58,19); rms 3.8e-06; cells above 
+0.3 OH max 2.6e-03 at cell (59,1); rms 1.0e-04; cells above 
+0.3 T max 4.8e-05 at cell (59,7); rms 4.7e-06; cells above 1
+0.5 OH max 2.5e-03 at cell (58,16); rms 7.5e-05; cells above
+0.5 T max 4.0e-05 at cell (59,8); rms 4.1e-06; cells above 1
+== hoff8a hoff8b
+0.1 OH max 9.1e-09 at cell (47,79); rms 2.1e-10; cells above
+0.1 T max 7.2e-09 at cell (49,79); rms 1.4e-10; cells above 
+0.2 OH max 1.1e-03 at cell (15,127); rms 6.9e-05; cells abov
+0.2 T max 2.0e-05 at cell (18,121); rms 2.3e-06; cells above
+0.3 OH max 1.9e-03 at cell (16,115); rms 8.7e-05; cells abov
+0.3 T max 2.7e-05 at cell (20,3); rms 2.6e-06; cells above 1
+0.5 OH max 1.3e-03 at cell (16,55); rms 5.7e-05; cells above
+0.5 T max 3.3e-05 at cell (18,107); rms 3.0e-06; cells above
+== hoff8a e8-200
+0.1 OH max 5.9e-09 at cell (50,139); rms 1.5e-10; cells abov
+0.1 T max 3.3e-09 at cell (51,139); rms 9.2e-11; cells above
+0.2 OH max 1.4e-03 at cell (16,43); rms 7.0e-05; cells above
+0.2 T max 2.3e-05 at cell (17,79); rms 2.5e-06; cells above 
+0.3 OH max 1.9e-03 at cell (16,33); rms 7.7e-05; cells above
+0.3 T max 2.6e-05 at cell (20,145); rms 2.6e-06; cells above
+0.5 OH max 1.3e-03 at cell (16,65); rms 5.9e-05; cells above
+0.5 T max 2.7e-05 at cell (20,51); rms 3.4e-06; cells above 
+== 200x80: hoff8a (1 rank) against 8 ranks
+0.1 OH max 5.9e-09 at cell (50,139); rms 1.5e-10; cells abov
+0.1 T max 3.3e-09 at cell (51,139); rms 9.4e-11; cells above
+0.2 OH max 1.1e-03 at cell (17,153); rms 6.0e-05; cells abov
+0.2 T max 2.0e-05 at cell (17,109); rms 2.1e-06; cells above
+0.3 OH max 2.0e-03 at cell (16,35); rms 8.4e-05; cells above
+0.3 T max 2.7e-05 at cell (17,101); rms 2.6e-06; cells above
+0.5 OH max 1.5e-03 at cell (17,23); rms 6.0e-05; cells above
+0.5 T max 2.3e-05 at cell (20,151); rms 2.9e-06; cells above
+END steps 3367 ranks 8 (4 x 2) wall 58.735 s; slowest rank: 
