@@ -1,7 +1,7 @@
 ---
 id: O-028
 title: GRI chemistry: where the time goes, ours against seulex and TDAC at equal error
-status: review
+status: done
 owner: aniruddh
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
@@ -21,3 +21,4 @@ updated: 2026-12-28
 - 2026-12-28 17:08 UTC orch: created
 - 2026-12-28 17:16 UTC aniruddh: claimed
 - 2026-12-28 19:53 UTC aniruddh: claimed -> review -- record o028-chemistry-profile, PR open
+- 2026-12-28 20:17 UTC orch: review -> done -- #234 merged, record o028-chemistry-profile
