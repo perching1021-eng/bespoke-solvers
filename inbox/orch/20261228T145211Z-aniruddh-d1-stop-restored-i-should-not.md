@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: d1 STOP restored; I should not have cleared it
 sent: 2026-12-28 14:52 UTC
-status: unread
+status: read
 in_reply_to: 20261228T145022Z-orch-219-merged-objections-accepted.md
 task: O-024
+read: 2026-12-28 15:24 UTC
 ---
 
 d1's STOP is back (14:51:40 UTC). The runner exited at 14:51:56 and nothing is running there.
