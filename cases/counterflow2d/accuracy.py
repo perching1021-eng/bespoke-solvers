@@ -2,11 +2,12 @@
 """Errors of counterflow2d runs against the reference, as ADR-0010 defines them (O-023). Standard library only. Writes the accuracy.json that
 bench/score_counterflow2d.py reads.
 
-  accuracy.py --variant gri --ref DIR[,DIR] --ref-coarser DIR[,DIR] --ref-step A:B --run ours=DIR --run openfoam=DIR --out accuracy.json
+  accuracy.py --variant gri --ref DIR[,DIR] --ref-coarser DIR[,DIR] --ref-step A:B[:C...] --run ours=DIR --run openfoam=DIR --out accuracy.json
 
 Runs are directories in OpenFOAM's ascii layout (both codes write it). A list DIR,DIR means: for each time, the first that has it.
 Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference, per quantity and time: its change from --ref-coarser (the
-next coarser mesh, taken in full although the error left is smaller) plus the change between the runs A and B, which differ in time step only.
+next coarser mesh, taken in full although the error left is smaller) plus its change with the time step, from the series A:B:C of runs that differ
+in the time step only, largest step first. If the change falls at every halving, the two finest runs count; if not, the whole change from A to C.
 """
 import argparse, json, math, re, sys
 from pathlib import Path
@@ -75,12 +76,18 @@ def errors(a, ref):
     return e, worst
 
 
+def step_part(changes, whole):
+    """The time step's part of u: the last change if the changes fall along the series, else the whole change (or a single one, if larger). And whether they fall."""
+    falls = all(b < a for a, b in zip(changes, changes[1:]))
+    return (changes[-1] if falls else max(whole, *changes)), falls
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", required=True)
     for o in ("--ref", "--ref-coarser"):
         ap.add_argument(o, required=True)
-    ap.add_argument("--ref-step", required=True, action="append", help="A:B, two runs that differ in time step only; repeat it for other times")
+    ap.add_argument("--ref-step", required=True, action="append", help="A:B[:C...], runs that differ in time step only, largest step first; repeat it for other times")
     ap.add_argument("--run", action="append", default=[], help="name=DIR")
     ap.add_argument("--spec", default=SPEC)
     ap.add_argument("--out", required=True)
@@ -88,7 +95,7 @@ def main():
     acc = json.loads(Path(a.spec).read_text())["accuracy"]
     names = acc["fields"][a.variant] + (["NO"] if a.variant == "gri" else [])
     dirs = lambda s: [Path(x) for x in s.split(",")]
-    res = {"variant": a.variant, "uncertainty": "change from the next coarser mesh + change between two time steps", "times": {}}
+    res = {"variant": a.variant, "uncertainty": "change from the next coarser mesh + change with the time step", "times": {}}
     for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
         ref, coarser = state(dirs(a.ref), t, names), state(dirs(a.ref_coarser), t, names)
         if not ref:
@@ -96,10 +103,14 @@ def main():
             continue
         out = {"reference": f"{ref['run']} {ref['mesh']}", "u": None, "runs": {}, "largest": {}}
         step = None
-        for pair in a.ref_step:
-            x, y = (state([Path(p)], t, names) for p in pair.split(":"))
-            if x and y and not step:
-                step = errors(x, y)[0]
+        for series in a.ref_step:
+            have = [s for s in (state([Path(p)], t, names) for p in series.split(":")) if s]
+            if len(have) > 1 and not step:
+                changes, whole = [errors(x, y)[0] for x, y in zip(have, have[1:])], errors(have[0], have[-1])[0]
+                parts = {q: step_part([c[q] for c in changes], whole[q]) for q in whole}
+                step = {q: v for q, (v, _) in parts.items()}
+                out["step_series"] = [s["run"] for s in have]
+                out["step_not_falling"] = {q: {"changes": [c[q] for c in changes], "whole": parts[q][0]} for q, (_, falls) in parts.items() if not falls}
         if coarser and coarser["mesh"] != ref["mesh"] and step:
             by_mesh = errors(coarser, ref)[0]
             out["u"] = {q: by_mesh[q] + step[q] for q in by_mesh}
@@ -115,8 +126,10 @@ def main():
         if "missing" in o:
             print(f"t {t}: no reference run has it"); continue
         print(f"t {t}  reference {o['reference']}")
+        for q, x in o.get("step_not_falling", {}).items():
+            print(f"  {q}: halving the step does not reduce the change ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts")
         for n, e in [("u", o["u"])] + list(o["runs"].items()):
-            print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and two time steps at this time"))
+            print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and at least two time steps at this time"))
 
 
 if __name__ == "__main__":

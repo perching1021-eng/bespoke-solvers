@@ -31,7 +31,8 @@ still prints those two, marked "no reference", with the reason: gas flows back i
 $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - $e_q^\mathrm{OF}$ is OpenFOAM with tutorial settings on the tutorial mesh. We must beat or match it everywhere, and the reference's uncertainty counts against us.
 - $b$ is a cap that depends neither on OpenFOAM nor on the mesh: 0.01 for the fields, 1 % for the heat release, 0.5 % for the peak $T$, 0.1 mm (half a tutorial cell) for the flame position.
-- $u_q$ is the reference's change from the next coarser mesh, taken in full, plus its change between two time steps. `cases/counterflow2d/accuracy.py` computes it and all errors.
+- $u_q$ is the reference's change from the next coarser mesh, taken in full, plus its change with the time step: if the change falls at every halving of a series, the change between the two finest steps; if not, the whole change
+  from the coarsest to the finest step (or a single change, if one is larger), and the scorecard prints the series (orch, 2026-12-28; a change that does not fall does not measure the error that is left). `cases/counterflow2d/accuracy.py` computes it and all errors.
 - An entry is INCOMPLETE while $u_q > b/4$ or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
   At 0.1 s the start still shows: eleven slightly different runs of our solver on 400x160 differ from OpenFOAM by 1e-3 to 1e-2 in $T$ (`o025-mass-feedback`). The rule does not see this, so the scorecard says it.
   Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),

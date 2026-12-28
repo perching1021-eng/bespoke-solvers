@@ -56,6 +56,8 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             continue
         if o["mesh"]["ours"] != mesh:
             card.gate(name, FAIL, f"t {t}: our run is on {o['mesh']['ours']}, the spec wants {mesh}")
+        for q, x in o.get("step_not_falling", {}).items():
+            card.p(f"    {q}: the reference's change does not fall when its step is halved ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts in u")
         bad = []
         for q in want:
             e, u = runs["ours"].get(q), (o.get("u") or {}).get(q)
@@ -296,6 +298,12 @@ def self_test():
              ("the runs since the freeze not listed", lambda f, m: m["frozen"].pop("runs"), False),
              ("no hold-out", lambda f, m: m["accuracy"].pop("holdout"), False)]
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
+    sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
+    from accuracy import step_part
+    steps = [("the change falls with the step", ([4e-4, 2e-4], 6e-4), (2e-4, True)), ("it grows", ([8e-4, 1.2e-3], 2e-3), (2e-3, False)),
+             ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
+    bad += [n for n, given, right in steps if step_part(*given) != right]
+    cases += steps
     print(f"self-test: {len(cases) - len(bad)} of {len(cases)} cases right" + "".join(f"\n  wrong: {n}" for n in bad))
     return 1 if bad else 0
 
