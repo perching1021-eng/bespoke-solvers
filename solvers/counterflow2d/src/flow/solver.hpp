@@ -28,6 +28,7 @@ struct Numerics {
   double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
+  double mass_feedback = 0.1;                // share of the mass defect that the next step's divergence removes
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
   bool balance = true;                       // share the chemistry between ranks by measured cost
@@ -97,6 +98,7 @@ class Solver {
   Field transport_, rate_old_, dT_, w_old_, p_old_, prop_old_;
   Field m_;                                  // mass fluxes at the half step through the west and south faces
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
+  Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
   Field prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
   Field a_, bb_, c_, m0_, m1_;               // RKL2 stages and rates
 };

@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < nx; ++i) d = std::max(d, std::fabs(one.T[whole.at(i, j)] - fine.T[whole.at(i, j)]));
     check(d < 0.05 && ra.t_max > 1900, "settled flame: change of T [K] when the step is halved", d);
     check(std::fabs(ra.heat / 2370 - 1) < 0.02, "settled flame: heat release [W/m], against 2370 on fine meshes (OpenFOAM 2368)", ra.heat);
-    check(std::fabs(ra.mass_error) < 0.03, "mass: domain against boundary fluxes, over the mass", ra.mass_error);
+    check(std::fabs(ra.mass_error) < 1e-3, "mass, settled: domain against boundary fluxes, over the mass", ra.mass_error);
   }
   MPI_Allreduce(MPI_IN_PLACE, &failures, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
   MPI_Finalize();

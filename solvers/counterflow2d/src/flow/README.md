@@ -23,7 +23,9 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
-4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$.
+4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$, plus the **mass feedback** $\theta\,D/(\rho\,\Delta t)$.
+   $D$ is the mass per volume that the fluxes have brought into the cell so far and its density does not show. With the constraint alone $D$ grows without bound; with $\theta$ = `mass_feedback` = 0.1 it
+   decays over about ten steps. $\theta = 0.5$ is unstable: on 200x80 the flame settles into a small cycle (on 100x40 it does not show). 0.35 and below are clean.
 5. **Momentum** by RKL2 with the extrapolated pressure gradient, then the **pressure** correction so that $\nabla\cdot u^{n+1} = S^{n+1}$.
 
 **Boundaries** are ghost cells. For scalars, a boundary value is the mean of cell and ghost, so the inner loop has no branches: each cell has four neighbour weights,

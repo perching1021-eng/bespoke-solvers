@@ -28,7 +28,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   for (Field* f : {&q, &rate, &transport_, &rate_old_, &a_, &bb_, &c_, &m0_, &m1_}) f->assign(size_t(nq_) * n_, 0.);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
-  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &expand_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
+  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
   weight_.assign(8 * n_, 0.);
   T.assign(n_, prob.t_start);
   const std::vector<double> q0 = gas.scalars(prob.outlet.mass_fraction, prob.t_start);
@@ -356,6 +356,13 @@ void Solver::expansion_rate(double dt) {
       d[s] = out + k0;
     }
     gas.expansion(nx, z.data(), d.data(), &T[k0], &expand_[k0]);
+    // The constraint alone lets density drift from what the mass fluxes say. Expand a cell that holds too much, so that the drift cannot build up.
+    const double *mx = m_.data(), *my = mx + n_, *rho = prop.data(), *rho_old = prop_old_.data();
+#pragma omp simd
+    for (int k = k0; k < k0 + nx; ++k) {
+      defect_[k] += rho_old[k] - rho[k] - dt * ((mx[k + 1] - mx[k]) / dx_ + (my[k + row] - my[k]) / dy_);
+      expand_[k] += num_.mass_feedback * defect_[k] / (rho[k] * dt);
+    }
   }
 }
 
