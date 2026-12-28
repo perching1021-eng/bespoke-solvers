@@ -1,13 +1,13 @@
 ---
 id: T-020
 title: Phase-1 report for Prof. Konduri
-status: claimed
+status: dropped
 owner: aniruddh
 phase: 1f
 module: docs/reports
 depends: [T-018, T-019]
 created: 2026-12-11 by bootstrap
-updated: 2026-12-16
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -48,3 +48,4 @@ A short, honest report: what we built, measured speedup, scaling projection, wha
 - 2026-12-16 08:25 UTC aniruddh: 08:24 UTC: draft #32 f5c51da0: the three v9 levers (A-046/A-050/A-051) are main's default since 16 Dec (A-071, #213); summary, §1 config, v9 disclosure 5, 13 Dec levers note and §9 item 10 reworded (opt-in when measured). Stays a draft.
 - 2026-12-16 09:08 UTC aniruddh: 09:08 UTC: draft #32 2c2dfbee: v11b (o017-layout-projection-v11b) in §1 (new at-scale bullet, vs fair timing) and §5 (v11b subsection + table; v11 relabelled primary for v7's mesh). Stays a draft.
 - 2026-12-16 09:46 UTC aniruddh: 09:46 UTC: draft #32 at 2c2dfbee has v11b (not v11b.1: HUMAN DECISION, no T-020 lines for v11b.1). Stays a draft; stopping per HUMAN DECISION.
+- 2026-12-28 14:22 UTC orch: claimed -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
