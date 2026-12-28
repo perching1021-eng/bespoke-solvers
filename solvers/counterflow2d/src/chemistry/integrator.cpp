@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <set>
@@ -23,11 +24,13 @@ namespace cf2d::chemistry {
 namespace {
 
 constexpr int W = CF2D_LANES;
+constexpr int kMaxEq = 256;                              // species + 1; bounds the stack work rows
 struct alignas(8 * W) Vec {
   double v[W];
   double& operator[](int l) { return v[l]; }
   double operator[](int l) const { return v[l]; }
 };
+inline double vmax(double a, double b) { return a > b ? a : b; }   // by value: std::max's references stop GCC vectorising
 
 // ROS34PW2 (Rang & Angermann, BIT 45, 2005): order 3 for any matrix in place of the Jacobian, stiffly accurate, embedded order 2.
 constexpr double kGamma = 4.3586652150845900e-01;
@@ -66,64 +69,75 @@ struct Scheme {
 }  // namespace
 
 struct Integrator::Tables {
-  struct Term { int species; double nu; };
-  struct Deriv { int slot; double nu; };                 // d(rate)/d(c_j) goes to slot (i, j) with weight nu_i
-  struct Rxn {
-    RateKind kind;
-    bool reversible;
-    int nl, nr, lhs[4], rhs[4];
-    Arrhenius k, k0;
-    double troe[4], dn;                                  // dn: net change of moles
-    std::vector<Term> net;
-    std::vector<Deriv> d_lhs[4], d_rhs[4], d_t;
-    std::vector<double> eff;
+  struct Term { int to; double nu; };                     // add nu * (reaction's value) to species or slot "to"
+  struct Rxn {                                           // ranges into the flat lists below; reactions are sorted by kind
+    int in[6];                                           // reactants [0..2], products [3..5]; unused = the constant one
+    int net, net_end;                                    // terms: species
+    int jac[7];                                          // slots: d/dT, then d/dc for each of the six; jac[k]..jac[k+1]
+    int kc, m, k0;                                       // rows of 1/Kc, third-body sum and low-pressure rate; -1 = none
+    double dn, troe[4];
   };
-  struct Elim { int l, pivot, begin, end; };             // row_i -= L_ik * row_k over the pairs [begin, end)
-  struct Pair { int target, u; };
-
+  struct Exceptions { int begin, end; };                 // third-body efficiencies other than 1, as (species, efficiency - 1)
   int n = 0, neq = 0, nnz = 0;
   std::vector<Janaf> th;
   std::vector<Rxn> rx;
+  std::vector<Arrhenius> arr;                            // one per reaction, then the low-pressure limits
+  std::vector<Term> net, jac_t, exc;
+  std::vector<Exceptions> body;
+  int rev = 0;                                           // number of reversible reactions = rows of 1/Kc
   std::vector<int> diag, row_of, col_of;                 // per slot, in the original numbering
   std::vector<int> t_row_slot;                           // slot (T, j)
-  std::vector<int> t_col_slot;                           // slot (i, T)
-  std::vector<Elim> elim;
-  std::vector<Pair> pairs;
-  std::vector<int> order;
-  struct Entry { int slot, col; };
-  std::vector<std::vector<Entry>> lower, upper;          // by elimination position; col in the original numbering
+  std::vector<int> order;                                // elimination position -> variable
+  std::vector<int> row, piv;                             // slots of position k's row: [row[k], row[k+1]), diagonal at piv[k]
+  std::vector<std::uint16_t> col;                        // per slot: elimination position of its column, ascending in a row
   Scheme s;
 
   explicit Tables(const Mechanism& m);
 
   struct Work {
-    std::vector<Vec> g, h, cp, dcp, j;                   // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots
+    std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j;              // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots
   };
+  Work work() const;
   void rates(const Vec* y, Vec* f, Work& w, bool jac) const;
   void factor(Vec* a) const;
   void solve(const Vec* a, Vec* b) const;
 };
 
 Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.size())), neq(n + 1), th(m.thermo) {
+  if (neq > kMaxEq) { std::fprintf(stderr, "chemistry: more than %d species\n", kMaxEq - 1); std::exit(1); }
   std::vector<std::set<int>> p(neq);
   for (int i = 0; i < neq; ++i) { p[i].insert(i); p[i].insert(n); p[n].insert(i); }
-  for (const Reaction& r : m.reactions) {
+  std::vector<const Reaction*> sorted;
+  for (RateKind kind : {RateKind::arrhenius, RateKind::third_body, RateKind::lindemann, RateKind::troe})
+    for (const Reaction& r : m.reactions) if (r.kind == kind) sorted.push_back(&r);
+  for (const Reaction* r : sorted) arr.push_back(r->k);
+  for (const Reaction* rp : sorted) {
+    const Reaction& r = *rp;
     Rxn q{};
-    q.kind = r.kind; q.reversible = r.reversible; q.k = r.k; q.k0 = r.k0; q.eff = r.efficiency;
-    q.nl = static_cast<int>(r.lhs.size()); q.nr = static_cast<int>(r.rhs.size());
-    if (q.nl > 4 || q.nr > 4) { std::fprintf(stderr, "chemistry: more than 4 molecules on one side\n"); std::exit(1); }
-    std::copy(r.lhs.begin(), r.lhs.end(), q.lhs);
-    std::copy(r.rhs.begin(), r.rhs.end(), q.rhs);
+    if (r.lhs.size() > 3 || r.rhs.size() > 3) { std::fprintf(stderr, "chemistry: more than 3 molecules on one side\n"); std::exit(1); }
+    std::fill(q.in, q.in + 6, n);
+    std::copy(r.lhs.begin(), r.lhs.end(), q.in);
+    std::copy(r.rhs.begin(), r.rhs.end(), q.in + 3);
     std::copy(r.troe, r.troe + 4, q.troe);
-    q.dn = q.nr - q.nl;
+    q.dn = static_cast<double>(r.rhs.size()) - static_cast<double>(r.lhs.size());
+    q.kc = r.reversible ? rev++ : -1;
+    q.m = q.k0 = -1;
+    if (r.kind != RateKind::arrhenius) {
+      q.m = static_cast<int>(body.size());
+      const int b = static_cast<int>(exc.size());
+      for (int i = 0; i < n; ++i) if (r.efficiency[i] != 1.0) exc.push_back({i, r.efficiency[i] - 1.0});
+      body.push_back({b, static_cast<int>(exc.size())});
+    }
+    if (r.kind == RateKind::lindemann || r.kind == RateKind::troe) { q.k0 = static_cast<int>(arr.size()); arr.push_back(r.k0); }
     std::vector<double> nu(n, 0.0);
     for (int i : r.lhs) nu[i] -= 1;
     for (int i : r.rhs) nu[i] += 1;
-    for (int i = 0; i < n; ++i)
-      if (nu[i] != 0) q.net.push_back({i, nu[i]});
-    for (const Term& t : q.net) {
-      for (int j : r.lhs) p[t.species].insert(j);
-      if (r.reversible) for (int j : r.rhs) p[t.species].insert(j);
+    q.net = static_cast<int>(net.size());
+    for (int i = 0; i < n; ++i) if (nu[i] != 0) net.push_back({i, nu[i]});
+    q.net_end = static_cast<int>(net.size());
+    for (int t = q.net; t < q.net_end; ++t) {
+      for (int j : r.lhs) p[net[t].to].insert(j);
+      if (r.reversible) for (int j : r.rhs) p[net[t].to].insert(j);
     }
     rx.push_back(q);
   }
@@ -147,41 +161,43 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
       if (!done[i] && p[i].count(best))
         for (int j : p[best]) if (!done[j]) p[i].insert(j);
   }
-  std::vector<int> pos(neq);
-  for (int k = 0; k < neq; ++k) pos[order[k]] = k;
   std::vector<int> slot(neq * neq, -1);
-  for (int i = 0; i < neq; ++i)
-    for (int j : p[i]) { slot[i * neq + j] = nnz++; row_of.push_back(i); col_of.push_back(j); }
-  for (int i = 0; i < neq; ++i) { diag.push_back(slot[i * neq + i]); t_row_slot.push_back(slot[n * neq + i]); t_col_slot.push_back(slot[i * neq + n]); }
-  lower.resize(neq); upper.resize(neq);
-  for (int k = 0; k < neq; ++k) {
-    const int r = order[k];
-    for (int j : p[r]) {
-      if (pos[j] < k) lower[k].push_back({slot[r * neq + j], j});
-      if (pos[j] > k) upper[k].push_back({slot[r * neq + j], j});
-    }
-    for (int i = k + 1; i < neq; ++i) {
-      const int ri = order[i], l = slot[ri * neq + r];
-      if (l < 0) continue;
-      const int b = static_cast<int>(pairs.size());
-      for (int j : p[r]) if (pos[j] > k) pairs.push_back({slot[ri * neq + j], slot[r * neq + j]});
-      elim.push_back({l, diag[r], b, static_cast<int>(pairs.size())});
+  for (int k = 0; k < neq; ++k) {                         // slots are numbered in elimination order, so factor and solve read forward
+    const int i = order[k];
+    row.push_back(nnz);
+    for (int c = 0; c < neq; ++c) {
+      const int j = order[c];
+      if (!p[i].count(j)) continue;
+      if (c == k) piv.push_back(nnz);
+      slot[i * neq + j] = nnz++;
+      row_of.push_back(i); col_of.push_back(j); col.push_back(static_cast<std::uint16_t>(c));
     }
   }
-  for (Rxn& q : rx) {
-    for (const Term& t : q.net) {
-      for (int a = 0; a < q.nl; ++a) q.d_lhs[a].push_back({slot[t.species * neq + q.lhs[a]], t.nu});
-      if (q.reversible) for (int a = 0; a < q.nr; ++a) q.d_rhs[a].push_back({slot[t.species * neq + q.rhs[a]], t.nu});
-      q.d_t.push_back({slot[t.species * neq + n], t.nu});
+  row.push_back(nnz);
+  for (int i = 0; i < neq; ++i) { diag.push_back(slot[i * neq + i]); t_row_slot.push_back(slot[n * neq + i]); }
+  for (Rxn& q : rx)
+    for (int k = 0; k < 7; ++k) {                         // k = 0: d/dT; k = 1..6: d/d(concentration of in[k - 1])
+      q.jac[k] = static_cast<int>(jac_t.size());
+      const int col = k == 0 ? n : q.in[k - 1];
+      if (k > 0 && (col == n || (k > 3 && q.kc < 0))) continue;
+      for (int t = q.net; t < q.net_end; ++t) jac_t.push_back({slot[net[t].to * neq + col], k > 3 ? -net[t].nu : net[t].nu});
     }
-  }
+  jac_t.push_back({0, 0.0});                              // so that jac[k + 1] of the last reaction can be read as its end
+}
+
+Integrator::Tables::Work Integrator::Tables::work() const {
+  Work w;
+  w.g.resize(n); w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
+  w.k.resize(arr.size()); w.kc.resize(rev); w.m.resize(body.size()); w.j.resize(nnz);
+  LANES w.c[n][l] = 1.0;
+  return w;
 }
 
 void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
   const double lpr = std::log(kPstd / kR);
   Vec T, ti, lt, lp;                                     // T, 1/T, ln T, ln(Pstd/(R T))
   LANES {
-    T[l] = std::max(y[n][l], 200.0);
+    T[l] = vmax(y[n][l], 200.0);
     ti[l] = 1.0 / T[l];
     lt[l] = vlog(T[l]);
     lp[l] = lpr - lt[l];
@@ -189,10 +205,13 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
   for (int i = 0; i < n; ++i) {
     const Janaf& a = th[i];
     Vec &g = w.g[i], &h = w.h[i], &cp = w.cp[i], &dcp = w.dcp[i];
+    double u[7], v[7];                                   // unconditional copies: conditional loads would stop vectorisation
+    for (int q = 0; q < 7; ++q) { u[q] = a.hi[q]; v[q] = a.lo[q]; }
+    const double tc = a.t_common;
     LANES {
-      const bool up = T[l] >= a.t_common;
-      const double a0 = up ? a.hi[0] : a.lo[0], a1 = up ? a.hi[1] : a.lo[1], a2 = up ? a.hi[2] : a.lo[2], a3 = up ? a.hi[3] : a.lo[3],
-                   a4 = up ? a.hi[4] : a.lo[4], a5 = up ? a.hi[5] : a.lo[5], a6 = up ? a.hi[6] : a.lo[6], t = T[l];
+      const bool up = T[l] >= tc;
+      const double a0 = up ? u[0] : v[0], a1 = up ? u[1] : v[1], a2 = up ? u[2] : v[2], a3 = up ? u[3] : v[3], a4 = up ? u[4] : v[4],
+                   a5 = up ? u[5] : v[5], a6 = up ? u[6] : v[6], t = T[l];
       cp[l] = a0 + t * (a1 + t * (a2 + t * (a3 + t * a4)));
       dcp[l] = a1 + t * (2 * a2 + t * (3 * a3 + t * 4 * a4));
       h[l] = a0 + t * (a1 / 2 + t * (a2 / 3 + t * (a3 / 4 + t * a4 / 5))) + a5 * ti[l];
@@ -200,79 +219,80 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
       g[l] = h[l] - s;
     }
   }
-  for (int i = 0; i < neq; ++i) LANES f[i][l] = 0.0;
-  if (jac) for (int k = 0; k < nnz; ++k) LANES w.j[k][l] = 0.0;
-
+  Vec total;
+  LANES total[l] = 0.0;
+  for (int i = 0; i < n; ++i) LANES { w.c[i][l] = vmax(y[i][l], 0.0); total[l] += w.c[i][l]; }
+  for (size_t b = 0; b < body.size(); ++b) {
+    Vec M = total;
+    for (int e = body[b].begin; e < body[b].end; ++e) LANES M[l] += exc[e].nu * w.c[exc[e].to][l];
+    w.m[b] = M;
+  }
+  const int na = static_cast<int>(arr.size()), nr = static_cast<int>(rx.size());
+  for (int r = 0; r < na; ++r) LANES w.k[r][l] = arr[r].ln_a + arr[r].beta * lt[l] - arr[r].ta * ti[l];
   for (const Rxn& r : rx) {
-    Vec kf, kr, dkf, dkr;                                // rate constants and their d(ln k)/dT
-    LANES {
-      kf[l] = vexp(r.k.ln_a + r.k.beta * lt[l] - r.k.ta * ti[l]);
-      dkf[l] = (r.k.beta + r.k.ta * ti[l]) * ti[l];
-    }
-    if (r.kind != RateKind::arrhenius) {
-      Vec M;
-      LANES M[l] = 0.0;
-      for (int i = 0; i < n; ++i) { const double e = r.eff[i]; LANES M[l] += e * std::max(y[i][l], 0.0); }
-      if (r.kind == RateKind::third_body) {
-        LANES kf[l] *= M[l];
-      } else {
+    if (r.kc < 0) continue;
+    Vec d;
+    LANES d[l] = -r.dn * lp[l];
+    for (int t = r.net; t < r.net_end; ++t) LANES d[l] += net[t].nu * w.g[net[t].to][l];
+    w.kc[r.kc] = d;
+  }
+  double* k = w.k[0].v;                                   // every exponential in two contiguous loops
+#pragma omp simd
+  for (int q = 0; q < na * W; ++q) k[q] = vexp(k[q]);
+  double* kc = w.kc[0].v;
+#pragma omp simd
+  for (int q = 0; q < rev * W; ++q) kc[q] = vexp(kc[q]);
+
+  for (int i = 0; i < neq; ++i) LANES f[i][l] = 0.0;
+  if (jac) for (int q = 0; q < nnz; ++q) LANES w.j[q][l] = 0.0;
+  for (int q = 0; q < nr; ++q) {
+    const Rxn& r = rx[q];
+    Vec kf = w.k[q], kr, dk;                              // dk: d(ln kf)/dT
+    if (jac) LANES dk[l] = (arr[q].beta + arr[q].ta * ti[l]) * ti[l];
+    if (r.m >= 0 && r.k0 < 0) LANES kf[l] *= w.m[r.m][l];
+    if (r.k0 >= 0) {
+      const Arrhenius& a0 = arr[r.k0];
+      Vec pr;
+      LANES { pr[l] = w.k[r.k0][l] * w.m[r.m][l] / kf[l]; kf[l] *= pr[l] / (1.0 + pr[l]); }
+      if (jac) LANES dk[l] += ((a0.beta + a0.ta * ti[l]) * ti[l] - dk[l]) / (1.0 + pr[l]);  // broadening's derivative left out (W-method)
+      if (r.troe[1] != 0) {
+        constexpr double kLog10 = 0.43429448190325182765, kLn10 = 2.30258509299404568402;
         LANES {
-          const double k0 = vexp(r.k0.ln_a + r.k0.beta * lt[l] - r.k0.ta * ti[l]);
-          const double pr = k0 * M[l] / kf[l], dk0 = (r.k0.beta + r.k0.ta * ti[l]) * ti[l];
-          kf[l] *= pr / (1.0 + pr);
-          dkf[l] += (dk0 - dkf[l]) / (1.0 + pr);         // the broadening factor's own derivative is left out (W-method)
-          M[l] = pr;
-        }
-        if (r.kind == RateKind::troe) {
-          constexpr double kLog10 = 0.43429448190325182765, kLn10 = 2.30258509299404568402;
-          LANES {
-            const double fc = (1 - r.troe[0]) * vexp(-T[l] / r.troe[1]) + r.troe[0] * vexp(-T[l] / r.troe[2]) + vexp(-r.troe[3] * ti[l]);
-            const double lf = kLog10 * vlog(std::max(fc, 1e-15)), lpr10 = kLog10 * vlog(std::max(M[l], 1e-15));
-            const double c = -0.4 - 0.67 * lf, nn = 0.75 - 1.27 * lf, x = (lpr10 + c) / (nn - 0.14 * (lpr10 + c));
-            kf[l] *= vexp(kLn10 * lf / (1.0 + x * x));
-          }
+          const double fc = (1 - r.troe[0]) * vexp(-T[l] / r.troe[1]) + r.troe[0] * vexp(-T[l] / r.troe[2]) + vexp(-r.troe[3] * ti[l]);
+          const double lf = kLog10 * vlog(vmax(fc, 1e-15)), c = kLog10 * vlog(vmax(pr[l], 1e-15)) - 0.4 - 0.67 * lf;
+          const double x = c / (0.75 - 1.27 * lf - 0.14 * c);
+          kf[l] *= vexp(kLn10 * lf / (1.0 + x * x));
         }
       }
     }
-    if (r.reversible) {
-      Vec dg, dh;
-      LANES { dg[l] = -r.dn * lp[l]; dh[l] = 0.0; }
-      for (const Term& t : r.net) LANES { dg[l] += t.nu * w.g[t.species][l]; dh[l] += t.nu * w.h[t.species][l]; }
-      LANES {
-        kr[l] = kf[l] * vexp(dg[l]);
-        dkr[l] = dkf[l] - (dh[l] - r.dn) * ti[l];
-      }
-    } else {
-      LANES { kr[l] = 0.0; dkr[l] = 0.0; }
+    if (r.kc >= 0) LANES kr[l] = kf[l] * w.kc[r.kc][l];
+    else LANES kr[l] = 0.0;
+    const Vec *a = &w.c[r.in[0]], *b = &w.c[r.in[1]], *c = &w.c[r.in[2]], *d = &w.c[r.in[3]], *e = &w.c[r.in[4]], *g = &w.c[r.in[5]];
+    Vec qf, qr, qn;
+    LANES {
+      qf[l] = kf[l] * (*a)[l] * (*b)[l] * (*c)[l];
+      qr[l] = kr[l] * (*d)[l] * (*e)[l] * (*g)[l];
+      qn[l] = qf[l] - qr[l];
     }
-    Vec cl[4], cr[4], qf, qr;
-    for (int a = 0; a < r.nl; ++a) LANES cl[a][l] = std::max(y[r.lhs[a]][l], 0.0);
-    for (int a = 0; a < r.nr; ++a) LANES cr[a][l] = std::max(y[r.rhs[a]][l], 0.0);
-    LANES { qf[l] = kf[l]; qr[l] = kr[l]; }
-    for (int a = 0; a < r.nl; ++a) LANES qf[l] *= cl[a][l];
-    for (int a = 0; a < r.nr; ++a) LANES qr[l] *= cr[a][l];
-    for (const Term& t : r.net) LANES f[t.species][l] += t.nu * (qf[l] - qr[l]);
+    for (int t = r.net; t < r.net_end; ++t) LANES f[net[t].to][l] += net[t].nu * qn[l];
     if (!jac) continue;
-    for (int a = 0; a < r.nl; ++a) {
-      Vec d = kf;
-      for (int b = 0; b < r.nl; ++b) if (b != a) LANES d[l] *= cl[b][l];
-      for (const Deriv& e : r.d_lhs[a]) LANES w.j[e.slot][l] += e.nu * d[l];
+    Vec dq[7], dh;
+    LANES dh[l] = -r.dn;
+    if (r.kc >= 0) for (int t = r.net; t < r.net_end; ++t) LANES dh[l] += net[t].nu * w.h[net[t].to][l];
+    LANES {
+      dq[0][l] = qf[l] * dk[l] - qr[l] * (dk[l] - dh[l] * ti[l]);
+      dq[1][l] = kf[l] * (*b)[l] * (*c)[l]; dq[2][l] = kf[l] * (*a)[l] * (*c)[l]; dq[3][l] = kf[l] * (*a)[l] * (*b)[l];
+      dq[4][l] = kr[l] * (*e)[l] * (*g)[l]; dq[5][l] = kr[l] * (*d)[l] * (*g)[l]; dq[6][l] = kr[l] * (*d)[l] * (*e)[l];
     }
-    if (r.reversible)
-      for (int a = 0; a < r.nr; ++a) {
-        Vec d = kr;
-        for (int b = 0; b < r.nr; ++b) if (b != a) LANES d[l] *= cr[b][l];
-        for (const Deriv& e : r.d_rhs[a]) LANES w.j[e.slot][l] -= e.nu * d[l];
-      }
-    Vec dt;
-    LANES dt[l] = qf[l] * dkf[l] - qr[l] * dkr[l];
-    for (const Deriv& e : r.d_t) LANES w.j[e.slot][l] += e.nu * dt[l];
+    const int end = q + 1 < nr ? rx[q + 1].jac[0] : static_cast<int>(jac_t.size()) - 1;
+    for (int v = 0; v < 7; ++v)
+      for (int t = r.jac[v]; t < (v < 6 ? r.jac[v + 1] : end); ++t) LANES w.j[jac_t[t].to][l] += jac_t[t].nu * dq[v][l];
   }
 
   // Energy: dT/dt = -T sum(h/RT omega) / sum(c cp/R)
   Vec hw, cc, ic;
   LANES { hw[l] = 0.0; cc[l] = 0.0; }
-  for (int i = 0; i < n; ++i) LANES { hw[l] += w.h[i][l] * f[i][l]; cc[l] += std::max(y[i][l], 0.0) * w.cp[i][l]; }
+  for (int i = 0; i < n; ++i) LANES { hw[l] += w.h[i][l] * f[i][l]; cc[l] += w.c[i][l] * w.cp[i][l]; }
   LANES { ic[l] = 1.0 / cc[l]; f[n][l] = -T[l] * hw[l] * ic[l]; }
   if (!jac) return;
   for (int k = 0; k < nnz; ++k) {
@@ -283,43 +303,49 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac) const {
   LANES { cpw[l] = 0.0; cdc[l] = 0.0; }
   for (int i = 0; i < n; ++i) {
     LANES w.j[t_row_slot[i]][l] -= f[n][l] * ic[l] * w.cp[i][l];
-    LANES { cpw[l] += w.cp[i][l] * f[i][l]; cdc[l] += std::max(y[i][l], 0.0) * w.dcp[i][l]; }
+    LANES { cpw[l] += w.cp[i][l] * f[i][l]; cdc[l] += w.c[i][l] * w.dcp[i][l]; }
   }
   LANES w.j[diag[n]][l] -= ic[l] * (cpw[l] + f[n][l] * cdc[l]);
 }
 
-void Integrator::Tables::factor(Vec* a) const {           // no pivoting; pivots are stored inverted
-  size_t e = 0;
+// Row-by-row LU without pivoting; the diagonal is stored inverted. Each row is unpacked into a dense work row (it stays in L1),
+// so one column index per stored entry is enough and the rows of U are read contiguously.
+void Integrator::Tables::factor(Vec* a) const {
+  Vec w[kMaxEq];
   for (int k = 0; k < neq; ++k) {
-    Vec& d = a[diag[order[k]]];
-    LANES d[l] = 1.0 / d[l];
-    for (; e < elim.size() && elim[e].pivot == diag[order[k]]; ++e) {
-      const Elim& x = elim[e];
-      Vec m = a[x.l];
+    for (int s1 = row[k]; s1 < row[k + 1]; ++s1) w[col[s1]] = a[s1];
+    for (int s1 = row[k]; s1 < piv[k]; ++s1) {
+      const int q = col[s1];
+      const Vec& d = a[piv[q]];
+      Vec m = w[q];
       LANES m[l] *= d[l];
-      a[x.l] = m;
-      for (int q = x.begin; q < x.end; ++q) {
-        Vec& t = a[pairs[q].target];
-        const Vec& u = a[pairs[q].u];
-        LANES t[l] -= m[l] * u[l];
+      w[q] = m;
+      for (int u = piv[q] + 1; u < row[q + 1]; ++u) {
+        Vec& t = w[col[u]];
+        const Vec& au = a[u];
+        LANES t[l] -= m[l] * au[l];
       }
     }
+    LANES w[k][l] = 1.0 / w[k][l];
+    for (int s1 = row[k]; s1 < row[k + 1]; ++s1) a[s1] = w[col[s1]];
   }
 }
 
 void Integrator::Tables::solve(const Vec* a, Vec* b) const {
+  Vec z[kMaxEq];
   for (int k = 0; k < neq; ++k) {
     Vec x = b[order[k]];
-    for (const Entry& e : lower[k]) LANES x[l] -= a[e.slot][l] * b[e.col][l];
-    b[order[k]] = x;
+    for (int s1 = row[k]; s1 < piv[k]; ++s1) { const Vec& c = z[col[s1]]; LANES x[l] -= a[s1][l] * c[l]; }
+    z[k] = x;
   }
   for (int k = neq - 1; k >= 0; --k) {
-    Vec x = b[order[k]];
-    for (const Entry& e : upper[k]) LANES x[l] -= a[e.slot][l] * b[e.col][l];
-    const Vec& d = a[diag[order[k]]];
+    Vec x = z[k];
+    for (int s1 = piv[k] + 1; s1 < row[k + 1]; ++s1) { const Vec& c = z[col[s1]]; LANES x[l] -= a[s1][l] * c[l]; }
+    const Vec& d = a[piv[k]];
     LANES x[l] *= d[l];
-    b[order[k]] = x;
+    z[k] = x;
   }
+  for (int k = 0; k < neq; ++k) b[order[k]] = z[k];
 }
 
 Integrator::Integrator(const Mechanism& m) : t_(std::make_unique<Tables>(m)) {}
@@ -327,8 +353,7 @@ Integrator::~Integrator() = default;
 
 void Integrator::rhs(const double* y, double* dydt) const {
   const Tables& t = *t_;
-  Tables::Work w;
-  w.g.resize(t.n); w.h.resize(t.n); w.cp.resize(t.n); w.dcp.resize(t.n);
+  Tables::Work w = t.work();
   std::vector<Vec> x(t.neq), f(t.neq);
   for (int i = 0; i < t.neq; ++i) LANES x[i][l] = y[i];
   t.rates(x.data(), f.data(), w, false);
@@ -338,11 +363,10 @@ void Integrator::rhs(const double* y, double* dydt) const {
 void Integrator::advance(int cells, double dt, double* y, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
   const Tables& t = *t_;
   const int neq = t.neq, n = t.n;
-  Tables::Work w;
-  w.g.resize(n); w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.j.resize(t.nnz);
+  Tables::Work w = t.work();
   std::vector<Vec> x(neq), f(neq), yt(neq), yn(neq), u(4 * neq), a(t.nnz);
   int cell[W], next = 0, active = 0;
-  double left[W], hl[W], keep[W];
+  double left[W], hl[W], keep[W], first[W];
   bool grew[W];
   int count[W];
   auto load = [&](int l) {                                // give lane l the next cell; an idle lane keeps its last state
@@ -350,7 +374,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
     if (cell[l] < 0) return;
     ++active;
     for (int i = 0; i < neq; ++i) x[i][l] = y[cell[l] * neq + i];
-    left[l] = dt; count[l] = 0; grew[l] = true;
+    left[l] = dt; count[l] = 0; grew[l] = true; first[l] = 0;
     keep[l] = h[cell[l]] > 0 ? h[cell[l]] : 1e-7;
     hl[l] = std::min(keep[l], dt);
   };
@@ -391,7 +415,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
         const double u0 = u[i][l], u1 = u[neq + i][l], u2 = u[2 * neq + i][l], u3 = u[3 * neq + i][l];
         yn[i][l] = x[i][l] + t.s.m[0] * u0 + t.s.m[1] * u1 + t.s.m[2] * u2 + t.s.m[3] * u3;
         const double d = t.s.e[0] * u0 + t.s.e[1] * u1 + t.s.e[2] * u2 + t.s.e[3] * u3;
-        const double sc = at + tol.rel * std::max(std::fabs(x[i][l]), std::fabs(yn[i][l]));
+        const double sc = at + tol.rel * vmax(std::fabs(x[i][l]), std::fabs(yn[i][l]));
         err[l] += (d / sc) * (d / sc);
       }
     }
@@ -412,6 +436,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
       }
       ++stats.steps; ++count[l];
       for (int i = 0; i < neq; ++i) x[i][l] = yn[i][l];
+      if (first[l] == 0) first[l] = hl[l] >= keep[l] * (1 - 1e-12) ? hl[l] * std::min(fac, 2.0) : keep[l];
       const bool full = hl[l] >= keep[l] * (1 - 1e-12);   // this step was not shortened to end at dt
       left[l] -= hl[l];
       const double want = hl[l] * (grew[l] ? fac : std::min(fac, 1.0));
@@ -421,7 +446,7 @@ void Integrator::advance(int cells, double dt, double* y, double* h, const Toler
         double* out = y + cell[l] * neq;
         for (int i = 0; i < n; ++i) out[i] = std::max(x[i][l], 0.0);
         out[n] = x[n][l];
-        h[cell[l]] = keep[l];
+        h[cell[l]] = first[l];                            // the next flow step perturbs the cell in the same way
         if (steps) steps[cell[l]] = count[l];
         --active;
         load(l);

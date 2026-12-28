@@ -23,8 +23,8 @@ class Integrator {
  public:
   explicit Integrator(const Mechanism& m);
   ~Integrator();
-  // y: cells x (species + 1), row = c_1..c_n [kmol/m^3], T [K]; advanced over dt in place. h: per cell, the first step to try on
-  // entry and the next one to try on exit. steps: per cell, steps taken (the load-balancing cost); may be null.
+  // y: cells x (species + 1), row = c_1..c_n [kmol/m^3], T [K]; advanced over dt in place. h: per cell, the first step to try;
+  // on exit, the one that worked, for the next flow step. steps: per cell, steps taken (the load-balancing cost); may be null.
   void advance(int cells, double dt, double* y, double* h, const Tolerance& tol, Stats& stats, int* steps = nullptr) const;
   // One cell's right-hand side, for checks against other codes.
   void rhs(const double* y, double* dydt) const;

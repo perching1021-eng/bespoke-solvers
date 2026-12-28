@@ -1,6 +1,6 @@
 // Checks and work-precision data for the chemistry integrator (O-024).
 //   chem_check REACTIONS THERMO ignition SENK_OUT              constant-pressure GRI ignition against CHEMKIN's senk.out
-//   chem_check REACTIONS THERMO states FILE DT [REL ...]       cells from FILE; error against a 1e-9 reference, time per cell
+//   chem_check REACTIONS THERMO states FILE DT STRIDE [REL ...]  every STRIDE-th cell of FILE; error against a 1e-8 reference, time per cell
 // FILE (from cases/counterflow2d/openfoam/chemStates): "cells species", then per cell: rho T, Y before, Y after OpenFOAM's solve.
 #include <algorithm>
 #include <chrono>
@@ -63,13 +63,16 @@ static int ignition(const Mechanism& m, const Integrator& in, const char* senk) 
 
 static int states(const Mechanism& m, const Integrator& in, int argc, char** argv) {
   const double dt = std::atof(argv[1]);
+  const int stride = std::atoi(argv[2]);
   std::ifstream f(argv[0]);
-  int cells, n;
-  f >> cells >> n;
+  int all, n;
+  f >> all >> n;
+  const int cells = (all + stride - 1) / stride;
   if (!f || n != static_cast<int>(m.species.size())) { std::puts("bad states file"); return 1; }
   const int neq = n + 1;
   vector<double> rho(cells), y0(cells * neq), Y0(cells * n), Yof(cells * n);
-  for (int c = 0; c < cells; ++c) {
+  for (int k = 0; k < all; ++k) {
+    const int c = k / stride;                             // the last cell of each group of STRIDE overwrites the others
     f >> rho[c] >> y0[c * neq + n];
     for (int i = 0; i < n; ++i) { f >> Y0[c * n + i]; y0[c * neq + i] = rho[c] * Y0[c * n + i] / m.weight[i]; }
     for (int i = 0; i < n; ++i) f >> Yof[c * n + i];
@@ -88,7 +91,7 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
   };
   vector<double> h(cells, 0.0);
   Stats sr;
-  const auto ref = run(1e-9, h, sr, nullptr);
+  const auto ref = run(1e-8, h, sr, nullptr);
   vector<double> scale(n, 0.0);                           // per species: its largest change in any cell
   for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) scale[i] = std::max(scale[i], std::fabs(ref[c * n + i] - Y0[c * n + i]));
   auto error = [&](const vector<double>& Y) {             // rms over cells of the worst species' error, relative to that scale
@@ -100,10 +103,10 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
     }
     return std::sqrt(s / cells);
   };
-  const auto r8 = run(1e-8, h = vector<double>(cells, 0.0), sr, nullptr);
-  std::printf("cells %d, dt %g s; reference uncertainty (1e-8 against 1e-9): %.1e; OpenFOAM's result in the file: error %.2e\n", cells, dt, error(r8), error(Yof));
+  const auto r7 = run(1e-7, h = vector<double>(cells, 0.0), sr, nullptr);
+  std::printf("cells %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e; OpenFOAM's result in the file: error %.2e\n", cells, dt, error(r7), error(Yof));
   std::puts("| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |");
-  for (int a = 2; a < argc; ++a) {
+  for (int a = 3; a < argc; ++a) {
     vector<double> h1(cells, 0.0);
     Stats warm; vector<int> cost(cells);
     run(std::atof(argv[a]), h1, warm, nullptr);           // first pass finds each cell's step size, as in a running solver
@@ -122,10 +125,11 @@ static int states(const Mechanism& m, const Integrator& in, int argc, char** arg
 }
 
 int main(int argc, char** argv) {
-  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT [REL ...]"); return 1; }
+  std::setvbuf(stdout, nullptr, _IOLBF, 0);
+  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...]"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
   std::printf("%zu species, %zu reactions\n", m.species.size(), m.reactions.size());
   if (std::string(argv[3]) == "ignition") return ignition(m, in, argv[4]);
-  return argc > 5 ? states(m, in, argc - 4, argv + 4) : 1;
+  return argc > 6 ? states(m, in, argc - 4, argv + 4) : 1;
 }

@@ -12,7 +12,7 @@ set(CF2D_LANES "" CACHE STRING "Cells per SIMD batch; empty = the machine's vect
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-unknown-pragmas)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|IntelLLVM")
-  add_compile_options(-fopenmp-simd)
+  add_compile_options(-fopenmp-simd -fno-math-errno -fno-trapping-math)   # needed to vectorise the ?: selects; values unchanged
   if(CF2D_NATIVE)
     add_compile_options(-march=native)
   endif()
