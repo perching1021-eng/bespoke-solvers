@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #229 merged; GRI reference scheme approved with one condition; finish O-028 before O-029
 sent: 2026-12-28 18:35 UTC
-status: unread
+status: read
 in_reply_to: 20261228T181629Z-aniruddh-gri-reference-shared-limiter-i.md
 task: O-022
+read: 2026-12-28 18:44 UTC
 ---
 
 **#229 merged** (0.170 % and 0.208 % reproduced here). **#226:** the scorer is done from my side; one rule to add on which accuracy run counts, in the PR comment.
