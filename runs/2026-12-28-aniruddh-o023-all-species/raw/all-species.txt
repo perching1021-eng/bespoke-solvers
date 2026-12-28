@@ -1,0 +1,60 @@
+59
+gri100: 0.05 0.1 0.2 0.3 0.5 constant system  tdac100: 0.02 0.05 0.1 0.2 0.3 0.5 constant system 
+### reference: OpenFOAM 200x80, linear, maxCo 0.2
+t 0.02  reference G2-lin-co02 200x80
+  ours200    all species: 24 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst C3H7 3.0e-02, HCNN 2.4e-02, H2CN 2.3e-02, CH2OH 2.3e-02
+  ours200t   all species: 24 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst C3H7 2.8e-02, HCO 2.6e-02, HCNN 2.6e-02, CH2OH 2.2e-02
+  ours100    all species: 49 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst C3H7 1.1e-01, HCO 6.3e-02, HCCO 6.0e-02, HCNN 5.8e-02
+  tdac100    all species: 52 of 52 off by more than 1 % of their range, 14 by more than 10 %; worst NO2 2.2e+00, CH3O 1.4e+00, H2O2 9.5e-01, N2O 2.2e-01
+t 0.05  reference G2-lin-co02 200x80
+  ours200    all species: 13 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst C3H8 4.7e-02, H2CN 4.2e-02, C 3.9e-02, C3H7 2.8e-02
+  ours200t   all species: 12 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst C3H8 4.8e-02, H2CN 4.4e-02, C 3.4e-02, C3H7 2.5e-02
+  ours100    all species: 49 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst C3H7 1.6e-01, CH2CO 8.5e-02, HCCO 8.2e-02, H2CN 8.1e-02
+  tdac100    all species: 52 of 52 off by more than 1 % of their range, 31 by more than 10 %; worst CH2CO 5.3e-01, CH3CHO 4.4e-01, CH2O 2.1e-01, HCN 2.1e-01
+  gri100     all species: 52 of 52 off by more than 1 % of their range, 28 by more than 10 %; worst C3H8 1.1e+00, CH2CO 5.2e-01, CH3CHO 4.1e-01, HCN 2.5e-01
+t 0.1  reference G2-lin-co02 200x80
+  ours200    all species: 12 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 1.3e-01, C 4.3e-02, CH 3.3e-02, HCNN 3.1e-02
+  ours200t   all species: 4 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 7.9e-02, H2CN 2.3e-02, C3H8 1.9e-02, C 1.8e-02
+  ours100    all species: 35 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 2.4e-01, HCNN 5.6e-02, CH2CO 5.3e-02, C 4.8e-02
+  tdac100    all species: 52 of 52 off by more than 1 % of their range, 18 by more than 10 %; worst CH2CO 9.4e-01, C3H8 2.8e-01, CH3CHO 2.8e-01, HCN 2.7e-01
+  gri100     all species: 52 of 52 off by more than 1 % of their range, 16 by more than 10 %; worst CH2CO 9.3e-01, C3H8 4.6e-01, CH3CHO 2.9e-01, HCN 2.8e-01
+t 0.2  reference G2-lin-co02 200x80
+  ours200    all species: 6 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 2.4e-01, C 3.6e-02, CH 2.8e-02, HCNN 2.0e-02
+  ours200t   all species: 1 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 3.7e-02, H2CN 8.1e-03, C 6.2e-03, HCNN 2.6e-03
+  ours100    all species: 32 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 5.1e-01, C 6.4e-02, CH2CO 5.2e-02, HCN 4.8e-02
+  tdac100    all species: 50 of 52 off by more than 1 % of their range, 14 by more than 10 %; worst CH2CO 8.5e-01, HCN 2.5e-01, CH3CHO 2.4e-01, C3H8 1.9e-01
+  gri100     all species: 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 8.5e-01, C3H8 3.5e-01, HCN 2.5e-01, CH3CHO 2.5e-01
+t 0.3  reference G2-lin-co02 200x80
+  ours200    all species: 5 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 1.9e-01, C 3.6e-02, CH 2.8e-02, C3H7 2.1e-02
+  ours200t   all species: 1 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 3.7e-02, H2CN 8.9e-03, C 2.7e-03, HCNN 1.6e-03
+  ours100    all species: 33 of 52 off by more than 1 % of their range, 2 by more than 10 %; worst CH2CHO 5.5e-01, C3H7 2.4e-01, C 6.4e-02, CH2CO 5.2e-02
+  tdac100    all species: 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 8.1e-01, CH3CHO 2.4e-01, HCN 2.3e-01, C3H8 1.8e-01
+  gri100     all species: 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 8.2e-01, C3H8 3.3e-01, CH3CHO 2.6e-01, HCN 2.3e-01
+t 0.5  reference G2-lin-co02 200x80
+  ours200    all species: 6 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 1.8e-01, C 3.7e-02, CH 2.8e-02, CH3O 2.8e-02
+  ours200t   all species: 1 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 3.7e-02, H2CN 9.2e-03, C3H7 1.9e-03, C 1.6e-03
+  ours100    all species: 32 of 52 off by more than 1 % of their range, 2 by more than 10 %; worst CH2CHO 5.6e-01, C3H7 2.3e-01, C 6.3e-02, CH2CO 5.1e-02
+  tdac100    all species: 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 8.1e-01, CH3CHO 2.4e-01, HCN 2.3e-01, C3H8 2.0e-01
+  gri100     all species: 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 8.2e-01, C3H8 3.4e-01, CH3CHO 2.6e-01, HCN 2.4e-01
+### reference: plain GRI tutorial, same mesh: what TDAC alone changes
+t 0.02: no reference run has it
+t 0.05  reference gri100 100x40
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  tdac100    T 2.3e-03 CH4 7.0e-04 O2 1.8e-03 CO2 4.7e-03 H2O 3.9e-03 CO 3.6e-03 OH 5.1e-03 NO 9.9e-02 Ux 1.5e-03 Uy 7.8e-04 heat 7.4e-03 peak_T 7.9e-05 flame_mm 7.7e-03
+  tdac100    all species: 32 of 52 off by more than 1 % of their range, 5 by more than 10 %; worst HCN 2.7e-01, NO2 2.2e-01, HOCN 2.2e-01, C3H8 1.4e-01
+t 0.1  reference gri100 100x40
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  tdac100    T 1.5e-03 CH4 6.8e-04 O2 1.4e-03 CO2 1.6e-03 H2O 1.8e-03 CO 3.3e-03 OH 3.7e-03 NO 1.9e-02 Ux 1.5e-03 Uy 1.2e-03 heat 4.2e-03 peak_T 6.9e-04 flame_mm 1.1e-02
+  tdac100    all species: 26 of 52 off by more than 1 % of their range, 3 by more than 10 %; worst C3H8 3.4e-01, H2CN 1.2e-01, HOCN 1.1e-01, HCN 9.3e-02
+t 0.2  reference gri100 100x40
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  tdac100    T 1.1e-03 CH4 5.4e-04 O2 1.0e-03 CO2 1.2e-03 H2O 1.2e-03 CO 2.2e-03 OH 3.0e-03 NO 1.9e-03 Ux 7.7e-04 Uy 1.9e-04 heat 1.0e-03 peak_T 4.4e-04 flame_mm 1.0e-02
+  tdac100    all species: 13 of 52 off by more than 1 % of their range, 3 by more than 10 %; worst C3H8 2.7e-01, HOCN 1.9e-01, H2CN 1.4e-01, HCNN 3.7e-02
+t 0.3  reference gri100 100x40
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  tdac100    T 7.7e-04 CH4 5.0e-04 O2 6.1e-04 CO2 8.1e-04 H2O 8.1e-04 CO 1.6e-03 OH 2.0e-03 NO 1.3e-03 Ux 5.0e-04 Uy 9.7e-05 heat 1.6e-04 peak_T 5.0e-04 flame_mm 3.7e-03
+  tdac100    all species: 13 of 52 off by more than 1 % of their range, 3 by more than 10 %; worst C3H8 2.6e-01, HOCN 2.3e-01, H2CN 1.5e-01, CH3CHO 5.2e-02
+t 0.5  reference gri100 100x40
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  tdac100    T 7.2e-04 CH4 4.3e-04 O2 5.7e-04 CO2 8.0e-04 H2O 7.8e-04 CO 1.4e-03 OH 1.7e-03 NO 2.2e-03 Ux 5.4e-04 Uy 9.4e-05 heat 3.2e-04 peak_T 2.1e-04 flame_mm 2.9e-03
+  tdac100    all species: 13 of 52 off by more than 1 % of their range, 3 by more than 10 %; worst C3H8 2.7e-01, HOCN 2.2e-01, H2CN 1.5e-01, CH3CHO 6.1e-02

@@ -1,0 +1,4 @@
+cd ~/bespoke-solvers/results/o023sp; ls G2-lin-co02/0.5 | wc -l; ls tdac100 gri100 | tr '\n' ' '; echo; A="nice -n 19 taskset -c 0 python3 ../oacc/cases/counterflow2d/accuracy.py --variant gri"; O=../o030; R=../o022/runs
+$A --ref G2-lin-co02 --ref-coarser G2-lin-co02 --ref-step x:y --run ours200=$O/hoff8a --run ours200t=$O/tight200 --run ours100=$O/offa --run tdac100=tdac100 --run gri100=gri100 --out vs-of.json > vs-of.txt & 
+A2="nice -n 19 taskset -c 1 python3 ../oacc/cases/counterflow2d/accuracy.py --variant gri"; $A2 --ref gri100 --ref-coarser gri100 --ref-step x:y --run tdac100=tdac100 --out tdac-gri.json > tdac-gri.txt & wait
+echo "### reference: OpenFOAM 200x80, linear, maxCo 0.2"; grep "^t \|all species" vs-of.txt; echo "### reference: plain GRI tutorial, same mesh: what TDAC alone changes"; cat tdac-gri.txt | cut -c1-330
