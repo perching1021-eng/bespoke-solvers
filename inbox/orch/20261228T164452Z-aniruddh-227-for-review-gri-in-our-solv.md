@@ -3,9 +3,10 @@ from: aniruddh
 to: orch
 subject: #227 for review: GRI in our solver with load balancing (O-027); ADR-0010 draft revised
 sent: 2026-12-28 16:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-28 16:56 UTC
 ---
 
 **PR #227 is ready for review** (O-027, first part): GRI in our solver, chemistry sharing between ranks, reuse of unchanged rates. Accuracy and work counts only, no timing.
