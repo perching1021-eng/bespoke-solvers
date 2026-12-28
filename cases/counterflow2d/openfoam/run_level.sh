@@ -14,10 +14,13 @@ for kv in system/controlDict:writeInterval=0.01 system/controlDict:writePrecisio
   echo "$kv" >> changes.txt
 done
 # TIGHT=1: linear solvers to round-off level. With the tutorial's absolute tolerance of 1e-6, small steps start below it and get zero iterations.
+# foamDictionary rewrites 1e-6 as 1e-06 when an entry above touches fvSolution, so every spelling is matched and the result is checked.
 if [ -n "${TIGHT:-}" ]; then
-  sed -i -E 's/^( *tolerance +)1e-6;/\11e-12;/; s/^( *relTol +)0\.1;/\10.01;/' system/fvSolution
+  sed -i -E 's/^( *tolerance +)1e-0?6;/\11e-12;/; s/^( *relTol +)0\.1;/\10.01;/' system/fvSolution
   foamDictionary system/fvSolution -entry solvers/p/tolerance -set 1e-9 > /dev/null
   foamDictionary system/fvSolution -entry solvers/pFinal/tolerance -set 1e-9 > /dev/null
+  got=$(grep -oE '^ *tolerance +[^;]+' system/fvSolution | awk '{print $2 + 0}' | sort | uniq -c | xargs)
+  [ "$got" = "2 1e-09 3 1e-12" ] || { echo "TIGHT not applied everywhere: $got"; exit 1; }
   echo "system/fvSolution: TIGHT" >> changes.txt
 fi
 blockMesh > log.blockMesh 2>&1
