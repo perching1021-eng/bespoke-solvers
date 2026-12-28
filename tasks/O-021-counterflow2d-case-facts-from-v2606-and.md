@@ -1,8 +1,8 @@
 ---
 id: O-021
 title: counterflow2d: case facts from v2606 and OpenFOAM cost split
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: p2a
 module: cases/counterflow2d
 depends: []
@@ -20,3 +20,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 14:16 UTC orch: created
+- 2026-12-28 14:20 UTC aniruddh: claimed
