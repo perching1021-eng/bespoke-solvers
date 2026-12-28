@@ -1,0 +1,151 @@
+// counterflow2d CONFIG [key=value ...]   See config/one-reaction.ini for the keys.
+#include <mpi.h>
+#include <sys/stat.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <map>
+#include <sstream>
+#include <string>
+
+#include "flow/solver.hpp"
+
+using namespace cf2d;
+
+namespace {
+
+struct Config {
+  std::map<std::string, std::string> v;
+  void set(const std::string& line) {
+    const std::string s = line.substr(0, line.find('#'));
+    const size_t e = s.find('=');
+    if (e == std::string::npos) return;
+    auto trim = [](std::string x) { x.erase(0, x.find_first_not_of(" \t")); x.erase(x.find_last_not_of(" \t\r") + 1); return x; };
+    v[trim(s.substr(0, e))] = trim(s.substr(e + 1));
+  }
+  std::string text(const std::string& k) const {
+    const auto it = v.find(k);
+    if (it == v.end()) grid::fatal(("missing setting " + k).c_str());
+    return it->second;
+  }
+  double number(const std::string& k) const { return std::stod(text(k)); }
+  std::vector<double> list(const std::string& k) const {
+    std::istringstream in(text(k));
+    std::vector<double> r;
+    for (double x; in >> x;) r.push_back(x);
+    return r;
+  }
+};
+
+// "O2 0.23 N2 0.77" -> mass fractions
+flow::Stream stream(const Config& c, const std::string& name, const chemistry::Mechanism& m) {
+  flow::Stream s;
+  s.mass_fraction.assign(m.species.size(), 0);
+  std::istringstream in(c.text(name));
+  double y;
+  for (std::string sp; in >> sp >> y;) s.mass_fraction[m.index(sp)] = y;
+  s.temperature = c.number(name + "_temperature");
+  if (name != "outlet") s.velocity = c.number(name + "_velocity");
+  return s;
+}
+
+// Cell values of the whole mesh on rank 0, row by row
+std::vector<double> gather(const grid::Block& b, const std::vector<double>& mine) {
+  const int me[4] = {b.x0, b.y0, b.nx, b.ny}, n = b.nx * b.ny;
+  std::vector<int> all(4 * b.ranks), count(b.ranks), offset(b.ranks);
+  MPI_Gather(me, 4, MPI_INT, all.data(), 4, MPI_INT, 0, b.comm);
+  for (int r = 0, o = 0; r < b.ranks; ++r) { count[r] = all[4 * r + 2] * all[4 * r + 3]; offset[r] = o; o += count[r]; }
+  std::vector<double> flat(b.rank ? 0 : size_t(b.gnx) * b.gny), out(flat.size());
+  MPI_Gatherv(mine.data(), n, MPI_DOUBLE, flat.data(), count.data(), offset.data(), MPI_DOUBLE, 0, b.comm);
+  if (b.rank == 0)
+    for (int r = 0; r < b.ranks; ++r)
+      for (int j = 0; j < all[4 * r + 3]; ++j)
+        std::copy_n(&flat[offset[r] + j * all[4 * r + 2]], all[4 * r + 2], &out[size_t(all[4 * r + 1] + j) * b.gnx + all[4 * r]]);
+  return out;
+}
+
+// A snapshot in OpenFOAM's ascii format, so that one tool (cases/counterflow2d/openfoam/compare_levels.py) reads both codes.
+void write(const flow::Solver& s, const grid::Block& b, const chemistry::Mechanism& m, const std::string& out, const std::string& time) {
+  const std::string dir = out + "/" + time;
+  if (b.rank == 0) {
+    for (const std::string& d : {out, dir, out + "/system"}) mkdir(d.c_str(), 0755);
+    std::ofstream(out + "/system/blockMeshDict") << "(" << b.gnx << " " << b.gny << " 1)\n";
+  }
+  const int n = b.size(), inert = s.gas.inert;
+  auto field = [&](const std::string& name, auto value, auto second, bool vector) {
+    std::vector<double> x, y;
+    for (int j = 0; j < b.ny; ++j)
+      for (int i = 0; i < b.nx; ++i) { x.push_back(value(b.at(i, j))); if (vector) y.push_back(second(b.at(i, j))); }
+    x = gather(b, x);
+    if (vector) y = gather(b, y);
+    if (b.rank) return;
+    FILE* f = std::fopen((dir + "/" + name).c_str(), "w");
+    if (!f) grid::fatal("cannot write a snapshot");
+    std::fprintf(f, "internalField   nonuniform List<%s>\n%zu\n(\n", vector ? "vector" : "scalar", x.size());
+    for (size_t k = 0; k < x.size(); ++k) vector ? std::fprintf(f, "(%.12g %.12g 0)\n", x[k], y[k]) : std::fprintf(f, "%.12g\n", x[k]);
+    std::fprintf(f, ")\n;\n");
+    std::fclose(f);
+  };
+  auto none = [](int) { return 0.; };
+  for (int a = 0; a < s.gas.species; ++a)
+    if (a != inert) field(m.species[a], [&](int k) { return s.q[size_t(a) * n + k] * s.gas.weight[a]; }, none, false);
+  field("T", [&](int k) { return s.T[k]; }, none, false);
+  field("Qdot", [&](int k) { return s.rate[size_t(inert) * n + k] * s.prop[k]; }, none, false);
+  field("U", [&](int k) { return 0.5 * (s.w[k] + s.w[k + 1]); }, [&](int k) { return 0.5 * (s.w[n + k] + s.w[n + k + b.row()]); }, true);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  MPI_Init(&argc, &argv);
+  if (argc < 2) grid::fatal("usage: counterflow2d CONFIG [key=value ...]");
+  {
+    Config c;
+    std::ifstream in(argv[1]);
+    if (!in) grid::fatal("cannot open the configuration");
+    for (std::string line; std::getline(in, line);) c.set(line);
+    for (int a = 2; a < argc; ++a) c.set(argv[a]);
+
+    const chemistry::Mechanism mech = chemistry::read_openfoam(c.text("reactions"), c.text("thermo"));
+    grid::Block block(MPI_COMM_WORLD, int(c.number("nx")), int(c.number("ny")), int(c.number("px")), int(c.number("py")));
+    flow::Problem prob;
+    prob.fuel = stream(c, "fuel", mech);
+    prob.air = stream(c, "air", mech);
+    prob.outlet = stream(c, "outlet", mech);
+    flow::Numerics num;
+    num.courant = c.number("courant");
+    num.dt_max = c.number("dt_max");
+    num.change = c.number("change");
+    num.pressure_tol = c.number("pressure_tol");
+    num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t")};
+    flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
+
+    const std::string out = c.text("out");
+    const int every = int(c.number("report_every"));
+    const double t0 = MPI_Wtime();
+    double output = 0;
+    long stages = 0, iterations = 0;
+    for (const double stop : c.list("snapshots")) {
+      while (s.t < stop - 1e-12) {
+        const flow::Report& r = s.step(stop);
+        stages += r.stages;
+        iterations += r.iterations;
+        if (block.rank == 0 && (s.steps % every == 0 || s.t >= stop - 1e-12))
+          std::printf("%ld t %.6g dt %.3g Tmax %.2f heat %.3f mass-err %.2e stages %d its %d\n", s.steps, s.t, r.dt, r.t_max, r.heat, r.mass_error, r.stages, r.iterations);
+      }
+      const double a = MPI_Wtime();
+      char name[32];
+      std::snprintf(name, sizeof name, "%g", stop);
+      if (out != "none") write(s, block, mech, out, name);
+      output += MPI_Wtime() - a;
+    }
+    double sec[4] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.momentum, s.seconds.pressure}, most[4];
+    MPI_Reduce(sec, most, 4, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    if (block.rank == 0)
+      std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f\n",
+                  s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], output, double(stages) / s.steps, double(iterations) / s.steps);
+  }
+  MPI_Finalize();
+}
