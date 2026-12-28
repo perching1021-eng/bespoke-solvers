@@ -94,7 +94,13 @@ There is no exact solution, so the reference is OpenFOAM itself, refined, with f
 | GRI only: one central scheme per field for species and enthalpy | see below | `system/fvSchemes:divSchemes/div(phi,Yi_h)=Gauss multivariateIndependent { ".*" linear; }` |
 
 **The tutorial's shared limiter.** `div(phi,Yi_h) Gauss limitedLinear 1` uses one limiter for all transported fields: the smallest value over the 53 species and $h$ (`src/finiteVolume/interpolation/surfaceInterpolation/multivariateSchemes/multivariateScheme/multivariateScheme.C`).
-Some trace species nearly always asks for limiting, so with GRI every field is convected with close to first-order upwind. On 100x40 this raises the settled heat release from about 2134 to 2189 W/m and shifts $T$ by 9e-3 (rms over range).
+Some trace species nearly always asks for limiting, so with GRI every field is convected with close to first-order upwind. On 100x40 this raises the settled heat release from 2139.7 to 2188.3 W/m (+2.3 %) and shifts $T$ by 8.6e-3 (rms over range).
+**It is a first-order error, not another solution:** on 200x80 the shift is 3.8e-3 in $T$ and +0.9 % in heat (order 1.2 and 1.3), while the central scheme itself moves by only 7.3e-4 and 0.14 % between the two meshes.
+A limiter of its own for each field gives nearly the central result: on 100x40 at most 1.7e-3 apart (CO; $T$ 4.2e-4), in every gated field less than the change from 100x40 to 200x80. So nothing is added to the uncertainty for the scheme.
+Not checked: 400x160, and the ignition phase (record `o022-gri-shared-limiter`).
 With one reaction there are only four species and the effect was not separated. The plain `multivariateIndependent limitedLinear 1` without a list fails while reading the dictionary; the form above works.
 
-Numbers, uncertainties and the list of runs are in the run records: `o022-reference-one-reaction`, and the GRI record once its runs finish. ADR-0010 says how the reference is used.
+**State, one reaction** (400x160, record `o022-reference-one-reaction-400x160`). From 0.2 s on the uncertainty is at most 1.2e-3 in every gated field. At 0.1 s it is 3.0e-3 in CO$_2$ and H$_2$O, because halving OpenFOAM's
+step there does not reduce the change. At 0.02 and 0.05 s there is no reference: gas flows back in through the outlets early on, and neither code converges (record `o022-reference-one-reaction`).
+
+The GRI record follows once its 400x160 run finishes. ADR-0010 says how the reference is used.
