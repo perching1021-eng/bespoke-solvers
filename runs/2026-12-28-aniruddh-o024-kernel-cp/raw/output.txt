@@ -1,0 +1,32 @@
+53 species, 325 reactions
+cells 100, dt 0.0003 s; reference uncertainty (1e-7 against 1e-8): 1.1e-07; OpenFOAM's result in the file: error 1.47e-01
+| rel tol | error | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-2 | 3.52e-03 | 10.63 | 6.4 | 10.1 | 30 |
+| 1e-4 | 9.01e-05 | 28.10 | 0.6 | 9.4 | 114 |
+
+60 cells, 0 reference failures; largest T change 0.7 K
+b0-1e-2.txt: T 6.01e-04 K; CH4 3.2e-04, O2 4.6e-04, CO2 2.3e-04, H2O 4.1e-04, CO 4.2e-04, OH 2.1e-03; most negative Y -7.2e-12
+b0-1e-3.txt: T 1.47e-04 K; CH4 1.4e-04, O2 2.3e-04, CO2 1.0e-04, H2O 1.6e-04, CO 1.0e-04, OH 3.3e-04; most negative Y -7.1e-12
+b0-1e-4.txt: T 3.92e-05 K; CH4 1.0e-04, O2 1.7e-04, CO2 6.8e-05, H2O 1.0e-04, CO 5.0e-05, OH 1.2e-04; most negative Y -6.6e-12
+b0-1e-6.txt: T 2.94e-05 K; CH4 9.1e-05, O2 1.6e-04, CO2 6.2e-05, H2O 9.1e-05, CO 3.9e-05, OH 1.5e-04; most negative Y -2.3e-14
+
+60 cells, 0 reference failures; largest T change 4.6 K
+b300-1e-2.txt: T 5.27e-04 K; CH4 3.8e-06, O2 2.3e-05, CO2 7.9e-05, H2O 9.6e-05, CO 1.4e-04, OH 2.1e-03; most negative Y -7.2e-12
+b300-1e-3.txt: T 1.55e-04 K; CH4 2.0e-06, O2 1.1e-05, CO2 3.4e-05, H2O 3.8e-05, CO 3.7e-05, OH 3.6e-04; most negative Y -7.1e-12
+b300-1e-4.txt: T 3.94e-05 K; CH4 1.3e-06, O2 8.3e-06, CO2 2.2e-05, H2O 2.3e-05, CO 1.7e-05, OH 1.1e-04; most negative Y -6.7e-12
+b300-1e-6.txt: T 3.22e-05 K; CH4 1.2e-06, O2 7.8e-06, CO2 2.0e-05, H2O 2.2e-05, CO 1.3e-05, OH 1.4e-04; most negative Y -2.3e-14
+rel 0.01: 9.08 steps/cell, 0 rejected
+rel 0.001: 11.70 steps/cell, 4 rejected
+rel 0.0001: 19.93 steps/cell, 38 rejected
+rel 1e-06: 77.02 steps/cell, 81 rejected
+rel 0.01: 9.08 steps/cell, 0 rejected
+rel 0.001: 11.70 steps/cell, 4 rejected
+rel 0.0001: 19.87 steps/cell, 38 rejected
+rel 1e-06: 76.90 steps/cell, 81 rejected
+53 species, 325 reactions
+ignition (max dT/dt): ours 5.943550e-02 s, CHEMKIN 5.951100e-02 s (2552 points), difference -0.127 %
+max |T - T_CHEMKIN| before 0.9 t_ign: 0.235 K; end T: ours 2660.56 K, CHEMKIN 2660.00 K; steps 75440
+one call to 1.02 t_ign at rel 0.01: T 2664.457 K, 1.347e+00 from rel 1e-8; 84 steps, 40 rejected
+one call to 1.02 t_ign at rel 0.0001: T 2663.125 K, 1.495e-02 from rel 1e-8; 325 steps, 6 rejected
+one call to 1.02 t_ign at rel 1e-06: T 2663.110 K, 1.302e-04 from rel 1e-8; 1664 steps, 0 rejected
+PASS
