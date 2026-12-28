@@ -20,6 +20,10 @@ def mesh(c):
 
 def read(c, t, name):
     s = (c / t / name).read_text()
+    u = re.search(r"internalField\s+uniform ([^;(]+);", s)
+    if u:  # e.g. CO2 with the chemistry off
+        nx, ny = mesh(c)
+        return [float(u.group(1))] * (nx * ny)
     m = re.search(r"internalField\s+nonuniform List<(\w+)>\s*\d+\s*\((.*?)\n\)", s, re.S)
     v = [float(x) for x in re.findall(r"[-+0-9.eE]+", m.group(2))]
     return v if m.group(1) == "scalar" else (v[0::3], v[1::3])
