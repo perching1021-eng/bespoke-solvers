@@ -129,6 +129,35 @@ Mechanism read_openfoam(const std::string& reactions_file, const std::string& th
     m.thermo.push_back(j);
   }
 
+  // Elements, with OpenFOAM's atomic weights. A species' shares are scaled to add up to 1.
+  static const std::map<std::string, double> atom{{"H", 1.00797}, {"C", 12.01115}, {"N", 14.0067}, {"O", 15.9994}, {"AR", 39.948}, {"HE", 4.0026}};
+  std::map<std::string, int> column;
+  std::vector<std::map<std::string, double>> made(m.species.size());
+  bool known = true;
+  for (size_t a = 0; a < m.species.size(); ++a) {
+    double sum = 0;
+    for (const auto& [name, d] : th.child(m.species[a]).sub) {
+      if (name != "elements") continue;
+      for (const auto& [e, count] : d.entry) {
+        std::string upper = e;
+        for (char& ch : upper) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        if (count.empty() || !atom.count(upper)) { known = false; continue; }
+        const double n = std::stod(count[0]);
+        if (n == 0) continue;
+        column.emplace(upper, 0);
+        sum += made[a][upper] = n * atom.at(upper);
+      }
+    }
+    if (std::fabs(sum / m.weight[a] - 1) > 1e-3) known = false;
+    for (auto& [e, w] : made[a]) w /= sum;
+  }
+  if (known) {
+    for (auto& [e, k] : column) { k = static_cast<int>(m.elements.size()); m.elements.push_back(e); }
+    m.element_mass.assign(m.species.size() * m.elements.size(), 0.);
+    for (size_t a = 0; a < m.species.size(); ++a)
+      for (const auto& [e, w] : made[a]) m.element_mass[a * m.elements.size() + column.at(e)] = w;
+  }
+
   for (const auto& [name, d] : r.child("reactions").sub) {
     const std::string type = d.entry.at("type").at(0), eq = d.entry.at("reaction").at(0);
     const size_t e = eq.find(" = ");

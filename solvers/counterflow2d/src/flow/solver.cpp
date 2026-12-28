@@ -47,6 +47,19 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   for (int j = 0; j < b.ny; ++j)
     for (int i = 0; i < b.nx; ++i) mass0_ += prop[b.at(i, j)] * dx_ * dy_;
   MPI_Allreduce(MPI_IN_PLACE, &mass0_, 1, MPI_DOUBLE, MPI_SUM, b.comm);
+  if (num.elements) {
+    const size_t ne = m.elements.size();
+    if (ne == 0) grid::fatal("elements: the thermo file does not give the elements of every species");
+    share_q_.assign(ne * nq_, 0.);
+    for (size_t e = 0; e < ne; ++e) {
+      share_1_.push_back(m.element_mass[inert * ne + e]);     // the inert is what the other species leave
+      for (int a = 0; a < nq_; ++a)
+        if (a != inert) share_q_[e * nq_ + a] = m.weight[a] * (m.element_mass[a * ne + e] - share_1_[e]);
+    }
+    element_in_.assign(ne, 0.);
+    element_error.assign(ne, 0.);
+    element0_ = element_mass();
+  }
 }
 
 const Report& Solver::step(double t_stop) {
@@ -286,15 +299,71 @@ void Solver::advance_scalars(double dt, const Rkl2& rkl) {
     }
   };
   stage(q, q, bb_, 1, 0, 0, rkl.first, 0, true);
+  // What crosses the boundaries goes through the same stages as the scalars, so that it is exactly what the scheme let in.
+  const size_t ne = element_in_.size();
+  std::vector<double> in0(ne), in_a(ne), in_b(ne), in_c(ne);
+  if (ne) {
+    in0 = element_inflow(q);
+    for (size_t e = 0; e < ne; ++e) in_b[e] = dt * rkl.first * in0[e];
+  }
   a_ = q;
   for (int j = 2; j <= rkl.stages; ++j) {
     const Rkl2::Stage c = rkl.stage(j);
     stage(bb_, a_, c_, c.mu, c.nu, 1 - c.mu - c.nu, c.mu_t, c.ga_t, false);
+    if (ne) {
+      const std::vector<double> in = element_inflow(bb_);
+      for (size_t e = 0; e < ne; ++e) in_c[e] = c.mu * in_b[e] + c.nu * in_a[e] + dt * (c.mu_t * in[e] + c.ga_t * in0[e]);
+      std::swap(in_a, in_b);
+      std::swap(in_b, in_c);
+    }
     std::swap(a_, bb_);
     std::swap(bb_, c_);
   }
   for (size_t k = 0; k < q.size(); ++k) transport_[k] = (bb_[k] - q[k]) / dt - rate[k];   // halos hold junk; only owned cells are read
   std::swap(q, bb_);
+  for (size_t e = 0; e < ne; ++e) element_in_[e] += in_b[e];
+}
+
+void Solver::element_shares(const Field& z, int k, double* share) const {
+  for (size_t e = 0; e < share_1_.size(); ++e) {
+    share[e] = share_1_[e];
+    for (int a = 0; a < nq_; ++a) share[e] += share_q_[e * nq_ + a] * z[size_t(a) * n_ + k];
+  }
+}
+
+// Mass of each element in the domain [kg per m depth]. Collective.
+std::vector<double> Solver::element_mass() const {
+  std::vector<double> sum(share_1_.size(), 0.), share(sum.size());
+  for (int j = 0; j < b_.ny; ++j)
+    for (int i = 0; i < b_.nx; ++i) {
+      const int k = b_.at(i, j);
+      element_shares(q, k, share.data());
+      for (size_t e = 0; e < sum.size(); ++e) sum[e] += prop[k] * dx_ * dy_ * share[e];
+    }
+  MPI_Allreduce(MPI_IN_PLACE, sum.data(), int(sum.size()), MPI_DOUBLE, MPI_SUM, b_.comm);
+  return sum;
+}
+
+// Mass of each element entering through this rank's boundary faces [kg/(m s)]: convection and diffusion of `transport_weights`, for scalars z
+// whose ghosts are set.
+std::vector<double> Solver::element_inflow(const Field& z) const {
+  std::vector<double> in(share_1_.size(), 0.), cell(in.size()), ghost(in.size());
+  auto face = [&](int k, int g, double flux, double diffusion, double length) {
+    element_shares(z, k, cell.data());
+    element_shares(z, g, ghost.data());
+    for (size_t e = 0; e < in.size(); ++e) in[e] += length * (flux * 0.5 * (cell[e] + ghost[e]) + diffusion * (ghost[e] - cell[e]));
+  };
+  const double *mx = m_.data(), *my = mx + n_;
+  const int nx = b_.nx, ny = b_.ny, row = b_.row();
+  for (int j = 0; j < ny; ++j) {
+    if (b_.west) { const int k = b_.at(0, j); face(k, k - 1, mx[k], fuel_.mu / dx_, dy_); }
+    if (b_.east) { const int k = b_.at(nx - 1, j); face(k, k + 1, -mx[k + 1], air_.mu / dx_, dy_); }
+  }
+  for (int i = 0; i < nx; ++i) {
+    if (b_.south) { const int k = b_.at(i, 0); face(k, k - row, my[k], back_.mu / dy_, dx_); }
+    if (b_.north) { const int k = b_.at(i, ny - 1); face(k, k + row, -my[k + row], back_.mu / dy_, dx_); }
+  }
+  return in;
 }
 
 void Solver::update_state(double dt) {
@@ -505,6 +574,12 @@ void Solver::finish(double dt) {
   rep_.t_max = top;
   rep_.heat = sum[1];
   rep_.mass_error = (sum[0] - mass0_ - sum[2]) / sum[0];
+  if (!element_in_.empty()) {
+    std::vector<double> in = element_in_;
+    MPI_Allreduce(MPI_IN_PLACE, in.data(), int(in.size()), MPI_DOUBLE, MPI_SUM, b_.comm);
+    const std::vector<double> now = element_mass();
+    for (size_t e = 0; e < in.size(); ++e) element_error[e] = (now[e] - element0_[e] - in[e]) / sum[0];
+  }
   dt_old_ = dt;
   t += dt;
   ++steps;

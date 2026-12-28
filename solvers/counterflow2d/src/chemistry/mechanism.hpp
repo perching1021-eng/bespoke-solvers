@@ -34,6 +34,8 @@ struct Mechanism {
   std::vector<double> weight;             // kg/kmol
   std::vector<Janaf> thermo;
   std::vector<Reaction> reactions;
+  std::vector<std::string> elements;      // empty if the thermo file does not give the elements of every species
+  std::vector<double> element_mass;       // [species][element]: the element's share of the species' mass
   int index(const std::string& name) const;
 };
 

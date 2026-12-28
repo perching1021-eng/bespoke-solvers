@@ -32,6 +32,10 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
 **Boundaries** are ghost cells. For scalars, a boundary value is the mean of cell and ghost, so the inner loop has no branches: each cell has four neighbour weights,
 fixed over the stages of a step. Only gas that comes in through an outlet carries boundary values (293 K, N$_2$, total pressure $p_0$). The viscous normal stress at the outlets is that of `reactingFoam`.
 
+**Element totals.** With `elements = 1` the solver measures, every step, the mass of each element in the domain minus that at the start minus what crossed the boundaries
+(`element_error`, over the mass of all gas). The boundary flux is accumulated through the same RKL2 stages as the scalars, so it is exactly what the scheme let in, and the errors of all elements add up to the
+mass error to round-off. Chemistry conserves the elements by itself, since nothing is clipped; what the measurement shows is the mass error, split by element.
+
 **Pressure.** Conjugate gradients, preconditioned by the exact solve for constant density: cosine transform in $x$ (FFTW), tridiagonal in $y$, with four all-to-alls per iteration.
 
 **Time step.** The smallest of: convective Courant number `courant`; 1.2 times the last step; `dt_max`; and a limit on how far $T$ may depart from a linear trend in one step (`change`, over
@@ -46,7 +50,7 @@ With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction 
 
 ## Tests
 `tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
-move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small.
+move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small; the errors of the element totals add up to it.
 
 ## Open questions / TODO
 - Mass is not conserved to round-off (the price of the divergence constraint). Largest error with the feedback: 0.17 % on 200x80 (both mechanisms) and 0.10 % on 400x160, in the first 13 ms; about $10^{-6}$ in the settled
