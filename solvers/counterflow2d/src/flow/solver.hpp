@@ -28,9 +28,11 @@ struct Numerics {
   double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
+  double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
   bool balance = true;                       // share the chemistry between ranks by measured cost
+  bool elements = false;                     // measure the error of each element's total (Solver::element_error)
 };
 
 struct Report {                              // of the last step, over all ranks
@@ -54,6 +56,9 @@ class Solver {
   Seconds seconds;
   Work work;
   const gas::Gas gas;
+  // With Numerics::elements, per element of the mechanism, for the last step: its mass in the domain, minus that at the start, minus what
+  // crossed the boundaries, over the mass of all gas in the domain.
+  std::vector<double> element_error;
   // Scalars (gas.hpp), their mean chemical rates over the last step, velocity (u, then v), pressure without p0, temperature, and the
   // properties rho, mu, alpha.
   grid::Field q, rate, w, p, T, prop;
@@ -68,6 +73,9 @@ class Solver {
   void transport_weights(const Field& prop, bool advect);
   void scalar_ghosts(Field& z);
   void advance_scalars(double dt, const Rkl2& rkl);
+  void element_shares(const Field& z, int k, double* share) const;
+  std::vector<double> element_mass() const;
+  std::vector<double> element_inflow(const Field& z) const;
   void update_state(double dt);
   void property_ghosts();
   void expansion_rate(double dt);
@@ -88,6 +96,8 @@ class Solver {
   const Inflow fuel_, air_, back_;
   Report rep_;
   double dt_old_ = 0, change_ = 0, mass0_ = 0, mass_in_ = 0;
+  std::vector<double> share_q_, share_1_;    // an element's share of a cell's mass = share_1 + sum over scalars of share_q * q
+  std::vector<double> element0_, element_in_;   // each element's mass at the start (all ranks), and what crossed this rank's boundaries since
   double spectral_ = 0;                      // largest diffusive eigenvalue [1/s]
   std::vector<double> y_, src_, h_;          // the chemistry kernel's rows, and the step it starts each cell with
   std::vector<double> y_ref_, src_ref_, pack_y_, pack_src_, pack_h_;   // rows at each cell's last integration; rows of the cells being integrated
@@ -97,6 +107,7 @@ class Solver {
   Field transport_, rate_old_, dT_, w_old_, p_old_, prop_old_;
   Field m_;                                  // mass fluxes at the half step through the west and south faces
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
+  Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
   Field prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
   Field a_, bb_, c_, m0_, m1_;               // RKL2 stages and rates
 };

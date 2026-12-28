@@ -12,6 +12,7 @@
 | `eval/spec.json` | the frozen definition of "better" (ADR-0007); changes need both humans |
 | `score.py` | the scorecard: evidence manifest → CLAIMABLE / NOT CLAIMABLE, with reasons. §3 also shows each perf record's thermal state (`state.txt` next to `record.json`, written by `perf_channel395.sh` since #127) and prints a WARN when the package throttle count rose inside a series or a cool-down timed out; a WARN never changes a gate |
 | `eval/counterflow2d.json`, `score_counterflow2d.py` | the same for the case `counterflow2d` (ADR-0010). `cases/counterflow2d/accuracy.py` makes its accuracy files |
+| `perf_counterflow2d.py` | times `solvers/counterflow2d` and OpenFOAM's counterflow tutorials over the full run from a plan file, and writes the `perf.json` that the scorer of ADR-0010 reads. Conditions (load before, address randomisation, output, changed dictionary entries, commit, settings) are measured or read back, not declared. `--self-test` needs no OpenFOAM. Build ours with `-DCF2D_COMMIT=$(git rev-parse HEAD)` (A-073) |
 
 Examples (more in `docs/performance-methodology.md` and the `/record-run` skill):
 ```bash

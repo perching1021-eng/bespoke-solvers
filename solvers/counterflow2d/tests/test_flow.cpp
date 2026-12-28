@@ -101,6 +101,7 @@ int main(int argc, char** argv) {
     const int inert = m.index("N2"), nx = 40, ny = 20;
     flow::Numerics num;
     grid::Block split(MPI_COMM_WORLD, nx, ny), whole(MPI_COMM_SELF, nx, ny), whole2(MPI_COMM_SELF, nx, ny);
+    num.elements = true;
     flow::Solver a(split, m, inert, flame(m), num), one(whole, m, inert, flame(m), num);
     auto difference = [&] {                   // of T and v, on this rank's cells
       double d = 0;
@@ -111,8 +112,19 @@ int main(int argc, char** argv) {
         }
       return all_max(d);
     };
-    while (a.t < 0.05 - 1e-12) { a.step(0.05); one.step(0.05); }   // through the start, with gas coming back in, to ignition
+    flow::Report last;
+    while (a.t < 0.05 - 1e-12) { a.step(0.05); last = one.step(0.05); }   // through the start, with gas coming back in, to ignition
     check(difference() < 1e-9, "flame at 0.05 s: this many ranks against one, T and v", difference());
+    // Element shares add up to 1 in every gas and on every face, so the errors of the elements must add up to that of the mass.
+    double sum = 0, apart = 0, largest = 0;
+    for (size_t e = 0; e < m.elements.size(); ++e) {
+      sum += one.element_error[e];
+      apart = std::max(apart, std::fabs(a.element_error[e] - one.element_error[e]));
+      largest = std::max(largest, std::fabs(one.element_error[e]));
+    }
+    check(m.elements.size() == 4 && std::fabs(sum - last.mass_error) < 1e-12, "elements, 0.05 s: sum of their errors minus the mass error", sum - last.mass_error);
+    check(all_max(apart) < 1e-9, "elements, 0.05 s: this many ranks against one", all_max(apart));
+    check(largest < 1e-2, "elements, 0.05 s: largest error of a total, over the mass", largest);
 
     // Balanced coupling: the settled flame does not depend on the time step
     num.courant = 0.2;
@@ -125,7 +137,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < nx; ++i) d = std::max(d, std::fabs(one.T[whole.at(i, j)] - fine.T[whole.at(i, j)]));
     check(d < 0.05 && ra.t_max > 1900, "settled flame: change of T [K] when the step is halved", d);
     check(std::fabs(ra.heat / 2370 - 1) < 0.02, "settled flame: heat release [W/m], against 2370 on fine meshes (OpenFOAM 2368)", ra.heat);
-    check(std::fabs(ra.mass_error) < 0.03, "mass: domain against boundary fluxes, over the mass", ra.mass_error);
+    check(std::fabs(ra.mass_error) < 1e-3, "mass, settled: domain against boundary fluxes, over the mass", ra.mass_error);
   }
   MPI_Allreduce(MPI_IN_PLACE, &failures, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
   MPI_Finalize();
