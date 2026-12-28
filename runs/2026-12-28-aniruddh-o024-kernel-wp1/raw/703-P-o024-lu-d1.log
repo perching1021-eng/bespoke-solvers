@@ -1,0 +1,36 @@
+== 703-P-o024-lu-d1 slot P start 2026-12-28T14:50:55Z load 0.60
+100% tests passed out of 1
+53 species, 325 reactions
+cells 500, dt 0.00037 s; reference uncertainty (1e-7 against 1e-8): 1.1e-05; OpenFOAM's result in the file: error 1.59e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.37e-02 | 118.01 | 8.06 | 5.2 | 0.6 | 49 |
+| 1e-2 | 3.42e-03 | 132.42 | 9.62 | 1.5 | 0.7 | 31 |
+| 1e-3 | 1.13e-03 | 179.06 | 12.99 | 1.1 | 1.3 | 54 |
+| 1e-1 | 1.37e-02 | 231.92 | 8.06 | 5.2 | 0.0 | 49 |
+| 1e-3 | 1.13e-03 | 350.67 | 12.99 | 1.1 | 0.0 | 54 |
+T,logs             0.1 %       29 ref-cycles/call
+janaf              2.0 %      888 ref-cycles/call
+M sums             3.0 %     1341 ref-cycles/call
+args              18.7 %     8215 ref-cycles/call
+exp               13.2 %     5794 ref-cycles/call
+reactions(rhs)    12.9 %     7570 ref-cycles/call
+energy(rhs)        0.2 %      145 ref-cycles/call
+reactions(jac)    18.3 %    32227 ref-cycles/call
+energy(jac)        2.3 %     4128 ref-cycles/call
+factor            10.3 %    18154 ref-cycles/call
+solve             14.4 %     6356 ref-cycles/call
+other              4.5 %      875 ref-cycles/call
+-- W=1
+T,logs             0.2 %       39 ref-cycles/call
+janaf              2.2 %      502 ref-cycles/call
+M sums             1.8 %      411 ref-cycles/call
+args              12.6 %     2822 ref-cycles/call
+exp                6.5 %     1456 ref-cycles/call
+reactions(rhs)    20.2 %     6030 ref-cycles/call
+energy(rhs)        0.5 %      144 ref-cycles/call
+reactions(jac)    23.1 %    20692 ref-cycles/call
+energy(jac)        3.7 %     3310 ref-cycles/call
+factor            17.5 %    15618 ref-cycles/call
+solve              8.7 %     1942 ref-cycles/call
+other              2.9 %      290 ref-cycles/call
+== 703-P-o024-lu-d1 end 2026-12-28T14:51:09Z rc=0

@@ -1,0 +1,19 @@
+== 700-P-o024-wp1-d1 slot P start 2026-12-28T14:46:15Z load 0.15
+chemStates: 4000 cells, dt 0.00037 s, 973.3 us/cell (best of 5)
+53 species, 325 reactions
+cells 500, dt 0.00037 s; reference uncertainty (1e-7 against 1e-8): 1.1e-05; OpenFOAM's result in the file: error 1.59e-02
+| rel tol | error | us/cell (best of 5) | steps/cell | rejected % | idle lanes % | max steps |
+| 1e-1 | 1.37e-02 | 189.61 | 8.06 | 5.2 | 0.6 | 49 |
+| 1e-2 | 3.42e-03 | 203.89 | 9.62 | 1.5 | 0.7 | 31 |
+| 1e-3 | 1.13e-03 | 275.79 | 12.99 | 1.1 | 1.3 | 54 |
+| 1e-4 | 4.37e-04 | 479.98 | 22.72 | 0.1 | 1.7 | 117 |
+| 1e-2 | 3.42e-03 | 318.39 | 9.62 | 1.5 | 0.0 | 31 |
+| 1e-3 | 1.13e-03 | 427.13 | 12.99 | 1.1 | 0.0 | 54 |
+==> wp-prof.txt <==
+| 1e-3 | 1.13e-03 | 291.81 | 12.99 | 1.1 | 1.3 | 54 |
+cycles rates+jac 5.66e+09 rates 1.16e+10 factor 3.88e+09 solve 2.32e+09
+
+==> wp-prof1.txt <==
+| 1e-3 | 1.13e-03 | 428.55 | 12.99 | 1.1 | 0.0 | 54 |
+cycles rates+jac 1.09e+10 rates 1.78e+10 factor 5.58e+09 solve 3.09e+09
+== 700-P-o024-wp1-d1 end 2026-12-28T14:47:02Z rc=0
