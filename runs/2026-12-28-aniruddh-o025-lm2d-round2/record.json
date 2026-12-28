@@ -1,0 +1,1 @@
+{"kind": "numerics-experiment", "task": "O-025", "case": "counterflow2d, one reaction", "machine": "host6", "date": "2026-12-28", "claim": "none: accuracy and stability of a serial prototype; corrects o025-lm2d-proto"}
