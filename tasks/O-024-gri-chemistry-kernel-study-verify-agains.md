@@ -1,7 +1,7 @@
 ---
 id: O-024
 title: GRI chemistry kernel: study, verify against CHEMKIN and Cantera, then make fast
-status: review
+status: claimed
 owner: aniruddh
 phase: p2c
 module: solvers/counterflow2d/src/chemistry
@@ -22,3 +22,4 @@ updated: 2026-12-28
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 14:29 UTC aniruddh: claimed
 - 2026-12-28 15:36 UTC aniruddh: claimed -> review -- PR #223: constant-pressure step with a transport source; record o024-kernel-cp
+- 2026-12-28 15:53 UTC orch: review -> claimed -- orch: #220 and #223 merged. Remaining: lab-4 cost repeat, reuse between steps/cells against TDAC, cost spread across the flame
