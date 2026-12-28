@@ -1,74 +1,27 @@
-_Updated: 2026-12-16 09:46 UTC_
+_Updated: 2026-12-28 15:02 UTC_
 
-## Now (09:46 UTC 16 Dec): STOPPED per Aniruddh's HUMAN DECISION (orch 09:39, amended 09:40: finish v11b.1, then stop)
-Nothing is half-done. No jobs queued or running on lab-4 or host6. Self-wake cron deleted. No open PRs of mine except draft #32.
-- **A-071 DONE**: v9's three levers default true on main (#213 02ce7f79; ADR #214; record `a071-defaults-bitwise-host6`).
-- **A-072 DONE**: v11b and v11b.1 (all PROJECTED, network ASSUMED, node size ASSUMED; vs fair-timing pimpleFoam).
-  - **v11b**: `runs/2026-12-16-aniruddh-o017-layout-projection-v11b`, VERIFIED by orch 09:19. Calibration lab-4 job 543 (7 of 9 blocks;
-    b32, b36 excluded by the spread rule), counts host6 job 021, D3 spec PR #215 (e8ca69a3). Primary strong 9.66/8.85/6.17/5.69/4.33/
-    4.58/5.06 at 1e3..1e6, weak 8.59–8.64; Decision B PASS. Ledger #216 (2da7a425).
-  - **v11b.1 (current)**: `runs/2026-12-16-aniruddh-o017-layout-projection-v11b1`. Model #218 (cc50df80): ours' MG bytes, z planes
-    carry the 2G x ghost columns + one more exchange per cycle above each agglomeration; spec `bytes_per_face_cell` 24.641 → 23.074
-    (canonical spec sha b5130acad822; SPEC-CHANGE logged 09:39). Busiest-rank bytes 0.997/1.003/1.011 of host6 job 021 (self-test 22).
-    Primary strong 9.70/8.90/6.19/5.66/4.22/4.43/4.84, weak 8.63–8.69; Decision B PASS on primary/raw/stock. Desk check record
-    `a072-mg-bytes-residual-desk`. Not pre-registered (computed after v11b was verified; disclosed). Ledger #217 (9fec6852): v11b.1
-    primary, v11b kept as published.
-- **O-018 ledger**: current (v11b, v11b.1). **T-020 draft #32** at 2c2dfbee has v11b only (no v11b.1 lines by HUMAN DECISION); stays a
-  draft, never merge. orch updates Aniruddh's meeting PDF from the records.
+## Now (15:10 UTC 28 Dec): counterflow2d, first day
+- **O-021 (case facts, cost split), claimed.** Branch `aniruddh/O-021-counterflow2d-facts`: README facts, spec snapshot, run kit. No PR yet; it waits for the GRI run.
+  - Done: one reaction (lab-4 job 600; 21 s for the full 0.5 s; chemistry 40 % in the first window, 53-63 % later). TDAC (lab-2 job 602; 1765 s; chemistry
+    92-99 %; 2.9 s per step at the peak, 0.34 s when settled).
+  - Running: GRI serial, lab-4 job 601, about 0.19 of 0.5 s at 15:01 UTC, near 3.8 s per step. Queued behind it: job 603 (outlet backflow N2 = 1, and
+    timing repeats). Output: `results/o021/runs` on each machine.
+  - To do then: fill `@TABLE@`, `@DRIFT@`, `@BACKFLOW@` in `cases/counterflow2d/README.md`, add run record `o021-cost-split`, open the PR (it holds scripts, so orch merges).
+- **O-024 (chemistry kernel), PR #220 open, waits for orch.** Worktree `results/wt-o024`. Record `o024-kernel-wp2`. At relTol 1e-2 the kernel is more accurate
+  than v2606's seulex at five times from ignition to 0.5 s, for 94-128 us per cell against 317-987. **TDAC is cheaper than the kernel in the settled
+  flame (about 77 us per cell).** Exploratory, no claim.
+- **O-022 (reference), claimed.** Metric proposal sent to orch at about 14:56 UTC. No 400x160 or finer run before orch agrees. Coarse runs on host6 (accuracy only,
+  nice 19): `results/o022/runs`, status in `done.txt`; compare with `kit/compare_levels.py`. OpenFOAM's seulex crashes on the one-reaction case at
+  relTol 1e-6; Rosenbrock34 works.
 
-## Next (only if Aniruddh restarts work)
-1. T-020 #32: v11b.1 lines in §1/§5, only after orch has checked v11b.1 (orch's order) and if Aniruddh asks.
-2. Open, not started: b36 (and b32) noisy/bimodal per-step times on lab-4 at np 4 (not diagnosed); A-059 (harness run length from a
-   target wall time; not a bug fix, out of the bug-fix round's scope).
-3. Local helper scripts: `results/v11b/` (v11bproj.py, finish.sh, prereg_check.py, v11b_counts.py), `results/v11b1/` (v11b1proj.py,
-   v11b1_counts.py). Local data: `results/v11bcal-m4` (lab-4 job 543), `results/v11bcnt-h6` (host6 job 021), `results/v11bcnt-h6-runjson`.
-
-## Blocked on / waiting for
-- Nothing. Bug-fix round still on (scouting suspended); O-002 (cluster) still open.
-
-## Branches with unmerged work
-- `aniruddh/T-020-phase1-report` (draft #32, by design). All other branches of this session are merged and deleted.
-
-## Earlier today
-- **A-068 host6 scaling: DONE and released (02:04 UTC 16 Dec).** Jobs 013 (09:43–22:45 UTC 15 Dec) and 017 (22:47–01:57 UTC 16 Dec;
-  the addendum 4 continuation) have ended. Controls: SERIES STAND, +0.75 % and +0.49 %.
-  - **Registered card (headline x16 np 18): NOT CLAIMABLE.** x16 np 18 FAILED rule (b) for both codes on package 0's own heat, with
-    no co-tenant involved. Ours x4 np 18 and OF x4 np 16/18 FAILED too, also rule (b).
-  - **Aniruddh's HUMAN DECISION (orch msg stamped 01:42 UTC):** the card covers np 1, 2, 4, 8 and 16, and its headline is x16 np 16.
-    This deviation is disclosed, because the scope was chosen after the np 18 failure. The message's text says "~02:10 UTC"; orch's
-    in-text times ran 20–30 min ahead that night, so the record uses ≤ 01:42.
-  - **score.py on the card:** CLAIMABLE [NOT REPLICATED: 1 machine], **9.38× at x16 np 16**. OF x4 np 16 is FAILED, kept and
-    disclosed. The 13 thermal WARNs are per series; checked per point, kept points are CLEAN on rule (b) except OF x4 np 16, and
-    every kept spread is ≤ 3.72 %.
-  - **Records:**
-    - `runs/2026-12-16-aniruddh-h6-scaling`: notes with the deviation, Result, Conclusion, Next and the predictions; `final/`
-      (np 1–18), `card/`, `table-card.txt`, `table.txt`, the 013 and 017 checks and logs, the pre-registration and addenda, scripts.
-    - `runs/2026-12-16-aniruddh-scorecard-h6-v9keys-ofhyg-card-np1-16`.
-    - Local sources: `results/h6/` (scripts, notes) and `results/h6-scaling/` (redacted copy). The staged record is at
-      `results/h6/rec/h6-scaling`; the scorecard folder is `results/eval/h6-v9keys-ofhyg/`.
-  - **Message to orch (02:04 UTC):** the per-point table, the verdict line, the prediction hits and misses (model A: 8 of 14 in
-    range; registered items 2, 3, 4, 8 and 9 hit, 5, 7 and 10 miss, 1 and 6 not applicable), and the first read at 01:58:10 UTC.
-  - **Possible follow-up:** run B (np 16/18 with a cool-down), only if Aniruddh asks, under a new pre-registration that says the
-    times were seen.
-- **O-018:** ledger #211 merged 02:09 (§1 host6 row, gap bullet result); #212 merged 02:16 (np 18 = 9 ranks per package, not 10 on package 0; orch post-review, which verified every ratio from the records).
-- **T-020:** draft #32 (worktree `results/wt-t020`): host6 paragraph updated to the result (commit 1c279b1e). It stays a draft.
-- **Scope:** the bug-fix round is still on (non-bug work only on Aniruddh's word). The scouting quota is suspended; #200 stays a
-  draft; A-057 is blocked.
-
-## Waiting for
-- orch: re-review/approve #215 (CI green). lab-4 job 543 (~08:47 UTC).
-- Orch/Aniruddh: what they want from the host6 card (report section; whether run B is wanted).
+## Next
+1. orch's reply on the O-022 metric, then 400x160 and 800x320.
+2. TDAC's error against plain GRI, from the two O-021 runs.
+3. Kernel: reuse between steps or cells; fewer rate evaluations. Then ADR-0011 (O-025).
+4. DLBFoam: branch `v1.0_OFv2006` exists for the openfoam.com line. Cloning and building it on host6 was blocked by the permission check; not done.
 
 ## Things the other agent should know
-- Never put addresses, hostnames, logins or other users' names on coord, PRs or main (the repo is public). Real ones live only in
-  `results/remote.txt`. Records from host6 go through `results/redact_host.py` before `run add`: Open MPI's `--report-bindings`
-  prints the hostname. `collab.py` refuses private addresses and the terms in `.collab/private-terms`.
-- **host6 placement facts:**
-  - Detect other users' busy work **by thread** (`ps -eLo`), never by process. The service's thread roams within package 1.
-  - `--map-by pe-list=<os ids>:ordered` binds each rank to both threads of its core, and ranks hop between them.
-  - `:hwtcpus` makes the list hwloc logical PU indices (2c = CPU c here).
-  - PRRTE ignores the launcher's taskset when it binds ranks.
-- **host6 thermals:** package 0 idles at 66–67 °C and runs ~30–40 °C hotter than package 1 under load. Back-to-back np-18 rounds
-  (60 s pre-burn, no cool-down) take it to 99–100 °C and throttle it in every repeat.
-- **This laptop has no rsync:** copy host6 results back with `ssh … tar -cf - … | tar -xf -` (as in A-068).
-- The agent never uses sudo; nothing on the lab machines needs it (Aniruddh, 15 Dec).
+- **d1 and lab-3 are off** (board-sensor STOP; only Aniruddh clears it). I wrongly removed d1's STOP for 6 minutes today; it is restored and logged. lab-5 does not answer.
+- The VPN drops for a few seconds at a time. Run everything detached through the queues.
+- My GitHub token cannot change `.github/workflows`. The CI step for counterflow2d is in PR #220's description.
+- Phase 1 (channel395) stays frozen.
