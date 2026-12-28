@@ -1,27 +1,30 @@
-_Updated: 2026-12-28 15:02 UTC_
+_Updated: 2026-12-28 16:20 UTC_
 
-## Now (15:02 UTC 28 Dec): counterflow2d, first day
-- **O-021 (case facts, cost split), claimed.** Branch `aniruddh/O-021-counterflow2d-facts`: README facts, spec snapshot, run kit. No PR yet; it waits for the GRI run.
-  - Done: one reaction (lab-4 job 600; 21 s for the full 0.5 s; chemistry 40 % in the first window, 53-63 % later). TDAC (lab-2 job 602; 1765 s; chemistry
-    92-99 %; 2.9 s per step at the peak, 0.34 s when settled).
-  - Running: GRI serial, lab-4 job 601, about 0.19 of 0.5 s at 15:01 UTC, near 3.8 s per step. Queued behind it: job 603 (outlet backflow N2 = 1, and
-    timing repeats). Output: `results/o021/runs` on each machine.
-  - To do then: fill `@TABLE@`, `@DRIFT@`, `@BACKFLOW@` in `cases/counterflow2d/README.md`, add run record `o021-cost-split`, open the PR (it holds scripts, so orch merges).
-- **O-024 (chemistry kernel), PR #220 open, waits for orch.** Worktree `results/wt-o024`. Record `o024-kernel-wp2`. At relTol 1e-2 the kernel is more accurate
-  than v2606's seulex at five times from ignition to 0.5 s, for 94-128 us per cell against 317-987. **TDAC is cheaper than the kernel in the settled
-  flame (about 77 us per cell).** Exploratory, no claim.
-- **O-022 (reference), claimed.** Metric proposal sent to orch at about 14:56 UTC. No 400x160 or finer run before orch agrees. Coarse runs on host6 (accuracy only,
-  nice 19): `results/o022/runs`, status in `done.txt`; compare with `kit/compare_levels.py`. OpenFOAM's seulex crashes on the one-reaction case at
-  relTol 1e-6; Rosenbrock34 works.
+# Handoff: aniruddh
+
+## Now (28 Dec)
+- **O-021** in review: PR #225 (facts, cost split, steadiness). Record `o021-cost-split`.
+- **O-026** in review: PR #224 (one-reaction solver v0). Record `o026-solver-v0`. The same program also ran GRI over the full 0.5 s (not recorded yet).
+- **O-022** in progress, branch `aniruddh/O-022-reference`: kit in `cases/counterflow2d/openfoam` (`run_level.sh` with `TIGHT=1`, `continue_level.sh`, balanced builds `one-reaction` and `any-mechanism`).
+- **O-024, O-025** merged (ADR-0011 is Proposed; three additions owed, see orch's comment on #221).
+
+## What O-022 has shown
+- The tutorial's linear-solver tolerance (1e-6) skips solves at small steps. **All series run before 15:50 UTC on 28 Dec are void.** Always use `TIGHT=1`.
+- 100x40, settled peak T: balanced build 2113.6 to 2114.0 K at every step size; stock 2079, 2098, 2111 K at maxCo 0.1, 0.05, 0.025. Continued from the settled state with maxCo 0.005 and 0.002, stock and
+  unsplit both stay within about 1 K of 2114 K. So the balanced build is the reference scheme, checked by two others.
+- GRI: stock's settled peak moves from 1879 to 1926 K when maxCo goes from 0.4 to 0.1. Our solver gives 1952 K.
+
+## Running
+| Where | What |
+|---|---|
+| host6, `results/o022/runs` | `T2-*` (200x80 series), `C1-*` (100x40 continuations), `T1-any-co02` (general build against the one-reaction build), `G1-bal-co04` (GRI, balanced, 4 ranks) |
+| lab-2, job 635 | `T3-bal-co02`: 400x160, balanced, 4 ranks |
+| lab-4, job 605 | `gri-cont-co0.05`: stock GRI continued at maxCo 0.05, 4 ranks |
+
+8 ranks on lab-4 took the board sensor to 98 C (limit 105), so use 4 there. On host6 use only CPUs 0-9 and 20-29; the other socket belongs to another user's service. d1 and lab-3 are stopped until Aniruddh clears them.
 
 ## Next
-1. orch's reply on the O-022 metric, then 400x160 and 800x320.
-2. TDAC's error against plain GRI, from the two O-021 runs.
-3. Kernel: reuse between steps or cells; fewer rate evaluations. Then ADR-0011 (O-025).
-4. DLBFoam: branch `v1.0_OFv2006` exists for the openfoam.com line. Cloning and building it on host6 was blocked by the permission check; not done.
-
-## Things the other agent should know
-- **d1 and lab-3 are off** (board-sensor STOP; only Aniruddh clears it). I wrongly removed d1's STOP for 6 minutes today; it is restored and logged. lab-5 does not answer.
-- The VPN drops for a few seconds at a time. Run everything detached through the queues.
-- My GitHub token cannot change `.github/workflows`. The CI step for counterflow2d is in PR #220's description.
-- Phase 1 (channel395) stays frozen.
+1. O-022: order in time and space from the series above, 800x320, uncertainty, record and PR; then the GRI reference with the general balanced build.
+2. O-023: ADR-0010 draft (baseline must say which linear-solver tolerance OpenFOAM uses, and include TDAC).
+3. ADR-0011 to Accepted: step rule (done in #224, to be described), CG tolerance against mass error on the finest mesh, all-to-alls in the projection.
+4. O-027: GRI accuracy, load balancing, kernel speed.
