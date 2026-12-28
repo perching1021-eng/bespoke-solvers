@@ -1,7 +1,7 @@
 ---
 id: O-021
 title: counterflow2d: case facts from v2606 and OpenFOAM cost split
-status: claimed
+status: review
 owner: aniruddh
 phase: p2a
 module: cases/counterflow2d
@@ -22,3 +22,4 @@ updated: 2026-12-28
 - 2026-12-28 14:16 UTC orch: created
 - 2026-12-28 14:20 UTC aniruddh: claimed
 - 2026-12-28 14:29 UTC aniruddh: Runs: lab-4 queue 600 (one reaction, done), 601 (GRI, serial), 603 (N2 backflow + repeats); lab-2 queue 602 (TDAC, serial). Output in results/o021/runs on each. VPN drops for seconds at a time; jobs are detached.
+- 2026-12-28 16:11 UTC aniruddh: claimed -> review -- PR open; record o021-cost-split
