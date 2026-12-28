@@ -1,5 +1,6 @@
 // One time step of the low-Mach counterflow flame (ADR-0011): balanced chemistry, scalar transport, momentum, pressure.
 #pragma once
+#include <string>
 #include <vector>
 
 #include "balance/share.hpp"
@@ -53,6 +54,7 @@ class Solver {
   long steps = 0;
   Seconds seconds;
   Work work;
+  std::string save_chemistry;                // if set, the next step writes the rows it gives to the chemistry kernel to this file (one rank only)
   const gas::Gas gas;
   // Scalars (gas.hpp), their mean chemical rates over the last step, velocity (u, then v), pressure without p0, temperature, and the
   // properties rho, mu, alpha.

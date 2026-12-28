@@ -143,6 +143,7 @@ int main(int argc, char** argv) {
       char name[32];
       std::snprintf(name, sizeof name, "%g", stop);
       if (out != "none") write(s, block, mech, out, name);
+      if (out != "none" && c.number("save_chemistry") != 0) s.save_chemistry = out + "/" + name + "/chemistry.txt";
       output += MPI_Wtime() - a;
     }
     double sec[4] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.momentum, s.seconds.pressure}, most[4];

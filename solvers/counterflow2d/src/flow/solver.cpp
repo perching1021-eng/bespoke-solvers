@@ -182,6 +182,17 @@ void Solver::react(double dt) {
     pack_h_[l] = h_[list_[l]];
   }
   double *gy = pack_y_.data() + size_t(busy) * m, *gs = pack_src_.data() + size_t(busy) * m, *gh = pack_h_.data() + busy;
+  if (!save_chemistry.empty()) {              // for chem_check balanced: cells, unknowns, dt, p; then per cell its row, its source, its first step
+    FILE* f = b_.ranks == 1 ? std::fopen(save_chemistry.c_str(), "w") : nullptr;
+    if (!f) grid::fatal("cannot save the chemistry's input (needs one rank)");
+    std::fprintf(f, "%d %d %.17g %.17g\n", busy, m, dt, prob_.pressure);
+    for (int l = 0; l < busy; ++l) {
+      for (const Field* v : {&pack_y_, &pack_src_}) for (int a = 0; a < m; ++a) std::fprintf(f, "%.12g ", (*v)[size_t(l) * m + a]);
+      std::fprintf(f, "%.6g\n", pack_h_[l]);
+    }
+    std::fclose(f);
+    save_chemistry.clear();
+  }
   chemistry::Stats stats;
   auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps) {
     if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps);

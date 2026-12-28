@@ -41,6 +41,7 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 ## Performance notes
 `simd_math.hpp` holds `exp` and `log` that the compiler can vectorise on any ISA. The build needs `-fno-math-errno -fno-trapping-math`; do not
 use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and error: run record `o024-kernel-wp2`.
+Build with `-DCF2D_CHEM_PROFILE=ON` to get the time of each part in `Stats::seconds`; `tools/chem_check` prints it. Leave it off for timing runs.
 Known costs left: rate-constant evaluation at all four stages, and the Jacobian's scatter loop.
 
 ## Tests
