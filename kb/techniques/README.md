@@ -52,3 +52,7 @@ Add new cards to the index below.
 | [division-free-stencils](division-free-stencils.md) | 4 | technique | verified: measured in our code (A-049 `momentum` −64.7 %, step −22.3 %; A-050 −4.4 % more; accuracy survives n = 3 each) |
 | [coarse-les-sgs-models](coarse-les-sgs-models.md) | 1 | technique | claimed (Rozema et al. 2015 AMD; Vreman 2004; σ-model); AMD rejected as tested in our code (A-048: refined C2 diverges at CFL 1.0) |
 | [wall-modelled-les](wall-modelled-les.md) | 1, 3 | technique | claimed (WMLES literature); a-priori gate-tolerance probe proposed |
+| [sparse-w-method-chemistry](sparse-w-method-chemistry.md) | 3, 2 | technique (counterflow2d) | operation counts computed (`solvers/counterflow2d/tools/gri_sparsity.py`); speed-ups claimed |
+| [simd-batched-chemistry](simd-batched-chemistry.md) | 4 | technique (counterflow2d) | claimed (Curtis et al. 2022; Stone & Niemeyer 2016) |
+| [balanced-splitting](balanced-splitting.md) | 3 | technique (counterflow2d) | claimed (Wu, Ma & Ihme 2017) |
+| [chemistry-load-balancing](chemistry-load-balancing.md) | 5 | technique (counterflow2d) | claimed (DLBFoam 2021) |
