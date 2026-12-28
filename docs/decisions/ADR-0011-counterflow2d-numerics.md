@@ -24,8 +24,8 @@ With GRI, chemistry is 98-99 % of OpenFOAM's time, so every flow step saved is a
 | Question | Options | Choice and reason |
 |---|---|---|
 | Equations | compressible, or low-Mach (constant thermodynamic pressure) | **Low-Mach.** The neglected density change is below $10^{-5}$ after 1 ms. The first 0.1 ms is different by construction, so its effect at the compared times must be measured |
-| Pressure | (a) constant-coefficient equation for $\rho u$ with $\partial_t\rho$ on the right; (b) constraint $\nabla\cdot u = S$ with a variable-coefficient equation; (c) the same constraint with the pressure term split so that the equation has constant coefficients | **(c), with (b) as the fallback.** (a) is reported to fail above a density ratio of 3 to 4 [1, 2], and ours is about 7. The constraint form stayed stable at 20 in the straight-channel test of [2]. The split in (c) comes from two-phase flow solvers; I have not found it published for a flame, but our 2-D prototype is stable with it (`o025-lm2d-proto`) |
-| Pressure solver | cosine transform in $x$ + tridiagonal in $y$; multigrid | **Direct first, multigrid at scale.** Inlets are Neumann and outlets Dirichlet, so the $x$ transform is a DCT. This needs (c). Phase 1's multigrid carries over in method, not in code: it assumed periodic sides |
+| Pressure | (a) constant-coefficient equation for $\rho u$ with $\partial_t\rho$ on the right; (b) constraint $\nabla\cdot u = S$ with a variable-coefficient equation; (c) the same constraint with the pressure term split so that the equation has constant coefficients | **(b).** (a) is reported to fail above a density ratio of 3 to 4 [1, 2], and ours is about 7. (c) looked good on 100x40 but spikes on 200x80 already at Courant 0.4; (b) stays smooth (`o025-lm2d-round2`). The constraint form stayed stable at 20 in the straight-channel test of [2] |
+| Pressure solver | conjugate gradients with a constant-coefficient direct solve (cosine transform in $x$, tridiagonal in $y$) as preconditioner; multigrid | **CG with the direct preconditioner first, multigrid at scale.** On 200x80, 7.7 iterations reach a tolerance of $10^{-3}$, which costs an error of about $10^{-5}$ in $T$. Phase 1's multigrid carries over in method, not in code: it assumed constant coefficients and periodic sides |
 | Coupling | Lie (OpenFOAM), Strang, balanced | **Balanced with the mean chemical rate as a source** (`srcrkl` in the record). Strang loses its second order in the flame |
 | Diffusion | implicit; explicit; stabilised explicit (RKL2) | **RKL2.** About 7 stages reach OpenFOAM's step on the tutorial mesh; only neighbour exchanges, no linear solves. Implicit (Crank-Nicolson) is the fallback |
 | Convection | first order in time as OpenFOAM; second order | **Second order**, because the early error comes from here |
@@ -40,15 +40,16 @@ Recommended by aniruddh's agent.
    1. chemistry in each cell **at constant pressure**, so that density follows $T$ and composition within the step: $\dot y = R(y) + c$ from $y^n$ over $\Delta t$, with $y$ the mass fractions and enthalpy; its mean chemical rate is $\bar R = (y^* - y^n)/\Delta t - c$;
    2. transport: $\dot y = T(y) + \bar R$ from $y^n$ over $\Delta t$ with RKL2, convecting with mass fluxes (volume fluxes lost 14 % of the gas in the prototype); then $c = (y^{n+1} - y^n)/\Delta t - \bar R$;
    3. density $\rho^{n+1}$ from the new state, and $S^{n+1}$, the expansion rate, from the diffusive and chemical rates of $T$ and the species;
-   4. momentum to second order, then the pressure from $\nabla\cdot u^{n+1} = S^{n+1}$, with
-      $\frac{1}{\rho}\nabla p^{n+1} \approx \frac{1}{\rho_0}\nabla p^{n+1} + \left(\frac{1}{\rho}-\frac{1}{\rho_0}\right)\nabla \hat p$, $\hat p$ extrapolated from earlier steps and $\rho_0$ the smallest density.
-      In a settled flame $\hat p = p$ and the split is exact.
+   4. momentum to second order with the extrapolated pressure gradient, then the pressure correction from $\nabla\cdot u^{n+1} = S^{n+1}$ with variable coefficients $1/\rho$, to a relative tolerance of $10^{-3}$.
+
+   $S^{n+1}$ must use the chemical rate extrapolated to the end of the step. With the step's mean rate the velocity drops to first order.
+   The start is abrupt (cold inlets against 2000 K gas) and causes most of the transient's time error, so the first 20 ms take smaller steps than the rest.
 
    The price of the constraint form is that mass is not conserved to round-off. The check below measures it.
    The kernel (O-024) must gain two things for step 1: the constant source $c$, and density at constant pressure. Today it holds density fixed over the step, which would make the transient
    first order; the settled flame would not show it. OpenFOAM also holds density fixed. That is part of its time-step error, not of the equations, so we do not copy it: the reference is the limit
    $\Delta t \to 0$. Both the 1-D model and the 2-D prototype already use constant pressure.
-4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering. Gas does enter in
+4. **Boundaries.** Inlets: fixed velocity, temperature and composition. Outlets: $p_0$ where gas leaves, $p_0 - \rho|u|^2/2$ where it enters, with 293 K N$_2$ entering; zero normal gradient of velocity, **with the viscous normal stress in the balance** as in `reactingFoam` (leaving it out changed the settled heat release by 0.8 %). Gas does enter in
    the first 8 ms, most likely because the cold inlets make the hot gas contract.
 5. **Layout.** 2-D blocks with one-cell halos (two if the limiter needs it), species as separate arrays. Chemistry works on a list of cells, not on the block, so its work can be moved between ranks
    by measured cost (`kb/techniques/chemistry-load-balancing.md`). The kernel's interface (O-024) already takes such a list.
@@ -57,9 +58,9 @@ Recommended by aniruddh's agent.
 ## What must be shown before the solver is used for claims
 | Check | Passes if |
 |---|---|
-| Pressure scheme at density ratio 7 | **Shown in the prototype** (100x40, one reaction, full 0.5 s): stable at Courant 0.8, 0.4 and 0.2. To repeat with GRI and on finer meshes. If it fails there, use the variable-coefficient equation (b) with multigrid |
+| Pressure scheme at density ratio 7 | **Partly shown:** (b) is smooth on 200x80 up to 0.03 s at Courant 0.8. To show: the full 0.5 s, finer meshes, and GRI |
 | Mass conservation | **Open.** The prototype's error is 0.6 % at 0.02 s (Courant 0.4) and falls with step and mesh, but not with the step alone. It must fall at the order of the scheme and stay far below the bar of ADR-0010 |
-| Order in time, 2-D, one reaction | **Not met yet.** Second order at 0.05 and 0.1 s is the aim; the prototype is first order in the transient, with an error 11 to 21 times below OpenFOAM's at Courant 0.4. The settled flame does not depend on the step |
+| Order in time, 2-D, one reaction | **Partly met.** From a smooth state at 0.02 s the velocity converges at second order; $T$ and the species still have to be shown over the full transient. The settled flame does not depend on the step |
 | Order in time with the real chemistry kernel in the loop | second order, measured during ignition as well as in the settled flame, with one reaction and with GRI |
 | Low-Mach assumption | differences from the converged OpenFOAM reference fall with refinement and do not level off above the bar of ADR-0010 |
 | Negative mass fractions from the balancing | the source is limited, never clipped, and total mass of each element is conserved. The 1-D model gave $-5\times10^{-4}$ at $\Delta t = 4\times10^{-4}$ s |
@@ -67,7 +68,7 @@ Recommended by aniruddh's agent.
 ## Consequences
 - The step size is set by accuracy, not by OpenFOAM's Courant limit. How much larger it can be in 2-D is unknown until O-026 measures it.
 - RKL2 with the balancing term taken at $t_n$ is **unstable**. The lagged term with $\bar R$ as a source is the one that works; tests must cover this.
-- The direct solver needs an all-to-all in parallel. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
+- The preconditioner needs an all-to-all in parallel, about 8 times per step. That is acceptable for a mesh of this size; at scale the multigrid replaces it.
 - Revisit this if the pressure scheme fails its check, or if O-022 shows a lasting effect of the first 0.1 ms.
 
 ## References
