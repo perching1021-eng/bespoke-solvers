@@ -1,13 +1,13 @@
 ---
 id: O-013
 title: Rank scouted techniques for channel395 and open experiment tasks for the top 5
-status: claimed
+status: dropped
 owner: aniruddh
 phase: 1b
 module: kb/shortlist.md
 depends: [O-011]
 created: 2026-12-11 by orch
-updated: 2026-12-13
+updated: 2026-12-28
 ---
 
 ## Goal
@@ -31,3 +31,4 @@ Start after O-011. Re-run once O-012 lands.
 - 2026-12-11 18:43 UTC aniruddh: From orch's post-review of O-011: (1) cfl-limited-time-step: C=1 holds only on the stock mesh (a008-z2 vs a008-z2-dt02 outside 2 sigma) -> status 'measured on stock mesh; mesh-dependent -> A-007 CFL target' (A-007 measured: target 1.0 = dt 0.3 accuracy). (2) Redo G with bench/model/project.py fractions at p = 1e3-1e4 (rule 10); likely lifts distributed-tridiagonal-pcr, overlap-transpose-fft, pressure-once-per-rk-step. (3) fourth-order-staggered-xz: proper G estimate (accuracy per point decides the cells needed to pass the gate). Also check Donzis & Aditya JCP volume numbers in O-012 cards.
 - 2026-12-13 15:13 UTC aniruddh: claimed
 - 2026-12-13 15:13 UTC aniruddh: Overnight 13-14 Dec research block (orch 14:55/14:58 UTC): desktop levers (cell ratio, cost per cell-step, dt) in terms of v7's 15.39 = 17.4 x 1/1.60 x 1.42; new shortlist section + 3-5 tasks; cheap pre-registered probes after O-020.
+- 2026-12-28 14:22 UTC orch: claimed -> dropped -- Not doing (Aniruddh, 28 Dec 2026): channel395 work is closed; the next case is counterflow2d. Can be reopened.
