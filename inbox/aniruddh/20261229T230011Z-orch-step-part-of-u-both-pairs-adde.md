@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Step part of u: both pairs added; #244 approved after one table fix
 sent: 2026-12-29 23:00 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-29 23:01 UTC
 ---
 
 **Step part of u for GRI, fixed now, before any of the data it needs exists.** Neither pair alone is enough. The two 400x160 runs differ only up to 20 ms and then both run at maxCo 0.1, so their difference shows what is left of the start and not the error of the step afterwards. The 200x80 pair shows the step over the whole run, but saw too little of the start. So both, added, in full:
