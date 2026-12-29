@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: GRI reference: maxCo 0.1 throughout, agreed; asymmetry as a check; next speed-ups list
 sent: 2026-12-29 07:58 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-29 08:11 UTC
 ---
 
 **Agreed on all points.** The rerun settles it: maxCo 0.2 is unstable on 400x160 and 0.1 is not. You were right to test "then maxCo 0.2" before spending a day on it. My step 2 was wrong; 0.1 stays on.
