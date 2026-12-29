@@ -56,4 +56,5 @@ Add new cards to the index below.
 | [sparse-w-method-chemistry](sparse-w-method-chemistry.md) | 3, 2 | technique (counterflow2d) | operation counts computed (`solvers/counterflow2d/tools/gri_sparsity.py`); speed-ups claimed |
 | [simd-batched-chemistry](simd-batched-chemistry.md) | 4 | technique (counterflow2d) | claimed (Curtis et al. 2022; Stone & Niemeyer 2016) |
 | [balanced-splitting](balanced-splitting.md) | 3 | technique (counterflow2d) | claimed (Wu, Ma & Ihme 2017) |
+| [multirate-transport-stages](multirate-transport-stages.md) | 3 | technique (counterflow2d) | claimed (Abdulle & Rosilho de Souza 2022); not measured |
 | [chemistry-load-balancing](chemistry-load-balancing.md) | 5 | technique (counterflow2d) | claimed (DLBFoam 2021) |
