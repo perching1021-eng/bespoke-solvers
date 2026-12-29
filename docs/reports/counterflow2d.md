@@ -8,6 +8,7 @@ Baseline: OpenFOAM v2606 as shipped, for GRI with its own acceleration by tabula
 
 ## How it is judged
 ADR-0010 fixes the rules, written before the scored runs. In short: at 0.1, 0.2, 0.3 and 0.5 s, our error plus the uncertainty $u$ of the reference must be below OpenFOAM's error and below a fixed cap, for every gated quantity. The reference is OpenFOAM itself on 400x160 with smaller steps, chemistry balanced with transport and tight linear solvers.
+The reference counts only while $u$ is small: at most a quarter of the cap, and half of the cap at 0.1 s. **The half at 0.1 s is Aniruddh's decision of 2026-12-29, made after the data at 0.1 s had been seen, and it makes passing easier,** as does leaving OH and CO unscored there (below). The caps themselves did not move, and $u$ counts in full against us.
 On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mass and element totals. The solver was frozen at 08a2fbcc on 2026-12-29, 19:15 UTC; the first run on each mesh counts.
 
 ## State
