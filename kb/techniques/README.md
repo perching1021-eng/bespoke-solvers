@@ -57,4 +57,5 @@ Add new cards to the index below.
 | [simd-batched-chemistry](simd-batched-chemistry.md) | 4 | technique (counterflow2d) | claimed (Curtis et al. 2022; Stone & Niemeyer 2016) |
 | [balanced-splitting](balanced-splitting.md) | 3 | technique (counterflow2d) | claimed (Wu, Ma & Ihme 2017) |
 | [multirate-transport-stages](multirate-transport-stages.md) | 3 | technique (counterflow2d) | claimed (Abdulle & Rosilho de Souza 2022); not measured |
+| [group-similar-cells-chemistry](group-similar-cells-chemistry.md) | 2 | technique, rejected (counterflow2d) | verified as a count (record `o030-grouping`): 51 to 92 % of the integrations would stay |
 | [chemistry-load-balancing](chemistry-load-balancing.md) | 5 | technique (counterflow2d) | claimed (DLBFoam 2021) |

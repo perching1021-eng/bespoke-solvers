@@ -269,6 +269,8 @@ because each row makes the next one measurable. No row has a measured gain yet.
 | 5 | [fewer-pressure-iterations](techniques/fewer-pressure-iterations.md) | all-to-alls and all-reduces per step | 1/7.9 of the pressure solve per iteration saved: at most 4 % on one PC, nearly proportional beyond one node (PROJECTED, A-078) | iterations per step from `o031-transport`; how many can be saved is unknown | A-079 |
 | 6 | [multirate-transport-stages](techniques/multirate-transport-stages.md) | flops and halos of the transport stages | about 6 % on one rank with GRI on 200x80, less with 32-bit stages; more on finer meshes | transport is 27 of 134 s (`o029-two-stages`); the paper's formula gives about 1.4 for it | low: the published method is first order only; prototype in 1-D first (A-080, after the freeze) |
 
+**Rejected.** [One integration per group of similar cells](techniques/group-similar-cells-chemistry.md) (O-030): 51 to 92 % of the integrations would stay in the first 0.1 s, where most of the chemistry's time goes (`o030-grouping`).
+
 **Not chosen for now.** Explicit or Jacobian-free integrators: the flow step here is about $3\times10^{-4}$ s in the one-reaction case, far
 beyond the range where they compete in the papers read. Tabulation (ISAT) and adaptive reduction (DAC): OpenFOAM's version is being measured in O-021
 (`GRI_TDAC`); it belongs in the baseline whatever we choose (O-023).
