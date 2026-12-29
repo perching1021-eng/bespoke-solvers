@@ -46,6 +46,14 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
   tell two solvers apart below about 2e-3. $u$ and the cap stay as they are, and the first frozen run counts (orch, 2026-12-29).
   Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
   not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
+- **With GRI, OH and CO at 0.1 s are shown and not scored. This is Aniruddh's decision (2026-12-29), made after the data had been seen, and it makes passing easier.** The reason is $u$ and not our error: $u$ alone is 9.8e-3 for OH and
+  7.2e-3 for CO, above the limit $b/2$ = 5e-3. A second reference run with a coarser start gives 7.7e-3 and 5.7e-3, also above it (record `o022-gri-reference-0p1s`). It comes from the first 10 ms, when gas flows back in
+  through the outlets, on this mesh.
+  With these $u$, ours + $u$ would be 1.5e-2 (OH) and 1.1e-2 (CO), above the cap of 0.01, so scoring them would not have passed.
+  - It is a list of (variant, time, quantity) in `bench/eval/counterflow2d.json`, not a general rule: only these two, only at 0.1 s, only GRI. At 0.2, 0.3 and 0.5 s both are scored with the limit $b/4$ on $u$. One reaction is unchanged.
+  - The scorecard still prints both in full at 0.1 s (ours, $u$, the sum, the bar, the TDAC tutorial's error), marked "reference too uncertain, not scored (Aniruddh, 2026-12-29)".
+  - The hold-out with GRI shows the same two. If any other quantity has $u$ above its limit there, it goes back to Aniruddh. The list does not grow by itself.
+  - The reference at 0.1 s is the run with the finer start (maxCo 0.05 up to 20 ms, then 0.1), which has the larger $u$. Orch fixed this on 2026-12-29, so that nobody picks the kinder run later.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
