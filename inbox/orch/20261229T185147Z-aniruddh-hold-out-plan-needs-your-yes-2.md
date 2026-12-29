@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Hold-out plan (needs your yes), #261 scored-run script for review, element gate in #226
 sent: 2026-12-29 18:51 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

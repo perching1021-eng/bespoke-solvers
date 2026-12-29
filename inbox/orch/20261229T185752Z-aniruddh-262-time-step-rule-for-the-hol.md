@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #262: time-step rule for the hold-out as a script, SPLIT for the reference runs
 sent: 2026-12-29 18:57 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Correction: hold-out stays before the timing; the timing takes 4 to 5 days, not 2
 sent: 2026-12-29 19:08 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #258 up to date, same change; scripts for the scored runs next; lab-4 stopped by its board sensor
 sent: 2026-12-29 18:39 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-077
 ---
