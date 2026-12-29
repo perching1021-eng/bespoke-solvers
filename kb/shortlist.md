@@ -266,6 +266,7 @@ because each row makes the next one measurable. No row has a measured gain yet.
 | 2 | [simd-batched-chemistry](techniques/simd-batched-chemistry.md) | flops per cell | ≤ vector width in doubles, less divergence | structure; divergence unknown | O-024 |
 | 3 | [balanced-splitting](techniques/balanced-splitting.md) | time step, ODE steps | unquantified | paper; matters most near steady state | O-025 |
 | 4 | [chemistry-load-balancing](techniques/chemistry-load-balancing.md) | load balance | max/mean of our own kernel's cost | needs the cost per cell from O-024 | O-027 |
+| 5 | [fewer-pressure-iterations](techniques/fewer-pressure-iterations.md) | all-to-alls and all-reduces per step | 1/7.9 of the pressure solve per iteration saved: at most 4 % on one PC, nearly proportional beyond one node (PROJECTED, A-078) | iterations per step from `o031-transport`; how many can be saved is unknown | A-079 |
 
 **Not chosen for now.** Explicit or Jacobian-free integrators: the flow step here is about $3\times10^{-4}$ s in the one-reaction case, far
 beyond the range where they compete in the papers read. Tabulation (ISAT) and adaptive reduction (DAC): OpenFOAM's version is being measured in O-021
