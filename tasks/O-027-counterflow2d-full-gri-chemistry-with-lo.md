@@ -7,7 +7,7 @@ phase: p2e
 module: solvers/counterflow2d
 depends: [O-023, O-024, O-026]
 created: 2026-12-28 by orch
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 **Goal.** Full GRI chemistry in the flow solver, with load balancing across ranks.
@@ -17,3 +17,4 @@ updated: 2026-12-28
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 16:31 UTC aniruddh: claimed
 - 2026-12-28 16:44 UTC aniruddh: PR #227 (GRI, sharing, rate reuse); record o027-gri-100x40; 200x80 GRI run going on host6 (results/o027/gb2-200x80)
+- 2026-12-29 16:01 UTC aniruddh: PR #251: filter for disturbed/throttled runs in the timing harness; host6 package 0 overheats, asked for package 1
