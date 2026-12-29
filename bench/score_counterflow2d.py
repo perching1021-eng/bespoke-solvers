@@ -180,7 +180,7 @@ def performance(card, spec, man, data, keeps, ranks=None):
                 why.append(f"{len(pts)} points for the same case: put every repeat in one")
             card.gate("performance", FAIL if why else PASS, f"{code} {kind} on {n} ranks: " + "; ".join(why))
             card.p(f"    {code:9s} {kind:14s} {n} ranks: median {med:10.2f} s, spread {spread:4.1f} %, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
-            hot = pts[0]["conditions"].get("throttled_ms") or [None] * len(pts[0]["seconds"])
+            hot = pts[0].get("conditions", {}).get("throttled_ms") or [None] * len(pts[0]["seconds"])
             card.p("      " + ", ".join(f"{x:.2f} s ({'throttling not known' if h is None else f'throttled {h} ms'})" for x, h in zip(pts[0]["seconds"], hot)))
             if med < best.get((code, kind), (1e99, 0))[0]:
                 best[code, kind] = (med, n)
