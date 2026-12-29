@@ -58,6 +58,7 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - **The headline has both codes on the same mesh.** If our solver meets the bar on a coarser mesh, that equal-accuracy number is reported next to the headline and never replaces it.
 
 **6. Ranks.** Both codes at 1, 2, 4 and 8 ranks on the same machine, each at its best. Strong and weak scaling are measured on one node; larger counts are PROJECTED (ADR-0007 D), including the chemistry's load imbalance and the all-to-alls of our pressure solve.
+The headline comes from the one machine that has all four rank counts. If that machine's series ends INCOMPLETE, the result is the lower of the speed-ups on the two machines that are limited to 4 ranks, and it is stated as "up to 4 ranks" (orch, 2026-12-29, before any timing).
 
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
 
