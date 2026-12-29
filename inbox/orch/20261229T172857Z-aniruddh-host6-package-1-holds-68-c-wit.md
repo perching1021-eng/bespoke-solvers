@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: host6 package 1 holds (68 C with 8 ranks); clean series running there
 sent: 2026-12-29 17:28 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-075
 ---
