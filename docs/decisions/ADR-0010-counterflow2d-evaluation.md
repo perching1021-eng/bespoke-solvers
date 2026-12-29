@@ -37,7 +37,9 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - $b$ is a cap that depends neither on OpenFOAM nor on the mesh: 0.01 for the fields, 1 % for the heat release, 0.5 % for the peak $T$, 0.1 mm (half a tutorial cell) for the flame position.
 - $u_q$ is the reference's change from the next coarser mesh, taken in full, plus its change with the time step: if the change falls at every halving of a series, the change between the two finest steps; if not, the whole change
   from the coarsest to the finest step (or a single change, if one is larger), and the scorecard prints the series (orch, 2026-12-28; a change that does not fall does not measure the error that is left). `cases/counterflow2d/accuracy.py` computes it and all errors.
-- An entry is INCOMPLETE while $u_q > b/4$ or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
+- An entry is INCOMPLETE while $u_q > b/4$ (at 0.1 s: $b/2$) or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
+  **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
+  at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
   At 0.1 s the start still shows: eleven slightly different runs of our solver on 400x160 differ from OpenFOAM by 1e-3 to 1e-2 in $T$ (`o025-mass-feedback`). The rule does not see this, so the scorecard says it.
   Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
   not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.

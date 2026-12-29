@@ -10,7 +10,7 @@
     "caps": {"fields": 0.01, "heat": 0.01, "peak_T": 0.005, "flame_mm": 0.1},
     "fields": {"one-reaction": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O"],
                "gri": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O", "CO", "OH"]},
-    "max_uncertainty_over_cap": 0.25,
+    "max_uncertainty_over_cap": {"0.1": 0.5, "0.2": 0.25, "0.3": 0.25, "0.5": 0.25},
     "max_uncertainty_over_openfoam": 0.5
   },
   "variants": {

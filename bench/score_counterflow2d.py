@@ -72,8 +72,8 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 s, note = (INC, "no error on the scored mesh") if base is None else (PASS if e <= base + u else FAIL, f"scored mesh {base:.2e} + u {u:.1e}" if base is not None else "")
             elif of is None:
                 s, note = INC, "no OpenFOAM error"
-            elif u > acc["max_uncertainty_over_cap"] * b or u > acc["max_uncertainty_over_openfoam"] * of:
-                s, note = INC, f"reference too uncertain: u {u:.1e}, cap {b:g}, OpenFOAM {of:.1e}"
+            elif u > acc["max_uncertainty_over_cap"].get(t, 0.25) * b or u > acc["max_uncertainty_over_openfoam"] * of:
+                s, note = INC, f"reference too uncertain: u {u:.1e}, may be {acc['max_uncertainty_over_cap'].get(t, 0.25):g} of the cap {b:g}, OpenFOAM {of:.1e}"
             else:
                 s, note = (PASS if e + u <= min(of, b) else FAIL), f"u {u:.1e}, OpenFOAM {of:.1e}, cap {b:g}"
             if gated:
@@ -274,6 +274,10 @@ def self_test():
              ("over the cap", lambda f, m: field(f, "0.3", ours=0.0095), False),
              ("worse than OpenFOAM", lambda f, m: field(f, "0.3", ours=0.004, openfoam=0.004), False),
              ("reference too uncertain", lambda f, m: field(f, "0.3", u=0.003), False),
+             ("u just below b/2 at 0.1 s", lambda f, m: field(f, "0.1", u=0.0049), True),
+             ("u just above b/2 at 0.1 s", lambda f, m: field(f, "0.1", u=0.0051), False),
+             ("u above b/4 at 0.2 s", lambda f, m: field(f, "0.2", u=0.0026), False),
+             ("u just below b/2 at 0.1 s, but ours plus u over the cap", lambda f, m: field(f, "0.1", u=0.0049, ours=0.0052), False),
              ("a quantity missing", lambda f, m: f["m"]["times"]["0.1"]["runs"]["ours"].pop("OH"), False),
              ("a gated time missing", lambda f, m: f["h"]["times"].pop("0.5"), False),
              ("wrong mesh", lambda f, m: f["m"]["times"]["0.2"]["mesh"].update(ours="100x40"), False),
