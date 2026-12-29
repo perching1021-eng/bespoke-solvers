@@ -258,7 +258,10 @@ Accuracy risk is judged against B.1, B.3b and the 590 hold-out; probes compare a
 
 ## counterflow2d: chemistry (O-024, 2026-12-28)
 A new case, so a new ranking; nothing above applies to it. The cost split and its run record come from O-021. Order = the order to build in,
-because each row makes the next one measurable. No row has a measured gain yet.
+because each row makes the next one measurable. **Rows 1 to 4 are built and in use.**
+
+**Adopted since** (not ranked beforehand): [reuse of chemistry between steps](techniques/reuse-chemistry-between-steps.md), 14.1 % less for the cold-cell rule; transport stages in 32 bits (A-077), 6.9 % less. Both on the whole run, 200x80, 4 ranks,
+our solver against itself (`speedups-timing`).
 
 | # | Card | Bound | Predicted | Basis | Task |
 |---|---|---|---|---|---|
@@ -269,7 +272,7 @@ because each row makes the next one measurable. No row has a measured gain yet.
 | 5 | [fewer-pressure-iterations](techniques/fewer-pressure-iterations.md) | all-to-alls and all-reduces per step | 1/7.9 of the pressure solve per iteration saved: at most 4 % on one PC, nearly proportional beyond one node (PROJECTED, A-078) | iterations per step from `o031-transport`; how many can be saved is unknown | A-079 |
 | 6 | [multirate-transport-stages](techniques/multirate-transport-stages.md) | flops and halos of the transport stages | about 6 % on one rank with GRI on 200x80, less with 32-bit stages; more on finer meshes | transport is 27 of 134 s (`o029-two-stages`); the paper's formula gives about 1.4 for it | low: the published method is first order only; prototype in 1-D first (A-080, after the freeze) |
 
-**Rejected.** [One integration per group of similar cells](techniques/group-similar-cells-chemistry.md) (O-030): 51 to 92 % of the integrations would stay in the first 0.1 s, where most of the chemistry's time goes (`o030-grouping`).
+**Rejected.** Kept factorised matrices (A-075): 0.9 % in the clean timing, 5 % asked for ([card](techniques/reuse-chemistry-between-steps.md)). [One integration per group of similar cells](techniques/group-similar-cells-chemistry.md) (O-030): 51 to 92 % of the integrations would stay in the first 0.1 s, where most of the chemistry's time goes (`o030-grouping`).
 
 **Not chosen for now.** Explicit or Jacobian-free integrators: the flow step here is about $3\times10^{-4}$ s in the one-reaction case, far
 beyond the range where they compete in the papers read. Tabulation (ISAT) and adaptive reduction (DAC): OpenFOAM's version is being measured in O-021
