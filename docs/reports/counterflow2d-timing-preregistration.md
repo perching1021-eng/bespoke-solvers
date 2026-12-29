@@ -31,18 +31,23 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 | 16 | host6, both packages | no: extra |
 
 - A speed-up is only formed from two times on the **same machine**. The best number of ranks is chosen per code and per machine.
-- **Which machine gives the headline** is fixed here, before any data: _proposal: host6, because it is the only one with all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out._
+- **host6 gives the headline** (orch, 2026-12-29), because only it has all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out.
+  Fallback: if host6 ends INCOMPLETE, the result is the **lower** of the speed-ups on lab-2 and lab-4, stated as "up to 4 ranks". ADR-0010 needs a sentence for this, because it asks for 1, 2, 4 and 8 ranks.
+- On host6 up to 8 ranks run on **package 0** (cores 0-9), one rank per core, the hyperthread siblings left empty.
 - Eight ranks stay off the lab PCs unless a test before the freeze shows that they hold them below the temperature limit. No such test is planned.
 
 ## Order and repeats
-- Repeats go round all points of a machine in turn, so slow drifts hit both codes alike.
+- **The hold-out comes first:** once, after the freeze and before any timed run. Its first run counts.
+- Repeats go round all points of a machine in turn, so slow drifts hit both codes alike. In every round the points that decide the headline (the best number of ranks of each code, from round one on) run first, the 1-rank runs of OpenFOAM last.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
-- Before every run: the 60 s pre-burn and the harness's 5 s load measurement; on the lab PCs also a cool-down to 50 °C.
+- Before every run: the 60 s pre-burn and the harness's 5 s load measurement; also a cool-down of the package to 50 °C, on host6 too. One of host6's packages ran hot under other people's jobs in Phase 1.
+- The same temperature limit holds on all machines. A run that reaches it stops and is repeated.
 
 ## The other user on host6
 Another person's jobs may start at any time. We don't ask for the machine; we filter. These rules are fixed before any timed run:
-1. A run **starts** only if others used less than 1.0 hardware thread over the last 5 minutes on the package we use, and less than 4.0 on the other one.
-2. A run is **disturbed** if, averaged over its length, others used more than 0.2 threads on our package or more than 4.0 on the other one, or if others used more than 2.0 threads on our package in any single minute.
+1. A run **starts** only if the whole machine has less than 1.0 busy core, as ADR-0010 asks. No exception for host6.
+2. A run is **disturbed** if, averaged over its length, others used more than 0.2 threads on our package or more than 4.0 on the other one, or if others used more than 2.0 threads on our package in more than 1 % of its minutes (in a run under 100 minutes: in any minute).
+   A share and not a single minute, because otherwise the filter would hit OpenFOAM's long runs far more often than our short ones (orch).
    The data come from the once-a-minute load log (no names in it).
 3. A disturbed run is repeated at the end of the round. **All** disturbed runs are listed on the scorecard with their time, also those that would have helped us.
 4. The rule is applied to both codes by script, without looking at the times.
@@ -51,7 +56,7 @@ Another person's jobs may start at any time. We don't ask for the machine; we fi
 16 ranks use both packages, so there the limits for "our package" apply to both.
 
 ## Runs that don't count
-A crash, a wrong setting, a disturbed run (above), a temperature stop on a lab PC, or throttling reported by the machine during the run. Nothing else. Each is listed with its reason.
+A crash, a wrong setting, a disturbed run (above), a temperature stop, or throttling reported by the machine during the run. Nothing else. Each is listed with its reason.
 
 ## Expected length
 From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-split`). Eight times that on 200x80 (four times the cells, twice the steps) is 3.9 h on a lab PC. ASSUMPTION: 70 % parallel efficiency.
@@ -67,6 +72,5 @@ Our own runs and the one-reaction case are short next to that. So two to three d
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
 ## Open points
-1. The machine for the headline (proposal above).
-2. The numbers in the filter: chosen after the first two hours of the load log, in which others used 0.07 threads on average and at most 0.7 in one minute. (Part of that may be our own short processes.) To be checked against two or three days of the log, **before** the freeze.
-3. ADR-0010 asks for less than 1.0 busy core before a run on the whole machine. Rule 1 above is looser for the other package on host6. Either ADR-0010 gets an exception for host6 or the 4.0 becomes 1.0.
+1. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
+2. The sentence in ADR-0010 for the fallback above (PR #226).
