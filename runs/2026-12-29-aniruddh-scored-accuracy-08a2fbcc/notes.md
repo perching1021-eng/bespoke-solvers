@@ -25,6 +25,16 @@ Species with GRI at 0.1 s, off by more than 1 % / 10 % of their range, of 52: ou
 
 Asymmetry of T of the references on 400x160: one reaction 0.144, 0.178, 0.198 and 0.184 K at 0.1, 0.2, 0.3 and 0.5 s; GRI 0.002 K at 0.1 s. Limit 1 K.
 
+## Why the mass error is larger on 800x320 (diagnosis, added 20:05 UTC)
+The solver's first step is 1e-6 s on every mesh. Its mass error grows as the mesh gets finer. Same frozen binary, one reaction, only the first 1e-5 s, on meshes that are not scored (`raw/first-steps.txt`); 800x320 from the scored run:
+
+| mesh | 100x40 | 200x80 | 800x320 | 1600x640 |
+|---|---|---|---|---|
+| mass error after the first step | 2.2e-4 | 4.2e-4 | 1.32e-3 | 1.9e-3 |
+
+On 100x40 to 400x160 a later event gives the largest error, and that one falls with the mesh; on 800x320 the first step overtakes it. On 1600x640 it nearly reaches the limit of 0.2 %. The step is 1e-6 s whatever the mesh, so measured in cells it gets longer.
+That a shorter first step on fine meshes would cure it is an expectation and not tested. The solver is frozen; nothing was changed.
+
 ## All entries
 Fields: rms over the range; heat and peak T: relative; flame in mm. "main": ours + u against the bar, and the limits on u. "refinement": the error on the finer mesh against ours + u.
 

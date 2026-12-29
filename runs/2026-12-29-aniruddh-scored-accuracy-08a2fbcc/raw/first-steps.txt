@@ -1,0 +1,24 @@
+== 100x40
+1 t 1e-06 dt 1e-06 Tmax 2000.00 heat 0.000 mass-err 2.23e-04 stages 3 its 2 chem 0 s
+2 t 2.125e-06 dt 1.13e-06 Tmax 2000.00 heat -0.000 mass-err 6.24e-05 stages 3 its 3 chem 0 s
+3 t 2.58824e-06 dt 4.63e-07 Tmax 2000.00 heat 0.000 mass-err 1.53e-05 stages 3 its 3 chem 0 s
+4 t 2.95922e-06 dt 3.71e-07 Tmax 2000.00 heat -0.000 mass-err -1.54e-05 stages 3 its 3 chem 0 s
+5 t 3.39927e-06 dt 4.4e-07 Tmax 2000.00 heat -0.000 mass-err -5.12e-05 stages 3 its 3 chem 0 s
+6 t 3.90701e-06 dt 5.08e-07 Tmax 2000.00 heat -0.000 mass-err -9.19e-05 stages 3 its 3 chem 0 s
+largest mass error 5.31e-04 at 1e-05 s
+== 200x80
+1 t 1e-06 dt 1e-06 Tmax 2000.00 heat 0.000 mass-err 4.19e-04 stages 3 its 2 chem 0 s
+2 t 2.125e-06 dt 1.13e-06 Tmax 2000.00 heat -0.000 mass-err 2.64e-04 stages 3 its 3 chem 0 s
+3 t 2.4625e-06 dt 3.37e-07 Tmax 2000.00 heat -0.000 mass-err 1.96e-04 stages 3 its 4 chem 0 s
+4 t 2.62068e-06 dt 1.58e-07 Tmax 2000.00 heat -0.000 mass-err 1.70e-04 stages 3 its 4 chem 0 s
+5 t 2.81049e-06 dt 1.9e-07 Tmax 2000.00 heat 0.000 mass-err 1.41e-04 stages 3 its 5 chem 0 s
+6 t 3.03827e-06 dt 2.28e-07 Tmax 2000.00 heat -0.000 mass-err 1.05e-04 stages 3 its 4 chem 0 s
+largest mass error 6.91e-04 at 1e-05 s
+== 1600x640
+1 t 1e-06 dt 1e-06 Tmax 2000.00 heat 0.000 mass-err 1.91e-03 stages 7 its 4 chem 0 s
+2 t 1.21014e-06 dt 2.1e-07 Tmax 2000.00 heat -0.000 mass-err 1.93e-03 stages 3 its 5 chem 0 s
+3 t 1.27318e-06 dt 6.3e-08 Tmax 2000.00 heat 0.000 mass-err 1.88e-03 stages 3 its 6 chem 0 s
+4 t 1.30364e-06 dt 3.05e-08 Tmax 2000.00 heat -0.000 mass-err 1.86e-03 stages 3 its 6 chem 0 s
+5 t 1.34011e-06 dt 3.65e-08 Tmax 2000.00 heat 0.000 mass-err 1.85e-03 stages 3 its 6 chem 0 s
+6 t 1.38388e-06 dt 4.38e-08 Tmax 2000.00 heat 0.000 mass-err 1.83e-03 stages 3 its 7 chem 1 s
+largest mass error 1.93e-03 at 1.21e-06 s
