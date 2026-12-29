@@ -1,8 +1,8 @@
 ---
 id: A-079
 title: counterflow2d: fewer pressure iterations (old solutions, absolute stop)
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2e
 module: solvers/counterflow2d/src/flow
 depends: []
@@ -18,3 +18,4 @@ updated: 2026-12-29
 ## Notes log
 - 2026-12-29 11:32 UTC aniruddh: created
 - 2026-12-29 11:49 UTC aniruddh: Step 1 answered from record o025-numerics-checks (raw/step-series-logs.txt, run G200: GRI, 200x80; iterations printed at the output times only): 6, 4, 6 at 0.02, 0.05, 0.1 s and 9, 9, 9 at 0.2, 0.3, 0.5 s. So the settled flame takes MORE iterations than the start, for a correction that hardly matters. 2104 of 3367 steps lie after 0.2 s. If they all take about 9, that is about 70 % of all iterations (mean 7.9), so an absolute stop has much to save. One reaction (o025-mass-feedback): no clear trend, 4 to 11. Next: step 2 and the absolute stop, after the freeze.
+- 2026-12-29 20:20 UTC aniruddh: claimed
