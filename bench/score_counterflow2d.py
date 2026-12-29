@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
-from accuracy import asymmetry, species, species_line, step_part
+from accuracy import asymmetry, not_faded, species, species_line, start_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 REUSE = ("keep_rate",)                        # 0: every cell integrated every step (keep_cold only acts on keep_rate)
 
@@ -68,6 +68,14 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             card.p("    reference runs, largest difference of T between the two halves [K], not gated: " + ", ".join(f"{n} {x:.1g}" for n, x in o["asymmetry_K"].items()))
         for q, x in o.get("step_not_falling", {}).items():
             card.p(f"    {q}: the reference's change does not fall when its step is halved ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts in u")
+        if variant == "gri" and gated and float(t) > 0.1:       # u has two step parts there, and the start must have faded before a later time is scored (orch, 2026-12-29)
+            x = o.get("start")
+            if not x:
+                card.gate(name, INC, f"t {t}: u lacks what is left of the start")
+            else:
+                card.p(f"    in u, what is left of the start at {x['at']} s: " + " ".join(f"{q} {v:.1e}" for q, v in x["change"].items()) + "; " + start_line(x))
+                if x["not_faded"] and float(t) > float(x["at"]):
+                    card.gate(name, INC, f"t {t}: " + start_line(x))
         bad = []
         for q in want:
             e, u = runs["ours"].get(q), (o.get("u") or {}).get(q)
@@ -274,7 +282,8 @@ def self_test():
 
     def acc(mesh, ours, of=0.02, u=1e-3):
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
-        return {"times": {t: {"u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: mesh for n in runs}} for t in times}}
+        start = {"pair": ["a", "b"], "at": "0.2", "change": {q: 1e-4 for q in names}, "not_faded": []}
+        return {"times": {t: {"u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: mesh for n in runs}, "start": copy.deepcopy(start)} for t in times}}
     good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2]}
     keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
 
@@ -368,12 +377,19 @@ def self_test():
              ("a crashed run repeated, with the reason", lambda f, m: m["frozen"]["runs"].insert(0, {"part": "main", "name": "main-0", "void": "crash"}), True),
              ("a run repeated without a reason", lambda f, m: m["frozen"]["runs"].append({"part": "main", "name": "main-2"}), False),
              ("the runs since the freeze not listed", lambda f, m: m["frozen"].pop("runs"), False),
+             ("u without what is left of the start", lambda f, m: f["m"]["times"]["0.3"].pop("start"), False),
+             ("the start has not faded, seen at a later time", lambda f, m: f["m"]["times"]["0.3"]["start"].update(not_faded=["OH"]), False),
+             ("the start has not faded, at the time of the pair itself", lambda f, m: f["m"]["times"]["0.2"]["start"].update(not_faded=["OH"]), True),
+             ("a pair with one time only, as in the hold-out", lambda f, m: [f["h"]["times"][t]["start"].update(at="0.1", not_faded=None) for t in ("0.2", "0.3", "0.5")], True),
              ("no hold-out", lambda f, m: m["accuracy"].pop("holdout"), False)]
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
     steps = [("the change falls with the step", ([4e-4, 2e-4], 6e-4), (2e-4, True)), ("it grows", ([8e-4, 1.2e-3], 2e-3), (2e-3, False)),
              ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
     bad += [n for n, given, right in steps if step_part(*given) != right]
     cases += steps
+    fades = [("the start got smaller", (1e-3, 2e-3, 2.5e-3), []), ("it grew, but is tiny", (2e-4, 1e-4, 2.5e-3), []), ("it grew", (3e-4, 1e-4, 2.5e-3), ["T"]), ("it stayed", (3e-4, 3e-4, 2.5e-3), ["T"])]
+    bad += [n for n, given, right in fades if not_faded(*({"T": x} for x in given)) != right]
+    cases += fades
     said = [l for l in run(fallback, card=True).lines if "times faster" in l]
     void = {"seconds": 41.5, "started": "2026-12-31T10:00Z", "why": "others used 0.30 threads on package 0 (limit 0.2)"}
     out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)

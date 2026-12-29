@@ -39,6 +39,19 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - $b$ is a cap that depends neither on OpenFOAM nor on the mesh: 0.01 for the fields, 1 % for the heat release, 0.5 % for the peak $T$, 0.1 mm (half a tutorial cell) for the flame position.
 - $u_q$ is the reference's change from the next coarser mesh, taken in full, plus its change with the time step: if the change falls at every halving of a series, the change between the two finest steps; if not, the whole change
   from the coarsest to the finest step (or a single change, if one is larger), and the scorecard prints the series (orch, 2026-12-28; a change that does not fall does not measure the error that is left). `cases/counterflow2d/accuracy.py` computes it and all errors.
+- **With GRI, the time step's part of $u_q$ comes from two pairs of runs, added in full** (orch, 2026-12-29, 23:00 UTC, before the data it needs existed). The two 400x160 runs differ only in the first 20 ms: they show what is left of the start, not the error of the step afterwards.
+  The pair on 200x80 (maxCo 0.2 and 0.1) shows the step over the whole run, but saw too little of the start.
+
+  | time | the time step's part of $u$ |
+  |---|---|
+  | 0.1 s | the two 400x160 runs |
+  | 0.2 s | the two 400x160 runs at 0.2 s + the 200x80 pair at 0.2 s |
+  | 0.3 and 0.5 s | the two 400x160 runs **at 0.2 s** + the 200x80 pair at that time |
+
+  - *Condition:* what is left of the start must fade. For every gated quantity the two 400x160 runs must differ less at 0.2 s than at 0.1 s, or by less than a tenth of the limit of $u$. If one does not, the second run goes on to 0.3 s and both agents look again before anything is scored there; until then the scorecard says INCOMPLETE from 0.3 s on.
+  - *An older 400x160 run at maxCo 0.2* is not used: it was unstable in the first 30 ms and does not agree with the reference at 0.2 s. With it, $u$ of seven of the twelve entries at 0.2 s ($T$, CH$_4$, O$_2$, CO$_2$, H$_2$O, CO, OH) would be over the limit.
+    So a bad start can still be seen at 0.2 s. The numbers are printed in the record and in the report.
+  - *Hold-out with GRI:* the same rule, with the 400x160 pair taken at 0.1 s, the last time both runs have. There is no earlier gated time to compare with, so whether the start fades cannot be checked there; the scorecard says so.
 - An entry is INCOMPLETE while $u_q > b/4$ (at 0.1 s: $b/2$) or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
   **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
   at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
@@ -86,7 +99,7 @@ The headline comes from the one machine that has all four rank counts. If that m
   - *Mesh:* 400x160 for both variants, with 200x80 for the mesh part of $u$. For GRI, 200x80 would be too coarse a reference: at 0.1 m/s its $u$ is over the limit for the peak $T$ (all four times), CO and OH.
   - *Time step:* maxCo comes from `cases/counterflow2d/openfoam/choose_step.py`, from runs with the chemistry off on 400x160 to 10 ms at 0.2 m/s. Our solver plays no part in it. It holds for GRI. One reaction keeps its recipe of 0.1 m/s (maxCo 0.0125 at 0.1 s, 0.05 at 0.2 and 0.3 s, 0.1 at 0.5 s,
     each with the run at twice the step), none of it larger than the chosen maxCo. At 0.5 s that pair (maxCo 0.1 and 0.05) is measured on 200x80, as in the main reference, because 0.2 is unstable on 400x160.
-  - *GRI, start:* two runs on 400x160 to 0.1 s. One has half the chosen maxCo up to 20 ms and then the chosen one; it is the reference and goes on. The other has the chosen maxCo throughout; the difference of the two is the step part of $u$ at 0.1 s. Later, the step part comes from two steps on 200x80.
+  - *GRI, start:* two runs on 400x160 to 0.1 s. One has half the chosen maxCo up to 20 ms and then the chosen one; it is the reference and goes on. The other has the chosen maxCo throughout; the difference of the two is the step part of $u$ at 0.1 s. Later, the step part is that difference at 0.1 s plus the change between two steps on 200x80 (section 3).
   - *GRI, 0.5 s:* the reference runs to 0.3 s, and its state there also serves for 0.5 s. The change from 0.3 to 0.5 s of every gated quantity, measured on 200x80 at 0.2 m/s, is added to $u$ in full.
     If it is above a tenth of the limit of $u$ for any of them, the 400x160 run goes on to 0.5 s. This is decided before our hold-out result is compared with the reference.
   - *Symmetry:* the largest difference of $T$ between a cell and its mirror image about the midline is printed for every 400x160 reference, main and hold-out, at every gated time. Above 1 K the reference is not used before both agents have looked at it.

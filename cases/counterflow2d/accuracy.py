@@ -8,6 +8,9 @@ Runs are directories in OpenFOAM's ascii layout (both codes write it). A list DI
 Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference, per quantity and time: its change from --ref-coarser (the
 next coarser mesh, taken in full although the error left is smaller) plus its change with the time step, from the series A:B:C of runs that differ
 in the time step only, largest step first. If the change falls at every halving, the two finest runs count; if not, the whole change from A to C.
+--ref-start A:B@T (GRI): two runs on the reference's mesh that differ only in the step of the first 20 ms. Their difference at time T is what is left of the start.
+It is added in full to the step's part at every time from T on, except where that part is the same pair already. It has to fade: smaller than at the gated time
+before, or below a tenth of the limit of the uncertainty (orch, 2026-12-29).
 
 It prints how far each reference run is from symmetric about the midline: on 400x160 OpenFOAM with maxCo 0.2 was unstable, and this showed it (O-022).
 
@@ -122,6 +125,39 @@ def step_part(changes, whole):
     return (changes[-1] if falls else max(whole, *changes)), falls
 
 
+def not_faded(change, before, limit):
+    """The quantities for which what is left of the start neither got smaller nor is below a tenth of the limit of u."""
+    return sorted(q for q in change if change[q] >= before[q] and change[q] >= 0.1 * limit[q])
+
+
+def start_part(a, acc, names, dirs):
+    """What --ref-start gives: the pair, the time, the change per quantity, the change at the gated time before and what has not faded (None: no earlier time to compare with)."""
+    pair, at = a.ref_start.rsplit("@", 1)
+    pair = [dirs(x) for x in pair.split(":")]
+    both = lambda t: [state(x, t, names) for x in pair]
+    two = both(at)
+    if len(two) != 2 or None in two:
+        sys.exit(f"--ref-start: not both runs have a state at {at} s")
+    out = {"pair": [x["run"] for x in two], "at": at, "change": errors(*two)[0], "before": None, "not_faded": None}
+    earlier = [f"{t:g}" for t in acc["gated_times_s"] if t < float(at)]
+    if earlier:
+        old = both(earlier[-1])
+        of = next((state(dirs(r.split("=", 1)[1]), at, names) for r in a.run if r.startswith("openfoam=")), None)
+        if None in old or not of:
+            sys.exit(f"--ref-start: whether the start fades needs both runs at {earlier[-1]} s and --run openfoam=DIR")
+        of = errors(of, state(dirs(a.ref), at, names))[0]
+        limit = {q: min(acc["max_uncertainty_over_cap"][at] * acc["caps"].get(q, acc["caps"]["fields"]), acc["max_uncertainty_over_openfoam"] * of[q]) for q in out["change"]}
+        out["before"] = errors(*old)[0]
+        out["not_faded"] = not_faded(out["change"], out["before"], limit)
+    return out
+
+
+def start_line(x):
+    if x["not_faded"] is None:
+        return f"whether the start fades is not checked: the pair has no gated time before {x['at']} s"
+    return "the start has NOT faded for " + ", ".join(x["not_faded"]) if x["not_faded"] else "the start fades for every quantity"
+
+
 def species_line(x):
     worst = sorted(x["errors"], key=x["errors"].get, reverse=True)[:4]
     return (f"{x['over_1pct']} of {x['of']} off by more than 1 % of their range, {x['over_10pct']} by more than 10 %; worst "
@@ -134,6 +170,7 @@ def main():
     for o in ("--ref", "--ref-coarser"):
         ap.add_argument(o, required=True)
     ap.add_argument("--ref-step", required=True, action="append", help="A:B[:C...], runs that differ in time step only, largest step first; repeat it for other times")
+    ap.add_argument("--ref-start", help="A:B@T, what is left of the start at time T, added to the step's part from T on")
     ap.add_argument("--run", action="append", default=[], help="name=DIR")
     ap.add_argument("--spec", default=SPEC)
     ap.add_argument("--out", required=True)
@@ -141,6 +178,7 @@ def main():
     acc = json.loads(Path(a.spec).read_text())["accuracy"]
     names = acc["fields"][a.variant] + (["NO"] if a.variant == "gri" else [])
     dirs = lambda s: [Path(x) for x in s.split(",")]
+    start = start_part(a, acc, names, dirs) if a.ref_start else None
     res = {"variant": a.variant, "uncertainty": "change from the next coarser mesh + change with the time step", "times": {}}
     for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
         ref, coarser = state(dirs(a.ref), t, names), state(dirs(a.ref_coarser), t, names)
@@ -159,6 +197,9 @@ def main():
                 step = {q: v for q, (v, _) in parts.items()}
                 out["step_series"] = [s["run"] for s in have]
                 out["step_not_falling"] = {q: {"changes": [c[q] for c in changes], "whole": parts[q][0]} for q, (_, falls) in parts.items() if not falls}
+        if start and step and float(t) >= float(start["at"]) and out["step_series"] != start["pair"]:
+            step = {q: v + start["change"][q] for q, v in step.items()}
+            out["start"] = start
         if coarser and coarser["mesh"] != ref["mesh"] and step:
             by_mesh = errors(coarser, ref)[0]
             out["u"] = {q: by_mesh[q] + step[q] for q in by_mesh}
@@ -181,6 +222,10 @@ def main():
         print("  largest difference of T between the two halves [K]: " + ", ".join(f"{n} {x:.1g}" for n, x in o["asymmetry_K"].items()))
         for q, x in o.get("step_not_falling", {}).items():
             print(f"  {q}: halving the step does not reduce the change ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts")
+        if "start" in o:
+            x = o["start"]
+            print(f"  in u: what is left of the start at {x['at']} s ({' against '.join(x['pair'])}): " + " ".join(f"{q} {v:.1e}" for q, v in x["change"].items()))
+            print("  " + start_line(x))
         for n, e in [("u", o["u"])] + list(o["runs"].items()):
             print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and at least two time steps at this time"))
         for n, x in o.get("species", {}).items():
