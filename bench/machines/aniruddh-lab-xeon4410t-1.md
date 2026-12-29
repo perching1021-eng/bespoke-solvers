@@ -82,6 +82,9 @@ throttle counters did not move.
 - **Package 0 runs hot.** At similar load it reads 15–30 °C above package 1. It reached 85–91 °C from other users' load alone
   (sensor max 92 °C), while package 1 stayed near 51 °C. Its package-throttle counter has logged about 6.2 h since boot (53 days),
   against 0 on package 1. Timed runs on package 0 must carry `clocks.txt` and may trip the STOP rule.
+  **2026-12-29, after a reboot on 26 Dec:** package 0 is no longer fit for timing. With the flame solver and next to no other load it reads 65 °C with nothing of ours running, 86–88 °C with one rank, 89–93 °C with two,
+  95–97 °C with four (throttled 3.6 % of the time) and 99–100 °C with eight ranks of OpenFOAM (throttled 14–17 %). On 16 Dec eight ranks of the channel solver reached 89–95 °C without throttling. Package 1 read 34–38 °C meanwhile,
+  almost idle, with no throttling since the boot. A cooling fault is likely.
 - **Representativeness (CLAUDE.md rule 10).** The peak bandwidth per core, 6.4 GB/s, is close to that of a fully populated
   large-core-count cluster socket. A 56-core Sapphire Rapids socket with 8 × DDR5-4800 has about 5.5 GB/s per core. So the shape of
   scaling within one package is target-like. The bandwidth per node is about 4× below a fully populated node. Nothing in the solver
