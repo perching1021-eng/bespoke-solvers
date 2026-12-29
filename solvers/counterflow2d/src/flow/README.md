@@ -19,13 +19,24 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
 2. **Chemistry** per cell over $\Delta t$ at constant pressure: $\dot q = R(q) + c$ from $q^n$. Keep its mean chemical rate $\bar R$.
    With `keep_rate` $=k>0$, a cell reuses its last $\bar R$ until its state, or $c\,\Delta t$, has moved by more than $k$ chemistry tolerances since that integration.
    Limit: while a cell reuses its rate, a species that grows exponentially from below its tolerance grows only linearly. This gas starts at 2000 K and lights at once, so it does not show here.
-   `keep_rate` is **not safe for a flame with a slow ignition delay**, and less so the looser the absolute tolerance.
+   `keep_rate` is **not safe by itself for a flame with a slow ignition delay**, and less so the looser the absolute tolerance. Check it there: with the settings of `gri.ini` it delays the ignition of premixed
+   CH$_4$ and air by at most 0.4 % at 1400, 1200 and 1100 K (record `a076-cold-cells`).
+   With `keep_cold` $=m>1$, a cell colder than `cold` (800 K) may move $m$ times as far, $k\,m$ tolerances, before it is integrated again. The limit is chosen for methane,
+   which does not light below 800 K. **Another fuel needs `tools/slow_ignition.py` again**, above all one with cool flames. So the rule is off by default and on in `config/gri.ini`. That script lights a mixing layer of cold methane and air
+   at 1200 to 1400 K, which takes 4 to 30 ms: the time of ignition changes by less than 2e-4 (600 and 1000 K instead of 800 pass too). In the tutorial flame it cuts the whole run on 200x80 with 4 ranks by 14 % (record `speedups-timing`)
+   and changes no gated quantity by more than 2.6e-4 (record `final-set-accuracy`).
+   A rule on the rates (keep longer while the chemistry since the last integration made up less than 0.1 tolerance) looked just as good in the tutorial flame and **delayed this ignition by up to 1 %**: the
+   tolerances are absolute, so radicals that grow from almost nothing count as quiet. A uniform gas cannot show it, because there only the chemistry moves a cell (record `a076-cold-cells`).
    Kept rates also make the result **sensitive to rounding**: when a cell is integrated again depends on a comparison, and a trace species may sit anywhere within its tolerance. Two builds, or two rank counts,
    agree to round-off early on, but by 0.5 s they differ by up to 3e-3 of the range in OH in single cells (rms 1.1e-4; $T$ 6e-5). The difference scales with the tolerance and stops there. Without kept rates it does not
    arise. A second condition (keep only while one step moves the cell by less than 0.1 tolerance) cured it on 100x40 but not on 200x80, for 1.5 times the work (same record).
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
+   The stages work in **32 bits** and hold the change since the start of the step, $D_j = Y_j - q^n$. Transport is linear, $M(Y_j) = M(q^n) + L D_j$, so
+   $D_1 = \tilde\mu_1\Delta t\,M(q^n)$ and $D_j = \mu D_{j-1} + \nu D_{j-2} + \Delta t\,(\tilde\mu L D_{j-1} + (\tilde\mu+\tilde\gamma) M(q^n))$. $M(q^n)$ and the sum $q^n + D$ are formed in 64 bits. Rounding is therefore
+   relative to what one step changes, not to the scalar itself. Halos of the stages travel in 32 bits too. The mass each boundary lets in is still summed in 64 bits. It cuts the whole run on 200x80 with 4 ranks by 7 % (record
+   `speedups-timing`) and moves the one-reaction flame by at most 1.8e-8 of the range on 100x40 and 200x80 (record `final-set-accuracy`).
 4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$, plus the **mass feedback** $D/(\rho\,\tau)$.
    $D$ is the mass per volume that the fluxes have brought into the cell so far and its density does not show. With the constraint alone $D$ builds up; with the feedback it decays over
    $\tau$ = `mass_time` = 1 ms, or over ten steps if that is longer. Two limits, both measured (record `o025-mass-feedback`): decay within two steps is unstable (on 200x80, not on 100x40),
@@ -48,7 +59,7 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 
 ## Performance notes
 **Scalars in cache.** On 200x80 the 53 species and their stages are far larger than a core's cache, so one stage after another is limited by memory. `advance_scalars` therefore takes a few scalars at a time
-through all stages: as many as fit into `scalar_cache` kB, with 8 fields each. The results do not change, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
+through all stages: as many as fit into `scalar_cache` kB, with 4 fields of 32 bits each. The results do not change with the number, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
 per rank all scalars fit, and there is one exchange per stage as before. Measurements: record `o031-transport`.
 
 The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
@@ -59,7 +70,9 @@ With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-8 kmol/kg) it i
 
 ## Tests
 `tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
-move the settled flame; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small; the errors of the element totals add up to it.
+move the settled flame, nor does keeping rates, nor keeping them longer in cold cells; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small; the errors of the element totals add up to it.
+
+`tools/slow_ignition.py` is not part of ctest (1 min 40 s on 4 cores, needs the GRI mechanism). Run it after any change to `keep_rate`, `keep_cold` or `cold`.
 
 ## Open questions / TODO
 - Mass is not conserved to round-off (the price of the divergence constraint). Largest error with the feedback: 0.17 % on 200x80 (both mechanisms) and 0.10 % on 400x160, in the first 13 ms; about $10^{-6}$ in the settled

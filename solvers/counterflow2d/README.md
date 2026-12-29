@@ -20,4 +20,5 @@ Needs MPI and FFTW 3. Snapshots are in OpenFOAM's format, so `cases/counterflow2
 | `src/chemistry/` | GRI chemistry kernel, one cell per SIMD lane |
 | `tools/chem_check.cpp` | ignition against CHEMKIN; error and cost of the kernel on flame states: `states` for files from `cases/counterflow2d/openfoam/chemStates` or `build_dump_app.sh`, `balanced` for this solver's own calls (`save_chemistry=1` writes `chemistry.txt` next to each snapshot) |
 | `tools/cantera_rates.py`, `tools/cantera_balance.py` | the kernel's rates, and its constant-pressure steps, against Cantera |
+| `tools/slow_ignition.py` | does a rule for skipping chemistry delay a slow ignition? Run it after any change to `keep_rate`, `keep_cold`, `cold`, and for any other fuel |
 | `tools/gri_sparsity.py` | Jacobian sparsity and LU operation counts |

@@ -32,6 +32,7 @@ struct Numerics {
   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
+  double keep_cold = 1, cold = 800;          // cells below `cold` K may move by keep_cold times as many tolerances; 1: no difference
   bool balance = true;                       // share the chemistry between ranks by measured cost
   double scalar_cache = 1000;                // kB: as many scalars as fit go through the transport stages together; 0: all. Few: less memory traffic, more messages
   bool elements = false;                     // measure the error of each element's total (Solver::element_error)
@@ -74,7 +75,8 @@ class Solver {
   void mass_fluxes(double dt);
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
-  void scalar_ghosts(double* z, int first, int count);
+  template <class Real>
+  void scalar_ghosts(Real* z, int first, int count, int on);
   void advance_scalars(double dt, const Rkl2& rkl);
   void element_shares(const double* z, int first, int count, int k, double* share) const;
   std::vector<double> element_mass() const;
@@ -114,7 +116,8 @@ class Solver {
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
   Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
   Field cp_, prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
-  Field a_, bb_, c_, m0_;                    // RKL2 stages and the first rate, of `block_` scalars
+  std::vector<float> a_, bb_, c_, m0_;       // RKL2 stages (changes since the start of the step) and the first rate times dt, of `block_` scalars
+  std::vector<float> weight32_;              // dt * weight_
   std::vector<double> row_rate_;             // rates of all scalars in one row of cells
 };
 

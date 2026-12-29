@@ -166,6 +166,9 @@ int main(int argc, char** argv) {
     // Balanced coupling: the settled flame does not depend on the time step, nor on keeping the rates that no longer change
     num.keep_rate = 1;
     flow::Solver kept(whole2, m, inert, flame(m), num);
+    num.keep_cold = 16;
+    flow::Solver cold(whole2, m, inert, flame(m), num);
+    num.keep_cold = 1;
     num.keep_rate = 0;
     num.courant = 0.2;
     flow::Solver fine(whole2, m, inert, flame(m), num);
@@ -173,17 +176,22 @@ int main(int argc, char** argv) {
     while (one.t < 0.6 - 1e-12) ra = one.step(0.6);
     while (fine.t < 0.6 - 1e-12) rf = fine.step(0.6);
     while (kept.t < 0.6 - 1e-12) kept.step(0.6);
-    double d = 0, dk = 0;
+    while (cold.t < 0.6 - 1e-12) cold.step(0.6);
+    double d = 0, dk = 0, dq = 0;
     for (int j = 0; j < ny; ++j)
       for (int i = 0; i < nx; ++i) {
         const int k = whole.at(i, j);
         d = std::max(d, std::fabs(one.T[k] - fine.T[k]));
         dk = std::max(dk, std::fabs(one.T[k] - kept.T[k]));
+        dq = std::max(dq, std::fabs(one.T[k] - cold.T[k]));
       }
     check(d < 0.05 && ra.t_max > 1900, "settled flame: change of T [K] when the step is halved", d);
     const double share = double(kept.work.integrated) / kept.work.cells;
     check(dk < 0.05, "settled flame: change of T [K] when rates are kept", dk);
     check(share < 0.75, "rates kept: share of the cell steps integrated", share);
+    const double share_cold = double(cold.work.integrated) / cold.work.cells;
+    check(dq < 0.05, "settled flame: change of T [K] when cold cells keep their rates longer", dq);
+    check(share_cold < share, "rates kept longer in cold cells: share of the cell steps integrated", share_cold);
     check(std::fabs(ra.heat / 2370 - 1) < 0.02, "settled flame: heat release [W/m], against 2370 on fine meshes (OpenFOAM 2368)", ra.heat);
     check(std::fabs(ra.mass_error) < 1e-3, "mass, settled: domain against boundary fluxes, over the mass", ra.mass_error);
   }

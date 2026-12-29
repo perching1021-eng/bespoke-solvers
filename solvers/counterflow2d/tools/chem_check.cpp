@@ -1,16 +1,17 @@
 // Checks and work-precision data for the chemistry integrator (O-024).
 //   chem_check REACTIONS THERMO ignition SENK_OUT              constant-pressure GRI ignition against CHEMKIN's senk.out
-//   chem_check REACTIONS THERMO states FILE DT STRIDE [REL ...]  every STRIDE-th cell of FILE; error against a 1e-8 reference, time per cell
+//   chem_check REACTIONS THERMO states FILE DT STRIDE [REL[,ABS[,STAGES]] ...]  every STRIDE-th cell of FILE; error against a 1e-8 reference, time per cell
 //   chem_check REACTIONS THERMO rates FILE STRIDE              prints T, then c and dc/dt per species, for tools/cantera_rates.py
 //   chem_check REACTIONS THERMO balance FILE DT STRIDE REL MIX   constant pressure with a source, for tools/cantera_balance.py: per cell
 //                                                             n and T before, the source (mixing with the next cell at MIX [1/s]), n and T after
-//   chem_check REACTIONS THERMO balanced FILE STRIDE [REL[:ABS] ...]   the same table for FILE = chemistry.txt from counterflow2d save_chemistry=1
+//   chem_check REACTIONS THERMO balanced FILE STRIDE [REL[,ABS[,STAGES]] ...]   the same table for FILE = chemistry.txt from counterflow2d save_chemistry=1
 // FILE (from cases/counterflow2d/openfoam/chemStates): "cells species", then per cell: rho T, Y before, Y after OpenFOAM's solve.
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <sstream>
 #include <numeric>
@@ -116,6 +117,7 @@ static void print_species(const Mechanism& m, const vector<double>& rms) {
 template <class Rule>
 static Tolerance setting(const char* a, Rule rule) {
   double v[3] = {0, 0, 4};
+  if (a[std::strspn(a, "0123456789.eE+-,")]) { std::printf("not a setting: %s\n", a); std::exit(1); }
   std::sscanf(a, "%lf,%lf,%lf", v, v + 1, v + 2);
   Tolerance tol = rule(v[0]);
   if (v[1] > 0) tol.abs_c = v[1];
@@ -360,7 +362,7 @@ static int factors(const Mechanism& m) {
 
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
-  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL[:ABS] ...] | factors -"); return 1; }
+  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL[,ABS[,STAGES]] ...] | balanced FILE STRIDE [REL[,ABS[,STAGES]] ...] | factors -"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
   if (std::string(argv[3]) == "rates" && argc == 6) {

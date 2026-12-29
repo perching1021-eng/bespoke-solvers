@@ -37,44 +37,49 @@ Block::Block(MPI_Comm c, int global_nx, int global_ny, int px_in, int py_in) : g
   nb_north_ = north ? MPI_PROC_NULL : rank + px;
 }
 
-void Block::exchange_y(double* f, int m) {
+template <class Real>
+void Block::exchange_y(Real* f, int m) {
   if (py == 1) return;
   const size_t n = nx + 2;
-  send_.resize(2 * m * n);
-  recv_.resize(2 * m * n);
-  double *s0 = send_.data(), *s1 = s0 + m * n, *r0 = recv_.data(), *r1 = r0 + m * n;
+  Real *s0 = buffer<Real>(4 * m * n), *s1 = s0 + m * n, *r0 = s1 + m * n, *r1 = r0 + m * n;
+  const MPI_Datatype type = sizeof(Real) == 4 ? MPI_FLOAT : MPI_DOUBLE;
   for (int c = 0; c < m; ++c) {
-    const double* g = f + size_t(c) * size();
+    const Real* g = f + size_t(c) * size();
     for (size_t i = 0; i < n; ++i) { s0[c * n + i] = g[at(-1, 0) + i]; s1[c * n + i] = g[at(-1, ny - 1) + i]; }
   }
   const int count = static_cast<int>(m * n);
-  MPI_Sendrecv(s0, count, MPI_DOUBLE, nb_south_, 0, r1, count, MPI_DOUBLE, nb_north_, 0, comm, MPI_STATUS_IGNORE);
-  MPI_Sendrecv(s1, count, MPI_DOUBLE, nb_north_, 1, r0, count, MPI_DOUBLE, nb_south_, 1, comm, MPI_STATUS_IGNORE);
+  MPI_Sendrecv(s0, count, type, nb_south_, 0, r1, count, type, nb_north_, 0, comm, MPI_STATUS_IGNORE);
+  MPI_Sendrecv(s1, count, type, nb_north_, 1, r0, count, type, nb_south_, 1, comm, MPI_STATUS_IGNORE);
   for (int c = 0; c < m; ++c) {
-    double* g = f + size_t(c) * size();
+    Real* g = f + size_t(c) * size();
     if (!south) for (size_t i = 0; i < n; ++i) g[at(-1, -1) + i] = r0[c * n + i];
     if (!north) for (size_t i = 0; i < n; ++i) g[at(-1, ny) + i] = r1[c * n + i];
   }
 }
 
-void Block::exchange_x(double* f, int m) {
+template <class Real>
+void Block::exchange_x(Real* f, int m) {
   if (px == 1) return;
   const size_t n = ny + 3;
-  send_.resize(2 * m * n);
-  recv_.resize(2 * m * n);
-  double *s0 = send_.data(), *s1 = s0 + m * n, *r0 = recv_.data(), *r1 = r0 + m * n;
+  Real *s0 = buffer<Real>(4 * m * n), *s1 = s0 + m * n, *r0 = s1 + m * n, *r1 = r0 + m * n;
+  const MPI_Datatype type = sizeof(Real) == 4 ? MPI_FLOAT : MPI_DOUBLE;
   for (int c = 0; c < m; ++c) {
-    const double* g = f + size_t(c) * size();
+    const Real* g = f + size_t(c) * size();
     for (size_t j = 0; j < n; ++j) { s0[c * n + j] = g[j * row() + 1]; s1[c * n + j] = g[j * row() + nx]; }
   }
   const int count = static_cast<int>(m * n);
-  MPI_Sendrecv(s0, count, MPI_DOUBLE, nb_west_, 2, r1, count, MPI_DOUBLE, nb_east_, 2, comm, MPI_STATUS_IGNORE);
-  MPI_Sendrecv(s1, count, MPI_DOUBLE, nb_east_, 3, r0, count, MPI_DOUBLE, nb_west_, 3, comm, MPI_STATUS_IGNORE);
+  MPI_Sendrecv(s0, count, type, nb_west_, 2, r1, count, type, nb_east_, 2, comm, MPI_STATUS_IGNORE);
+  MPI_Sendrecv(s1, count, type, nb_east_, 3, r0, count, type, nb_west_, 3, comm, MPI_STATUS_IGNORE);
   for (int c = 0; c < m; ++c) {
-    double* g = f + size_t(c) * size();
+    Real* g = f + size_t(c) * size();
     if (!west) for (size_t j = 0; j < n; ++j) g[j * row()] = r0[c * n + j];
     if (!east) for (size_t j = 0; j < n; ++j) g[j * row() + nx + 1] = r1[c * n + j];
   }
 }
+
+template void Block::exchange_y(double*, int);
+template void Block::exchange_x(double*, int);
+template void Block::exchange_y(float*, int);
+template void Block::exchange_x(float*, int);
 
 }  // namespace cf2d::grid
