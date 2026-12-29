@@ -57,7 +57,8 @@ Another person's jobs may start at any time. We don't ask for the machine; we fi
 16 ranks use both packages, so there the limits for "our package" apply to both.
 
 ## Runs that don't count
-A crash, a wrong setting, a disturbed run (above), a temperature stop, or throttling reported by the machine during the run. Nothing else. Each is listed with its reason.
+A crash, a wrong setting, a disturbed run (above), a temperature stop, or throttling: the processor's own counter shows more than 0.1 % of the run (orch, 2026-12-29). Nothing else. Each is listed with its reason.
+`bench/perf_counterflow2d.py` applies the rules for disturbed and throttled runs and does the repeats; `bench/hostload.py` holds the numbers (PR #251).
 
 ## Expected length
 From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-split`). Eight times that on 200x80 (four times the cells, twice the steps) is 3.9 h on a lab PC. ASSUMPTION: 70 % parallel efficiency.
@@ -72,5 +73,7 @@ Our own runs and the one-reaction case are short next to that. So two to three d
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
-## Open point
-The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
+## Open points
+1. **host6's package 0 cannot be used as planned.** It reaches 88 °C with one rank and throttles for 14 to 17 % of the time with eight (2026-12-29); package 1 has never throttled since the boot. So the rows above that name
+   package 0 don't stand. Whether package 1 may be used, and whether it holds eight ranks, is with Aniruddh. If not, the fallback applies.
+2. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
