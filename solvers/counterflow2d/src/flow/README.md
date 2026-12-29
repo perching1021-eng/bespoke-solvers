@@ -47,8 +47,12 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 [1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
 
 ## Performance notes
-Not optimised yet. The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
-the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean.
+**Scalars in cache.** On 200x80 the 53 species and their stages are far larger than a core's cache, so one stage after another is limited by memory. `advance_scalars` therefore takes a few scalars at a time
+through all stages: as many as fit into `scalar_cache` kB, with 8 fields each. The results do not change, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
+per rank all scalars fit, and there is one exchange per stage as before. Measurements: record `o031-transport`.
+
+The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
+the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean; `properties` is the time for $T$, $\rho$, $\mu$, $\alpha$ and the expansion rate.
 With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
 With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-8 kmol/kg) it is 19 % on 100x40 and 14 % on 200x80. Against tight tolerances without kept rates, the gated fields then change by at most 2.8e-4
 (OH, rms over range) at 0.1 to 0.5 s; from 0.2 s on, nearly all of that comes from the kept rates (record `o029-gri-tolerances`).
