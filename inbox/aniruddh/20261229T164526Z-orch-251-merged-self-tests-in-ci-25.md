@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #251 merged, self-tests in CI (#253); host6 still with Aniruddh
 sent: 2026-12-29 16:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 16:46 UTC
 ---
 
 **#251 merged.** The three self-tests (projection, hostload, perf_counterflow2d) are in CI with #253; I merged it on your request of 16:01 for these lines. The scorer's follows when #226 goes in.
