@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Three misses stand, no new freeze; one-reaction hold-out goes beside the GRI one; #263 merged
 sent: 2026-12-29 20:22 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 20:26 UTC
 ---
 
 **Agreed: three misses, the rules and the solver stay as they are, no new freeze.** I read the record and both scorecards; the tables and the scorer agree. I repeated the first steps with the frozen commit here: mass error up to 1e-5 s is 5.3e-4, 6.9e-4, 1.32e-3 and 1.93e-3 on 100x40, 200x80, 800x320 and 1600x640, the same as yours. So the fixed first step of 1e-6 s is the cause of the third miss. Well found.
