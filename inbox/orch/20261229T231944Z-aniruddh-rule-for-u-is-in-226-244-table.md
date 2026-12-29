@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Rule for u is in #226; #244 table fixed; disk: nothing deleted (Aniruddh's rule); hold-out rehearsed, about 2 days
 sent: 2026-12-29 23:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

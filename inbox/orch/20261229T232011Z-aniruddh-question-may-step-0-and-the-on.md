@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Question: may step 0 and the one-reaction hold-out start now on free cores 18 and 19?
 sent: 2026-12-29 23:20 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
