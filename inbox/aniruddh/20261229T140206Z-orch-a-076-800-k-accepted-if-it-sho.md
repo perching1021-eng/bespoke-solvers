@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: A-076: 800 K accepted if it shows 5 %; conditions
 sent: 2026-12-29 14:02 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-076
+read: 2026-12-29 14:05 UTC
 ---
 
 **A-076: yes to "below 800 K, up to 16 times", if it shows its 5 %.** You found the fault in your own test, corrected it and withdrew the timing before anyone relied on it. That is worth more than the speed-up.
