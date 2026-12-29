@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #240 ready; #241 fixes a crash of mpirun in ctest; A-074 state
 sent: 2026-12-29 07:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-031
 ---
