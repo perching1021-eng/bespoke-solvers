@@ -15,6 +15,7 @@ The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leav
 |---|---|---|
 | mesh | 200x80 | 400x160 |
 | ours | frozen settings | frozen settings |
+| ours without reuse of chemistry, printed next to it | `keep_rate = 0`, `keep_lu = 0`, nothing else changed; same ranks and repeats | - |
 | baseline | `counterFlowFlame2D_GRI_TDAC` | `counterFlowFlame2D` |
 | quoted next to it | plain GRI, 1 run at the baseline's best number of ranks | - |
 | lightly tuned OpenFOAM | the three changes of ADR-0010, one run each at the best number of ranks, then all that helped, with repeats | the same |
@@ -32,7 +33,7 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 
 - A speed-up is only formed from two times on the **same machine**. The best number of ranks is chosen per code and per machine.
 - **host6 gives the headline** (orch, 2026-12-29), because only it has all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out.
-  Fallback: if host6 ends INCOMPLETE, the result is the **lower** of the speed-ups on lab-2 and lab-4, stated as "up to 4 ranks". ADR-0010 needs a sentence for this, because it asks for 1, 2, 4 and 8 ranks.
+  Fallback: if host6 ends INCOMPLETE, the result is the **lower** of the speed-ups on lab-2 and lab-4, stated as "up to 4 ranks". ADR-0010 has the same sentence.
 - On host6 up to 8 ranks run on **package 0** (cores 0-9), one rank per core, the hyperthread siblings left empty.
 - Eight ranks stay off the lab PCs unless a test before the freeze shows that they hold them below the temperature limit. No such test is planned.
 
@@ -71,6 +72,5 @@ Our own runs and the one-reaction case are short next to that. So two to three d
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
-## Open points
-1. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
-2. The sentence in ADR-0010 for the fallback above (PR #226).
+## Open point
+The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
