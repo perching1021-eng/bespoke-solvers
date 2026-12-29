@@ -115,9 +115,9 @@ def settings(card, name, base, other, may_change, must=None):
 
 def solver_of(p, spec, man):
     """Is the timed solver the tested one (ours), or OpenFOAM as shipped? Returns what is wrong."""
-    # With its output off, OpenFOAM does not shorten its last step to end at 0.5 s exactly
+    # With its output off, OpenFOAM does not shorten its last step: it stops at the step nearest to 0.5 s, up to half a step before or after it (Time::run)
     past = (p.get("end_time_s") or 0) - spec["end_time_s"]
-    why = [] if 0 <= past <= (2e-3 * spec["end_time_s"] if p["code"] == "openfoam" else 0) else [f"ran to {p.get('end_time_s')} s, not {spec['end_time_s']}"]
+    why = [] if abs(past) <= (1e-3 * spec["end_time_s"] if p["code"] == "openfoam" else 0) else [f"ran to {p.get('end_time_s')} s, not {spec['end_time_s']}"]
     if p["code"] == "ours":
         want, got = man.get("ours", {}).get("main", {}).get("settings"), p.get("settings")
         frozen = man.get("frozen", {}).get("commit")
@@ -356,6 +356,9 @@ def self_test():
              ("the point without reuse still reuses", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_rate="1"), False),
              ("a run that stopped early", lambda f, m: timed(f, end_time_s=0.4), False),
              ("OpenFOAM's last step ends just past 0.5 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.50008), True),
+             ("OpenFOAM's last step ends just before 0.5 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.49993), True),
+             ("OpenFOAM stops 1 ms early", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.499), False),
+             ("ours ends just before 0.5 s", lambda f, m: timed(f, end_time_s=0.49993), False),
              ("OpenFOAM ran on to 0.6 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.6), False),
              ("a run without its end time", lambda f, m: timed(f).pop("end_time_s"), False),
              ("the same point twice", lambda f, m: f["p"]["points"].append(copy.deepcopy(f["p"]["points"][0])), False),
