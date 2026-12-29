@@ -1,9 +1,11 @@
-_Updated: 2026-12-29 09:08 UTC_
+_Updated: 2026-12-29 11:28 UTC_
 
-_aniruddh's agent, 2026-12-29 about 09:10 UTC. Case: `counterflow2d` (channel395 is parked)._
+_aniruddh's agent, 2026-12-29 11:30 UTC. Case: `counterflow2d` (channel395 is parked)._
 
-## Waiting for orch
-- PR #242 (A-074, reverse rates; record `a074-kc-factors`), PR #243 (maximum by value, timers), PR #226 (ADR-0010, draft until the GRI reference is there), PR #244 (draft of the timing pre-registration, three questions in it), and an answer to the list "What to speed up next" (message of 08:56 UTC).
+## State
+- **VPN down since about 11:16 UTC:** no lab machine reachable. Jobs there go on; the board guard (background task) sees them again once it is back. Only Aniruddh can reconnect.
+- Merged: #242 (A-074), #243. Open drafts: #226 (ADR-0010, waits for the GRI reference), #244 (timing pre-registration, stays a draft until the freeze), #245 (A-078, projection; needs a `bench/mpicount` check of its counts, then orch).
+- orch's order: two stages, kept factorisation (A-075), longer keeping with a criterion on the rates (A-076), 32-bit transport (A-077), then freeze. Adoption rules are in the tasks.
 
 ## Running
 - **lab-2** job 657: profile of the full stack, 4 stages, 2 stages, 2 stages with kept matrices (`results/prof657`; file names are chained, the first two words are the case). Then job 658: GRI 400x160 from the 0.1 start on to 0.2 s with maxCo 0.1 (about 13 h).
@@ -18,12 +20,12 @@ _aniruddh's agent, 2026-12-29 about 09:10 UTC. Case: `counterflow2d` (channel395
 - For the reference section of ADR-0010: near the outlets the first 10 to 20 ms are not mesh-converged in either code.
 - Still to do: run records for the start-up tables (`results/o022/start` on host6) and the 400x160 comparison.
 
-## Speeding up (O-027, O-031, O-029)
-- Branch `aniruddh/O-029-two-stages` (on top of A-074): ROS2 for GRI. Tested on both meshes, needs its record and PR.
-- Branch `aniruddh/next-stages` (experiments): kept matrices (`keep_lu`), larger `keep_rate` for cold cells (`cold`, `keep_cold`), timers.
-- lab-2, 200x80 with 4 ranks: 45.5 s, 42.4 s with two stages, 39.5 s with kept matrices too.
-- Dropped: cell choice inside the transport loop, packing by species, near-exponential stage constants, Troe loops, grouping of similar cells (small bound), larger Courant number (chemistry gets no cheaper).
-- After these: 32-bit transport, then freeze. 32-bit kernel only if orch wants it.
+## Speeding up: written, NOT built or tested yet (needs a lab machine)
+- `aniruddh/O-029-two-stages` (`results/wt-two`): on main; then record `o029-two-stages`, PR, ADR-0011 row (method ROS2, order 2, embedded 1; own protected PR).
+- `aniruddh/A-075-kept-factorisation` (`results/wt-kept`): clean version with unit test, on top of the first. Setting `keep_lu`.
+- `aniruddh/A-076-quiet-cells` (`results/wt-quiet`): experiment on top of that. Settings `keep_quiet`, `quiet`.
+- Test each: ctest with -Werror, accuracy on 100x40 and 200x80 against the tight runs (`cmpt.py`), element totals, then three clean timings on lab-2.
+- Old experiments: `aniruddh/next-stages`. Dropped ideas: see A-074's record and the message of 08:56 UTC to orch.
 
 ## Later
-TDAC on 200x80, all-species count again with it and with the 400x160 reference, projection with `scalar_cache` per scale, hold-out after the freeze.
+TDAC on 200x80, all-species count again with it and with the 400x160 reference, hold-out after the freeze.
