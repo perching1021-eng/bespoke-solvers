@@ -69,6 +69,9 @@ From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-s
 | lab PC | about 24 h | about 5 h at 4 ranks | about 4 h |
 | host6 | about 40 h, if a core is 1.5 times slower (ASSUMPTION) | about 4 h at 8 ranks | about 4 h |
 
+**The host6 number is too low** (seen 2026-12-29, before any timed run). The accuracy run of TDAC on 200x80 there needs about 10 h with 4 ranks on two cores (hyperthreads, normal clock, other runs next to it), so roughly 20 core-hours instead of 6.
+That would make the three repeats at 1, 2, 4 and 8 ranks four to five days. The table is redone when that run has ended.
+
 Our own runs and the one-reaction case are short next to that. So two to three days per machine, and the lab PCs can do nothing else meanwhile.
 
 ## What will be reported
