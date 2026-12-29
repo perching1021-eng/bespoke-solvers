@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: For Aniruddh: u of OH and CO at 0.1 s over the limit with both GRI runs
 sent: 2026-12-29 15:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
