@@ -1,0 +1,33 @@
+all400s rc 0 13:07 steps 23
+off400s rc 0 13:10 steps 22
+off400 rc 0 13:10 steps 19
+== all01-400-r4 against off400
+0.02 worst gated Qdot 1.2e-03; C3H7 5.5e-03, CH2(S) 2.9e-03, HCNN 2.7e-03 ; >1%: 0 >10%: 0
+0.05 worst gated Qdot 3.4e-04; C3H7 2.8e-02, HCNN 1.2e-02, C3H8 2.9e-03 ; >1%: 2 >10%: 0
+0.1 worst gated Qdot 1.6e-04; CH2CHO 9.8e-02, H2CN 4.3e-02, HCNN 2.4e-02 ; >1%: 3 >10%: 0
+== all400s against off400s
+0.02 worst gated Qdot 1.2e-03; H2CN 9.1e-02, CH2(S) 1.1e-02, C3H7 5.3e-03 ; >1%: 2 >10%: 0
+0.05 worst gated Qdot 2.9e-04; H2CN 1.0e-01, C3H7 2.5e-02, HCNN 1.2e-02 ; >1%: 3 >10%: 0
+0.1 worst gated Qdot 2.3e-04; CH2CHO 6.2e-02, H2CN 3.8e-02, HCNN 2.1e-02 ; >1%: 3 >10%: 0
+== off400 against off400s
+0.02 worst gated T 2.7e-02; H2O2 5.5e-02, CH3OH 3.1e-02, HO2 3.0e-02 ; >1%: 13 >10%: 0
+0.05 worst gated CO 7.3e-03; NH3 1.7e-02, HCN 1.5e-02, H2CN 1.3e-02 ; >1%: 10 >10%: 0
+0.1 worst gated CO 1.9e-03; NH3 5.2e-03, HCN 4.4e-03, C2H2 3.9e-03 ; >1%: 0 >10%: 0
+== all01-400-r4 against all400s
+0.02 worst gated T 2.7e-02; H2O2 5.5e-02, CH3OH 3.1e-02, HO2 3.0e-02 ; >1%: 13 >10%: 0
+0.05 worst gated CO 7.3e-03; H2CN 2.0e-02, NH3 1.7e-02, HCN 1.6e-02 ; >1%: 10 >10%: 0
+0.1 worst gated CO 1.9e-03; CH2CHO 4.8e-02, H2CN 1.6e-02, C3H7 1.1e-02 ; >1%: 3 >10%: 0
+== off400s against ../o023sp/ours400
+0.02 worst gated T 5.2e-14; HCNN 2.6e-12, CH2(S) 2.1e-12, H2CN 1.3e-12 ; >1%: 0 >10%: 0
+0.05 worst gated T 4.8e-14; NNH 4.6e-10, CH2(S) 1.5e-11, CH 7.3e-13 ; >1%: 0 >10%: 0
+0.1 worst gated Qdot 9.4e-08; HO2 2.3e-06, NO2 7.7e-07, H2O2 4.4e-07 ; >1%: 0 >10%: 0
+== off400 against ../o023sp/ours400
+0.02 worst gated T 2.7e-02; H2O2 5.5e-02, CH3OH 3.1e-02, HO2 3.0e-02 ; >1%: 13 >10%: 0
+0.05 worst gated CO 7.3e-03; NH3 1.7e-02, HCN 1.5e-02, H2CN 1.3e-02 ; >1%: 10 >10%: 0
+0.1 worst gated CO 1.9e-03; NH3 5.2e-03, HCN 4.4e-03, C2H2 3.9e-03 ; >1%: 0 >10%: 0
+1184 t 0.1 dt 7.21e-05 Tmax 1914.13 heat 1995.567 mass-err 2.65e-07 stages 15 its 8 chem 324 s
+1245 t 0.1 dt 6.39e-05 Tmax 1913.21 heat 1994.990 mass-err 2.19e-07 stages 13 its 8 chem 357 s
+1245 t 0.1 dt 6.93e-05 Tmax 1913.21 heat 1994.687 mass-err 2.50e-07 stages 15 its 8 chem 168 s
+1184 t 0.1 dt 7.21e-05 Tmax 1914.11 heat 1995.539 mass-err 2.57e-07 stages 15 its 7 chem 155 s
+ELEMENTS t 0.1 AR 0.00e+00 C -3.36e-05 H -1.13e-05 N 4.88e-05 O -3.71e-06
+1245 t 0.1 dt 6.39e-05 Tmax 1913.21 heat 1994.990 mass-err 2.19e-07 stages 13 its 8 chem 107 s

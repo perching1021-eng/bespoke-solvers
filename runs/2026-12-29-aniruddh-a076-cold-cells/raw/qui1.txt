@@ -1,0 +1,38 @@
+== qa100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 1.3e-01, CH2CHO 1.0e-01, C3H7 3.1e-02 ; >1%: 10 >10%: 2
+0.2 worst gated OH 2.3e-04; C3H7 6.3e-01, CH2CHO 2.0e-01, HCNN 4.8e-02 ; >1%: 8 >10%: 2
+0.3 worst gated OH 2.6e-04; C3H7 3.3e+00, CH2CHO 2.3e-01, CH 3.5e-02 ; >1%: 7 >10%: 2
+0.5 worst gated Qdot 1.1e-04; C3H7 1.1e+00, CH2CHO 2.1e-01, CH 3.4e-02 ; >1%: 7 >10%: 2
+== qb100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 1.8e-01, CH2CHO 1.0e-01, C3H7 3.1e-02 ; >1%: 10 >10%: 2
+0.2 worst gated OH 2.3e-04; C3H7 5.0e-01, CH2CHO 2.0e-01, HCNN 6.1e-02 ; >1%: 8 >10%: 2
+0.3 worst gated OH 2.3e-04; C3H7 1.9e+00, CH2CHO 3.2e-01, HCNN 3.8e-02 ; >1%: 8 >10%: 2
+0.5 worst gated Qdot 1.1e-04; C3H7 6.9e-01, CH2CHO 2.3e-01, CH 3.3e-02 ; >1%: 7 >10%: 2
+== qc100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 1.4e-01, CH2CHO 1.0e-01, C3H7 3.1e-02 ; >1%: 10 >10%: 2
+0.2 worst gated OH 2.5e-04; C3H7 3.4e-01, CH2CHO 2.0e-01, HCNN 4.9e-02 ; >1%: 8 >10%: 2
+0.3 worst gated OH 2.4e-04; C3H7 9.5e-01, CH2CHO 2.2e-01, HCNN 3.5e-02 ; >1%: 7 >10%: 2
+0.5 worst gated Qdot 1.1e-04; C3H7 1.1e+00, CH2CHO 2.1e-01, CH 3.4e-02 ; >1%: 8 >10%: 2
+== qd100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 3.6e-01, CH2CHO 1.0e-01, C3H7 3.3e-02 ; >1%: 11 >10%: 2
+0.2 worst gated OH 2.7e-04; CH2CHO 2.2e-01, HCNN 1.1e-01, CH 3.5e-02 ; >1%: 8 >10%: 2
+0.3 worst gated OH 2.4e-04; C3H7 1.1e+00, CH2CHO 2.9e-01, HCNN 5.2e-02 ; >1%: 9 >10%: 2
+0.5 worst gated Qdot 1.1e-04; C3H7 9.7e-01, CH2CHO 2.2e-01, HCNN 3.9e-02 ; >1%: 8 >10%: 2
+== qb200 against tight200
+0.1 worst gated CO 2.1e-04; HCNN 8.3e-02, CH2CHO 3.6e-02, CH 2.1e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.4e-04; CH2CHO 7.9e-02, HCNN 1.9e-02, CH 1.9e-02 ; >1%: 5 >10%: 0
+0.3 worst gated CO 2.0e-04; CH2CHO 7.2e-02, C3H7 2.7e-02, CH3O 2.0e-02 ; >1%: 7 >10%: 0
+0.5 worst gated Qdot 1.8e-04; CH2CHO 7.2e-02, C3H7 3.0e-02, C 1.9e-02 ; >1%: 5 >10%: 0
+== qd200 against tight200
+0.1 worst gated CO 2.1e-04; HCNN 1.4e-01, CH2CHO 3.6e-02, CH 2.1e-02 ; >1%: 8 >10%: 1
+0.2 worst gated OH 2.5e-04; CH2CHO 7.8e-02, HCNN 2.9e-02, CH 1.9e-02 ; >1%: 4 >10%: 0
+0.3 worst gated CO 1.9e-04; CH2CHO 6.9e-02, C3H7 3.2e-02, CH 1.8e-02 ; >1%: 5 >10%: 0
+0.5 worst gated Qdot 1.7e-04; CH2CHO 6.7e-02, C3H7 3.6e-02, C 1.9e-02 ; >1%: 5 >10%: 0
+kp3-100 cells integrated 19.2 %; steps per integrated cell 1.93, rejected 0.06 kept matrix 31.6 % C -3.41e-04  N -3.61e-03  
+qa100 cells integrated 15.0 %; steps per integrated cell 2.20, rejected 0.07 kept matrix 25.4 % C -3.41e-04  N -3.61e-03  
+qb100 cells integrated 12.9 %; steps per integrated cell 2.39, rejected 0.08 kept matrix 22.0 % C -3.40e-04  N -3.61e-03  
+qc100 cells integrated 14.2 %; steps per integrated cell 2.26, rejected 0.07 kept matrix 23.9 % C -3.41e-04  N -3.61e-03  
+qd100 cells integrated 11.4 %; steps per integrated cell 2.58, rejected 0.09 kept matrix 18.8 % C -3.39e-04  N -3.61e-03  
+kp3-200 cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.02 kept matrix 45.3 % C -2.10e-04  N -1.74e-03  
+qb200 cells integrated 8.8 %; steps per integrated cell 1.78, rejected 0.03 kept matrix 33.7 % C -2.10e-04  N -1.74e-03  
+qd200 cells integrated 7.5 %; steps per integrated cell 1.92, rejected 0.04 kept matrix 29.0 % C -2.09e-04  N -1.74e-03  

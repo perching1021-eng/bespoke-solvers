@@ -1,0 +1,12 @@
+i1400-k1-0.0017 end 0.0017 cells integrated 76.9 % steps 35 35 t 0.0017 dt 0.000132 Tmax 1405.35 heat 1013.952 mass-err 
+i1200-k1-0.023 end 0.023 cells integrated 83.3 % steps 187 187 t 0.023 dt 0.000136 Tmax 1204.21 heat 54.686 mass-err -2
+i1400-q-0.0017 end 0.0017 cells integrated 76.9 % steps 35 35 t 0.0017 dt 0.000132 Tmax 1405.35 heat 1013.952 mass-err 
+i1400-k1-0.0031 end 0.0031 cells integrated 82.0 % steps 45 45 t 0.0031 dt 0.000134 Tmax 1450.64 heat 11271.983 mass-err
+i1200-q-0.023 end 0.023 cells integrated 83.3 % steps 187 187 t 0.023 dt 0.000136 Tmax 1204.21 heat 54.686 mass-err -2
+i1100-k1-0.12 end 0.12 cells integrated 27.0 % steps 880 880 t 0.12 dt 0.000135 Tmax 1103.39 heat 8.800 mass-err -1.5
+i1400-q-0.0031 end 0.0031 cells integrated 82.0 % steps 45 45 t 0.0031 dt 0.000134 Tmax 1450.64 heat 11271.983 mass-err
+i1200-k1-0.0415 end 0.0415 cells integrated 88.5 % steps 319 319 t 0.0415 dt 0.000137 Tmax 1232.71 heat 483.959 mass-err 
+i1100-q-0.12 end 0.12 cells integrated 27.0 % steps 880 880 t 0.12 dt 0.000135 Tmax 1103.39 heat 8.800 mass-err -1.5
+i1200-q-0.0415 end 0.0415 cells integrated 88.5 % steps 319 319 t 0.0415 dt 0.000137 Tmax 1232.71 heat 483.959 mass-err 
+i1100-k1-0.2155 end 0.2155 cells integrated 32.7 % steps 1562 1562 t 0.2155 dt 0.000136 Tmax 1123.02 heat 69.528 mass-err 
+i1100-q-0.2155 end 0.2155 cells integrated 32.7 % steps 1562 1562 t 0.2155 dt 0.000136 Tmax 1123.02 heat 69.528 mass-err 

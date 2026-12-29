@@ -1,0 +1,11 @@
+air 1200 K: lights at 29.872 ms, change +3.6e-05 with 30.9 % of the cells integrated
+air 1250 K: lights at 16.724 ms, change -5.5e-07 with 32.3 % of the cells integrated
+air 1300 K: lights at 9.971 ms, change -1.5e-04 with 28.0 % of the cells integrated
+air 1400 K: lights at 4.123 ms, change -1.7e-05 with 23.6 % of the cells integrated
+
+real	1m40.636s
+user	6m6.026s
+sys	0m0.576s
+exit 0
+air 1300 K: lights at 9.971 ms, change +2.4e-02 with 10.5 % of the cells integrated  TOO LARGE
+exit 1
