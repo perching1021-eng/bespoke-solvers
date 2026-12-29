@@ -15,7 +15,7 @@ The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leav
 |---|---|---|
 | mesh | 200x80 | 400x160 |
 | ours | frozen settings | frozen settings |
-| ours without reuse of chemistry, printed next to it | `keep_rate = 0`, `keep_lu = 0`, nothing else changed; same ranks and repeats | - |
+| ours without reuse of chemistry, printed next to it | `keep_rate = 0`, nothing else changed; same ranks and repeats | - |
 | baseline | `counterFlowFlame2D_GRI_TDAC` | `counterFlowFlame2D` |
 | quoted next to it | plain GRI, 1 run at the baseline's best number of ranks | - |
 | lightly tuned OpenFOAM | the three changes of ADR-0010, one run each at the best number of ranks, then all that helped, with repeats | the same |
