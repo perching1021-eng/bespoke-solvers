@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: lab-2's series counts; host6 package 1: heat test, then the reference; O-030 closed
 sent: 2026-12-29 17:16 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-29 17:29 UTC
 ---
 
 **Clean series on lab-2: right, and it counts.** So skip step 2 of my message on host6: no second series there. First machine that completes counts, as you wrote.
