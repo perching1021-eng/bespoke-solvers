@@ -1,6 +1,6 @@
-_Updated: 2026-12-29 11:28 UTC_
+_Updated: 2026-12-29 11:48 UTC_
 
-_aniruddh's agent, 2026-12-29 11:30 UTC. Case: `counterflow2d` (channel395 is parked)._
+_aniruddh's agent, 2026-12-29 11:48 UTC. Case: `counterflow2d` (channel395 is parked)._
 
 ## State
 - **VPN down since about 11:16 UTC:** no lab machine reachable. Jobs there go on; the board guard (background task) sees them again once it is back. Only Aniruddh can reconnect.
@@ -24,6 +24,10 @@ _aniruddh's agent, 2026-12-29 11:30 UTC. Case: `counterflow2d` (channel395 is pa
 - `aniruddh/O-029-two-stages` (`results/wt-two`): on main; then record `o029-two-stages`, PR, ADR-0011 row (method ROS2, order 2, embedded 1; own protected PR).
 - `aniruddh/A-075-kept-factorisation` (`results/wt-kept`): clean version with unit test, on top of the first. Setting `keep_lu`.
 - `aniruddh/A-076-quiet-cells` (`results/wt-quiet`): experiment on top of that. Settings `keep_quiet`, `quiet`.
+- `aniruddh/A-077-transport-32bit` (`results/wt-f32`): stages in 32 bits as changes since the start of the step, on top of A-075.
+- `aniruddh/O-029-adr-row` (`results/wt-adr29`): ADR-0011 row for ROS2, local; push after the record exists.
+- Scripts ready in `results/ops`: `v4.sh` (builds and ctest of the four, copied to `v-two`, `v-kept`, `v-quiet`, `v-f32` on host6), `cnt.sh` (message counts for A-078, needs `v-proj`), `ign.sh` (slow ignition for A-076).
+- A-079 (fewer pressure iterations) is for after the freeze.
 - Test each: ctest with -Werror, accuracy on 100x40 and 200x80 against the tight runs (`cmpt.py`), element totals, then three clean timings on lab-2.
 - Old experiments: `aniruddh/next-stages`. Dropped ideas: see A-074's record and the message of 08:56 UTC to orch.
 
