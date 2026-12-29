@@ -12,7 +12,7 @@ The manifest is JSON; paths are relative to it:
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
              order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
-             pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
+             pre_burn_s, output_off, load_before: [...], throttled_ms: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
              without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
              discarded: [{seconds, started, why}] are the runs that don't count; all are printed
@@ -180,6 +180,8 @@ def performance(card, spec, man, data, keeps, ranks=None):
                 why.append(f"{len(pts)} points for the same case: put every repeat in one")
             card.gate("performance", FAIL if why else PASS, f"{code} {kind} on {n} ranks: " + "; ".join(why))
             card.p(f"    {code:9s} {kind:14s} {n} ranks: median {med:10.2f} s, spread {spread:4.1f} %, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
+            hot = pts[0]["conditions"].get("throttled_ms") or [None] * len(pts[0]["seconds"])
+            card.p("      " + ", ".join(f"{x:.2f} s ({'throttling not known' if h is None else f'throttled {h} ms'})" for x, h in zip(pts[0]["seconds"], hot)))
             if med < best.get((code, kind), (1e99, 0))[0]:
                 best[code, kind] = (med, n)
     for p in data["points"]:
@@ -365,7 +367,9 @@ def self_test():
     said = [l for l in run(fallback, card=True).lines if "times faster" in l]
     void = {"seconds": 41.5, "started": "2026-12-31T10:00Z", "why": "others used 0.30 threads on package 0 (limit 0.2)"}
     out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)
-    lower = [("a run that does not count is printed and changes nothing", (any("does not count: 41.50 s, started 2026-12-31T10:00Z: others used 0.30" in l for l in out.lines), out.reasons), (True, [])),
+    heat = run(lambda f, m: timed(f)["conditions"].update(throttled_ms=[0, 3, 0, 0, 0]), card=True)
+    lower = [("the throttle time is printed next to each run", any("50.00 s (throttled 0 ms), 50.00 s (throttled 3 ms)" in l for l in heat.lines), True),
+             ("a run that does not count is printed and changes nothing", (any("does not count: 41.50 s, started 2026-12-31T10:00Z: others used 0.30" in l for l in out.lines), out.reasons), (True, [])),
              ("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
     bad += [f"{n}: {got}" for n, got, right in lower if got != right]
     cases += lower
