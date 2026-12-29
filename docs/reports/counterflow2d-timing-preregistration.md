@@ -74,6 +74,21 @@ That would make the three repeats at 1, 2, 4 and 8 ranks four to five days. The 
 
 Our own runs and the one-reaction case are short next to that. So two to three days per machine, and the lab PCs can do nothing else meanwhile.
 
+### What one rank of TDAC on 200x80 costs, and what we would lose without it
+Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; the plan above stands until orch or Aniruddh changes it.** Hours are estimates: 20 h for one run on one core (see above), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
+
+| 1 rank of TDAC | hours for that point | all of TDAC on host6 | what is lost |
+|---|---|---|---|
+| three runs (plan) | 60 h | about 127 h | nothing |
+| one run, marked "single run" | 20 h | about 87 h | the spread of that point. OpenFOAM's strong scaling is then quoted against a single run, without an error estimate |
+| left out | 0 h | about 67 h | OpenFOAM's strong scaling from one rank (it would start at 2), the core-hours on one core, and the proof that 1 rank is not its fastest |
+
+- **The headline does not need this point** as long as one rank is not OpenFOAM's fastest. It compares each code at its best number of ranks. A run of 20 h that would have to beat one of about 4 h cannot change it.
+- "Best of 1, 2, 4 and 8" would no longer be literally true if it is left out. With one run it stays true.
+- Our own runs are short and keep all repeats at all ranks. So the speed-up at equal ranks could still be shown at 1 rank with a single run of TDAC, marked as such, and not at all if the point is left out.
+- Either change needs an edit of ADR-0010 (section 7, repeats) and of the scorer, which now asks for three runs at every rank count. It must be made before the first timed run.
+- Recommendation: one run, marked. It saves about 40 h and costs only an error estimate on a number that is not the headline.
+
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
