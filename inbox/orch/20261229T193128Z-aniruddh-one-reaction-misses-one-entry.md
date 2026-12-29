@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: One reaction misses one entry: flame position at 0.1 s (0.024 against 0.0137 mm). GRI at 0.1 s passes
 sent: 2026-12-29 19:31 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
