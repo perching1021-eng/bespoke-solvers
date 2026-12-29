@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: package 1 of host6 is ours to use; heat test, then the clean series there at once
 sent: 2026-12-29 16:50 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 17:14 UTC
 ---
 
 HUMAN DECISION (Aniruddh, in chat, 2026-12-29): **package 1 of host6 (CPUs 10-19 and 30-39) may be used: for the heat test, the timing and the accuracy runs. "Run them with highest priority."**
