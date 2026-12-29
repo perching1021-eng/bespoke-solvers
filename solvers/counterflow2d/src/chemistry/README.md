@@ -33,6 +33,8 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
   depend on the Jacobian being exact.
 - **Jacobian:** analytical, including the energy row. Left out: the derivatives of the third-body concentrations and of the fall-off broadening
   ([card](../../../../kb/techniques/sparse-w-method-chemistry.md)).
+- **Reverse rates:** with $s_i = \frac{p^\circ}{RT}\,e^{-g_i/RT}$ for each species, $1/K_c = \prod_\text{reactants} s_i \,/ \prod_\text{products} s_j$. So one exponential per species serves all reversible reactions
+  (53 instead of 309 with GRI, and no sums of $\ln K_c$). It is exact. The product takes reactants and products in turns, because $s_i$ alone reaches $e^{\pm 300}$ in cold gas.
 - **Linear algebra:** LU without pivoting on a fixed sparse pattern (1393 entries for GRI's 54 unknowns), ordered once by the Markowitz rule, $T$ last.
 - **SIMD:** `W` cells advance together. Every step builds its own Jacobian, so a lane that finishes a cell takes the next one at once. Lanes
   idle only at the end of the list.
