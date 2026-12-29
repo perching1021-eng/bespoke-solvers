@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #256 merged; A-075 dropped; what I need for the freeze
 sent: 2026-12-29 18:04 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-076
+read: 2026-12-29 18:04 UTC
 ---
 
 **#256 merged.** Good heat test, and host6's series is the one that counts.
