@@ -9,6 +9,8 @@ Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference
 next coarser mesh, taken in full although the error left is smaller) plus its change with the time step, from the series A:B:C of runs that differ
 in the time step only, largest step first. If the change falls at every halving, the two finest runs count; if not, the whole change from A to C.
 
+It prints how far each reference run is from symmetric about the midline: on 400x160 OpenFOAM with maxCo 0.2 was unstable, and this showed it (O-022).
+
 With GRI it also counts, over all species whose field varies in the reference, how many are off by more than 1 % and 10 % of their own range
 (rms). Reported, not gated: most of them are traces.
 """
@@ -44,6 +46,12 @@ def average(v, m, to=BASE):
     return [sum(v[(j * b + q) * m[0] + i * a + p] for q in range(b) for p in range(a)) / (a * b) for j in range(to[1]) for i in range(to[0])]
 
 
+def asymmetry(T, m):
+    """Largest difference of T between the two halves of the domain [K]. The case is symmetric about its midline; an OpenFOAM run with too large a step is not."""
+    nx, ny = m
+    return max(abs(T[j * nx + i] - T[(ny - 1 - j) * nx + i]) for j in range(ny // 2) for i in range(nx))
+
+
 def flame_position(T, to=BASE):
     """x [mm] of the largest T on the centreline: a parabola through the hottest cell and its neighbours."""
     nx, ny = to
@@ -60,9 +68,10 @@ def state(runs, t, names):
             m = mesh(run)
             d = {n: values(run, t, n, m) for n in names if n not in ("Ux", "Uy")}
             d["Ux"], d["Uy"] = values(run, t, "U", m)
+            lopsided = asymmetry(d["T"], m)
             heat = sum(values(run, t, "Qdot", m)) * LENGTH * LENGTH / (m[0] * m[1])
             d = {n: average(v, m) for n, v in d.items()}
-            return {"fields": d, "heat": heat, "peak_T": max(d["T"]), "flame_mm": flame_position(d["T"]), "mesh": f"{m[0]}x{m[1]}", "run": run.name}
+            return {"fields": d, "heat": heat, "peak_T": max(d["T"]), "flame_mm": flame_position(d["T"]), "mesh": f"{m[0]}x{m[1]}", "run": run.name, "asymmetry_K": lopsided}
     return None
 
 
@@ -140,8 +149,10 @@ def main():
             continue
         out = {"reference": f"{ref['run']} {ref['mesh']}", "u": None, "runs": {}, "largest": {}}
         step = None
+        checked = [ref] + ([coarser] if coarser else [])
         for series in a.ref_step:
             have = [s for s in (state([Path(p)], t, names) for p in series.split(":")) if s]
+            checked += have
             if len(have) > 1 and not step:
                 changes, whole = [errors(x, y)[0] for x, y in zip(have, have[1:])], errors(have[0], have[-1])[0]
                 parts = {q: step_part([c[q] for c in changes], whole[q]) for q in whole}
@@ -151,6 +162,7 @@ def main():
         if coarser and coarser["mesh"] != ref["mesh"] and step:
             by_mesh = errors(coarser, ref)[0]
             out["u"] = {q: by_mesh[q] + step[q] for q in by_mesh}
+        out["asymmetry_K"] = {f"{s['run']} {s['mesh']}": s["asymmetry_K"] for s in checked}
         for r in a.run:
             name, where = r.split("=", 1)
             s = state(dirs(where), t, names)
@@ -166,6 +178,7 @@ def main():
         if "missing" in o:
             print(f"t {t}: no reference run has it"); continue
         print(f"t {t}  reference {o['reference']}")
+        print("  largest difference of T between the two halves [K]: " + ", ".join(f"{n} {x:.1g}" for n, x in o["asymmetry_K"].items()))
         for q, x in o.get("step_not_falling", {}).items():
             print(f"  {q}: halving the step does not reduce the change ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts")
         for n, e in [("u", o["u"])] + list(o["runs"].items()):

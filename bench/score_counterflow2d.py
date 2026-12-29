@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
-from accuracy import species, species_line, step_part
+from accuracy import asymmetry, species, species_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 
 
@@ -58,6 +58,8 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             continue
         if o["mesh"]["ours"] != mesh:
             card.gate(name, FAIL, f"t {t}: our run is on {o['mesh']['ours']}, the spec wants {mesh}")
+        if o.get("asymmetry_K"):
+            card.p("    reference runs, largest difference of T between the two halves [K], not gated: " + ", ".join(f"{n} {x:.1g}" for n, x in o["asymmetry_K"].items()))
         for q, x in o.get("step_not_falling", {}).items():
             card.p(f"    {q}: the reference's change does not fall when its step is halved ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts in u")
         bad = []
@@ -330,7 +332,8 @@ def self_test():
         x, y = species(Path(d) / "run", Path(d) / "ref", "0.1"), species(Path(d) / "less", Path(d) / "ref", "0.1")
     counts = [("species: errors of 2 %, 29 % and, in the inert, 1.3 % of the range", (x["over_1pct"], x["over_10pct"], x["of"], x["absent"]), (3, 1, 4, [])),
               ("species: the inert carries the others' error", round(x["errors"]["N2"], 4), 0.0133),
-              ("species: two fields a run does not write are named", y["absent"], ["C", "N2"])]
+              ("species: two fields a run does not write are named", y["absent"], ["C", "N2"]),
+              ("asymmetry: 3 K between a cell and its mirror image", asymmetry([300.0, 400, 500, 600, 503, 600, 300, 400], (2, 4)), 3.0)]
     bad += [f"{n}: {got}" for n, got, right in counts if got != right]
     cases += counts
     print(f"self-test: {len(cases) - len(bad)} of {len(cases)} cases right" + "".join(f"\n  wrong: {n}" for n in bad))
