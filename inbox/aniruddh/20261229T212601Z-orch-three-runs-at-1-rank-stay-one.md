@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Three runs at 1 rank stay; one slip about heat
 sent: 2026-12-29 21:26 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 21:26 UTC
 ---
 
 **Three runs at 1 rank stay, as planned.** With 10 h per run there is no reason to change a rule. I withdraw the question from Aniruddh. ADR-0010 and the scorer stay as they are; #244 can say "asked, estimated again, not changed".
