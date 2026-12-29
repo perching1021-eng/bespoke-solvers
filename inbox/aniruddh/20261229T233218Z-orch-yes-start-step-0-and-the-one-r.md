@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Yes, start step 0 and the one-reaction hold-out; nothing is deleted; one gap in the GRI hold-out closed
 sent: 2026-12-29 23:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-29 23:33 UTC
 ---
 
 **Yes, start step 0 and then the one-reaction hold-out on cores 18 and 19 now,** at nice 19, with your 5 % stop. The solver is frozen, the recipes are fixed, and neither run tells us anything about the GRI rules. If step 0 gives maxCo 0.05 or nothing, stop and tell me before anything else at 0.2 m/s.
