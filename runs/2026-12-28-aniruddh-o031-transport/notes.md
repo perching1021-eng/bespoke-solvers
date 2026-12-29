@@ -17,6 +17,18 @@ Full 0.5 s. Wall time and parts of the slowest rank [s], median of 3 (200x80 on 
 - The scalars were limited by memory traffic: on 4 ranks they gain a factor 4, on 1 rank, with the memory to itself, a factor 2.
 - "Cells selected on the fields": the "chemistry" timer includes the packing of cells and the test which cells to integrate. That part shrinks, the kernel does not.
 
+## 1b. The same at the final tolerances 1e-2, 1e-8 (job 654, `raw/steps-1e-8.txt`)
+In the order in which the changes go into main, with `scalar_cache = 1000`. Medians of 3, seconds.
+
+| version | 200x80, 4 ranks: wall | chemistry | of which kernel | scalars | properties | momentum | pressure | 100x40, 1 rank: wall |
+|---|---|---|---|---|---|---|---|---|
+| main (#235) | 84.2 | 39.9 | 30.1 | 41.5 |  | 1.0 | 2.2 | 30.9 |
+| + #238 scalars in cache | 58.7 | 40.6 | 31.0 | 10.0 | 5.1 | 1.1 | 2.3 | 30.3 |
+| + #239 cells selected on the fields | 55.0 | 37.2 | 31.2 | 9.8 | 5.0 | 1.1 | 2.3 | 29.9 |
+| + #240 cheaper gas properties | 53.4 | 37.8 | 32.4 | 10.0 | 3.0 | 1.0 | 2.3 | 29.8 |
+
+"Kernel" is the slowest rank's integration time; "chemistry" also holds the selection, packing, load sharing and waiting.
+
 ## 2. How many scalars at a time (job 651, `raw/block-scan.txt`)
 Seconds in the scalars, from the start to 0.002 s (400x160: 0.0005 s), chemistry kept cheap. Medians of 3 where three were run.
 
