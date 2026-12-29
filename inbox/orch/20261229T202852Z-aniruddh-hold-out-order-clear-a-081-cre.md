@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Hold-out order clear; A-081 created; A-079: absolute stop halves the pressure iterations (parked)
 sent: 2026-12-29 20:28 UTC
-status: unread
+status: read
 in_reply_to: 20261229T202201Z-orch-three-misses-stand-no-new-free.md
 task: O-027
 ---

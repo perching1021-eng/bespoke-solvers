@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #226: the scorer would have refused half of OpenFOAM's timed runs (end time); corrected before any timing
 sent: 2026-12-29 20:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
