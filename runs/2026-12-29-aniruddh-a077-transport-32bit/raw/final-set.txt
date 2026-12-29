@@ -1,0 +1,42 @@
+v-cold build 0
+v-all build 0
+../v-cold/ct.log:100% tests passed out of 3
+../v-all/ct.log:100% tests passed out of 3
+== cold100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 1.8e-01, CH2CHO 1.0e-01, C3H7 3.4e-02 ; >1%: 11 >10%: 2
+0.2 worst gated OH 2.5e-04; CH2CHO 3.3e-01, HCNN 6.3e-02, CH 3.5e-02 ; >1%: 8 >10%: 1
+0.3 worst gated OH 2.3e-04; CH2CHO 3.7e-01, HCNN 4.8e-02, CH 3.5e-02 ; >1%: 9 >10%: 1
+0.5 worst gated Qdot 1.1e-04; CH2CHO 3.8e-01, HCNN 4.5e-02, CH 3.4e-02 ; >1%: 9 >10%: 1
+== fin100 against tight100
+0.1 worst gated Qdot 2.2e-04; HCNN 2.8e-01, CH2CHO 1.0e-01, C3H7 3.4e-02 ; >1%: 11 >10%: 2
+0.2 worst gated OH 2.4e-04; CH2CHO 2.8e-01, HCNN 9.9e-02, CH 3.5e-02 ; >1%: 7 >10%: 1
+0.3 worst gated OH 2.2e-04; CH2CHO 3.4e-01, HCNN 7.1e-02, CH 3.5e-02 ; >1%: 9 >10%: 1
+0.5 worst gated Qdot 1.2e-04; CH2CHO 3.7e-01, HCNN 6.5e-02, CH 3.4e-02 ; >1%: 9 >10%: 1
+== cold200 against tight200
+0.1 worst gated CO 2.0e-04; HCNN 1.3e-01, CH2CHO 3.6e-02, CH 2.1e-02 ; >1%: 8 >10%: 1
+0.2 worst gated OH 2.5e-04; CH2CHO 1.3e-01, HCNN 2.9e-02, CH 1.9e-02 ; >1%: 4 >10%: 1
+0.3 worst gated CO 2.0e-04; CH2CHO 1.0e-01, HCNN 1.9e-02, CH 1.8e-02 ; >1%: 5 >10%: 1
+0.5 worst gated Qdot 1.7e-04; CH2CHO 1.1e-01, C 1.9e-02, CH 1.8e-02 ; >1%: 4 >10%: 1
+== fin200 against tight200
+0.1 worst gated CO 2.0e-04; HCNN 1.2e-01, CH2CHO 3.6e-02, CH 2.1e-02 ; >1%: 8 >10%: 1
+0.2 worst gated OH 2.5e-04; CH2CHO 1.0e-01, HCNN 2.8e-02, CH 1.9e-02 ; >1%: 4 >10%: 1
+0.3 worst gated CO 2.0e-04; CH2CHO 1.1e-01, HCNN 1.9e-02, CH 1.8e-02 ; >1%: 4 >10%: 1
+0.5 worst gated Qdot 1.7e-04; CH2CHO 1.2e-01, C 1.9e-02, CH 1.8e-02 ; >1%: 4 >10%: 1
+== fin200-r4 against tight200
+0.1 worst gated CO 1.9e-04; HCNN 1.4e-01, CH2CHO 3.6e-02, CH 2.1e-02 ; >1%: 8 >10%: 1
+0.2 worst gated OH 2.6e-04; CH2CHO 8.8e-02, HCNN 3.0e-02, CH 1.9e-02 ; >1%: 4 >10%: 0
+0.3 worst gated CO 2.0e-04; CH2CHO 7.4e-02, HCNN 2.0e-02, CH 1.9e-02 ; >1%: 5 >10%: 0
+0.5 worst gated Qdot 1.7e-04; CH2CHO 7.9e-02, C 1.9e-02, HCNN 1.9e-02 ; >1%: 4 >10%: 0
+cold100 cells integrated 12.0 % e mass of the gas: AR 0.00e+00 at 0 s; C -3.39e-04 at 0.009895 s; H -1.14e-04 at 0.009895 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s;
+fin100 cells integrated 12.0 % e mass of the gas: AR 0.00e+00 at 0 s; C -3.39e-04 at 0.009895 s; H -1.14e-04 at 0.009895 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s;
+cold200 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.002032 s; H -7.02e-05 at 0.002032 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s;
+fin200 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.002032 s; H -7.02e-05 at 0.002032 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s;
+fin200-r4 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s;
+1400 k0 0.004123 +0.00e+00
+1400 all 0.004123 -1.66e-05
+1300 k0 0.009971 +0.00e+00
+1300 all 0.009969 -1.55e-04
+1250 k0 0.016724 +0.00e+00
+1250 all 0.016724 -5.48e-07
+1200 k0 0.029872 +0.00e+00
+1200 all 0.029873 +3.59e-05
