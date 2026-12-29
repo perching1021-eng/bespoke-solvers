@@ -16,7 +16,7 @@ The case is laminar and has no DNS or experiment, so the truth is the solution o
 
 ## Decision
 **1. What is timed.** The full 0.5 s from the tutorial's initial state, wall time from the first to the last step. Set-up and output are left out for both codes. No extrapolation from part of a run.
-With its output off, OpenFOAM does not shorten its last step. It stops at the step nearest to 0.5 s, up to half a step before or after it (`Time::run`: 0.50008 s in one trial). The scorer accepts 0.1 % either way; half a step is about 0.03 %, and a run that stops early flatters OpenFOAM. Ours ends at 0.5 s exactly.
+With its output off, OpenFOAM does not shorten its last step. It stops at the step nearest to 0.5 s, up to half a step before or after it (`Time::run`: 0.50008 s in one trial). The scorer accepts 0.1 % either way; half a step is 0.05 % at most (steps up to 5e-4 s on 100x40, measured by orch), and a run that stops early flatters OpenFOAM. Ours ends at 0.5 s exactly.
 (Corrected on 2026-12-29, before any timed run: the first version said "never before it" and would have refused about half of OpenFOAM's runs.)
 
 **2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.1, 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
