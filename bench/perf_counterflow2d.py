@@ -12,6 +12,7 @@ Every condition in perf.json is measured or read back, not declared:
   seconds      first to last step. Ours: the solver's own wall time without output. OpenFOAM: from its first "Time =" line to its last "ExecutionTime" line, by this script's clock
   load_before  busy cores over 5 s while nothing of ours runs, before the pre-burn. (The load average would still show our own last run.)
   aslr_off     read from /proc/self/personality under the same launcher
+  throttled_ms how long the processor throttled during each run that counts (null: the machine does not say)
   output_off   no snapshot directory exists after the run
   changes      OpenFOAM's entries that differ from the shipped tutorial, found by comparing the dictionaries
   commit, settings   printed by our solver
@@ -250,8 +251,10 @@ def measure(plan, out, between):
             burnt = round(time.monotonic() - t0)
             heat, start = throttled(plan["cpus"][:p["ranks"]]), time.time()
             sec, facts, quiet = (ours if p["code"] == "ours" else openfoam)(plan, p, out, tag)
-            why = why_void(plan, start, time.time(), (heat, throttled(plan["cpus"][:p["ranks"]])))
-            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "discarded": [], "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": []}})
+            heat = heat, throttled(plan["cpus"][:p["ranks"]])
+            why = why_void(plan, start, time.time(), heat)
+            ms = None if None in heat else heat[1] - heat[0]
+            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "discarded": [], "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": [], "throttled_ms": []}})
             if any(q[a] != b for a, b in facts.items()):
                 sys.exit(f"{tag}: this repeat did not run the same thing as the first one")
             c = q["conditions"]
@@ -260,17 +263,17 @@ def measure(plan, out, between):
                 queue.append(i)
             else:
                 q["seconds"].append(round(sec, 3))
-                c["load_before"].append(load); c["output_off"] &= quiet
+                c["load_before"].append(load); c["throttled_ms"].append(ms); c["output_off"] &= quiet
                 if abs(burnt - burn) > 2:
                     c["pre_burn_s"] = burnt               # the burner stopped early or hung: the scorer will refuse the point
             (out / "perf.json").write_text(json.dumps({"machine": plan["machine"], "points": list(points.values())}, indent=1))
-            print(f"{tag}: {sec:.2f} s, load before {load}" + (f"; does not count: {why}" if why else ""), flush=True)
+            print(f"{tag}: {sec:.2f} s, load before {load}, throttled {ms} ms" + (f"; does not count: {why}" if why else ""), flush=True)
 
 
 def test_measure():
     """The order of the runs and what becomes of those that don't count, with made-up runs."""
-    global ours, openfoam, burner, busy_cores, why_void
-    real, order = (ours, openfoam, burner, busy_cores, why_void), []
+    global ours, openfoam, burner, busy_cores, why_void, throttled
+    real, order = (ours, openfoam, burner, busy_cores, why_void, throttled), []
     def fake(plan, p, out, tag):
         order.append(tag[:2] + tag[tag.rindex("-"):])
         return float(len(order)), {"mesh": "m"}, True
@@ -278,6 +281,7 @@ def test_measure():
     try:
         ours = openfoam = fake
         burner, busy_cores = (lambda cmd, s: None), (lambda: 0.1)
+        throttled = lambda cpus: 10 * len(order)          # each run throttles for 10 ms
         why_void = lambda *a: voids.get(len(order), "")
         plan = {"machine": "x", "cpus": [0], "pre_burn_s": 0, "solver": "s", "args": [], "points": [{"code": "ours", "variant": "v", "ranks": 1, "repeats": 2}, {"code": "openfoam", "variant": "w", "ranks": 1, "repeats": 2}]}
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
@@ -290,10 +294,11 @@ def test_measure():
             measure(plan, Path(d), None)
             c = json.loads((Path(d) / "perf.json").read_text())["points"][0]
     finally:
-        ours, openfoam, burner, busy_cores, why_void = real
+        ours, openfoam, burner, busy_cores, why_void, throttled = real
     return [n for n, got, right in [
         ("a void run is repeated at the end of its round", first, ["00-0", "01-0", "01-1", "00-1", "01-2", "00-2", "01-3"]),
         ("only the runs that count are timed", (a["seconds"], b["seconds"]), ([1.0, 6.0], [3.0, 7.0])),
+        ("the throttle time of each run that counts", a["conditions"]["throttled_ms"], [10, 10]),
         ("void runs are listed", ([x["seconds"] for x in a["discarded"]], [x["why"] for x in b["discarded"]]), ([4.0], ["a", "c"])),
         ("at most three times the planned runs", (len(order), c["seconds"], len(c["discarded"])), (12, [], 6)),
         ("throttling voids a run above 0.1 % of it; no news does not", [why_void({}, 0, 100, h) for h in ((5, 205), (5, 105), (5, 5), (None, None))], ["the processor throttled for 0.20 % of the run (limit 0.1 %)", "", "", ""])] if got != right]
