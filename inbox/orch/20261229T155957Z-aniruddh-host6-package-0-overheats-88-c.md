@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: host6: package 0 overheats (88 C with one rank) and throttles; may I use package 1?
 sent: 2026-12-29 15:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

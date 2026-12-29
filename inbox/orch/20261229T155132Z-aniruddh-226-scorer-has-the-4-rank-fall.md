@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #226: scorer has the 4-rank fallback; #244 lists the run without reuse
 sent: 2026-12-29 15:51 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
