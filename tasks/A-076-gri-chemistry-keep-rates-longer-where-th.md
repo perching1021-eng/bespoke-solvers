@@ -1,0 +1,20 @@
+---
+id: A-076
+title: GRI chemistry: keep rates longer where the chemistry changes little
+status: open
+owner: 
+phase: 2d
+module: solvers/counterflow2d/src/flow
+depends: []
+created: 2026-12-29 by aniruddh
+updated: 2026-12-29
+---
+
+**Goal.** Let cells whose chemistry changes little keep their rates longer than one tolerance of change.
+**First try, without a temperature in the rule:** let c = the cell's chemical change per flow step in tolerances (largest over the species, from its last mean rate). Keeping the rate while the state moves by m tolerances makes an error that goes with c*m. So allow m up to k/c, at least keep_rate and at most a cap.
+**Adoption rule, written before measuring:** at least 5 % off the whole run on 200x80 with 4 ranks, medians of three clean runs; and the slow-ignition test (a cell or a flame with a long delay) must not get worse than with keep_rate alone by more than 1e-3.
+If only the temperature works (cells below 800 K, exploratory: 13 to 20 % fewer steps on 100x40), it needs the slow-ignition test, and then orch decides on the numbers.
+**Conditions for all of the set** (orch, 2026-12-29): errors against our own tight run on 100x40 and 200x80. The largest change of a gated quantity stays below 1e-3 for the whole set of shortcuts together (two stages, kept factorisation, longer keeping, 32-bit transport), not only for this one alone. Show the all-species count; it must not get worse than the TDAC tutorial. The hold-out stays untouched. One PR.
+
+## Notes log
+- 2026-12-29 11:18 UTC aniruddh: created
