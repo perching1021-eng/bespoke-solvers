@@ -7,12 +7,12 @@
 The manifest is JSON; paths are relative to it:
   variant    "one-reaction" or "gri"
   accuracy   {main, holdout, finer}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
-             baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With rates reused (keep_rate > 0), main and holdout also hold "ours-keep_rate-0"
+             baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate or keep_lu > 0), main and holdout also hold "ours-no-reuse"
   ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error} of our three runs
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
              order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
-             pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "keep_rate-0" for ours
+             pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
              without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
 """
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
 from accuracy import asymmetry, species, species_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
+REUSE = ("keep_rate", "keep_lu")              # both 0: every cell integrated every step, with its own matrix (keep_cold only acts on keep_rate)
 
 
 class Card:
@@ -121,10 +122,10 @@ def solver_of(p, spec, man):
             why.append(f"commit {p.get('commit')} is not the frozen one")
         if not want or not got:
             return why + ["settings missing"]
-        free = spec["timed_run_may_differ"] + (["keep_rate"] if p["variant"] == "keep_rate-0" else [])
+        free = spec["timed_run_may_differ"] + (list(REUSE) if p["variant"] == "no-reuse" else [])
         why += [f"{k} is {got.get(k)}, the scored run has {want.get(k)}" for k in sorted(want.keys() | got.keys()) if want.get(k) != got.get(k) and k not in free]
-        if p["variant"] == "keep_rate-0" and float(got.get("keep_rate", "nan")) != 0:
-            why.append("keep_rate is not 0")
+        if p["variant"] == "no-reuse":
+            why += [f"{k} is not 0" for k in REUSE if float(got.get(k, "nan")) != 0]
     else:
         if p.get("version") != "v2606":
             why.append(f"OpenFOAM {p.get('version')}, not v2606")
@@ -158,7 +159,7 @@ def performance(card, spec, man, data, keeps):
     perf, v = spec["performance"], spec["variants"][variant]
     card.p(f"  machine {data.get('machine', '?')}")
     best = {}
-    for code, kind, gated in [("openfoam", v["baseline"], True), ("ours", "headline", True), ("ours", "keep_rate-0", keeps)]:
+    for code, kind, gated in [("openfoam", v["baseline"], True), ("ours", "headline", True), ("ours", "no-reuse", keeps)]:
         for n in perf["ranks"]:
             pts = [p for p in data["points"] if (p["code"], p["variant"], p["mesh"], p["ranks"]) == (code, kind, v["headline_mesh"], n)]
             if not pts:
@@ -174,7 +175,7 @@ def performance(card, spec, man, data, keeps):
             if med < best.get((code, kind), (1e99, 0))[0]:
                 best[code, kind] = (med, n)
     for p in data["points"]:
-        if p["variant"] not in (v["baseline"], "headline", "keep_rate-0") or p["mesh"] != v["headline_mesh"]:
+        if p["variant"] not in (v["baseline"], "headline", "no-reuse") or p["mesh"] != v["headline_mesh"]:
             card.p(f"    {p['code']:9s} {p['variant']:14s} {p['ranks']} ranks: median {statistics.median(p['seconds']):10.2f} s on {p['mesh']}  (reported only)")
     return best
 
@@ -208,13 +209,14 @@ def score(spec, man, base):
     m, f = main.get("max_mass_error"), ours.get("finer", {}).get("max_mass_error")
     card.gate("mass", INC if m is None or f is None else PASS if m < spec["max_mass_error"] and f < m else FAIL, f"largest mass error {m} (limit {spec['max_mass_error']}), {f} on the finer mesh")
     card.p(f"  largest mass error {m}, on the finer mesh {f}; limit {spec['max_mass_error']}. Hold-out: {ours.get('holdout', {}).get('max_mass_error')} (reported)")
-    keep = float(main.get("settings", {}).get("keep_rate", 0))
+    kept = {k: float(main.get("settings", {}).get(k, 0)) for k in REUSE}
+    keep = max(kept.values())
     if keep > 0:
-        card.p(f"  chemical rates are reused (keep_rate {keep:g})")
+        card.p("  chemistry is reused (" + ", ".join(f"{k} {x:g}" for k, x in kept.items()) + ")")
         for part in ("main", "holdout"):
             for t in [f"{x:g}" for x in spec["accuracy"]["gated_times_s"]]:
                 r = ((acc.get(part) or {}).get("times", {}).get(t, {})).get("runs", {})
-                a, b = r.get("ours"), r.get("ours-keep_rate-0")
+                a, b = r.get("ours"), r.get("ours-no-reuse")
                 card.gate("keep_rate", PASS if a and b else INC, f"{part} t {t}: the errors without reuse are not measured")
                 if a and b:
                     q = max(a, key=lambda q: abs(a[q] - b[q]) / cap(spec["accuracy"], q))
@@ -230,9 +232,9 @@ def score(spec, man, base):
     card.p("\n== Result ==")
     if of and us:
         card.p(f"  {of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, each at its best rank count ({of[1]} and {us[1]}), on the same mesh. {verdict} [NOT REPLICATED: 1 machine]")
-        plain = best.get(("ours", "keep_rate-0"))
+        plain = best.get(("ours", "no-reuse"))
         if plain:
-            card.p(f"  without reusing chemical rates: {of[0] / plain[0]:.1f} times")
+            card.p(f"  without reusing chemistry: {of[0] / plain[0]:.1f} times")
         card.p("  OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
     card.p(f"  {verdict}")
     for r in card.reasons:
@@ -246,17 +248,17 @@ def self_test():
     times = [f"{x:g}" for x in spec["accuracy"]["reported_times_s"] + spec["accuracy"]["gated_times_s"]]
 
     def acc(mesh, ours, of=0.02, u=1e-3):
-        runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-keep_rate-0", ours))}
+        runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
         return {"times": {t: {"u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: mesh for n in runs}} for t in times}}
     good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2]}
-    keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
+    keys = {"keep_rate": "1", "keep_lu": "5", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
 
     def pt(code, kind, n, s):
         p = {"code": code, "variant": kind, "mesh": "200x80", "ranks": n, "end_time_s": 0.5, "seconds": s, "conditions": dict(good)}
-        return {**p, "commit": "c", "settings": {**keys, "px": str(n), **({"keep_rate": "0"} if kind == "keep_rate-0" else {})}} if code == "ours" else \
+        return {**p, "commit": "c", "settings": {**keys, "px": str(n), **(dict.fromkeys(REUSE, "0") if kind == "no-reuse" else {})}} if code == "ours" else \
                {**p, "version": "v2606", "changes": ["system/blockMeshDict", "system/controlDict:writeInterval"]}
     files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3), "f": acc("400x160", 5e-4),
-             "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "keep_rate-0", 100.)) for n in (1, 2, 4, 8)]}}
+             "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "no-reuse", 100.)) for n in (1, 2, 4, 8)]}}
     man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer")]},
            "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
                     "holdout": {"settings": {**keys, "nx": "100", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
@@ -301,8 +303,8 @@ def self_test():
              ("the hold-out run at the old velocity", lambda f, m: m["ours"]["holdout"]["settings"].update(fuel_velocity="0.1"), False),
              ("another commit", lambda f, m: m["ours"]["finer"].update(commit="d"), False),
              ("mass error over the limit", lambda f, m: m["ours"]["main"].update(max_mass_error=2.1e-3), False),
-             ("reuse not disclosed", lambda f, m: f["m"]["times"]["0.5"]["runs"].pop("ours-keep_rate-0"), False),
-             ("time without reuse missing", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["variant"] != "keep_rate-0"]), False),
+             ("reuse not disclosed", lambda f, m: f["m"]["times"]["0.5"]["runs"].pop("ours-no-reuse"), False),
+             ("time without reuse missing", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["variant"] != "no-reuse"]), False),
              ("a rank count missing", lambda f, m: f["p"]["points"].pop(0), False),
              ("too few repeats", lambda f, m: f["p"]["points"][0]["seconds"].pop(), False),
              ("noisy", lambda f, m: f["p"]["points"][0]["seconds"].append(1100.), False),
@@ -310,7 +312,8 @@ def self_test():
              ("three repeats of a long run", lambda f, m: [p.update(seconds=[5000.] * 3) for p in f["p"]["points"] if p["code"] == "openfoam"], True),
              ("another build was timed", lambda f, m: timed(f, commit="d"), False),
              ("a looser tolerance was timed", lambda f, m: timed(f)["settings"].update(chem_rel="1e-2"), False),
-             ("the point without reuse still reuses", lambda f, m: timed(f, "keep_rate-0")["settings"].update(keep_rate="1"), False),
+             ("the point without reuse still reuses", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_rate="1"), False),
+             ("the point without reuse still keeps matrices", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_lu="5"), False),
              ("a run that stopped early", lambda f, m: timed(f, end_time_s=0.4), False),
              ("OpenFOAM's last step ends just past 0.5 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.50008), True),
              ("OpenFOAM ran on to 0.6 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.6), False),
