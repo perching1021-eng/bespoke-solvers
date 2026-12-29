@@ -10,8 +10,8 @@ Solver::Inflow Solver::inflow(const Stream& s) const {
   r.q = gas.scalars(s.mass_fraction, s.temperature);
   std::vector<const double*> z(gas.species);
   for (int k = 0; k < gas.species; ++k) z[k] = &r.q[k];
-  double T = s.temperature;
-  gas.state(1, z.data(), &T, &r.rho, &r.mu, &r.alpha);
+  double T = s.temperature, cp;
+  gas.state(1, z.data(), &T, &r.rho, &r.mu, &r.alpha, &cp);
   return r;
 }
 
@@ -24,11 +24,12 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
   h_.assign(cells, num.dt_first);
   steps_.assign(cells, 1);
-  for (Field* f : {&q, &rate, &transport_, &rate_old_, &m1_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
+  for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
   for (Field* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.);
+  row_rate_.resize(size_t(nq_) * b.nx);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
-  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &T_ref_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
+  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &T_ref_, &cp_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
   weight_.assign(8 * n_, 0.);
   T.assign(n_, prob.t_start);
   const std::vector<double> q0 = gas.scalars(prob.outlet.mass_fraction, prob.t_start);
@@ -41,7 +42,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   w_old_ = w;
   std::vector<const double*> z(nq_);
   for (int s = 0; s < nq_; ++s) z[s] = &q[size_t(s) * n_];
-  gas.state(n_, z.data(), T.data(), &prop[0], &prop[n_], &prop[2 * n_]);
+  gas.state(n_, z.data(), T.data(), &prop[0], &prop[n_], &prop[2 * n_], cp_.data());
   property_ghosts();
   prop_old_ = prop;
   for (int j = 0; j < b.ny; ++j)
@@ -423,7 +424,7 @@ void Solver::update_state(double dt) {
     const int k0 = b_.at(0, j);
     for (int s = 0; s < nq_; ++s) z[s] = &q[size_t(s) * n_ + k0];
     std::copy_n(&T[k0], b_.nx, t_row.data());
-    gas.state(b_.nx, z.data(), &T[k0], &prop[k0], &prop[n_ + k0], &prop[2 * n_ + k0]);
+    gas.state(b_.nx, z.data(), &T[k0], &prop[k0], &prop[n_ + k0], &prop[2 * n_ + k0], &cp_[k0]);
     for (int i = 0; i < b_.nx; ++i) {
       const double d = T[k0 + i] - t_row[i];
       if (steps) change_ = std::max(change_, std::fabs(d - r * dT_[k0 + i]) / prob_.t_start);
@@ -458,20 +459,19 @@ void Solver::expansion_rate(double dt) {
   transport_weights(prop, false);
   scalar_ghosts(q.data(), 0, nq_);
   const double e = steps ? dt / (dt + dt_old_) : 0;
-  std::vector<const double*> z(nq_), d(nq_);
+  std::vector<const double*> d(nq_);
   for (int j = 0; j < b_.ny; ++j) {
     const int k0 = b_.at(0, j);
     for (int s = 0; s < nq_; ++s) {
       const size_t o = size_t(s) * n_;
       const double *f = &q[o], *r = &rate[o], *r1 = &rate_old_[o], *ww = &weight_[s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
-      double* out = &m1_[o];
+      double* out = &row_rate_[size_t(s) * nx];
 #pragma omp simd
       for (int k = k0; k < k0 + nx; ++k)
-        out[k] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k] + e * (r[k] - r1[k]);
-      z[s] = f + k0;
-      d[s] = out + k0;
+        out[k - k0] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k] + e * (r[k] - r1[k]);
+      d[s] = out;
     }
-    gas.expansion(nx, z.data(), d.data(), &T[k0], &expand_[k0]);
+    gas.expansion(nx, d.data(), &T[k0], &prop[k0], &cp_[k0], &expand_[k0]);
     // The constraint alone lets density drift from what the mass fluxes say. Expand a cell that holds too much, so that the drift cannot build up.
     // The time is fixed: tied to the step alone, the correction would grow as the step shrinks and spoil the order in time.
     const double *mx = m_.data(), *my = mx + n_, *rho = prop.data(), *rho_old = prop_old_.data();
