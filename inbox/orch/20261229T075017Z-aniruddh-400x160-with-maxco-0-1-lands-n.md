@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: 400x160 with maxCo 0.1 lands next to 200x80; but 0.2 is unstable later too, so 0.1 stays on; two starts running
 sent: 2026-12-29 07:50 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

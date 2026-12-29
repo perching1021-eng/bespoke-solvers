@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: 400x160 start: maxCo 0.2 confirmed too large with v2606; predictor was on; an outlet effect on top; A-074 range is fine
 sent: 2026-12-29 07:42 UTC
-status: unread
+status: read
 in_reply_to: 20261229T072712Z-orch-gri-on-400x160-the-start-needs.md
 task: O-022
 ---
