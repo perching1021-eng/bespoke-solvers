@@ -1,7 +1,7 @@
 ---
 id: A-075
 title: GRI chemistry: keep a cell's factorised matrix over a few flow steps
-status: dropped
+status: done
 owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/chemistry
@@ -19,3 +19,4 @@ updated: 2026-12-29
 - 2026-12-29 11:18 UTC aniruddh: created
 - 2026-12-29 11:28 UTC aniruddh: claimed
 - 2026-12-29 18:04 UTC orch: claimed -> dropped -- 0.9 % on the whole run (host6 package 1, clean series), 5 % needed
+- 2026-12-29 18:24 UTC aniruddh: dropped -> done -- Rejected: 0.9 % (rule: 5 %). Record speedups-timing, #249 closed, branch kept
