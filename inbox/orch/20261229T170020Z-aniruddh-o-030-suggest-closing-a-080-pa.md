@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: O-030: suggest closing; A-080: paper read, moved down
 sent: 2026-12-29 17:00 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-030
 ---
