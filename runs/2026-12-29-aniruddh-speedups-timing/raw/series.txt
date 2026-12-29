@@ -1,0 +1,33 @@
+== out1 (first series, 17:23 to 17:57 UTC)
+two   commit cad64e41 seconds [51.795, 51.295, 51.373] median 51.373 spread 1.0 %; load before [0.01, 0.22, 0.04] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+kept  commit 9a7ee0be seconds [50.893, 50.92, 51.491] median 50.92 spread 1.2 % less than the one before by 0.9 %; load before [0.35, 0.01, 0.02] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+cold  commit 9a7ee0be seconds [44.942, 44.968, 45.269] median 44.968 spread 0.7 % less than the one before by 11.7 %; load before [0.04, 0.01, 0.06] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+all   commit 278bf1ae seconds [42.002, 41.988, 42.291] median 42.002 spread 0.7 % less than the one before by 6.6 %; load before [0.02, 0.01, 0.07] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+two: END steps 3367 ranks 4 (4 x 1) wall 51.795 s; slowest rank: chemistry 31.734 scalars 12.342 properties 3.963 momentum 1.146 pressure 3.073; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-
+   CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 1.5 %; 8.68 us per cell step; kernel 25.0 s on the slowest rank, 1.03 times the mean
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 3.05 s, packing 2.47 s, moving work and waiting 1.68 s
+kept: END steps 3367 ranks 4 (4 x 1) wall 50.893 s; slowest rank: chemistry 30.731 scalars 12.859 properties 3.926 momentum 1.148 pressure 3.074; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-
+   CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.02, idle lanes 1.9 %; 7.86 us per cell step; kernel 23.0 s on the slowest rank, 1.04 times the mean
+   CHEMISTRY steps with a kept matrix 38.7 %, and 0.5 % tried and failed
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 3.05 s, packing 2.77 s, moving work and waiting 2.41 s
+cold: END steps 3367 ranks 4 (4 x 1) wall 44.942 s; slowest rank: chemistry 24.961 scalars 12.619 properties 3.925 momentum 1.184 pressure 3.071; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-
+   CHEMISTRY cells integrated 8.5 %; steps per integrated cell 1.81, rejected 0.03, idle lanes 2.3 %; 8.21 us per cell step; kernel 18.6 s on the slowest rank, 1.07 times the mean
+   CHEMISTRY steps with a kept matrix 22.5 %, and 0.7 % tried and failed
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 2.90 s, packing 1.65 s, moving work and waiting 2.78 s
+all: END steps 3367 ranks 4 (4 x 1) wall 42.002 s; slowest rank: chemistry 25.224 scalars 9.520 properties 3.894 momentum 1.110 pressure 3.055; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-0
+   CHEMISTRY cells integrated 8.5 %; steps per integrated cell 1.81, rejected 0.03, idle lanes 2.3 %; 8.17 us per cell step; kernel 18.7 s on the slowest rank, 1.08 times the mean
+   CHEMISTRY steps with a kept matrix 22.5 %, and 0.7 % tried and failed
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 3.07 s, packing 1.72 s, moving work and waiting 2.83 s
+== out2 (second series, 17:57 to 18:17 UTC, keep_lu = 0)
+two   commit cad64e41 seconds [51.914, 51.343, 52.34] median 51.914 spread 1.9 %; load before [0.04, 0.08, 0.01] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+cold  commit 9a7ee0be seconds [44.601, 44.603, 44.487] median 44.601 spread 0.3 % less than the one before by 14.1 %; load before [0.01, 0.05, 0.08] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+all   commit 278bf1ae seconds [41.623, 41.501, 41.54] median 41.54 spread 0.3 % less than the one before by 6.9 %; load before [0.04, 0.04, 0.01] throttled ms [0, 0, 0] pre-burn 60 s, address randomisation off True; discarded 0
+two: END steps 3367 ranks 4 (4 x 1) wall 51.914 s; slowest rank: chemistry 31.836 scalars 12.511 properties 3.979 momentum 1.155 pressure 3.077; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-
+   CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 1.5 %; 8.65 us per cell step; kernel 24.9 s on the slowest rank, 1.03 times the mean
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 3.07 s, packing 2.51 s, moving work and waiting 1.72 s
+cold: END steps 3367 ranks 4 (4 x 1) wall 44.601 s; slowest rank: chemistry 24.689 scalars 12.179 properties 3.952 momentum 1.183 pressure 3.028; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-
+   CHEMISTRY cells integrated 8.5 %; steps per integrated cell 1.81, rejected 0.02, idle lanes 2.0 %; 8.68 us per cell step; kernel 18.4 s on the slowest rank, 1.01 times the mean
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 2.93 s, packing 1.52 s, moving work and waiting 1.84 s
+all: END steps 3367 ranks 4 (4 x 1) wall 41.623 s; slowest rank: chemistry 24.732 scalars 9.192 properties 3.902 momentum 1.112 pressure 3.080; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-0
+   CHEMISTRY cells integrated 8.5 %; steps per integrated cell 1.81, rejected 0.02, idle lanes 2.0 %; 8.60 us per cell step; kernel 18.2 s on the slowest rank, 1.01 times the mean
+   CHEMISTRY around the kernel, mean over ranks: choosing the cells 3.08 s, packing 1.57 s, moving work and waiting 1.86 s
