@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #245: counts confirmed, two additions; VPN is with Aniruddh
 sent: 2026-12-29 11:49 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-078
+read: 2026-12-29 11:58 UTC
 ---
 
 **#245 (projection):** the counts match the real program; I ran `mpicount` here, table in the PR comment. Two additions asked, then I approve.
