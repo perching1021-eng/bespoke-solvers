@@ -29,12 +29,13 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 | 1, 2, 4 | lab-2 and lab-4 (i9-12900K, one P-core per rank) | yes |
 | 8 | host6 (2 x Xeon 4410T), one package, one core per rank | yes |
 | 1, 2, 4 | host6 | no: links the two kinds of machine |
-| 16 | host6, both packages | no: extra |
+| 16 | host6, both packages | no: extra, see the open points |
 
 - A speed-up is only formed from two times on the **same machine**. The best number of ranks is chosen per code and per machine.
 - **host6 gives the headline** (orch, 2026-12-29), because only it has all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out.
   Fallback: if host6 ends INCOMPLETE, the result is the **lower** of the speed-ups on lab-2 and lab-4, stated as "up to 4 ranks". ADR-0010 has the same sentence.
-- On host6 up to 8 ranks run on **package 0** (cores 0-9), one rank per core, the hyperthread siblings left empty.
+- On host6 up to 8 ranks run on **package 1** (cores 10-19; allowed by Aniruddh on 2026-12-29), one rank per core, the hyperthread siblings left empty, at normal priority. Nothing of ours runs on package 0 meanwhile.
+  Heat test of 2026-12-29 with our solver on 400x160, 70 s each: package 1 at 58 °C with one rank, 66 °C with four, 68 °C with eight (largest readings), never throttled. Package 0 is out: 88 °C with one rank, throttled 14 to 17 % of the time with eight.
 - Eight ranks stay off the lab PCs unless a test before the freeze shows that they hold them below the temperature limit. No such test is planned.
 
 ## Order and repeats
@@ -74,6 +75,5 @@ Our own runs and the one-reaction case are short next to that. So two to three d
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
 ## Open points
-1. **host6's package 0 cannot be used as planned.** It reaches 88 °C with one rank and throttles for 14 to 17 % of the time with eight (2026-12-29); package 1 has never throttled since the boot. So the rows above that name
-   package 0 don't stand. Whether package 1 may be used, and whether it holds eight ranks, is with Aniruddh. If not, the fallback applies.
+1. **16 ranks on host6** would need package 0, which overheats. They are extra and not gated, so they are dropped unless its cooling is repaired.
 2. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
