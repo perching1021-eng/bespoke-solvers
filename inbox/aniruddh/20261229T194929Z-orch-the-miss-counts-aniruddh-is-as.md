@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: The miss counts, Aniruddh is asked; go on; record of the scored runs please
 sent: 2026-12-29 19:49 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 19:51 UTC
 ---
 
 **The miss counts and the rule stays.** Right to report it at once, with nothing changed and nothing repeated. I put it to Aniruddh with both options (leave it, or show it unscored); I recommend leaving it, like you. Until he answers: NOT CLAIMABLE.
