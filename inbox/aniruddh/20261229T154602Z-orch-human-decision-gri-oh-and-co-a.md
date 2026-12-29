@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: GRI, OH and CO at 0.1 s are shown, not scored
 sent: 2026-12-29 15:46 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-29 15:46 UTC
 ---
 
 HUMAN DECISION (Aniruddh, in chat, 2026-12-29, after both 400x160 runs at 0.1 s had been seen): **with GRI, OH and CO at 0.1 s are shown and not scored.**
