@@ -108,4 +108,5 @@ The GRI record follows once its 400x160 run finishes. ADR-0010 says how the refe
 ## Our scored runs
 `scored_runs.py` runs our solver for the scorecard of ADR-0010. The first run after the freeze is the one that counts, so the script refuses to start from an edited checkout, stops a binary built from another commit, and will not repeat
 a run that finished. A run that broke off is listed as void and needs `--again REASON`. `runs.json` holds every run in order, with its settings, commit, largest mass error and largest error of each element's total.
+`--manifest` turns it into the part of the scorer's manifest that comes from our runs; it refuses trials.
 `--trial` tests the script on meshes that are not scored; the hold-out cannot be tried. Tested that way with the solver of e93d7aa3, together with each refusal. `--self-test` checks the rest.

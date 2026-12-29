@@ -13,6 +13,8 @@
 
 It refuses to start if the checkout is not clean, if the binary was built from another commit, or if a run of that name exists in DIR. DIR gets, per run, the
 solver's log and snapshots, and runs.json with every run in order: what the scorer's manifest needs ("ours" and "frozen.runs").
+  scored_runs.py --manifest DIR/runs.json[,DIR2/runs.json] --variant gri --log "DECISION: ..."      prints the scorer's manifest; accuracy and perf paths are filled in by hand
+
 A run that fails is kept and listed as void with its exit code; a new try needs --again REASON, which is listed too.
 """
 import argparse, json, os, re, subprocess, sys, time
@@ -54,6 +56,19 @@ def read_log(text):
             "max_element_error": {e: abs(float(x)) for e, x in re.findall(r"([A-Z][A-Za-z]?) (\S+) at", totals[1])} if totals else None}
 
 
+def manifest(runs, variant, log):
+    """The parts of the scorer's manifest that come from our runs."""
+    runs = [r for r in runs if r["variant"] == variant]
+    good = [r for r in runs if not r.get("void")]
+    if any(r["trial"] for r in runs):
+        fail("a trial is no scored run")
+    if len({r["part"] for r in good}) != len(good) or len({r["commit"] for r in good}) != 1:
+        fail("a part has two runs that count, or the runs are of different commits")
+    return {"variant": variant, "accuracy": {}, "perf": None,
+            "ours": {r["part"]: {k: r[k] for k in ("settings", "commit", "max_mass_error", "max_element_error")} for r in good if r["part"] in ("main", "holdout", "finer")},
+            "frozen": {"commit": good[0]["commit"], "log": log, "runs": [{k: r[k] for k in ("part", "name", "void", "again") if k in r} for r in sorted(runs, key=lambda r: r["started"])]}}
+
+
 def self_test():
     log = """COMMIT abc
 SETTINGS {"nx": "200", "keep_rate": "1", "out": "HOME/x"}
@@ -75,6 +90,10 @@ END steps 99 ranks 4 (4 x 1) wall 41.5 s; slowest rank: chemistry 24.7; per step
              ("the hold-out's inlets", [x for x in hold if "velocity" in x], ["fuel_velocity=0.2", "air_velocity=0.2"]), ("only the hold-out has them", any("velocity" in x for x in main + plain + one), False),
              ("one reaction does not read gri.ini", (any("gri.ini" in x for x in one), any("gri.ini" in x for x in main)), (False, True)),
              ("a trial touches no scored mesh", [[x for x in command(a, spec, "gri", p, "o") if x[:2] in ("nx", "ny")] for p in ("main", "finer")], [["nx=100", "ny=40"]] * 2)]
+    run = lambda part, start, **k: {"variant": "gri", "part": part, "name": part, "trial": False, "started": start, **(k or {**got, "commit": "c"})}
+    m = manifest([run("main", "2"), run("main", "1", void="crash"), run("main-no-reuse", "3"), {**run("main", "4"), "variant": "one-reaction"}], "gri", "DECISION: x")
+    cases += [("the manifest holds the run that counts", (list(m["ours"]), m["ours"]["main"]["max_mass_error"], m["frozen"]["commit"]), (["main"], 1.7e-3, "c")),
+              ("and every run, in order", [(r["part"], r.get("void")) for r in m["frozen"]["runs"]], [("main", "crash"), ("main", None), ("main-no-reuse", None)])]
     bad = [f"{n}: {g}" for n, g, w in cases if g != w]
     print(f"self-test: {len(cases) - len(bad)} of {len(cases)} cases right" + "".join(f"\n  wrong: {b}" for b in bad))
     return 1 if bad else 0
@@ -83,6 +102,13 @@ END steps 99 ranks 4 (4 x 1) wall 41.5 s; slowest rank: chemistry 24.7; per step
 def main():
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
+    if sys.argv[1:2] == ["--manifest"]:
+        ap = argparse.ArgumentParser()
+        for o in ("--manifest", "--variant", "--log"):
+            ap.add_argument(o, required=True)
+        a = ap.parse_args()
+        print(json.dumps(manifest([r for f in a.manifest.split(",") for r in json.loads(Path(f).read_text())], a.variant, a.log), indent=1))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for o in ("--clone", "--binary", "--tutorials", "--out"):
         ap.add_argument(o, type=Path, required=True)
