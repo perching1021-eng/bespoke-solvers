@@ -17,3 +17,4 @@ updated: 2026-12-29
 
 ## Notes log
 - 2026-12-29 15:20 UTC aniruddh: created
+- 2026-12-29 16:50 UTC aniruddh: Step 1 done (paper read to mid Section 5): first order only; its cost formula gives about 1.4 for our transport, about 6 % of a run on one rank in 64 bits, less in 32. Low priority. If tried: 1-D prototype with a split by face (conserves).
