@@ -31,7 +31,6 @@ struct alignas(8 * W) Vec {
   double& operator[](int l) { return v[l]; }
   double operator[](int l) const { return v[l]; }
 };
-inline double vmax(double a, double b) { return a > b ? a : b; }   // by value: std::max's references stop GCC vectorising
 
 #ifdef CF2D_CHEM_PROFILE
 struct Clock {                                           // adds the time since the last lap to `sum`

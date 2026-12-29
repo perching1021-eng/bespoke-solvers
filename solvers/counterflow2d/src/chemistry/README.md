@@ -46,6 +46,7 @@ use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and er
 Build with `-DCF2D_CHEM_PROFILE=ON` to get the time of each part in `Stats::seconds`; `tools/chem_check` prints it. Leave it off for timing runs.
 Where the time goes with GRI (record `o028-chemistry-profile`): rate constants and thermodynamics 36 %, rates with the Jacobian 22 %, other rates 14 %, triangular solves 14 %, LU 10 %, the rest 3 %.
 An integration step costs the same in every cell, so cost follows the number of steps.
+It also holds `vmax`, a maximum by value. Use it instead of `std::max` inside `omp simd` loops: nested `std::max` calls on temporaries gave wrong results there with GCC 11.
 
 ## Tests
 `tests/test_chemistry.cpp`, on a small made-up mechanism: convergence with tolerance, conservation of atoms, and the same answer for a cell whatever its

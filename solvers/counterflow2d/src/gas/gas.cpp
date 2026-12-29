@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "chemistry/simd_math.hpp"
+
 namespace cf2d::gas {
 namespace {
 
@@ -79,8 +81,9 @@ void Gas::state(int cells, const double* const* q, double* T, double* rho, doubl
 #pragma omp simd reduction(max : worst)
         for (int k = 0; k < m; ++k) {
           const double d = (x.h(k, t[k]) - h[k]) / x.cp(k, t[k]);
-          t[k] = std::min(std::max(t[k] - d, 150.), 5000.);
-          worst = std::max(worst, std::fabs(d));
+          const double next = chemistry::vmax(t[k] - d, 150.);
+          t[k] = next < 5000. ? next : 5000.;
+          worst = chemistry::vmax(worst, std::fabs(d));
         }
         if (worst < 1e-3) break;
       }
