@@ -18,8 +18,7 @@ in.rhs(y, dydt);                                            // one cell, for che
 is the cost to balance on. No MPI and no shared state, so ranks or threads can each call `advance` on their own cells.
 
 `source` has the shape of `y`: $s_i = \mathrm{d}n_i/\mathrm{d}t$ from transport [kmol/(kg s)] and, last, the rate $s_h$ of the **absolute** enthalpy (formation plus sensible) [J/(kg s)].
-The constant-pressure form never clips, so $(y_\text{out}-y_\text{in})/\Delta t - s$ is the mean chemical rate and conserves the elements; negative values must be prevented by
-limiting the source. `advance` clips at zero on exit. `tolerance.abs_c` is in the units of `y`.
+The constant-pressure form never clips, so $(y_\text{out}-y_\text{in})/\Delta t - s$ is the mean chemical rate and conserves the elements. Trace species can go slightly negative; ADR-0011 accepts that. `advance` clips at zero on exit. `tolerance.abs_c` is in the units of `y`.
 
 ## Algorithm
 At constant pressure, with $\rho = p/(R\,T\sum n_i)$:
@@ -30,7 +29,8 @@ at fixed density, as in OpenFOAM's `StandardChemistryModel`. Both use the same r
 standard pressure of 1 bar (CHEMKIN uses 1 atm).
 
 - **Time integration:** ROS34PW2 (Rang & Angermann 2005), a stiffly accurate W-method: order 3 with an embedded order 2 for step control. Its order does not
-  depend on the Jacobian being exact.
+  depend on the Jacobian being exact. With `tolerance.stages = 2`: ROS2 (Verwer et al. 1999), also a W-method, order 2 with an embedded order 1, L-stable. It does half the rate evaluations and solves per step,
+  but takes more steps for the same tolerance. GRI uses two stages: 7 % off the whole run on 200x80 with 4 ranks, gated errors no larger (record `o029-two-stages`).
 - **Jacobian:** analytical, including the energy row. Left out: the derivatives of the third-body concentrations and of the fall-off broadening
   ([card](../../../../kb/techniques/sparse-w-method-chemistry.md)).
 - **Reverse rates:** with $s_i = \frac{p^\circ}{RT}\,e^{-g_i/RT}$ for each species, $1/K_c = \prod_\text{reactants} s_i \,/ \prod_\text{products} s_j$. So one exponential per species serves all reversible reactions
