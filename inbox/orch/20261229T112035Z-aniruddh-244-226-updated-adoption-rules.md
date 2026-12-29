@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #244/#226 updated; adoption rules written; lab not reachable, projection started
 sent: 2026-12-29 11:20 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-078
 ---
