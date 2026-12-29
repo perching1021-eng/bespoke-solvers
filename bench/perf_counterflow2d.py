@@ -20,6 +20,7 @@ Every condition in perf.json is measured or read back, not declared:
 Repeats go round the points in turn, so a slow drift of the machine hits both codes alike. --between runs before every run, e.g. a cool-down.
 A run starts only when others keep less than one core busy. A run that doesn't count is repeated at the end of its round, up to three times the planned
 number of runs in all; after that the point stays short of repeats, and the scorer refuses it.
+A series that broke off (a crash, a reboot) goes on with --resume REASON, same plan and same DIR: the run it broke off in is listed under discarded with the reason and repeated at the end of its round.
 """
 import argparse, contextlib, io, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -228,12 +229,35 @@ def why_void(plan, start, end, heat):
     return "; ".join(filter(None, why))
 
 
-def measure(plan, out, between):
+def pick_up(plan, out, reason):
+    """Where a series that broke off stands: (round, queue, tries, points, lost). `lost` holds the interrupted runs of points that have no complete run yet."""
+    s = json.loads((out / "state.json").read_text())
+    if s["plan"] != plan:
+        sys.exit("the plan is not the one this series was started with")
+    tries, points, lost = ({int(k): v for k, v in s[n].items()} for n in ("tries", "points", "lost"))
+    queue, now = s["queue"], s["running"]
+    if now:
+        i = now["point"]
+        (points[i]["discarded"] if i in points else lost.setdefault(i, [])).append({"seconds": 0.0, "started": now["started"], "why": f"interrupted, no time: {reason}"})
+        queue.append(i)
+    return s["round"], queue, tries, points, lost
+
+
+def measure(plan, out, between, resume=None):
     off, pin = launcher(plan["cpus"], 1)
     aslr_off = bool(int(subprocess.run(off + pin + ["cat", "/proc/self/personality"], capture_output=True, text=True, check=True).stdout, 16) & 0x0040000)
-    points, tries, burn = {}, {}, plan.get("pre_burn_s", 60)
-    for k in range(max(p["repeats"] for p in plan["points"])):
-        queue = [i for i, p in enumerate(plan["points"]) if k < p["repeats"]]
+    first, left, tries, points, lost = pick_up(plan, out, resume) if resume else (0, None, {}, {}, {})
+    burn = plan.get("pre_burn_s", 60)
+
+    def save(running=None):                               # written beside and moved into place, so that a crash leaves the old one or the new one
+        for name, x in (("perf.json", {"machine": plan["machine"], "points": list(points.values())}),
+                        ("state.json", {"plan": plan, "round": k, "queue": queue, "tries": tries, "points": points, "lost": lost, "running": running})):
+            (out / (name + ".new")).write_text(json.dumps(x, indent=1))
+            os.replace(out / (name + ".new"), out / name)
+
+    for k in range(first, max(p["repeats"] for p in plan["points"])):
+        queue = left if left is not None else [i for i, p in enumerate(plan["points"]) if k < p["repeats"]]
+        left = None
         while queue:
             i = queue.pop(0)
             p = plan["points"][i]
@@ -242,6 +266,7 @@ def measure(plan, out, between):
             if tries[i] > 3 * p["repeats"]:
                 print(f"{tag}: not run, three times the planned runs are used up", flush=True)
                 continue
+            save({"point": i, "started": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())})
             if between:
                 subprocess.run(between, shell=True, check=True)
             while (load := busy_cores()) >= hostload.LIMITS["start"]:
@@ -254,7 +279,7 @@ def measure(plan, out, between):
             heat = heat, throttled(plan["cpus"][:p["ranks"]])
             why = why_void(plan, start, time.time(), heat)
             ms = None if None in heat else heat[1] - heat[0]
-            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "discarded": [], "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": [], "throttled_ms": []}})
+            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "discarded": lost.pop(i, []), "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": [], "throttled_ms": []}})
             if any(q[a] != b for a, b in facts.items()):
                 sys.exit(f"{tag}: this repeat did not run the same thing as the first one")
             c = q["conditions"]
@@ -266,7 +291,7 @@ def measure(plan, out, between):
                 c["load_before"].append(load); c["throttled_ms"].append(ms); c["output_off"] &= quiet
                 if abs(burnt - burn) > 2:
                     c["pre_burn_s"] = burnt               # the burner stopped early or hung: the scorer will refuse the point
-            (out / "perf.json").write_text(json.dumps({"machine": plan["machine"], "points": list(points.values())}, indent=1))
+            save()
             print(f"{tag}: {sec:.2f} s, load before {load}, throttled {ms} ms" + (f"; does not count: {why}" if why else ""), flush=True)
 
 
@@ -288,6 +313,26 @@ def test_measure():
             measure(plan, Path(d), None)
             a, b = json.loads((Path(d) / "perf.json").read_text())["points"]
         first = list(order)
+        # The same series, broken off in its 1st, 3rd, 5th and 7th run and resumed: the same times count, and the interrupted runs are listed
+        resumed = []
+        for stop in (1, 3, 5, 7):
+            order.clear()
+            why_void = lambda *a: ""
+            def broken(plan, p, out, tag):
+                if len(order) == stop - 1 and not cut:
+                    cut.append(tag); sys.exit("power cut")
+                return fake(plan, p, out, tag)
+            cut, ours, openfoam = [], broken, broken
+            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+                big = {**plan, "points": [{**p, "repeats": 4} for p in plan["points"]]}
+                try:
+                    measure(big, Path(d), None)
+                except SystemExit:
+                    pass
+                measure(big, Path(d), None, "power cut")
+                got = json.loads((Path(d) / "perf.json").read_text())["points"]
+            resumed.append((sorted(x for q in got for x in q["seconds"]), [len(q["seconds"]) for q in got], [x["why"] for q in got for x in q["discarded"]]))
+        ours = openfoam = fake
         order.clear()
         why_void = lambda *a: "always"
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
@@ -299,6 +344,7 @@ def test_measure():
         ("a void run is repeated at the end of its round", first, ["00-0", "01-0", "01-1", "00-1", "01-2", "00-2", "01-3"]),
         ("only the runs that count are timed", (a["seconds"], b["seconds"]), ([1.0, 6.0], [3.0, 7.0])),
         ("the throttle time of each run that counts", a["conditions"]["throttled_ms"], [10, 10]),
+        ("a series that broke off and was resumed", resumed, [([float(x) for x in range(1, 9)], [4, 4], ["interrupted, no time: power cut"])] * 4),
         ("void runs are listed", ([x["seconds"] for x in a["discarded"]], [x["why"] for x in b["discarded"]]), ([4.0], ["a", "c"])),
         ("at most three times the planned runs", (len(order), c["seconds"], len(c["discarded"])), (12, [], 6)),
         ("throttling voids a run above 0.1 % of it; no news does not", [why_void({}, 0, 100, h) for h in ((5, 205), (5, 105), (5, 5), (None, None))], ["the processor throttled for 0.20 % of the run (limit 0.1 %)", "", "", ""])] if got != right]
@@ -331,14 +377,16 @@ def main():
     ap.add_argument("--plan", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--between")
+    ap.add_argument("--resume", metavar="REASON", help="go on with a series that broke off, and why it did")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     if not a.plan or not a.out:
         ap.error("--plan and --out, or --self-test")
-    a.out.mkdir(parents=True)
-    measure(json.loads(a.plan.read_text()), a.out.resolve(), a.between)
+    if not a.resume:
+        a.out.mkdir(parents=True)
+    measure(json.loads(a.plan.read_text()), a.out.resolve(), a.between, a.resume)
     return 0
 
 
