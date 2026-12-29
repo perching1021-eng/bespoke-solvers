@@ -9,6 +9,10 @@ namespace cf2d::chemistry {
 inline double bits_to_double(std::int64_t i) { double d; std::memcpy(&d, &i, sizeof d); return d; }
 inline std::int64_t double_to_bits(double d) { std::int64_t i; std::memcpy(&i, &d, sizeof i); return i; }
 
+// By value, for "omp simd" loops. std::max returns a reference: nested calls on temporaries came out wrong there with GCC 11 -O3 (found with
+// max(max(a[i], b * c[i]), max(d, e[i]))), and single ones often stop the vectoriser.
+inline double vmax(double a, double b) { return a > b ? a : b; }
+
 inline double vexp(double x) {
   constexpr double shift = 6755399441055744.0;                       // 1.5 * 2^52: rounds to an integer held in the low bits
   x = x < -700.0 ? -700.0 : x;

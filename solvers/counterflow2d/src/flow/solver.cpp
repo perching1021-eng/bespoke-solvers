@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "chemistry/simd_math.hpp"
+
 namespace cf2d::flow {
 
 Solver::Inflow Solver::inflow(const Stream& s) const {
@@ -148,6 +150,8 @@ void Solver::mass_fluxes(double dt) {
 void Solver::react(double dt) {
   const int nx = b_.nx, cells = nx * b_.ny, inert = gas.inert, m = nq_ + 1;
   const auto& tol = num_.chemistry;
+  double now = MPI_Wtime();
+  auto lap = [&](double& sum) { const double t1 = MPI_Wtime(); sum += t1 - now; now = t1; };
   for (int a = 0; a < nq_; ++a) {            // rate_old = rate; they differ only in the cells of the last list
     const double* r = &rate[size_t(a) * n_];
     double* r1 = &rate_old_[size_t(a) * n_];
@@ -174,20 +178,23 @@ void Solver::react(double dt) {
         for (int i = 0; i < nx; ++i) {
           left[i] -= w * y[i];
           dm[i] -= w * r[i];
-          moved[i] = std::max(moved[i], std::max(std::fabs(y[i] - y0[i]), dt * std::fabs(r[i] - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
+          moved[i] = chemistry::vmax(moved[i], chemistry::vmax(std::fabs(y[i] - y0[i]), dt * std::fabs(r[i] - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
         }
       }
       const size_t o = size_t(inert) * n_ + k0;
       const double *y0 = &q_ref_[o], *r0 = &transport_ref_[o], *t = &T[k0], *t0 = &T_ref_[k0], w = gas.weight[inert];
 #pragma omp simd
       for (int i = 0; i < nx; ++i) {
-        moved[i] = std::max(moved[i], std::max(std::fabs(left[i] / w - y0[i]), dt * std::fabs(dm[i] / w - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
-        moved[i] = std::max(moved[i], std::fabs(t[i] - t0[i]) / (tol.abs_t + rel * t0[i]));
+        moved[i] = chemistry::vmax(moved[i], chemistry::vmax(std::fabs(left[i] / w - y0[i]), dt * std::fabs(dm[i] / w - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
+        moved[i] = chemistry::vmax(moved[i], std::fabs(t[i] - t0[i]) / (tol.abs_t + rel * t0[i]));
       }
     }
-    for (int i = 0; i < nx; ++i)
-      if (!test || moved[i] > num_.keep_rate) list_.push_back(j * nx + i);
+    for (int i = 0; i < nx; ++i) {
+      const double times = T[k0 + i] < num_.cold ? num_.keep_cold : 1;
+      if (!test || moved[i] > num_.keep_rate * times) list_.push_back(j * nx + i);
+    }
   }
+  lap(seconds.choose);
   const int busy = static_cast<int>(list_.size());
   cost_.resize(busy);
   for (int l = 0; l < busy; ++l) cost_[l] = steps_[list_[l]];
@@ -231,13 +238,15 @@ void Solver::react(double dt) {
   auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps) {
     if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps);
   };
+  lap(seconds.pack);
   if (num_.balance) { share_.out(pack_y_.data(), gy, m); share_.out(pack_src_.data(), gs, m); share_.out(pack_h_.data(), gh, 1); }
-  const double t0 = MPI_Wtime();
+  lap(seconds.wait);
   integrate(keep, pack_y_.data(), pack_src_.data(), pack_h_.data(), taken_.data());
   integrate(guests, gy, gs, gh, taken_.data() + busy);
-  seconds.kernel += MPI_Wtime() - t0;
+  lap(seconds.kernel);
   cost_.assign(taken_.begin(), taken_.end());
   if (num_.balance) { share_.back(gy, pack_y_.data(), m); share_.back(gh, pack_h_.data(), 1); share_.back(cost_.data() + busy, cost_.data(), 1); }
+  lap(seconds.wait);
   work.cells += cells;
   work.integrated += busy;
   work.steps += stats.steps;
@@ -258,6 +267,7 @@ void Solver::react(double dt) {
     }
     rate[size_t(inert) * n_ + k] = dh - gas.h_form[inert] * dm / gas.weight[inert];
   }
+  lap(seconds.pack);
 }
 
 // dz/dt = sum over the four neighbours of weight * (z_neighbour - z): central convection with the mass fluxes, central diffusion.

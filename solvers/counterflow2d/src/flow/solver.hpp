@@ -32,6 +32,7 @@ struct Numerics {
   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
+  double keep_cold = 1, cold = 800;          // cells below `cold` K may move by keep_cold times as many tolerances; 1: no difference
   bool balance = true;                       // share the chemistry between ranks by measured cost
   double scalar_cache = 1000;                // kB: as many scalars as fit go through the transport stages together; 0: all. Few: less memory traffic, more messages
   bool elements = false;                     // measure the error of each element's total (Solver::element_error)
@@ -45,7 +46,7 @@ struct Report {                              // of the last step, over all ranks
 
 struct Work { long cells = 0, integrated = 0, steps = 0, rejected = 0, lane_steps = 0; };   // chemistry of this rank: cell steps, those integrated
 
-struct Seconds { double kernel = 0, chemistry = 0, scalars = 0, properties = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = kernel + moving work + waiting for it
+struct Seconds { double choose = 0, pack = 0, wait = 0, kernel = 0, chemistry = 0, scalars = 0, properties = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = choosing the cells + packing + moving work and waiting + kernel
 
 class Solver {
  public:
