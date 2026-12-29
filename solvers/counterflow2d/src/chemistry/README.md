@@ -17,6 +17,8 @@ in.rhs(y, dydt);                                            // one cell, for che
 `h` holds one step size per cell: pass 0 the first time, then keep the array between flow steps. `steps` returns the steps each cell took, which
 is the cost to balance on. No MPI and no shared state, so ranks or threads can each call `advance` on their own cells.
 
+With a `Kept` (one per rank, `resize(cells, in.entries())`) and `id`, row `r` uses the factorised matrix that cell `id[r]` had in the last flow steps; see below.
+
 `source` has the shape of `y`: $s_i = \mathrm{d}n_i/\mathrm{d}t$ from transport [kmol/(kg s)] and, last, the rate $s_h$ of the **absolute** enthalpy (formation plus sensible) [J/(kg s)].
 The constant-pressure form never clips, so $(y_\text{out}-y_\text{in})/\Delta t - s$ is the mean chemical rate and conserves the elements. Trace species can go slightly negative; ADR-0011 accepts that. `advance` clips at zero on exit. `tolerance.abs_c` is in the units of `y`.
 
@@ -36,6 +38,9 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 - **Reverse rates:** with $s_i = \frac{p^\circ}{RT}\,e^{-g_i/RT}$ for each species, $1/K_c = \prod_\text{reactants} s_i \,/ \prod_\text{products} s_j$. So one exponential per species serves all reversible reactions
   (53 instead of 309 with GRI, and no sums of $\ln K_c$). It is exact. The product takes reactants and products in turns, because $s_i$ alone reaches $e^{\pm 300}$ in cold gas.
 - **Linear algebra:** LU without pivoting on a fixed sparse pattern (1393 entries for GRI's 54 unknowns), ordered once by the Markowitz rule, $T$ last.
+- **Kept matrices** (optional): a cell whose last integration was a single step over all of $\Delta t$ keeps its factorised matrix, in 32 bits. While $\Delta t$ stays within 2 % and the matrix was used again fewer than
+  `max_age` times, the cell first tries one step with it: no Jacobian and no LU. A W-method keeps its order with any matrix, and the error test decides as always. If it fails, the row is integrated as if there had been no try.
+  Such a step conserves the elements only to the rounding of the 32-bit matrix (about 1e-11 of the mass in the unit test), not to that of 64 bits.
 - **SIMD:** `W` cells advance together. Every step builds its own Jacobian, so a lane that finishes a cell takes the next one at once. Lanes
   idle only at the end of the list.
 - **First step:** each cell remembers the first step size that was accepted, because every flow step disturbs it in the same way.

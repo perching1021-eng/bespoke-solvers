@@ -163,10 +163,12 @@ int main(int argc, char** argv) {
     check(all_max(apart) < 1e-9, "elements, 0.05 s: this many ranks against one", all_max(apart));
     check(largest < 1e-2, "elements, 0.05 s: largest error of a total, over the mass", largest);
 
-    // Balanced coupling: the settled flame does not depend on the time step, nor on keeping the rates that no longer change
+    // Balanced coupling: the settled flame does not depend on the time step, nor on keeping rates that no longer change and factorised matrices
     num.keep_rate = 1;
+    num.keep_lu = 5;
     flow::Solver kept(whole2, m, inert, flame(m), num);
     num.keep_rate = 0;
+    num.keep_lu = 0;
     num.courant = 0.2;
     flow::Solver fine(whole2, m, inert, flame(m), num);
     flow::Report ra, rf;
@@ -182,7 +184,8 @@ int main(int argc, char** argv) {
       }
     check(d < 0.05 && ra.t_max > 1900, "settled flame: change of T [K] when the step is halved", d);
     const double share = double(kept.work.integrated) / kept.work.cells;
-    check(dk < 0.05, "settled flame: change of T [K] when rates are kept", dk);
+    check(dk < 0.05, "settled flame: change of T [K] when rates and matrices are kept", dk);
+    check(kept.work.kept > 0, "matrices kept: share of the chemistry steps", double(kept.work.kept) / kept.work.steps);
     check(share < 0.75, "rates kept: share of the cell steps integrated", share);
     check(std::fabs(ra.heat / 2370 - 1) < 0.02, "settled flame: heat release [W/m], against 2370 on fine meshes (OpenFOAM 2368)", ra.heat);
     check(std::fabs(ra.mass_error) < 1e-3, "mass, settled: domain against boundary fluxes, over the mass", ra.mass_error);

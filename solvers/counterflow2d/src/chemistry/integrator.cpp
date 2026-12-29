@@ -397,6 +397,65 @@ void Integrator::Tables::solve(const Vec* a, Vec* b) const {
 Integrator::Integrator(const Mechanism& m) : t_(std::make_unique<Tables>(m)) {}
 Integrator::~Integrator() = default;
 
+// The arrays of one step: state, its rates, a stage's state, the new state, the stages, the factorised matrix, the source.
+struct Integrator::Lanes {
+  std::vector<Vec> x, f, yt, yn, u, a, sv;
+  explicit Lanes(const Tables& t) : x(t.neq), f(t.neq), yt(t.neq), yn(t.neq), u(4 * t.neq), a(t.nnz), sv(t.neq) {}
+};
+
+namespace {
+
+// All stages of one step from z.x with its rates z.f and the factorised matrix z.a; the new state goes to z.yn. Returns the sum of the
+// squared errors over the tolerances.
+template <class Tables, class Lanes, class Work>
+Vec stages(const Tables& t, const Scheme& sch, Lanes& z, Work& w, const Vec& ih, double p, const Vec* src, const Tolerance& tol, double* sec) {
+  const int neq = t.neq;
+  for (int s = 0; s < sch.stages; ++s) {
+    Vec* us = &z.u[s * neq];
+    if (s > 0) {
+      for (int i = 0; i < neq; ++i) {
+        Vec v = z.x[i];
+        for (int q = 0; q < s; ++q) { const double c = sch.a[s][q]; LANES v[l] += c * z.u[q * neq + i][l]; }
+        z.yt[i] = v;
+      }
+      w.clock.lap(sec[Stats::rest]);
+      t.rates(z.yt.data(), z.f.data(), w, false, p, src);
+      w.clock.lap(sec[Stats::rates]);
+    }
+    for (int i = 0; i < neq; ++i) {
+      Vec v = z.f[i];
+      for (int q = 0; q < s; ++q) { const double c = sch.c[s][q]; LANES v[l] += c * ih[l] * z.u[q * neq + i][l]; }
+      us[i] = v;
+    }
+    w.clock.lap(sec[Stats::rest]);
+    t.solve(z.a.data(), us);
+    w.clock.lap(sec[Stats::solves]);
+  }
+  Vec err;
+  LANES err[l] = 0.0;
+  for (int i = 0; i < neq; ++i) {
+    const double at = i < t.n ? tol.abs_c : tol.abs_t;
+    Vec v = z.x[i], d;
+    LANES d[l] = 0.0;
+    for (int s = 0; s < sch.stages; ++s) LANES { v[l] += sch.m[s] * z.u[s * neq + i][l]; d[l] += sch.e[s] * z.u[s * neq + i][l]; }
+    z.yn[i] = v;
+    LANES {
+      const double sc = at + tol.rel * vmax(std::fabs(z.x[i][l]), std::fabs(v[l]));
+      err[l] += (d[l] / sc) * (d[l] / sc);
+    }
+  }
+  return err;
+}
+
+// Step control: by how much the next step may differ, from the error of this one in tolerances.
+double change(const Scheme& sch, double e) {
+  if (!std::isfinite(e)) return 0.1;
+  const double r = 1.0 / std::max(e, 1e-6);
+  return std::clamp(0.9 * (sch.order == 2 ? std::cbrt(r) : std::sqrt(r)), 0.1, 6.0);
+}
+
+}  // namespace
+
 void Integrator::rhs(const double* y, double* dydt) const {
   const Tables& t = *t_;
   Tables::Work w = t.work();
@@ -407,28 +466,92 @@ void Integrator::rhs(const double* y, double* dydt) const {
 }
 
 void Integrator::advance(int cells, double dt, double* y, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
-  run(cells, dt, 0.0, y, nullptr, h, tol, stats, steps);
+  run(cells, nullptr, dt, 0.0, y, nullptr, h, tol, stats, steps, nullptr, nullptr);
 }
 
 void Integrator::advance_constant_pressure(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats,
-                                           int* steps) const {
-  run(cells, dt, p, y, source, h, tol, stats, steps);
+                                           int* steps, Kept* kept, const int* id) const {
+  if (!kept) return run(cells, nullptr, dt, p, y, source, h, tol, stats, steps, nullptr, nullptr);
+  std::vector<int> with, without;
+  for (int c = 0; c < cells; ++c) (kept->usable(id[c], dt, h[c]) ? with : without).push_back(c);
+  step_with_kept(with, dt, p, y, source, h, tol, stats, steps, *kept, id, without);
+  run(static_cast<int>(without.size()), without.data(), dt, p, y, source, h, tol, stats, steps, kept, id);
 }
 
-// p = 0: fixed density, y holds c, clipped at zero on exit. p > 0: constant pressure, y holds n, never clipped.
-void Integrator::run(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
+int Integrator::entries() const { return t_->nnz; }
+
+void Kept::resize(int cells, int entries) {
+  lu.assign(size_t(cells) * entries, 0.f);
+  h.assign(cells, 0.);
+  age.assign(cells, 0);
+}
+
+bool Kept::usable(int cell, double dt, double h_try) const {
+  return h[cell] > 0 && std::fabs(dt / h[cell] - 1) <= dt_change && age[cell] < max_age && h_try >= dt;
+}
+
+// One step over all of dt with the kept matrices. A W-method keeps its order with any matrix, so only the error test decides. Rows that
+// fail it stay as they were, lose their matrix and are appended to `failed`.
+void Integrator::step_with_kept(const std::vector<int>& rows, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats,
+                                int* steps, Kept& kept, const int* id, std::vector<int>& failed) const {
+  const Tables& t = *t_;
+  const int neq = t.neq, cells = static_cast<int>(rows.size());
+  const Scheme& sch = tol.stages == 2 ? t.two : t.four;
+  Tables::Work w = t.work();
+  Lanes z(t);
+  const Vec* src = source ? z.sv.data() : nullptr;
+  double* sec = stats.seconds;
+  Vec ih;
+  LANES ih[l] = 1.0 / dt;
+  for (int c0 = 0; c0 < cells; c0 += W) {
+    for (int l = 0; l < W; ++l) {                          // idle lanes at the end repeat the last row
+      const int r = rows[std::min(c0 + l, cells - 1)];
+      const float* lu = &kept.lu[size_t(id[r]) * t.nnz];
+      for (int i = 0; i < neq; ++i) z.x[i][l] = y[size_t(r) * neq + i];
+      if (source) for (int i = 0; i < neq; ++i) z.sv[i][l] = source[size_t(r) * neq + i];
+      for (int k = 0; k < t.nnz; ++k) z.a[k][l] = lu[k];
+    }
+    w.clock.lap(sec[Stats::rest]);
+    t.rates(z.x.data(), z.f.data(), w, false, p, src);
+    w.clock.lap(sec[Stats::rates]);
+    const Vec err = stages(t, sch, z, w, ih, p, src, tol, sec);
+    stats.lane_steps += W;
+    for (int l = 0; l < W && c0 + l < cells; ++l) {
+      const int r = rows[c0 + l];
+      const double e = std::sqrt(err[l] / neq);
+      if (!(e <= 1.0)) {                                   // NaN too
+        ++stats.rejected; ++stats.kept_failed;
+        kept.h[id[r]] = 0;
+        failed.push_back(r);
+        continue;
+      }
+      ++stats.steps; ++stats.kept; ++kept.age[id[r]];
+      for (int i = 0; i < neq; ++i) y[size_t(r) * neq + i] = z.yn[i][l];
+      if (h[r] <= dt * (1 + 1e-12)) h[r] = dt * std::min(change(sch, e), 2.0);
+      if (steps) steps[r] = 1;
+    }
+  }
+  w.clock.lap(sec[Stats::rest]);
+  sec[Stats::constants] += w.constants;
+}
+
+// p = 0: fixed density, y holds c, clipped at zero on exit. p > 0: constant pressure, y holds n, never clipped. rows: which rows of y (null: the first `cells`).
+void Integrator::run(int cells, const int* rows, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats, int* steps,
+                     Kept* kept, const int* id) const {
   const Tables& t = *t_;
   const int neq = t.neq, n = t.n;
   const Scheme& sch = tol.stages == 2 ? t.two : t.four;
   Tables::Work w = t.work();
-  std::vector<Vec> x(neq), f(neq), yt(neq), yn(neq), u(4 * neq), a(t.nnz), sv(source ? neq : 0);
+  Lanes z(t);
+  std::vector<Vec>&x = z.x, &a = z.a, &sv = z.sv;
   const Vec* src = source ? sv.data() : nullptr;
   int cell[W], next = 0, active = 0;
   double left[W], hl[W], keep[W], first[W];
   bool grew[W];
   int count[W];
   auto load = [&](int l) {                                // give lane l the next cell; an idle lane keeps its last state
-    cell[l] = next < cells ? next++ : -1;
+    cell[l] = next == cells ? -1 : rows ? rows[next] : next;
+    next += next < cells;
     if (cell[l] < 0) return;
     ++active;
     for (int i = 0; i < neq; ++i) x[i][l] = y[cell[l] * neq + i];
@@ -445,7 +568,7 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
   double* sec = stats.seconds;
   while (active > 0) {
     w.clock.lap(sec[Stats::rest]);
-    t.rates(x.data(), f.data(), w, true, p, src);
+    t.rates(x.data(), z.f.data(), w, true, p, src);
     w.clock.lap(sec[Stats::rates_jacobian]);
     Vec ih, ihg;
     LANES { ih[l] = 1.0 / hl[l]; ihg[l] = ih[l] / sch.gamma; }
@@ -454,48 +577,13 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
     w.clock.lap(sec[Stats::rest]);
     t.factor(a.data());
     w.clock.lap(sec[Stats::lu]);
-    for (int s = 0; s < sch.stages; ++s) {
-      Vec* us = &u[s * neq];
-      if (s > 0) {
-        for (int i = 0; i < neq; ++i) {
-          Vec z = x[i];
-          for (int q = 0; q < s; ++q) { const double c = sch.a[s][q]; LANES z[l] += c * u[q * neq + i][l]; }
-          yt[i] = z;
-        }
-        w.clock.lap(sec[Stats::rest]);
-        t.rates(yt.data(), f.data(), w, false, p, src);
-        w.clock.lap(sec[Stats::rates]);
-      }
-      for (int i = 0; i < neq; ++i) {
-        Vec z = f[i];
-        for (int q = 0; q < s; ++q) { const double c = sch.c[s][q]; LANES z[l] += c * ih[l] * u[q * neq + i][l]; }
-        us[i] = z;
-      }
-      w.clock.lap(sec[Stats::rest]);
-      t.solve(a.data(), us);
-      w.clock.lap(sec[Stats::solves]);
-    }
-    Vec err;
-    LANES err[l] = 0.0;
-    for (int i = 0; i < neq; ++i) {
-      const double at = i < n ? tol.abs_c : tol.abs_t;
-      Vec z = x[i], dz;
-      LANES dz[l] = 0.0;
-      for (int s = 0; s < sch.stages; ++s) LANES { z[l] += sch.m[s] * u[s * neq + i][l]; dz[l] += sch.e[s] * u[s * neq + i][l]; }
-      yn[i] = z;
-      LANES {
-        const double d = dz[l];
-        const double sc = at + tol.rel * vmax(std::fabs(x[i][l]), std::fabs(yn[i][l]));
-        err[l] += (d / sc) * (d / sc);
-      }
-    }
+    const Vec err = stages(t, sch, z, w, ih, p, src, tol, sec);
     stats.lane_steps += W;
     for (int l = 0; l < W; ++l) {
       if (cell[l] < 0) continue;
       const double e = std::sqrt(err[l] / neq);
       const bool ok = e <= 1.0;                           // false for NaN
-      double fac = std::isfinite(e) ? 0.9 * (sch.order == 2 ? std::cbrt(1.0 / std::max(e, 1e-6)) : std::sqrt(1.0 / std::max(e, 1e-6))) : 0.1;
-      fac = std::clamp(fac, 0.1, 6.0);
+      const double fac = change(sch, e);
       if (!ok) {
         ++stats.rejected;
         hl[l] *= std::min(fac, 0.9);
@@ -505,7 +593,7 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
         continue;
       }
       ++stats.steps; ++count[l];
-      for (int i = 0; i < neq; ++i) x[i][l] = yn[i][l];
+      for (int i = 0; i < neq; ++i) x[i][l] = z.yn[i][l];
       if (first[l] == 0) first[l] = hl[l] >= keep[l] * (1 - 1e-12) ? hl[l] * std::min(fac, 2.0) : keep[l];
       const bool full = hl[l] >= keep[l] * (1 - 1e-12);   // this step was not shortened to end at dt
       left[l] -= hl[l];
@@ -516,6 +604,13 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
         double* out = y + cell[l] * neq;
         for (int i = 0; i < n; ++i) out[i] = p > 0 ? x[i][l] : std::max(x[i][l], 0.0);
         out[n] = x[n][l];
+        if (kept) {                                       // worth keeping if one step did all of dt
+          const int c = id[cell[l]];
+          const bool one = count[l] == 1 && hl[l] == dt;
+          kept->h[c] = one ? dt : 0;
+          kept->age[c] = 0;
+          if (one) for (int k = 0; k < t.nnz; ++k) kept->lu[size_t(c) * t.nnz + k] = static_cast<float>(a[k][l]);
+        }
         h[cell[l]] = first[l];                            // the next flow step perturbs the cell in the same way
         if (steps) steps[cell[l]] = count[l];
         --active;

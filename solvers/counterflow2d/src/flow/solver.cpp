@@ -28,6 +28,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   steps_.assign(cells, 1);
   for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
   for (Field* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.);
+  if (num.keep_lu > 0) { kept_.max_age = num.keep_lu; kept_.resize(cells, chem_.entries()); }
   row_rate_.resize(size_t(nq_) * b.nx);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
@@ -195,7 +196,14 @@ void Solver::react(double dt) {
   lap(seconds.choose);
   const int busy = static_cast<int>(list_.size());
   cost_.resize(busy);
-  for (int l = 0; l < busy; ++l) cost_[l] = steps_[list_[l]];
+  chemistry::Kept* kept = num_.keep_lu > 0 ? &kept_ : nullptr;
+  if (kept) {                                // cells with a usable matrix first: the last rows are given away, and guests have no matrix
+    auto usable = [&](int c) { return kept->usable(c, dt, h_[c]); };
+    const auto rest = std::stable_partition(list_.begin(), list_.end(), usable);
+    for (int l = 0; l < busy; ++l) cost_[l] = l < rest - list_.begin() ? 0.5 : steps_[list_[l]];   // such a step costs about half (record a075-kept-factorisation)
+  } else {
+    for (int l = 0; l < busy; ++l) cost_[l] = steps_[list_[l]];
+  }
   const int keep = num_.balance ? share_.plan(cost_) : busy, guests = num_.balance ? share_.guests() : 0;
   // My rows, then room for the guests'. The rows given away come back into their old places.
   pack_y_.resize(size_t(busy + guests) * m);
@@ -233,14 +241,14 @@ void Solver::react(double dt) {
     save_chemistry.clear();
   }
   chemistry::Stats stats;
-  auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps) {
-    if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps);
+  auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps, chemistry::Kept* kept) {
+    if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps, kept, list_.data());
   };
   lap(seconds.pack);
   if (num_.balance) { share_.out(pack_y_.data(), gy, m); share_.out(pack_src_.data(), gs, m); share_.out(pack_h_.data(), gh, 1); }
   lap(seconds.wait);
-  integrate(keep, pack_y_.data(), pack_src_.data(), pack_h_.data(), taken_.data());
-  integrate(guests, gy, gs, gh, taken_.data() + busy);
+  integrate(keep, pack_y_.data(), pack_src_.data(), pack_h_.data(), taken_.data(), kept);
+  integrate(guests, gy, gs, gh, taken_.data() + busy, nullptr);
   lap(seconds.kernel);
   cost_.assign(taken_.begin(), taken_.end());
   if (num_.balance) { share_.back(gy, pack_y_.data(), m); share_.back(gh, pack_h_.data(), 1); share_.back(cost_.data() + busy, cost_.data(), 1); }
@@ -249,6 +257,8 @@ void Solver::react(double dt) {
   work.integrated += busy;
   work.steps += stats.steps;
   work.rejected += stats.rejected;
+  work.kept += stats.kept;
+  work.kept_failed += stats.kept_failed;
   work.lane_steps += stats.lane_steps;
   for (int l = 0; l < busy; ++l) {
     const int c = list_[l], k = b_.at(c % nx, c / nx);

@@ -88,6 +88,40 @@ int main(int, char** argv) {
   const double atoms2 = std::fabs((2 * w5[0] + w5[1]) / (2 * y0[0] + y0[1] + dt * (2 * src[0] + src[1])) - 1), h2 = std::fabs(enthalpy(w7.data()) - H0 - 2e5);
   std::printf("two stages: T error %.1e K at 1e-3, %.1e at 1e-5, %.1e at 1e-7; H atoms %.1e; enthalpy error %.1e J/kg\n", d3, d5, d7, atoms2, h2);
   ok = ok && d3 < 1 && d5 < d3 / 10 && d7 < d5 / 10 && atoms2 < 1e-10 && h2 < 10;
+  // Kept matrices: the second flow step uses those of the first; where the error test fails, the answer is that of a run without them
+  {
+    const double dk = 1e-12;
+    auto rows = [&](double hotter) {
+      std::vector<double> y;
+      for (int k = 0; k < cells; ++k) for (double v : {0.15 * N, 0.05 * N, 0.8 * N, 1500 + 50. * k + hotter}) y.push_back(v);
+      return y;
+    };
+    std::vector<int> id(cells);                            // rows need not be in the order of the cells
+    for (int k = 0; k < cells; ++k) id[k] = (k * 4) % cells;
+    Kept keep;
+    keep.resize(cells, in.entries());
+    Tolerance tl; tl.rel = 1e-3; tl.abs_c = 1e-8; tl.abs_t = 1e-2; tl.stages = 2;
+    auto step = [&](std::vector<double> y, const Tolerance& tt, Kept* with, Stats& st) {
+      std::vector<double> h(cells, dk);
+      in.advance_constant_pressure(cells, dk, 1e5, y.data(), nullptr, h.data(), tt, st, nullptr, with, id.data());
+      return y;
+    };
+    Tolerance tight; tight.rel = 1e-9; tight.abs_c = 1e-15; tight.abs_t = 1e-6;
+    Stats s0, s1, s2, s3, sr;
+    step(rows(0), tl, &keep, s0);
+    const auto used = step(rows(1), tl, &keep, s1), exact = step(rows(1), tight, nullptr, sr);
+    double err = 0, h_atoms = 0, same = 0, moves = 0;
+    for (int k = 0; k < cells; ++k) {
+      err = std::max(err, std::fabs(used[k * neq + 3] - exact[k * neq + 3]));
+      moves = std::max(moves, std::fabs(exact[k * neq + 3] - (1501 + 50. * k)));
+      h_atoms = std::max(h_atoms, std::fabs((2 * used[k * neq] + used[k * neq + 1]) / (0.35 * N) - 1));
+    }
+    const auto fell = step(rows(800), tight, &keep, s2), plain = step(rows(800), tight, nullptr, s3);
+    for (size_t k = 0; k < fell.size(); ++k) same = std::max(same, std::fabs(fell[k] - plain[k]));
+    std::printf("kept matrices: %ld made, %ld used, T moves %.1e K, error %.1e K, H atoms %.1e; at a tight tolerance %ld of them fail, then the difference is %.1e\n",
+                s0.steps, s1.kept, moves, err, h_atoms, s2.kept_failed, same);
+    ok = ok && s0.kept == 0 && s0.steps == cells && s1.kept == cells && err < 0.1 * moves && h_atoms < 1e-9 && s2.kept_failed == cells && same == 0;
+  }
   std::puts(ok ? "PASS" : "FAIL");
   return ok ? 0 : 1;
 }

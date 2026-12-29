@@ -124,6 +124,7 @@ int main(int argc, char** argv) {
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
     num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
+    num.keep_lu = int(c.number("keep_lu"));
     num.balance = c.number("balance") != 0;
     num.elements = c.number("elements") != 0;
     num.scalar_cache = c.number("scalar_cache");
@@ -173,14 +174,16 @@ int main(int argc, char** argv) {
     }
     double sec[5] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.properties, s.seconds.momentum, s.seconds.pressure}, most[5];
     MPI_Reduce(sec, most, 5, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
-    long w[5] = {s.work.cells, s.work.integrated, s.work.steps, s.work.rejected, s.work.lane_steps};
-    MPI_Allreduce(MPI_IN_PLACE, w, 5, MPI_LONG, MPI_SUM, MPI_COMM_WORLD);
+    long w[7] = {s.work.cells, s.work.integrated, s.work.steps, s.work.rejected, s.work.lane_steps, s.work.kept, s.work.kept_failed};
+    MPI_Allreduce(MPI_IN_PLACE, w, 7, MPI_LONG, MPI_SUM, MPI_COMM_WORLD);
     double busy = s.seconds.kernel, slow = busy;
     MPI_Allreduce(MPI_IN_PLACE, &busy, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     MPI_Allreduce(MPI_IN_PLACE, &slow, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
     if (block.rank == 0)
       std::printf("CHEMISTRY cells integrated %.1f %%; steps per integrated cell %.2f, rejected %.2f, idle lanes %.1f %%; %.2f us per cell step; kernel %.1f s on the slowest rank, %.2f times the mean\n",
                   100. * w[1] / w[0], double(w[2]) / w[1], double(w[3]) / w[1], 100. * (1 - double(w[2] + w[3]) / w[4]), 1e6 * busy / (w[2] + w[3]), slow, slow * block.ranks / busy);
+    if (block.rank == 0 && num.keep_lu > 0)
+      std::printf("CHEMISTRY steps with a kept matrix %.1f %%, and %.1f %% tried and failed\n", 100. * w[5] / w[2], 100. * w[6] / w[2]);
     double around[3] = {s.seconds.choose, s.seconds.pack, s.seconds.wait};
     MPI_Allreduce(MPI_IN_PLACE, around, 3, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     if (block.rank == 0)
