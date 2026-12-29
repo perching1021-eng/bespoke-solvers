@@ -7,7 +7,7 @@ phase: 2c
 module: solvers/counterflow2d/src/chemistry
 depends: [O-028]
 created: 2026-12-28 by orch
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 **Goal.** Integrate fewer cells. This is how TDAC wins in the settled flame, and `keep_rate` is our first answer to it.
@@ -20,3 +20,4 @@ updated: 2026-12-28
 
 ## Notes log
 - 2026-12-28 17:08 UTC orch: created
+- 2026-12-29 17:00 UTC aniruddh: Grouping counted and rejected: record o030-grouping, card group-similar-cells-chemistry. Suggested to orch: close.
