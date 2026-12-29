@@ -28,7 +28,8 @@ struct Problem {
 struct Numerics {
   double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
-  double pressure_tol = 1e-3;
+  double pressure_tol = 1e-3, pressure_abs = 0;   // abs: allowed rms error of the velocity divergence [1/s]
+  int pressure_study = 0;
   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never

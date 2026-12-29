@@ -126,6 +126,8 @@ int main(int argc, char** argv) {
     num.dt_max = c.number("dt_max");
     num.change = c.number("change");
     num.pressure_tol = c.number("pressure_tol");
+    num.pressure_abs = c.number("pressure_abs");
+    num.pressure_study = int(c.number("pressure_study"));
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
     num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");

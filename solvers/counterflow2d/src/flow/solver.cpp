@@ -613,7 +613,10 @@ void Solver::project(double dt) {
       const int k = b_.at(i, j);
       div_[k] = ((u[k + 1] - u[k]) / dx_ + (v[k + row] - v[k]) / dy_ - expand_[k]) / dt;
     }
-  rep_.iterations = poisson_.solve(rf_.data(), rf_.data() + n_, div_, dp_, num_.pressure_tol);
+  poisson_.study = num_.pressure_study;
+  rep_.iterations = poisson_.solve(rf_.data(), rf_.data() + n_, div_, dp_, num_.pressure_tol, num_.pressure_abs / dt);
+  if (num_.pressure_study && b_.rank == 0)
+    std::printf("PSTUDY %ld %.6g %d %.3e %.2e %.2e %.2e %.2e\n", steps, t, rep_.iterations, poisson_.first * dt, poisson_.guess[0], poisson_.guess[1], poisson_.guess[2], poisson_.guess[3]);
   for (int j = 0; j <= ny; ++j)
     for (int i = 0; i <= nx; ++i) {
       const int k = b_.at(i, j);

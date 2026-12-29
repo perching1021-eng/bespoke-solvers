@@ -34,7 +34,10 @@ class Pressure {
   Pressure& operator=(const Pressure&) = delete;
   // rx, ry: 1/rho on the west and south faces. x needs no first guess; its halo and ghosts are filled on exit. Stops when the residual
   // is below tol times that of x = 0. Returns the iterations. Collective.
-  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol);
+  // It also stops when the rms of the residual is below `floor` (in the units of f).
+  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor = 0);
+  double first = 0, guess[4] = {0, 0, 0, 0};   // EXPERIMENT A-079: rms of f; |f - A x0| / |f| for the best combination of the last 1 to 4 solutions
+  int study = 0;
 
  private:
   void precondition(const grid::Field& r, grid::Field& z);
@@ -46,6 +49,7 @@ class Pressure {
   std::vector<double> own_, xl_, yl_, pivot_, lower_;   // work arrays; the factorised tridiagonal systems
   fftw_plan dct_ = nullptr, idct_ = nullptr;
   grid::Field r_, z_, d_, ad_;
+  std::vector<grid::Field> old_;             // EXPERIMENT A-079: the last solutions, newest first
 };
 
 }  // namespace cf2d::flow

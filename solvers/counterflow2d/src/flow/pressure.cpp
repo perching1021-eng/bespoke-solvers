@@ -119,7 +119,7 @@ void Pressure::ghosts(grid::Field& x) {
   if (b_.east) for (int j = -1; j <= b_.ny; ++j) x[b_.at(b_.nx, j)] = x[b_.at(b_.nx - 1, j)];
 }
 
-int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol) {
+int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double cx = 1 / (dx_ * dx_), cy = 1 / (dy_ * dy_);
   std::fill(x.begin(), x.end(), 0.);
@@ -128,8 +128,42 @@ int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, gr
   for (int j = 0; j < ny; ++j)
     for (int i = 0; i < nx; ++i) ff += f[b_.at(i, j)] * f[b_.at(i, j)];
   MPI_Allreduce(MPI_IN_PLACE, &ff, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
+  const double low = floor * floor * b_.gnx * b_.gny;
+  first = std::sqrt(ff / (double(b_.gnx) * b_.gny));
+  if (study) {                                // least squares: the smallest |f - sum c_i A x_i|, by Gram-Schmidt on the A x_i
+    std::vector<grid::Field> q;
+    grid::Field left = f;
+    auto dot = [&](const grid::Field& a, const grid::Field& b) {
+      double s = 0;
+      for (int j = 0; j < ny; ++j)
+        for (int i = 0; i < nx; ++i) s += a[b_.at(i, j)] * b[b_.at(i, j)];
+      MPI_Allreduce(MPI_IN_PLACE, &s, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
+      return s;
+    };
+    for (int m = 0; m < 4; ++m) {
+      if (m < int(old_.size())) {
+        grid::Field a(f.size(), 0.);
+        const grid::Field& o = old_[m];
+        for (int j = 0; j < ny; ++j)
+          for (int i = 0; i < nx; ++i) {
+            const int k = b_.at(i, j);
+            a[k] = cx * (rx[k + 1] * (o[k + 1] - o[k]) - rx[k] * (o[k] - o[k - 1])) + cy * (ry[k + row] * (o[k + row] - o[k]) - ry[k] * (o[k] - o[k - row]));
+          }
+        for (int twice = 0; twice < 2; ++twice)
+          for (const auto& e : q) { const double c = dot(a, e); for (size_t k = 0; k < a.size(); ++k) a[k] -= c * e[k]; }
+        const double s = std::sqrt(dot(a, a));
+        if (s > 0) {
+          for (double& v : a) v /= s;
+          const double c = dot(left, a);
+          for (size_t k = 0; k < a.size(); ++k) left[k] -= c * a[k];
+          q.push_back(std::move(a));
+        }
+      }
+      guess[m] = ff > 0 ? std::sqrt(dot(left, left) / ff) : 0;
+    }
+  }
   int it = 0;
-  if (ff > 0) for (;;) {
+  if (ff > low) for (;;) {
     precondition(r_, z_);
     double rz = 0;
     for (int j = 0; j < ny; ++j)
@@ -159,10 +193,11 @@ int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, gr
       }
     MPI_Allreduce(MPI_IN_PLACE, &rr, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
     ++it;
-    if (rr <= tol * tol * ff) break;
+    if (rr <= std::max(tol * tol * ff, low)) break;
     if (it == 200) grid::fatal("the pressure solve did not converge in 200 iterations");
   }
   ghosts(x);
+  if (study) { old_.insert(old_.begin(), x); if (old_.size() > 4) old_.pop_back(); }
   return it;
 }
 
