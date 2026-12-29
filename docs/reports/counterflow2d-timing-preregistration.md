@@ -69,25 +69,25 @@ From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-s
 | lab PC | about 24 h | about 5 h at 4 ranks | about 4 h |
 | host6 | about 40 h, if a core is 1.5 times slower (ASSUMPTION) | about 4 h at 8 ranks | about 4 h |
 
-**The host6 number is too low** (seen 2026-12-29, before any timed run). The accuracy run of TDAC on 200x80 there needs about 10 h with 4 ranks on two cores (hyperthreads, normal clock, other runs next to it), so roughly 20 core-hours instead of 6.
-That would make the three repeats at 1, 2, 4 and 8 ranks four to five days. The table is redone when that run has ended.
+**The host6 number, redone on 2026-12-29 before any timed run.** The accuracy run of TDAC on 200x80 took 4.7 h there with 4 ranks on two cores (3146 steps; hyperthreads, other runs next to it), so roughly 10 core-hours (8 to 12) instead of 6.
+A first correction said 20: it was extrapolated from the first 0.14 s, and the ignition is by far the slowest part. With 10 h on one core, the three repeats at 1, 2, 4 and 8 ranks take about 63 h, two and a half to three days.
 
 Our own runs and the one-reaction case are short next to that. So two to three days per machine, and the lab PCs can do nothing else meanwhile.
 
 ### What one rank of TDAC on 200x80 costs, and what we would lose without it
-Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; the plan above stands until orch or Aniruddh changes it.** Hours are estimates: 20 h for one run on one core (see above), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
+Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; the plan above stands until orch or Aniruddh changes it.** Hours are estimates: 10 h for one run on one core (see above; the first version of this table had 20 h and twice these hours), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
 
 | 1 rank of TDAC | hours for that point | all of TDAC on host6 | what is lost |
 |---|---|---|---|
-| three runs (plan) | 60 h | about 127 h | nothing |
-| one run, marked "single run" | 20 h | about 87 h | the spread of that point. OpenFOAM's strong scaling is then quoted against a single run, without an error estimate |
-| left out | 0 h | about 67 h | OpenFOAM's strong scaling from one rank (it would start at 2), the core-hours on one core, and the proof that 1 rank is not its fastest |
+| three runs (plan) | 30 h | about 63 h | nothing |
+| one run, marked "single run" | 10 h | about 43 h | the spread of that point. OpenFOAM's strong scaling is then quoted against a single run, without an error estimate |
+| left out | 0 h | about 33 h | OpenFOAM's strong scaling from one rank (it would start at 2), the core-hours on one core, and the proof that 1 rank is not its fastest |
 
-- **The headline does not need this point** as long as one rank is not OpenFOAM's fastest. It compares each code at its best number of ranks. A run of 20 h that would have to beat one of about 4 h cannot change it.
+- **The headline does not need this point** as long as one rank is not OpenFOAM's fastest. It compares each code at its best number of ranks. A run of 10 h that would have to beat one of about 2 h cannot change it.
 - "Best of 1, 2, 4 and 8" would no longer be literally true if it is left out. With one run it stays true.
 - Our own runs are short and keep all repeats at all ranks. So the speed-up at equal ranks could still be shown at 1 rank with a single run of TDAC, marked as such, and not at all if the point is left out.
 - Either change needs an edit of ADR-0010 (section 7, repeats) and of the scorer, which now asks for three runs at every rank count. It must be made before the first timed run.
-- Recommendation: one run, marked. It saves about 40 h and costs only an error estimate on a number that is not the headline.
+- Recommendation: one run, marked. It saves about 20 h and costs only an error estimate on a number that is not the headline.
 
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
