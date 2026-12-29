@@ -1,7 +1,7 @@
 ---
 id: A-077
 title: counterflow2d: scalar transport in 32 bits
-status: claimed
+status: review
 owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/flow
@@ -17,3 +17,4 @@ updated: 2026-12-29
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
 - 2026-12-29 12:40 UTC aniruddh: claimed
+- 2026-12-29 18:24 UTC aniruddh: claimed -> review -- PR #258 (stacked on #257)
