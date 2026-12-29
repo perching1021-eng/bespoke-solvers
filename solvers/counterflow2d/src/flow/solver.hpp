@@ -75,7 +75,8 @@ class Solver {
   void mass_fluxes(double dt);
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
-  void scalar_ghosts(double* z, int first, int count);
+  template <class Real>
+  void scalar_ghosts(Real* z, int first, int count, int on);
   void advance_scalars(double dt, const Rkl2& rkl);
   void element_shares(const double* z, int first, int count, int k, double* share) const;
   std::vector<double> element_mass() const;
@@ -115,7 +116,8 @@ class Solver {
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
   Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
   Field cp_, prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
-  Field a_, bb_, c_, m0_;                    // RKL2 stages and the first rate, of `block_` scalars
+  std::vector<float> a_, bb_, c_, m0_;       // RKL2 stages (changes since the start of the step) and the first rate times dt, of `block_` scalars
+  std::vector<float> weight32_;              // dt * weight_
   std::vector<double> row_rate_;             // rates of all scalars in one row of cells
 };
 

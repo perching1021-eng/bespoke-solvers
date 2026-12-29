@@ -33,6 +33,10 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so
    the time step leaves no error there.
+   The stages work in **32 bits** and hold the change since the start of the step, $D_j = Y_j - q^n$. Transport is linear, $M(Y_j) = M(q^n) + L D_j$, so
+   $D_1 = \tilde\mu_1\Delta t\,M(q^n)$ and $D_j = \mu D_{j-1} + \nu D_{j-2} + \Delta t\,(\tilde\mu L D_{j-1} + (\tilde\mu+\tilde\gamma) M(q^n))$. $M(q^n)$ and the sum $q^n + D$ are formed in 64 bits. Rounding is therefore
+   relative to what one step changes, not to the scalar itself. Halos of the stages travel in 32 bits too. The mass each boundary lets in is still summed in 64 bits. It cuts the whole run on 200x80 with 4 ranks by 7 % (record
+   `speedups-timing`) and moves the one-reaction flame by at most 1.8e-8 of the range on 100x40 and 200x80 (record `final-set-accuracy`).
 4. **Expansion rate** $S^{n+1}$ from the diffusion of the new state and the chemical rate extrapolated to $t^{n+1}$, plus the **mass feedback** $D/(\rho\,\tau)$.
    $D$ is the mass per volume that the fluxes have brought into the cell so far and its density does not show. With the constraint alone $D$ builds up; with the feedback it decays over
    $\tau$ = `mass_time` = 1 ms, or over ten steps if that is longer. Two limits, both measured (record `o025-mass-feedback`): decay within two steps is unstable (on 200x80, not on 100x40),
@@ -55,7 +59,7 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 
 ## Performance notes
 **Scalars in cache.** On 200x80 the 53 species and their stages are far larger than a core's cache, so one stage after another is limited by memory. `advance_scalars` therefore takes a few scalars at a time
-through all stages: as many as fit into `scalar_cache` kB, with 8 fields each. The results do not change, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
+through all stages: as many as fit into `scalar_cache` kB, with 4 fields of 32 bits each. The results do not change with the number, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
 per rank all scalars fit, and there is one exchange per stage as before. Measurements: record `o031-transport`.
 
 The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
