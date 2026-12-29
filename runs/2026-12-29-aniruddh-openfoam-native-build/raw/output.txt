@@ -1,0 +1,38 @@
+=== nat1
+== gri2
+gri200-co rc 0, 0 min, 29.12.23:07Z, steps 55
+gri200-2co rc 0, 0 min, 29.12.23:08Z, steps 47
+queue gri2 finished
+gri400-a0 rc 0, 0 min, 29.12.23:08Z, steps 37
+gri400-a rc 0, 0 min, 29.12.23:09Z, steps 56
+gri400-b rc 0, 0 min, 29.12.23:10Z, steps 41
+queue gri finished
+reh3/gri400-a/system/decomposeParDict:coeffs { n (1 4 1); }
+reh3/gri400-a0/system/decomposeParDict:coeffs { n (1 4 1); }
+shipped rc 0 steps 38 Exec   : ~/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt/bin/reactingFoam ExecutionTime = 27.54 s  ClockTime = 27 s
+libs of the native reactingFoam that are not found or come from the shipped platform:
+native rc 0 steps 38 Exec   : ~/bespoke-solvers/results/OpenFOAM/OpenFOAM-v2606/platforms/linux64GccDPInt32OptNative/bin/reactingFoam ExecutionTime = 24.91 s  ClockTime = 25 s
+4000 cells, largest difference of T [K] 5.64457
+=== nat2
+gnative rc 0 steps 38 OptNative
+gshipped rc 0 steps 38 Opt
+plain GRI, native against shipped: rms 0.318031 K, largest 1.01763 K
+=== nat3
+gtshipped2 rc 0 steps 38
+gpert rc 0 steps 38
+gtnative rc 0 steps 38
+gtshipped rc 0 steps 38
+gtpert rc 0 steps 38
+tutorial: shipped twice                                        rms 0 K, largest 0 K
+tutorial: shipped, fuel inlet + 1e-10 relative                 rms 0 K, largest 0 K
+tutorial: shipped against native                               rms 0.32 K, largest 1 K
+tight linear solvers: shipped, fuel inlet + 1e-10              rms 0 K, largest 0 K
+tight linear solvers: shipped against native                   rms 0.066 K, largest 0.48 K
+=== nat4
+gtpert5 rc 0 steps 38
+gpert5 rc 0 steps 38
+        value           uniform ( 0.100001 0 0 );
+tutorial: shipped, fuel inlet + 1e-5                           rms 0.31 K, largest 3.8 K
+tutorial: shipped against native                               rms 0.32 K, largest 1 K
+tight linear solvers: shipped, fuel inlet + 1e-5               rms 0.061 K, largest 0.5 K
+tight linear solvers: shipped against native                   rms 0.066 K, largest 0.48 K
