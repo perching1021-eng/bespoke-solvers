@@ -15,6 +15,7 @@ The manifest is JSON; paths are relative to it:
              pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
              without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
+             discarded: [{seconds, started, why}] are the runs that don't count; all are printed
   perf_fallback   only if the series in perf, from the machine with all rank counts, stays incomplete: the perf.json files of the two machines with
              up to 4 ranks. Both must be complete; the lower speed-up is the result (ADR-0010, 6)
 """
@@ -167,6 +168,11 @@ def performance(card, spec, man, data, keeps, ranks=None):
             if not pts:
                 if gated:
                     card.gate("performance", INC, f"{code} {kind} on {n} ranks is not measured")
+                continue
+            for r in pts[0].get("discarded", []):
+                card.p(f"    {code:9s} {kind:14s} {n} ranks: does not count: {r['seconds']:.2f} s, started {r['started']}: {r['why']}")
+            if not pts[0]["seconds"]:
+                card.gate("performance", INC, f"{code} {kind} on {n} ranks: no run counts")
                 continue
             med, spread, why = point(perf, pts[0])
             why += solver_of(pts[0], spec, man)
@@ -330,6 +336,7 @@ def self_test():
              ("reuse not disclosed", lambda f, m: f["m"]["times"]["0.5"]["runs"].pop("ours-no-reuse"), False),
              ("time without reuse missing", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["variant"] != "no-reuse"]), False),
              ("a rank count missing", lambda f, m: f["p"]["points"].pop(0), False),
+             ("no run of a point counts", lambda f, m: timed(f, seconds=[], discarded=[{"seconds": 1.0, "started": "", "why": "x"}]), False),
              ("too few repeats", lambda f, m: f["p"]["points"][0]["seconds"].pop(), False),
              ("noisy", lambda f, m: f["p"]["points"][0]["seconds"].append(1100.), False),
              ("busy machine", lambda f, m: f["p"]["points"][0]["conditions"].update(load_before=[3.0]), False),
@@ -356,7 +363,10 @@ def self_test():
     bad += [n for n, given, right in steps if step_part(*given) != right]
     cases += steps
     said = [l for l in run(fallback, card=True).lines if "times faster" in l]
-    lower = [("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
+    void = {"seconds": 41.5, "started": "2026-12-31T10:00Z", "why": "others used 0.30 threads on package 0 (limit 0.2)"}
+    out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)
+    lower = [("a run that does not count is printed and changes nothing", (any("does not count: 41.50 s, started 2026-12-31T10:00Z: others used 0.30" in l for l in out.lines), out.reasons), (True, [])),
+             ("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
     bad += [f"{n}: {got}" for n, got, right in lower if got != right]
     cases += lower
     far = acc("200x80", 1e-3)                  # OH far off at 0.1 s
