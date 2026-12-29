@@ -1,8 +1,8 @@
 ---
 id: A-075
 title: GRI chemistry: keep a cell's factorised matrix over a few flow steps
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/chemistry
 depends: []
@@ -17,3 +17,4 @@ updated: 2026-12-29
 
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
+- 2026-12-29 11:28 UTC aniruddh: claimed
