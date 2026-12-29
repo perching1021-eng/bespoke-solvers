@@ -1,0 +1,121 @@
+counterflow2d scorecard, gri, headline mesh 200x80 (ADR-0010, spec version 1)
+
+== Accuracy on the scored mesh (200x80) ==
+  t = 0.02 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: G4-lin-co005-co01 400x160 0.004, G2-lin-co02 200x80 0.01
+    all species, not gated, ours: 52 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst HCNN 4.3e-02, CH 4.1e-02, HCO 4.1e-02, CH2OH 4.1e-02
+    all species, not gated, OpenFOAM: 52 of 52 off by more than 1 % of their range, 17 by more than 10 %; worst NO2 2.1e+00, CH3O 1.2e+00, H2O2 8.6e-01, CH3OH 2.3e-01
+    T         ours 1.5e-02  u       -  OpenFOAM 1.0e-01  cap 0.01   no reference
+    Ux        ours 2.2e-02  u       -  OpenFOAM 1.2e-01  cap 0.01   no reference
+    Uy        ours 3.0e-02  u       -  OpenFOAM 1.7e-01  cap 0.01   no reference
+    CH4       ours 1.4e-02  u       -  OpenFOAM 5.0e-02  cap 0.01   no reference
+    O2        ours 1.7e-02  u       -  OpenFOAM 3.0e-02  cap 0.01   no reference
+    CO2       ours 2.8e-02  u       -  OpenFOAM 8.6e-02  cap 0.01   no reference
+    H2O       ours 2.7e-02  u       -  OpenFOAM 9.7e-02  cap 0.01   no reference
+    CO        ours 2.2e-02  u       -  OpenFOAM 9.2e-02  cap 0.01   no reference
+    OH        ours 1.6e-02  u       -  OpenFOAM 7.9e-02  cap 0.01   no reference
+    heat      ours 1.6e-01  u       -  OpenFOAM 5.2e-01  cap 0.01   no reference
+    peak_T    ours 2.3e-04  u       -  OpenFOAM 1.8e-02  cap 0.005  no reference
+    flame_mm  ours 4.2e-02  u       -  OpenFOAM 2.4e-01  cap 0.1    no reference
+  t = 0.05 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    missing
+  t = 0.1 s
+    reference runs, largest difference of T between the two halves [K], not gated: G4-lin-co005-co01 400x160 0.002, G2-lin-co02 200x80 0.0005, G4-lin-co01 400x160 0.0002
+    all species, not gated, ours: 12 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 8.8e-02, C 3.3e-02, CH 2.8e-02, HCNN 2.6e-02
+    all species, not gated, OpenFOAM: 52 of 52 off by more than 1 % of their range, 18 by more than 10 %; worst CH2CO 9.9e-01, CH3CHO 2.9e-01, C3H8 2.8e-01, HCN 2.7e-01
+    T         ours 1.8e-03  u 3.4e-03  OpenFOAM 2.9e-02  cap 0.01   PASS
+    Ux        ours 9.6e-04  u 1.9e-03  OpenFOAM 4.4e-02  cap 0.01   PASS
+    Uy        ours 3.2e-04  u 6.4e-04  OpenFOAM 2.3e-02  cap 0.01   PASS
+    CH4       ours 1.1e-03  u 2.1e-03  OpenFOAM 1.8e-02  cap 0.01   PASS
+    O2        ours 1.6e-03  u 2.8e-03  OpenFOAM 2.7e-02  cap 0.01   PASS
+    CO2       ours 2.6e-03  u 4.7e-03  OpenFOAM 5.4e-02  cap 0.01   PASS
+    H2O       ours 2.5e-03  u 4.7e-03  OpenFOAM 6.4e-02  cap 0.01   PASS
+    CO        ours 3.4e-03  u 7.2e-03  OpenFOAM 1.0e-01  cap 0.01   ours + u 1.1e-02, bar 0.01: reference too uncertain, not scored (Aniruddh, 2026-12-29)
+    OH        ours 5.0e-03  u 9.8e-03  OpenFOAM 8.1e-02  cap 0.01   ours + u 1.5e-02, bar 0.01: reference too uncertain, not scored (Aniruddh, 2026-12-29)
+    heat      ours 1.2e-03  u 2.5e-03  OpenFOAM 9.0e-02  cap 0.01   PASS
+    peak_T    ours 3.9e-04  u 7.5e-04  OpenFOAM 6.1e-02  cap 0.005  PASS
+    flame_mm  ours 9.1e-03  u 1.7e-02  OpenFOAM 1.0e-01  cap 0.1    PASS
+  t = 0.2 s
+    missing
+  t = 0.3 s
+    missing
+  t = 0.5 s
+    missing
+
+== Hold-out: inlets at 0.2 m/s (100x40) ==
+  missing
+
+== Refinement (400x160) ==
+  t = 0.02 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: G4-lin-co005-co01 400x160 0.004, G2-lin-co02 200x80 0.01
+    T         ours 2.4e-02  u       -  OpenFOAM 1.0e-01  cap 0.01   no reference
+    Ux        ours 1.7e-02  u       -  OpenFOAM 1.2e-01  cap 0.01   no reference
+    Uy        ours 1.8e-02  u       -  OpenFOAM 1.7e-01  cap 0.01   no reference
+    CH4       ours 6.8e-03  u       -  OpenFOAM 5.0e-02  cap 0.01   no reference
+    O2        ours 3.6e-03  u       -  OpenFOAM 3.0e-02  cap 0.01   no reference
+    CO2       ours 2.0e-02  u       -  OpenFOAM 8.6e-02  cap 0.01   no reference
+    H2O       ours 2.1e-02  u       -  OpenFOAM 9.7e-02  cap 0.01   no reference
+    CO        ours 1.8e-02  u       -  OpenFOAM 9.2e-02  cap 0.01   no reference
+    OH        ours 1.7e-02  u       -  OpenFOAM 7.9e-02  cap 0.01   no reference
+    heat      ours 9.7e-02  u       -  OpenFOAM 5.2e-01  cap 0.01   no reference
+    peak_T    ours 6.0e-04  u       -  OpenFOAM 1.8e-02  cap 0.005  no reference
+    flame_mm  ours 3.0e-02  u       -  OpenFOAM 2.4e-01  cap 0.1    no reference
+  t = 0.05 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    missing
+  t = 0.1 s
+    reference runs, largest difference of T between the two halves [K], not gated: G4-lin-co005-co01 400x160 0.002, G2-lin-co02 200x80 0.0005, G4-lin-co01 400x160 0.0002
+    T         ours 2.6e-03  u 3.4e-03  OpenFOAM 2.9e-02  cap 0.01   PASS
+    Ux        ours 1.5e-03  u 1.9e-03  OpenFOAM 4.4e-02  cap 0.01   PASS
+    Uy        ours 4.5e-04  u 6.4e-04  OpenFOAM 2.3e-02  cap 0.01   PASS
+    CH4       ours 1.3e-03  u 2.1e-03  OpenFOAM 1.8e-02  cap 0.01   PASS
+    O2        ours 2.3e-03  u 2.8e-03  OpenFOAM 2.7e-02  cap 0.01   PASS
+    CO2       ours 3.2e-03  u 4.7e-03  OpenFOAM 5.4e-02  cap 0.01   PASS
+    H2O       ours 3.0e-03  u 4.7e-03  OpenFOAM 6.4e-02  cap 0.01   PASS
+    CO        ours 5.2e-03  u 7.2e-03  OpenFOAM 1.0e-01  cap 0.01   PASS
+    OH        ours 7.3e-03  u 9.8e-03  OpenFOAM 8.1e-02  cap 0.01   PASS
+    heat      ours 5.0e-04  u 2.5e-03  OpenFOAM 9.0e-02  cap 0.01   PASS
+    peak_T    ours 4.1e-04  u 7.5e-04  OpenFOAM 6.1e-02  cap 0.005  PASS
+    flame_mm  ours 1.3e-02  u 1.7e-02  OpenFOAM 1.0e-01  cap 0.1    PASS
+  t = 0.2 s
+    missing
+  t = 0.3 s
+    missing
+  t = 0.5 s
+    missing
+
+  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).
+
+== Fixed rules and mass ==
+  finer: settings as frozen
+  every accuracy run since the freeze, in order:
+    main: gri-main
+    main-no-reuse: gri-main-no-reuse
+    finer: gri-finer
+  largest mass error 0.0017, on the finer mesh 0.000949; limit 0.002. Hold-out: None (reported)
+  largest error of an element's total, limit 0.002: AR 0.0e+00  C 2.1e-04  H 7.0e-05  N 1.7e-03  O 6.2e-05
+  chemistry is reused (keep_rate 1)
+    main t 0.1: reuse changes the errors by at most 1.2e-04 (NO)
+
+== Time for the full 0.5 s ==
+  missing
+
+== Result ==
+  NOT CLAIMABLE
+  - [main] INCOMPLETE: t 0.2: a run or the reference is missing
+  - [main] INCOMPLETE: t 0.3: a run or the reference is missing
+  - [main] INCOMPLETE: t 0.5: a run or the reference is missing
+  - [holdout] INCOMPLETE: no accuracy.json
+  - [finer] INCOMPLETE: t 0.2: a run or the reference is missing
+  - [finer] INCOMPLETE: t 0.3: a run or the reference is missing
+  - [finer] INCOMPLETE: t 0.5: a run or the reference is missing
+  - [holdout] INCOMPLETE: settings missing
+  - [frozen] FAIL: all three runs must use the frozen commit, named in a DECISION: log line
+  - [frozen] FAIL: holdout: 0 accuracy runs count; the first one after the freeze is the only one that may
+  - [keep_rate] INCOMPLETE: main t 0.2: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: main t 0.3: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: main t 0.5: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: holdout t 0.1: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: holdout t 0.2: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: holdout t 0.3: the errors without reuse are not measured
+  - [keep_rate] INCOMPLETE: holdout t 0.5: the errors without reuse are not measured
+  - [performance] INCOMPLETE: no perf.json

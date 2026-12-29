@@ -1,0 +1,117 @@
+{
+ "variant": "one-reaction",
+ "accuracy": {
+  "main": "one-main.json",
+  "finer": "one-finer.json"
+ },
+ "ours": {
+  "main": {
+   "settings": {
+    "air": "O2 0.23 N2 0.77",
+    "air_temperature": "293",
+    "air_velocity": "0.1",
+    "balance": "1",
+    "change": "0.02",
+    "chem_abs": "1e-10",
+    "chem_abs_t": "1e-3",
+    "chem_rel": "1e-4",
+    "chem_stages": "4",
+    "cold": "800",
+    "courant": "0.4",
+    "dt_max": "1e-3",
+    "elements": "1",
+    "fuel": "CH4 1",
+    "fuel_temperature": "293",
+    "fuel_velocity": "0.1",
+    "inert": "N2",
+    "keep_cold": "1",
+    "keep_rate": "0",
+    "mass_time": "1e-3",
+    "nx": "400",
+    "ny": "160",
+    "out": "~/bespoke-solvers/results/scored/scored-one/one-reaction-main",
+    "outlet": "N2 1",
+    "outlet_temperature": "293",
+    "pressure_tol": "1e-3",
+    "px": "0",
+    "py": "0",
+    "reactions": "reactions",
+    "report_every": "100",
+    "save_chemistry": "0",
+    "scalar_cache": "1000",
+    "snapshots": "0.02 0.05 0.1 0.2 0.3 0.5",
+    "t_start": "2000",
+    "thermo": "thermo"
+   },
+   "commit": "08a2fbcc2bfc6711ed4d832723881f0cb08992a2",
+   "max_mass_error": 0.000967,
+   "max_element_error": {
+    "C": 9.55e-05,
+    "H": 3.21e-05,
+    "N": 0.000914,
+    "O": 3.6e-05
+   }
+  },
+  "finer": {
+   "settings": {
+    "air": "O2 0.23 N2 0.77",
+    "air_temperature": "293",
+    "air_velocity": "0.1",
+    "balance": "1",
+    "change": "0.02",
+    "chem_abs": "1e-10",
+    "chem_abs_t": "1e-3",
+    "chem_rel": "1e-4",
+    "chem_stages": "4",
+    "cold": "800",
+    "courant": "0.4",
+    "dt_max": "1e-3",
+    "elements": "1",
+    "fuel": "CH4 1",
+    "fuel_temperature": "293",
+    "fuel_velocity": "0.1",
+    "inert": "N2",
+    "keep_cold": "1",
+    "keep_rate": "0",
+    "mass_time": "1e-3",
+    "nx": "800",
+    "ny": "320",
+    "out": "~/bespoke-solvers/results/scored/scored-one/one-reaction-finer",
+    "outlet": "N2 1",
+    "outlet_temperature": "293",
+    "pressure_tol": "1e-3",
+    "px": "0",
+    "py": "0",
+    "reactions": "reactions",
+    "report_every": "100",
+    "save_chemistry": "0",
+    "scalar_cache": "1000",
+    "snapshots": "0.02 0.05 0.1 0.2 0.3 0.5",
+    "t_start": "2000",
+    "thermo": "thermo"
+   },
+   "commit": "08a2fbcc2bfc6711ed4d832723881f0cb08992a2",
+   "max_mass_error": 0.00132,
+   "max_element_error": {
+    "C": 0.000227,
+    "H": 7.61e-05,
+    "N": 0.00116,
+    "O": 4.61e-05
+   }
+  }
+ },
+ "frozen": {
+  "commit": "08a2fbcc2bfc6711ed4d832723881f0cb08992a2",
+  "log": "DECISION: FREEZE of the counterflow2d solver at commit 08a2fbcc2bfc6711ed4d832723881f0cb08992a2 (orch, 2026-12-29 19:15 UTC)",
+  "runs": [
+   {
+    "part": "main",
+    "name": "one-reaction-main"
+   },
+   {
+    "part": "finer",
+    "name": "one-reaction-finer"
+   }
+  ]
+ }
+}

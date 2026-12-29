@@ -1,0 +1,22 @@
+t 0.02  reference G4-lin-co005-co01 400x160
+  largest difference of T between the two halves [K]: G4-lin-co005-co01 400x160 0.004, G2-lin-co02 200x80 0.01
+  u          not known: needs a coarser mesh and at least two time steps at this time
+  ours       T 2.4e-02 CH4 6.8e-03 O2 3.6e-03 CO2 2.0e-02 H2O 2.1e-02 CO 1.8e-02 OH 1.7e-02 NO 1.5e-02 Ux 1.7e-02 Uy 1.8e-02 heat 9.7e-02 peak_T 6.0e-04 flame_mm 3.0e-02
+  ours-no-reuse T 1.5e-02 CH4 1.4e-02 O2 1.7e-02 CO2 2.8e-02 H2O 2.7e-02 CO 2.2e-02 OH 1.6e-02 NO 1.6e-02 Ux 2.2e-02 Uy 3.0e-02 heat 1.6e-01 peak_T 2.3e-04 flame_mm 4.2e-02
+  openfoam   T 1.0e-01 CH4 5.0e-02 O2 3.0e-02 CO2 8.6e-02 H2O 9.7e-02 CO 9.2e-02 OH 7.9e-02 NO 6.9e-02 Ux 1.2e-01 Uy 1.7e-01 heat 5.2e-01 peak_T 1.8e-02 flame_mm 2.4e-01
+  ours       all species: 49 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH3CHO 3.9e-02, C3H7 3.1e-02, HCNN 3.0e-02, CH3 3.0e-02
+  ours-no-reuse all species: 52 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst HCNN 4.3e-02, CH 4.1e-02, HCO 4.1e-02, CH2OH 4.1e-02
+  openfoam   all species: 52 of 52 off by more than 1 % of their range, 17 by more than 10 %; worst NO2 2.1e+00, CH3O 1.2e+00, H2O2 8.6e-01, CH3OH 2.3e-01
+t 0.05: no reference run has it
+t 0.1  reference G4-lin-co005-co01 400x160
+  largest difference of T between the two halves [K]: G4-lin-co005-co01 400x160 0.002, G2-lin-co02 200x80 0.0005, G4-lin-co01 400x160 0.0002
+  u          T 3.4e-03 CH4 2.1e-03 O2 2.8e-03 CO2 4.7e-03 H2O 4.7e-03 CO 7.2e-03 OH 9.8e-03 NO 7.8e-03 Ux 1.9e-03 Uy 6.4e-04 heat 2.5e-03 peak_T 7.5e-04 flame_mm 1.7e-02
+  ours       T 2.6e-03 CH4 1.3e-03 O2 2.3e-03 CO2 3.2e-03 H2O 3.0e-03 CO 5.2e-03 OH 7.3e-03 NO 4.4e-03 Ux 1.5e-03 Uy 4.5e-04 heat 5.0e-04 peak_T 4.1e-04 flame_mm 1.3e-02
+  ours-no-reuse T 1.8e-03 CH4 1.1e-03 O2 1.6e-03 CO2 2.6e-03 H2O 2.5e-03 CO 3.4e-03 OH 5.1e-03 NO 4.9e-03 Ux 9.6e-04 Uy 3.2e-04 heat 1.3e-03 peak_T 3.7e-04 flame_mm 9.2e-03
+  openfoam   T 2.9e-02 CH4 1.8e-02 O2 2.7e-02 CO2 5.4e-02 H2O 6.4e-02 CO 1.0e-01 OH 8.1e-02 NO 2.0e-01 Ux 4.4e-02 Uy 2.3e-02 heat 9.0e-02 peak_T 6.1e-02 flame_mm 1.0e-01
+  ours       all species: 3 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 1.6e-02, C 1.3e-02, NH3 1.0e-02, H2CN 9.6e-03
+  ours-no-reuse all species: 9 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 8.1e-02, C 2.8e-02, CH 2.3e-02, HCNN 2.0e-02
+  openfoam   all species: 52 of 52 off by more than 1 % of their range, 18 by more than 10 %; worst CH2CO 9.9e-01, CH3CHO 2.9e-01, C3H8 2.8e-01, HCN 2.7e-01
+t 0.2: no reference run has it
+t 0.3: no reference run has it
+t 0.5: no reference run has it

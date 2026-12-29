@@ -1,0 +1,236 @@
+counterflow2d scorecard, one-reaction, headline mesh 400x160 (ADR-0010, spec version 1)
+
+== Accuracy on the scored mesh (400x160) ==
+  t = 0.02 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.2, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (3.2e-03, 5.5e-03); the whole change 8.7e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (3.1e-03, 5.2e-03); the whole change 8.4e-03 counts in u
+    O2: the reference's change does not fall when its step is halved (2.9e-03, 4.8e-03); the whole change 7.7e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (5.9e-03, 9.5e-03); the whole change 1.6e-02 counts in u
+    H2O: the reference's change does not fall when its step is halved (5.9e-03, 9.5e-03); the whole change 1.6e-02 counts in u
+    Ux: the reference's change does not fall when its step is halved (5.2e-03, 9.0e-03); the whole change 1.4e-02 counts in u
+    Uy: the reference's change does not fall when its step is halved (7.2e-03, 1.3e-02); the whole change 2.1e-02 counts in u
+    heat: the reference's change does not fall when its step is halved (2.4e-02, 4.0e-02); the whole change 6.5e-02 counts in u
+    peak_T: the reference's change does not fall when its step is halved (2.7e-04, 5.0e-04); the whole change 7.7e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (1.3e-02, 1.9e-02); the whole change 3.2e-02 counts in u
+    T         ours 4.1e-02  u 1.7e-02  OpenFOAM 7.9e-02  cap 0.01   no reference
+    Ux        ours 2.2e-02  u 2.4e-02  OpenFOAM 9.8e-02  cap 0.01   no reference
+    Uy        ours 1.8e-02  u 3.5e-02  OpenFOAM 1.5e-01  cap 0.01   no reference
+    CH4       ours 1.4e-02  u 1.5e-02  OpenFOAM 3.5e-02  cap 0.01   no reference
+    O2        ours 1.8e-02  u 1.3e-02  OpenFOAM 2.1e-02  cap 0.01   no reference
+    CO2       ours 1.2e-02  u 2.9e-02  OpenFOAM 8.1e-02  cap 0.01   no reference
+    H2O       ours 1.2e-02  u 2.9e-02  OpenFOAM 8.1e-02  cap 0.01   no reference
+    heat      ours 1.7e-02  u 1.3e-01  OpenFOAM 4.3e-01  cap 0.01   no reference
+    peak_T    ours 9.9e-04  u 2.1e-03  OpenFOAM 1.3e-02  cap 0.005  no reference
+    flame_mm  ours 5.1e-02  u 3.4e-02  OpenFOAM 2.4e-01  cap 0.1    no reference
+  t = 0.05 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.05, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (1.4e-03, 2.4e-03); the whole change 3.8e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (1.6e-03, 2.3e-03); the whole change 3.9e-03 counts in u
+    O2: the reference's change does not fall when its step is halved (6.4e-04, 1.0e-03); the whole change 1.6e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (2.4e-03, 4.0e-03); the whole change 6.4e-03 counts in u
+    H2O: the reference's change does not fall when its step is halved (2.4e-03, 4.0e-03); the whole change 6.4e-03 counts in u
+    Ux: the reference's change does not fall when its step is halved (1.3e-03, 2.2e-03); the whole change 3.6e-03 counts in u
+    Uy: the reference's change does not fall when its step is halved (9.8e-04, 1.6e-03); the whole change 2.6e-03 counts in u
+    heat: the reference's change does not fall when its step is halved (4.1e-03, 6.7e-03); the whole change 1.1e-02 counts in u
+    peak_T: the reference's change does not fall when its step is halved (3.4e-04, 6.5e-04); the whole change 9.9e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (1.3e-02, 2.1e-02); the whole change 3.4e-02 counts in u
+    T         ours 8.6e-03  u 5.7e-03  OpenFOAM 4.2e-02  cap 0.01   no reference
+    Ux        ours 5.5e-03  u 6.9e-03  OpenFOAM 8.9e-02  cap 0.01   no reference
+    Uy        ours 2.6e-03  u 4.4e-03  OpenFOAM 7.1e-02  cap 0.01   no reference
+    CH4       ours 9.6e-03  u 5.9e-03  OpenFOAM 4.5e-02  cap 0.01   no reference
+    O2        ours 3.4e-03  u 2.9e-03  OpenFOAM 2.9e-02  cap 0.01   no reference
+    CO2       ours 8.1e-03  u 1.3e-02  OpenFOAM 1.0e-01  cap 0.01   no reference
+    H2O       ours 8.1e-03  u 1.3e-02  OpenFOAM 1.0e-01  cap 0.01   no reference
+    heat      ours 1.2e-02  u 2.3e-02  OpenFOAM 2.8e-01  cap 0.01   no reference
+    peak_T    ours 4.1e-03  u 3.7e-03  OpenFOAM 7.2e-02  cap 0.005  no reference
+    flame_mm  ours 5.4e-02  u 3.6e-02  OpenFOAM 1.8e-01  cap 0.1    no reference
+  t = 0.1 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.1, P2-mp-co00125 200x80 0.3, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (6.9e-04, 9.7e-04); the whole change 1.7e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (3.7e-04, 5.5e-04); the whole change 9.2e-04 counts in u
+    O2: the reference's change does not fall when its step is halved (6.3e-04, 8.9e-04); the whole change 1.5e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (7.9e-04, 1.2e-03); the whole change 2.0e-03 counts in u
+    H2O: the reference's change does not fall when its step is halved (7.9e-04, 1.2e-03); the whole change 2.0e-03 counts in u
+    Ux: the reference's change does not fall when its step is halved (3.9e-04, 5.4e-04); the whole change 9.2e-04 counts in u
+    Uy: the reference's change does not fall when its step is halved (1.1e-04, 1.5e-04); the whole change 2.6e-04 counts in u
+    heat: the reference's change does not fall when its step is halved (2.9e-05, 1.7e-04); the whole change 1.7e-04 counts in u
+    peak_T: the reference's change does not fall when its step is halved (7.9e-05, 2.0e-04); the whole change 2.7e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (3.6e-03, 5.0e-03); the whole change 8.6e-03 counts in u
+    T         ours 2.5e-03  u 2.0e-03  OpenFOAM 3.0e-02  cap 0.01   PASS
+    Ux        ours 1.4e-03  u 1.2e-03  OpenFOAM 4.6e-02  cap 0.01   PASS
+    Uy        ours 5.3e-04  u 5.4e-04  OpenFOAM 2.2e-02  cap 0.01   PASS
+    CH4       ours 1.2e-03  u 1.3e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    O2        ours 1.9e-03  u 1.8e-03  OpenFOAM 2.9e-02  cap 0.01   PASS
+    CO2       ours 2.9e-03  u 3.0e-03  OpenFOAM 5.6e-02  cap 0.01   PASS
+    H2O       ours 2.9e-03  u 3.0e-03  OpenFOAM 5.6e-02  cap 0.01   PASS
+    heat      ours 1.9e-03  u 7.3e-04  OpenFOAM 8.9e-02  cap 0.01   PASS
+    peak_T    ours 1.1e-03  u 3.9e-04  OpenFOAM 6.7e-02  cap 0.005  PASS
+    flame_mm  ours 1.3e-02  u 1.0e-02  OpenFOAM 1.4e-02  cap 0.1    INCOMPLETE
+  t = 0.2 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.4, T3-cont-co01 400x160 0.2
+    T         ours 2.2e-04  u 8.0e-04  OpenFOAM 1.1e-02  cap 0.01   PASS
+    Ux        ours 2.6e-04  u 6.3e-04  OpenFOAM 7.9e-03  cap 0.01   PASS
+    Uy        ours 1.4e-04  u 3.2e-04  OpenFOAM 2.2e-03  cap 0.01   PASS
+    CH4       ours 1.3e-04  u 1.6e-04  OpenFOAM 4.7e-03  cap 0.01   PASS
+    O2        ours 1.7e-04  u 1.0e-03  OpenFOAM 9.5e-03  cap 0.01   PASS
+    CO2       ours 2.6e-04  u 1.2e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    H2O       ours 2.6e-04  u 1.2e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    heat      ours 5.5e-04  u 8.7e-04  OpenFOAM 6.9e-03  cap 0.01   PASS
+    peak_T    ours 1.1e-04  u 4.6e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 1.1e-03  u 3.4e-03  OpenFOAM 8.7e-02  cap 0.1    PASS
+  t = 0.3 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.5, T3-cont-co01 400x160 0.2
+    T         ours 1.8e-04  u 6.1e-04  OpenFOAM 1.0e-02  cap 0.01   PASS
+    Ux        ours 2.5e-04  u 5.9e-04  OpenFOAM 5.5e-03  cap 0.01   PASS
+    Uy        ours 1.4e-04  u 3.1e-04  OpenFOAM 1.5e-03  cap 0.01   PASS
+    CH4       ours 7.3e-05  u 8.6e-05  OpenFOAM 1.6e-03  cap 0.01   PASS
+    O2        ours 2.2e-04  u 7.6e-04  OpenFOAM 1.1e-02  cap 0.01   PASS
+    CO2       ours 2.4e-04  u 7.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    H2O       ours 2.4e-04  u 7.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    heat      ours 5.2e-04  u 9.6e-04  OpenFOAM 6.0e-03  cap 0.01   PASS
+    peak_T    ours 6.6e-05  u 5.8e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 7.0e-04  u 2.8e-03  OpenFOAM 1.3e-01  cap 0.1    PASS
+  t = 0.5 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.5, T2-bal-co005 200x80 0.5
+    T         ours 1.9e-04  u 5.3e-04  OpenFOAM 1.0e-02  cap 0.01   PASS
+    Ux        ours 2.6e-04  u 6.2e-04  OpenFOAM 5.5e-03  cap 0.01   PASS
+    Uy        ours 1.4e-04  u 3.1e-04  OpenFOAM 1.5e-03  cap 0.01   PASS
+    CH4       ours 4.8e-05  u 1.3e-04  OpenFOAM 1.2e-03  cap 0.01   PASS
+    O2        ours 2.4e-04  u 6.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    CO2       ours 2.4e-04  u 6.9e-04  OpenFOAM 1.3e-02  cap 0.01   PASS
+    H2O       ours 2.4e-04  u 6.9e-04  OpenFOAM 1.3e-02  cap 0.01   PASS
+    heat      ours 4.2e-04  u 9.1e-04  OpenFOAM 6.1e-03  cap 0.01   PASS
+    peak_T    ours 7.9e-05  u 5.6e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 3.2e-04  u 2.7e-03  OpenFOAM 1.4e-01  cap 0.1    PASS
+
+== Hold-out: inlets at 0.2 m/s (400x160) ==
+  missing
+
+== Refinement (800x320) ==
+  t = 0.02 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.2, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (3.2e-03, 5.5e-03); the whole change 8.7e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (3.1e-03, 5.2e-03); the whole change 8.4e-03 counts in u
+    O2: the reference's change does not fall when its step is halved (2.9e-03, 4.8e-03); the whole change 7.7e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (5.9e-03, 9.5e-03); the whole change 1.6e-02 counts in u
+    H2O: the reference's change does not fall when its step is halved (5.9e-03, 9.5e-03); the whole change 1.6e-02 counts in u
+    Ux: the reference's change does not fall when its step is halved (5.2e-03, 9.0e-03); the whole change 1.4e-02 counts in u
+    Uy: the reference's change does not fall when its step is halved (7.2e-03, 1.3e-02); the whole change 2.1e-02 counts in u
+    heat: the reference's change does not fall when its step is halved (2.4e-02, 4.0e-02); the whole change 6.5e-02 counts in u
+    peak_T: the reference's change does not fall when its step is halved (2.7e-04, 5.0e-04); the whole change 7.7e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (1.3e-02, 1.9e-02); the whole change 3.2e-02 counts in u
+    T         ours 4.7e-02  u 1.7e-02  OpenFOAM 7.9e-02  cap 0.01   no reference
+    Ux        ours 4.3e-02  u 2.4e-02  OpenFOAM 9.8e-02  cap 0.01   no reference
+    Uy        ours 4.3e-02  u 3.5e-02  OpenFOAM 1.5e-01  cap 0.01   no reference
+    CH4       ours 2.8e-02  u 1.5e-02  OpenFOAM 3.5e-02  cap 0.01   no reference
+    O2        ours 4.0e-02  u 1.3e-02  OpenFOAM 2.1e-02  cap 0.01   no reference
+    CO2       ours 3.3e-02  u 2.9e-02  OpenFOAM 8.1e-02  cap 0.01   no reference
+    H2O       ours 3.3e-02  u 2.9e-02  OpenFOAM 8.1e-02  cap 0.01   no reference
+    heat      ours 9.2e-02  u 1.3e-01  OpenFOAM 4.3e-01  cap 0.01   no reference
+    peak_T    ours 9.6e-04  u 2.1e-03  OpenFOAM 1.3e-02  cap 0.005  no reference
+    flame_mm  ours 5.8e-02  u 3.4e-02  OpenFOAM 2.4e-01  cap 0.1    no reference
+  t = 0.05 s   not gated, no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.05, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (1.4e-03, 2.4e-03); the whole change 3.8e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (1.6e-03, 2.3e-03); the whole change 3.9e-03 counts in u
+    O2: the reference's change does not fall when its step is halved (6.4e-04, 1.0e-03); the whole change 1.6e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (2.4e-03, 4.0e-03); the whole change 6.4e-03 counts in u
+    H2O: the reference's change does not fall when its step is halved (2.4e-03, 4.0e-03); the whole change 6.4e-03 counts in u
+    Ux: the reference's change does not fall when its step is halved (1.3e-03, 2.2e-03); the whole change 3.6e-03 counts in u
+    Uy: the reference's change does not fall when its step is halved (9.8e-04, 1.6e-03); the whole change 2.6e-03 counts in u
+    heat: the reference's change does not fall when its step is halved (4.1e-03, 6.7e-03); the whole change 1.1e-02 counts in u
+    peak_T: the reference's change does not fall when its step is halved (3.4e-04, 6.5e-04); the whole change 9.9e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (1.3e-02, 2.1e-02); the whole change 3.4e-02 counts in u
+    T         ours 1.7e-02  u 5.7e-03  OpenFOAM 4.2e-02  cap 0.01   no reference
+    Ux        ours 7.7e-03  u 6.9e-03  OpenFOAM 8.9e-02  cap 0.01   no reference
+    Uy        ours 6.2e-03  u 4.4e-03  OpenFOAM 7.1e-02  cap 0.01   no reference
+    CH4       ours 1.7e-02  u 5.9e-03  OpenFOAM 4.5e-02  cap 0.01   no reference
+    O2        ours 7.6e-03  u 2.9e-03  OpenFOAM 2.9e-02  cap 0.01   no reference
+    CO2       ours 9.9e-03  u 1.3e-02  OpenFOAM 1.0e-01  cap 0.01   no reference
+    H2O       ours 9.9e-03  u 1.3e-02  OpenFOAM 1.0e-01  cap 0.01   no reference
+    heat      ours 1.0e-03  u 2.3e-02  OpenFOAM 2.8e-01  cap 0.01   no reference
+    peak_T    ours 3.6e-03  u 3.7e-03  OpenFOAM 7.2e-02  cap 0.005  no reference
+    flame_mm  ours 6.0e-02  u 3.6e-02  OpenFOAM 1.8e-01  cap 0.1    no reference
+  t = 0.1 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-mp-co00125 400x160 0.1, P2-mp-co00125 200x80 0.3, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+    T: the reference's change does not fall when its step is halved (6.9e-04, 9.7e-04); the whole change 1.7e-03 counts in u
+    CH4: the reference's change does not fall when its step is halved (3.7e-04, 5.5e-04); the whole change 9.2e-04 counts in u
+    O2: the reference's change does not fall when its step is halved (6.3e-04, 8.9e-04); the whole change 1.5e-03 counts in u
+    CO2: the reference's change does not fall when its step is halved (7.9e-04, 1.2e-03); the whole change 2.0e-03 counts in u
+    H2O: the reference's change does not fall when its step is halved (7.9e-04, 1.2e-03); the whole change 2.0e-03 counts in u
+    Ux: the reference's change does not fall when its step is halved (3.9e-04, 5.4e-04); the whole change 9.2e-04 counts in u
+    Uy: the reference's change does not fall when its step is halved (1.1e-04, 1.5e-04); the whole change 2.6e-04 counts in u
+    heat: the reference's change does not fall when its step is halved (2.9e-05, 1.7e-04); the whole change 1.7e-04 counts in u
+    peak_T: the reference's change does not fall when its step is halved (7.9e-05, 2.0e-04); the whole change 2.7e-04 counts in u
+    flame_mm: the reference's change does not fall when its step is halved (3.6e-03, 5.0e-03); the whole change 8.6e-03 counts in u
+    T         ours 2.9e-03  u 2.0e-03  OpenFOAM 3.0e-02  cap 0.01   PASS
+    Ux        ours 1.5e-03  u 1.2e-03  OpenFOAM 4.6e-02  cap 0.01   PASS
+    Uy        ours 6.2e-04  u 5.4e-04  OpenFOAM 2.2e-02  cap 0.01   PASS
+    CH4       ours 1.4e-03  u 1.3e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    O2        ours 1.8e-03  u 1.8e-03  OpenFOAM 2.9e-02  cap 0.01   PASS
+    CO2       ours 2.4e-03  u 3.0e-03  OpenFOAM 5.6e-02  cap 0.01   PASS
+    H2O       ours 2.4e-03  u 3.0e-03  OpenFOAM 5.6e-02  cap 0.01   PASS
+    heat      ours 1.6e-03  u 7.3e-04  OpenFOAM 8.9e-02  cap 0.01   PASS
+    peak_T    ours 1.6e-03  u 3.9e-04  OpenFOAM 6.7e-02  cap 0.005  FAIL
+    flame_mm  ours 1.4e-02  u 1.0e-02  OpenFOAM 1.4e-02  cap 0.1    PASS
+  t = 0.2 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.4, T3-cont-co01 400x160 0.2
+    T         ours 2.4e-04  u 8.0e-04  OpenFOAM 1.1e-02  cap 0.01   PASS
+    Ux        ours 2.6e-04  u 6.3e-04  OpenFOAM 7.9e-03  cap 0.01   PASS
+    Uy        ours 1.4e-04  u 3.2e-04  OpenFOAM 2.2e-03  cap 0.01   PASS
+    CH4       ours 1.4e-04  u 1.6e-04  OpenFOAM 4.7e-03  cap 0.01   PASS
+    O2        ours 1.6e-04  u 1.0e-03  OpenFOAM 9.5e-03  cap 0.01   PASS
+    CO2       ours 2.3e-04  u 1.2e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    H2O       ours 2.3e-04  u 1.2e-03  OpenFOAM 1.3e-02  cap 0.01   PASS
+    heat      ours 5.1e-04  u 8.7e-04  OpenFOAM 6.9e-03  cap 0.01   PASS
+    peak_T    ours 2.1e-04  u 4.6e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 6.6e-04  u 3.4e-03  OpenFOAM 8.7e-02  cap 0.1    PASS
+  t = 0.3 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.5, T3-cont-co01 400x160 0.2
+    T         ours 1.8e-04  u 6.1e-04  OpenFOAM 1.0e-02  cap 0.01   PASS
+    Ux        ours 2.3e-04  u 5.9e-04  OpenFOAM 5.5e-03  cap 0.01   PASS
+    Uy        ours 1.3e-04  u 3.1e-04  OpenFOAM 1.5e-03  cap 0.01   PASS
+    CH4       ours 7.4e-05  u 8.6e-05  OpenFOAM 1.6e-03  cap 0.01   PASS
+    O2        ours 2.1e-04  u 7.6e-04  OpenFOAM 1.1e-02  cap 0.01   PASS
+    CO2       ours 2.2e-04  u 7.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    H2O       ours 2.2e-04  u 7.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    heat      ours 5.0e-04  u 9.6e-04  OpenFOAM 6.0e-03  cap 0.01   PASS
+    peak_T    ours 1.6e-04  u 5.8e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 1.9e-04  u 2.8e-03  OpenFOAM 1.3e-01  cap 0.1    PASS
+  t = 0.5 s
+    reference runs, largest difference of T between the two halves [K], not gated: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.5, T2-bal-co005 200x80 0.5
+    T         ours 1.8e-04  u 5.3e-04  OpenFOAM 1.0e-02  cap 0.01   PASS
+    Ux        ours 2.5e-04  u 6.2e-04  OpenFOAM 5.5e-03  cap 0.01   PASS
+    Uy        ours 1.3e-04  u 3.1e-04  OpenFOAM 1.5e-03  cap 0.01   PASS
+    CH4       ours 4.8e-05  u 1.3e-04  OpenFOAM 1.2e-03  cap 0.01   PASS
+    O2        ours 2.3e-04  u 6.7e-04  OpenFOAM 1.2e-02  cap 0.01   PASS
+    CO2       ours 2.3e-04  u 6.9e-04  OpenFOAM 1.3e-02  cap 0.01   PASS
+    H2O       ours 2.3e-04  u 6.9e-04  OpenFOAM 1.3e-02  cap 0.01   PASS
+    heat      ours 4.0e-04  u 9.1e-04  OpenFOAM 6.1e-03  cap 0.01   PASS
+    peak_T    ours 1.6e-04  u 5.6e-04  OpenFOAM 4.4e-02  cap 0.005  PASS
+    flame_mm  ours 2.1e-04  u 2.7e-03  OpenFOAM 1.4e-01  cap 0.1    PASS
+
+  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).
+
+== Fixed rules and mass ==
+  finer: settings as frozen
+  every accuracy run since the freeze, in order:
+    main: one-reaction-main
+    finer: one-reaction-finer
+  largest mass error 0.000967, on the finer mesh 0.00132; limit 0.002. Hold-out: None (reported)
+  largest error of an element's total, limit 0.002: C 9.6e-05  H 3.2e-05  N 9.1e-04  O 3.6e-05
+
+== Time for the full 0.5 s ==
+  missing
+
+== Result ==
+  NOT CLAIMABLE
+  - [main] INCOMPLETE: t 0.1 flame_mm: ours 1.35e-02; reference too uncertain: u 1.0e-02, may be 0.5 of the cap 0.1, OpenFOAM 1.4e-02
+  - [holdout] INCOMPLETE: no accuracy.json
+  - [finer] FAIL: t 0.1 peak_T: ours 1.55e-03; scored mesh 1.06e-03 + u 3.9e-04
+  - [holdout] INCOMPLETE: settings missing
+  - [frozen] FAIL: all three runs must use the frozen commit, named in a DECISION: log line
+  - [frozen] FAIL: holdout: 0 accuracy runs count; the first one after the freeze is the only one that may
+  - [mass] FAIL: largest mass error 0.000967 (limit 0.002), 0.00132 on the finer mesh
+  - [performance] INCOMPLETE: no perf.json

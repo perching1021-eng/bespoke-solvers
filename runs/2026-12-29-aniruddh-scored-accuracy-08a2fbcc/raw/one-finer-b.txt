@@ -1,0 +1,18 @@
+t 0.02: no reference run has it
+t 0.05: no reference run has it
+t 0.1: no reference run has it
+t 0.2  reference T3-cont-co01 400x160
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.7, T2-bal-co005 200x80 0.4
+  u          T 3.7e-03 CH4 1.8e-03 O2 3.7e-03 CO2 4.9e-03 H2O 4.9e-03 Ux 2.4e-03 Uy 8.8e-04 heat 8.7e-04 peak_T 4.6e-04 flame_mm 1.6e-02
+  ours       T 2.3e-04 CH4 1.4e-04 O2 1.3e-04 CO2 2.0e-04 H2O 2.0e-04 Ux 2.6e-04 Uy 1.4e-04 heat 4.4e-04 peak_T 2.0e-04 flame_mm 6.1e-04
+  openfoam   T 1.1e-02 CH4 4.7e-03 O2 9.5e-03 CO2 1.3e-02 H2O 1.3e-02 Ux 7.9e-03 Uy 2.2e-03 heat 6.8e-03 peak_T 4.4e-02 flame_mm 8.7e-02
+t 0.3  reference T3-cont-co01 400x160
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.4, T2-bal-co005 200x80 0.5
+  u          T 8.8e-04 CH4 2.4e-04 O2 1.0e-03 CO2 1.1e-03 H2O 1.1e-03 Ux 7.5e-04 Uy 3.1e-04 heat 9.6e-04 peak_T 5.8e-04 flame_mm 5.6e-03
+  ours       T 1.6e-04 CH4 8.0e-05 O2 1.6e-04 CO2 1.8e-04 H2O 1.8e-04 Ux 2.9e-04 Uy 1.5e-04 heat 4.1e-04 peak_T 1.5e-04 flame_mm 1.9e-04
+  openfoam   T 1.0e-02 CH4 1.6e-03 O2 1.1e-02 CO2 1.2e-02 H2O 1.2e-02 Ux 5.6e-03 Uy 1.5e-03 heat 6.0e-03 peak_T 4.4e-02 flame_mm 1.3e-01
+t 0.5  reference T3-cont-co01 400x160
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.5, T2-bal-co005 200x80 0.5
+  u          T 5.3e-04 CH4 1.3e-04 O2 6.7e-04 CO2 6.9e-04 H2O 6.9e-04 Ux 6.2e-04 Uy 3.1e-04 heat 9.1e-04 peak_T 5.6e-04 flame_mm 2.7e-03
+  ours       T 1.8e-04 CH4 4.8e-05 O2 2.3e-04 CO2 2.3e-04 H2O 2.3e-04 Ux 2.5e-04 Uy 1.3e-04 heat 4.0e-04 peak_T 1.6e-04 flame_mm 2.1e-04
+  openfoam   T 1.0e-02 CH4 1.2e-03 O2 1.2e-02 CO2 1.3e-02 H2O 1.3e-02 Ux 5.5e-03 Uy 1.5e-03 heat 6.1e-03 peak_T 4.4e-02 flame_mm 1.4e-01
