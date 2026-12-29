@@ -1,7 +1,7 @@
 ---
 id: A-076
 title: GRI chemistry: keep rates longer where the chemistry changes little
-status: claimed
+status: review
 owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/flow
@@ -21,3 +21,4 @@ If only the temperature works (cells below 800 K, exploratory: 13 to 20 % fewer 
 - 2026-12-29 12:40 UTC aniruddh: claimed
 - 2026-12-29 12:40 UTC aniruddh: Rate criterion, no temperature: a cell may keep its rate until it moved keep_rate*keep_quiet tolerances while the chemistry since its last integration (largest |rate|/tolerance times the time) is below quiet tolerances. host6, against the tight run, with kept matrices: 200x80 cells integrated 13.8 -> 8.8 % (quiet 0.1, keep_quiet 16) or 7.5 % (quiet 1); gated <= 2.5e-4 as before; element totals the same; slow ignition at most 2e-5 later than without. Timing queued on lab-4 (job 617). WRITTEN BEFORE THE TIMING: quiet = 0.1 is taken unless quiet = 1 is at least 3 % faster on 200x80 at 4 ranks, because it is the more careful one (HCNN at 0.1 s 8 % of its range against 14 %).
 - 2026-12-29 13:36 UTC aniruddh: CORRECTION: quiet 0.1 / keep_quiet 16 FAILS. The premixed ignition test never exercised the rule. New test with transport (cold CH4 against hot air, autoignition of the mixing layer): +7.7e-4/+4.6e-3/+9.5e-3 at 1400/1300/1200 K, limit 1e-3 worse than keep_rate alone. Job 617 withdrawn. Next: much smaller quiet, then check at a temperature not used for the choice.
+- 2026-12-29 18:24 UTC aniruddh: claimed -> review -- PR #257
