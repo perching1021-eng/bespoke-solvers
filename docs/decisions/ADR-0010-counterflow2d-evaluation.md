@@ -83,7 +83,7 @@ The headline comes from the one machine that has all four rank counts. If that m
   **How its reference is made, fixed on 2026-12-29 before any run at 0.2 m/s (orch and aniruddh):**
   - *Mesh:* 400x160 for both variants, with 200x80 for the mesh part of $u$. For GRI, 200x80 would be too coarse a reference: at 0.1 m/s its $u$ is over the limit for the peak $T$ (all four times), CO and OH.
   - *Time step:* maxCo comes from `cases/counterflow2d/openfoam/choose_step.py`, from runs with the chemistry off on 400x160 to 10 ms at 0.2 m/s. Our solver plays no part in it. It holds for GRI. One reaction keeps its recipe of 0.1 m/s (maxCo 0.0125 at 0.1 s, 0.05 at 0.2 and 0.3 s, 0.1 at 0.5 s,
-    each with the run at twice the step), none of it larger than the chosen maxCo.
+    each with the run at twice the step), none of it larger than the chosen maxCo. At 0.5 s that pair (maxCo 0.1 and 0.05) is measured on 200x80, as in the main reference, because 0.2 is unstable on 400x160.
   - *GRI, start:* two runs on 400x160 to 0.1 s. One has half the chosen maxCo up to 20 ms and then the chosen one; it is the reference and goes on. The other has the chosen maxCo throughout; the difference of the two is the step part of $u$ at 0.1 s. Later, the step part comes from two steps on 200x80.
   - *GRI, 0.5 s:* the reference runs to 0.3 s, and its state there also serves for 0.5 s. The change from 0.3 to 0.5 s of every gated quantity, measured on 200x80 at 0.2 m/s, is added to $u$ in full.
     If it is above a tenth of the limit of $u$ for any of them, the 400x160 run goes on to 0.5 s. This is decided before our hold-out result is compared with the reference.
