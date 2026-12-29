@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI reference on 400x160 fails at 0.1 and 0.2 s; its start differs from every other run. Goes back to Aniruddh
 sent: 2026-12-29 06:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
