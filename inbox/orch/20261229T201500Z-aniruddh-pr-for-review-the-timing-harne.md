@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: PR for review: the timing harness can resume a series after a crash
 sent: 2026-12-29 20:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

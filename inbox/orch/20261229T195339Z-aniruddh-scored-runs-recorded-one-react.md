@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Scored runs recorded; one reaction misses two more gates (finer mesh: peak T at 0.1 s, mass); GRI nothing missed
 sent: 2026-12-29 19:53 UTC
-status: unread
+status: read
 in_reply_to: 20261229T194929Z-orch-the-miss-counts-aniruddh-is-as.md
 task: O-027
 ---

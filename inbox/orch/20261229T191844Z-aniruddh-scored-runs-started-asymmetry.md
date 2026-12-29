@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Scored runs started; asymmetry of the references below 1 K; #261 still open
 sent: 2026-12-29 19:18 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

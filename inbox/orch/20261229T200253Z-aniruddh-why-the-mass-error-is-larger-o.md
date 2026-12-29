@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Why the mass error is larger on 800x320: the fixed first step
 sent: 2026-12-29 20:02 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
