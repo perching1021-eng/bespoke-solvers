@@ -25,3 +25,4 @@ updated: 2026-12-29
 - 2026-12-28 20:27 UTC aniruddh: one-reaction 400x160 reference: record o022-reference-one-reaction-400x160; u passes at 0.2/0.3/0.5 s; at 0.1 s 2.2e-3 with the two finest steps, 3.0e-3 with a factor of four; asked orch which counts
 - 2026-12-28 21:05 UTC aniruddh: shared limiter: gap to linear falls 8.6e-3 -> 3.8e-3 in T from 100x40 to 200x80 (record o022-gri-shared-limiter); step rule of orch in #226
 - 2026-12-29 06:44 UTC aniruddh: 400x160 evaluated at 0.1 and 0.2 s: u too large at both; message to orch 29 Dec. Job 655 on lab-2: the same start with maxCo 0.1 to 0.02 s. lab-4 job 614 goes on to 0.5 s.
+- 2026-12-29 07:50 UTC aniruddh: Reference restarted: lab-2 job 658 (G4-lin-co01-cont, after 656/657), host6 results/o022/g4s.sh (G4-lin-co005, then -co01 to 0.2 s, pid of the script 1609860, CPUs 0-7, log g4s.log). Then u at 0.1/0.2 s from these two and 200x80.
