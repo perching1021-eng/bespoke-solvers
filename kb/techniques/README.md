@@ -42,7 +42,7 @@ Add new cards to the index below.
 | [bisection-limited-alltoall](bisection-limited-alltoall.md) | 5 | anti-pattern (projection) | claimed (Ibeid et al. 2020 eq. 12; Gholami et al. 2016) |
 | [communication-avoiding-mg-smoothing](communication-avoiding-mg-smoothing.md) | 5, 2 | technique | claimed (Williams et al. SC12; Singh 2012); counts derived (A-037); interpolation into ghosts is our idea |
 | [warm-start-pressure-correction](warm-start-pressure-correction.md) | 2, 3 | technique | claimed (textbook initial guess); gated by ADR-0009 (one cold cycle shifts statistics) |
-| [fewer-pressure-iterations](fewer-pressure-iterations.md) | 2 | technique | claimed (projection onto old solutions; absolute stop); for counterflow2d at scale |
+| [fewer-pressure-iterations](fewer-pressure-iterations.md) | 2 | technique | measured in counterflow2d: absolute stop saves more than half of the iterations, old solutions as a first guess rejected |
 | [node-aware-halo-placement](node-aware-halo-placement.md) | 5 | technique | claimed (Gropp 2019; Niethammer & Rabenseifner 2018); counts derived (A-037) |
 | [mg-agglomeration-schedule](mg-agglomeration-schedule.md) | 2, 5 | technique | claimed (Reisner, Olson & Moulton 2018; PETSc; HPGMG-FV) |
 | [axis-concurrent-halo-exchange](axis-concurrent-halo-exchange.md) | 5 | technique | claimed (standard; Collom et al. 2025 persistent exchanges) |

@@ -2,11 +2,21 @@
 
 - **Category:** 2 (linear solvers)
 - **Kind:** technique
-- **Evidence level:** claimed (search summaries and abstracts; the papers were not read in full, nothing measured here)
+- **Evidence level:** measured here (record `a079-pressure-stop`); the papers were read as abstracts only
 - **Novelty:** established (projection onto old solutions, PETSc has it); the absolute stop is ordinary practice
-- **Status:** idea, for `counterflow2d`
+- **Status:** old solutions as a first guess: **rejected**. Absolute stop: **works, waits on the branch of A-079** until the scorecards are done, because the solver is frozen
 - **Predicted gain:** each iteration saved removes 1/7.9 of the pressure solve: its 4 all-to-alls and 3 all-reduces. On one PC that is small: pressure is 2.3 s of 53.4 s on 200x80 with 4 ranks (`o031-transport`), so the bound is 4 % there.
   Beyond one node the all-to-alls dominate the projected step (A-078, PROJECTED), so the gain there is nearly proportional to the iterations saved.
+
+## Measured (A-079, 200x80, frozen solver plus this change; iterations and accuracy, not timed)
+| | iterations per step, GRI | one reaction | largest change of a gated quantity |
+|---|---|---|---|
+| relative stop 1e-3, as frozen | 8.0 | 5.4 | |
+| also stop below 1e-3 1/s of divergence error | **3.4** | **2.3** | 8.5e-5 (GRI), 1.0e-6 (one reaction) |
+| relative stop 1e-4 (tighter) | 11.2 | 8.2 | 9.1e-5, 2.4e-6 |
+
+With GRI a tighter solve moves the result as much as the absolute stop does: that is the noise of any small disturbance. The mass error is the same in all.
+The best combination of the last four solutions leaves 85 to 93 % of the residual from 0.2 s on, which is worth less than 0.2 iterations. The corrections of successive steps are nearly unrelated, as in channel395.
 
 ## Idea
 The solver finds the pressure *correction* $x$ of each step by conjugate gradients from $x_0=0$ until $\|r\| \le 10^{-3}\,\|f\|$. Two independent changes:
