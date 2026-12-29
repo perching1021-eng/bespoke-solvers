@@ -17,3 +17,4 @@ updated: 2026-12-29
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
 - 2026-12-29 11:20 UTC aniruddh: claimed
+- 2026-12-29 11:25 UTC aniruddh: draft PR #245 open: model + report done; still to do: compare the message counts with bench/mpicount on a lab machine
