@@ -67,7 +67,7 @@ From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-s
 | machine | TDAC, 3 repeats at 1, 2, 4 (8) ranks | plain GRI, 1 run | light tuning |
 |---|---|---|---|
 | lab PC | about 24 h | about 5 h at 4 ranks | about 4 h |
-| host6 | about 40 h, if a core is 1.5 times slower (ASSUMPTION) | about 4 h at 8 ranks | about 4 h |
+| host6 | about 63 h (redone below) | about 4 h at 8 ranks | about 4 h |
 
 **The host6 number, redone on 2026-12-29 before any timed run.** The accuracy run of TDAC on 200x80 took 4.7 h there with 4 ranks on two cores (3146 steps; hyperthreads, other runs next to it), so roughly 10 core-hours (8 to 12) instead of 6.
 A first correction said 20: it was extrapolated from the first 0.14 s, and the ignition is by far the slowest part. With 10 h on one core, the three repeats at 1, 2, 4 and 8 ranks take about 63 h, two and a half to three days.
@@ -87,7 +87,7 @@ Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; th
 - "Best of 1, 2, 4 and 8" would no longer be literally true if it is left out. With one run it stays true.
 - Our own runs are short and keep all repeats at all ranks. So the speed-up at equal ranks could still be shown at 1 rank with a single run of TDAC, marked as such, and not at all if the point is left out.
 - Either change needs an edit of ADR-0010 (section 7, repeats) and of the scorer, which now asks for three runs at every rank count. It must be made before the first timed run.
-- Recommendation: one run, marked. It saves about 20 h and costs only an error estimate on a number that is not the headline.
+- Recommendation: keep the three runs. With 10 h instead of 20 h per run the saving is about 20 h of 63 h, and a change would need ADR-0010 and the scorer to be edited. (With the first, wrong hours the recommendation was one run, marked.)
 
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
