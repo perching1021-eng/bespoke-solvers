@@ -1,0 +1,9 @@
+output of grp.py, "without mirror images" part, groups by state / by state and source; k = distance allowed, in tolerances
+100x40 0.02 s: 3876 cells, 1938 without mirror images: k=0.5: 1854 / 1854; k=1: 1780 / 1785; k=2: 1685 / 1688; k=4: 1556 / 1568
+100x40 0.05 s: 3230 cells, 1615 without mirror images: k=0.5: 1542 / 1551; k=1: 1480 / 1486; k=2: 1317 / 1336; k=4: 1001 / 1040
+100x40 0.1 s: 2012 cells, 1006 without mirror images: k=0.5: 817 / 822; k=1: 702 / 714; k=2: 553 / 576; k=4: 420 / 458
+100x40 0.2 s: 366 cells, 333 without mirror images: k=0.5: 249 / 295; k=1: 218 / 259; k=2: 190 / 216; k=4: 172 / 193
+100x40 0.3 s: 130 cells, 128 without mirror images: k=0.5: 102 / 124; k=1: 93 / 112; k=2: 86 / 94; k=4: 80 / 90
+200x80 0.02 s: 14858 cells, 7429 without mirror images: k=0.5: 6978 / 6984; k=1: 6654 / 6665; k=2: 6186 / 6211; k=4: 5257 / 5309
+200x80 0.05 s: 12097 cells, 7196 without mirror images: k=0.5: 5607 / 5668; k=1: 5076 / 5144; k=2: 4049 / 4173; k=4: 2623 / 2791
+200x80 0.1 s: 4635 cells, 3337 without mirror images: k=0.5: 2057 / 2168; k=1: 1627 / 1698; k=2: 1188 / 1291; k=4: 740 / 911
