@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Correction: timing campaign about 63 h, not 127 h; I now recommend keeping three runs at 1 rank
 sent: 2026-12-29 21:25 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

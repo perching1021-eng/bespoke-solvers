@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Addition: the tutorial-mesh bar is stricter at 0.1 s but looser later
 sent: 2026-12-29 21:25 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
