@@ -6,7 +6,8 @@
 
 plan.json: {machine, cpus: [one per rank, first n used], end_time_s, pre_burn_s (default 60), solver: path of our binary, args: [config files and key=value for every run of ours],
             points: [{code: "ours", variant, ranks, repeats, args: [...]},
-                     {code: "openfoam", variant, tutorial: "counterFlowFlame2D_GRI_TDAC", mesh: "200x80", ranks, repeats, set: ["system/controlDict:maxCo=0.2"]}]}
+                     {code: "openfoam", variant, tutorial: "counterFlowFlame2D_GRI_TDAC", mesh: "200x80", ranks, repeats, set: ["system/controlDict:maxCo=0.2"]}],
+            load_log: file of bench/hostload.py, on a machine that others use too; packages: [0], the ones we run on}
 Every condition in perf.json is measured or read back, not declared:
   seconds      first to last step. Ours: the solver's own wall time without output. OpenFOAM: from its first "Time =" line to its last "ExecutionTime" line, by this script's clock
   load_before  busy cores over 5 s while nothing of ours runs, before the pre-burn. (The load average would still show our own last run.)
@@ -14,10 +15,16 @@ Every condition in perf.json is measured or read back, not declared:
   output_off   no snapshot directory exists after the run
   changes      OpenFOAM's entries that differ from the shipped tutorial, found by comparing the dictionaries
   commit, settings   printed by our solver
+  discarded    runs that don't count, each with its time and the reason: disturbed by others (bench/hostload.py), or the processor throttled
 Repeats go round the points in turn, so a slow drift of the machine hits both codes alike. --between runs before every run, e.g. a cool-down.
+A run starts only when others keep less than one core busy. A run that doesn't count is repeated at the end of its round, up to three times the planned
+number of runs in all; after that the point stays short of repeats, and the scorer refuses it.
 """
-import argparse, json, os, re, shutil, signal, subprocess, sys, time
+import argparse, contextlib, io, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hostload
 
 
 def tokens(text):
@@ -195,32 +202,97 @@ def burner(cmd, seconds):
     sys.exit(f"the burner's processes {left} do not stop")
 
 
+def throttled(cpus):
+    """How long the processor has throttled since the boot [ms], for the packages of these CPUs; None if the machine does not say."""
+    f = [Path(f"/sys/devices/system/cpu/cpu{c}/thermal_throttle/package_throttle_total_time_ms") for c in cpus]
+    return max(int(x.read_text()) for x in f) if all(x.exists() for x in f) else None
+
+
+def why_void(plan, start, end, heat):
+    """Why a run does not count, or "". Looks at the machine only, never at the run's time."""
+    why = [f"the processor throttled for {heat[1] - heat[0]} ms"] if None not in heat and heat[1] > heat[0] else []
+    if plan.get("load_log"):
+        for _ in range(60):                               # the log's line for the last minute comes when that minute is over
+            rows = hostload.read(plan["load_log"])
+            if rows and max(rows) >= end:
+                break
+            time.sleep(5)
+        else:
+            sys.exit("the load log has stopped")
+        why.append(hostload.disturbed(rows, start, end, plan.get("packages", [0])))
+    return "; ".join(filter(None, why))
+
+
 def measure(plan, out, between):
     off, pin = launcher(plan["cpus"], 1)
     aslr_off = bool(int(subprocess.run(off + pin + ["cat", "/proc/self/personality"], capture_output=True, text=True, check=True).stdout, 16) & 0x0040000)
-    points, burn = {}, plan.get("pre_burn_s", 60)
+    points, tries, burn = {}, {}, plan.get("pre_burn_s", 60)
     for k in range(max(p["repeats"] for p in plan["points"])):
-        for i, p in enumerate(plan["points"]):
-            if k >= p["repeats"]:
+        queue = [i for i, p in enumerate(plan["points"]) if k < p["repeats"]]
+        while queue:
+            i = queue.pop(0)
+            p = plan["points"][i]
+            tries[i] = tries.get(i, 0) + 1
+            tag = f"{i:02d}-{p['code']}-{p['variant']}-{p['ranks']}-{tries[i] - 1}"
+            if tries[i] > 3 * p["repeats"]:
+                print(f"{tag}: not run, three times the planned runs are used up", flush=True)
                 continue
-            tag = f"{i:02d}-{p['code']}-{p['variant']}-{p['ranks']}-{k}"
             if between:
                 subprocess.run(between, shell=True, check=True)
-            load = busy_cores()
+            while (load := busy_cores()) >= hostload.LIMITS["start"]:
+                time.sleep(30)
             t0 = time.monotonic()
             burner(command(plan, p["ranks"], [plan["solver"], *plan["args"], "out=none", "snapshots=1000"]), burn)
             burnt = round(time.monotonic() - t0)
+            heat, start = throttled(plan["cpus"][:p["ranks"]]), time.time()
             sec, facts, quiet = (ours if p["code"] == "ours" else openfoam)(plan, p, out, tag)
-            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": []}})
+            why = why_void(plan, start, time.time(), (heat, throttled(plan["cpus"][:p["ranks"]])))
+            q = points.setdefault(i, {"code": p["code"], "variant": p["variant"], "ranks": p["ranks"], **facts, "seconds": [], "discarded": [], "conditions": {"aslr_off": aslr_off, "pre_burn_s": burn, "output_off": True, "load_before": []}})
             if any(q[a] != b for a, b in facts.items()):
                 sys.exit(f"{tag}: this repeat did not run the same thing as the first one")
-            q["seconds"].append(round(sec, 3))
             c = q["conditions"]
-            c["load_before"].append(load); c["output_off"] &= quiet
-            if abs(burnt - burn) > 2:
-                c["pre_burn_s"] = burnt                   # the burner stopped early or hung: the scorer will refuse the point
+            if why:
+                q["discarded"].append({"seconds": round(sec, 3), "started": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(start)), "why": why})
+                queue.append(i)
+            else:
+                q["seconds"].append(round(sec, 3))
+                c["load_before"].append(load); c["output_off"] &= quiet
+                if abs(burnt - burn) > 2:
+                    c["pre_burn_s"] = burnt               # the burner stopped early or hung: the scorer will refuse the point
             (out / "perf.json").write_text(json.dumps({"machine": plan["machine"], "points": list(points.values())}, indent=1))
-            print(f"{tag}: {sec:.2f} s, load before {load}", flush=True)
+            print(f"{tag}: {sec:.2f} s, load before {load}" + (f"; does not count: {why}" if why else ""), flush=True)
+
+
+def test_measure():
+    """The order of the runs and what becomes of those that don't count, with made-up runs."""
+    global ours, openfoam, burner, busy_cores, why_void
+    real, order = (ours, openfoam, burner, busy_cores, why_void), []
+    def fake(plan, p, out, tag):
+        order.append(tag[:2] + tag[tag.rindex("-"):])
+        return float(len(order)), {"mesh": "m"}, True
+    voids = {2: "a", 4: "b", 5: "c"}                      # by the number of the run: point 1 once, point 0 twice in the second round
+    try:
+        ours = openfoam = fake
+        burner, busy_cores = (lambda cmd, s: None), (lambda: 0.1)
+        why_void = lambda *a: voids.get(len(order), "")
+        plan = {"machine": "x", "cpus": [0], "pre_burn_s": 0, "solver": "s", "args": [], "points": [{"code": "ours", "variant": "v", "ranks": 1, "repeats": 2}, {"code": "openfoam", "variant": "w", "ranks": 1, "repeats": 2}]}
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            measure(plan, Path(d), None)
+            a, b = json.loads((Path(d) / "perf.json").read_text())["points"]
+        first = list(order)
+        order.clear()
+        why_void = lambda *a: "always"
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            measure(plan, Path(d), None)
+            c = json.loads((Path(d) / "perf.json").read_text())["points"][0]
+    finally:
+        ours, openfoam, burner, busy_cores, why_void = real
+    return [n for n, got, right in [
+        ("a void run is repeated at the end of its round", first, ["00-0", "01-0", "01-1", "00-1", "01-2", "00-2", "01-3"]),
+        ("only the runs that count are timed", (a["seconds"], b["seconds"]), ([1.0, 6.0], [3.0, 7.0])),
+        ("void runs are listed", ([x["seconds"] for x in a["discarded"]], [x["why"] for x in b["discarded"]]), ([4.0], ["a", "c"])),
+        ("at most three times the planned runs", (len(order), c["seconds"], len(c["discarded"])), (12, [], 6)),
+        ("throttling voids a run, no news does not", (why_void({}, 0, 1, (5, 7)), why_void({}, 0, 1, (5, 5)), why_void({}, 0, 1, (None, None))), ("the processor throttled for 2 ms", "", ""))] if got != right]
 
 
 def self_test():
@@ -240,6 +312,7 @@ def self_test():
     burner(["bash", "-c", "setsid sleep 987 & sleep 988"], 0.5)    # a child in its own session survives the end of its parent
     if subprocess.run(["pgrep", "-fx", "sleep 98[78]"], capture_output=True).returncode == 0:
         bad.append("the burner leaves processes behind")
+    bad += test_measure()
     print("self-test: " + ("ok" if not bad else f"wrong: {bad}\n{got}"))
     return 1 if bad else 0
 
