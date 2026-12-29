@@ -1,0 +1,5 @@
+G4-lin-co02  mean 293/T 0.3290  asym 21 K  zero of ux ['9.96']
+G4-lin-co01  mean 293/T 0.3078  asym 0.0052 K  zero of ux ['9.54']
+G2-lin-co02  mean 293/T 0.2940  asym 0.013 K  zero of ux ['9.53']
+ours400      mean 293/T 0.3068  asym 1e-08 K  zero of ux ['9.55']
+Tue Dec 29 07:48:01 AM UTC 2026
