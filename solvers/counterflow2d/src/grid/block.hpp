@@ -28,12 +28,20 @@ class Block {
 
   // Fill the halos of `components` consecutive fields from the neighbours. First y, then the caller's boundary ghosts in y, then x (whole
   // rows, so that corners come along), then the caller's boundary ghosts in x. Collective over the neighbours.
-  void exchange_y(double* f, int components);
-  void exchange_x(double* f, int components);
+  // Real: double or float.
+  template <class Real>
+  void exchange_y(Real* f, int components);
+  template <class Real>
+  void exchange_x(Real* f, int components);
 
  private:
   int nb_west_, nb_east_, nb_south_, nb_north_;
-  std::vector<double> send_, recv_;
+  template <class Real>
+  Real* buffer(size_t n) {                   // room for n values to send and receive
+    buffer_.resize((n * sizeof(Real) + sizeof(double) - 1) / sizeof(double));
+    return reinterpret_cast<Real*>(buffer_.data());
+  }
+  std::vector<double> buffer_;
 };
 
 }  // namespace cf2d::grid

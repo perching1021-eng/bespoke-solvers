@@ -21,18 +21,19 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
     : gas(m, inert, prob.pressure), b_(b), chem_(m), prob_(prob), num_(num), dx_(prob.lx / b.gnx), dy_(prob.ly / b.gny), n_(b.size()),
       nq_(gas.species), share_(b.comm), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
   const int cells = b.nx * b.ny;
-  const double fields = 8;                   // that advance_scalars reads or writes per scalar
-  block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(double) * n_)), 1, nq_) : nq_;
+  const double fields = 4;                   // that the stages of advance_scalars read or write per scalar
+  block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(float) * n_)), 1, nq_) : nq_;
   MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
   h_.assign(cells, num.dt_first);
   steps_.assign(cells, 1);
   for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
-  for (Field* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.);
+  for (auto* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.f);
   row_rate_.resize(size_t(nq_) * b.nx);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
   for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &T_ref_, &cp_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
   weight_.assign(8 * n_, 0.);
+  weight32_.assign(8 * n_, 0.f);
   T.assign(n_, prob.t_start);
   const std::vector<double> q0 = gas.scalars(prob.outlet.mass_fraction, prob.t_start);
   for (int s = 0; s < nq_; ++s) std::fill_n(&q[size_t(s) * n_], n_, q0[s]);
@@ -294,58 +295,55 @@ void Solver::transport_weights(const Field& f, bool advect) {
   }
 }
 
-// Halo and boundary ghosts of the scalars first .. first + count - 1, which start at z.
-void Solver::scalar_ghosts(double* z, int first, int count) {
+// Halo and boundary ghosts of the scalars first .. first + count - 1, which start at z. on = 0: of their change in a step, for which every
+// boundary value is zero.
+template <class Real>
+void Solver::scalar_ghosts(Real* z, int first, int count, int on) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double* my = &m_[n_];
   b_.exchange_y(z, count);
   for (int s = 0; s < count; ++s) {
-    double* f = z + size_t(s) * n_;
-    const double b = 2 * back_.q[first + s];
+    Real* f = z + size_t(s) * n_;
+    const Real b = static_cast<Real>(on * 2 * back_.q[first + s]);
     if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); f[k - row] = my[k] > 0 ? b - f[k] : f[k]; }
     if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); f[k] = my[k] < 0 ? b - f[k - row] : f[k - row]; }
   }
   b_.exchange_x(z, count);
   for (int s = 0; s < count; ++s) {
-    double* f = z + size_t(s) * n_;
-    if (b_.west) for (int j = 0; j < ny; ++j) f[b_.at(-1, j)] = 2 * fuel_.q[first + s] - f[b_.at(0, j)];
-    if (b_.east) for (int j = 0; j < ny; ++j) f[b_.at(nx, j)] = 2 * air_.q[first + s] - f[b_.at(nx - 1, j)];
+    Real* f = z + size_t(s) * n_;
+    const Real fuel = static_cast<Real>(on * 2 * fuel_.q[first + s]), air = static_cast<Real>(on * 2 * air_.q[first + s]);
+    if (b_.west) for (int j = 0; j < ny; ++j) f[b_.at(-1, j)] = fuel - f[b_.at(0, j)];
+    if (b_.east) for (int j = 0; j < ny; ++j) f[b_.at(nx, j)] = air - f[b_.at(nx - 1, j)];
   }
 }
 
 // RKL2, a few scalars at a time through all stages: the stages' work arrays then stay in cache and are used again for the next few.
+// The stages hold the change since the start of the step, D_j = Y_j - q, in 32 bits: transport is linear, so M(Y) = M(q) + L D, and
+//   D_1 = first * dt * M(q);   D_j = mu D_{j-1} + nu D_{j-2} + dt (mu_t L D_{j-1} + (mu_t + ga_t) M(q)).
+// Rounding then is relative to the change of a scalar in one step, not to the scalar.
 void Solver::advance_scalars(double dt, const Rkl2& rkl) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const size_t ne = element_in_.size();
+  for (size_t k = 0; k < weight_.size(); ++k) weight32_[k] = static_cast<float>(dt * weight_[k]);
+  Field full(ne ? size_t(block_) * n_ : 0);
   for (int first = 0; first < nq_; first += block_) {
     const int count = std::min(block_, nq_ - first);
-    double *q0 = &q[size_t(first) * n_], *z = bb_.data(), *y = q0, *out = c_.data(), *spare = a_.data();
-    // out = c0 * z + c1 * y + c2 * q + dt * (cm * M(z) + c3 * m0); the first stage keeps M(q) in m0
-    auto stage = [&](double* z, const double* y, double* out, double c0, double c1, double c2, double cm, double c3, bool keep) {
-      scalar_ghosts(z, first, count);
-      for (int s = 0; s < count; ++s) {
-        const size_t o = size_t(s) * n_;
-        const double *f = z + o, *g = y + o, *f0 = q0 + o, *r = &rate[size_t(first + s) * n_], *ww = &weight_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
-        double *d = out + o, *m0 = &m0_[o];
-        for (int j = 0; j < ny; ++j) {
-          const int k0 = b_.at(0, j);
-          if (keep) {
+    double* q0 = &q[size_t(first) * n_];
+    float *y = a_.data(), *z = bb_.data(), *out = c_.data();   // D_{j-2}, D_{j-1}, D_j
+    std::fill_n(y, size_t(count) * n_, 0.f);
+    scalar_ghosts(q0, first, count, 1);
+    const float c1 = static_cast<float>(rkl.first), step = static_cast<float>(dt);
+    for (int s = 0; s < count; ++s) {
+      const size_t o = size_t(s) * n_;
+      const double *f = q0 + o, *r = &rate[size_t(first + s) * n_], *ww = &weight_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
+      float *m0 = &m0_[o], *d = z + o;
+      for (int j = 0; j < ny; ++j)
 #pragma omp simd
-            for (int k = k0; k < k0 + nx; ++k) {
-              m0[k] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
-              d[k] = f[k] + dt * cm * m0[k];
-            }
-          } else {
-#pragma omp simd
-            for (int k = k0; k < k0 + nx; ++k) {
-              const double e = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
-              d[k] = c0 * f[k] + c1 * g[k] + c2 * f0[k] + dt * (cm * e + c3 * m0[k]);
-            }
-          }
+        for (int k = b_.at(0, j); k < b_.at(nx, j); ++k) {
+          m0[k] = step * static_cast<float>(ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k]);
+          d[k] = c1 * m0[k];
         }
-      }
-    };
-    stage(q0, q0, z, 1, 0, 0, rkl.first, 0, true);
+    }
     // What crosses the boundaries goes through the same stages as the scalars, so that it is exactly what the scheme let in.
     std::vector<double> in0(ne), in_a(ne), in_b(ne), in_c(ne);
     if (ne) {
@@ -354,27 +352,40 @@ void Solver::advance_scalars(double dt, const Rkl2& rkl) {
     }
     for (int j = 2; j <= rkl.stages; ++j) {
       const Rkl2::Stage c = rkl.stage(j);
-      stage(z, y, out, c.mu, c.nu, 1 - c.mu - c.nu, c.mu_t, c.ga_t, false);
+      const float mu = static_cast<float>(c.mu), nu = static_cast<float>(c.nu), cm = static_cast<float>(c.mu_t), c0 = static_cast<float>(c.mu_t + c.ga_t);
+      scalar_ghosts(z, first, count, 0);
+      for (int s = 0; s < count; ++s) {
+        const size_t o = size_t(s) * n_;
+        const float *f = z + o, *g = y + o, *m0 = &m0_[o], *ww = &weight32_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
+        float* d = out + o;
+        for (int i = 0; i < ny; ++i)
+#pragma omp simd
+          for (int k = b_.at(0, i); k < b_.at(nx, i); ++k)
+            d[k] = mu * f[k] + nu * g[k] + c0 * m0[k]
+                 + cm * (ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]));
+      }
       if (ne) {
-        const std::vector<double> in = element_inflow(z, first, count);
+        for (size_t k = 0; k < size_t(count) * n_; ++k) full[k] = q0[k] + z[k];
+        const std::vector<double> in = element_inflow(full.data(), first, count);
         for (size_t e = 0; e < ne; ++e) in_c[e] = c.mu * in_b[e] + c.nu * in_a[e] + dt * (c.mu_t * in[e] + c.ga_t * in0[e]);
         std::swap(in_a, in_b);
         std::swap(in_b, in_c);
       }
-      double* old = j == 2 ? spare : y;      // q itself is not a work array
+      float* old = y;
       y = z;
       z = out;
       out = old;
     }
     for (int s = 0; s < count; ++s) {
       const size_t o = size_t(s) * n_;
-      const double *r = &rate[size_t(first + s) * n_], *f = z + o;
+      const double* r = &rate[size_t(first + s) * n_];
+      const float* f = z + o;
       double *d = &transport_[size_t(first + s) * n_], *f0 = q0 + o;
       for (int j = 0; j < ny; ++j)
 #pragma omp simd
         for (int k = b_.at(0, j); k < b_.at(nx, j); ++k) {
-          d[k] = (f[k] - f0[k]) / dt - r[k];
-          f0[k] = f[k];
+          d[k] = f[k] / dt - r[k];
+          f0[k] += f[k];
         }
     }
     for (size_t e = 0; e < ne; ++e) element_in_[e] += in_b[e];
@@ -467,7 +478,7 @@ void Solver::property_ghosts() {
 void Solver::expansion_rate(double dt) {
   const int nx = b_.nx, row = b_.row();
   transport_weights(prop, false);
-  scalar_ghosts(q.data(), 0, nq_);
+  scalar_ghosts(q.data(), 0, nq_, 1);
   const double e = steps ? dt / (dt + dt_old_) : 0;
   std::vector<const double*> d(nq_);
   for (int j = 0; j < b_.ny; ++j) {
