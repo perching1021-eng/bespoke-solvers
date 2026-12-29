@@ -1,8 +1,8 @@
 ---
 id: A-076
 title: GRI chemistry: keep rates longer where the chemistry changes little
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2d
 module: solvers/counterflow2d/src/flow
 depends: []
@@ -18,3 +18,4 @@ If only the temperature works (cells below 800 K, exploratory: 13 to 20 % fewer 
 
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
+- 2026-12-29 12:40 UTC aniruddh: claimed
