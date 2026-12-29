@@ -267,7 +267,7 @@ because each row makes the next one measurable. No row has a measured gain yet.
 | 3 | [balanced-splitting](techniques/balanced-splitting.md) | time step, ODE steps | unquantified | paper; matters most near steady state | O-025 |
 | 4 | [chemistry-load-balancing](techniques/chemistry-load-balancing.md) | load balance | max/mean of our own kernel's cost | needs the cost per cell from O-024 | O-027 |
 | 5 | [fewer-pressure-iterations](techniques/fewer-pressure-iterations.md) | all-to-alls and all-reduces per step | 1/7.9 of the pressure solve per iteration saved: at most 4 % on one PC, nearly proportional beyond one node (PROJECTED, A-078) | iterations per step from `o031-transport`; how many can be saved is unknown | A-079 |
-| 6 | [multirate-transport-stages](techniques/multirate-transport-stages.md) | flops and halos of the transport stages | at most about 8 % on one rank with GRI on 200x80, more on finer meshes | rough bound: transport is 27 of 134 s (`o029-two-stages`), at most some 40 % of its stages could go | idea, after the freeze |
+| 6 | [multirate-transport-stages](techniques/multirate-transport-stages.md) | flops and halos of the transport stages | about 6 % on one rank with GRI on 200x80, less with 32-bit stages; more on finer meshes | transport is 27 of 134 s (`o029-two-stages`); the paper's formula gives about 1.4 for it | low: the published method is first order only; prototype in 1-D first (A-080, after the freeze) |
 
 **Not chosen for now.** Explicit or Jacobian-free integrators: the flow step here is about $3\times10^{-4}$ s in the one-reaction case, far
 beyond the range where they compete in the papers read. Tabulation (ISAT) and adaptive reduction (DAC): OpenFOAM's version is being measured in O-021
