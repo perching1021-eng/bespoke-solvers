@@ -41,6 +41,9 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
   **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
   at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
   At 0.1 s the start still shows: eleven slightly different runs of our solver on 400x160 differ from OpenFOAM by 1e-3 to 1e-2 in $T$ (`o025-mass-feedback`). The rule does not see this, so the scorecard says it.
+  This is a property of the case and not of one solver: while gas flows back in through the outlets (the first 10 ms), the state depends on the exact time steps. With GRI on 400x160, two extra snapshots at 5 and 10 ms, which only shift
+  our time steps, change our own result at 0.1 s by 1.9e-3 (CO), and by at most 1.5e-4 at 0.2 s. On 100x40 and 200x80 the same shift changes 0.1 s by less than 1e-4 (record `a076-cold-cells`). So 0.1 s on 400x160 cannot
+  tell two solvers apart below about 2e-3. $u$ and the cap stay as they are, and the first frozen run counts (orch, 2026-12-29).
   Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
   not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
 
@@ -50,6 +53,8 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 - **It does not meet our bar.** At its shipped time step the settled flame is about 100 K too cold with one reaction (O-022). With GRI there is a second cause: its convection scheme uses one limiter for all
   53 species and $h$, which comes close to first-order upwind. On the tutorial mesh this alone raises the settled heat release by 2.3 %, from 2139.5 to 2188.3 W/m, and shifts $T$ by 8.6e-3 (GRI, record below). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
 - *Lightly tuned, reported next to the headline:* our solver's optimisation flags (`-O3 -march=native`), GAMG for the pressure, and `Treact` 500 K, each tried once, then all that helped together. Nothing else is searched.
+- *Skipping cold cells, on both sides:* our solver integrates the chemistry of cells below 800 K less often (`keep_cold`, GRI only). OpenFOAM has a switch of the same kind, `Treact`, below which it skips the chemistry; the tutorial does not use it,
+  the lightly tuned run does (500 K).
 - *Not compared:* faster open-source chemistry add-ons for OpenFOAM exist (DLBFoam, for example). The report says so.
 
 **5. Sizes** are finer meshes of the same flame: 100x40, 200x80, 400x160. Copies of the flame would only repeat the same work. Accuracy is gated at each size that is scored, against the same reference.
@@ -63,8 +68,8 @@ The headline comes from the one machine that has all four rank counts. If that m
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
 
 **8. Guards against tuning to one flame.**
-- *Fixed rules:* time-step rule, tolerances (including the reuse of chemical rates, `keep_rate`) and scheme are the same at every size and in the hold-out.
-  The error of `keep_rate` is measured on the scored mesh and in the hold-out, and the scorecard shows the time with and without it. The time-step rule uses only quantities the solver computes (ADR-0011).
+- *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`, `keep_lu`) and scheme are the same at every size and in the hold-out.
+  The error of this reuse is measured on the scored mesh and in the hold-out, and the scorecard shows the time with it and without any (`keep_rate = 0`, `keep_lu = 0`). The time-step rule uses only quantities the solver computes (ADR-0011).
 - *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. One reaction: required. GRI: required on the tutorial mesh.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
 - *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
