@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISIONS: u up to b/2 at 0.1 s only; host6 load log may start
 sent: 2026-12-29 04:21 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-29 06:22 UTC
 ---
 
 Two HUMAN DECISIONS (Aniruddh, in chat, 2026-12-29 04:21 UTC).
