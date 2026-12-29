@@ -84,7 +84,8 @@ struct Integrator::Tables {
     int in[6];                                           // reactants [0..2], products [3..5]; unused = the constant one
     int net, net_end;                                    // terms: species
     int jac[7];                                          // slots: d/dT, then d/dc for each of the six; jac[k]..jac[k+1]
-    int kc, m, k0;                                       // rows of 1/Kc, third-body sum and low-pressure rate; -1 = none
+    bool reversible;
+    int m, k0;                                           // rows of the third-body sum and the low-pressure rate; -1 = none
     double dn, troe[4];
   };
   struct Exceptions { int begin, end; };                 // third-body efficiencies other than 1, as (species, efficiency - 1)
@@ -94,7 +95,6 @@ struct Integrator::Tables {
   std::vector<Arrhenius> arr;                            // one per reaction, then the low-pressure limits
   std::vector<Term> net, jac_t, exc;
   std::vector<Exceptions> body;
-  int rev = 0;                                           // number of reversible reactions = rows of 1/Kc
   std::vector<int> diag, row_of, col_of;                 // per slot, in the original numbering
   std::vector<int> t_row_slot, t_col_slot;               // slots (T, j) and (i, T)
   std::vector<int> order;                                // elimination position -> variable
@@ -105,7 +105,8 @@ struct Integrator::Tables {
   explicit Tables(const Mechanism& m);
 
   struct Work {
-    std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j, n, ct;       // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
+    std::vector<Vec> h, cp, dcp, c, k, m, j, n, ct;       // per species: h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
+    std::vector<Vec> s, si;                               // per species: Pstd/(R T) exp(-g/RT) and its inverse; the last one is 1
     Clock clock;
     double constants = 0;
   };
@@ -133,7 +134,7 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
     std::copy(r.rhs.begin(), r.rhs.end(), q.in + 3);
     std::copy(r.troe, r.troe + 4, q.troe);
     q.dn = static_cast<double>(r.rhs.size()) - static_cast<double>(r.lhs.size());
-    q.kc = r.reversible ? rev++ : -1;
+    q.reversible = r.reversible;
     q.m = q.k0 = -1;
     if (r.kind != RateKind::arrhenius) {
       q.m = static_cast<int>(body.size());
@@ -192,7 +193,7 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
     for (int k = 0; k < 7; ++k) {                         // k = 0: d/dT; k = 1..6: d/d(concentration of in[k - 1])
       q.jac[k] = static_cast<int>(jac_t.size());
       const int col = k == 0 ? n : q.in[k - 1];
-      if (k > 0 && (col == n || (k > 3 && q.kc < 0))) continue;
+      if (k > 0 && (col == n || (k > 3 && !q.reversible))) continue;
       for (int t = q.net; t < q.net_end; ++t) jac_t.push_back({slot[net[t].to * neq + col], k > 3 ? -net[t].nu : net[t].nu});
     }
   jac_t.push_back({0, 0.0});                              // so that jac[k + 1] of the last reaction can be read as its end
@@ -200,9 +201,9 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
 
 Integrator::Tables::Work Integrator::Tables::work() const {
   Work w;
-  w.g.resize(n); w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
-  w.k.resize(arr.size()); w.kc.resize(rev); w.m.resize(body.size()); w.j.resize(nnz); w.n.resize(n); w.ct.resize(n);
-  LANES w.c[n][l] = 1.0;
+  w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
+  w.s.resize(n + 1); w.si.resize(n + 1); w.k.resize(arr.size()); w.m.resize(body.size()); w.j.resize(nnz); w.n.resize(n); w.ct.resize(n);
+  LANES w.c[n][l] = w.s[n][l] = w.si[n][l] = 1.0;
   return w;
 }
 
@@ -217,7 +218,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
   }
   for (int i = 0; i < n; ++i) {
     const Janaf& a = th[i];
-    Vec &g = w.g[i], &h = w.h[i], &cp = w.cp[i], &dcp = w.dcp[i];
+    Vec &e = w.s[i], &h = w.h[i], &cp = w.cp[i], &dcp = w.dcp[i];
     double u[7], v[7];                                   // unconditional copies: conditional loads would stop vectorisation
     for (int q = 0; q < 7; ++q) { u[q] = a.hi[q]; v[q] = a.lo[q]; }
     const double tc = a.t_common;
@@ -229,9 +230,13 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
       dcp[l] = a1 + t * (2 * a2 + t * (3 * a3 + t * 4 * a4));
       h[l] = a0 + t * (a1 / 2 + t * (a2 / 3 + t * (a3 / 4 + t * a4 / 5))) + a5 * ti[l];
       const double s = a0 * lt[l] + t * (a1 + t * (a2 / 2 + t * (a3 / 3 + t * a4 / 4))) + a6;
-      g[l] = h[l] - s;
+      e[l] = lp[l] - h[l] + s;                            // ln of Pstd/(R T) exp(-g/RT)
     }
   }
+  double* ws = w.s[0].v;
+#pragma omp simd
+  for (int q = 0; q < n * W; ++q) ws[q] = vexp(ws[q]);
+  for (int i = 0; i < n; ++i) LANES w.si[i][l] = 1.0 / w.s[i][l];
   Vec total;
   LANES total[l] = 0.0;
   for (int i = 0; i < n; ++i) LANES { w.n[i][l] = vmax(y[i][l], 0.0); total[l] += w.n[i][l]; }
@@ -246,19 +251,9 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
   }
   const int na = static_cast<int>(arr.size()), nr = static_cast<int>(rx.size());
   for (int r = 0; r < na; ++r) LANES w.k[r][l] = arr[r].ln_a + arr[r].beta * lt[l] - arr[r].ta * ti[l];
-  for (const Rxn& r : rx) {
-    if (r.kc < 0) continue;
-    Vec d;
-    LANES d[l] = -r.dn * lp[l];
-    for (int t = r.net; t < r.net_end; ++t) LANES d[l] += net[t].nu * w.g[net[t].to][l];
-    w.kc[r.kc] = d;
-  }
-  double* k = w.k[0].v;                                   // every exponential in two contiguous loops
+  double* k = w.k[0].v;                                   // every exponential in one contiguous loop
 #pragma omp simd
   for (int q = 0; q < na * W; ++q) k[q] = vexp(k[q]);
-  double* kc = w.kc[0].v;
-#pragma omp simd
-  for (int q = 0; q < rev * W; ++q) kc[q] = vexp(kc[q]);
   w.clock.lap(w.constants);
 
   for (int i = 0; i < neq; ++i) LANES f[i][l] = 0.0;
@@ -283,7 +278,10 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
         }
       }
     }
-    if (r.kc >= 0) LANES kr[l] = kf[l] * w.kc[r.kc][l];
+    if (r.reversible) {                                   // 1/Kc = product of s over the reactants / over the products; in turns, so that nothing overflows
+      const Vec *a = &w.s[r.in[0]], *b = &w.s[r.in[1]], *c = &w.s[r.in[2]], *d = &w.si[r.in[3]], *e = &w.si[r.in[4]], *g = &w.si[r.in[5]];
+      LANES kr[l] = kf[l] * ((*a)[l] * (*d)[l]) * ((*b)[l] * (*e)[l]) * ((*c)[l] * (*g)[l]);
+    }
     else LANES kr[l] = 0.0;
     const Vec *a = &w.c[r.in[0]], *b = &w.c[r.in[1]], *c = &w.c[r.in[2]], *d = &w.c[r.in[3]], *e = &w.c[r.in[4]], *g = &w.c[r.in[5]];
     Vec qf, qr, qn;
@@ -296,7 +294,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
     if (!jac) continue;
     Vec dq[7], dh;
     LANES dh[l] = -r.dn;
-    if (r.kc >= 0) for (int t = r.net; t < r.net_end; ++t) LANES dh[l] += net[t].nu * w.h[net[t].to][l];
+    if (r.reversible) for (int t = r.net; t < r.net_end; ++t) LANES dh[l] += net[t].nu * w.h[net[t].to][l];
     LANES {
       dq[0][l] = qf[l] * dk[l] - qr[l] * (dk[l] - dh[l] * ti[l]);
       dq[1][l] = kf[l] * (*b)[l] * (*c)[l]; dq[2][l] = kf[l] * (*a)[l] * (*c)[l]; dq[3][l] = kf[l] * (*a)[l] * (*b)[l];

@@ -4,7 +4,7 @@
 //   chem_check REACTIONS THERMO rates FILE STRIDE              prints T, then c and dc/dt per species, for tools/cantera_rates.py
 //   chem_check REACTIONS THERMO balance FILE DT STRIDE REL MIX   constant pressure with a source, for tools/cantera_balance.py: per cell
 //                                                             n and T before, the source (mixing with the next cell at MIX [1/s]), n and T after
-//   chem_check REACTIONS THERMO balanced FILE STRIDE [REL ...]   the same table for FILE = chemistry.txt from counterflow2d save_chemistry=1
+//   chem_check REACTIONS THERMO balanced FILE STRIDE [REL[:ABS] ...]   the same table for FILE = chemistry.txt from counterflow2d save_chemistry=1
 // FILE (from cases/counterflow2d/openfoam/chemStates): "cells species", then per cell: rho T, Y before, Y after OpenFOAM's solve.
 #include <algorithm>
 #include <chrono>
@@ -201,8 +201,8 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     f >> h0[c];
   }
   if (!f) { std::puts("short file"); return 1; }
-  auto run = [&](double rel, Stats& s, vector<int>& cost, double& sec) {
-    Tolerance tol; tol.rel = rel; tol.abs_c = 1e-10 * std::min(1.0, rel / 1e-3); tol.abs_t = rel;   // at 1e-3: config/gri.ini
+  auto run = [&](double rel, double abs_c, Stats& s, vector<int>& cost, double& sec) {
+    Tolerance tol; tol.rel = rel; tol.abs_c = abs_c; tol.abs_t = std::min(rel, 1e-3);   // at 1e-2:1e-8: config/gri.ini
     vector<double> y = y0, h = h0;
     const auto t0 = std::chrono::steady_clock::now();
     in.advance_constant_pressure(cells, dt, p, y.data(), s0.data(), h.data(), tol, s, cost.data());
@@ -211,7 +211,7 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     return y;
   };
   Stats sr; vector<int> cost(cells); double sec;
-  const auto ref = run(1e-8, sr, cost, sec);
+  const auto ref = run(1e-8, 1e-15, sr, cost, sec);
   vector<double> scale(n, 0.0);
   for (int c = 0; c < cells; ++c) for (int i = 0; i < n; ++i) scale[i] = std::max(scale[i], std::fabs(ref[c * neq + i]));
   auto error = [&](const vector<double>& r) {
@@ -232,11 +232,13 @@ static int balanced(const Mechanism& m, const Integrator& in, int argc, char** a
     }
     return e;
   };
-  std::printf("cells %d of %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e\n", cells, all, dt, error(run(1e-7, sr, cost, sec)));
+  std::printf("cells %d of %d, dt %g s; reference uncertainty (1e-7 against 1e-8): %.1e\n", cells, all, dt, error(run(1e-7, 1e-14, sr, cost, sec)));
   std::puts(kHeader);
   for (int a = 2; a < argc; ++a) {
+    char* rest;
+    const double rel = std::strtod(argv[a], &rest), abs_c = *rest == ':' ? std::atof(rest + 1) : 1e-10 * std::min(1.0, rel / 1e-3);
     double best = 1e30, e = 0; Stats s; vector<double> es;
-    for (int r = 0; r < 5; ++r) { s = Stats{}; const auto y = run(std::atof(argv[a]), s, cost, sec); e = error(y); es = by_species(y); best = std::min(best, sec); }
+    for (int r = 0; r < 5; ++r) { s = Stats{}; const auto y = run(rel, abs_c, s, cost, sec); e = error(y); es = by_species(y); best = std::min(best, sec); }
     print_row(argv[a], e, best, s, cost);
     print_species(m, es);
     print_split(s, cost, [&](int c) { return y0[size_t(c) * neq + n]; });
@@ -307,7 +309,7 @@ static int balance(const Mechanism& m, const Integrator& in, char** a) {
 
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
-  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL ...]"); return 1; }
+  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL[:ABS] ...]"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
   if (std::string(argv[3]) == "rates" && argc == 6) {
