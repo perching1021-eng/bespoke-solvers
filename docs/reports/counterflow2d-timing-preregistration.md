@@ -27,9 +27,8 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 
 | ranks | machine | gated |
 |---|---|---|
-| 1, 2, 4 | lab-2 and lab-4 (i9-12900K, one P-core per rank) | yes |
-| 8 | host6 (2 x Xeon 4410T), one package, one core per rank | yes |
-| 1, 2, 4 | host6 | no: links the two kinds of machine |
+| 1, 2, 4, 8 | host6 (2 x Xeon 4410T), package 1, one core per rank | yes, all four: the headline |
+| 1, 2, 4 | lab-2 and lab-4 (i9-12900K, one P-core per rank) | only in the fallback below; otherwise printed next to it |
 
 - A speed-up is only formed from two times on the **same machine**. The best number of ranks is chosen per code and per machine.
 - **host6 gives the headline** (orch, 2026-12-29), because only it has all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out.
