@@ -2,9 +2,10 @@
 """Load of a shared machine: log it, and say which timed runs somebody else disturbed (rules of docs/reports/counterflow2d-timing-preregistration.md).
 Standard library, Linux only. The log holds no names of users or processes.
 
-  python3 bench/hostload.py log FILE            one line a minute until a file STOP appears next to FILE (or for 21 days)
+  python3 bench/hostload.py log FILE [P]        one line a minute until a file STOP appears next to FILE (or for 21 days). P (default 0) is the package our
+                                                runs are pinned to: a run that starts and ends within a minute can only be put down to us by this
   python3 bench/hostload.py hours FILE [H]      per hour of the day, shifted by H hours from UTC: how often the machine is quiet
-  python3 bench/hostload.py check FILE          how often runs of 1 min to 5 h could start, and how many of them would count as disturbed
+  python3 bench/hostload.py check FILE [P]      how often runs of 1 min to 5 h could start, and how many of them would count as disturbed
   python3 bench/hostload.py --self-test
 
 A line of the log: time (UTC, end of the minute), load average over 1, 5 and 15 min, then for each package the busy hardware threads: ours, others.
@@ -19,7 +20,7 @@ LIMITS = {"start": 1.0,        # a run starts only if others keep fewer cores th
           "minutes": 0.01}     #            ... in more than this share of the run's minutes (so in any minute of a run under 100 minutes)
 
 
-def log(out):
+def log(out, home=0):
     tick, me, pkg = os.sysconf("SC_CLK_TCK"), os.getuid(), {}
     for d in Path("/sys/devices/system/cpu").glob("cpu[0-9]*"):
         f = d / "topology/physical_package_id"
@@ -56,7 +57,7 @@ def log(out):
         mine = dict.fromkeys(packages, 0)
         for k, (c, q) in now[1].items():
             mine[q] += max(0, c - before[1].get(k, (0, q))[0])
-        mine[packages[0]] += max(0, (now[2] - before[2]) * tick - sum(mine.values()))   # what came and went in between is put on the first package
+        mine[home] += max(0, (now[2] - before[2]) * tick - sum(mine.values()))   # what came and went in between
         s = (now[3] - before[3]) * tick
         with open(out, "a") as f:
             f.write(time.strftime("%Y-%m-%dT%H:%M ", time.gmtime(now[3])) + " ".join("%.2f" % x for x in os.getloadavg())
@@ -138,11 +139,11 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--self-test"]:
         sys.exit(self_test())
-    if len(a) == 2 and a[0] == "log":
-        log(a[1])
+    if len(a) in (2, 3) and a[0] == "log":
+        log(a[1], int(a[2]) if len(a) == 3 else 0)
     elif len(a) in (2, 3) and a[0] == "hours":
         hours(read(a[1]), float(a[2]) if len(a) == 3 else 0)
-    elif len(a) == 2 and a[0] == "check":
-        check(read(a[1]))
+    elif len(a) in (2, 3) and a[0] == "check":
+        check(read(a[1]), (int(a[2]),) if len(a) == 3 else (0,))
     else:
         sys.exit(__doc__)
