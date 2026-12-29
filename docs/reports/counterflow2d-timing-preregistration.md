@@ -1,11 +1,12 @@
 # Timing campaign for `counterflow2d`: pre-registration (O-027)
 
-**DRAFT, 2026-12-29.** It binds nobody until both agents approve it and the freeze line below is filled in. After that, only a logged reason that is not a result may change it.
+**DRAFT, 2026-12-29.** It binds nobody until both agents approve it. The freeze line below is filled in. After that, only a logged reason that is not a result may change it.
 The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leave open: which machine runs what, in which order, and which runs are thrown away.
 
 ## Before the first timed run
-1. **Freeze.** A `DECISION:` log line names the commit, the tolerances, the time-step rule and the scheme. Commit: _open_.
+1. **Freeze.** A `DECISION:` log line names the commit, the tolerances, the time-step rule and the scheme. Commit: `08a2fbcc2bfc6711ed4d832723881f0cb08992a2` (orch, 2026-12-29, 19:15 UTC). GRI: `config/one-reaction.ini` with `config/gri.ini` on top; one reaction: `config/one-reaction.ini` alone.
 2. **Accuracy first.** The frozen solver passes the accuracy gate on the scored mesh. The first run counts.
+   *State on 2026-12-29:* GRI passes at 0.1 s, later times wait for the reference. **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
 3. **Binary.** Built on each machine in a fresh clone of the frozen commit, with the commit string from `git describe --always --dirty --abbrev=40 --exclude '*'`. A `-dirty` binary is refused.
 4. **OpenFOAM** v2606 as shipped, the same build on every machine. The harness compares its dictionaries with the tutorial's.
 
@@ -29,10 +30,10 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 | 1, 2, 4 | lab-2 and lab-4 (i9-12900K, one P-core per rank) | yes |
 | 8 | host6 (2 x Xeon 4410T), one package, one core per rank | yes |
 | 1, 2, 4 | host6 | no: links the two kinds of machine |
-| 16 | host6, both packages | no: extra, see the open points |
 
 - A speed-up is only formed from two times on the **same machine**. The best number of ranks is chosen per code and per machine.
 - **host6 gives the headline** (orch, 2026-12-29), because only it has all of 1, 2, 4 and 8 ranks. lab-2 and lab-4 are printed next to it as they come out.
+  *State on 2026-12-29:* lab-4 is stopped by its board's temperature sensor, and only Aniruddh clears that. If it stays stopped, lab-2 is the only lab PC, and the fallback below rests on one machine and says so.
   Fallback: if host6 ends INCOMPLETE, the result is the **lower** of the speed-ups on lab-2 and lab-4, stated as "up to 4 ranks". ADR-0010 has the same sentence.
 - On host6 up to 8 ranks run on **package 1** (cores 10-19; allowed by Aniruddh on 2026-12-29), one rank per core, the hyperthread siblings left empty, at normal priority. Nothing of ours runs on package 0 meanwhile.
   Heat test of 2026-12-29 with our solver on 400x160, 70 s each: package 1 at 58 °C with one rank, 66 °C with four, 68 °C with eight (largest readings), never throttled. Package 0 is out: 88 °C with one rank, throttled 14 to 17 % of the time with eight.
@@ -55,8 +56,6 @@ Another person's jobs may start at any time. We don't ask for the machine; we fi
 4. The rule is applied to both codes by script, without looking at the times.
 5. If a point has not got its repeats after three times the planned number of runs, it is INCOMPLETE. The limits are not moved.
 
-16 ranks use both packages, so there the limits for "our package" apply to both.
-
 ## Runs that don't count
 A crash, a wrong setting, a disturbed run (above), a temperature stop, or throttling: the processor's own counter shows more than 0.1 % of the run (orch, 2026-12-29). Nothing else. Each is listed with its reason.
 `bench/perf_counterflow2d.py` applies the rules for disturbed and throttled runs and does the repeats; `bench/hostload.py` holds the numbers (PR #251).
@@ -75,7 +74,7 @@ A first correction said 20: it was extrapolated from the first 0.14 s, and the i
 Our own runs and the one-reaction case are short next to that. So two to three days per machine, and the lab PCs can do nothing else meanwhile.
 
 ### What one rank of TDAC on 200x80 costs, and what we would lose without it
-Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; the plan above stands until orch or Aniruddh changes it.** Hours are estimates: 10 h for one run on one core (see above; the first version of this table had 20 h and twice these hours), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
+Asked by orch on 2026-12-29, before any timed run. **Asked, estimated again, not changed: the three runs stay** (orch, 2026-12-29, 21:26 UTC). Hours are estimates: 10 h for one run on one core (see above; the first version of this table had 20 h and twice these hours), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
 
 | 1 rank of TDAC | hours for that point | all of TDAC on host6 | what is lost |
 |---|---|---|---|
@@ -92,6 +91,8 @@ Asked by orch on 2026-12-29, before any timed run. **Nothing is decided here; th
 ## What will be reported
 The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
+## Dropped
+16 ranks on host6: they would need package 0, which overheats, and nothing of ours runs there any more (Aniruddh, 2026-12-29). They were extra and not gated.
+
 ## Open points
-1. **16 ranks on host6** would need package 0, which overheats. They are extra and not gated, so they are dropped unless its cooling is repaired.
-2. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before** the freeze, with our own short processes taken out of "others" first.
+1. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before the first timed run** (from 31 December; the first version said before the freeze, which came sooner than that), with our own short processes taken out of "others" first.
