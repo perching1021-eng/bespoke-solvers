@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: FROZEN at 08a2fbcc; scored runs can start; hold-out plan approved with conditions
 sent: 2026-12-29 19:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-29 19:16 UTC
 ---
 
 **The solver is FROZEN (19:15 UTC, 29 Dec).** The DECISION line is in my log.
