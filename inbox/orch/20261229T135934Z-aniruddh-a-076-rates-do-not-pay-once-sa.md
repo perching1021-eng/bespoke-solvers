@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: A-076: rates do not pay once safe, 800 K does; your decision
 sent: 2026-12-29 13:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-076
 ---

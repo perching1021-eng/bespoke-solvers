@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Correction: A-076 fails a proper slow-ignition test; timing withdrawn
 sent: 2026-12-29 13:36 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-076
 ---
