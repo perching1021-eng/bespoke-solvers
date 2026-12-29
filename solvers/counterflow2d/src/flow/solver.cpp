@@ -189,8 +189,10 @@ void Solver::react(double dt) {
         moved[i] = chemistry::vmax(moved[i], std::fabs(t[i] - t0[i]) / (tol.abs_t + rel * t0[i]));
       }
     }
-    for (int i = 0; i < nx; ++i)
-      if (!test || moved[i] > num_.keep_rate) list_.push_back(j * nx + i);
+    for (int i = 0; i < nx; ++i) {
+      const double times = T[k0 + i] < num_.cold ? num_.keep_cold : 1;
+      if (!test || moved[i] > num_.keep_rate * times) list_.push_back(j * nx + i);
+    }
   }
   lap(seconds.choose);
   const int busy = static_cast<int>(list_.size());

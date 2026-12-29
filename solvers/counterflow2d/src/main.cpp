@@ -18,12 +18,15 @@ namespace {
 
 struct Config {
   std::map<std::string, std::string> v;
+  bool complete = false;                     // the first file names every setting; after it, an unknown one is a typing error
   void set(const std::string& line) {
     const std::string s = line.substr(0, line.find('#'));
     const size_t e = s.find('=');
     if (e == std::string::npos) return;
     auto trim = [](std::string x) { x.erase(0, x.find_first_not_of(" \t")); x.erase(x.find_last_not_of(" \t\r") + 1); return x; };
-    v[trim(s.substr(0, e))] = trim(s.substr(e + 1));
+    const std::string k = trim(s.substr(0, e));
+    if (complete && !v.count(k)) grid::fatal(("unknown setting " + k).c_str());
+    v[k] = trim(s.substr(e + 1));
   }
   std::string text(const std::string& k) const {
     const auto it = v.find(k);
@@ -108,6 +111,7 @@ int main(int argc, char** argv) {
       std::ifstream in(argv[a]);
       if (!in) grid::fatal((std::string("cannot open the configuration ") + argv[a]).c_str());
       for (std::string line; std::getline(in, line);) c.set(line);
+      c.complete = true;
     }
 
     const chemistry::Mechanism mech = chemistry::read_openfoam(c.text("reactions"), c.text("thermo"));
@@ -116,6 +120,7 @@ int main(int argc, char** argv) {
     prob.fuel = stream(c, "fuel", mech);
     prob.air = stream(c, "air", mech);
     prob.outlet = stream(c, "outlet", mech);
+    prob.t_start = c.number("t_start");
     flow::Numerics num;
     num.courant = c.number("courant");
     num.dt_max = c.number("dt_max");
@@ -124,6 +129,8 @@ int main(int argc, char** argv) {
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
     num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
+    num.keep_cold = c.number("keep_cold");
+    num.cold = c.number("cold");
     num.balance = c.number("balance") != 0;
     num.elements = c.number("elements") != 0;
     num.scalar_cache = c.number("scalar_cache");
