@@ -104,3 +104,8 @@ With one reaction there are only four species and the effect was not separated. 
 step there does not reduce the change. At 0.02 and 0.05 s there is no reference: gas flows back in through the outlets early on, and neither code converges (record `o022-reference-one-reaction`).
 
 The GRI record follows once its 400x160 run finishes. ADR-0010 says how the reference is used.
+
+## Our scored runs
+`scored_runs.py` runs our solver for the scorecard of ADR-0010. The first run after the freeze is the one that counts, so the script refuses to start from an edited checkout, stops a binary built from another commit, and will not repeat
+a run that finished. A run that broke off is listed as void and needs `--again REASON`. `runs.json` holds every run in order, with its settings, commit, largest mass error and largest error of each element's total.
+`--trial` tests the script on meshes that are not scored; the hold-out cannot be tried. Tested that way with the solver of e93d7aa3, together with each refusal. `--self-test` checks the rest.
