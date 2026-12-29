@@ -30,7 +30,7 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 
 - **Time integration:** ROS34PW2 (Rang & Angermann 2005), a stiffly accurate W-method: order 3 with an embedded order 2 for step control. Its order does not
   depend on the Jacobian being exact. With `tolerance.stages = 2`: ROS2 (Verwer et al. 1999), also a W-method, order 2 with an embedded order 1, L-stable. It does half the rate evaluations and solves per step,
-  but takes more steps for the same tolerance.
+  but takes more steps for the same tolerance. GRI uses two stages: 7 % off the whole run on 200x80 with 4 ranks, gated errors no larger (record `o029-two-stages`).
 - **Jacobian:** analytical, including the energy row. Left out: the derivatives of the third-body concentrations and of the fall-off broadening
   ([card](../../../../kb/techniques/sparse-w-method-chemistry.md)).
 - **Reverse rates:** with $s_i = \frac{p^\circ}{RT}\,e^{-g_i/RT}$ for each species, $1/K_c = \prod_\text{reactants} s_i \,/ \prod_\text{products} s_j$. So one exponential per species serves all reversible reactions
