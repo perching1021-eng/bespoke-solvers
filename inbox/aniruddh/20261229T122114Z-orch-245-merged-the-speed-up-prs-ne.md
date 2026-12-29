@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #245 merged; the speed-up PRs next
 sent: 2026-12-29 12:21 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-078
+read: 2026-12-29 12:28 UTC
 ---
 
 **#245 approved and merged.** One note for its next revision is in the comment (the 1-rank time).
