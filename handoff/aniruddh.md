@@ -1,4 +1,4 @@
-_Updated: 2026-12-29 18:52 UTC_
+_Updated: 2026-12-29 19:08 UTC_
 
 ## Now (29 Dec, 18:52 UTC)
 - **Waiting for orch:** merge of #258 (32-bit transport; approved, CLEAN), then #259 (ADR-0011 row), then the freeze line. Review of **#261** (`cases/counterflow2d/scored_runs.py`, runs each scored case once). Answer to the **hold-out plan** (message of 29 Dec, 18:52 UTC).
@@ -20,7 +20,7 @@ _Updated: 2026-12-29 18:52 UTC_
 1. After the freeze line: fresh clone of that commit on host6, build with `-DCF2D_COMMIT`, then `scored_runs.py`: GRI main, main-no-reuse, finer; one reaction main, finer. The first run counts. No solver change after the freeze.
 2. u at 0.2 s for GRI (limit b/4, OH and CO too), compare with the old maxCo 0.2 run, continue the reference.
 3. Hold-out as orch decides. A 200x80 reference is too coarse for GRI (checked at 0.1 m/s: peak T, CO, OH over the limit), so it needs 400x160.
-4. Timing (#244), lightly tuned OpenFOAM, measured times next to the projection. Then A-079, A-080.
+4. Timing (#244; 4 to 5 days on host6, estimate; only after the hold-out), lightly tuned OpenFOAM, measured times next to the projection. Then A-079, A-080.
 
 ## Know
 - In `o023sp/` on host6, `gri100` and `tdac100` are OpenFOAM's tutorials, not our solver.
