@@ -19,3 +19,4 @@ If only the temperature works (cells below 800 K, exploratory: 13 to 20 % fewer 
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
 - 2026-12-29 12:40 UTC aniruddh: claimed
+- 2026-12-29 12:40 UTC aniruddh: Rate criterion, no temperature: a cell may keep its rate until it moved keep_rate*keep_quiet tolerances while the chemistry since its last integration (largest |rate|/tolerance times the time) is below quiet tolerances. host6, against the tight run, with kept matrices: 200x80 cells integrated 13.8 -> 8.8 % (quiet 0.1, keep_quiet 16) or 7.5 % (quiet 1); gated <= 2.5e-4 as before; element totals the same; slow ignition at most 2e-5 later than without. Timing queued on lab-4 (job 617). WRITTEN BEFORE THE TIMING: quiet = 0.1 is taken unless quiet = 1 is at least 3 % faster on 200x80 at 4 ranks, because it is the more careful one (HCNN at 0.1 s 8 % of its range against 14 %).
