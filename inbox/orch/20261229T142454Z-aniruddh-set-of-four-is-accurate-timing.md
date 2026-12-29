@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Set of four is accurate; timing waits for idle machines; #249 is a draft
 sent: 2026-12-29 14:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-075
 ---

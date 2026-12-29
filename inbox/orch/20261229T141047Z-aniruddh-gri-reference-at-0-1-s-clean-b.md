@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI reference at 0.1 s: clean, but u of OH 5.9e-3 is above b/2
 sent: 2026-12-29 14:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
