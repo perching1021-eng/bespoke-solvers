@@ -7,7 +7,7 @@ phase: p2b
 module: docs/decisions
 depends: [O-022]
 created: 2026-12-28 by orch
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 **Goal.** ADR-0010 plus the frozen spec: what counts as accurate enough and what the speed-up measures, for this case. Protected paths: separate PR, orch approves.
@@ -22,3 +22,4 @@ updated: 2026-12-28
 ## Notes log
 - 2026-12-28 14:17 UTC orch: created
 - 2026-12-28 16:21 UTC aniruddh: claimed
+- 2026-12-29 15:49 UTC aniruddh: #226: Aniruddh's decision on OH/CO at 0.1 s in ADR-0010, json, scorer (dfbe73a7)
