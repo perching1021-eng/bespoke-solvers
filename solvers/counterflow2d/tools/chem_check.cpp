@@ -307,9 +307,51 @@ static int balance(const Mechanism& m, const Integrator& in, char** a) {
   return 0;
 }
 
+// The kernel takes 1/Kc as a product of one factor per species, s = Pstd/(R T) exp(-g/RT). This follows its order of multiplication over a range of
+// temperatures, records the extreme sizes on the way and compares the reverse rate constant with the one from the sum of ln Kc.
+static int factors(const Mechanism& m) {
+  const int n = static_cast<int>(m.species.size());
+  bool ok = true;
+  std::puts("| T [K] | log10 of the factors | of the pair ratios | of kr on the way | largest relative difference of kr | reactions |");
+  for (const double T : {200., 250., 293., 400., 1000., 2000., 3500., 4000.}) {
+    vector<double> ln(n), s(n);
+    for (int i = 0; i < n; ++i) {
+      const Janaf& a = m.thermo[i];
+      const double* c = T >= a.t_common ? a.hi : a.lo;
+      const double h = c[0] + T * (c[1] / 2 + T * (c[2] / 3 + T * (c[3] / 4 + T * c[4] / 5))) + c[5] / T;
+      const double e = c[0] * std::log(T) + T * (c[1] + T * (c[2] / 2 + T * (c[3] / 3 + T * c[4] / 4))) + c[6];
+      ln[i] = std::log(kPstd / (kR * T)) - h + e;
+      s[i] = std::exp(ln[i]);
+    }
+    double lo[3] = {1e9, 1e9, 1e9}, hi[3] = {-1e9, -1e9, -1e9}, worst = 0;
+    auto see = [&](int k, double x) { const double l = std::log10(x); lo[k] = std::min(lo[k], l); hi[k] = std::max(hi[k], l); ok = ok && std::isnormal(x); };
+    for (const double x : s) { see(0, x); see(0, 1 / x); }
+    int count = 0;
+    for (const Reaction& r : m.reactions) {
+      if (!r.reversible) continue;
+      ++count;
+      const double lkf = r.k.ln_a + r.k.beta * std::log(T) - r.k.ta / T;
+      double kr = std::exp(lkf), sum = lkf;
+      for (const int i : r.lhs) sum += ln[i];
+      for (const int i : r.rhs) sum -= ln[i];
+      for (size_t k = 0; k < 3; ++k) {
+        const double pair = (k < r.lhs.size() ? s[r.lhs[k]] : 1.0) * (k < r.rhs.size() ? 1 / s[r.rhs[k]] : 1.0);
+        see(1, pair);
+        kr *= pair;
+        see(2, kr);
+      }
+      worst = std::max(worst, std::fabs(kr / std::exp(sum) - 1));
+    }
+    ok = ok && worst < 1e-10;
+    std::printf("| %.0f | %.0f .. %.0f | %.0f .. %.0f | %.0f .. %.0f | %.1e | %d |\n", T, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], worst, count);
+  }
+  std::puts(ok ? "PASS: every number on the way is a normal double (1e-308 .. 1e308)" : "FAIL");
+  return ok ? 0 : 1;
+}
+
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
-  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL[:ABS] ...]"); return 1; }
+  if (argc < 5) { std::puts("usage: chem_check REACTIONS THERMO ignition SENK_OUT | states FILE DT STRIDE [REL ...] | balanced FILE STRIDE [REL[:ABS] ...] | factors -"); return 1; }
   const Mechanism m = read_openfoam(argv[1], argv[2]);
   const Integrator in(m);
   if (std::string(argv[3]) == "rates" && argc == 6) {
@@ -321,6 +363,7 @@ int main(int argc, char** argv) {
     return balance(m, in, argv + 4);
   }
   std::printf("%zu species, %zu reactions\n", m.species.size(), m.reactions.size());
+  if (std::string(argv[3]) == "factors") return factors(m);
   if (std::string(argv[3]) == "ignition") return ignition(m, in, argv[4]);
   if (std::string(argv[3]) == "balanced") return argc > 6 ? balanced(m, in, argc - 4, argv + 4) : 1;
   return argc > 6 ? states(m, in, argc - 4, argv + 4) : 1;
