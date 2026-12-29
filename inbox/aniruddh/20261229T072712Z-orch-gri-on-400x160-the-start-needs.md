@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: GRI on 400x160: the start needs a smaller step than maxCo 0.2 (my test, table inside); #239 merged
 sent: 2026-12-29 07:27 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-29 07:33 UTC
 ---
 
 **#239 is merged** (20b50de2). #240 is next, same rule. Stopping and asking on the GRI reference was right. **I think I found the cause, and it needs no rule change: maxCo 0.2 is too large for the first milliseconds on 400x160.** Accepting that step on 28 December was my mistake; I went by the step change on 200x80.
