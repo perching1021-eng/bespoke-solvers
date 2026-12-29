@@ -15,7 +15,7 @@ Every condition in perf.json is measured or read back, not declared:
   output_off   no snapshot directory exists after the run
   changes      OpenFOAM's entries that differ from the shipped tutorial, found by comparing the dictionaries
   commit, settings   printed by our solver
-  discarded    runs that don't count, each with its time and the reason: disturbed by others (bench/hostload.py), or the processor throttled
+  discarded    runs that don't count, each with its time and the reason: disturbed by others (bench/hostload.py), or the processor throttled for more than 0.1 % of the run
 Repeats go round the points in turn, so a slow drift of the machine hits both codes alike. --between runs before every run, e.g. a cool-down.
 A run starts only when others keep less than one core busy. A run that doesn't count is repeated at the end of its round, up to three times the planned
 number of runs in all; after that the point stays short of repeats, and the scorer refuses it.
@@ -202,6 +202,9 @@ def burner(cmd, seconds):
     sys.exit(f"the burner's processes {left} do not stop")
 
 
+HEAT = 0.001                                              # a run is void if the processor throttled for more than this share of it
+
+
 def throttled(cpus):
     """How long the processor has throttled since the boot [ms], for the packages of these CPUs; None if the machine does not say."""
     f = [Path(f"/sys/devices/system/cpu/cpu{c}/thermal_throttle/package_throttle_total_time_ms") for c in cpus]
@@ -210,7 +213,8 @@ def throttled(cpus):
 
 def why_void(plan, start, end, heat):
     """Why a run does not count, or "". Looks at the machine only, never at the run's time."""
-    why = [f"the processor throttled for {heat[1] - heat[0]} ms"] if None not in heat and heat[1] > heat[0] else []
+    hot = 0 if None in heat else (heat[1] - heat[0]) / 1000 / (end - start)
+    why = [f"the processor throttled for {100 * hot:.2f} % of the run (limit {100 * HEAT:g} %)"] if hot > HEAT else []
     if plan.get("load_log"):
         for _ in range(60):                               # the log's line for the last minute comes when that minute is over
             rows = hostload.read(plan["load_log"])
@@ -292,7 +296,7 @@ def test_measure():
         ("only the runs that count are timed", (a["seconds"], b["seconds"]), ([1.0, 6.0], [3.0, 7.0])),
         ("void runs are listed", ([x["seconds"] for x in a["discarded"]], [x["why"] for x in b["discarded"]]), ([4.0], ["a", "c"])),
         ("at most three times the planned runs", (len(order), c["seconds"], len(c["discarded"])), (12, [], 6)),
-        ("throttling voids a run, no news does not", (why_void({}, 0, 1, (5, 7)), why_void({}, 0, 1, (5, 5)), why_void({}, 0, 1, (None, None))), ("the processor throttled for 2 ms", "", ""))] if got != right]
+        ("throttling voids a run above 0.1 % of it; no news does not", [why_void({}, 0, 100, h) for h in ((5, 205), (5, 105), (5, 5), (None, None))], ["the processor throttled for 0.20 % of the run (limit 0.1 %)", "", "", ""])] if got != right]
 
 
 def self_test():
