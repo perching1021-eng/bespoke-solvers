@@ -1,0 +1,150 @@
+
+one-reaction, OF 100x40
+| | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|
+| T | 3.03e-02 | 1.11e-02 | 1.01e-02 | 1.04e-02 |
+| Ux | 4.63e-02 | 7.93e-03 | 5.52e-03 | 5.47e-03 |
+| Uy | 2.23e-02 | 2.20e-03 | 1.50e-03 | 1.53e-03 |
+| CH4 | 1.31e-02 | 4.71e-03 | 1.60e-03 | 1.19e-03 |
+| O2 | 2.92e-02 | 9.49e-03 | 1.14e-02 | 1.18e-02 |
+| CO2 | 5.61e-02 | 1.32e-02 | 1.24e-02 | 1.28e-02 |
+| H2O | 5.61e-02 | 1.32e-02 | 1.24e-02 | 1.28e-02 |
+| heat | 8.87e-02 | 6.89e-03 | 6.04e-03 | 6.11e-03 |
+| peak_T | 6.74e-02 | 4.42e-02 | 4.36e-02 | 4.37e-02 |
+| flame_mm | 1.38e-02 | 8.74e-02 | 1.29e-01 | 1.35e-01 |
+
+one-reaction, OF 200x80
+| | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|
+| T | 5.26e-02 | 2.41e-02 | 5.85e-03 | 5.69e-03 |
+| Ux | 8.22e-02 | 2.12e-02 | 4.17e-03 | 2.95e-03 |
+| Uy | 5.47e-02 | 8.05e-03 | 1.00e-03 | 4.68e-04 |
+| CH4 | 3.60e-02 | 1.01e-02 | 2.82e-03 | 9.39e-04 |
+| O2 | 6.04e-02 | 2.19e-02 | 5.32e-03 | 6.28e-03 |
+| CO2 | 8.99e-02 | 2.68e-02 | 6.65e-03 | 7.03e-03 |
+| H2O | 8.99e-02 | 2.68e-02 | 6.65e-03 | 7.03e-03 |
+| heat | 1.77e-01 | 1.44e-02 | 2.65e-03 | 3.84e-03 |
+| peak_T | 7.22e-02 | 2.96e-02 | 2.63e-02 | 2.70e-02 |
+| flame_mm | 1.92e-01 | 4.03e-02 | 7.48e-02 | 9.98e-02 |
+
+one-reaction, ours
+| | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|
+| T | 2.55e-03 | 2.22e-04 | 1.82e-04 | 1.88e-04 |
+| Ux | 1.38e-03 | 2.59e-04 | 2.49e-04 | 2.64e-04 |
+| Uy | 5.31e-04 | 1.40e-04 | 1.36e-04 | 1.37e-04 |
+| CH4 | 1.22e-03 | 1.26e-04 | 7.31e-05 | 4.75e-05 |
+| O2 | 1.92e-03 | 1.69e-04 | 2.21e-04 | 2.35e-04 |
+| CO2 | 2.89e-03 | 2.59e-04 | 2.36e-04 | 2.43e-04 |
+| H2O | 2.89e-03 | 2.59e-04 | 2.36e-04 | 2.43e-04 |
+| heat | 1.87e-03 | 5.46e-04 | 5.25e-04 | 4.24e-04 |
+| peak_T | 1.06e-03 | 1.09e-04 | 6.59e-05 | 7.86e-05 |
+| flame_mm | 1.35e-02 | 1.08e-03 | 6.97e-04 | 3.22e-04 |
+
+gri, OF 100x40
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 2.86e-02 | 1.40e-02 |
+| Ux | 4.38e-02 | 8.33e-03 |
+| Uy | 2.28e-02 | 2.52e-03 |
+| CH4 | 1.79e-02 | 3.03e-03 |
+| O2 | 2.67e-02 | 1.30e-02 |
+| CO2 | 5.38e-02 | 1.60e-02 |
+| H2O | 6.38e-02 | 1.55e-02 |
+| CO | 1.05e-01 | 3.83e-02 |
+| OH | 8.08e-02 | 6.45e-02 |
+| heat | 9.03e-02 | 8.05e-03 |
+| peak_T | 6.11e-02 | 3.68e-02 |
+| flame_mm | 1.02e-01 | 4.81e-02 |
+
+gri, OF 200x80
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 4.72e-02 | 2.59e-02 |
+| Ux | 8.19e-02 | 2.17e-02 |
+| Uy | 5.51e-02 | 8.44e-03 |
+| CH4 | 4.23e-02 | 8.85e-03 |
+| O2 | 5.21e-02 | 2.18e-02 |
+| CO2 | 7.98e-02 | 2.76e-02 |
+| H2O | 9.57e-02 | 2.75e-02 |
+| CO | 1.50e-01 | 5.04e-02 |
+| OH | 9.45e-02 | 5.87e-02 |
+| heat | 1.80e-01 | 1.73e-02 |
+| peak_T | 6.49e-02 | 2.55e-02 |
+| flame_mm | 2.39e-01 | 1.40e-01 |
+
+gri, ours
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 1.79e-03 | 2.05e-04 |
+| Ux | 9.60e-04 | 2.76e-04 |
+| Uy | 3.16e-04 | 1.28e-04 |
+| CH4 | 1.11e-03 | 1.42e-04 |
+| O2 | 1.58e-03 | 2.12e-04 |
+| CO2 | 2.56e-03 | 2.45e-04 |
+| H2O | 2.47e-03 | 2.22e-04 |
+| CO | 3.42e-03 | 7.82e-04 |
+| OH | 5.02e-03 | 1.05e-03 |
+| heat | 1.24e-03 | 3.57e-04 |
+| peak_T | 3.87e-04 | 2.24e-04 |
+| flame_mm | 9.13e-03 | 2.67e-04 |
+
+gri, ours no reuse
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 1.79e-03 | 2.23e-04 |
+| Ux | 9.65e-04 | 2.89e-04 |
+| Uy | 3.19e-04 | 1.33e-04 |
+| CH4 | 1.11e-03 | 1.46e-04 |
+| O2 | 1.59e-03 | 2.29e-04 |
+| CO2 | 2.59e-03 | 2.78e-04 |
+| H2O | 2.48e-03 | 2.41e-04 |
+| CO | 3.37e-03 | 6.11e-04 |
+| OH | 5.07e-03 | 1.07e-03 |
+| heat | 1.34e-03 | 4.66e-04 |
+| peak_T | 3.67e-04 | 1.93e-04 |
+| flame_mm | 9.16e-03 | 1.24e-04 |
+
+gri, ours finer
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 2.63e-03 | 2.21e-04 |
+| Ux | 1.55e-03 | 2.15e-04 |
+| Uy | 4.49e-04 | 1.05e-04 |
+| CH4 | 1.30e-03 | 1.69e-04 |
+| O2 | 2.29e-03 | 1.67e-04 |
+| CO2 | 3.15e-03 | 2.59e-04 |
+| H2O | 3.04e-03 | 2.13e-04 |
+| CO | 5.16e-03 | 4.48e-04 |
+| OH | 7.31e-03 | 5.39e-04 |
+| heat | 5.05e-04 | 5.78e-05 |
+| peak_T | 4.07e-04 | 1.24e-05 |
+| flame_mm | 1.27e-02 | 1.63e-03 |
+
+gri, plain GRI 100x40
+| | 0.1 | 0.2 |
+|---|---|---|
+| T | 2.76e-02 | 1.36e-02 |
+| Ux | 4.26e-02 | 8.06e-03 |
+| Uy | 2.18e-02 | 2.43e-03 |
+| CH4 | 1.76e-02 | 2.58e-03 |
+| O2 | 2.57e-02 | 1.32e-02 |
+| CO2 | 5.30e-02 | 1.56e-02 |
+| H2O | 6.28e-02 | 1.53e-02 |
+| CO | 1.03e-01 | 3.81e-02 |
+| OH | 8.00e-02 | 6.55e-02 |
+| heat | 8.64e-02 | 7.01e-03 |
+| peak_T | 6.04e-02 | 3.72e-02 |
+| flame_mm | 9.14e-02 | 3.80e-02 |
+species 0.1 OF 100x40 : 52 of 52 off by more than 1 % of their range, 18 by more than 10 %; worst CH2CO 9.9e-01, CH3CHO 2.9e-01, C3H8 2.8e-01, HCN 2.7e-01
+species 0.1 OF 200x80 : 52 of 52 off by more than 1 % of their range, 18 by more than 10 %; worst CH2CO 6.6e-01, CH3CHO 2.9e-01, HCN 2.8e-01, NH3 2.0e-01
+species 0.1 ours : 12 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 8.8e-02, C 3.3e-02, CH 2.8e-02, HCNN 2.6e-02
+species 0.1 ours no reuse : 9 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 8.1e-02, C 2.8e-02, CH 2.3e-02, HCNN 2.0e-02
+species 0.1 ours finer : 3 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 1.6e-02, C 1.3e-02, NH3 1.0e-02, H2CN 9.6e-03
+species 0.1 plain GRI 100x40 : 52 of 52 off by more than 1 % of their range, 17 by more than 10 %; worst CH2CO 9.8e-01, C3H8 4.7e-01, CH3CHO 3.1e-01, HCN 2.9e-01
+species 0.2 OF 100x40 : 50 of 52 off by more than 1 % of their range, 14 by more than 10 %; worst CH2CO 8.9e-01, CH3CHO 2.6e-01, HCN 2.5e-01, C3H8 1.9e-01
+species 0.2 OF 200x80 : 50 of 52 off by more than 1 % of their range, 8 by more than 10 %; worst CH2CO 5.3e-01, HCN 2.1e-01, H2O2 1.7e-01, CH3CHO 1.5e-01
+species 0.2 ours : 6 of 52 off by more than 1 % of their range, 1 by more than 10 %; worst CH2CHO 1.1e-01, C 2.7e-02, CH 2.5e-02, HCNN 1.8e-02
+species 0.2 ours no reuse : 4 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 4.6e-02, C 1.5e-02, CH 1.2e-02, CH2CO 1.1e-02
+species 0.2 ours finer : 1 of 52 off by more than 1 % of their range, 0 by more than 10 %; worst CH2CHO 3.3e-02, HNO 5.9e-03, C3H7 5.4e-03, H2O2 5.1e-03
+species 0.2 plain GRI 100x40 : 50 of 52 off by more than 1 % of their range, 13 by more than 10 %; worst CH2CO 9.0e-01, C3H8 3.5e-01, CH3CHO 2.6e-01, HCN 2.5e-01
