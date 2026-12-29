@@ -31,7 +31,6 @@ struct alignas(8 * W) Vec {
   double& operator[](int l) { return v[l]; }
   double operator[](int l) const { return v[l]; }
 };
-inline double vmax(double a, double b) { return a > b ? a : b; }   // by value: std::max's references stop GCC vectorising
 
 #ifdef CF2D_CHEM_PROFILE
 struct Clock {                                           // adds the time since the last lap to `sum`
@@ -42,39 +41,52 @@ struct Clock {                                           // adds the time since 
 struct Clock { void lap(double&) {} };
 #endif
 
-// ROS34PW2 (Rang & Angermann, BIT 45, 2005): order 3 for any matrix in place of the Jacobian, stiffly accurate, embedded order 2.
-constexpr double kGamma = 4.3586652150845900e-01;
-constexpr double kAlpha[4][4] = {{0, 0, 0, 0},
-                                 {8.7173304301691801e-01, 0, 0, 0},
-                                 {8.4457060015369423e-01, -1.1299064236484185e-01, 0, 0},
-                                 {0, 0, 1, 0}};
-constexpr double kGam[4][4] = {{kGamma, 0, 0, 0},
-                               {-8.7173304301691801e-01, kGamma, 0, 0},
-                               {-9.0338057013044082e-01, 5.4180672388095326e-02, kGamma, 0},
-                               {2.4212380706095346e-01, -1.2232505839045147e+00, 5.4526025533510214e-01, kGamma}};
-constexpr double kB[4] = {2.4212380706095346e-01, -1.2232505839045147e+00, 1.5452602553351020e+00, kGamma};
-constexpr double kBhat[4] = {3.7810903145819369e-01, -9.6042292212423178e-02, 0.5, 2.1793326075422950e-01};
-
-// The usual change of variables u = Gamma k, which removes the matrix-vector products: a = alpha Gamma^-1, c = I/gamma - Gamma^-1.
+// A W-method: k_i = h f(y + sum alpha_ij k_j) + h A sum gamma_ij k_j, for any matrix A near the Jacobian. The usual change of variables
+// u = Gamma k removes the matrix-vector products: a = alpha Gamma^-1, c = I/gamma - Gamma^-1.
 struct Scheme {
-  double a[4][4] = {}, c[4][4] = {}, m[4] = {}, e[4] = {};
-  Scheme() {
+  int stages = 0, order = 0;                             // order: of the embedded result, for the step control
+  double gamma = 0, a[4][4] = {}, c[4][4] = {}, m[4] = {}, e[4] = {};
+  Scheme(int n, int embedded, double g, const double (*alpha)[4], const double (*gam)[4], const double* b, const double* bhat) : stages(n), order(embedded), gamma(g) {
     double inv[4][4] = {};
-    for (int j = 0; j < 4; ++j)
-      for (int i = j; i < 4; ++i) {
+    for (int j = 0; j < n; ++j)
+      for (int i = j; i < n; ++i) {
         double s = i == j ? 1.0 : 0.0;
-        for (int k = j; k < i; ++k) s -= kGam[i][k] * inv[k][j];
-        inv[i][j] = s / kGamma;
+        for (int k = j; k < i; ++k) s -= gam[i][k] * inv[k][j];
+        inv[i][j] = s / g;
       }
-    for (int i = 0; i < 4; ++i)
-      for (int j = 0; j < 4; ++j) {
-        for (int k = 0; k < 4; ++k) a[i][j] += kAlpha[i][k] * inv[k][j];
-        c[i][j] = (i == j ? 1.0 / kGamma : 0.0) - inv[i][j];
-        m[j] += kB[i] * inv[i][j];
-        e[j] += (kB[i] - kBhat[i]) * inv[i][j];
+    for (int i = 0; i < n; ++i)
+      for (int j = 0; j < n; ++j) {
+        for (int k = 0; k < n; ++k) a[i][j] += alpha[i][k] * inv[k][j];
+        c[i][j] = (i == j ? 1.0 / g : 0.0) - inv[i][j];
+        m[j] += b[i] * inv[i][j];
+        e[j] += (b[i] - bhat[i]) * inv[i][j];
       }
   }
 };
+
+// ROS34PW2 (Rang & Angermann, BIT 45, 2005): order 3, stiffly accurate, embedded order 2.
+Scheme ros34pw2() {
+  constexpr double g = 4.3586652150845900e-01;
+  constexpr double alpha[4][4] = {{0, 0, 0, 0},
+                                  {8.7173304301691801e-01, 0, 0, 0},
+                                  {8.4457060015369423e-01, -1.1299064236484185e-01, 0, 0},
+                                  {0, 0, 1, 0}};
+  constexpr double gam[4][4] = {{g, 0, 0, 0},
+                                {-8.7173304301691801e-01, g, 0, 0},
+                                {-9.0338057013044082e-01, 5.4180672388095326e-02, g, 0},
+                                {2.4212380706095346e-01, -1.2232505839045147e+00, 5.4526025533510214e-01, g}};
+  constexpr double b[4] = {2.4212380706095346e-01, -1.2232505839045147e+00, 1.5452602553351020e+00, g};
+  constexpr double bhat[4] = {3.7810903145819369e-01, -9.6042292212423178e-02, 0.5, 2.1793326075422950e-01};
+  return Scheme(4, 2, g, alpha, gam, b, bhat);
+}
+
+// ROS2 (Verwer, Spee, Blom & Hundsdorfer, SIAM J. Sci. Comput. 20, 1999): order 2, L-stable, embedded order 1.
+Scheme ros2() {
+  constexpr double g = 1 - 0.70710678118654752440;
+  constexpr double alpha[4][4] = {{0}, {1, 0, 0, 0}, {0}, {0}}, gam[4][4] = {{g, 0, 0, 0}, {-2 * g, g, 0, 0}, {0}, {0}};
+  constexpr double b[4] = {0.5, 0.5, 0, 0}, bhat[4] = {1, 0, 0, 0};
+  return Scheme(2, 1, g, alpha, gam, b, bhat);
+}
 
 }  // namespace
 
@@ -84,7 +96,8 @@ struct Integrator::Tables {
     int in[6];                                           // reactants [0..2], products [3..5]; unused = the constant one
     int net, net_end;                                    // terms: species
     int jac[7];                                          // slots: d/dT, then d/dc for each of the six; jac[k]..jac[k+1]
-    int kc, m, k0;                                       // rows of 1/Kc, third-body sum and low-pressure rate; -1 = none
+    bool reversible;
+    int m, k0;                                           // rows of the third-body sum and the low-pressure rate; -1 = none
     double dn, troe[4];
   };
   struct Exceptions { int begin, end; };                 // third-body efficiencies other than 1, as (species, efficiency - 1)
@@ -94,18 +107,18 @@ struct Integrator::Tables {
   std::vector<Arrhenius> arr;                            // one per reaction, then the low-pressure limits
   std::vector<Term> net, jac_t, exc;
   std::vector<Exceptions> body;
-  int rev = 0;                                           // number of reversible reactions = rows of 1/Kc
   std::vector<int> diag, row_of, col_of;                 // per slot, in the original numbering
   std::vector<int> t_row_slot, t_col_slot;               // slots (T, j) and (i, T)
   std::vector<int> order;                                // elimination position -> variable
   std::vector<int> row, piv;                             // slots of position k's row: [row[k], row[k+1]), diagonal at piv[k]
   std::vector<std::uint16_t> col;                        // per slot: elimination position of its column, ascending in a row
-  Scheme s;
+  Scheme four = ros34pw2(), two = ros2();
 
   explicit Tables(const Mechanism& m);
 
   struct Work {
-    std::vector<Vec> g, h, cp, dcp, c, k, kc, m, j, n, ct;       // per species: g/RT, h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
+    std::vector<Vec> h, cp, dcp, c, k, m, j, n, ct;       // per species: h/RT, cp/R, d(cp/R)/dT; j: Jacobian slots; n: c/rho
+    std::vector<Vec> s, si;                               // per species: Pstd/(R T) exp(-g/RT) and its inverse; the last one is 1
     Clock clock;
     double constants = 0;
   };
@@ -133,7 +146,7 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
     std::copy(r.rhs.begin(), r.rhs.end(), q.in + 3);
     std::copy(r.troe, r.troe + 4, q.troe);
     q.dn = static_cast<double>(r.rhs.size()) - static_cast<double>(r.lhs.size());
-    q.kc = r.reversible ? rev++ : -1;
+    q.reversible = r.reversible;
     q.m = q.k0 = -1;
     if (r.kind != RateKind::arrhenius) {
       q.m = static_cast<int>(body.size());
@@ -192,7 +205,7 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
     for (int k = 0; k < 7; ++k) {                         // k = 0: d/dT; k = 1..6: d/d(concentration of in[k - 1])
       q.jac[k] = static_cast<int>(jac_t.size());
       const int col = k == 0 ? n : q.in[k - 1];
-      if (k > 0 && (col == n || (k > 3 && q.kc < 0))) continue;
+      if (k > 0 && (col == n || (k > 3 && !q.reversible))) continue;
       for (int t = q.net; t < q.net_end; ++t) jac_t.push_back({slot[net[t].to * neq + col], k > 3 ? -net[t].nu : net[t].nu});
     }
   jac_t.push_back({0, 0.0});                              // so that jac[k + 1] of the last reaction can be read as its end
@@ -200,9 +213,9 @@ Integrator::Tables::Tables(const Mechanism& m) : n(static_cast<int>(m.species.si
 
 Integrator::Tables::Work Integrator::Tables::work() const {
   Work w;
-  w.g.resize(n); w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
-  w.k.resize(arr.size()); w.kc.resize(rev); w.m.resize(body.size()); w.j.resize(nnz); w.n.resize(n); w.ct.resize(n);
-  LANES w.c[n][l] = 1.0;
+  w.h.resize(n); w.cp.resize(n); w.dcp.resize(n); w.c.resize(n + 1);
+  w.s.resize(n + 1); w.si.resize(n + 1); w.k.resize(arr.size()); w.m.resize(body.size()); w.j.resize(nnz); w.n.resize(n); w.ct.resize(n);
+  LANES w.c[n][l] = w.s[n][l] = w.si[n][l] = 1.0;
   return w;
 }
 
@@ -217,7 +230,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
   }
   for (int i = 0; i < n; ++i) {
     const Janaf& a = th[i];
-    Vec &g = w.g[i], &h = w.h[i], &cp = w.cp[i], &dcp = w.dcp[i];
+    Vec &e = w.s[i], &h = w.h[i], &cp = w.cp[i], &dcp = w.dcp[i];
     double u[7], v[7];                                   // unconditional copies: conditional loads would stop vectorisation
     for (int q = 0; q < 7; ++q) { u[q] = a.hi[q]; v[q] = a.lo[q]; }
     const double tc = a.t_common;
@@ -229,9 +242,13 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
       dcp[l] = a1 + t * (2 * a2 + t * (3 * a3 + t * 4 * a4));
       h[l] = a0 + t * (a1 / 2 + t * (a2 / 3 + t * (a3 / 4 + t * a4 / 5))) + a5 * ti[l];
       const double s = a0 * lt[l] + t * (a1 + t * (a2 / 2 + t * (a3 / 3 + t * a4 / 4))) + a6;
-      g[l] = h[l] - s;
+      e[l] = lp[l] - h[l] + s;                            // ln of Pstd/(R T) exp(-g/RT)
     }
   }
+  double* ws = w.s[0].v;
+#pragma omp simd
+  for (int q = 0; q < n * W; ++q) ws[q] = vexp(ws[q]);
+  for (int i = 0; i < n; ++i) LANES w.si[i][l] = 1.0 / w.s[i][l];
   Vec total;
   LANES total[l] = 0.0;
   for (int i = 0; i < n; ++i) LANES { w.n[i][l] = vmax(y[i][l], 0.0); total[l] += w.n[i][l]; }
@@ -246,19 +263,9 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
   }
   const int na = static_cast<int>(arr.size()), nr = static_cast<int>(rx.size());
   for (int r = 0; r < na; ++r) LANES w.k[r][l] = arr[r].ln_a + arr[r].beta * lt[l] - arr[r].ta * ti[l];
-  for (const Rxn& r : rx) {
-    if (r.kc < 0) continue;
-    Vec d;
-    LANES d[l] = -r.dn * lp[l];
-    for (int t = r.net; t < r.net_end; ++t) LANES d[l] += net[t].nu * w.g[net[t].to][l];
-    w.kc[r.kc] = d;
-  }
-  double* k = w.k[0].v;                                   // every exponential in two contiguous loops
+  double* k = w.k[0].v;                                   // every exponential in one contiguous loop
 #pragma omp simd
   for (int q = 0; q < na * W; ++q) k[q] = vexp(k[q]);
-  double* kc = w.kc[0].v;
-#pragma omp simd
-  for (int q = 0; q < rev * W; ++q) kc[q] = vexp(kc[q]);
   w.clock.lap(w.constants);
 
   for (int i = 0; i < neq; ++i) LANES f[i][l] = 0.0;
@@ -283,7 +290,10 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
         }
       }
     }
-    if (r.kc >= 0) LANES kr[l] = kf[l] * w.kc[r.kc][l];
+    if (r.reversible) {                                   // 1/Kc = product of s over the reactants / over the products; in turns, so that nothing overflows
+      const Vec *a = &w.s[r.in[0]], *b = &w.s[r.in[1]], *c = &w.s[r.in[2]], *d = &w.si[r.in[3]], *e = &w.si[r.in[4]], *g = &w.si[r.in[5]];
+      LANES kr[l] = kf[l] * ((*a)[l] * (*d)[l]) * ((*b)[l] * (*e)[l]) * ((*c)[l] * (*g)[l]);
+    }
     else LANES kr[l] = 0.0;
     const Vec *a = &w.c[r.in[0]], *b = &w.c[r.in[1]], *c = &w.c[r.in[2]], *d = &w.c[r.in[3]], *e = &w.c[r.in[4]], *g = &w.c[r.in[5]];
     Vec qf, qr, qn;
@@ -296,7 +306,7 @@ void Integrator::Tables::rates(const Vec* y, Vec* f, Work& w, bool jac, double p
     if (!jac) continue;
     Vec dq[7], dh;
     LANES dh[l] = -r.dn;
-    if (r.kc >= 0) for (int t = r.net; t < r.net_end; ++t) LANES dh[l] += net[t].nu * w.h[net[t].to][l];
+    if (r.reversible) for (int t = r.net; t < r.net_end; ++t) LANES dh[l] += net[t].nu * w.h[net[t].to][l];
     LANES {
       dq[0][l] = qf[l] * dk[l] - qr[l] * (dk[l] - dh[l] * ti[l]);
       dq[1][l] = kf[l] * (*b)[l] * (*c)[l]; dq[2][l] = kf[l] * (*a)[l] * (*c)[l]; dq[3][l] = kf[l] * (*a)[l] * (*b)[l];
@@ -409,6 +419,7 @@ void Integrator::advance_constant_pressure(int cells, double dt, double p, doubl
 void Integrator::run(int cells, double dt, double p, double* y, const double* source, double* h, const Tolerance& tol, Stats& stats, int* steps) const {
   const Tables& t = *t_;
   const int neq = t.neq, n = t.n;
+  const Scheme& sch = tol.stages == 2 ? t.two : t.four;
   Tables::Work w = t.work();
   std::vector<Vec> x(neq), f(neq), yt(neq), yn(neq), u(4 * neq), a(t.nnz), sv(source ? neq : 0);
   const Vec* src = source ? sv.data() : nullptr;
@@ -437,18 +448,18 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
     t.rates(x.data(), f.data(), w, true, p, src);
     w.clock.lap(sec[Stats::rates_jacobian]);
     Vec ih, ihg;
-    LANES { ih[l] = 1.0 / hl[l]; ihg[l] = ih[l] / kGamma; }
+    LANES { ih[l] = 1.0 / hl[l]; ihg[l] = ih[l] / sch.gamma; }
     for (int k = 0; k < t.nnz; ++k) LANES a[k][l] = -w.j[k][l];
     for (int i = 0; i < neq; ++i) LANES a[t.diag[i]][l] += ihg[l];
     w.clock.lap(sec[Stats::rest]);
     t.factor(a.data());
     w.clock.lap(sec[Stats::lu]);
-    for (int s = 0; s < 4; ++s) {
+    for (int s = 0; s < sch.stages; ++s) {
       Vec* us = &u[s * neq];
       if (s > 0) {
         for (int i = 0; i < neq; ++i) {
           Vec z = x[i];
-          for (int q = 0; q < s; ++q) { const double c = t.s.a[s][q]; LANES z[l] += c * u[q * neq + i][l]; }
+          for (int q = 0; q < s; ++q) { const double c = sch.a[s][q]; LANES z[l] += c * u[q * neq + i][l]; }
           yt[i] = z;
         }
         w.clock.lap(sec[Stats::rest]);
@@ -457,7 +468,7 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
       }
       for (int i = 0; i < neq; ++i) {
         Vec z = f[i];
-        for (int q = 0; q < s; ++q) { const double c = t.s.c[s][q]; LANES z[l] += c * ih[l] * u[q * neq + i][l]; }
+        for (int q = 0; q < s; ++q) { const double c = sch.c[s][q]; LANES z[l] += c * ih[l] * u[q * neq + i][l]; }
         us[i] = z;
       }
       w.clock.lap(sec[Stats::rest]);
@@ -468,10 +479,12 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
     LANES err[l] = 0.0;
     for (int i = 0; i < neq; ++i) {
       const double at = i < n ? tol.abs_c : tol.abs_t;
+      Vec z = x[i], dz;
+      LANES dz[l] = 0.0;
+      for (int s = 0; s < sch.stages; ++s) LANES { z[l] += sch.m[s] * u[s * neq + i][l]; dz[l] += sch.e[s] * u[s * neq + i][l]; }
+      yn[i] = z;
       LANES {
-        const double u0 = u[i][l], u1 = u[neq + i][l], u2 = u[2 * neq + i][l], u3 = u[3 * neq + i][l];
-        yn[i][l] = x[i][l] + t.s.m[0] * u0 + t.s.m[1] * u1 + t.s.m[2] * u2 + t.s.m[3] * u3;
-        const double d = t.s.e[0] * u0 + t.s.e[1] * u1 + t.s.e[2] * u2 + t.s.e[3] * u3;
+        const double d = dz[l];
         const double sc = at + tol.rel * vmax(std::fabs(x[i][l]), std::fabs(yn[i][l]));
         err[l] += (d / sc) * (d / sc);
       }
@@ -481,7 +494,7 @@ void Integrator::run(int cells, double dt, double p, double* y, const double* so
       if (cell[l] < 0) continue;
       const double e = std::sqrt(err[l] / neq);
       const bool ok = e <= 1.0;                           // false for NaN
-      double fac = std::isfinite(e) ? 0.9 * std::cbrt(1.0 / std::max(e, 1e-6)) : 0.1;
+      double fac = std::isfinite(e) ? 0.9 * (sch.order == 2 ? std::cbrt(1.0 / std::max(e, 1e-6)) : std::sqrt(1.0 / std::max(e, 1e-6))) : 0.1;
       fac = std::clamp(fac, 0.1, 6.0);
       if (!ok) {
         ++stats.rejected;

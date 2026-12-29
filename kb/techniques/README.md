@@ -42,6 +42,7 @@ Add new cards to the index below.
 | [bisection-limited-alltoall](bisection-limited-alltoall.md) | 5 | anti-pattern (projection) | claimed (Ibeid et al. 2020 eq. 12; Gholami et al. 2016) |
 | [communication-avoiding-mg-smoothing](communication-avoiding-mg-smoothing.md) | 5, 2 | technique | claimed (Williams et al. SC12; Singh 2012); counts derived (A-037); interpolation into ghosts is our idea |
 | [warm-start-pressure-correction](warm-start-pressure-correction.md) | 2, 3 | technique | claimed (textbook initial guess); gated by ADR-0009 (one cold cycle shifts statistics) |
+| [fewer-pressure-iterations](fewer-pressure-iterations.md) | 2 | technique | claimed (projection onto old solutions; absolute stop); for counterflow2d at scale |
 | [node-aware-halo-placement](node-aware-halo-placement.md) | 5 | technique | claimed (Gropp 2019; Niethammer & Rabenseifner 2018); counts derived (A-037) |
 | [mg-agglomeration-schedule](mg-agglomeration-schedule.md) | 2, 5 | technique | claimed (Reisner, Olson & Moulton 2018; PETSc; HPGMG-FV) |
 | [axis-concurrent-halo-exchange](axis-concurrent-halo-exchange.md) | 5 | technique | claimed (standard; Collom et al. 2025 persistent exchanges) |
@@ -55,4 +56,5 @@ Add new cards to the index below.
 | [sparse-w-method-chemistry](sparse-w-method-chemistry.md) | 3, 2 | technique (counterflow2d) | operation counts computed (`solvers/counterflow2d/tools/gri_sparsity.py`); speed-ups claimed |
 | [simd-batched-chemistry](simd-batched-chemistry.md) | 4 | technique (counterflow2d) | claimed (Curtis et al. 2022; Stone & Niemeyer 2016) |
 | [balanced-splitting](balanced-splitting.md) | 3 | technique (counterflow2d) | claimed (Wu, Ma & Ihme 2017) |
+| [multirate-transport-stages](multirate-transport-stages.md) | 3 | technique (counterflow2d) | claimed (Abdulle & Rosilho de Souza 2022); not measured |
 | [chemistry-load-balancing](chemistry-load-balancing.md) | 5 | technique (counterflow2d) | claimed (DLBFoam 2021) |

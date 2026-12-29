@@ -49,8 +49,9 @@ target_link_libraries(test_chemistry PRIVATE cf2d_chemistry)
 add_test(NAME chemistry COMMAND test_chemistry ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
 add_executable(test_flow tests/test_flow.cpp)
 target_link_libraries(test_flow PRIVATE cf2d_flow)
+# HWLOC_COMPONENTS: do not look for graphics cards. On a machine with one, mpirun (Open MPI 5.0.11) sometimes crashes in the CUDA library when it ends.
 foreach(np 1 4)
   add_test(NAME flow_np${np} COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${np} ${MPIEXEC_PREFLAGS} $<TARGET_FILE:test_flow> ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
   set_tests_properties(flow_np${np} PROPERTIES PROCESSORS ${np} ENVIRONMENT
-    "PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe;PRTE_MCA_hwloc_default_binding_policy=none;OMPI_MCA_rmaps_base_oversubscribe=1;OMPI_MCA_hwloc_base_binding_policy=none")
+    "PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe;PRTE_MCA_hwloc_default_binding_policy=none;OMPI_MCA_rmaps_base_oversubscribe=1;OMPI_MCA_hwloc_base_binding_policy=none;HWLOC_COMPONENTS=-cuda,-nvml,-opencl")
 endforeach()

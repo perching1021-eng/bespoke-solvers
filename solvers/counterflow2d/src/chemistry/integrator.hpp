@@ -12,13 +12,14 @@ struct Tolerance {
   double rel = 1e-4;
   double abs_c = 1e-12;                   // kmol/m^3
   double abs_t = 1e-4;                    // K
+  int stages = 4;                         // 4: ROS34PW2, order 3; 2: ROS2, order 2
 };
 
 struct Stats {
   long steps = 0, rejected = 0;           // over cells
   long lane_steps = 0;                    // vector steps * W; steps + rejected < lane_steps means idle lanes
   int lu_nonzeros = 0;
-  // Time per part [s], filled only in a build with CF2D_CHEM_PROFILE: rate constants and thermodynamics (all four stages), rates of progress
+  // Time per part [s], filled only in a build with CF2D_CHEM_PROFILE: rate constants and thermodynamics (all stages), rates of progress
   // and sums with and without the Jacobian, LU, triangular solves, the rest (stage sums, error, step control, loading cells).
   enum Part { constants, rates_jacobian, rates, lu, solves, rest, parts };
   double seconds[parts] = {};

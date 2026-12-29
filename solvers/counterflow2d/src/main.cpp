@@ -121,11 +121,12 @@ int main(int argc, char** argv) {
     num.dt_max = c.number("dt_max");
     num.change = c.number("change");
     num.pressure_tol = c.number("pressure_tol");
-    num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t")};
+    num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
     num.mass_time = c.number("mass_time");
     num.keep_rate = c.number("keep_rate");
     num.balance = c.number("balance") != 0;
     num.elements = c.number("elements") != 0;
+    num.scalar_cache = c.number("scalar_cache");
     flow::Solver s(block, mech, mech.index(c.text("inert")), prob, num);
 
     if (block.rank == 0) {                     // which solver and which settings: the scorer compares them between runs (ADR-0010)
@@ -170,8 +171,8 @@ int main(int argc, char** argv) {
       for (size_t e = 0; e < element_worst.size(); ++e) std::printf(" %s %.2e at %.4g s;", mech.elements[e].c_str(), element_worst[e], element_when[e]);
       std::printf("\n");
     }
-    double sec[4] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.momentum, s.seconds.pressure}, most[4];
-    MPI_Reduce(sec, most, 4, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    double sec[5] = {s.seconds.chemistry, s.seconds.scalars, s.seconds.properties, s.seconds.momentum, s.seconds.pressure}, most[5];
+    MPI_Reduce(sec, most, 5, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     long w[5] = {s.work.cells, s.work.integrated, s.work.steps, s.work.rejected, s.work.lane_steps};
     MPI_Allreduce(MPI_IN_PLACE, w, 5, MPI_LONG, MPI_SUM, MPI_COMM_WORLD);
     double busy = s.seconds.kernel, slow = busy;
@@ -180,9 +181,14 @@ int main(int argc, char** argv) {
     if (block.rank == 0)
       std::printf("CHEMISTRY cells integrated %.1f %%; steps per integrated cell %.2f, rejected %.2f, idle lanes %.1f %%; %.2f us per cell step; kernel %.1f s on the slowest rank, %.2f times the mean\n",
                   100. * w[1] / w[0], double(w[2]) / w[1], double(w[3]) / w[1], 100. * (1 - double(w[2] + w[3]) / w[4]), 1e6 * busy / (w[2] + w[3]), slow, slow * block.ranks / busy);
+    double around[3] = {s.seconds.choose, s.seconds.pack, s.seconds.wait};
+    MPI_Allreduce(MPI_IN_PLACE, around, 3, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     if (block.rank == 0)
-      std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f; largest mass error %.2e at %.4g s\n",
-                  s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], output, double(stages) / s.steps, double(iterations) / s.steps, mass_worst, mass_when);
+      std::printf("CHEMISTRY around the kernel, mean over ranks: choosing the cells %.2f s, packing %.2f s, moving work and waiting %.2f s\n",
+                  around[0] / block.ranks, around[1] / block.ranks, around[2] / block.ranks);
+    if (block.rank == 0)
+      std::printf("END steps %ld ranks %d (%d x %d) wall %.3f s; slowest rank: chemistry %.3f scalars %.3f properties %.3f momentum %.3f pressure %.3f; output %.3f; per step: stages %.1f iterations %.1f; largest mass error %.2e at %.4g s\n",
+                  s.steps, block.ranks, block.px, block.py, MPI_Wtime() - t0, most[0], most[1], most[2], most[3], most[4], output, double(stages) / s.steps, double(iterations) / s.steps, mass_worst, mass_when);
   }
   MPI_Finalize();
 }

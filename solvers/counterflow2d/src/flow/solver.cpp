@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "chemistry/simd_math.hpp"
+
 namespace cf2d::flow {
 
 Solver::Inflow Solver::inflow(const Stream& s) const {
@@ -10,8 +12,8 @@ Solver::Inflow Solver::inflow(const Stream& s) const {
   r.q = gas.scalars(s.mass_fraction, s.temperature);
   std::vector<const double*> z(gas.species);
   for (int k = 0; k < gas.species; ++k) z[k] = &r.q[k];
-  double T = s.temperature;
-  gas.state(1, z.data(), &T, &r.rho, &r.mu, &r.alpha);
+  double T = s.temperature, cp;
+  gas.state(1, z.data(), &T, &r.rho, &r.mu, &r.alpha, &cp);
   return r;
 }
 
@@ -19,16 +21,17 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
     : gas(m, inert, prob.pressure), b_(b), chem_(m), prob_(prob), num_(num), dx_(prob.lx / b.gnx), dy_(prob.ly / b.gny), n_(b.size()),
       nq_(gas.species), share_(b.comm), poisson_(b, dx_, dy_), fuel_(inflow(prob.fuel)), air_(inflow(prob.air)), back_(inflow(prob.outlet)) {
   const int cells = b.nx * b.ny;
-  y_.resize(size_t(cells) * (nq_ + 1));
-  src_.resize(y_.size());
-  y_ref_.resize(y_.size());
-  src_ref_.resize(y_.size());
+  const double fields = 8;                   // that advance_scalars reads or writes per scalar
+  block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(double) * n_)), 1, nq_) : nq_;
+  MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
   h_.assign(cells, num.dt_first);
   steps_.assign(cells, 1);
-  for (Field* f : {&q, &rate, &transport_, &rate_old_, &a_, &bb_, &c_, &m0_, &m1_}) f->assign(size_t(nq_) * n_, 0.);
+  for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
+  for (Field* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.);
+  row_rate_.resize(size_t(nq_) * b.nx);
   for (Field* f : {&w, &w_old_, &w_mid_, &m_, &rf_}) f->assign(2 * n_, 0.);
   for (Field* f : {&prop, &prop_old_, &prop_mid_}) f->assign(3 * n_, 0.);
-  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
+  for (Field* f : {&p, &p_old_, &ps_, &dp_, &dT_, &T_ref_, &cp_, &expand_, &defect_, &div_, &sxx_, &syy_, &sxy_}) f->assign(n_, 0.);
   weight_.assign(8 * n_, 0.);
   T.assign(n_, prob.t_start);
   const std::vector<double> q0 = gas.scalars(prob.outlet.mass_fraction, prob.t_start);
@@ -41,7 +44,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   w_old_ = w;
   std::vector<const double*> z(nq_);
   for (int s = 0; s < nq_; ++s) z[s] = &q[size_t(s) * n_];
-  gas.state(n_, z.data(), T.data(), &prop[0], &prop[n_], &prop[2 * n_]);
+  gas.state(n_, z.data(), T.data(), &prop[0], &prop[n_], &prop[2 * n_], cp_.data());
   property_ghosts();
   prop_old_ = prop;
   for (int j = 0; j < b.ny; ++j)
@@ -75,9 +78,10 @@ const Report& Solver::step(double t_stop) {
   lap(seconds.chemistry);
   transport_weights(prop_mid_, true);
   advance_scalars(dt, rkl);
+  lap(seconds.scalars);
   update_state(dt);
   expansion_rate(dt);
-  lap(seconds.scalars);
+  lap(seconds.properties);
   advance_momentum(dt, rkl);
   lap(seconds.momentum);
   project(dt);
@@ -144,39 +148,51 @@ void Solver::mass_fluxes(double dt) {
 
 // Chemistry over the step at constant pressure, balanced by the transport rate of the last step.
 void Solver::react(double dt) {
-  std::swap(rate_old_, rate);
-  const int cells = b_.nx * b_.ny, inert = gas.inert, m = nq_ + 1;
-  for (int c = 0; c < cells; ++c) {
-    const int k = b_.at(c % b_.nx, c / b_.nx);
-    double *y = &y_[size_t(c) * m], *s = &src_[size_t(c) * m], mass = 1, dm = 0, dh = transport_[size_t(inert) * n_ + k];
-    for (int a = 0; a < nq_; ++a) {
-      if (a == inert) continue;
-      y[a] = q[size_t(a) * n_ + k];
-      s[a] = transport_[size_t(a) * n_ + k];
-      mass -= gas.weight[a] * y[a];
-      dm -= gas.weight[a] * s[a];
-      dh += gas.h_form[a] * s[a];
-    }
-    y[inert] = mass / gas.weight[inert];
-    s[inert] = dm / gas.weight[inert];
-    y[nq_] = T[k];
-    s[nq_] = dh + gas.h_form[inert] * s[inert];
-  }
-  // The cells to integrate. In a settling flame most rates stop changing long before the end.
+  const int nx = b_.nx, cells = nx * b_.ny, inert = gas.inert, m = nq_ + 1;
   const auto& tol = num_.chemistry;
-  list_.clear();
-  for (int c = 0; c < cells; ++c) {
-    const double *y = &y_[size_t(c) * m], *s = &src_[size_t(c) * m], *y0 = &y_ref_[size_t(c) * m], *s0 = &src_ref_[size_t(c) * m];
-    double moved = steps && num_.keep_rate > 0 ? 0 : 1e300;
-    if (moved == 0) {
-      for (int a = 0; a < nq_; ++a) {
-        const double scale = tol.abs_c + tol.rel * std::fabs(y0[a]);
-        moved = std::max({moved, std::fabs(y[a] - y0[a]) / scale, dt * std::fabs(s[a] - s0[a]) / scale});
-      }
-      moved = std::max(moved, std::fabs(y[nq_] - y0[nq_]) / (tol.abs_t + tol.rel * y0[nq_]));
-    }
-    if (moved > num_.keep_rate) list_.push_back(c);
+  double now = MPI_Wtime();
+  auto lap = [&](double& sum) { const double t1 = MPI_Wtime(); sum += t1 - now; now = t1; };
+  for (int a = 0; a < nq_; ++a) {            // rate_old = rate; they differ only in the cells of the last list
+    const double* r = &rate[size_t(a) * n_];
+    double* r1 = &rate_old_[size_t(a) * n_];
+    for (const int c : list_) { const int k = b_.at(c % nx, c / nx); r1[k] = r[k]; }
   }
+  // The cells to integrate. In a settling flame most rates stop changing long before the end. The test runs over the fields; only the cells that fail it
+  // are put into the kernel's rows.
+  list_.clear();
+  const bool test = steps && num_.keep_rate > 0;
+  std::vector<double> buffer(3 * nx);
+  double *moved = buffer.data(), *left = moved + nx, *dm = left + nx;   // the inert's mass fraction and minus the mass rate of the others
+  for (int j = 0; j < b_.ny; ++j) {
+    const int k0 = b_.at(0, j);
+    if (test) {
+      std::fill_n(moved, nx, 0.);
+      std::fill_n(left, nx, 1.);
+      std::fill_n(dm, nx, 0.);
+      const double abs_c = tol.abs_c, rel = tol.rel;
+      for (int a = 0; a < nq_; ++a) {
+        if (a == inert) continue;
+        const size_t o = size_t(a) * n_ + k0;
+        const double *y = &q[o], *r = &transport_[o], *y0 = &q_ref_[o], *r0 = &transport_ref_[o], w = gas.weight[a];
+#pragma omp simd
+        for (int i = 0; i < nx; ++i) {
+          left[i] -= w * y[i];
+          dm[i] -= w * r[i];
+          moved[i] = chemistry::vmax(moved[i], chemistry::vmax(std::fabs(y[i] - y0[i]), dt * std::fabs(r[i] - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
+        }
+      }
+      const size_t o = size_t(inert) * n_ + k0;
+      const double *y0 = &q_ref_[o], *r0 = &transport_ref_[o], *t = &T[k0], *t0 = &T_ref_[k0], w = gas.weight[inert];
+#pragma omp simd
+      for (int i = 0; i < nx; ++i) {
+        moved[i] = chemistry::vmax(moved[i], chemistry::vmax(std::fabs(left[i] / w - y0[i]), dt * std::fabs(dm[i] / w - r0[i])) / (abs_c + rel * std::fabs(y0[i])));
+        moved[i] = chemistry::vmax(moved[i], std::fabs(t[i] - t0[i]) / (tol.abs_t + rel * t0[i]));
+      }
+    }
+    for (int i = 0; i < nx; ++i)
+      if (!test || moved[i] > num_.keep_rate) list_.push_back(j * nx + i);
+  }
+  lap(seconds.choose);
   const int busy = static_cast<int>(list_.size());
   cost_.resize(busy);
   for (int l = 0; l < busy; ++l) cost_[l] = steps_[list_[l]];
@@ -187,12 +203,22 @@ void Solver::react(double dt) {
   pack_h_.resize(busy + guests);
   taken_.assign(busy + guests, 0);
   for (int l = 0; l < busy; ++l) {
-    const size_t o = size_t(list_[l]) * m;
-    std::copy_n(&y_[o], m, &pack_y_[size_t(l) * m]);
-    std::copy_n(&src_[o], m, &pack_src_[size_t(l) * m]);
-    std::copy_n(&y_[o], m, &y_ref_[o]);
-    std::copy_n(&src_[o], m, &src_ref_[o]);
-    pack_h_[l] = h_[list_[l]];
+    const int c = list_[l], k = b_.at(c % nx, c / nx);
+    double *y = &pack_y_[size_t(l) * m], *src = &pack_src_[size_t(l) * m], mass = 1, dm = 0, dh = transport_[size_t(inert) * n_ + k];
+    for (int a = 0; a < nq_; ++a) {
+      if (a == inert) continue;
+      const size_t o = size_t(a) * n_ + k;
+      q_ref_[o] = y[a] = q[o];
+      transport_ref_[o] = src[a] = transport_[o];
+      mass -= gas.weight[a] * y[a];
+      dm -= gas.weight[a] * src[a];
+      dh += gas.h_form[a] * src[a];
+    }
+    q_ref_[size_t(inert) * n_ + k] = y[inert] = mass / gas.weight[inert];
+    transport_ref_[size_t(inert) * n_ + k] = src[inert] = dm / gas.weight[inert];
+    T_ref_[k] = y[nq_] = T[k];
+    src[nq_] = dh + gas.h_form[inert] * src[inert];
+    pack_h_[l] = h_[c];
   }
   double *gy = pack_y_.data() + size_t(busy) * m, *gs = pack_src_.data() + size_t(busy) * m, *gh = pack_h_.data() + busy;
   if (!save_chemistry.empty()) {              // for chem_check balanced: cells, unknowns, dt, p; then per cell its row, its source, its first step
@@ -210,22 +236,23 @@ void Solver::react(double dt) {
   auto integrate = [&](int rows, double* y, const double* s, double* h, int* steps) {
     if (rows) chem_.advance_constant_pressure(rows, dt, prob_.pressure, y, s, h, tol, stats, steps);
   };
+  lap(seconds.pack);
   if (num_.balance) { share_.out(pack_y_.data(), gy, m); share_.out(pack_src_.data(), gs, m); share_.out(pack_h_.data(), gh, 1); }
-  const double t0 = MPI_Wtime();
+  lap(seconds.wait);
   integrate(keep, pack_y_.data(), pack_src_.data(), pack_h_.data(), taken_.data());
   integrate(guests, gy, gs, gh, taken_.data() + busy);
-  seconds.kernel += MPI_Wtime() - t0;
+  lap(seconds.kernel);
   cost_.assign(taken_.begin(), taken_.end());
   if (num_.balance) { share_.back(gy, pack_y_.data(), m); share_.back(gh, pack_h_.data(), 1); share_.back(cost_.data() + busy, cost_.data(), 1); }
+  lap(seconds.wait);
   work.cells += cells;
   work.integrated += busy;
   work.steps += stats.steps;
   work.rejected += stats.rejected;
   work.lane_steps += stats.lane_steps;
-  for (int a = 0; a < nq_; ++a) std::copy_n(&rate_old_[size_t(a) * n_], n_, &rate[size_t(a) * n_]);
   for (int l = 0; l < busy; ++l) {
-    const int c = list_[l], k = b_.at(c % b_.nx, c / b_.nx);
-    const double *y = &pack_y_[size_t(l) * m], *s = &src_[size_t(c) * m];
+    const int c = list_[l], k = b_.at(c % nx, c / nx);
+    const double *y = &pack_y_[size_t(l) * m], *s = &pack_src_[size_t(l) * m];
     h_[c] = pack_h_[l];
     steps_[c] = cost_[l];
     double dm = 0, dh = 0;
@@ -238,6 +265,7 @@ void Solver::react(double dt) {
     }
     rate[size_t(inert) * n_ + k] = dh - gas.h_form[inert] * dm / gas.weight[inert];
   }
+  lap(seconds.pack);
 }
 
 // dz/dt = sum over the four neighbours of weight * (z_neighbour - z): central convection with the mass fluxes, central diffusion.
@@ -264,81 +292,98 @@ void Solver::transport_weights(const Field& f, bool advect) {
   }
 }
 
-void Solver::scalar_ghosts(Field& z) {
+// Halo and boundary ghosts of the scalars first .. first + count - 1, which start at z.
+void Solver::scalar_ghosts(double* z, int first, int count) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double* my = &m_[n_];
-  b_.exchange_y(z.data(), nq_);
-  for (int s = 0; s < nq_; ++s) {
-    double* f = &z[size_t(s) * n_];
-    const double b = 2 * back_.q[s];
+  b_.exchange_y(z, count);
+  for (int s = 0; s < count; ++s) {
+    double* f = z + size_t(s) * n_;
+    const double b = 2 * back_.q[first + s];
     if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); f[k - row] = my[k] > 0 ? b - f[k] : f[k]; }
     if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); f[k] = my[k] < 0 ? b - f[k - row] : f[k - row]; }
   }
-  b_.exchange_x(z.data(), nq_);
-  for (int s = 0; s < nq_; ++s) {
-    double* f = &z[size_t(s) * n_];
-    if (b_.west) for (int j = 0; j < ny; ++j) f[b_.at(-1, j)] = 2 * fuel_.q[s] - f[b_.at(0, j)];
-    if (b_.east) for (int j = 0; j < ny; ++j) f[b_.at(nx, j)] = 2 * air_.q[s] - f[b_.at(nx - 1, j)];
+  b_.exchange_x(z, count);
+  for (int s = 0; s < count; ++s) {
+    double* f = z + size_t(s) * n_;
+    if (b_.west) for (int j = 0; j < ny; ++j) f[b_.at(-1, j)] = 2 * fuel_.q[first + s] - f[b_.at(0, j)];
+    if (b_.east) for (int j = 0; j < ny; ++j) f[b_.at(nx, j)] = 2 * air_.q[first + s] - f[b_.at(nx - 1, j)];
   }
 }
 
+// RKL2, a few scalars at a time through all stages: the stages' work arrays then stay in cache and are used again for the next few.
 void Solver::advance_scalars(double dt, const Rkl2& rkl) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
-  // out = c0 * z + c1 * y + c2 * q + dt * (cm * M(z) + c3 * m0), and M(z) into m0 when `keep`
-  auto stage = [&](Field& z, const Field& y, Field& out, double c0, double c1, double c2, double cm, double c3, bool keep) {
-    scalar_ghosts(z);
-    for (int s = 0; s < nq_; ++s) {
-      const size_t o = size_t(s) * n_;
-      const double *f = &z[o], *g = &y[o], *f0 = &q[o], *r = &rate[o], *ww = &weight_[s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
-      double *d = &out[o], *m0 = &m0_[o];
-      for (int j = 0; j < ny; ++j) {
-        const int k0 = b_.at(0, j);
-        if (keep) {
+  const size_t ne = element_in_.size();
+  for (int first = 0; first < nq_; first += block_) {
+    const int count = std::min(block_, nq_ - first);
+    double *q0 = &q[size_t(first) * n_], *z = bb_.data(), *y = q0, *out = c_.data(), *spare = a_.data();
+    // out = c0 * z + c1 * y + c2 * q + dt * (cm * M(z) + c3 * m0); the first stage keeps M(q) in m0
+    auto stage = [&](double* z, const double* y, double* out, double c0, double c1, double c2, double cm, double c3, bool keep) {
+      scalar_ghosts(z, first, count);
+      for (int s = 0; s < count; ++s) {
+        const size_t o = size_t(s) * n_;
+        const double *f = z + o, *g = y + o, *f0 = q0 + o, *r = &rate[size_t(first + s) * n_], *ww = &weight_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
+        double *d = out + o, *m0 = &m0_[o];
+        for (int j = 0; j < ny; ++j) {
+          const int k0 = b_.at(0, j);
+          if (keep) {
 #pragma omp simd
-          for (int k = k0; k < k0 + nx; ++k) {
-            m0[k] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
-            d[k] = f[k] + dt * cm * m0[k];
-          }
-        } else {
+            for (int k = k0; k < k0 + nx; ++k) {
+              m0[k] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
+              d[k] = f[k] + dt * cm * m0[k];
+            }
+          } else {
 #pragma omp simd
-          for (int k = k0; k < k0 + nx; ++k) {
-            const double e = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
-            d[k] = c0 * f[k] + c1 * g[k] + c2 * f0[k] + dt * (cm * e + c3 * m0[k]);
+            for (int k = k0; k < k0 + nx; ++k) {
+              const double e = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k];
+              d[k] = c0 * f[k] + c1 * g[k] + c2 * f0[k] + dt * (cm * e + c3 * m0[k]);
+            }
           }
         }
       }
-    }
-  };
-  stage(q, q, bb_, 1, 0, 0, rkl.first, 0, true);
-  // What crosses the boundaries goes through the same stages as the scalars, so that it is exactly what the scheme let in.
-  const size_t ne = element_in_.size();
-  std::vector<double> in0(ne), in_a(ne), in_b(ne), in_c(ne);
-  if (ne) {
-    in0 = element_inflow(q);
-    for (size_t e = 0; e < ne; ++e) in_b[e] = dt * rkl.first * in0[e];
-  }
-  a_ = q;
-  for (int j = 2; j <= rkl.stages; ++j) {
-    const Rkl2::Stage c = rkl.stage(j);
-    stage(bb_, a_, c_, c.mu, c.nu, 1 - c.mu - c.nu, c.mu_t, c.ga_t, false);
+    };
+    stage(q0, q0, z, 1, 0, 0, rkl.first, 0, true);
+    // What crosses the boundaries goes through the same stages as the scalars, so that it is exactly what the scheme let in.
+    std::vector<double> in0(ne), in_a(ne), in_b(ne), in_c(ne);
     if (ne) {
-      const std::vector<double> in = element_inflow(bb_);
-      for (size_t e = 0; e < ne; ++e) in_c[e] = c.mu * in_b[e] + c.nu * in_a[e] + dt * (c.mu_t * in[e] + c.ga_t * in0[e]);
-      std::swap(in_a, in_b);
-      std::swap(in_b, in_c);
+      in0 = element_inflow(q0, first, count);
+      for (size_t e = 0; e < ne; ++e) in_b[e] = dt * rkl.first * in0[e];
     }
-    std::swap(a_, bb_);
-    std::swap(bb_, c_);
+    for (int j = 2; j <= rkl.stages; ++j) {
+      const Rkl2::Stage c = rkl.stage(j);
+      stage(z, y, out, c.mu, c.nu, 1 - c.mu - c.nu, c.mu_t, c.ga_t, false);
+      if (ne) {
+        const std::vector<double> in = element_inflow(z, first, count);
+        for (size_t e = 0; e < ne; ++e) in_c[e] = c.mu * in_b[e] + c.nu * in_a[e] + dt * (c.mu_t * in[e] + c.ga_t * in0[e]);
+        std::swap(in_a, in_b);
+        std::swap(in_b, in_c);
+      }
+      double* old = j == 2 ? spare : y;      // q itself is not a work array
+      y = z;
+      z = out;
+      out = old;
+    }
+    for (int s = 0; s < count; ++s) {
+      const size_t o = size_t(s) * n_;
+      const double *r = &rate[size_t(first + s) * n_], *f = z + o;
+      double *d = &transport_[size_t(first + s) * n_], *f0 = q0 + o;
+      for (int j = 0; j < ny; ++j)
+#pragma omp simd
+        for (int k = b_.at(0, j); k < b_.at(nx, j); ++k) {
+          d[k] = (f[k] - f0[k]) / dt - r[k];
+          f0[k] = f[k];
+        }
+    }
+    for (size_t e = 0; e < ne; ++e) element_in_[e] += in_b[e];
   }
-  for (size_t k = 0; k < q.size(); ++k) transport_[k] = (bb_[k] - q[k]) / dt - rate[k];   // halos hold junk; only owned cells are read
-  std::swap(q, bb_);
-  for (size_t e = 0; e < ne; ++e) element_in_[e] += in_b[e];
 }
 
-void Solver::element_shares(const Field& z, int k, double* share) const {
+// What the scalars first .. first + count - 1, which start at z, contribute to the element shares of cell k. All of them together: the shares.
+void Solver::element_shares(const double* z, int first, int count, int k, double* share) const {
   for (size_t e = 0; e < share_1_.size(); ++e) {
-    share[e] = share_1_[e];
-    for (int a = 0; a < nq_; ++a) share[e] += share_q_[e * nq_ + a] * z[size_t(a) * n_ + k];
+    share[e] = first == 0 ? share_1_[e] : 0;
+    for (int a = 0; a < count; ++a) share[e] += share_q_[e * nq_ + first + a] * z[size_t(a) * n_ + k];
   }
 }
 
@@ -348,20 +393,20 @@ std::vector<double> Solver::element_mass() const {
   for (int j = 0; j < b_.ny; ++j)
     for (int i = 0; i < b_.nx; ++i) {
       const int k = b_.at(i, j);
-      element_shares(q, k, share.data());
+      element_shares(q.data(), 0, nq_, k, share.data());
       for (size_t e = 0; e < sum.size(); ++e) sum[e] += prop[k] * dx_ * dy_ * share[e];
     }
   MPI_Allreduce(MPI_IN_PLACE, sum.data(), int(sum.size()), MPI_DOUBLE, MPI_SUM, b_.comm);
   return sum;
 }
 
-// Mass of each element entering through this rank's boundary faces [kg/(m s)]: convection and diffusion of `transport_weights`, for scalars z
-// whose ghosts are set.
-std::vector<double> Solver::element_inflow(const Field& z) const {
+// Mass of each element entering through this rank's boundary faces [kg/(m s)]: convection and diffusion of `transport_weights`, what
+// the scalars first .. first + count - 1, which start at z and whose ghosts are set, contribute to it.
+std::vector<double> Solver::element_inflow(const double* z, int first, int count) const {
   std::vector<double> in(share_1_.size(), 0.), cell(in.size()), ghost(in.size());
   auto face = [&](int k, int g, double flux, double diffusion, double length) {
-    element_shares(z, k, cell.data());
-    element_shares(z, g, ghost.data());
+    element_shares(z, first, count, k, cell.data());
+    element_shares(z, first, count, g, ghost.data());
     for (size_t e = 0; e < in.size(); ++e) in[e] += length * (flux * 0.5 * (cell[e] + ghost[e]) + diffusion * (ghost[e] - cell[e]));
   };
   const double *mx = m_.data(), *my = mx + n_;
@@ -387,7 +432,7 @@ void Solver::update_state(double dt) {
     const int k0 = b_.at(0, j);
     for (int s = 0; s < nq_; ++s) z[s] = &q[size_t(s) * n_ + k0];
     std::copy_n(&T[k0], b_.nx, t_row.data());
-    gas.state(b_.nx, z.data(), &T[k0], &prop[k0], &prop[n_ + k0], &prop[2 * n_ + k0]);
+    gas.state(b_.nx, z.data(), &T[k0], &prop[k0], &prop[n_ + k0], &prop[2 * n_ + k0], &cp_[k0]);
     for (int i = 0; i < b_.nx; ++i) {
       const double d = T[k0 + i] - t_row[i];
       if (steps) change_ = std::max(change_, std::fabs(d - r * dT_[k0 + i]) / prob_.t_start);
@@ -420,22 +465,21 @@ void Solver::property_ghosts() {
 void Solver::expansion_rate(double dt) {
   const int nx = b_.nx, row = b_.row();
   transport_weights(prop, false);
-  scalar_ghosts(q);
+  scalar_ghosts(q.data(), 0, nq_);
   const double e = steps ? dt / (dt + dt_old_) : 0;
-  std::vector<const double*> z(nq_), d(nq_);
+  std::vector<const double*> d(nq_);
   for (int j = 0; j < b_.ny; ++j) {
     const int k0 = b_.at(0, j);
     for (int s = 0; s < nq_; ++s) {
       const size_t o = size_t(s) * n_;
       const double *f = &q[o], *r = &rate[o], *r1 = &rate_old_[o], *ww = &weight_[s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
-      double* out = &m1_[o];
+      double* out = &row_rate_[size_t(s) * nx];
 #pragma omp simd
       for (int k = k0; k < k0 + nx; ++k)
-        out[k] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k] + e * (r[k] - r1[k]);
-      z[s] = f + k0;
-      d[s] = out + k0;
+        out[k - k0] = ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]) + r[k] + e * (r[k] - r1[k]);
+      d[s] = out;
     }
-    gas.expansion(nx, z.data(), d.data(), &T[k0], &expand_[k0]);
+    gas.expansion(nx, d.data(), &T[k0], &prop[k0], &cp_[k0], &expand_[k0]);
     // The constraint alone lets density drift from what the mass fluxes say. Expand a cell that holds too much, so that the drift cannot build up.
     // The time is fixed: tied to the step alone, the correction would grow as the step shrinks and spoil the order in time.
     const double *mx = m_.data(), *my = mx + n_, *rho = prop.data(), *rho_old = prop_old_.data();

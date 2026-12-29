@@ -58,9 +58,9 @@ int main(int, char** argv) {
   };
   const double dt = 1e-4, N = 1.0 / 15.0;
   const std::vector<double> src = {0.02 * N / dt, 0.03 * N / dt, -0.05 * N / dt, 2e5 / dt};
-  auto cp_run = [&](double rel, bool with, double dtt, std::vector<double> y) {
+  auto cp_run = [&](double rel, bool with, double dtt, std::vector<double> y, int stages = 4) {
     std::vector<double> h(1, 0.0);
-    Tolerance tl; tl.rel = rel; tl.abs_c = 1e-12 * rel; tl.abs_t = 1e-2 * rel;
+    Tolerance tl; tl.rel = rel; tl.abs_c = 1e-12 * rel; tl.abs_t = 1e-2 * rel; tl.stages = stages;
     Stats st;
     in.advance_constant_pressure(1, dtt, 1e5, y.data(), with ? src.data() : nullptr, h.data(), tl, st);
     return y;
@@ -82,6 +82,12 @@ int main(int, char** argv) {
   std::printf("constant pressure: T %.1f -> %.1f K; enthalpy error %.1e, with source %.1e J/kg; H atoms %.1e; T error %.1e K at 1e-3, %.1e at 1e-5; "
               "balanced cell moves %.1e K (unbalanced %.1f)\n", y0[3], p9[3], eh, es, atoms, c3, c5, rest, moved);
   ok = ok && std::fabs(p9[3] - y0[3]) > 10 && eh < 1 && es < 1 && atoms < 1e-10 && c5 < c3 / 10 && c3 < 1 && rest < 1e-3 * moved;
+  // The two-stage scheme goes to the same answer, and conserves atoms and enthalpy as well
+  const auto w3 = cp_run(1e-3, true, dt, y0, 2), w5 = cp_run(1e-5, true, dt, y0, 2), w7 = cp_run(1e-7, true, dt, y0, 2);
+  const double d3 = std::fabs(w3[3] - s9[3]), d5 = std::fabs(w5[3] - s9[3]), d7 = std::fabs(w7[3] - s9[3]);
+  const double atoms2 = std::fabs((2 * w5[0] + w5[1]) / (2 * y0[0] + y0[1] + dt * (2 * src[0] + src[1])) - 1), h2 = std::fabs(enthalpy(w7.data()) - H0 - 2e5);
+  std::printf("two stages: T error %.1e K at 1e-3, %.1e at 1e-5, %.1e at 1e-7; H atoms %.1e; enthalpy error %.1e J/kg\n", d3, d5, d7, atoms2, h2);
+  ok = ok && d3 < 1 && d5 < d3 / 10 && d7 < d5 / 10 && atoms2 < 1e-10 && h2 < 10;
   std::puts(ok ? "PASS" : "FAIL");
   return ok ? 0 : 1;
 }

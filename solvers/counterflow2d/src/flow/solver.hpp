@@ -33,6 +33,7 @@ struct Numerics {
   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
   bool balance = true;                       // share the chemistry between ranks by measured cost
+  double scalar_cache = 1000;                // kB: as many scalars as fit go through the transport stages together; 0: all. Few: less memory traffic, more messages
   bool elements = false;                     // measure the error of each element's total (Solver::element_error)
 };
 
@@ -44,7 +45,7 @@ struct Report {                              // of the last step, over all ranks
 
 struct Work { long cells = 0, integrated = 0, steps = 0, rejected = 0, lane_steps = 0; };   // chemistry of this rank: cell steps, those integrated
 
-struct Seconds { double kernel = 0, chemistry = 0, scalars = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = kernel + moving work + waiting for it
+struct Seconds { double choose = 0, pack = 0, wait = 0, kernel = 0, chemistry = 0, scalars = 0, properties = 0, momentum = 0, pressure = 0; };   // of this rank; chemistry = choosing the cells + packing + moving work and waiting + kernel
 
 class Solver {
  public:
@@ -73,11 +74,11 @@ class Solver {
   void mass_fluxes(double dt);
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
-  void scalar_ghosts(Field& z);
+  void scalar_ghosts(double* z, int first, int count);
   void advance_scalars(double dt, const Rkl2& rkl);
-  void element_shares(const Field& z, int k, double* share) const;
+  void element_shares(const double* z, int first, int count, int k, double* share) const;
   std::vector<double> element_mass() const;
-  std::vector<double> element_inflow(const Field& z) const;
+  std::vector<double> element_inflow(const double* z, int first, int count) const;
   void update_state(double dt);
   void property_ghosts();
   void expansion_rate(double dt);
@@ -93,6 +94,7 @@ class Solver {
   const Numerics num_;
   const double dx_, dy_;
   const int n_, nq_;                         // length of one field; number of scalars
+  int block_;                                // how many scalars go through the RKL2 stages together, the same on all ranks
   balance::Share share_;
   Pressure poisson_;
   const Inflow fuel_, air_, back_;
@@ -101,8 +103,9 @@ class Solver {
   std::vector<double> share_q_, share_1_;    // an element's share of a cell's mass = share_1 + sum over scalars of share_q * q
   std::vector<double> element0_, element_in_;   // each element's mass at the start (all ranks), and what crossed this rank's boundaries since
   double spectral_ = 0;                      // largest diffusive eigenvalue [1/s]
-  std::vector<double> y_, src_, h_;          // the chemistry kernel's rows, and the step it starts each cell with
-  std::vector<double> y_ref_, src_ref_, pack_y_, pack_src_, pack_h_;   // rows at each cell's last integration; rows of the cells being integrated
+  std::vector<double> h_;                    // the step the chemistry kernel starts each cell with
+  Field q_ref_, transport_ref_, T_ref_;      // state and transport rate at each cell's last integration; the inert's slots hold its moles and their rate
+  std::vector<double> pack_y_, pack_src_, pack_h_;   // the kernel's rows, for the cells being integrated
   std::vector<int> list_;                    // those cells
   std::vector<double> steps_, cost_;         // integration steps each cell took last time; the same for the cells being integrated
   std::vector<int> taken_;
@@ -110,8 +113,9 @@ class Solver {
   Field m_;                                  // mass fluxes at the half step through the west and south faces
   Field weight_;                             // west, east, south, north neighbour weights, for the species and then for h
   Field defect_;                             // mass per volume that the fluxes brought into a cell and its density does not show
-  Field prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
-  Field a_, bb_, c_, m0_, m1_;               // RKL2 stages and rates
+  Field cp_, prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
+  Field a_, bb_, c_, m0_;                    // RKL2 stages and the first rate, of `block_` scalars
+  std::vector<double> row_rate_;             // rates of all scalars in one row of cells
 };
 
 }  // namespace cf2d::flow
