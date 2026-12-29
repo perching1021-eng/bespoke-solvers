@@ -1,0 +1,58 @@
+18:17 pausing 8 ranks
+v77 build 0 8a6f412f
+v76 build 0 9a0c906c
+ignition rc 0
+results/o030/../fin/v76/ct.log:100% tests passed out of 3
+results/o030/../fin/v77/ct.log:100% tests passed out of 3
+air 1200 K: lights at 29.872 ms, change +6.2e-06 with 31.0 % of the cells integrated
+air 1250 K: lights at 16.724 ms, change +1.1e-05 with 32.5 % of the cells integrated
+air 1300 K: lights at 9.971 ms, change +7.9e-06 with 28.1 % of the cells integrated
+air 1400 K: lights at 4.123 ms, change +1.7e-04 with 23.6 % of the cells integrated
+== d100 against tight100
+0.1 worst gated Qdot 2.1e-04; CH2CHO 1.0e-01, C3H7 3.3e-02, HCNN 2.9e-02 ; >1%: 10 >10%: 1
+0.2 worst gated OH 2.2e-04; CH2CHO 2.1e-01, CH 3.5e-02, HCNN 3.5e-02 ; >1%: 8 >10%: 1
+0.3 worst gated OH 2.6e-04; CH2CHO 2.1e-01, CH 3.5e-02, HCNN 3.3e-02 ; >1%: 9 >10%: 1
+0.5 worst gated Qdot 1.1e-04; CH2CHO 2.0e-01, CH 3.4e-02, C 3.2e-02 ; >1%: 8 >10%: 1
+== e100 against tight100
+0.1 worst gated Qdot 2.1e-04; CH2CHO 1.0e-01, C3H7 3.3e-02, HCNN 2.9e-02 ; >1%: 10 >10%: 1
+0.2 worst gated OH 2.4e-04; CH2CHO 2.1e-01, CH 3.5e-02, HCNN 3.5e-02 ; >1%: 8 >10%: 1
+0.3 worst gated OH 2.4e-04; CH2CHO 2.1e-01, CH 3.5e-02, HCNN 3.3e-02 ; >1%: 9 >10%: 1
+0.5 worst gated Qdot 1.1e-04; CH2CHO 2.1e-01, CH 3.4e-02, C 3.2e-02 ; >1%: 9 >10%: 1
+== d200 against tight200
+0.1 worst gated CO 1.3e-04; CH2CHO 3.6e-02, CH 2.1e-02, HCNN 1.9e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.6e-04; CH2CHO 7.5e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 4 >10%: 0
+0.3 worst gated CO 2.0e-04; CH2CHO 6.8e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 4 >10%: 0
+0.5 worst gated Qdot 1.7e-04; CH2CHO 6.8e-02, C 1.9e-02, CH 1.8e-02 ; >1%: 4 >10%: 0
+== e200 against tight200
+0.1 worst gated CO 1.4e-04; CH2CHO 3.6e-02, CH 2.1e-02, HCNN 1.9e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.7e-04; CH2CHO 8.0e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 4 >10%: 0
+0.3 worst gated CO 2.0e-04; CH2CHO 7.0e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 4 >10%: 0
+0.5 worst gated Qdot 1.7e-04; CH2CHO 7.0e-02, C 1.9e-02, CH 1.8e-02 ; >1%: 4 >10%: 0
+== e200-r4 against tight200
+0.1 worst gated CO 1.4e-04; CH2CHO 3.6e-02, CH 2.1e-02, HCNN 1.9e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.7e-04; CH2CHO 7.6e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 4 >10%: 0
+0.3 worst gated CO 2.0e-04; CH2CHO 7.0e-02, CH 1.9e-02, C 1.8e-02 ; >1%: 5 >10%: 0
+0.5 worst gated Qdot 1.7e-04; CH2CHO 6.9e-02, C 1.9e-02, CH 1.8e-02 ; >1%: 5 >10%: 0
+d100 cells integrated 12.0 % e mass of the gas: AR 0.00e+00 at 0 s; C -3.37e-04 at 0.008973 s; H -1.13e-04 at 0.008973 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s; END steps 1692 ranks 1 (1 x 1) wall 32.959 s; slowest rank: 
+e100 cells integrated 12.0 % e mass of the gas: AR 0.00e+00 at 0 s; C -3.37e-04 at 0.008973 s; H -1.13e-04 at 0.008973 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s; END steps 1692 ranks 1 (1 x 1) wall 36.456 s; slowest rank: 
+d200 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s; END steps 3367 ranks 1 (1 x 1) wall 188.264 s; slowest rank:
+e200 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s; END steps 3367 ranks 1 (1 x 1) wall 184.245 s; slowest rank:
+e200-r4 cells integrated 8.5 % e mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s; END steps 3367 ranks 4 (4 x 1) wall 53.199 s; slowest rank: 
+one reaction, main against 76 100 0.1 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 100 0.2 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 100 0.3 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 100 0.5 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 200 0.1 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 200 0.2 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 200 0.3 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 76 200 0.5 largest rms 0.0e+00 (CH4), largest single cell 0.0e+00
+one reaction, main against 77 100 0.1 largest rms 1.2e-08 (Qdot), largest single cell 1.3e-07
+one reaction, main against 77 100 0.2 largest rms 1.4e-09 (Qdot), largest single cell 1.4e-08
+one reaction, main against 77 100 0.3 largest rms 1.2e-10 (Qdot), largest single cell 2.2e-09
+one reaction, main against 77 100 0.5 largest rms 2.3e-11 (Qdot), largest single cell 2.6e-10
+one reaction, main against 77 200 0.1 largest rms 1.8e-08 (Qdot), largest single cell 2.2e-07
+one reaction, main against 77 200 0.2 largest rms 2.5e-09 (Qdot), largest single cell 2.9e-08
+one reaction, main against 77 200 0.3 largest rms 2.3e-10 (Qdot), largest single cell 2.6e-09
+one reaction, main against 77 200 0.5 largest rms 5.7e-13 (Qdot), largest single cell 8.3e-12
+SETTINGS {"air": "O2 0.23 N2 0.77", "air_temperature": "293", "air_velocity": "0.1", "balance": "1", "change": "0.02", "chem_abs": "1e-10", "chem_abs_t": "1e-3", "chem_rel": "1e-4", "chem_stages": "4", "cold": "800", "courant": "0.4", "dt_max": "1e-3", "elements": "1", "fuel": "CH4 1", "fuel_temperature": "293", "fuel_velocity": "0.1", "inert": "N2", "keep_cold": "1", "keep_rate": "0", "mass_time": "1e-3", "nx": "200", "ny": "80", "out": "results/o030/one-77-200", "outlet": "N2 1", "outlet_temperature": "293", "pressure_tol": "1e-3", "px": "0", "py": "0", "reactions": "reactions", "report_every": "100", "save_chemistry": "0", "scalar_cache": "1000", "snapshots": "0.02 0.05 0.1 0.2 0.3 0.5", "t_start": "2000", "thermo": "thermo"}
+18:20 reference goes on
