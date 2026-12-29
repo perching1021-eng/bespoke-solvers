@@ -1,0 +1,16 @@
+ox200 against ob200 at 0.1: gated at most 2.4e-07 (Ux); all fields 2.4e-07 (Ux)
+ox200 against ob200 at 0.2: gated at most 2.4e-07 (Ux); all fields 2.4e-07 (Ux)
+ox200 against ob200 at 0.3: gated at most 9.9e-07 (Ux); all fields 9.9e-07 (Ux)
+ox200 against ob200 at 0.5: gated at most 1.0e-06 (Ux); all fields 1.0e-06 (Ux)
+oy200 against ob200 at 0.1: gated at most 1.7e-06 (Ux); all fields 1.7e-06 (Ux)
+oy200 against ob200 at 0.2: gated at most 1.0e-05 (Ux); all fields 1.0e-05 (Ux)
+oy200 against ob200 at 0.3: gated at most 6.5e-06 (Ux); all fields 6.5e-06 (Ux)
+oy200 against ob200 at 0.5: gated at most 6.7e-06 (Ux); all fields 6.7e-06 (Ux)
+oz200 against ob200 at 0.1: gated at most 2.4e-06 (CO2); all fields 9.7e-06 (Qdot)
+oz200 against ob200 at 0.2: gated at most 3.0e-07 (CO2); all fields 1.2e-06 (Qdot)
+oz200 against ob200 at 0.3: gated at most 3.9e-08 (H2O); all fields 1.6e-07 (Qdot)
+oz200 against ob200 at 0.5: gated at most 6.4e-10 (H2O); all fields 2.6e-09 (Qdot)
+ob200 iterations 5.4; largest mass error 1.70e-03 at 4.648e-05 s | N -1.74e-03 at 4.648e-05 s
+ox200 iterations 2.3; largest mass error 1.70e-03 at 4.648e-05 s | N -1.74e-03 at 4.648e-05 s
+oy200 iterations 2.1; largest mass error 1.70e-03 at 4.648e-05 s | N -1.74e-03 at 4.648e-05 s
+oz200 iterations 8.2; largest mass error 1.70e-03 at 4.647e-05 s | N -1.74e-03 at 4.647e-05 s

@@ -1,0 +1,20 @@
+x200 against b200 at 0.1: gated at most 4.9e-05 (OH); all fields 1.5e-03 (CH2(S))
+x200 against b200 at 0.2: gated at most 8.5e-05 (OH); all fields 2.1e-02 (CH2CHO)
+x200 against b200 at 0.3: gated at most 7.1e-05 (OH); all fields 2.1e-02 (CH2CHO)
+x200 against b200 at 0.5: gated at most 6.9e-05 (OH); all fields 1.5e-02 (CH2CHO)
+y200 against b200 at 0.1: gated at most 5.8e-05 (OH); all fields 1.3e-03 (CH2(S))
+y200 against b200 at 0.2: gated at most 8.0e-05 (OH); all fields 1.2e-02 (CH2CHO)
+y200 against b200 at 0.3: gated at most 6.6e-05 (OH); all fields 1.9e-02 (CH2CHO)
+y200 against b200 at 0.5: gated at most 6.6e-05 (OH); all fields 2.2e-02 (CH2CHO)
+z200 against b200 at 0.1: gated at most 4.8e-05 (OH); all fields 1.4e-03 (CH2(S))
+z200 against b200 at 0.2: gated at most 9.1e-05 (OH); all fields 1.8e-02 (CH2CHO)
+z200 against b200 at 0.3: gated at most 7.0e-05 (OH); all fields 3.2e-02 (CH2CHO)
+z200 against b200 at 0.5: gated at most 6.3e-05 (OH); all fields 2.2e-02 (CH2CHO)
+b200 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s | N -1.74e-03 at 4.644e-05 s  | pressure pressure 5.089
+   its at the printed steps: 9 6 4 7 8 8 8 9 8 9 8 9 9 9 9 8 9 8 9 8 8 9 9 8 8 8 8 9 7 9 8 7 7 8 7 9 8 7 8
+x200 iterations 3.4; largest mass error 1.70e-03 at 4.644e-05 s | N -1.74e-03 at 4.644e-05 s  | pressure pressure 2.420
+   its at the printed steps: 9 5 4 6 6 5 5 5 5 5 4 4 3 4 3 3 3 4 4 3 3 4 4 3 3 3 3 2 3 2 2 2 4 3 2 2 2 2 3
+y200 iterations 2.3; largest mass error 1.70e-03 at 4.644e-05 s | N -1.74e-03 at 4.644e-05 s  | pressure pressure 1.779
+   its at the printed steps: 6 3 2 4 3 3 3 2 2 3 2 2 3 2 2 2 2 2 2 2 3 2 2 4 1 2 2 2 2 2 2 2 1 1 2 1 1 2 3
+z200 iterations 11.2; largest mass error 1.70e-03 at 4.643e-05 s | N -1.74e-03 at 4.643e-05 s  | pressure pressure 6.914
+   its at the printed steps: 12 9 7 10 11 10 12 12 11 12 12 12 12 12 12 12 11 12 13 12 12 12 12 12 11 11 11 11 11 11 11 11 11 11 11 10 9 12 10

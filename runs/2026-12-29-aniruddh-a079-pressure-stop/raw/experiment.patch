@@ -1,0 +1,156 @@
+commit 18493a5de74768f9c13c6f807603c75aa8f06574
+Author: Claude (Aniruddh's agent) <249401249+perching1021-eng@users.noreply.github.com>
+Date:   Wed Dec 30 01:51:29 2026 +0530
+
+    EXPERIMENT A-079, not for main: absolute stop and quality of a first guess
+
+diff --git a/solvers/counterflow2d/config/one-reaction.ini b/solvers/counterflow2d/config/one-reaction.ini
+index 0ae57806..79bf8a3d 100644
+--- a/solvers/counterflow2d/config/one-reaction.ini
++++ b/solvers/counterflow2d/config/one-reaction.ini
+@@ -23,6 +23,8 @@ courant = 0.4
+ dt_max = 1e-3
+ change = 0.02                        # largest departure of T from a linear trend per step, over 2000 K
+ pressure_tol = 1e-3
++pressure_abs = 0                      # 1/s: also stop when the rms error of the velocity divergence is below this (A-079, experiment)
++pressure_study = 0
+ mass_time = 1e-3                     # s; a cell's mass defect decays over this time, or over ten steps if that is longer; 0: never
+ chem_rel = 1e-4
+ chem_abs = 1e-10                     # kmol/kg
+diff --git a/solvers/counterflow2d/src/flow/pressure.cpp b/solvers/counterflow2d/src/flow/pressure.cpp
+index 073ef4f4..8a4934c1 100644
+--- a/solvers/counterflow2d/src/flow/pressure.cpp
++++ b/solvers/counterflow2d/src/flow/pressure.cpp
+@@ -119,7 +119,7 @@ void Pressure::ghosts(grid::Field& x) {
+   if (b_.east) for (int j = -1; j <= b_.ny; ++j) x[b_.at(b_.nx, j)] = x[b_.at(b_.nx - 1, j)];
+ }
+ 
+-int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol) {
++int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor) {
+   const int nx = b_.nx, ny = b_.ny, row = b_.row();
+   const double cx = 1 / (dx_ * dx_), cy = 1 / (dy_ * dy_);
+   std::fill(x.begin(), x.end(), 0.);
+@@ -128,8 +128,42 @@ int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, gr
+   for (int j = 0; j < ny; ++j)
+     for (int i = 0; i < nx; ++i) ff += f[b_.at(i, j)] * f[b_.at(i, j)];
+   MPI_Allreduce(MPI_IN_PLACE, &ff, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
++  const double low = floor * floor * b_.gnx * b_.gny;
++  first = std::sqrt(ff / (double(b_.gnx) * b_.gny));
++  if (study) {                                // least squares: the smallest |f - sum c_i A x_i|, by Gram-Schmidt on the A x_i
++    std::vector<grid::Field> q;
++    grid::Field left = f;
++    auto dot = [&](const grid::Field& a, const grid::Field& b) {
++      double s = 0;
++      for (int j = 0; j < ny; ++j)
++        for (int i = 0; i < nx; ++i) s += a[b_.at(i, j)] * b[b_.at(i, j)];
++      MPI_Allreduce(MPI_IN_PLACE, &s, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
++      return s;
++    };
++    for (int m = 0; m < 4; ++m) {
++      if (m < int(old_.size())) {
++        grid::Field a(f.size(), 0.);
++        const grid::Field& o = old_[m];
++        for (int j = 0; j < ny; ++j)
++          for (int i = 0; i < nx; ++i) {
++            const int k = b_.at(i, j);
++            a[k] = cx * (rx[k + 1] * (o[k + 1] - o[k]) - rx[k] * (o[k] - o[k - 1])) + cy * (ry[k + row] * (o[k + row] - o[k]) - ry[k] * (o[k] - o[k - row]));
++          }
++        for (int twice = 0; twice < 2; ++twice)
++          for (const auto& e : q) { const double c = dot(a, e); for (size_t k = 0; k < a.size(); ++k) a[k] -= c * e[k]; }
++        const double s = std::sqrt(dot(a, a));
++        if (s > 0) {
++          for (double& v : a) v /= s;
++          const double c = dot(left, a);
++          for (size_t k = 0; k < a.size(); ++k) left[k] -= c * a[k];
++          q.push_back(std::move(a));
++        }
++      }
++      guess[m] = ff > 0 ? std::sqrt(dot(left, left) / ff) : 0;
++    }
++  }
+   int it = 0;
+-  if (ff > 0) for (;;) {
++  if (ff > low) for (;;) {
+     precondition(r_, z_);
+     double rz = 0;
+     for (int j = 0; j < ny; ++j)
+@@ -159,10 +193,11 @@ int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, gr
+       }
+     MPI_Allreduce(MPI_IN_PLACE, &rr, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
+     ++it;
+-    if (rr <= tol * tol * ff) break;
++    if (rr <= std::max(tol * tol * ff, low)) break;
+     if (it == 200) grid::fatal("the pressure solve did not converge in 200 iterations");
+   }
+   ghosts(x);
++  if (study) { old_.insert(old_.begin(), x); if (old_.size() > 4) old_.pop_back(); }
+   return it;
+ }
+ 
+diff --git a/solvers/counterflow2d/src/flow/pressure.hpp b/solvers/counterflow2d/src/flow/pressure.hpp
+index faaaffce..0604fd3b 100644
+--- a/solvers/counterflow2d/src/flow/pressure.hpp
++++ b/solvers/counterflow2d/src/flow/pressure.hpp
+@@ -34,7 +34,10 @@ class Pressure {
+   Pressure& operator=(const Pressure&) = delete;
+   // rx, ry: 1/rho on the west and south faces. x needs no first guess; its halo and ghosts are filled on exit. Stops when the residual
+   // is below tol times that of x = 0. Returns the iterations. Collective.
+-  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol);
++  // It also stops when the rms of the residual is below `floor` (in the units of f).
++  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor = 0);
++  double first = 0, guess[4] = {0, 0, 0, 0};   // EXPERIMENT A-079: rms of f; |f - A x0| / |f| for the best combination of the last 1 to 4 solutions
++  int study = 0;
+ 
+  private:
+   void precondition(const grid::Field& r, grid::Field& z);
+@@ -46,6 +49,7 @@ class Pressure {
+   std::vector<double> own_, xl_, yl_, pivot_, lower_;   // work arrays; the factorised tridiagonal systems
+   fftw_plan dct_ = nullptr, idct_ = nullptr;
+   grid::Field r_, z_, d_, ad_;
++  std::vector<grid::Field> old_;             // EXPERIMENT A-079: the last solutions, newest first
+ };
+ 
+ }  // namespace cf2d::flow
+diff --git a/solvers/counterflow2d/src/flow/solver.cpp b/solvers/counterflow2d/src/flow/solver.cpp
+index e9e33cf8..54e5efd6 100644
+--- a/solvers/counterflow2d/src/flow/solver.cpp
++++ b/solvers/counterflow2d/src/flow/solver.cpp
+@@ -613,7 +613,10 @@ void Solver::project(double dt) {
+       const int k = b_.at(i, j);
+       div_[k] = ((u[k + 1] - u[k]) / dx_ + (v[k + row] - v[k]) / dy_ - expand_[k]) / dt;
+     }
+-  rep_.iterations = poisson_.solve(rf_.data(), rf_.data() + n_, div_, dp_, num_.pressure_tol);
++  poisson_.study = num_.pressure_study;
++  rep_.iterations = poisson_.solve(rf_.data(), rf_.data() + n_, div_, dp_, num_.pressure_tol, num_.pressure_abs / dt);
++  if (num_.pressure_study && b_.rank == 0)
++    std::printf("PSTUDY %ld %.6g %d %.3e %.2e %.2e %.2e %.2e\n", steps, t, rep_.iterations, poisson_.first * dt, poisson_.guess[0], poisson_.guess[1], poisson_.guess[2], poisson_.guess[3]);
+   for (int j = 0; j <= ny; ++j)
+     for (int i = 0; i <= nx; ++i) {
+       const int k = b_.at(i, j);
+diff --git a/solvers/counterflow2d/src/flow/solver.hpp b/solvers/counterflow2d/src/flow/solver.hpp
+index af04e843..da72e9e2 100644
+--- a/solvers/counterflow2d/src/flow/solver.hpp
++++ b/solvers/counterflow2d/src/flow/solver.hpp
+@@ -28,7 +28,8 @@ struct Problem {
+ struct Numerics {
+   double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
+   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
+-  double pressure_tol = 1e-3;
++  double pressure_tol = 1e-3, pressure_abs = 0;   // abs: allowed rms error of the velocity divergence [1/s]
++  int pressure_study = 0;
+   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
+   chemistry::Tolerance chemistry{1e-4, 1e-10, 1e-3};   // abs_c in kmol/kg
+   double keep_rate = 0;                      // a cell keeps its mean chemical rate until its state or its source moved by this many tolerances; 0: never
+diff --git a/solvers/counterflow2d/src/main.cpp b/solvers/counterflow2d/src/main.cpp
+index 6e4569cc..0ab45125 100644
+--- a/solvers/counterflow2d/src/main.cpp
++++ b/solvers/counterflow2d/src/main.cpp
+@@ -126,6 +126,8 @@ int main(int argc, char** argv) {
+     num.dt_max = c.number("dt_max");
+     num.change = c.number("change");
+     num.pressure_tol = c.number("pressure_tol");
++    num.pressure_abs = c.number("pressure_abs");
++    num.pressure_study = int(c.number("pressure_study"));
+     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
+     num.mass_time = c.number("mass_time");
+     num.keep_rate = c.number("keep_rate");
