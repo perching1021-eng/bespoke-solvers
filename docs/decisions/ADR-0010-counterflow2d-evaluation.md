@@ -76,8 +76,8 @@ The headline comes from the one machine that has all four rank counts. If that m
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
 
 **8. Guards against tuning to one flame.**
-- *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`, `keep_lu`) and scheme are the same at every size and in the hold-out.
-  The error of this reuse is measured on the scored mesh and in the hold-out, and the scorecard shows the time with it and without any (`keep_rate = 0`, `keep_lu = 0`). The time-step rule uses only quantities the solver computes (ADR-0011).
+- *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`) and scheme are the same at every size and in the hold-out.
+  The error of this reuse is measured on the scored mesh and in the hold-out, and the scorecard shows the time with it and without any (`keep_rate = 0`). The time-step rule uses only quantities the solver computes (ADR-0011).
 - *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. One reaction: required. GRI: required on the tutorial mesh.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
 - *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),

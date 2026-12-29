@@ -7,7 +7,7 @@
 The manifest is JSON; paths are relative to it:
   variant    "one-reaction" or "gri"
   accuracy   {main, holdout, finer}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
-             baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate or keep_lu > 0), main and holdout also hold "ours-no-reuse"
+             baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate > 0), main and holdout also hold "ours-no-reuse"
   ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error} of our three runs
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
              order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
 from accuracy import asymmetry, species, species_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
-REUSE = ("keep_rate", "keep_lu")              # both 0: every cell integrated every step, with its own matrix (keep_cold only acts on keep_rate)
+REUSE = ("keep_rate",)                        # 0: every cell integrated every step (keep_cold only acts on keep_rate)
 
 
 class Card:
@@ -271,7 +271,7 @@ def self_test():
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
         return {"times": {t: {"u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: mesh for n in runs}} for t in times}}
     good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2]}
-    keys = {"keep_rate": "1", "keep_lu": "5", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
+    keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
 
     def pt(code, kind, n, s):
         p = {"code": code, "variant": kind, "mesh": "200x80", "ranks": n, "end_time_s": 0.5, "seconds": s, "conditions": dict(good)}
@@ -346,7 +346,6 @@ def self_test():
              ("another build was timed", lambda f, m: timed(f, commit="d"), False),
              ("a looser tolerance was timed", lambda f, m: timed(f)["settings"].update(chem_rel="1e-2"), False),
              ("the point without reuse still reuses", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_rate="1"), False),
-             ("the point without reuse still keeps matrices", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_lu="5"), False),
              ("a run that stopped early", lambda f, m: timed(f, end_time_s=0.4), False),
              ("OpenFOAM's last step ends just past 0.5 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.50008), True),
              ("OpenFOAM ran on to 0.6 s", lambda f, m: timed(f, "tutorial-tdac", end_time_s=0.6), False),
