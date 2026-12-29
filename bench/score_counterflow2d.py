@@ -15,6 +15,8 @@ The manifest is JSON; paths are relative to it:
              pre_burn_s, output_off, load_before: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
              without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
+  perf_fallback   only if the series in perf, from the machine with all rank counts, stays incomplete: the perf.json files of the two machines with
+             up to 4 ranks. Both must be complete; the lower speed-up is the result (ADR-0010, 6)
 """
 import argparse, copy, json, statistics, sys, tempfile
 from pathlib import Path
@@ -154,13 +156,13 @@ def point(perf, p):
     return med, spread, why
 
 
-def performance(card, spec, man, data, keeps):
+def performance(card, spec, man, data, keeps, ranks=None):
     variant = man["variant"]
     perf, v = spec["performance"], spec["variants"][variant]
     card.p(f"  machine {data.get('machine', '?')}")
     best = {}
     for code, kind, gated in [("openfoam", v["baseline"], True), ("ours", "headline", True), ("ours", "no-reuse", keeps)]:
-        for n in perf["ranks"]:
+        for n in ranks or perf["ranks"]:
             pts = [p for p in data["points"] if (p["code"], p["variant"], p["mesh"], p["ranks"]) == (code, kind, v["headline_mesh"], n)]
             if not pts:
                 if gated:
@@ -222,17 +224,27 @@ def score(spec, man, base):
                     q = max(a, key=lambda q: abs(a[q] - b[q]) / cap(spec["accuracy"], q))
                     card.p(f"    {part} t {t}: reuse changes the errors by at most {abs(a[q] - b[q]):.1e} ({q})")
     card.p("\n== Time for the full 0.5 s ==")
-    best = {}
-    if man.get("perf"):
-        best = performance(card, spec, man, load(man["perf"]), keep > 0)
-    else:
+    series, note = [], "NOT REPLICATED: 1 machine"
+    if not man.get("perf"):
         card.p("  missing"); card.gate("performance", INC, "no perf.json")
+    elif not man.get("perf_fallback"):
+        series = [performance(card, spec, man, load(man["perf"]), keep > 0)]
+    else:
+        first, data = Card(), [load(p) for p in man["perf_fallback"]]
+        performance(first, spec, man, load(man["perf"]), keep > 0)
+        card.lines += first.lines + ["    not complete: " + r for r in first.reasons]
+        card.gate("fallback", FAIL if all(s == PASS for s in first.states) else PASS, "the machine with all rank counts has a complete series, so that one counts")
+        names = {load(man["perf"]).get("machine")} | {d.get("machine") for d in data}
+        card.gate("fallback", PASS if len(data) == 2 and len(names) == 3 and None not in names else FAIL, "it needs two more machines, each named")
+        ranks = spec["performance"]["fallback_ranks"]
+        series = [performance(card, spec, man, d, keep > 0, ranks) for d in data]
+        note = f"up to {max(ranks)} ranks; the lower of {len(data)} machines, because the series with {max(spec['performance']['ranks'])} ranks is incomplete"
     verdict = "CLAIMABLE" if all(s == PASS for s in card.states) else "NOT CLAIMABLE"
-    of, us = best.get(("openfoam", v["baseline"])), best.get(("ours", "headline"))
+    pairs = [(b["openfoam", v["baseline"]], b["ours", "headline"], b.get(("ours", "no-reuse"))) for b in series if ("openfoam", v["baseline"]) in b and ("ours", "headline") in b]
     card.p("\n== Result ==")
-    if of and us:
-        card.p(f"  {of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, each at its best rank count ({of[1]} and {us[1]}), on the same mesh. {verdict} [NOT REPLICATED: 1 machine]")
-        plain = best.get(("ours", "no-reuse"))
+    if pairs:
+        of, us, plain = min(pairs, key=lambda x: x[0][0] / x[1][0])
+        card.p(f"  {of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, each at its best rank count ({of[1]} and {us[1]}), on the same mesh. {verdict} [{note}]")
         if plain:
             card.p(f"  without reusing chemistry: {of[0] / plain[0]:.1f} times")
         card.p("  OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
@@ -263,13 +275,13 @@ def self_test():
            "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
                     "holdout": {"settings": {**keys, "nx": "100", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
 
-    def run(change=lambda f, m: None):
+    def run(change=lambda f, m: None, card=False):
         f, m = copy.deepcopy(files), copy.deepcopy(man)
         change(f, m)
         with tempfile.TemporaryDirectory() as d:
             for n, x in f.items():
                 (Path(d) / n).write_text(json.dumps(x))
-            return score(spec, m, Path(d))[0]
+            return score(spec, m, Path(d))[card]
 
     def field(f, t, q="CO2", part="m", **k):  # sets ours, openfoam, u of one quantity at one time
         for n, x in k.items():
@@ -278,7 +290,19 @@ def self_test():
         p = next(p for p in f["p"]["points"] if p["variant"] == kind)
         p.update(k)
         return p
+    def fallback(f, m, short=True, ranks=(1, 2, 4), slower=2):   # perf loses its 8-rank points; machines y and z have up to 4 ranks, z with ours slower
+        for name, k in (("y", 1), ("z", slower)):
+            f[name] = {"machine": name, "points": [{**copy.deepcopy(q), "seconds": [x * (k if q["code"] == "ours" else 1) for x in q["seconds"]]} for q in f["p"]["points"] if q["ranks"] in ranks]}
+        if short:
+            f["p"]["points"] = [q for q in f["p"]["points"] if q["ranks"] < 8]
+        m["perf_fallback"] = ["y", "z"]
     cases = [("all good", lambda f, m: None, True),
+             ("fallback: 8 ranks incomplete, two machines complete", fallback, True),
+             ("fallback although the series with 8 ranks is complete", lambda f, m: fallback(f, m, short=False), False),
+             ("fallback with one machine only", lambda f, m: (fallback(f, m), m["perf_fallback"].pop()), False),
+             ("fallback with the same machine twice", lambda f, m: (fallback(f, m), m.update(perf_fallback=["y", "y"])), False),
+             ("fallback with one of the two incomplete", lambda f, m: (fallback(f, m), f["z"]["points"].pop()), False),
+             ("8 ranks missing without the fallback", lambda f, m: (fallback(f, m), m.pop("perf_fallback")), False),
              ("an ungated time may be bad", lambda f, m: field(f, "0.05", ours=0.5), True),
              ("over the cap", lambda f, m: field(f, "0.3", ours=0.0095), False),
              ("worse than OpenFOAM", lambda f, m: field(f, "0.3", ours=0.004, openfoam=0.004), False),
@@ -331,6 +355,10 @@ def self_test():
              ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
     bad += [n for n, given, right in steps if step_part(*given) != right]
     cases += steps
+    said = [l for l in run(fallback, card=True).lines if "times faster" in l]
+    lower = [("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
+    bad += [f"{n}: {got}" for n, got, right in lower if got != right]
+    cases += lower
     far = acc("200x80", 1e-3)                  # OH far off at 0.1 s
     far["times"]["0.1"]["runs"]["ours"]["OH"] = 0.5
     both = copy.deepcopy(spec)

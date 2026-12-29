@@ -28,7 +28,7 @@
   "openfoam_may_change": ["system/blockMeshDict", "system/decomposeParDict", "system/controlDict:writeInterval", "system/controlDict:writePrecision", "system/controlDict:writeControl"],
   "max_mass_error": 0.002,
   "performance": {
-    "ranks": [1, 2, 4, 8],
+    "ranks": [1, 2, 4, 8], "fallback_ranks": [1, 2, 4],
     "min_repeats": 5, "max_spread_pct": 5.0,
     "long_run_s": 3600, "min_repeats_long": 3, "max_spread_pct_long": 3.0,
     "conditions": {"aslr_off": true, "pre_burn_s": 60, "output_off": true},
