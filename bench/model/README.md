@@ -9,6 +9,7 @@ Everything either model prints is PROJECTED.
 | file | model | used when |
 |---|---|---|
 | `geometry.py` | Communication from the subdomain geometry. Halo bytes and messages come from the code's exchange plan (`planes`) or from a per-face constant fitted on the records (`per_face`). All-to-all partners and bytes come from the process grid, with $(P-1)/P$ off-rank. The process grid is autotuned within each code's limits (x-pencils: $p_y \le N_y$). Strong scaling solves the **same physical problem** for both codes. | spec `codes.<code>.geometry` is set and the manifest's `comm` records are labelled by size (score.py §4) |
+| `counterflow2d.py` | The flame case, our solver only: messages counted from the code, computing cost from records. Its tables and what follows from them: [`docs/reports/counterflow2d-projection.md`](../../docs/reports/counterflow2d-projection.md) | `counterflow2d.py`; not used by score.py |
 | `project.py` | Power laws: halo bytes $\propto n^e$, all-to-all partners $\sqrt{p}$, $p-1$ or none; strong scaling at equal cells. | otherwise (fallback) |
 
 **Why the geometry model exists.** The power-law model understated our solver's network bytes about 4x at $10^5$ ranks
@@ -72,6 +73,6 @@ is unchanged, and scorecard v2 and its doubled-bandwidth card reproduce byte for
 
 Every new parameter is ASSUMED. The formulas are in the `geometry.py` docstring, and the layout study is `docs/reports/layout-study.md`.
 
-**Self-tests:** `python3 bench/model/geometry.py --self-test` and `python3 bench/model/project.py --self-test`.
+**Self-tests:** `python3 bench/model/geometry.py --self-test`, `python3 bench/model/project.py --self-test` and `python3 bench/model/counterflow2d.py --self-test`.
 
 **Next:** validate both models against cluster runs (O-002), then add overlap and topology if the cluster data asks for them.
