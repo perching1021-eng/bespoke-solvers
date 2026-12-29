@@ -37,8 +37,27 @@ From 0.2 s on, all entries pass with at most 30 % of the bar.
 ## GRI: what is weak in the result so far
 - **At 0.1 s our error does not fall with the mesh:** $T$ 1.8e-3 on 200x80 and 2.6e-3 on 400x160. The growth is within $u$, so the refinement rule holds, but it is no convergence. In the first 10 ms gas flows back in through the outlets, and neither code converges with the mesh there.
 - **OH and CO at 0.1 s are not scored** (Aniruddh, 2026-12-29, after the data had been seen; it makes passing easier). The reference is too uncertain there. Ours + $u$ would be 1.5e-2 and 1.1e-2, above the cap of 1e-2.
-- **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18.
+- **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18, on 100x40 and on 200x80.
 - Chemistry is reused between steps. Without reuse the gated errors change by at most 1e-4 at 0.1 s. The time without reuse is measured as well.
+
+## OpenFOAM's own error, on both meshes
+The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column is there because our GRI result is scored on that mesh; it sets no bar. Tutorial settings in both, all against the 400x160 references.
+
+| error in | | 0.1 s | 0.2 s | 0.3 s | 0.5 s |
+|---|---|---|---|---|---|
+| $T$, one reaction | OpenFOAM 100x40 / 200x80 | 3.0e-2 / 5.3e-2 | 1.1e-2 / 2.4e-2 | 1.0e-2 / 5.9e-3 | 1.0e-2 / 5.7e-3 |
+| | ours, 400x160 | 2.5e-3 | 2.2e-4 | 1.8e-4 | 1.9e-4 |
+| heat release, one reaction | OpenFOAM 100x40 / 200x80 | 8.9e-2 / 1.8e-1 | 6.9e-3 / 1.4e-2 | 6.0e-3 / 2.7e-3 | 6.1e-3 / 3.8e-3 |
+| | ours, 400x160 | 1.9e-3 | 5.5e-4 | 5.2e-4 | 4.2e-4 |
+| $T$, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 2.9e-2 / 4.7e-2 | _open_ | _open_ | _open_ |
+| | ours, 200x80 | 1.8e-3 | _open_ | _open_ | _open_ |
+| heat release, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 9.0e-2 / 1.8e-1 | _open_ | _open_ | _open_ |
+| | ours, 200x80 | 1.2e-3 | _open_ | _open_ | _open_ |
+
+- During ignition the finer mesh makes the tutorial worse, not better: at 0.1 s in every gated quantity, with both chemistries. We did not look into why. In the settled one-reaction flame it is better in every quantity.
+- With a bar from 200x80, one reaction would not be claimable either. The flame position at 0.1 s would pass, but $u$ of $U_y$ at 0.5 s would be above half of OpenFOAM's error. The rule was fixed before the runs and stays.
+
+Record: `2026-12-29-aniruddh-openfoam-both-meshes`.
 
 ## Speed
 _Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). To be reported: all times, both codes' errors, discarded runs, strong scaling on one node, plain GRI and a lightly tuned OpenFOAM next to the baseline.
