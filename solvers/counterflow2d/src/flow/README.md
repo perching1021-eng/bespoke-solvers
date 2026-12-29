@@ -23,7 +23,8 @@ Central second-order differences on a staggered grid. One step from $t^n$ to $t^
    Kept rates also make the result **sensitive to rounding**: when a cell is integrated again depends on a comparison, and a trace species may sit anywhere within its tolerance. Two builds, or two rank counts,
    agree to round-off early on, but by 0.5 s they differ by up to 3e-3 of the range in OH in single cells (rms 1.1e-4; $T$ 6e-5). The difference scales with the tolerance and stops there. Without kept rates it does not
    arise. A second condition (keep only while one step moves the cell by less than 0.1 tolerance) cured it on 100x40 but not on 200x80, for 1.5 times the work (same record).
-   With `keep_lu` $=k>0$, a cell uses its factorised chemistry matrix again up to $k$ times (`src/chemistry`). It costs 1393 floats, 5.6 kB, per cell with GRI. A cell that another rank integrates
+   With `keep_lu` $=k>0$, a cell uses its factorised chemistry matrix again up to $k$ times (`src/chemistry`). That counts uses, not flow steps: a cell that kept its rates meanwhile, or that another rank integrated,
+   can come back to a matrix many flow steps old. A W-method allows it, and the error test repeats a step that a bad matrix spoils. It costs 1393 floats, 5.6 kB, per cell with GRI. A cell that another rank integrates
    gets a fresh matrix there. So the result **depends on the number of ranks** at the level of the chemistry tolerance, as it already does with `keep_rate`.
    With `balance`, ranks share the cells to integrate by the steps each took last time (`src/balance`).
 3. **Scalars** by RKL2 [1]: $\dot q = T(q) + \bar R$ from $q^n$; then $c = (q^{n+1}-q^n)/\Delta t - \bar R$. In a settled flame, chemistry sees the transport it is in balance with, so

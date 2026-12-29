@@ -19,7 +19,7 @@ struct Tolerance {
 // Factorised matrices of the flow solver's cells, kept in 32 bits from one flow step to the next. A cell has one if its last integration
 // was a single step over all of dt.
 struct Kept {
-  int max_age = 5;                        // how often a matrix is used again before it is renewed
+  int max_age = 5;                        // how often a matrix is used again before it is renewed (uses, not flow steps)
   double dt_change = 0.02;                // the matrix holds 1/dt, so dt may differ only by this much
   std::vector<float> lu;
   std::vector<double> h;                  // the step it was made for; 0: none
