@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: host6: what Phase 1's records say about both packages
 sent: 2026-12-29 16:20 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
