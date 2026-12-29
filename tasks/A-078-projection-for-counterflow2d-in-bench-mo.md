@@ -1,8 +1,8 @@
 ---
 id: A-078
 title: Projection for counterflow2d in bench/model
-status: open
-owner: 
+status: claimed
+owner: aniruddh
 phase: 2e
 module: bench/model
 depends: []
@@ -16,3 +16,4 @@ updated: 2026-12-29
 
 ## Notes log
 - 2026-12-29 11:18 UTC aniruddh: created
+- 2026-12-29 11:20 UTC aniruddh: claimed
