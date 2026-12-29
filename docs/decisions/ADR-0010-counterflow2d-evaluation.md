@@ -24,9 +24,10 @@ With its output off, OpenFOAM does not shorten its last step. It stops at the st
 $$e_q(t) = \mathrm{rms}(q - q_\mathrm{ref})\,/\,(\max q_\mathrm{ref} - \min q_\mathrm{ref}).$$
 Also gated: total heat release, peak $T$ of the averaged field (both as relative errors; the cell maxima quoted in O-022 are higher) and the flame position (distance; the $T$ maximum on the centreline, from a parabola through three cells). The largest pointwise error and NO are reported, not gated.
 
-*All species, reported and not gated* (GRI; orch, 2026-12-28). The gate sees 7 of the 53 species, so loose tolerances could spoil the others unseen. For our solver and for OpenFOAM the scorecard prints how many of the species that vary in the
-reference are off by more than 1 % and by more than 10 % of their own range, and names the worst. If ours were worse than the TDAC tutorial there, the tolerances would be tightened before the freeze. A first look against OpenFOAM on 200x80
-says it is not: at 0.1 s 12 species over 1 % and 1 over 10 % for ours on 200x80, 52 and 18 for the tutorial; at 0.2 s 6 and 1 against 50 and 14 (record `o023-all-species`).
+*All species, reported and not gated* (GRI; orch, 2026-12-28). The gate sees 6 of the 53 species, so loose tolerances could spoil the others unseen. For our solver and for OpenFOAM the scorecard prints how many of the species that vary in the
+reference are off by more than 1 % and by more than 10 % of their own range, and names the worst. If ours were worse than the TDAC tutorial there, the tolerances would be tightened before the freeze. Against the reference on 400x160 it
+is not. Off by more than 1 % / 10 %, of 52: at 0.1 s ours on 200x80 12 / 0, the TDAC tutorial 52 / 18 on 100x40 and on 200x80; at 0.2 s ours 6 / 1, the tutorial 50 / 14 and 50 / 8. The one species of ours over 10 % is CH2CHO, at 11 %; without reuse of chemistry it is at 4.6 % (record `openfoam-both-meshes`;
+a first look before the freeze, against OpenFOAM on 200x80, gave nearly the same counts: `o023-all-species`).
 
 *The times* are Aniruddh's decision (2026-12-28, 17:26 UTC), made after the reference data existed and before any timing. The first version also gated 0.02 and 0.05 s. Every scorecard
 still prints those two, marked "no reference", with the reason: gas flows back in through the outlets in the first 8 ms, and neither code converges with the mesh there (record
