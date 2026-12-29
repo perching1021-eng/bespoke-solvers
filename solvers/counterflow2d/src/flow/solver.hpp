@@ -103,8 +103,9 @@ class Solver {
   std::vector<double> share_q_, share_1_;    // an element's share of a cell's mass = share_1 + sum over scalars of share_q * q
   std::vector<double> element0_, element_in_;   // each element's mass at the start (all ranks), and what crossed this rank's boundaries since
   double spectral_ = 0;                      // largest diffusive eigenvalue [1/s]
-  std::vector<double> y_, src_, h_;          // the chemistry kernel's rows, and the step it starts each cell with
-  std::vector<double> y_ref_, src_ref_, pack_y_, pack_src_, pack_h_;   // rows at each cell's last integration; rows of the cells being integrated
+  std::vector<double> h_;                    // the step the chemistry kernel starts each cell with
+  Field q_ref_, transport_ref_, T_ref_;      // state and transport rate at each cell's last integration; the inert's slots hold its moles and their rate
+  std::vector<double> pack_y_, pack_src_, pack_h_;   // the kernel's rows, for the cells being integrated
   std::vector<int> list_;                    // those cells
   std::vector<double> steps_, cost_;         // integration steps each cell took last time; the same for the cells being integrated
   std::vector<int> taken_;
