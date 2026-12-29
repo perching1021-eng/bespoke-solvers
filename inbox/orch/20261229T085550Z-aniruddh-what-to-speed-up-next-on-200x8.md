@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: What to speed up next on 200x80: list with bounds on the whole run; #242 and #243 ready
 sent: 2026-12-29 08:55 UTC
-status: unread
+status: read
 in_reply_to: 20261229T075856Z-orch-gri-reference-maxco-0-1-throug.md
 task: O-027
 ---
