@@ -83,7 +83,8 @@ The headline comes from the one machine that has all four rank counts. If that m
 - *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
   and the scorecard lists every run made since the freeze.
 - *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$.
-- *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one.
+- *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one. The totals of C, H, O and N, each against its boundary fluxes, stay below 0.2 % of the mass of the gas at every step on the
+  scored mesh. The accuracy run measures them (`elements = 1`); the timed run need not, because measuring changes no result.
 
 ## Consequences
 - The headline speed-up is against OpenFOAM at a larger error than ours. That is stated wherever it is quoted.

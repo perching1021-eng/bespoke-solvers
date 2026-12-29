@@ -8,7 +8,7 @@ The manifest is JSON; paths are relative to it:
   variant    "one-reaction" or "gri"
   accuracy   {main, holdout, finer}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
              baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate > 0), main and holdout also hold "ours-no-reuse"
-  ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error} of our three runs
+  ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error, max_element_error: {C: ..., H: ..., O: ..., N: ...}} of our three runs
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
              order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
@@ -219,6 +219,11 @@ def score(spec, man, base):
     m, f = main.get("max_mass_error"), ours.get("finer", {}).get("max_mass_error")
     card.gate("mass", INC if m is None or f is None else PASS if m < spec["max_mass_error"] and f < m else FAIL, f"largest mass error {m} (limit {spec['max_mass_error']}), {f} on the finer mesh")
     card.p(f"  largest mass error {m}, on the finer mesh {f}; limit {spec['max_mass_error']}. Hold-out: {ours.get('holdout', {}).get('max_mass_error')} (reported)")
+    el = main.get("max_element_error") or {}
+    lost = [e for e in spec["elements"] if e not in el]
+    over = [e for e in spec["elements"] if e in el and not el[e] < spec["max_element_error"]]
+    card.gate("elements", FAIL if over else INC if lost else PASS, f"over the limit {spec['max_element_error']}: {', '.join(over)}" if over else f"no total for {', '.join(lost)}")
+    card.p(f"  largest error of an element's total, limit {spec['max_element_error']}: " + "  ".join(f"{e} {x:.1e}" for e, x in el.items()))
     kept = {k: float(main.get("settings", {}).get(k, 0)) for k in REUSE}
     keep = max(kept.values())
     if keep > 0:
@@ -280,7 +285,7 @@ def self_test():
     files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3), "f": acc("400x160", 5e-4),
              "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "no-reuse", 100.)) for n in (1, 2, 4, 8)]}}
     man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer")]},
-           "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
+           "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3, "max_element_error": dict.fromkeys("CHON", 1e-3)}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
                     "holdout": {"settings": {**keys, "nx": "100", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
 
     def run(change=lambda f, m: None, card=False):
@@ -334,6 +339,9 @@ def self_test():
              ("a tolerance retuned for the hold-out", lambda f, m: m["ours"]["holdout"]["settings"].update(chem_rel="1e-5"), False),
              ("the hold-out run at the old velocity", lambda f, m: m["ours"]["holdout"]["settings"].update(fuel_velocity="0.1"), False),
              ("another commit", lambda f, m: m["ours"]["finer"].update(commit="d"), False),
+             ("an element's total over the limit", lambda f, m: m["ours"]["main"]["max_element_error"].update(N=2.1e-3), False),
+             ("an element's total not measured", lambda f, m: m["ours"]["main"]["max_element_error"].pop("O"), False),
+             ("the timed run without measuring the elements", lambda f, m: [p["settings"].update(elements="0") for p in f["p"]["points"] if p["code"] == "ours"], True),
              ("mass error over the limit", lambda f, m: m["ours"]["main"].update(max_mass_error=2.1e-3), False),
              ("reuse not disclosed", lambda f, m: f["m"]["times"]["0.5"]["runs"].pop("ours-no-reuse"), False),
              ("time without reuse missing", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["variant"] != "no-reuse"]), False),

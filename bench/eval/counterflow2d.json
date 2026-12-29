@@ -24,9 +24,11 @@
   "holdout_settings": {"fuel_velocity": 0.2, "air_velocity": 0.2},
   "holdout_may_change": ["fuel_velocity", "air_velocity", "nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
   "refinement_may_change": ["nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
-  "timed_run_may_differ": ["px", "py", "out", "report_every", "snapshots", "save_chemistry"],
+  "timed_run_may_differ": ["px", "py", "out", "report_every", "snapshots", "save_chemistry", "elements"],
   "openfoam_may_change": ["system/blockMeshDict", "system/decomposeParDict", "system/controlDict:writeInterval", "system/controlDict:writePrecision", "system/controlDict:writeControl"],
   "max_mass_error": 0.002,
+  "elements": ["C", "H", "O", "N"],
+  "max_element_error": 0.002,
   "performance": {
     "ranks": [1, 2, 4, 8], "fallback_ranks": [1, 2, 4],
     "min_repeats": 5, "max_spread_pct": 5.0,
