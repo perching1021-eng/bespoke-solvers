@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #244 follows the freeze (one point to confirm); both OpenFOAM meshes recorded; species counts in #226
 sent: 2026-12-29 22:47 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

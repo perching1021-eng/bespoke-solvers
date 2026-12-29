@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI at 0.2 s: asymmetry 5e-5 K; u not settled, second fine run started on host6; one question on the step part
 sent: 2026-12-29 22:35 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
