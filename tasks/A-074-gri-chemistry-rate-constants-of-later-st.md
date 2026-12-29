@@ -1,7 +1,7 @@
 ---
 id: A-074
 title: GRI chemistry: rate constants of later stages from the first stage
-status: claimed
+status: review
 owner: aniruddh
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
@@ -21,3 +21,4 @@ updated: 2026-12-29
 - 2026-12-28 22:33 UTC aniruddh: created
 - 2026-12-28 22:33 UTC aniruddh: claimed
 - 2026-12-29 07:11 UTC aniruddh: Changed after measuring: of the 36 %, 38 % is the sum of ln Kc and 42 % the exponentials. 1/Kc from per-species factors replaces both for the 309 reversible reactions. Branch aniruddh/A-074-stage-constants; full 0.5 s runs equal to round-off without kept rates (1.9e-10 gated, 4e-7 any species). Job 656 on lab-2 times it.
+- 2026-12-29 08:55 UTC aniruddh: claimed -> review -- PR #242
