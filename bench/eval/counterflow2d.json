@@ -11,7 +11,11 @@
     "fields": {"one-reaction": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O"],
                "gri": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O", "CO", "OH"]},
     "max_uncertainty_over_cap": {"0.1": 0.5, "0.2": 0.25, "0.3": 0.25, "0.5": 0.25},
-    "max_uncertainty_over_openfoam": 0.5
+    "max_uncertainty_over_openfoam": 0.5,
+    "not_scored": [
+      {"variant": "gri", "time_s": 0.1, "quantity": "CO", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"},
+      {"variant": "gri", "time_s": 0.1, "quantity": "OH", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"}
+    ]
   },
   "variants": {
     "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160", "baseline": "tutorial"},

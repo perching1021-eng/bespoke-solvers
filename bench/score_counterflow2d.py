@@ -43,8 +43,10 @@ def cap(acc, q):
 
 
 def accuracy(card, spec, variant, data, name, mesh, against=None):
-    """The bar of ADR-0010 section 3; with `against`, the refinement rule of section 8 instead: no worse than those errors plus u."""
+    """The bar of ADR-0010 section 3; with `against`, the refinement rule of section 8 instead: no worse than those errors plus u.
+    The entries of the spec's list not_scored are printed in full against the bar and not gated; the refinement rule still holds for them."""
     acc = spec["accuracy"]
+    skip = {(x["time_s"], x["quantity"]): x["reason"] for x in acc["not_scored"] if x["variant"] == variant and against is None}
     want = acc["fields"][variant] + ["heat", "peak_T", "flame_mm"]
     for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
         gated = float(t) in acc["gated_times_s"]
@@ -78,8 +80,11 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 s, note = INC, f"reference too uncertain: u {u:.1e}, may be {acc['max_uncertainty_over_cap'].get(t, 0.25):g} of the cap {b:g}, OpenFOAM {of:.1e}"
             else:
                 s, note = (PASS if e + u <= min(of, b) else FAIL), f"u {u:.1e}, OpenFOAM {of:.1e}, cap {b:g}"
-            if gated:
+            shown = skip.get((float(t), q)) if None not in (e, u, of) else None      # what is missing cannot be shown, so it still counts
+            if gated and not shown:
                 card.gate(name, s, f"t {t} {q}: ours {e if e is None else format(e, '.2e')}; {note}")
+            if shown:
+                s = f"ours + u {e + u:.1e}, bar {min(of, b):.2g}: {shown}"
             bad.append((q, e, u, of, s if gated else "no reference"))
         if variant == "gri" and against is None:       # reported, not gated: the species that no gate sees (orch, 2026-12-28)
             for run, label in (("ours", "ours"), ("openfoam", "OpenFOAM"), ("openfoam-scored", "OpenFOAM on the scored mesh")):
@@ -264,9 +269,9 @@ def self_test():
                 (Path(d) / n).write_text(json.dumps(x))
             return score(spec, m, Path(d))[0]
 
-    def field(f, t, **k):                     # sets ours, openfoam, u of one quantity at one time
+    def field(f, t, q="CO2", part="m", **k):  # sets ours, openfoam, u of one quantity at one time
         for n, x in k.items():
-            (f["m"]["times"][t]["u"] if n == "u" else f["m"]["times"][t]["runs"][n])["CO"] = x
+            (f[part]["times"][t]["u"] if n == "u" else f[part]["times"][t]["runs"][n])[q] = x
     def timed(f, kind="headline", **k):       # the first timed point of that variant
         p = next(p for p in f["p"]["points"] if p["variant"] == kind)
         p.update(k)
@@ -280,6 +285,14 @@ def self_test():
              ("u just above b/2 at 0.1 s", lambda f, m: field(f, "0.1", u=0.0051), False),
              ("u above b/4 at 0.2 s", lambda f, m: field(f, "0.2", u=0.0026), False),
              ("u just below b/2 at 0.1 s, but ours plus u over the cap", lambda f, m: field(f, "0.1", u=0.0049, ours=0.0052), False),
+             ("GRI, OH at 0.1 s: far off, but not scored", lambda f, m: field(f, "0.1", "OH", ours=0.5), True),
+             ("GRI, CO at 0.1 s: reference too uncertain, but not scored", lambda f, m: field(f, "0.1", "CO", u=0.0072), True),
+             ("GRI, OH at 0.1 s in the hold-out: not scored", lambda f, m: field(f, "0.1", "OH", "h", ours=0.5), True),
+             ("GRI, OH at 0.2 s: scored", lambda f, m: field(f, "0.2", "OH", ours=0.5), False),
+             ("GRI, OH at 0.2 s: u above b/4", lambda f, m: field(f, "0.2", "OH", u=0.0026), False),
+             ("GRI, CO2 at 0.1 s: scored", lambda f, m: field(f, "0.1", "CO2", ours=0.5), False),
+             ("GRI, CO2 at 0.1 s in the hold-out: u above b/2", lambda f, m: field(f, "0.1", "CO2", "h", u=0.0051), False),
+             ("GRI, OH at 0.1 s: worse on the finer mesh", lambda f, m: field(f, "0.1", "OH", "f", ours=0.0021), False),
              ("a quantity missing", lambda f, m: f["m"]["times"]["0.1"]["runs"]["ours"].pop("OH"), False),
              ("a gated time missing", lambda f, m: f["h"]["times"].pop("0.5"), False),
              ("wrong mesh", lambda f, m: f["m"]["times"]["0.2"]["mesh"].update(ours="100x40"), False),
@@ -315,6 +328,19 @@ def self_test():
              ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
     bad += [n for n, given, right in steps if step_part(*given) != right]
     cases += steps
+    far = acc("200x80", 1e-3)                  # OH far off at 0.1 s
+    far["times"]["0.1"]["runs"]["ours"]["OH"] = 0.5
+    both = copy.deepcopy(spec)
+    both["accuracy"]["fields"]["one-reaction"].append("OH")
+    shown, other = Card(), Card()
+    accuracy(shown, spec, "gri", far, "main", "200x80")
+    accuracy(other, both, "one-reaction", far, "main", "200x80")
+    row = next(l for l in shown.lines if l.startswith("    OH") and "not scored" in l)
+    listed = [("OH at 0.1 s is printed in full", all(x in row for x in ("ours 5.0e-01", "u 1.0e-03", "OpenFOAM 2.0e-02", "ours + u 5.0e-01", "bar 0.01", "reference too uncertain, not scored (Aniruddh, 2026-12-29)")), True),
+              ("the list for GRI does not reach one reaction", other.states.count(FAIL), 1),
+              ("the list has two entries", sorted((x["variant"], x["time_s"], x["quantity"]) for x in spec["accuracy"]["not_scored"]), [("gri", 0.1, "CO"), ("gri", 0.1, "OH")])]
+    bad += [f"{n}: {got}" for n, got, right in listed if got != right]
+    cases += listed
     with tempfile.TemporaryDirectory() as d:   # the count over all species, on two small runs
         def write(run, **fields):
             for n, (dim, v) in fields.items():
