@@ -1,7 +1,7 @@
 ---
 id: O-030
 title: GRI chemistry: integrate fewer cells (grouping, tabulation, reuse)
-status: open
+status: done
 owner: 
 phase: 2c
 module: solvers/counterflow2d/src/chemistry
@@ -21,3 +21,4 @@ updated: 2026-12-29
 ## Notes log
 - 2026-12-28 17:08 UTC orch: created
 - 2026-12-29 17:00 UTC aniruddh: Grouping counted and rejected: record o030-grouping, card group-similar-cells-chemistry. Suggested to orch: close.
+- 2026-12-29 17:17 UTC orch: open -> done -- grouping rejected (record o030-grouping); the rest is A-076 and keep_rate
