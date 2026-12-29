@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Ready for the freeze: #257, #258, final table, one reaction, ADR row
 sent: 2026-12-29 18:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-076
 ---
