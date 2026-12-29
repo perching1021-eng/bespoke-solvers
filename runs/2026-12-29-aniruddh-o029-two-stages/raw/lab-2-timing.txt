@@ -1,0 +1,54 @@
+== x100-1r s4 run 1
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.37, rejected 0.04, idle lanes 0.3 %; 10.74 us per cell step; kernel 19.7 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 24.526 s; slowest rank: chemistry 20.565 scalars 2.282 properties 0.896 momentum 0.185 pressure 0.593; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s4 run 1
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.1 %; 10.79 us per cell step; kernel 93.9 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 145.634 s; slowest rank: chemistry 102.058 scalars 27.003 properties 8.400 momentum 2.839 pressure 5.285; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s4 run 1
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.5 %; 10.98 us per cell step; kernel 24.1 s on the slowest rank, 1.01 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 45.041 s; slowest rank: chemistry 29.800 scalars 9.509 properties 2.924 momentum 0.949 pressure 2.231; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100-1r s2 run 1
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.93, rejected 0.05, idle lanes 0.3 %; 7.33 us per cell step; kernel 18.9 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 23.708 s; slowest rank: chemistry 19.762 scalars 2.281 properties 0.898 momentum 0.176 pressure 0.586; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s2 run 1
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.1 %; 7.36 us per cell step; kernel 82.6 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 134.189 s; slowest rank: chemistry 90.729 scalars 26.946 properties 8.344 momentum 2.833 pressure 5.287; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s2 run 1
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.6 %; 7.56 us per cell step; kernel 21.3 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 42.451 s; slowest rank: chemistry 27.037 scalars 9.496 properties 2.935 momentum 0.944 pressure 2.256; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100-1r s4 run 2
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.37, rejected 0.04, idle lanes 0.3 %; 10.69 us per cell step; kernel 19.6 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 24.442 s; slowest rank: chemistry 20.476 scalars 2.291 properties 0.904 momentum 0.178 pressure 0.587; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s4 run 2
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.1 %; 10.66 us per cell step; kernel 92.8 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 144.544 s; slowest rank: chemistry 100.922 scalars 27.121 properties 8.328 momentum 2.834 pressure 5.291; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s4 run 2
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.5 %; 11.05 us per cell step; kernel 24.5 s on the slowest rank, 1.02 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 45.480 s; slowest rank: chemistry 30.090 scalars 9.559 properties 2.955 momentum 0.985 pressure 2.254; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100-1r s2 run 2
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.93, rejected 0.05, idle lanes 0.3 %; 7.35 us per cell step; kernel 18.9 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 23.764 s; slowest rank: chemistry 19.806 scalars 2.285 properties 0.902 momentum 0.177 pressure 0.588; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s2 run 2
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.1 %; 7.37 us per cell step; kernel 82.6 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 134.308 s; slowest rank: chemistry 90.806 scalars 27.044 properties 8.302 momentum 2.824 pressure 5.283; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s2 run 2
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.6 %; 7.57 us per cell step; kernel 21.3 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 42.320 s; slowest rank: chemistry 26.986 scalars 9.465 properties 2.952 momentum 0.955 pressure 2.268; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100-1r s4 run 3
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.37, rejected 0.04, idle lanes 0.3 %; 10.73 us per cell step; kernel 19.7 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 24.498 s; slowest rank: chemistry 20.550 scalars 2.274 properties 0.903 momentum 0.180 pressure 0.585; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s4 run 3
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.1 %; 11.45 us per cell step; kernel 99.6 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 151.488 s; slowest rank: chemistry 107.811 scalars 27.206 properties 8.342 momentum 2.820 pressure 5.260; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s4 run 3
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.17, rejected 0.01, idle lanes 0.5 %; 11.06 us per cell step; kernel 24.4 s on the slowest rank, 1.01 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 45.961 s; slowest rank: chemistry 30.048 scalars 9.839 properties 3.266 momentum 1.102 pressure 2.258; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100-1r s2 run 3
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.93, rejected 0.05, idle lanes 0.3 %; 7.48 us per cell step; kernel 19.3 s on the slowest rank, 1.00 times the mean
+END steps 1692 ranks 1 (1 x 1) wall 24.157 s; slowest rank: chemistry 20.173 scalars 2.291 properties 0.919 momentum 0.176 pressure 0.592; output 0.000; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+== x200-1r s2 run 3
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.1 %; 9.82 us per cell step; kernel 110.1 s on the slowest rank, 1.00 times the mean
+END steps 3367 ranks 1 (1 x 1) wall 161.433 s; slowest rank: chemistry 118.268 scalars 26.724 properties 8.286 momentum 2.822 pressure 5.284; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x200-4r s2 run 3
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.6 %; 7.64 us per cell step; kernel 22.2 s on the slowest rank, 1.04 times the mean
+END steps 3367 ranks 4 (4 x 1) wall 42.968 s; slowest rank: chemistry 27.787 scalars 9.343 properties 2.937 momentum 0.944 pressure 2.242; output 0.000; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s

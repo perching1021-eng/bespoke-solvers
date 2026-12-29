@@ -1,0 +1,31 @@
+tw3-*: two stages (branch aniruddh/O-029-two-stages); x*s4: four stages. rms over range; gated = T CH4 O2 CO2 H2O CO OH Qdot. host6 is shared: wall times mean nothing.
+== tw3-100 against tight100
+0.1 worst gated Qdot 2.1e-04; CH2CHO 1.0e-01, C3H7 3.1e-02, HCNN 2.9e-02 ; >1%: 9 >10%: 1
+0.2 worst gated OH 2.4e-04; C3H7 5.3e-01, CH2CHO 1.9e-01, CH 3.5e-02 ; >1%: 8 >10%: 2
+0.3 worst gated OH 2.4e-04; C3H7 9.5e-01, CH2CHO 2.5e-01, CH 3.5e-02 ; >1%: 8 >10%: 2
+0.5 worst gated Qdot 1.1e-04; C3H7 5.3e-01, CH2CHO 1.9e-01, CH 3.4e-02 ; >1%: 7 >10%: 2
+== tw3-200 against tight200
+0.1 worst gated CO 1.4e-04; CH2CHO 3.6e-02, CH 2.1e-02, HCNN 1.9e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.5e-04; CH2CHO 9.4e-02, C3H7 6.5e-02, CH 1.9e-02 ; >1%: 5 >10%: 0
+0.3 worst gated CO 2.0e-04; C3H7 2.4e-01, CH2CHO 9.0e-02, CH 1.9e-02 ; >1%: 6 >10%: 1
+0.5 worst gated Qdot 1.7e-04; C3H7 1.8e-01, CH2CHO 9.1e-02, C 1.9e-02 ; >1%: 5 >10%: 1
+tw3-100
+LARGEST error of an element's total over all steps, over the mass of the gas: AR 0.00e+00 at 0 s; C -3.37e-04 at 0.008973 s; H -1.13e-04 at 0.008973 s; N -3.61e-03 at 0.0001756 s; O -6.17e-05 at 0.002159 s;
+CHEMISTRY cells integrated 19.2 %; steps per integrated cell 1.94, rejected 0.05, idle lanes 1.1 %; 21.25 us per cell step; kernel 54.7 s on the slowest rank, 1.00 times the mean
+CHEMISTRY around the kernel, mean over ranks: choosing the cells 1.33 s, packing 2.60 s, moving work and waiting 0.00 s
+END steps 1692 ranks 1 (1 x 1) wall 78.274 s; slowest rank: chemistry 58.670 scalars 10.979 properties 3.030 momentum 0.613 pressure 1.970; output 0.674; per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+tw3-200
+LARGEST error of an element's total over all steps, over the mass of the gas: AR 0.00e+00 at 0 s; C -2.09e-04 at 0.001905 s; H -7.02e-05 at 0.001905 s; N -1.74e-03 at 4.644e-05 s; O -6.19e-05 at 0.0008675 s;
+CHEMISTRY cells integrated 13.8 %; steps per integrated cell 1.50, rejected 0.01, idle lanes 0.2 %; 23.04 us per cell step; kernel 258.6 s on the slowest rank, 1.00 times the mean
+CHEMISTRY around the kernel, mean over ranks: choosing the cells 11.58 s, packing 21.19 s, moving work and waiting 0.01 s
+END steps 3367 ranks 1 (1 x 1) wall 495.208 s; slowest rank: chemistry 291.403 scalars 132.703 properties 24.925 momentum 8.572 pressure 15.949; output 2.685; per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+== x100s4 against tight100
+0.1 worst gated Qdot 5.0e-04; CH2CHO 1.4e-01, HCNN 5.0e-02, CH 2.9e-02 ; >1%: 12 >10%: 1
+0.2 worst gated OH 2.8e-04; CH2CHO 4.1e-01, C 4.6e-02, HCNN 3.7e-02 ; >1%: 7 >10%: 1
+0.3 worst gated OH 2.6e-04; CH2CHO 4.8e-01, C3H7 1.9e-01, C 4.6e-02 ; >1%: 7 >10%: 2
+0.5 worst gated Qdot 1.1e-04; CH2CHO 5.0e-01, C3H7 3.1e-01, C 4.6e-02 ; >1%: 6 >10%: 2
+== x200s4 against tight200
+0.1 worst gated CO 1.4e-04; CH2CHO 5.6e-02, C 2.4e-02, CH 2.4e-02 ; >1%: 8 >10%: 0
+0.2 worst gated OH 2.8e-04; CH2CHO 1.7e-01, C 2.3e-02, CH 2.1e-02 ; >1%: 4 >10%: 1
+0.3 worst gated OH 2.1e-04; CH2CHO 1.5e-01, C 2.4e-02, C3H7 2.2e-02 ; >1%: 6 >10%: 1
+0.5 worst gated Qdot 1.7e-04; CH2CHO 1.5e-01, C3H7 2.6e-02, C 2.5e-02 ; >1%: 6 >10%: 1
