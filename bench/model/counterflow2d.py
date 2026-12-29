@@ -81,9 +81,15 @@ def link(p, off):
     return (off * NET["alpha"] + (1 - off) * NET["alpha_intra"], busy * (off / NET["node_Bps"] + (1 - off) / NET["node_mem_Bps"]))
 
 
+def off_node_line(count, stride):
+    """Share of the messages that leave the node among `count` ranks whose numbers are `stride` apart, for a rank in the average place."""
+    m = NET["ranks_per_node"]
+    return sum(2 * (count - d) * min(1.0, d * stride / m) for d in range(1, count)) / (count * (count - 1)) if count > 1 else 0.0
+
+
 def step(nx, ny, p, pressure="built", q=None, groups=None):
     """Seconds per step, by part. pressure: "built" (all-to-alls over all ranks), "phases" (each in two phases of about sqrt(p) messages,
-    twice the bytes) or "few" (blocks gathered on q ranks, which hold the lines)."""
+    twice the bytes), "rows" (blocks to x lines and back inside a row of blocks, blocks to y lines and back inside a column: 4 + 2 per iteration) or "few" (blocks gathered on q ranks, which hold the lines)."""
     px, py = grid(nx, ny, p)
     s, it, n = stages(nx), RUN["its"], nx * ny / p
     a, beta = link(p, off_node(p))
@@ -121,8 +127,14 @@ def step(nx, ny, p, pressure="built", q=None, groups=None):
                                                      * max(1, q * NET["ranks_per_node"] / p) + (q - 1) * aq + share * bq)
     else:
         t["pressure"] = full * ((1 - one) / p + one * (max(1 / p, 1 / ny) + max(1 / p, 1 / nx)) / 2) + loops
-        messages, copies = (p - 1, 1) if pressure == "built" else (2 * math.ceil(math.sqrt(p)) - 2, 2)
-        t["all-to-all"] = 4 * it * (messages * a + copies * 8 * n * beta) if p > 1 else 0
+        if pressure == "rows":
+            many = p > NET["ranks_per_node"]
+            (ar, br), (av, bv) = (link(p, off_node_line(c, d) if many else 0.0) for c, d in ((px, 1), (py, px)))
+            t["pressure"] -= loops
+            t["all-to-all"] = it * (4 * (px > 1) * ((px - 1) * ar + 8 * n * br) + 2 * (py > 1) * ((py - 1) * av + 8 * n * bv))
+        else:
+            messages, copies = (p - 1, 1) if pressure == "built" else (2 * math.ceil(math.sqrt(p)) - 2, 2)
+            t["all-to-all"] = 4 * it * (messages * a + copies * 8 * n * beta) if p > 1 else 0
     t["reductions"] = (3 * it + 4) * logp * ac
     return {"grid": (px, py), "size": best[2], "parts": t, "total": sum(t.values())}
 
@@ -138,7 +150,7 @@ def ideal(nx, ny):
 def other(nx, ny, p):
     """The best pressure solve that is not built: (seconds per step, which)."""
     few = [(step(nx, ny, p, "few", 2 ** k)["total"], f"{2 ** k} ranks") for k in range(0, 1 + int(math.log2(min(p, ny))))]
-    return min(few + [(step(nx, ny, p, "phases")["total"], "two phases")])
+    return min([(step(nx, ny, p, "rows")["total"], "rows and columns"), (step(nx, ny, p, "phases")["total"], "two phases")] + few)
 
 
 def run_steps(nx):
@@ -200,6 +212,13 @@ def self_test():
     big = [step(200, 80, p)["parts"]["all-to-all"] for p in (64, 128, 256)]
     assert big[0] < big[1] < big[2]
     assert step(200, 80, 256, "few", 16)["parts"]["all-to-all"] < big[2] and step(200, 80, 256, "phases")["parts"]["all-to-all"] < big[2]
+    assert abs(off_node_line(2, 24) - 0.5) < 1e-12 and off_node_line(4, 48) == 1 and off_node_line(1, 5) == 0
+    x = step(200, 80, 64, "rows")                                                          # 16 x 4: 4 * 15 + 2 * 3 messages per iteration
+    assert x["grid"] == (16, 4) or x["grid"] == (8, 8), x["grid"]
+    assert step(200, 80, 4, "rows")["parts"]["all-to-all"] < 2 * step(200, 80, 4)["parts"]["all-to-all"]
+    # counted with bench/mpicount, 100x40, 4x1 ranks (A-078, PR 245): 56.8 messages, 321366 bytes, 27.8 all-reduces, 31.8 all-to-alls per step
+    c = comm(100, 40, 4, 1, 1, 7.1, 7.98)
+    assert abs(c["messages"] / 56.8 - 1) < 0.02 and abs((c["bytes_x"] + c["bytes_y"]) / 321366 - 1) < 0.02 and abs(c["alltoall"] / 31.8 - 1) < 0.02
     assert off_node(48) == 0 and off_node(96) == 0.5 and link(48, 0)[0] == NET["alpha_intra"] and link(96, 1)[0] == NET["alpha"]
     print("counterflow2d.py self-test: passed")
 

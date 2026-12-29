@@ -9,8 +9,10 @@ Case: GRI, 53 species, tolerances 1e-2 and 1e-8, four-stage chemistry (the cheap
 ## Answers
 1. **200x80 stops making sense at about 32 ranks, so within one node.** There it has 500 cells per rank and 61 % efficiency. On two nodes (64 ranks) a step takes longer than on 32. With the best other pressure
    solve below, 256 ranks would be only 1.2 times faster than 32 ranks today.
+   **That is because the case is small, not because the method is bad:** at 64 ranks the messages cost more than the computing that is left, whichever pressure solve is used. For this case **the efficiency at 8 to 32 ranks is the number that matters**:
+   0.92, 0.82 and 0.61 as built, 0.92, 0.84 and 0.69 with the all-to-alls inside rows and columns.
 2. **Weak scaling should refine the mesh at 2000 cells per rank and compare the time per step:** 200x80 on 8 ranks, 400x160 on 32, 800x320 on 128, 1600x640 on 512. The domain cannot be repeated as in the channel case: there is one flame.
-3. **The pressure solve limits everything beyond one node.** As built it must change before the solver is worth running there.
+3. **The pressure solve limits everything beyond one node.** As built it must change before the solver is worth running there; all-to-alls inside rows and columns of blocks are the next step.
 
 ## What one step sends
 $s$ = transport stages (11.0 on 200x80), $k$ = pressure iterations (7.9), $g$ = groups of scalars (`scalar_cache`), $p$ = ranks.
@@ -40,26 +42,35 @@ Efficiency: against one rank with full vectors and all arrays in cache.
 - **Whole vectors:** below about 25 cells per rank (640 ranks on 200x80) a rank has less than one vector of chemistry per step.
 
 ## Other ways to do the pressure solve
-Two were modelled, both with the same iterations: gather the blocks on a few ranks that hold whole lines, or send each all-to-all in two phases ($2\sqrt p$ messages, twice the bytes).
+All with the same iterations:
+- **Rows and columns:** blocks to x lines and back inside a row of $p_x$ blocks, blocks to y lines and back inside a column of $p_y$. Six transposes per iteration instead of four, but with $p_x$ or $p_y$ partners each.
+- **Two phases:** each all-to-all in two phases, $2\sqrt p$ messages and twice the bytes.
+- **Gathering:** the blocks go to a few ranks that hold whole lines (the best number of 1, 2, 4, ...).
 
-| mesh | as built: fastest at | step [µs] | best other solve: fastest at | step [µs] | half efficiency up to, as built / other |
+| mesh | ranks | as built [µs] | rows and columns [µs] | two phases [µs] | gathering [µs] (on) |
 |---|---|---|---|---|---|
-| 200x80 | 32 | 2786 | 256 | 2259 | 32 / 32 |
-| 400x160 | 64 | 9125 | 512 | 3707 | 32 / 32 |
-| 800x320 | 128 | 24830 | 2048 | 6612 | 64 / 64 |
-| 1600x640 | 512 | 56302 | 4096 | 12443 | 64 / 128 |
+| 200x80 | 32 | 2786 | **2445** | 2495 | 2450 (8) |
+| 200x80 | 128 | 7813 | 2516 | 3125 | 2334 (16) |
+| 400x160 | 64 | 9125 | 7940 | 8104 | 7585 (16) |
+| 400x160 | 512 | 33017 | 4167 | 5689 | 3707 (32) |
+| 800x320 | 128 | 24830 | 19447 | 21365 | 19296 (32) |
+| 800x320 | 1024 | 67703 | 7938 | 9336 | 6869 (32) |
+| 1600x640 | 512 | 56302 | **27251** | 30645 | 28559 (32) |
+| 1600x640 | 2048 | 137549 | **13383** | 16516 | 14729 (32) |
 
-Beyond one node, gathering on 32 or 64 ranks wins at these points. It makes large meshes 2.5 to 4.5 times faster at their best rank count, but **efficiency still falls below one half at 64 to 128 ranks**.
-A solver for thousands of ranks needs fewer iterations or a preconditioner without all-to-alls (multigrid, as in channel395). This does not touch the timing campaign, which uses 1 to 16 ranks.
+**Rows and columns is the natural next step.** From 64 ranks on it beats two phases everywhere, at these points it is at most 16 % slower than gathering, and faster on the largest mesh, and it needs only two more communicators. The gathering is also flattered:
+the model gives each gathering rank a node's whole network where there are enough nodes. It also saves 12 % at 32 ranks on 200x80, inside one node.
+Even so, **efficiency falls below one half at 64 to 256 ranks**, whatever the mesh. A solver for thousands of ranks needs fewer iterations (A-079) or a preconditioner without all-to-alls (multigrid, as in channel395).
+This does not touch the timing campaign, which uses 1 to 16 ranks.
 
 ## Weak scaling, 2000 cells per rank
 
-| mesh | ranks | transport stages | as built [µs] | efficiency | best other pressure solve [µs] | efficiency |
+| mesh | ranks | transport stages | as built [µs] | efficiency | all-to-alls in rows and columns [µs] | efficiency |
 |---|---|---|---|---|---|---|
-| 200x80 | 8 | 11.0 | 7404 | 0.92 | 7397 | 0.92 |
-| 400x160 | 32 | 15.7 | 9682 | 0.77 | 9445 | 0.79 |
-| 800x320 | 128 | 22.4 | 24830 | 0.34 | 19296 | 0.44 |
-| 1600x640 | 512 | 31.8 | 56302 | 0.18 | 28559 | 0.35 |
+| 200x80 | 8 | 11.0 | 7404 | 0.92 | 7368 | 0.92 |
+| 400x160 | 32 | 15.7 | 9682 | 0.77 | 9402 | 0.79 |
+| 800x320 | 128 | 22.4 | 24830 | 0.34 | 19447 | 0.44 |
+| 1600x640 | 512 | 31.8 | 56302 | 0.18 | 27251 | 0.36 |
 
 - The stages grow with the mesh, because the time step falls like $\Delta x$ and the diffusive limit like $\Delta x^2$. The efficiency allows for the extra work of the stages, not for their extra messages.
 - The time for a full run grows by another factor of 2 per refinement (more steps). That is the problem's, not the solver's.
@@ -68,7 +79,9 @@ A solver for thousands of ranks needs fewer iterations or a preconditioner witho
 ## How sure is this
 - **If messages cost a quarter** of what is assumed (all latencies), 200x80 is still fastest at 32 ranks as built, 400x160 at 128, and the order of the answers stays.
 - An all-to-all is charged one full message time per partner, as in the channel model. That is the pessimistic end.
-- **Not checked yet:** the counts of the first table against a count of the real program (`bench/mpicount`).
+- **Checked: the counts of the first table.** orch counted the real program with `bench/mpicount` (GRI, 100x40, one group of scalars, chemistry not shared, per step, busiest rank; table in PR #245):
+  56.8 halo messages against 57.1 in the model on 4 ranks and 78.8 against 78.5 on 8; halo bytes within 0.7 %; all-reduces and all-to-alls within 1 %. The model charges 1.2 to 1.3 times the all-to-all bytes, because it counts what a
+  rank sends to itself; at 32 ranks and more that hardly matters. **Not checked:** several groups of scalars, and the chemistry sharing.
 - Guesses to replace by measurements: half of the pressure time is in the line solves; the busiest block has 1/0.138 = 7 times the mean chemistry work (the share of cells integrated is 13.8 %).
 - The share of cells integrated and the steps per cell are kept at their 200x80 values on finer meshes. From 100x40 to 200x80 both fell (19.2 to 13.8 %, 1.37 to 1.17), so the chemistry of the finer meshes is probably overestimated.
 - Averages over the run are used. Early on a cell needs more chemistry steps (3.0 at 0.02 s against 1.0 at 0.49 s, record `o028-chemistry-profile`), so the start scales better than the rest.
