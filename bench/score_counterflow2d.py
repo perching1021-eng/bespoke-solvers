@@ -194,7 +194,10 @@ def performance(card, spec, man, data, keeps, ranks=None):
                 best[code, kind] = (med, n)
     for p in data["points"]:
         if p["variant"] not in (v["baseline"], "headline", "no-reuse") or p["mesh"] != v["headline_mesh"]:
-            card.p(f"    {p['code']:9s} {p['variant']:14s} {p['ranks']} ranks: median {statistics.median(p['seconds']):10.2f} s on {p['mesh']}  (reported only)")
+            n = len(p["seconds"])
+            card.p(f"    {p['code']:9s} {p['variant']:14s} {p['ranks']} ranks: " + (f"{'median' if n > 1 else 'single run'} {statistics.median(p['seconds']):10.2f} s" if n else "no run counts") + f" on {p['mesh']}  (reported only)")
+    if v["baseline"] == "tutorial-tdac":
+        card.p("    Light tuning of OpenFOAM with TDAC: without Treact, because TDAC never reads it (ADR-0010, section 4).")
     return best
 
 
@@ -394,8 +397,12 @@ def self_test():
     void = {"seconds": 41.5, "started": "2026-12-31T10:00Z", "why": "others used 0.30 threads on package 0 (limit 0.2)"}
     out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)
     heat = run(lambda f, m: timed(f)["conditions"].update(throttled_ms=[0, 3, 0, 0, 0]), card=True)
+    more = run(lambda f, m: f["p"]["points"].extend([{**copy.deepcopy(timed(f, "tutorial-tdac")), "variant": k, "seconds": x} for k, x in (("plain", [900.]), ("gamg", []), ("native", [3., 4., 5.]))]), card=True)
     lower = [("the throttle time is printed next to each run", any("50.00 s (throttled 0 ms), 50.00 s (throttled 3 ms)" in l for l in heat.lines), True),
              ("a run that does not count is printed and changes nothing", (any("does not count: 41.50 s, started 2026-12-31T10:00Z: others used 0.30" in l for l in out.lines), out.reasons), (True, [])),
+             ("tuned and plain runs are printed, a single one is marked, and none of them counts", ([l.split("ranks: ")[1].split(" on ")[0].split() for l in more.lines if "(reported only)" in l], more.reasons),
+              ([["single", "run", "900.00", "s"], ["no", "run", "counts"], ["median", "4.00", "s"]], [])),
+             ("GRI: the scorecard says why Treact is missing", any("TDAC never reads it" in l for l in more.lines), True),
              ("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
     bad += [f"{n}: {got}" for n, got, right in lower if got != right]
     cases += lower

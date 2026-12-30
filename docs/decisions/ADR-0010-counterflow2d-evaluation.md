@@ -87,13 +87,14 @@ balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the 
 The flame position of one reaction at 0.1 s is INCOMPLETE by its $u$ and missed by our own error as well: a better reference would not turn it into a pass.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
-- *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
+- *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it (one run, and one with `Treact`, see below).
 - Only the mesh, the number of ranks and the output may change. Ranks: 1, 2, 4 and 8, the fastest counts. The decomposition is the tutorial's kind (`hierarchical`), as square as the ranks allow.
 - **It does not meet our bar.** At its shipped time step the settled flame is about 100 K too cold with one reaction (O-022). With GRI there is a second cause: its convection scheme uses one limiter for all
   53 species and $h$, which comes close to first-order upwind. On the tutorial mesh this alone raises the settled heat release by 2.3 %, from 2139.5 to 2188.3 W/m, and shifts $T$ by 8.6e-3 (GRI, record below). We have to meet the bar; it does not. The scorecard prints its errors next to ours.
 - *Lightly tuned, reported next to the headline:* our solver's optimisation flags (`-O3 -march=native`), GAMG for the pressure, and `Treact` 500 K, each tried once, then all that helped together. Nothing else is searched.
 - *Skipping cold cells, on both sides:* our solver integrates the chemistry of cells below 800 K less often (`keep_cold`, GRI only). OpenFOAM has a switch of the same kind, `Treact`, below which it skips the chemistry; the tutorial does not use it,
-  the lightly tuned run does (500 K).
+  the lightly tuned run does (500 K) for one reaction and plain GRI. TDAC ignores the entry: its own `solve` never reads it (v2606 source; orch tested it with v1912, 30 Dec 2026: identical files with none, 500 and 5000). So with TDAC only the other two are tried,
+  and one plain GRI run with `Treact` 500 K stands next to the plain one, both marked as single runs.
 - *Not compared:* faster open-source chemistry add-ons for OpenFOAM exist (DLBFoam, for example). The report says so.
 
 **5. Sizes** are finer meshes of the same flame: 100x40, 200x80, 400x160. Copies of the flame would only repeat the same work. Accuracy is gated at each size that is scored, against the same reference.
