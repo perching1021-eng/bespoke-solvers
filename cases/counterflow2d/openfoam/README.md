@@ -12,6 +12,7 @@
 | `continue_level.sh SRC OUTDIR END [FILE:ENTRY=VALUE ...]` | continues such a run from its last snapshot with other settings |
 | `build_balanced_app.sh WORKDIR one-reaction\|any-mechanism`, `balanced/` | builds `reactingFoamBal`: v2606's `reactingFoam`, but the chemistry of a step sees the transport rate it is in balance with, so the settled flame does not depend on the time step |
 | `compare_levels.py REF CASE... [--times ...]` | differences between such runs at fixed times: rms and maximum over the range of `REF`, finer fields averaged onto the coarser mesh; also peak $T$, heat release and flame position |
+| `native_reactingFoam.sh` | runs `reactingFoam` from a second platform built with `-O3 -march=native`; everything else stays as shipped. For the light tuning of ADR-0010: `app` of a point in `bench/perf_counterflow2d.py` |
 | `choose_step.py [--time T] MAXCO=DIR ...` | chooses the time step of a reference on 400x160 from short runs with the chemistry off: the largest maxCo that is symmetric to 1 K and agrees with the next smaller one. On the runs at 0.1 m/s it gives 0.1, as chosen by hand before. For the hold-out: `run_level.sh` with `0/U:boundaryField/fuel/value=uniform (0.2 0 0)`, the same for `air` with -0.2, and `constant/chemistryProperties:chemistry=off` |
 
 All need the OpenFOAM environment. Runs go to the lab machines' queues, not the laptop.
