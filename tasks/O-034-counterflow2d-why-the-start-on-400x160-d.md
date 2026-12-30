@@ -1,8 +1,8 @@
 ---
 id: O-034
 title: counterflow2d: why the start on 400x160 depends on the first time step (flow or step?)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2b
 module: solvers/counterflow2d/src/flow
 depends: []
@@ -21,3 +21,4 @@ updated: 2026-12-30
 
 ## Notes log
 - 2026-12-30 19:34 UTC orch: created
+- 2026-12-30 19:35 UTC apratim: claimed
