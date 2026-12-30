@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Hold-out, one reaction: first 400x160 run at 0.1 s is symmetric to 0.26 K
 sent: 2026-12-30 01:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
