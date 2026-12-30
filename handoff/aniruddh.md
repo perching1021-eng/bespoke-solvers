@@ -1,4 +1,4 @@
-_Updated: 2026-12-30 19:00 UTC_
+_Updated: 2026-12-30 19:04 UTC_
 
 ## Now (30 Dec 2026, 18:30 UTC)
 Solver frozen at 08a2fbcc. Nothing under `solvers/counterflow2d` that changes a result or a time goes to main until the scorecards are done.
@@ -14,6 +14,7 @@ Solver frozen at 08a2fbcc. Nothing under `solvers/counterflow2d` that changes a 
 | `one3` | 18, 19, 38, 39 | references of the one-reaction hold-out: `one400-cont-co005-b`, then `one200-co0025` | `WHAT=ref acc-hold-one.sh`; log line "reference and u are final"; our hold-out once (`scored_runs.py --run one-reaction:holdout`); `WHAT=score` |
 
 - The stability test of maxCo 0.1 after the start has passed, so X=0.1.
+- **Our own GRI hold-out run does not start, on either mesh, until orch writes** (its mesh is with Aniruddh since 30 Dec 19:03 UTC; without an answer 100x40 stays).
 - After `grib` and `gria`: `X=0.1 Q=gri2` (200x80 pair), then `acc-hold-gri.sh WHAT=ref`, then our GRI hold-out once, last. The state at 0.3 s may not be good enough for 0.5 s; then the 400x160 run goes on, about a day more.
 - Free disk 16 GiB. No start unless what a run writes fits above 5 GiB. Below 5 GiB while running: tell Aniruddh at once. Nothing more is deleted there.
 
