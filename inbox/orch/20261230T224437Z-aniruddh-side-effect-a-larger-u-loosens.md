@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: side effect: a larger u loosens the refinement rule (one entry); proposal for the small PR, #226 can be merged as it is
 sent: 2026-12-30 22:44 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
