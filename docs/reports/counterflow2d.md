@@ -7,7 +7,7 @@ How much faster than OpenFOAM can a solver be that is written for one flame only
 Baseline: OpenFOAM v2606 as shipped, for GRI with its own acceleration by tabulation (TDAC).
 
 ## How it is judged
-ADR-0010 fixes the rules, written before the scored runs. In short: at 0.1, 0.2, 0.3 and 0.5 s, our error plus the uncertainty $u$ of the reference must be below OpenFOAM's error and below a fixed cap, for every gated quantity. The reference is OpenFOAM itself on 400x160 with smaller steps, chemistry balanced with transport and tight linear solvers.
+ADR-0010 fixes the rules. Most of them were written before the scored runs; some were changed after data had been seen, and some of the changes make passing easier. [All changes are listed below](#rules-that-changed). In short: at 0.1, 0.2, 0.3 and 0.5 s, our error plus the uncertainty $u$ of the reference must be below OpenFOAM's error and below a fixed cap, for every gated quantity. The reference is OpenFOAM itself on 400x160 with smaller steps, chemistry balanced with transport and tight linear solvers.
 The reference counts only while $u$ is small: at most a quarter of the cap, and half of the cap at 0.1 s. **The half at 0.1 s is Aniruddh's decision of 2026-12-29, made after the data at 0.1 s had been seen, and it makes passing easier,** as does leaving OH and CO unscored there (below). The caps themselves did not move, and $u$ counts in full against us.
 On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mass and element totals. The solver was frozen at 08a2fbcc on 2026-12-29, 19:15 UTC; the first run on each mesh counts.
 
@@ -15,7 +15,7 @@ On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mas
 
 | | GRI, 200x80 (headline) | one reaction, 400x160 |
 |---|---|---|
-| accuracy at 0.1 s | all scored entries pass; OH and CO are shown and not scored | **missed: flame position** |
+| accuracy at 0.1 s | all ten scored entries pass; OH and CO are shown and not scored | 9 of 10 entries pass; **flame position INCOMPLETE**: the reference is too uncertain |
 | accuracy at 0.2 and 0.3 s | all twelve entries pass, OH and CO included | all entries pass |
 | accuracy at 0.5 s | _open: reference still running_ | all entries pass |
 | finer mesh | passes at 0.1, 0.2 and 0.3 s; 0.5 s _open_ | **missed: peak $T$ at 0.1 s** |
@@ -27,16 +27,18 @@ On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mas
 
 Records, with every entry: `2026-12-29-aniruddh-scored-accuracy-08a2fbcc`, and for GRI from 0.2 s on `2026-12-30-aniruddh-gri-0p2s` and `-gri-0p3s`.
 
-## One reaction: three misses, no claim
+## One reaction: one entry incomplete, two misses, no claim
 The rules and the solver were left as they are, and nothing was run again.
-1. **Flame position at 0.1 s.** Ours is off by 0.0135 mm and $u$ is 0.010 mm; OpenFOAM is off by 0.0138 mm. The tutorial's flame passes closest to the right place near 0.1 s; at 0.05 s it is off by 0.20 mm, and the same tutorial on 200x80 by 0.19 mm at 0.1 s. Our error alone uses up the bar, so a better reference would not help.
-2. **Peak $T$ at 0.1 s on 800x320.** Its error grows from 1.06e-3 to 1.55e-3, by more than $u$ (3.9e-4).
-3. **Mass on 800x320.** The first time step is 1e-6 s on every mesh. Its mass error grows as the mesh gets finer (2.2e-4 on 100x40 to 1.9e-3 on 1600x640) and is the largest of the run on 800x320. This is a weakness of our solver on fine meshes. Task A-081.
+1. **Flame position at 0.1 s: INCOMPLETE, not a miss.** $u$ is 0.010 mm, above its limit of 0.0069 mm (half of OpenFOAM's error). Our own error, 0.01346 mm, uses 98 % of the bar of 0.01377 mm, so no reference within reach would help.
+   The bar is this tight because the tutorial's flame passes closest to the right place near 0.1 s: at 0.05 s it is off by 0.20 mm, and the same tutorial on 200x80 by 0.19 mm at 0.1 s.
+2. **Missed: peak $T$ at 0.1 s on 800x320.** Its error grows from 1.06e-3 to 1.55e-3, by more than $u$ (3.9e-4).
+3. **Missed: mass on 800x320.** The first time step is 1e-6 s on every mesh. Its mass error grows as the mesh gets finer (2.2e-4 on 100x40 to 1.9e-3 on 1600x640) and is the largest of the run on 800x320. This is a weakness of our solver on fine meshes. Task A-081.
 
 From 0.2 s on, all entries pass with at most 30 % of the bar.
 
 ## GRI: what is weak in the result so far
-- **At 0.1 s our error does not fall with the mesh:** $T$ 1.8e-3 on 200x80 and 2.6e-3 on 400x160. The growth is within $u$, so the refinement rule holds, but it is no convergence. In the first 10 ms gas flows back in through the outlets, and neither code converges with the mesh there.
+- **At 0.1 s our error grows from 200x80 to 400x160 in 11 of the 12 quantities,** by up to 1.6 times ($U_x$); $T$ goes from 1.8e-3 to 2.6e-3. Only the heat release gets better. All of the growth is within $u$, so the refinement rule holds, but it is no convergence.
+  In the first 10 ms gas flows back in through the outlets, and neither code converges with the mesh there.
 - **OH and CO at 0.1 s are not scored** (Aniruddh, 2026-12-29, after the data had been seen; it makes passing easier). The reference is too uncertain there. Ours + $u$ would be 1.5e-2 and 1.1e-2, above the cap of 1e-2.
 - **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18, on 100x40 and on 200x80. At 0.2 s ours 6 and 1 (CH$_2$CHO, 11 %; without reuse of chemistry 4.6 %), the tutorial 50 and 14; at 0.3 s ours 7 and 0, the tutorial 50 and 13.
 - **At 0.2 and 0.3 s the uncertainty of the reference is mostly larger than our error.** Our error in the fields is 3e-5 to 1.1e-3, and $u$ is 1.1 to 3.7 times as large; for heat release and peak $T$ the two are about equal. So these numbers say that we are close to the reference, not how close to the truth. At most 30 % of the bar is used (OH at 0.2 s).
@@ -73,7 +75,47 @@ The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column i
 Records: `2026-12-29-aniruddh-openfoam-both-meshes`; GRI at 0.2 and 0.3 s as above.
 
 ## Speed
-_Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). To be reported: all times, both codes' errors, discarded runs, strong scaling on one node, plain GRI and a lightly tuned OpenFOAM next to the baseline.
+_Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). The headline and two more results stand together, here and in every sentence that quotes the headline:
+
+| | OpenFOAM as shipped | ours | OpenFOAM's time | our time | times faster |
+|---|---|---|---|---|---|
+| **GRI: headline**, same mesh | 200x80 | 200x80 | _open_ | _open_ | _open_ |
+| **GRI: A, the strict number**: the run that sets the bar against the run that meets it | 100x40 | 200x80 | _open_ | _open_ | _open_ |
+| **GRI: B**, both on the tutorial's mesh; our error there: _open_ | 100x40 | 100x40 | _open_ | _open_ | _open_ |
+| one reaction, same mesh | 400x160 | 400x160 | _open_ | _open_ | not quoted: NOT CLAIMABLE |
+| one reaction, A | 100x40 | 400x160 | _open_ | _open_ | not quoted |
+| one reaction, B; our error there: _open_ | 100x40 | 100x40 | _open_ | _open_ | not quoted |
+
+Each code at its best number of ranks (1, 2, 4 or 8). A matters because OpenFOAM's error is mostly its time step: on the finer mesh it pays more and is not more accurate during ignition.
+Also to be reported: all times, both codes' errors, discarded runs, strong scaling on one node, plain GRI and a lightly tuned OpenFOAM next to the baseline.
+
+## Rules that changed
+Every change of ADR-0010 since its first draft (28 December, 16:22 UTC) that can touch a verdict or a quoted number. Times in UTC. The solver was frozen on 29 December, 19:15. **No run of the timing campaign had been made at any of these times.**
+
+| rule | before | now | when, by whom | what had been seen | passing gets easier? |
+|---|---|---|---|---|---|
+| caps $b$ | 2 %, heat 2 %, peak $T$ 1 %, flame 0.2 mm | half of each | 28 Dec, 16:36, orch | first OpenFOAM runs on 100x40; our solver was about 2e-3 in $T$ away from them | no, harder |
+| mass error | below 0.5 %, close to our own result on 100x40 (0.48 %) | below 0.2 %, and smaller on the finer mesh | 28 Dec, 16:36, orch | our mass error on 100x40 | no, harder |
+| **baseline** | the fastest OpenFOAM we can find: a fixed search over 8 groups of settings; next to it the fastest OpenFOAM that meets our bar | as shipped, best of 1, 2, 4 and 8 ranks, plus a short light tuning reported next to it | 28 Dec, 17:16, Aniruddh | the tutorial's cost, split by part, and its errors | **yes: a slower baseline makes the speed-up larger** |
+| **gated times** | 0.02, 0.05, 0.1, 0.2, 0.5 s | 0.1, 0.2, 0.3, 0.5 s | 28 Dec, 17:26, Aniruddh | one reaction: neither code converges with the mesh at 0.02 and 0.05 s ($u$ 6e-3 to 2e-2) | **yes: with 0.02 and 0.05 s gated the verdict could only be INCOMPLETE**; 0.3 s is new |
+| **reference with GRI**: convection of species and enthalpy | the tutorial's scheme, one limiter for all | `linear`, which our solver uses as well | 28 Dec, 18:35, orch | the gap to our solver with both schemes | **possibly: it moves the reference towards our solver.** Condition: the gap between the two schemes must close on finer meshes. It does, at about first order (record `o022-gri-shared-limiter`) |
+| accuracy run | not said which one counts | the first one after the freeze | 28 Dec, 18:47 | - | no, harder |
+| step part of $u$ | change between the two finest steps | the whole change, where halving the step does not reduce it | 28 Dec, 20:49, orch | one reaction at 0.1 s: $u$ = 2.2e-3 by the first reading, 3.0e-3 by the second | no, harder |
+| **limit of $u$ at 0.1 s** | $b/4$ | $b/2$; $b/4$ at the other times | 29 Dec, 04:21, Aniruddh | $u$ = 3.0e-3 for CO$_2$ and H$_2$O, one reaction | **yes**: these entries would be INCOMPLETE |
+| **OH and CO at 0.1 s, GRI** | scored | shown, not scored; also in the hold-out | 29 Dec, 15:46, Aniruddh | $u$ of both (9.8e-3, 7.2e-3) | **yes**: ours + $u$ is above the cap |
+| fallback | none | if the 8-rank machine's series is incomplete: the lower speed-up of two machines, "up to 4 ranks" | 29 Dec, orch | the machines' temperatures | it can give a result where there was none |
+| totals of C, H, O, N | not gated | each below 0.2 % | 29 Dec, 18:47 | our own totals in development | no, harder |
+| OpenFOAM's last step | at or after 0.5 s | up to 0.1 % before or after | 29 Dec, 20:44 | a trial run | no: a run that stops early favours OpenFOAM |
+| **step part of $u$, GRI** | one pair of runs | from 0.2 s on the sum of two pairs: the start on 400x160 and the step on 200x80 | 29 Dec, 23:00, orch | **our errors at 0.2 s** (sent at 22:35) and an unstable older run; not the second reference run, so not the size of $u$ | against the alternatives: larger $u$ than from the 400x160 pair alone, smaller than with the older run, which would have made seven entries INCOMPLETE |
+| hold-out's reference, step | the largest step that is clean to 10 ms without chemistry; 0.1 allowed later on | judged to 20 ms; 0.1 only if a stability test passes, 0.025 during the start | 30 Dec, 14:54, orch | step tests at 0.2 m/s with OpenFOAM; nothing of ours | no |
+| hold-out at 0.5 s, GRI | a reference run to 0.5 s | the state at 0.3 s, with the change from 0.3 to 0.5 s added to $u$ | 30 Dec, orch | the main case is settled by 0.3 s | no: it adds to $u$ |
+| limits for reference runs | none | asymmetry of $T$ below 1 K, largest velocities within 5 % of the partner run | 30 Dec, 14:54, orch | false velocities in the step tests | no, harder |
+| `Treact` with TDAC, in the light tuning | tried | left out: TDAC never reads it | 30 Dec, 11:49, orch | OpenFOAM's source and a test | no effect |
+| cool-down on host6 | 50 °C | 60 °C on the package in use | 30 Dec, 11:49, orch | the temperature log | no: the same for both codes |
+| results next to the headline | our solver on a coarser mesh, if it meets the bar there | A and B, always, in the same table | 30 Dec, 17:45, orch | the errors of both codes, no time | no: A is the strict number |
+| checks of the scorer's input | - | ADR-0010, section 9 | 30 Dec, 17:45, orch | `apratim`'s test with false inputs | no, harder |
+
+The caps have not moved since 28 December, and $u$ always counts in full against us.
 
 ## Many nodes
 Only projected, see [`counterflow2d-projection.md`](counterflow2d-projection.md): 200x80 is work for one node.
