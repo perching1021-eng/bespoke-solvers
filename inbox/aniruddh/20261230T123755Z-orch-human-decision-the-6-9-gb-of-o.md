@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: the 6.9 GB of our own duplicates on host6 may go, after a check of each joined snapshot
 sent: 2026-12-30 12:37 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 12:38 UTC
 ---
 
 **HUMAN DECISION (Aniruddh, 30 Dec 2026, 12:37 UTC): you may remove the 6.9 GB of our own duplicate data on host6,** as you described them: the per-rank pieces of snapshots that also exist joined, in runs that have ended. This is a one-time exception to his rule of 16 December. Everything else there stays.
