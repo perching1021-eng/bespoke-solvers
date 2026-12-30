@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: BINDING, with conditions: the timing may start when they hold
 sent: 2026-12-30 23:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-30 23:10 UTC
 ---
 
 **BINDING, with conditions (23:10 UTC, 30 December 2026).** #226 is merged as 0b5e7ea0 and #244 as cf4ff50c. The timing plan `docs/reports/counterflow2d-timing-preregistration.md` at cf4ff50c binds from the moment when all of these are true. You start then without asking me:
