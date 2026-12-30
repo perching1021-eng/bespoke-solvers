@@ -14,6 +14,8 @@
 | 800x320 | 1.32e-3 | 9.4e-5 | 1.32e-3 | 4.8e-4 |
 | 1600x640 (to 2e-5 s) | 1.91e-3 | 4.7e-5 | 1.93e-3 | 2.4e-4 |
 
+400x160 comes from the series with the long list of snapshot times (section 3); with the short list the largest error is 9.7e-4 (old) and 1.0e-3 (new), both at 13 to 16 ms.
+
 With the new rule both halve from mesh to mesh. A second error of opposite sign, which peaks a few steps later, sets the largest value; it is not caused by the first step.
 f = 1/4 has a smaller largest error on 800x320 and 1600x640 (3.1e-4, 1.6e-4), because the two errors cancel better. 1/8 was taken because it leaves 200x80 nearly as it was (f = 0.135 there).
 
@@ -27,7 +29,7 @@ f = 1/4 has a smaller largest error on 800x320 and 1600x640 (3.1e-4, 1.6e-4), be
 | one reaction 400x160, to 0.1 s | 1254 -> 1405 (+12 %) | **8.7e-3** | not run | |
 | one reaction 800x320, to 0.02 s | 870 -> 1295 (+49 %) | not run | | |
 
-The extra steps on 400x160 all come before about 15 ms. (`raw/compare.out`)
+On 400x160, 136 of the 151 extra steps come before 20 ms. (`raw/compare.out`)
 
 ## 3. Is the change on 400x160 noise? No
 Two runs of the same code that differ only in the list of snapshot times (steps are cut to land on them), T at 0.1 s: (`raw/snap.out`)
