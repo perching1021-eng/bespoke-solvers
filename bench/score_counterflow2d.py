@@ -6,32 +6,33 @@
 
 The manifest is JSON; paths are relative to it:
   variant    "one-reaction" or "gri"
-  accuracy   {main, holdout, finer}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
+  accuracy   {main, holdout, finer, tutorial-mesh}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
              baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate > 0), main and holdout also hold "ours-no-reuse"
-  ours       {main, holdout, finer}: {settings: {key: value}, commit, max_mass_error, max_element_error: {C: ..., H: ..., O: ..., N: ...}} of our three runs
+             tutorial-mesh: our run at 0.1 m/s on the tutorial's mesh against the same reference as main. It gates nothing by its errors; the result says whether it meets the bar
+  ours       {main, holdout, finer, tutorial-mesh}: {settings: {key: value}, commit, max_mass_error, max_element_error: {C: ..., H: ..., O: ..., N: ...}} of our four runs
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
-             order. part is main, holdout or finer; void is why a run does not count (a crash, a wrong setting; never its result), else absent
+             order. part is main, holdout, finer or tutorial-mesh; name is the folder of the run; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
              pre_burn_s, output_off, load_before: [...], throttled_ms: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
-             without reuse; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
+             without reuse. The baseline and "headline" are measured on the headline mesh and on the tutorial's mesh; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
              discarded: [{seconds, started, why}] are the runs that don't count; all are printed
   perf_fallback   only if the series in perf, from the machine with all rank counts, stays incomplete: the perf.json files of the two machines with
              up to 4 ranks. Both must be complete; the lower speed-up is the result (ADR-0010, 6)
 """
-import argparse, copy, json, statistics, sys, tempfile
+import argparse, contextlib, copy, io, json, statistics, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
-from accuracy import asymmetry, not_faded, species, species_line, start_line, step_part
+from accuracy import asymmetry, late_line, not_faded, species, species_line, start_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 REUSE = ("keep_rate",)                        # 0: every cell integrated every step (keep_cold only acts on keep_rate)
 
 
 class Card:
     def __init__(self):
-        self.lines, self.states, self.reasons = [], [], []
+        self.lines, self.states, self.reasons, self.scored = [], [], [], {}
 
     def p(self, s=""):
         self.lines.append(s)
@@ -64,8 +65,19 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             continue
         if o["mesh"]["ours"] != mesh:
             card.gate(name, FAIL, f"t {t}: our run is on {o['mesh']['ours']}, the spec wants {mesh}")
-        if o.get("asymmetry_K"):
-            card.p("    reference runs, largest difference of T between the two halves [K], not gated: " + ", ".join(f"{n} {x:.1g}" for n, x in o["asymmetry_K"].items()))
+        bar = spec["variants"][variant]["tutorial_mesh"]
+        if against is None and gated and o["mesh"].get("openfoam") != bar:
+            card.gate(name, FAIL, f"t {t}: the bar comes from OpenFOAM on {o['mesh'].get('openfoam')}, it is the tutorial on {bar}")
+        if gated:                                              # the run whose errors these are; it must be the one that counts (list of runs since the freeze)
+            card.scored.setdefault(name, set()).add(o.get("folder", {}).get("ours"))
+        for key, limit, what, show in (("asymmetry_K", acc["max_asymmetry_K"], "largest difference of T between the two halves [K]", "{:.2g}"),
+                                       ("speed_change", acc["max_speed_change"], "change of the largest velocities to the finer step", "{:.2%}")):
+            x = o.get(key)
+            if x:
+                card.p(f"    reference runs, {what}, limit {show.format(limit)}: " + ", ".join(f"{n} {show.format(v)}" for n, v in x.items()))
+            if gated:
+                over = [f"{n} {show.format(v)}" for n, v in (x or {}).items() if not v <= limit]
+                card.gate(name, INC if over or not x else PASS, f"t {t}: reference runs, {what}: " + (f"over the limit {show.format(limit)}, both agents have to look first: {', '.join(over)}" if over else "not known"))
         for q, x in o.get("step_not_falling", {}).items():
             card.p(f"    {q}: the reference's change does not fall when its step is halved ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts in u")
         if variant == "gri" and gated and float(t) > 0.1:       # u has two step parts there, and the start must have faded before a later time is scored (orch, 2026-12-29)
@@ -76,6 +88,10 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 card.p(f"    in u, what is left of the start at {x['at']} s: " + " ".join(f"{q} {v:.1e}" for q, v in x["change"].items()) + "; " + start_line(x))
                 if x["not_faded"] and float(t) > float(x["at"]):
                     card.gate(name, INC, f"t {t}: " + start_line(x))
+        if o.get("late"):
+            card.p("    " + late_line(o["late"]))
+            if gated:
+                card.gate(name, INC if o["late"]["too_large"] else PASS, f"t {t}: " + late_line(o["late"]))
         bad = []
         for q in want:
             e, u = runs["ours"].get(q), (o.get("u") or {}).get(q)
@@ -109,6 +125,19 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             card.p(f"    {q:9s} ours {f(e)}  u {f(u)}  OpenFOAM {f(of)}" + (f" (on the scored mesh {f(timed)})" if timed is not None else "") + f"  cap {cap(acc, q):<6g} {s}")
 
 
+def same_reference(card, spec, name, data, main):
+    """The same reference, with the same uncertainty, as for the scored run."""
+    for t in [f"{x:g}" for x in spec["accuracy"]["gated_times_s"]]:
+        a, b = main["times"].get(t, {}), data["times"].get(t, {})
+        other = [k for k in ("reference", "u") if not a.get(k) or a.get(k) != b.get(k)]
+        card.gate(name, FAIL if other else PASS, f"t {t}: not measured against the scored run's reference: {', '.join(other)} differ" + ("" if a.get("reference") else " or missing"))
+
+
+def on_mesh(card, name, run, mesh):
+    s = run.get("settings") or {}
+    card.gate(name, PASS if f"{s.get('nx')}x{s.get('ny')}" == mesh else FAIL, f"our run's settings say {s.get('nx')}x{s.get('ny')}, the spec wants {mesh}")
+
+
 def settings(card, name, base, other, may_change, must=None):
     """Nothing but `may_change` differs from the scored run."""
     a, b = base.get("settings"), other.get("settings")
@@ -121,18 +150,20 @@ def settings(card, name, base, other, may_change, must=None):
     card.p(f"  {name}: settings {'differ: ' + ', '.join(moved) if moved else 'as frozen'}")
 
 
-def solver_of(p, spec, man):
+def solver_of(p, spec, man, part="main"):
     """Is the timed solver the tested one (ours), or OpenFOAM as shipped? Returns what is wrong."""
     # With its output off, OpenFOAM does not shorten its last step: it stops at the step nearest to 0.5 s, up to half a step before or after it (Time::run)
     past = (p.get("end_time_s") or 0) - spec["end_time_s"]
     why = [] if abs(past) <= (1e-3 * spec["end_time_s"] if p["code"] == "openfoam" else 0) else [f"ran to {p.get('end_time_s')} s, not {spec['end_time_s']}"]
     if p["code"] == "ours":
-        want, got = man.get("ours", {}).get("main", {}).get("settings"), p.get("settings")
+        want, got = man.get("ours", {}).get(part, {}).get("settings"), p.get("settings")
         frozen = man.get("frozen", {}).get("commit")
         if not frozen or p.get("commit") != frozen:
             why.append(f"commit {p.get('commit')} is not the frozen one")
         if not want or not got:
             return why + ["settings missing"]
+        if f"{got.get('nx')}x{got.get('ny')}" != p["mesh"]:
+            why.append(f"its settings say {got.get('nx')}x{got.get('ny')}, not {p['mesh']}")
         free = spec["timed_run_may_differ"] + (list(REUSE) if p["variant"] == "no-reuse" else [])
         why += [f"{k} is {got.get(k)}, the scored run has {want.get(k)}" for k in sorted(want.keys() | got.keys()) if want.get(k) != got.get(k) and k not in free]
         if p["variant"] == "no-reuse":
@@ -159,9 +190,14 @@ def point(perf, p):
     if spread > limit:
         why.append(f"spread {spread:.1f} % > {limit:g} %")
     why += [f"{k} is {c.get(k)}, need {v}" for k, v in perf["conditions"].items() if c.get(k) != v]
-    load = c.get("load_before") or [1e9]
-    if max(load) >= perf["max_load_before"]:
+    load, hot = c.get("load_before") or [], c.get("throttled_ms") or []
+    if len(load) != len(s) or len(hot) != len(s):
+        why.append(f"{len(s)} runs, but {len(load)} values of the load before them and {len(hot)} of the throttling")
+    if load and max(load) >= perf["max_load_before"]:
         why.append(f"load {max(load):g} before a run")
+    for x, h in zip(s, hot):                                 # None: the machine does not say
+        if h is not None and h / 1000 > perf["max_throttled_share"] * x:
+            why.append(f"the processor throttled for {h / 10 / x:.2f} % of a run, limit {100 * perf['max_throttled_share']:g} %")
     return med, spread, why
 
 
@@ -169,31 +205,33 @@ def performance(card, spec, man, data, keeps, ranks=None):
     variant = man["variant"]
     perf, v = spec["performance"], spec["variants"][variant]
     card.p(f"  machine {data.get('machine', '?')}")
-    best = {}
-    for code, kind, gated in [("openfoam", v["baseline"], True), ("ours", "headline", True), ("ours", "no-reuse", keeps)]:
+    best, big, small = {}, v["headline_mesh"], v["tutorial_mesh"]
+    wanted = [("openfoam", v["baseline"], big, True), ("ours", "headline", big, True), ("ours", "no-reuse", big, keeps), ("openfoam", v["baseline"], small, True), ("ours", "headline", small, True)]
+    for code, kind, mesh, gated in wanted:
         for n in ranks or perf["ranks"]:
-            pts = [p for p in data["points"] if (p["code"], p["variant"], p["mesh"], p["ranks"]) == (code, kind, v["headline_mesh"], n)]
+            pts = [p for p in data["points"] if (p["code"], p["variant"], p["mesh"], p["ranks"]) == (code, kind, mesh, n)]
+            label = f"{code} {kind} on {mesh}, {n} ranks"
             if not pts:
                 if gated:
-                    card.gate("performance", INC, f"{code} {kind} on {n} ranks is not measured")
+                    card.gate("performance", INC, f"{label}: not measured")
                 continue
             for r in pts[0].get("discarded", []):
-                card.p(f"    {code:9s} {kind:14s} {n} ranks: does not count: {r['seconds']:.2f} s, started {r['started']}: {r['why']}")
+                card.p(f"    {code:9s} {kind:14s} {mesh:7s} {n} ranks: does not count: {r['seconds']:.2f} s, started {r['started']}: {r['why']}")
             if not pts[0]["seconds"]:
-                card.gate("performance", INC, f"{code} {kind} on {n} ranks: no run counts")
+                card.gate("performance", INC, f"{label}: no run counts")
                 continue
             med, spread, why = point(perf, pts[0])
-            why += solver_of(pts[0], spec, man)
+            why += solver_of(pts[0], spec, man, "main" if mesh == big else "tutorial-mesh")
             if len(pts) > 1:
                 why.append(f"{len(pts)} points for the same case: put every repeat in one")
-            card.gate("performance", FAIL if why else PASS, f"{code} {kind} on {n} ranks: " + "; ".join(why))
-            card.p(f"    {code:9s} {kind:14s} {n} ranks: median {med:10.2f} s, spread {spread:4.1f} %, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
+            card.gate("performance", FAIL if why else PASS, f"{label}: " + "; ".join(why))
+            card.p(f"    {code:9s} {kind:14s} {mesh:7s} {n} ranks: median {med:10.2f} s, spread {spread:4.1f} %, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
             hot = pts[0].get("conditions", {}).get("throttled_ms") or [None] * len(pts[0]["seconds"])
             card.p("      " + ", ".join(f"{x:.2f} s ({'throttling not known' if h is None else f'throttled {h} ms'})" for x, h in zip(pts[0]["seconds"], hot)))
-            if med < best.get((code, kind), (1e99, 0))[0]:
-                best[code, kind] = (med, n)
+            if med < best.get((code, kind, mesh), (1e99, 0))[0]:
+                best[code, kind, mesh] = (med, n)
     for p in data["points"]:
-        if p["variant"] not in (v["baseline"], "headline", "no-reuse") or p["mesh"] != v["headline_mesh"]:
+        if (p["code"], p["variant"], p["mesh"]) not in [w[:3] for w in wanted]:
             n = len(p["seconds"])
             card.p(f"    {p['code']:9s} {p['variant']:14s} {p['ranks']} ranks: " + (f"{'median' if n > 1 else 'single run'} {statistics.median(p['seconds']):10.2f} s" if n else "no run counts") + f" on {p['mesh']}  (reported only)")
     if v["baseline"] == "tutorial-tdac":
@@ -212,18 +250,36 @@ def score(spec, man, base):
         if not acc.get(part) or (part == "finer" and not acc.get("main")):
             card.p("  missing"); card.gate(part, INC, "no accuracy.json"); continue
         accuracy(card, spec, variant, acc[part], part, mesh, acc["main"] if part == "finer" else None)
+        on_mesh(card, part, ours.get(part, {}), mesh)
+        if part == "finer":
+            same_reference(card, spec, part, acc[part], acc["main"])
+    small, part = v["tutorial_mesh"], "tutorial-mesh"
+    card.p(f"\n== Ours on the tutorial's mesh ({small}): not gated by its errors, printed with the result ==")
+    there = Card()                                             # its own card: a miss there is said next to the result and does not decide the verdict
+    if not acc.get(part) or not acc.get("main"):
+        card.p("  missing"); card.gate(part, INC, "no accuracy.json")
+    else:
+        accuracy(there, spec, variant, acc[part], part, small)
+        card.lines += there.lines; card.scored.update(there.scored)
+        on_mesh(card, part, ours.get(part, {}), small); same_reference(card, spec, part, acc[part], acc["main"])
+        card.p("  " + ("it meets the bar at every gated time" if not there.reasons else f"it does NOT meet the bar, {len(there.reasons)} entries:"))
+        card.lines += ["    " + r for r in there.reasons]
     card.p("\n  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).")
     card.p("\n== Fixed rules and mass ==")
     main = ours.get("main", {})
-    for part, may, must in (("holdout", spec["holdout_may_change"], spec["holdout_settings"]), ("finer", spec["refinement_may_change"], None)):
+    for k, x in spec["main_settings"].items():
+        card.gate("main", PASS if float((main.get("settings") or {}).get(k, "nan")) == x else FAIL, f"{k} is {(main.get('settings') or {}).get(k)}, the spec wants {x}")
+    for part, may, must in (("holdout", spec["holdout_may_change"], spec["holdout_settings"]), ("finer", spec["refinement_may_change"], None), ("tutorial-mesh", spec["refinement_may_change"], None)):
         settings(card, part, main, ours.get(part, {}), may, must)
     frozen = man.get("frozen", {})
     same = {r.get("commit") for r in ours.values()} == {frozen.get("commit")} and frozen.get("commit") and frozen.get("log")
-    card.gate("frozen", PASS if same and len(ours) == 3 else FAIL, "all three runs must use the frozen commit, named in a DECISION: log line")
+    card.gate("frozen", PASS if same and len(ours) == 4 else FAIL, "all four runs must use the frozen commit, named in a DECISION: log line")
     runs = frozen.get("runs", [])
-    for part in ("main", "holdout", "finer"):
-        n = sum(r.get("part") == part and not r.get("void") for r in runs)
-        card.gate("frozen", PASS if n == 1 else FAIL, f"{part}: {n} accuracy runs count; the first one after the freeze is the only one that may")
+    for part in ("main", "holdout", "finer", "tutorial-mesh"):
+        counts = [r.get("name") for r in runs if r.get("part") == part and not r.get("void")]
+        card.gate("frozen", PASS if len(counts) == 1 else FAIL, f"{part}: {len(counts)} accuracy runs count; the first one after the freeze is the only one that may")
+        if part in card.scored:
+            card.gate("frozen", PASS if card.scored[part] == set(counts) else FAIL, f"{part}: the errors come from {', '.join(sorted(map(str, card.scored[part])))}, the run that counts is {', '.join(map(str, counts))}")
     card.p("  every accuracy run since the freeze, in order:")
     for r in runs:
         card.p(f"    {r.get('part')}: {r.get('name')}" + (f"   void: {r['void']}" if r.get("void") else ""))
@@ -235,7 +291,9 @@ def score(spec, man, base):
     over = [e for e in spec["elements"] if e in el and not el[e] < spec["max_element_error"]]
     card.gate("elements", FAIL if over else INC if lost else PASS, f"over the limit {spec['max_element_error']}: {', '.join(over)}" if over else f"no total for {', '.join(lost)}")
     card.p(f"  largest error of an element's total, limit {spec['max_element_error']}: " + "  ".join(f"{e} {x:.1e}" for e, x in el.items()))
-    kept = {k: float(main.get("settings", {}).get(k, 0)) for k in REUSE}
+    unsaid = [k for k in REUSE if k not in (main.get("settings") or {})]
+    card.gate("keep_rate", INC if unsaid else PASS, f"the scored run's settings do not say {', '.join(unsaid)}: whether chemistry is reused is not known")
+    kept = {k: float((main.get("settings") or {}).get(k, 0)) for k in REUSE}
     keep = max(kept.values())
     if keep > 0:
         card.p("  chemistry is reused (" + ", ".join(f"{k} {x:g}" for k, x in kept.items()) + ")")
@@ -264,14 +322,21 @@ def score(spec, man, base):
         series = [performance(card, spec, man, d, keep > 0, ranks) for d in data]
         note = f"up to {max(ranks)} ranks; the lower of {len(data)} machines, because the series with {max(spec['performance']['ranks'])} ranks is incomplete"
     verdict = "CLAIMABLE" if all(s == PASS for s in card.states) else "NOT CLAIMABLE"
-    pairs = [(b["openfoam", v["baseline"]], b["ours", "headline"], b.get(("ours", "no-reuse"))) for b in series if ("openfoam", v["baseline"]) in b and ("ours", "headline") in b]
+    big, base_, us_ = v["headline_mesh"], ("openfoam", v["baseline"]), ("ours", "headline")
     card.p("\n== Result ==")
-    if pairs:
-        of, us, plain = min(pairs, key=lambda x: x[0][0] / x[1][0])
-        card.p(f"  {of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, each at its best rank count ({of[1]} and {us[1]}), on the same mesh. {verdict} [{note}]")
-        if plain:
-            card.p(f"  without reusing chemistry: {of[0] / plain[0]:.1f} times")
-        card.p("  OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
+    # the headline, and directly under it the two others that ADR-0010 section 6 asks for. Each is the lowest of the machines.
+    rows = [("HEADLINE, same mesh", (*base_, big), (*us_, big)), ("  without reusing chemistry", (*base_, big), ("ours", "no-reuse", big)),
+            ("A, against the tutorial run that sets the bar", (*base_, small), (*us_, big)), ("B, both on the tutorial's mesh", (*base_, small), (*us_, small))]
+    for title, x, y in rows:
+        both = [(b[x], b[y]) for b in series if x in b and y in b]
+        if both:
+            of, us = min(both, key=lambda p: p[0][0] / p[1][0])
+            card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped" if verdict == "CLAIMABLE" else "no speed-up is quoted")
+                   + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}. {verdict} [{note}]")
+            if title[0] == "B":
+                card.p("    ours on this mesh " + ("meets the bar" if acc.get("tutorial-mesh") and not there.reasons else f"does NOT meet the bar ({len(there.reasons)} entries, above)"))
+    if series:
+        card.p("  Each code at its best rank count. OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
     card.p(f"  {verdict}")
     for r in card.reasons:
         card.p("  - " + r)
@@ -283,22 +348,25 @@ def self_test():
     names = spec["accuracy"]["fields"]["gri"] + ["heat", "peak_T", "flame_mm"]
     times = [f"{x:g}" for x in spec["accuracy"]["reported_times_s"] + spec["accuracy"]["gated_times_s"]]
 
-    def acc(mesh, ours, of=0.02, u=1e-3):
+    def acc(mesh, ours, folder="main", of=0.02, u=1e-3):
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
         start = {"pair": ["a", "b"], "at": "0.2", "change": {q: 1e-4 for q in names}, "not_faded": []}
-        return {"times": {t: {"u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: mesh for n in runs}, "start": copy.deepcopy(start)} for t in times}}
-    good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2]}
-    keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200"}
+        return {"times": {t: {"reference": "r", "u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: "100x40" if n == "openfoam" else mesh for n in runs}, "folder": {"ours": folder},
+                              "asymmetry_K": {"r": 0.2}, "speed_change": {"r against s": 0.01}, "start": copy.deepcopy(start)} for t in times}}
+    good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2] * 5, "throttled_ms": [0, 0, None, 0, 0]}
+    keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200", "ny": "80"}
 
-    def pt(code, kind, n, s):
-        p = {"code": code, "variant": kind, "mesh": "200x80", "ranks": n, "end_time_s": 0.5, "seconds": s, "conditions": dict(good)}
-        return {**p, "commit": "c", "settings": {**keys, "px": str(n), **(dict.fromkeys(REUSE, "0") if kind == "no-reuse" else {})}} if code == "ours" else \
+    def pt(code, kind, n, s, mesh="200x80"):
+        p = {"code": code, "variant": kind, "mesh": mesh, "ranks": n, "end_time_s": 0.5, "seconds": s, "conditions": copy.deepcopy(good)}
+        return {**p, "commit": "c", "settings": {**keys, "px": str(n), **dict(zip(("nx", "ny"), mesh.split("x"))), **(dict.fromkeys(REUSE, "0") if kind == "no-reuse" else {})}} if code == "ours" else \
                {**p, "version": "v2606", "changes": ["system/blockMeshDict", "system/controlDict:writeInterval"]}
-    files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3), "f": acc("400x160", 5e-4),
-             "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "no-reuse", 100.)) for n in (1, 2, 4, 8)]}}
-    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer")]},
-           "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3, "max_element_error": dict.fromkeys("CHON", 1e-3)}, "finer": {"settings": {**keys, "nx": "400"}, "commit": "c", "max_mass_error": 5e-4},
-                    "holdout": {"settings": {**keys, "nx": "100", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
+    files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3, "holdout"), "f": acc("400x160", 5e-4, "finer"), "t": acc("100x40", 3e-3, "tutorial-mesh"),
+             "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "no-reuse", 100.)) for n in (1, 2, 4, 8)]
+                                             + [pt(c, k, n, [s / n] * 5, "100x40") for c, k, s in (("openfoam", "tutorial-tdac", 150.), ("ours", "headline", 10.)) for n in (1, 2, 4, 8)]}}
+    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f", "tutorial-mesh": "t"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer", "tutorial-mesh")]},
+           "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3, "max_element_error": dict.fromkeys("CHON", 1e-3)}, "finer": {"settings": {**keys, "nx": "400", "ny": "160"}, "commit": "c", "max_mass_error": 5e-4},
+                    "tutorial-mesh": {"settings": {**keys, "nx": "100", "ny": "40"}, "commit": "c", "max_mass_error": 1e-3},
+                    "holdout": {"settings": {**keys, "nx": "100", "ny": "40", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
 
     def run(change=lambda f, m: None, card=False):
         f, m = copy.deepcopy(files), copy.deepcopy(man)
@@ -310,7 +378,8 @@ def self_test():
 
     def field(f, t, q="CO2", part="m", **k):  # sets ours, openfoam, u of one quantity at one time
         for n, x in k.items():
-            (f[part]["times"][t]["u"] if n == "u" else f[part]["times"][t]["runs"][n])[q] = x
+            for x_ in ("m", "f", "t") if n == "u" and part == "m" else (part,):          # the three share one reference
+                (f[x_]["times"][t]["u"] if n == "u" else f[x_]["times"][t]["runs"][n])[q] = x
     def timed(f, kind="headline", **k):       # the first timed point of that variant
         p = next(p for p in f["p"]["points"] if p["variant"] == kind)
         p.update(k)
@@ -362,7 +431,7 @@ def self_test():
              ("too few repeats", lambda f, m: f["p"]["points"][0]["seconds"].pop(), False),
              ("noisy", lambda f, m: f["p"]["points"][0]["seconds"].append(1100.), False),
              ("busy machine", lambda f, m: f["p"]["points"][0]["conditions"].update(load_before=[3.0]), False),
-             ("three repeats of a long run", lambda f, m: [p.update(seconds=[5000.] * 3) for p in f["p"]["points"] if p["code"] == "openfoam"], True),
+             ("three repeats of a long run", lambda f, m: [(p.update(seconds=[5000.] * 3), p["conditions"].update(load_before=[0.2] * 3, throttled_ms=[0] * 3)) for p in f["p"]["points"] if p["code"] == "openfoam"], True),
              ("another build was timed", lambda f, m: timed(f, commit="d"), False),
              ("a looser tolerance was timed", lambda f, m: timed(f)["settings"].update(chem_rel="1e-2"), False),
              ("the point without reuse still reuses", lambda f, m: timed(f, "no-reuse")["settings"].update(keep_rate="1"), False),
@@ -386,6 +455,48 @@ def self_test():
              ("a pair with one time only, as in the hold-out", lambda f, m: [f["h"]["times"][t]["start"].update(at="0.1", not_faded=None) for t in ("0.2", "0.3", "0.5")], True),
              ("no hold-out", lambda f, m: m["accuracy"].pop("holdout"), False)]
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
+    # gaps found by apratim (O-032): each must fail, and for its own reason
+    every = lambda f, part: f[part]["times"].values()
+    gaps = [("the bar from OpenFOAM on the scored mesh", lambda f, m: f["m"]["times"]["0.1"]["mesh"].update(openfoam="200x80"), "the bar comes from OpenFOAM on 200x80"),
+            ("the finer run against a very uncertain reference", lambda f, m: [(o["runs"]["ours"].update(T=0.5), o["u"].update(T=1.)) for o in every(f, "f")], "not measured against the scored run's reference: u differ"),
+            ("the finer run against another reference", lambda f, m: [o.update(reference="q") for o in every(f, "f")], "reference differ"),
+            ("everything at 0.3 m/s", lambda f, m: [x["settings"].update(fuel_velocity="0.3", air_velocity="0.3") for x in [m["ours"][k] for k in ("main", "finer", "tutorial-mesh")] + [p for p in f["p"]["points"] if p["code"] == "ours"]], "[main] FAIL: fuel_velocity is 0.3"),
+            ("another mesh under the label of the scored one", lambda f, m: [x["settings"].update(nx="50") for x in [m["ours"]["main"]] + [p for p in f["p"]["points"] if p["code"] == "ours"]], "our run's settings say 50x80"),
+            ("a timed run on another mesh than its label", lambda f, m: timed(f)["settings"].update(ny="40"), "its settings say 200x40, not 200x80"),
+            ("the finer run on another mesh than its label", lambda f, m: m["ours"]["finer"]["settings"].update(nx="200"), "[finer] FAIL: our run's settings say 200x160"),
+            ("the settings do not say whether chemistry is reused", lambda f, m: [x["settings"].pop("keep_rate") for x in list(m["ours"].values()) + [p for p in f["p"]["points"] if p["code"] == "ours"]], "do not say keep_rate"),
+            ("a lopsided reference", lambda f, m: f["m"]["times"]["0.3"]["asymmetry_K"].update(r=50.), "over the limit 1, both agents have to look first: r 50"),
+            ("a lopsided reference of the hold-out", lambda f, m: f["h"]["times"]["0.1"]["asymmetry_K"].update(r=1.1), "[holdout] INCOMPLETE: t 0.1: reference runs, largest difference of T"),
+            ("the symmetry is not known", lambda f, m: f["m"]["times"]["0.3"].pop("asymmetry_K"), "halves [K]: not known"),
+            ("false velocities in a reference run", lambda f, m: f["h"]["times"]["0.2"].update(speed_change={"r against s": 0.051}), "over the limit 5.00%, both agents have to look first: r against s 5.10%"),
+            ("the velocities are not compared", lambda f, m: f["h"]["times"]["0.2"].pop("speed_change"), "to the finer step: not known"),
+            ("OpenFOAM throttled for 10 minutes", lambda f, m: [p["conditions"].update(throttled_ms=[600000] * 5) for p in f["p"]["points"] if p["code"] == "openfoam"], "the processor throttled for"),
+            ("the load is known for one run of five", lambda f, m: timed(f)["conditions"].update(load_before=[0.2]), "5 runs, but 1 values of the load"),
+            ("the throttling is not recorded", lambda f, m: timed(f)["conditions"].pop("throttled_ms"), "0 of the throttling"),
+            ("the errors come from another run than the one that counts", lambda f, m: [o["folder"].update(ours="main-2") for o in every(f, "m")], "main: the errors come from main-2, the run that counts is main"),
+            ("the run behind the errors is not named", lambda f, m: [o.pop("folder") for o in every(f, "h")], "holdout: the errors come from None"),
+            ("the reference moves too much after its end", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-3}, "too_large": ["T"]}), "TOO LARGE for T"),
+            ("the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("tutorial-mesh"), "[tutorial-mesh] INCOMPLETE"),
+            ("the tutorial's mesh is not timed", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["mesh"] != "100x40"]), "openfoam tutorial-tdac on 100x40, 1 ranks: not measured"),
+            ("the tutorial's mesh against another reference", lambda f, m: [o["u"].update(T=0.) for o in every(f, "t")], "[tutorial-mesh] FAIL: t 0.1: not measured against")]
+    for n, change, reason in gaps:
+        c = run(change, card=True)
+        if not any(reason in x for x in c.reasons):
+            bad.append(f"{n}: {c.reasons}")
+    fine = [("the reference's state serves for 0.5 s, little change since", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-5}, "too_large": []})),
+            ("throttled for less than 0.1 % of a run", lambda f, m: timed(f)["conditions"].update(throttled_ms=[49, 0, 0, 0, 0])),
+            ("asymmetry and velocities at an ungated time", lambda f, m: f["m"]["times"]["0.05"].update(asymmetry_K={"r": 9.}, speed_change={"r against s": 1.}))]
+    bad += [f"{n}: {run(change, card=True).reasons}" for n, change in fine if run(change) != "CLAIMABLE"]
+    cases += gaps + fine
+    says = lambda c: [l.strip() for l in c.lines[[i for i, l in enumerate(c.lines) if "== Result ==" in l][0]:]]
+    ok, miss, slow = run(card=True), run(lambda f, m: [o["runs"]["ours"].update(T=0.011) for o in every(f, "t")], card=True), run(lambda f, m: field(f, "0.3", ours=0.5), card=True)
+    results = [("the headline, A and B stand together", [x.split(" times")[0] for x in says(ok) if " times faster" in x],
+                ["HEADLINE, same mesh: 20.0", "without reusing chemistry: 10.0", "A, against the tutorial run that sets the bar: 3.0", "B, both on the tutorial's mesh: 15.0"]),
+               ("B says that ours meets the bar", "ours on this mesh meets the bar" in says(ok), True),
+               ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (4 entries, above)" in says(miss), miss.reasons), (True, [])),
+               ("without CLAIMABLE no factor is printed, the times are", (any("times faster" in x for x in slow.lines), sum("no speed-up is quoted" in x for x in slow.lines)), (False, 4))]
+    bad += [f"{n}: {got}" for n, got, right in results if got != right]
+    cases += results
     steps = [("the change falls with the step", ([4e-4, 2e-4], 6e-4), (2e-4, True)), ("it grows", ([8e-4, 1.2e-3], 2e-3), (2e-3, False)),
              ("it turns back", ([1e-4, 3e-4], 2e-4), (3e-4, False)), ("it falls, then stays", ([4e-4, 2e-4, 2e-4], 8e-4), (8e-4, False)), ("two runs only", ([3e-4], 3e-4), (3e-4, True))]
     bad += [n for n, given, right in steps if step_part(*given) != right]
@@ -393,7 +504,7 @@ def self_test():
     fades = [("the start got smaller", (1e-3, 2e-3, 2.5e-3), []), ("it grew, but is tiny", (2e-4, 1e-4, 2.5e-3), []), ("it grew", (3e-4, 1e-4, 2.5e-3), ["T"]), ("it stayed", (3e-4, 3e-4, 2.5e-3), ["T"])]
     bad += [n for n, given, right in fades if not_faded(*({"T": x} for x in given)) != right]
     cases += fades
-    said = [l for l in run(fallback, card=True).lines if "times faster" in l]
+    said = [l for l in run(fallback, card=True).lines if "times faster" in l and "HEADLINE" in l]
     void = {"seconds": 41.5, "started": "2026-12-31T10:00Z", "why": "others used 0.30 threads on package 0 (limit 0.2)"}
     out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)
     heat = run(lambda f, m: timed(f)["conditions"].update(throttled_ms=[0, 3, 0, 0, 0]), card=True)
@@ -403,7 +514,7 @@ def self_test():
              ("tuned and plain runs are printed, a single one is marked, and none of them counts", ([l.split("ranks: ")[1].split(" on ")[0].split() for l in more.lines if "(reported only)" in l], more.reasons),
               ([["single", "run", "900.00", "s"], ["no", "run", "counts"], ["median", "4.00", "s"]], [])),
              ("GRI: the scorecard says why Treact is missing", any("TDAC never reads it" in l for l in more.lines), True),
-             ("fallback: the lower speed-up is the result, and it says so", (len(said), said[0].strip().startswith("10.0 times"), "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
+             ("fallback: the lower speed-up is the result, and it says so", (len(said), ": 10.0 times" in said[0], "up to 4 ranks; the lower of 2 machines" in said[0]), (1, True, True))]
     bad += [f"{n}: {got}" for n, got, right in lower if got != right]
     cases += lower
     far = acc("200x80", 1e-3)                  # OH far off at 0.1 s
@@ -434,6 +545,42 @@ def self_test():
         write("run", A=(None, a), B=(None, [x + 0.004 for x in b]), C=(None, [1.5 * x for x in c]), AR=(None, flat), T=(None, ramp))
         write("less", A=(one, a), B=(one, b), AR=(one, flat), T=("0 0 0 1 0 0 0", ramp))
         x, y = species(Path(d) / "run", Path(d) / "ref", "0.1"), species(Path(d) / "less", Path(d) / "ref", "0.1")
+        import accuracy as tool
+        def small(run, mesh, k, speed=1.):        # one reaction, temperatures and species scaled by k(t); uniform in y except a little of the velocity
+            nx, ny = mesh
+            for t in ("0.1", "0.2", "0.3", "0.5"):
+                if k(t) is None:
+                    continue
+                d = Path(d_) / run / t
+                d.mkdir(parents=True)
+                shape = [(i + 0.5) / nx for j in range(ny) for i in range(nx)]
+                body = lambda kind, v: f"internalField nonuniform List<{kind}>\n{len(v)}\n(\n" + "\n".join(v) + "\n)\n;\n"
+                for n in ("T", "CH4", "O2", "CO2", "H2O", "Qdot"):
+                    (d / n).write_text(body("scalar", [f"{1 + k(t) * x * (1 - x):.12g}" for x in shape]))
+                (d / "U").write_text(body("vector", [f"({speed * x:.12g} {-x * x:.12g} 0)" for x in shape]))
+            (Path(d_) / run / "system").mkdir()
+            (Path(d_) / run / "system/blockMeshDict").write_text(f"({nx} {ny} 1)")
+        d_ = d + "/tool"
+        till = lambda end, f: lambda t: f(t) if float(t) <= end else None
+        small("ref", (200, 80), till(0.3, lambda t: 1.)); small("start", (200, 80), till(0.1, lambda t: 1.001))
+        small("mid", (100, 40), lambda t: 1.002 if t == "0.5" else 1.001); small("mid-half", (100, 40), lambda t: 1.002, 1.06)
+        small("mine", (100, 40), lambda t: 1.); small("of", (100, 40), lambda t: 1.1)
+        argv, sys.argv = sys.argv, ["accuracy.py", "--variant", "one-reaction", *(x for k, v in {"ref": "ref", "ref-coarser": "mid", "ref-step": "mid:mid-half", "ref-start": "start:ref@0.1", "ref-late": "mid@0.3"}.items()
+                                                                                  for x in (f"--{k}", ":".join(f"{d_}/{y}" for y in v.split(":")))), "--run", f"ours={d_}/mine", "--run", f"openfoam={d_}/of", "--out", f"{d_}/a.json"]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as said_:
+                tool.main()
+        finally:
+            sys.argv = argv
+        got = {t: json.loads((Path(d_) / "a.json").read_text())["times"][t] for t in ("0.1", "0.3", "0.5")}
+        a_, b_ = got["0.3"], got["0.5"]
+    ends = [("the reference's state at 0.3 s serves for 0.5 s", (b_["reference"], b_["late"]["from"], a_.get("late")), ("ref 200x80 at 0.3 s", "0.3", None)),
+            ("its uncertainty is the one at 0.3 s plus the whole change since", [q for q in b_["u"] if abs(b_["u"][q] - a_["u"][q] - b_["late"]["change"][q]) > 1e-15 or q == "T" and not b_["late"]["change"][q] > 0], []),
+            ("a change above a tenth of the limit is named", (b_["late"]["too_large"], "TOO LARGE" in said_.getvalue()), (["CH4", "CO2", "H2O", "O2", "T", "peak_T"], True)),
+            ("a velocity 6 % off is seen", (round(b_["speed_change"]["mid against mid-half"], 3), got["0.1"]["speed_change"]["start against ref"]), (0.057, 0.0)),
+            ("the folder of each run is kept", a_["folder"], {"ours": "mine", "openfoam": "of"})]
+    bad += [f"{n}: {got_}" for n, got_, right in ends if got_ != right]
+    cases += ends
     counts = [("species: errors of 2 %, 29 % and, in the inert, 1.3 % of the range", (x["over_1pct"], x["over_10pct"], x["of"], x["absent"]), (3, 1, 4, [])),
               ("species: the inert carries the others' error", round(x["errors"]["N2"], 4), 0.0133),
               ("species: two fields a run does not write are named", y["absent"], ["C", "N2"]),

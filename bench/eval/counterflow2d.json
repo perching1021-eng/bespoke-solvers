@@ -12,15 +12,18 @@
                "gri": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O", "CO", "OH"]},
     "max_uncertainty_over_cap": {"0.1": 0.5, "0.2": 0.25, "0.3": 0.25, "0.5": 0.25},
     "max_uncertainty_over_openfoam": 0.5,
+    "max_asymmetry_K": 1.0,
+    "max_speed_change": 0.05,
     "not_scored": [
       {"variant": "gri", "time_s": 0.1, "quantity": "CO", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"},
       {"variant": "gri", "time_s": 0.1, "quantity": "OH", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"}
     ]
   },
   "variants": {
-    "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160", "baseline": "tutorial"},
-    "gri": {"headline_mesh": "200x80", "finer_mesh": "400x160", "holdout_mesh": "100x40", "baseline": "tutorial-tdac"}
+    "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160", "tutorial_mesh": "100x40", "baseline": "tutorial"},
+    "gri": {"headline_mesh": "200x80", "finer_mesh": "400x160", "holdout_mesh": "100x40", "tutorial_mesh": "100x40", "baseline": "tutorial-tdac"}
   },
+  "main_settings": {"fuel_velocity": 0.1, "air_velocity": 0.1},
   "holdout_settings": {"fuel_velocity": 0.2, "air_velocity": 0.2},
   "holdout_may_change": ["fuel_velocity", "air_velocity", "nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
   "refinement_may_change": ["nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
@@ -34,6 +37,7 @@
     "min_repeats": 5, "max_spread_pct": 5.0,
     "long_run_s": 3600, "min_repeats_long": 3, "max_spread_pct_long": 3.0,
     "conditions": {"aslr_off": true, "pre_burn_s": 60, "output_off": true},
-    "max_load_before": 1.0
+    "max_load_before": 1.0,
+    "max_throttled_share": 0.001
   }
 }

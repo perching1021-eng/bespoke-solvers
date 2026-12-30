@@ -6,7 +6,7 @@
 --clone      a clean checkout of the frozen commit; the settings files are read from it
 --tutorials  OpenFOAM's tutorials/combustion/reactingFoam/laminar, for the mechanisms
 --run        VARIANT:PART. main: the scored mesh; main-no-reuse: the same with keep_rate = 0 (gri only); finer: the next finer mesh (refinement rule);
-             holdout, holdout-no-reuse: inlets at 0.2 m/s, on the hold-out's mesh. Meshes come from bench/eval/counterflow2d.json
+             tutorial-mesh: 0.1 m/s on the mesh of OpenFOAM's tutorial (printed next to the headline); holdout, holdout-no-reuse: inlets at 0.2 m/s, on the hold-out's mesh. Meshes come from bench/eval/counterflow2d.json
 --spec       the evaluation's file, if it is not bench/eval/counterflow2d.json of this checkout
 --trial      for testing this script: the scored mesh is halved and the finer one quartered, so no scored mesh is touched; the results are marked as a trial, and
              no hold-out is possible
@@ -21,7 +21,8 @@ import argparse, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = {"main": ("headline_mesh", False), "main-no-reuse": ("headline_mesh", True), "finer": ("finer_mesh", False), "holdout": ("holdout_mesh", False), "holdout-no-reuse": ("holdout_mesh", True)}
+PARTS = {"main": ("headline_mesh", False), "main-no-reuse": ("headline_mesh", True), "finer": ("finer_mesh", False), "holdout": ("holdout_mesh", False), "holdout-no-reuse": ("holdout_mesh", True),
+         "tutorial-mesh": ("tutorial_mesh", False)}
 
 
 def fail(text):
@@ -65,7 +66,7 @@ def manifest(runs, variant, log):
     if len({r["part"] for r in good}) != len(good) or len({r["commit"] for r in good}) != 1:
         fail("a part has two runs that count, or the runs are of different commits")
     return {"variant": variant, "accuracy": {}, "perf": None,
-            "ours": {r["part"]: {k: r[k] for k in ("settings", "commit", "max_mass_error", "max_element_error")} for r in good if r["part"] in ("main", "holdout", "finer")},
+            "ours": {r["part"]: {k: r[k] for k in ("settings", "commit", "max_mass_error", "max_element_error")} for r in good if r["part"] in ("main", "holdout", "finer", "tutorial-mesh")},
             "frozen": {"commit": good[0]["commit"], "log": log, "runs": [{k: r[k] for k in ("part", "name", "void", "again") if k in r} for r in sorted(runs, key=lambda r: r["started"])]}}
 
 
@@ -80,13 +81,14 @@ END steps 99 ranks 4 (4 x 1) wall 41.5 s; slowest rank: chemistry 24.7; per step
     got = read_log(log)
     want = {"settings": {"nx": "200", "keep_rate": "1", "out": "~/x"}, "commit": "abc", "max_mass_error": 1.7e-3, "end_time_s": 0.5, "wall_s_not_a_timing": 41.5, "max_element_error": {"C": 2.09e-4, "N": 1.74e-3}}
     spec = json.loads((ROOT / "bench/eval/counterflow2d.json").read_text()) if (ROOT / "bench/eval/counterflow2d.json").exists() else {
-        "variants": {"gri": {"headline_mesh": "200x80", "finer_mesh": "400x160", "holdout_mesh": "100x40"}, "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160"}},
+        "variants": {"gri": {"headline_mesh": "200x80", "finer_mesh": "400x160", "holdout_mesh": "100x40", "tutorial_mesh": "100x40"}, "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160", "tutorial_mesh": "100x40"}},
         "holdout_settings": {"fuel_velocity": 0.2, "air_velocity": 0.2}}
     a = argparse.Namespace(trial=False, clone=Path("/c"), tutorials=Path("/t"), cpus=["1", "2"], binary=Path("/b"), elements=1)
     main, plain, hold, one = (command(a, spec, v, p, "o") for v, p in (("gri", "main"), ("gri", "main-no-reuse"), ("gri", "holdout"), ("one-reaction", "finer")))
+    small = command(a, spec, "one-reaction", "tutorial-mesh", "o")
     a.trial = True
     cases = [("the log is read", got, want), ("a log without its end is no result", read_log(log[:200]), None),
-             ("the scored mesh", [x for x in main if x[:2] in ("nx", "ny")], ["nx=200", "ny=80"]), ("only the plain run has keep_rate = 0", ("keep_rate=0" in main, "keep_rate=0" in plain), (False, True)),
+             ("the scored mesh", [x for x in main if x[:2] in ("nx", "ny")], ["nx=200", "ny=80"]), ("the tutorial's mesh", [x for x in small if x[:2] in ("nx", "ny") or "velocity" in x], ["nx=100", "ny=40"]), ("only the plain run has keep_rate = 0", ("keep_rate=0" in main, "keep_rate=0" in plain), (False, True)),
              ("the hold-out's inlets", [x for x in hold if "velocity" in x], ["fuel_velocity=0.2", "air_velocity=0.2"]), ("only the hold-out has them", any("velocity" in x for x in main + plain + one), False),
              ("one reaction does not read gri.ini", (any("gri.ini" in x for x in one), any("gri.ini" in x for x in main)), (False, True)),
              ("a trial touches no scored mesh", [[x for x in command(a, spec, "gri", p, "o") if x[:2] in ("nx", "ny")] for p in ("main", "finer")], [["nx=100", "ny=40"]] * 2)]

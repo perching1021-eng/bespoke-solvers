@@ -84,7 +84,7 @@ balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the 
 | largest $u$ as a share of its limit, same times | **151 %** (flame position; the others at most 60 %), 46 %, 47 %, 45 % | 95 % (OH and CO, not scored, are above 100 %), 79 %, 59 %, _open_ |
 | records | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s` |
 
-The flame position of one reaction at 0.1 s is INCOMPLETE by its $u$ and missed by our own error as well: a better reference would not turn it into a pass.
+The flame position of one reaction at 0.1 s is INCOMPLETE because of its $u$; it is not a miss. Our own error (0.01346 mm) uses 98 % of the bar (0.01377 mm, OpenFOAM's error), so no reference within reach would help.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it (one run, and one with `Treact`, see below).
@@ -100,12 +100,20 @@ The flame position of one reaction at 0.1 s is INCOMPLETE by its $u$ and missed 
 **5. Sizes** are finer meshes of the same flame: 100x40, 200x80, 400x160. Copies of the flame would only repeat the same work. Accuracy is gated at each size that is scored, against the same reference.
 - One reaction: headline 400x160. The tutorial mesh takes OpenFOAM 21 s on one core and is too small to say anything about parallel runs.
 - GRI: headline 200x80. That is about 8 times the tutorial's 6062 s on one core, so roughly 13 core-hours per run with plain GRI and a third of that with TDAC. Plain GRI may be a single run, marked as such; the headline (TDAC) is repeated.
-- **The headline has both codes on the same mesh.** If our solver meets the bar on a coarser mesh, that equal-accuracy number is reported next to the headline and never replaces it.
+- **The headline has both codes on the same mesh.** Two more results stand next to it, in the same table and in every sentence that quotes it (orch, 2026-12-30, 17:45 UTC, after a check of these rules by `apratim`, before any timed run):
+  - **A, the strict number:** the baseline on its own mesh, 100x40, against our solver on the headline mesh. The bar of section 3 is the error of exactly this run of OpenFOAM, so A compares the time of the run that sets the bar with the time of the run that meets it.
+    On the headline mesh OpenFOAM pays for a finer mesh without a smaller time-step error.
+  - **B, both codes on 100x40,** with our error there against the same reference. If our solver misses the bar on that mesh, B says so.
+  - Both are timed by the rules of sections 6 and 7, with full repeats. One reaction gets the same two (100x40 against ours on 400x160). A factor is printed only if the verdict is CLAIMABLE; otherwise the scorecard prints the times and says that no speed-up is quoted.
+  - Neither replaces the headline, and neither can turn a failed gate into a pass. If one of them is not measured, or our accuracy run on 100x40 is missing, the scorecard is INCOMPLETE.
+  - *The accuracy run on 100x40* at 0.1 m/s is made once with the frozen solver, and the first run counts. It is not blind: before the freeze our solver ran well over a hundred times on this mesh, in development and to try out the scripts.
+    With the frozen commit there was one start test of a single step (1e-5 s, one reaction).
 
 **6. Ranks.** Both codes at 1, 2, 4 and 8 ranks on the same machine, each at its best. Strong and weak scaling are measured on one node; larger counts are PROJECTED (ADR-0007 D), including the chemistry's load imbalance and the all-to-alls of our pressure solve.
 The headline comes from the one machine that has all four rank counts. If that machine's series ends INCOMPLETE, the result is the lower of the speed-ups on the two machines that are limited to 4 ranks, and it is stated as "up to 4 ranks" (orch, 2026-12-29, before any timing).
 
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
+Every run that counts has one value of the load before it and one of the time the processor throttled. A missing value, or more than 0.1 % of the run throttled, is a FAIL. If the machine does not report throttling, the scorecard prints "throttling not known" next to the run.
 
 **8. Guards against tuning to one flame.**
 - *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`) and scheme are the same at every size and in the hold-out.
@@ -136,8 +144,23 @@ The headline comes from the one machine that has all four rank counts. If that m
 - *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one. The totals of C, H, O and N, each against its boundary fluxes, stay below 0.2 % of the mass of the gas at every step on the
   scored mesh. The accuracy run measures them (`elements = 1`); the timed run need not, because measuring changes no result.
 
+**9. What the scorer checks about its own input** (2026-12-30, before the first scorecard, from `apratim`'s check O-032, in which the scorer had accepted 17 of 19 doctored inputs). None of these makes passing easier.
+
+| check | if not met |
+|---|---|
+| the bar comes from OpenFOAM on the tutorial mesh | FAIL |
+| the finer run and the run on 100x40 are measured against the same reference, with the same $u$, as the scored run | FAIL |
+| inlet speeds, and the mesh in every run's settings, are those of the spec and of the run's label | FAIL |
+| the errors come from the run that counts, by name, in the list of runs since the freeze | FAIL |
+| the scored run's settings say whether chemistry is reused (`keep_rate`) | INCOMPLETE |
+| asymmetry at most 1 K, largest velocities within 5 % of the partner run, at every gated time | INCOMPLETE |
+| the change from 0.3 to 0.5 s, where the state at 0.3 s serves for 0.5 s, is in $u$ and at most a tenth of its limit | INCOMPLETE |
+| one value of the load and one of the throttling for every timed run that counts (section 7) | FAIL |
+
+Each has a test in `bench/score_counterflow2d.py --self-test` that breaks a good input in this one way.
+
 ## Consequences
-- The headline speed-up is against OpenFOAM at a larger error than ours. That is stated wherever it is quoted.
+- The headline speed-up is against OpenFOAM at a larger error than ours. That is stated wherever it is quoted, together with A and B (section 5).
 - We need a reference for four flames: both variants, each with its hold-out.
 - `bench/score.py` is written for the channel. This case has its own spec file, `bench/eval/counterflow2d.json`, and scorer, `bench/score_counterflow2d.py`, which prints CLAIMABLE only if every gate passes. It also checks that the timed solver is
   the frozen one with the scored settings, and that OpenFOAM's dictionaries are as shipped apart from mesh, decomposition and output.
