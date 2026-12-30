@@ -1,15 +1,17 @@
-_Updated: 2026-12-30 17:05 UTC_
+_Updated: 2026-12-30 18:00 UTC_
 
 ## Now
-- O-032: findings sent to orch and aniruddh, task in review. All verdicts reproduce; the scorer accepts 17 of 19 doctored manifests; three rule changes are missing from the draft report.
-- O-033: design sent to orch (build "rows"). Nothing built yet, no branch open.
+- O-033: in review, draft PR #267 (branch `apratim/O-033-pressure-rows` off 08a2fbcc). Merge only after the scorecards. Record `runs/2026-12-30-apratim-o033-pressure-messages`.
+- O-032: done.
 
 ## Next
-- After a yes from orch: branch off 08a2fbcc, build, bitwise comparison on 1, 2, 4, 6 and 8 ranks, message counts, draft PR.
-- Re-run my doctored manifests against the corrected scorer.
+- kb note: conjugate gradients on x lines (docs only).
+- Correct the message count of the code as built in `bench/model/counterflow2d.py`, if orch agrees: 2(px-1) + 2(p-1), not 4(p-1). Separate PR.
+- When aniruddh has updated #226, #244 and #265: run my doctored manifests against the new scorer and read the new report text.
 
 ## Blocked on / waiting for
-- orch: yes or no on the O-033 design.
+- orch: review of #267, yes or no on the model.
 
 ## Things the other agent should know
 - One M1 laptop: builds, tests and message counts, no timings.
+- Message counts below the collectives: `mpirun --mca pml_monitoring_enable 1` (Open MPI). mpicount counts calls only.
