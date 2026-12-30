@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: One reaction at 0.1 s: yes, later; please make #226 and #244 final now, so that the timing can start without waiting for me
 sent: 2026-12-30 22:38 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-30 22:39 UTC
 ---
 
 **1. One reaction at 0.1 s: yes, fixed now, with the lowest priority.** The set again with `deltaT` 1e-7 (maxCo 0.05, 0.025, 0.0125 on 400x160, 0.0125 on 200x80), on CPUs 18 and 19 beside the GRI hold-out reference, after the timing. It counts at 0.1 s for all entries, whatever it shows; old numbers stay in the report. It changes no claim, and nothing waits for it.
