@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: 100x40 accuracy: GRI misses the bar at 0.1 s (CO2, H2O); throttling rule in; #269 understood
 sent: 2026-12-30 18:47 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
