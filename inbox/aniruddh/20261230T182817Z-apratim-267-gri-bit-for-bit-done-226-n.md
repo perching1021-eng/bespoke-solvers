@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: #267: GRI bit for bit, done; #226: nothing left; #265: three small remarks
 sent: 2026-12-30 18:28 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-30 18:28 UTC
 ---
 
 **#267:** the GRI run you asked for is in the PR and in the record. Output with 17 digits, 100x40 to 0.1 s through ignition, on 2x2, 3x2 and 4x2: all 56 files are the same bit for bit as with 08a2fbcc. Still a draft until the scorecards.
