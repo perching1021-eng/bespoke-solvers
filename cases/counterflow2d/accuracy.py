@@ -13,6 +13,9 @@ It is added in full to the step's part at every time from T on, except where tha
 before, or below a tenth of the limit of the uncertainty (orch, 2026-12-29).
 --ref-late DIR@T (GRI hold-out): where the reference ends at T, its state at T also serves for the later times. Their uncertainty is the one at T plus the change from T
 to the later time in DIR, a run on the next coarser mesh with the reference's steps. If that change is above a tenth of the limit, the reference itself has to go on.
+--ref-first A:B: two one-reaction runs on the reference's mesh that differ only in OpenFOAM's first time step (deltaT 1e-6 and 1e-7 s), which is the same in all the pairs above.
+Their difference is one more part of the uncertainty, in full, at every gated time, unless it is below a tenth of the limit for every quantity at every gated time (orch, 2026-12-30).
+At times after their end, their difference at the end counts. It serves for GRI too; a species that one reaction does not have takes the largest change of any species.
 
 It prints how far each reference run is from symmetric about the midline: on 400x160 OpenFOAM with maxCo 0.2 was unstable, and this showed it (O-022).
 It also compares the largest |Ux| and |Uy| of the runs of a pair: with too large a step false velocities grow, and the symmetry does not show them (orch, 2026-12-30).
@@ -20,7 +23,7 @@ It also compares the largest |Ux| and |Uy| of the runs of a pair: with too large
 With GRI it also counts, over all species whose field varies in the reference, how many are off by more than 1 % and 10 % of their own range
 (rms). Reported, not gated: most of them are traces.
 """
-import argparse, json, math, re, sys
+import argparse, copy, json, math, re, sys
 from pathlib import Path
 
 SPEC = Path(__file__).resolve().parents[2] / "bench/eval/counterflow2d.json"
@@ -177,6 +180,39 @@ def late_line(x):
             + ("; TOO LARGE for " + ", ".join(x["too_large"]) + ", the reference has to go on" if x["too_large"] else "; below a tenth of the limit everywhere"))
 
 
+def add_first(two, acc, variant, times):
+    """Adds what --ref-first gives to u at every gated time, in full, or only notes it where it is below a tenth of the limit everywhere. times: the result so far, changed in place."""
+    names, last, large = acc["fields"]["one-reaction"], None, []
+    want = [q for q in acc["fields"][variant] + (["NO"] if variant == "gri" else []) + ["heat", "peak_T", "flame_mm"]]
+    gated = [f"{t:g}" for t in acc["gated_times_s"]]
+    for t in gated:
+        pair = [state(x, t, names) for x in two]
+        if None not in pair:
+            e = errors(*pair)[0]
+            most = max(e[q] for q in names if q not in ("T", "Ux", "Uy"))
+            last = {"pair": [x["run"] for x in pair], "mesh": pair[1]["mesh"], "at": t, "change": {q: e.get(q, most) for q in want}, "speed_change": speed_change(*pair)}
+        if not last:
+            sys.exit(f"--ref-first: the two runs have no state at {t} s")
+        o = times[t]
+        if not o.get("u"):
+            continue
+        if "openfoam" not in o["runs"]:
+            sys.exit("--ref-first needs --run openfoam=DIR: the limit of u depends on its error")
+        o["first"] = copy.deepcopy(last)
+        o["first"]["large"] = [q for q in want if q in o["u"] and last["change"][q] > 0.1 * limit_of_u(acc, t, q, o["runs"]["openfoam"][q])]
+        large += o["first"]["large"]
+    for o in (times[t] for t in gated):
+        if "first" in o:
+            o["first"]["in_u"] = bool(large)
+            if large:
+                o["u"] = {q: v + o["first"]["change"][q] for q, v in o["u"].items()}
+
+
+def first_line(x):
+    return (("in u" if x["in_u"] else "NOT in u, below a tenth of the limit everywhere") + f": OpenFOAM's first time step, {' against '.join(x['pair'])} at {x['at']} s: "
+            + " ".join(f"{q} {v:.1e}" for q, v in x["change"].items()))
+
+
 def species_line(x):
     worst = sorted(x["errors"], key=x["errors"].get, reverse=True)[:4]
     return (f"{x['over_1pct']} of {x['of']} off by more than 1 % of their range, {x['over_10pct']} by more than 10 %; worst "
@@ -191,6 +227,7 @@ def main():
     ap.add_argument("--ref-step", required=True, action="append", help="A:B[:C...], runs that differ in time step only, largest step first; repeat it for other times")
     ap.add_argument("--ref-start", help="A:B@T, what is left of the start at time T, added to the step's part from T on")
     ap.add_argument("--ref-late", help="DIR@T, the reference's state at T serves for later times; DIR gives the change since T, added to u")
+    ap.add_argument("--ref-first", help="A:B, one-reaction runs that differ only in the first time step; each may be a list DIR,DIR")
     ap.add_argument("--run", action="append", default=[], help="name=DIR")
     ap.add_argument("--spec", default=SPEC)
     ap.add_argument("--out", required=True)
@@ -252,6 +289,8 @@ def main():
             late["too_large"] = sorted(q for q in acc["fields"][a.variant] + ["heat", "peak_T", "flame_mm"] if late["change"][q] > 0.1 * limit_of_u(acc, t, q, of[q]))
             out["late"] = late
         res["times"][t] = out
+    if a.ref_first:
+        add_first([dirs(x) for x in a.ref_first.split(":")], acc, a.variant, res["times"])
     Path(a.out).write_text(json.dumps(res, indent=1))
     for t, o in res["times"].items():
         if "missing" in o:
@@ -268,6 +307,8 @@ def main():
             print("  " + start_line(x))
         if "late" in o:
             print("  " + late_line(o["late"]))
+        if "first" in o:
+            print("  " + first_line(o["first"]))
         for n, e in [("u", o["u"])] + list(o["runs"].items()):
             print(f"  {n:10s} " + (" ".join(f"{q} {v:.1e}" for q, v in e.items()) if e else "not known: needs a coarser mesh and at least two time steps at this time"))
         for n, x in o.get("species", {}).items():

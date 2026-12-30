@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cases/counterflow2d"))
-from accuracy import asymmetry, late_line, not_faded, species, species_line, start_line, step_part
+from accuracy import asymmetry, first_line, late_line, not_faded, species, species_line, start_line, step_part
 PASS, FAIL, INC = "PASS", "FAIL", "INCOMPLETE"
 REUSE = ("keep_rate",)                        # 0: every cell integrated every step (keep_cold only acts on keep_rate)
 
@@ -93,6 +93,11 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             card.p("    " + late_line(o["late"]))
             if gated:
                 card.gate(name, INC if o["late"]["too_large"] else PASS, f"t {t}: " + late_line(o["late"]))
+        if gated:                                              # OpenFOAM's first step is the same in all pairs behind u, so it needs a pair of its own (orch, 2026-12-30)
+            x = o.get("first")
+            if x:
+                card.p("    " + first_line(x))
+            card.gate(name, PASS if x and (x["in_u"] or not x["large"]) else INC, f"t {t}: u lacks the effect of OpenFOAM's first time step")
         bad = []
         for q in want:
             e, u = runs["ours"].get(q), (o.get("u") or {}).get(q)
@@ -382,7 +387,7 @@ def self_test():
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
         start = {"pair": ["a", "b"], "at": "0.2", "change": {q: 1e-4 for q in names}, "not_faded": []}
         return {"variant": "gri", "times": {t: {"reference": "r", "u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: "100x40" if n == "openfoam" else mesh for n in runs}, "folder": {"ours": folder},
-                              "asymmetry_K": {"r": 0.2}, "speed_change": {"r against s": 0.01}, "start": copy.deepcopy(start)} for t in times}}
+                              "asymmetry_K": {"r": 0.2}, "speed_change": {"r against s": 0.01}, "start": copy.deepcopy(start), "first": {"pair": ["a", "b"], "at": t, "change": {q: 1e-4 for q in names}, "large": [], "in_u": False}} for t in times}}
     good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2] * 5, "throttled_ms": [0] * 5}
     keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200", "ny": "80"}
 
@@ -509,6 +514,8 @@ def self_test():
             ("the errors come from another run than the one that counts", lambda f, m: [o["folder"].update(ours="main-2") for o in every(f, "m")], "main: the errors come from main-2, the run that counts is main"),
             ("the run behind the errors is not named", lambda f, m: [o.pop("folder") for o in every(f, "h")], "holdout: the errors come from None"),
             ("the reference moves too much after its end", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-3}, "too_large": ["T"]}), "TOO LARGE for T"),
+            ("u without OpenFOAM's first step", lambda f, m: f["m"]["times"]["0.2"].pop("first"), "[main] INCOMPLETE: t 0.2: u lacks the effect of OpenFOAM's first time step"),
+            ("a large effect of the first step that is not in u", lambda f, m: f["h"]["times"]["0.1"]["first"].update(large=["T"]), "[holdout] INCOMPLETE: t 0.1: u lacks the effect of OpenFOAM's first time step"),
             ("an accuracy file of the other variant", lambda f, m: f["h"].update(variant="one-reaction"), "[holdout] FAIL: accuracy.json is of one-reaction"),
             ("a time that is not a number", lambda f, m: timed(f, "tutorial-tdac").update(seconds=[float("nan")] * 5), "a time is not a positive number"),
             ("a time of 0 s", lambda f, m: timed(f).update(seconds=[0.] * 5), "a time is not a positive number"),
@@ -621,10 +628,29 @@ def self_test():
             sys.argv = argv
         got = {t: json.loads((Path(d_) / "a.json").read_text())["times"][t] for t in ("0.1", "0.3", "0.5")}
         a_, b_ = got["0.3"], got["0.5"]
+        small("one", (200, 80), till(0.2, lambda t: 1.0)); small("tenth", (200, 80), till(0.2, lambda t: 1.01 if t == "0.1" else 1.00001)); small("same", (200, 80), till(0.2, lambda t: 1.00001))
+        before = (Path(d_) / "a.json").read_text()
+        with_, lim = {}, {q: tool.limit_of_u(spec["accuracy"], "0.1", q, got["0.1"]["runs"]["openfoam"][q]) for q in got["0.1"]["u"]}
+        for k in ("tenth", "same"):
+            for v in ("one-reaction", "gri"):
+                late_ = json.loads(before)["times"]
+                if v == "gri":                                # GRI has more species than the pair
+                    for o in late_.values():
+                        if o.get("u"):
+                            for part in (o["u"], *o["runs"].values()):
+                                part.update(dict.fromkeys(("CO", "OH", "NO"), 1e-2))
+                tool.add_first([[Path(d_) / "one"], [Path(d_) / k]], spec["accuracy"], v, late_)
+                with_[k, v] = late_
     ends = [("the reference's state at 0.3 s serves for 0.5 s", (b_["reference"], b_["late"]["from"], a_.get("late")), ("ref 200x80 at 0.3 s", "0.3", None)),
             ("its uncertainty is the one at 0.3 s plus the whole change since", [q for q in b_["u"] if abs(b_["u"][q] - a_["u"][q] - b_["late"]["change"][q]) > 1e-15 or q == "T" and not b_["late"]["change"][q] > 0], []),
             ("a change above a tenth of the limit is named", (b_["late"]["too_large"], "TOO LARGE" in said_.getvalue()), (["CH4", "CO2", "H2O", "O2", "T", "peak_T"], True)),
             ("a velocity 6 % off is seen", (round(b_["speed_change"]["mid against mid-half"], 3), got["0.1"]["speed_change"]["start against ref"]), (0.057, 0.0)),
+            ("a large effect of the first step is in u at every gated time, in full", [(t, q) for t in ("0.1", "0.2", "0.3", "0.5") for x, was in [(with_["tenth", "one-reaction"][t], json.loads(before)["times"][t])]
+                                                                                      for q in was["u"] if abs(x["u"][q] - was["u"][q] - x["first"]["change"][q]) > 1e-15 or not x["first"]["in_u"]], []),
+            ("after the end of the pair its last change counts", [with_["tenth", "one-reaction"][t]["first"]["at"] for t in ("0.1", "0.2", "0.3", "0.5")], ["0.1", "0.2", "0.2", "0.2"]),
+            ("what is large is named", sorted(q for q in lim if with_["tenth", "one-reaction"]["0.1"]["first"]["change"][q] > 0.1 * lim[q]), sorted(with_["tenth", "one-reaction"]["0.1"]["first"]["large"])),
+            ("a small effect is only noted", [(x["first"]["in_u"], x["first"]["large"], x["u"] == json.loads(before)["times"][t]["u"]) for t, x in with_["same", "one-reaction"].items() if "first" in x], [(False, [], True)] * 4),
+            ("a species that the pair does not have takes the largest change", (with_["tenth", "gri"]["0.1"]["first"]["change"]["OH"], with_["tenth", "gri"]["0.1"]["first"]["change"]["NO"]), (max(with_["tenth", "gri"]["0.1"]["first"]["change"][q] for q in ("CH4", "O2", "CO2", "H2O")),) * 2),
             ("the folder of each run is kept", a_["folder"], {"ours": "mine", "openfoam": "of"})]
     bad += [f"{n}: {got_}" for n, got_, right in ends if got_ != right]
     cases += ends

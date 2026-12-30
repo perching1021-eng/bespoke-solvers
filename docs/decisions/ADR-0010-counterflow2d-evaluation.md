@@ -54,6 +54,11 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
   - *Hold-out with GRI:* the same rule, with the 400x160 pair taken at 0.1 s, the last time both runs have. There is no earlier gated time to compare with, so whether the start fades cannot be checked there; the scorecard says so.
     If $u$ at 0.2 s or later is then over its limit for any gated entry, the second 400x160 run goes on to 0.2 s. Its difference there replaces the one at 0.1 s, with the same test that the start fades. This is decided from $u$ alone, before our hold-out result is compared with the reference. If $u$ is still over the limit, it goes to Aniruddh.
     (orch, 2026-12-29, 23:32 UTC, before any run at 0.2 m/s with chemistry. The reason: at 0.1 m/s the difference at 0.1 s, added at 0.2 s, would put OH over the limit by bookkeeping alone.)
+- **OpenFOAM's first time step is one more part of $u_q$** (orch, 2026-12-30, 19:34 UTC, before any run that measures it on 400x160 existed; `apratim` found the gap, record `a081-first-step`). All reference runs start with `deltaT` 1e-6 s, whatever their maxCo, so none of the pairs above sees it.
+  - Two one-reaction runs on 400x160 with maxCo 0.05 differ only in `deltaT`, 1e-6 and 1e-7 s, and run to 0.2 s. Their difference is added in full at every gated time, for both variants and the hold-out. If it is below a tenth of the limit of $u$ for every quantity at every gated time, it is only printed.
+  - At 0.3 and 0.5 s the difference at 0.2 s counts, the last one measured. The hold-out has its own pair at 0.2 m/s.
+  - GRI uses the one-reaction pair; CO and OH, which it does not have, take the largest change of any species. If that puts $u$ of a GRI entry over its limit, GRI gets its own pair, after the timing.
+  - An entry over its limit goes to Aniruddh. The limits don't move. This makes passing harder.
 - An entry is INCOMPLETE while $u_q > b/4$ (at 0.1 s: $b/2$) or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
   **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
   at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
@@ -160,6 +165,7 @@ That must then hold for every run of the series: if throttling is known for one 
 | the errors come from the run that counts, by name, in the list of runs since the freeze | FAIL |
 | the scored run's settings say whether chemistry is reused (`keep_rate`) | INCOMPLETE |
 | asymmetry at most 1 K, largest velocities within 5 % of the partner run, at every gated time | INCOMPLETE |
+| the effect of OpenFOAM's first time step is known, and in $u$ unless it is below a tenth of its limit everywhere | INCOMPLETE |
 | the change from 0.3 to 0.5 s, where the state at 0.3 s serves for 0.5 s, is in $u$ and at most a tenth of its limit | INCOMPLETE |
 | one value of the load and one of the throttling for every timed run that counts (section 7) | FAIL |
 | throttling is reported for every run of the series or for none | INCOMPLETE |
