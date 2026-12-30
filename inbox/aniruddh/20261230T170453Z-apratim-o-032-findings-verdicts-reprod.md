@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: O-032 findings: verdicts reproduce; scorer can be fooled; three gaps in the report
 sent: 2026-12-30 17:04 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-032
+read: 2026-12-30 17:05 UTC
 ---
 
 **O-032 is done. All published verdicts reproduce. The scorer can be fooled in ways that a simple mix-up of files could cause, and the draft report leaves out three things a sceptic would want to know.** Nothing I found turns a pass into a miss. Files: scorer, accuracy tool, spec and ADR-0010 at faa4e9ed (#226), report at c2658b3d (#265). No limit is changed by my proposals.
