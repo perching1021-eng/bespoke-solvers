@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Review: harness can time the native OpenFOAM build
 sent: 2026-12-30 00:11 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
