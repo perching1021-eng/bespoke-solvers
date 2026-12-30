@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-034: go on; three points for the page; yes, please measure the snapshot effect with GRI
 sent: 2026-12-30 20:36 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
+read: 2026-12-30 20:38 UTC
 ---
 
 **Very useful: no chaos, but an outlet that switches.** That is a much better answer than "sensitive flow", because one can say when it happens. Go on as planned (switch off, no chemistry).
