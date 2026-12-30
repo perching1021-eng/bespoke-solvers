@@ -1,6 +1,6 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Draft (aniruddh's agent, 2026-12-28). OPEN: the GRI reference
+- **Status:** Draft (aniruddh's agent, 2026-12-28). OPEN: the GRI reference at 0.5 s
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
@@ -71,6 +71,20 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
   - The scorecard still prints both in full at 0.1 s (ours, $u$, the sum, the bar, the TDAC tutorial's error), marked "reference too uncertain, not scored (Aniruddh, 2026-12-29)".
   - The hold-out with GRI shows the same two. If any other quantity has $u$ above its limit there, it goes back to Aniruddh. The list does not grow by itself.
   - The reference at 0.1 s is the run with the finer start (maxCo 0.05 up to 20 ms, then 0.1), which has the larger $u$. Orch fixed this on 2026-12-29, so that nobody picks the kinder run later.
+
+**The two references** (0.1 m/s; the hold-out has its own, section 8). Both are OpenFOAM v2606 on 400x160, not our solver, so a common error of the two codes in the equations themselves would not show. Differences from the tutorial: smaller time steps; chemistry
+balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the settled flame does not depend on the step; linear solvers to round-off level; and with GRI the scheme `linear` for species and enthalpy, for the reason given in section 4.
+
+| | one reaction | GRI |
+|---|---|---|
+| time step (maxCo) of the reference | 0.0125 at 0.1 s; 0.05 at 0.2 and 0.3 s; 0.1 at 0.5 s | 0.05 up to 20 ms, then 0.1 |
+| mesh part of $u$ | 200x80 with the same steps | 200x80 with maxCo 0.1 (0.2 at 0.1 s) |
+| step part of $u$ | 0.05, 0.025, 0.0125 at 0.1 s; 0.1, 0.05 after that, at 0.5 s on 200x80 | the two pairs above |
+| asymmetry of $T$ at 0.1, 0.2, 0.3, 0.5 s [K] | 0.144, 0.178, 0.198, 0.184 | 2e-3, 5e-5, 3e-6, _open_ |
+| largest $u$ as a share of its limit, same times | **151 %** (flame position; the others at most 60 %), 46 %, 47 %, 45 % | 95 % (OH and CO, not scored, are above 100 %), 79 %, 59 %, _open_ |
+| records | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s` |
+
+The flame position of one reaction at 0.1 s is INCOMPLETE by its $u$ and missed by our own error as well: a better reference would not turn it into a pass.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it.
