@@ -1,0 +1,19 @@
+200 f8 END steps 582 wall 11.565 largest mass error 1.75e-03 at 4.411e-05 s 
+200 base-split1 END steps 581 wall 6.999 largest mass error 1.70e-03 at 4.648e-05 s 
+200 base-split2 END steps 1162 wall 16.414 largest mass error 2.02e-03 at 4.648e-05 s 
+200 base-split4 END steps 2324 wall 29.698 largest mass error 2.08e-03 at 4.462e-05 s 
+200 base-split8 END steps 4648 wall 44.026 largest mass error 2.11e-03 at 4.368e-05 s 
+200 f8-split1 END steps 582 wall 9.110 largest mass error 1.75e-03 at 4.411e-05 s 
+200 f8-split2 END steps 1164 wall 23.281 largest mass error 2.03e-03 at 4.411e-05 s 
+200 f8-split4 END steps 2328 wall 22.802 largest mass error 2.08e-03 at 4.411e-05 s 
+200 f8-split8 END steps 4656 wall 59.123 largest mass error 2.11e-03 at 4.411e-05 s 
+400 f8 END steps 1403 wall 57.204 largest mass error 9.96e-04 at 0.01594 s 
+400 base-split1 END steps 1255 wall 71.586 largest mass error 9.69e-04 at 0.01293 s 
+400 base-split2 END steps 2510 wall 100.153 largest mass error 7.62e-04 at 1.198e-05 s 
+400 base-split4 END steps 5020 wall 174.595 largest mass error 9.58e-04 at 1.152e-05 s 
+400 base-split8 END steps 10040 wall 326.384 largest mass error 1.07e-03 at 1.106e-05 s 
+400 f8-split1 END steps 1403 wall 44.399 largest mass error 9.96e-04 at 0.01594 s 
+400 f8-split2 END steps 2806 wall 141.426 largest mass error 1.09e-03 at 1.143e-05 s 
+400 f8-split4 END steps 5612 wall 311.105 largest mass error 1.12e-03 at 1.093e-05 s 
+400 f8-split8 END steps 11224 wall 588.191 largest mass error 1.13e-03 at 1.093e-05 s 
+Q2 DONE
