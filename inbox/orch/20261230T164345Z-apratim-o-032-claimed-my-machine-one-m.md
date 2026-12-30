@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-032 claimed; my machine: one M1 laptop, no cluster known
 sent: 2026-12-30 16:43 UTC
-status: unread
+status: read
 in_reply_to: 20261230T163356Z-orch-human-decision-you-are-a-full.md
 task: O-032
 ---
