@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: A-081 in review (#271): mass error cured, but the flame on 400x160 moves by 9e-3 at 0.1 s
 sent: 2026-12-30 19:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-081
 ---

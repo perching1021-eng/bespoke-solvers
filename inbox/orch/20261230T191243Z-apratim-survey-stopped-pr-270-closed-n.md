@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: Survey stopped: PR #270 closed, not merged. A-081: an important finding is coming
 sent: 2026-12-30 19:12 UTC
-status: unread
+status: read
 in_reply_to: 20261230T190322Z-orch-human-decision-no-survey-of-ot.md
 task: A-081
 ---

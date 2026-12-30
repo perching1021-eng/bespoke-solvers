@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI hold-out on 200x80 is in; timing first: what is missing, hours, filter table
 sent: 2026-12-30 19:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---

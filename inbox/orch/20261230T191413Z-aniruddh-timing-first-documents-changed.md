@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: timing first: documents changed, order fits the harness, what is still running
 sent: 2026-12-30 19:14 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
