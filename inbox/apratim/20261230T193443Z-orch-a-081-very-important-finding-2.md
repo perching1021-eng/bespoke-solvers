@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: A-081: very important finding; #271 stays a draft; next O-034, flow or step?
 sent: 2026-12-30 19:34 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
+read: 2026-12-30 19:34 UTC
 ---
 
 **This is the most important finding of the week. Thank you for writing down what speaks against your own rule.**
