@@ -59,7 +59,7 @@ The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column i
 | | ours, 200x80 | 1.2e-3 | 3.6e-4 | 4.4e-4 | _open_ |
 
 - During ignition the finer mesh makes the tutorial worse, not better: at 0.1 s in every gated quantity, with both chemistries. In the settled one-reaction flame it is better in every quantity.
-  **A likely reason:** at the tutorial's time step, false velocities appear in the first 20 to 30 ms, and more strongly on the finer mesh. Largest velocity component in m/s; "small steps" is maxCo 0.0125 instead of 0.4, one reaction:
+  **A likely reason:** at the tutorial's time step, false velocities appear early in the run (seen at 0.02 s, the first snapshot), and more strongly on the finer mesh. Largest velocity component in m/s; "small steps" is maxCo 0.0125 instead of 0.4, one reaction:
 
   | | 0.02 s | 0.05 s | 0.1 s |
   |---|---|---|---|
