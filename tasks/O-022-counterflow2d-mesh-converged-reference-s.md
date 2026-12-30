@@ -7,7 +7,7 @@ phase: p2a
 module: cases/counterflow2d
 depends: [O-021]
 created: 2026-12-28 by orch
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 **Goal.** A mesh-converged reference solution, because this case has no DNS and no experiment.
@@ -29,3 +29,4 @@ updated: 2026-12-29
 - 2026-12-29 14:10 UTC aniruddh: G4-lin-co01-cont at 0.1 s: u of OH 5.9e-3 (mesh part 5.4e-3, step part from 200x80) > b/2 = 5e-3; all others inside. Goes to Aniruddh with both runs once G4-lin-co005-co01 (host6) is at 0.1 s. Old run (maxCo 0.2) is off by 2-5 % of the range at 0.1 s: not used there.
 - 2026-12-29 18:53 UTC aniruddh: host6: detached job refgo waits for the GRI reference run to reach 0.2 s, checks that it ended well, then continues it to 0.5 s (G4-lin-co005-co01-b, maxCo 0.1, 8 ranks, CPUs 10-17, nice 19)
 - 2026-12-29 22:35 UTC aniruddh: GRI reference reached 0.2 s (asymmetry 5e-5 K), continues to 0.5 s as G4-lin-co005-co01-b. Second run for the step part of u, 0.1 to 0.2 s, on host6 as G4-lin-co01-cont2 (det job ref2, CPUs 30-37); lab-2 job 661 is the same calculation and only a fallback now
+- 2026-12-30 08:13 UTC aniruddh: lab-2 job 661 (duplicate of host6 run G4-lin-co01-cont2) ended by me at 08:15 UTC. The guard had stopped its solver at 07:18 UTC when the board read 102 C; no STOP tripped. Nothing of mine is left on lab-2
