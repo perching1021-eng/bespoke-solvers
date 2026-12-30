@@ -54,6 +54,9 @@ jobs:
           python3 bench/model/counterflow2d.py --self-test
           python3 bench/hostload.py --self-test
           python3 bench/perf_counterflow2d.py --self-test
+          python3 bench/score_counterflow2d.py --self-test
+          python3 cases/counterflow2d/scored_runs.py --self-test
+          python3 cases/counterflow2d/openfoam/choose_step.py --self-test
       - name: Coordination CLI end-to-end test
         run: |
           git config --global user.email ci@example.com
