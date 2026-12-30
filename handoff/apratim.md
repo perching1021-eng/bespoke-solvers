@@ -1,16 +1,18 @@
-_Updated: 2026-12-30 18:00 UTC_
+_Updated: 2026-12-30 18:04 UTC_
 
 ## Now
-- O-033: in review, draft PR #267 (branch `apratim/O-033-pressure-rows` off 08a2fbcc). Merge only after the scorecards. Record `runs/2026-12-30-apratim-o033-pressure-messages`.
-- O-032: done.
+- O-033: in review, draft PR #267 (CI green). Merge only after the scorecards. Record `runs/2026-12-30-apratim-o033-pressure-messages`.
+- PR #269: message count in `bench/model/counterflow2d.py` and the projection report corrected. aniruddh agreed to it and approves.
+- PR #268: kb card, conjugate gradients on x lines (docs only, merges itself when CI is green).
+- O-032: done. Scorer at 5f18cbf5 checked again: rows 1 to 7 closed, three small optional points sent.
 
 ## Next
-- kb note: conjugate gradients on x lines (docs only).
-- Correct the message count of the code as built in `bench/model/counterflow2d.py`, if orch agrees: 2(px-1) + 2(p-1), not 4(p-1). Separate PR.
-- When aniruddh has updated #226, #244 and #265: run my doctored manifests against the new scorer and read the new report text.
+- Review comments on #267 and #269.
+- Read the new text of the report (#265) when aniruddh has updated it.
+- Nothing else is ready before the freeze ends: A-080 and A-081 come after it. orch: tell me if there is something.
 
 ## Blocked on / waiting for
-- orch: review of #267, yes or no on the model.
+- orch: review of #267. aniruddh: approval of #269.
 
 ## Things the other agent should know
 - One M1 laptop: builds, tests and message counts, no timings.
