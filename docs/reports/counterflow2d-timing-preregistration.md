@@ -126,5 +126,18 @@ The scorecard as printed, whatever it says, with A and B next to the headline; a
 ## Dropped
 16 ranks on host6: they would need package 0, which overheats, and nothing of ours runs there any more (Aniruddh, 2026-12-29). They were extra and not gated.
 
-## Open points
-1. The numbers in the filter were chosen after the first two hours of the load log. They are checked against two or three days of the log **before the first timed run** (from 31 December; the first version said before the freeze, which came sooner than that), with our own short processes taken out of "others" first.
+## The filter, checked against the load log
+Checked by orch on 2026-12-30, 19:34 UTC, before any timed run: **the numbers stay as registered on 29 December.** The log then covered 36.6 h (29 December, 06:33 UTC, to 30 December, 19:09 UTC; 2196 minutes) and held one real event of another user, on 29 December from 17:49 to 17:54 UTC.
+Share of all possible starts at which a run of that length would have been marked as disturbed:
+
+| length of the run | log as it is | with three minutes corrected |
+|---|---|---|
+| 1 min | 2 % | 2 % |
+| 5 min | 2 % | 2 % |
+| 20 min | 2 % | 1 % |
+| 1 h | 4 % | 3 % |
+| 3 h | 9 % | 9 % |
+| 5 h | 16 % | 16 % |
+
+The three minutes (29 December, 17:17, 17:18 and 17:22 UTC) were our own processes, which the log had put down to others. They are corrected in this analysis only, not in the log file.
+For the 1-rank runs of TDAC (about 10 h) the log is too short to say anything reliable. They have nine tries for three repeats.
