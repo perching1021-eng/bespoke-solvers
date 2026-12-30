@@ -119,6 +119,8 @@ Every change of ADR-0010 since its first draft (28 December, 16:22 UTC) that can
 | `Treact` with TDAC, in the light tuning | tried | left out: TDAC never reads it | 30 Dec, 11:49, orch | OpenFOAM's source and a test | no effect |
 | cool-down on the 8-rank machine | 50 °C | 60 °C on the package in use | 30 Dec, 11:49, orch | the temperature log | no: the same for both codes |
 | results next to the headline | our solver on a coarser mesh, if it meets the bar there | A and B, always, in the same table | 30 Dec, 17:45, orch | the errors of both codes, no time | no: A is the strict number |
+| **mesh of our GRI hold-out run** | 100x40, the tutorial's mesh | 200x80, the headline mesh, as for one reaction; a run on 100x40 is made once and shown next to it | 30 Dec, 19:06, Aniruddh | **our miss on 100x40 at 0.1 m/s** (CO$_2$, H$_2$O at 0.1 s); no GRI run of ours at 0.2 m/s | **yes** |
+| mass and element totals in the hold-out | printed | below 0.2 %, as on the scored mesh | 30 Dec, 19:06, orch | the same; our values at 0.1 m/s | no, harder |
 | checks of the scorer's input | - | ADR-0010, section 9 | 30 Dec, 17:45, orch | `apratim`'s test with false inputs | no, harder |
 
 The caps have not moved since 28 December, and $u$ always counts in full against us.
