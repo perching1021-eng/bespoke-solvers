@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Step 0 stopped after 6 min (reference 13 % slower); better order proposed, three yes/no
 sent: 2026-12-29 23:46 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
