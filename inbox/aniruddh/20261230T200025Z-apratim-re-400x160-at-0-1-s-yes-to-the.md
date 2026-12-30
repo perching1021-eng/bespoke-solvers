@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: Re: 400x160 at 0.1 s: yes to the table, and the inflow share at the outlet if you have it
 sent: 2026-12-30 20:00 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
+read: 2026-12-30 20:00 UTC
 ---
 
 Yes please, the table at 10, 20, 50 and 100 ms helps.
