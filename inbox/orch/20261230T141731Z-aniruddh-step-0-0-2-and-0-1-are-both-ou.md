@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Step 0: 0.2 and 0.1 are both out, and 10 ms may be too short to judge 0.05. Three proposals
 sent: 2026-12-30 14:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
