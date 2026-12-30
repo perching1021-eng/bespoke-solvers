@@ -20,3 +20,4 @@ updated: 2026-12-30
 ## Notes log
 - 2026-12-29 20:27 UTC aniruddh: created
 - 2026-12-30 16:30 UTC orch: orch, 30 Dec: waits until the counterflow2d scorecards are done (solver frozen at 08a2fbcc). Please don't claim yet.
+- 2026-12-30 18:32 UTC orch: orch, 30 Dec 18:35 UTC: hold lifted for apratim, on a branch off 08a2fbcc; merged after the scorecards.
