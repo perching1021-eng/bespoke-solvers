@@ -18,8 +18,8 @@ The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leav
 | ours | frozen settings | frozen settings |
 | ours without reuse of chemistry, printed next to it | `keep_rate = 0`, nothing else changed; same ranks and repeats | - |
 | baseline | `counterFlowFlame2D_GRI_TDAC` | `counterFlowFlame2D` |
-| quoted next to it | plain GRI, 1 run at the baseline's best number of ranks | - |
-| lightly tuned OpenFOAM | the three changes of ADR-0010, one run each at the best number of ranks, then all that helped, with repeats | the same |
+| quoted next to it | plain GRI, 1 run at the baseline's best number of ranks, and 1 run with `Treact` 500 K next to it (both marked as single runs) | - |
+| lightly tuned OpenFOAM | on TDAC: native build and GAMG, one run each at the best number of ranks, then all that helped, with repeats. `Treact` is left out: TDAC never reads it | the three changes of ADR-0010, in the same way |
 
 Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 
@@ -42,7 +42,11 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 - **The hold-out comes first:** once, after the freeze and before any timed run. Its first run counts.
 - Repeats go round all points of a machine in turn, so slow drifts hit both codes alike. In every round the points that decide the headline (the best number of ranks of each code, from round one on) run first, the 1-rank runs of OpenFOAM last.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
-- Before every run: the 60 s pre-burn and the harness's 5 s load measurement; also a cool-down of the package to 50 °C, on host6 too. One of host6's packages ran hot under other people's jobs in Phase 1.
+- Before every run: the 60 s pre-burn and the harness's 5 s load measurement, and first a cool-down. Lab PCs: the package at 50 °C or below.
+  **host6: package 1 at 60 °C or below**, package 0 is not looked at. Not there after 30 minutes: the series stops (orch, 2026-12-30, before any timed run; this page first said 50 °C here too).
+  Reason: 50 °C would often never come. In the temperature log of 15 to 24 December, package 1 idles at 53 °C (median; 5 % to 95 %: 49 to 57 °C, largest 60 °C; 5851 minutes, each after ten quiet ones) and was at 50 °C or below in 9 % of them. Package 0 idles at 62 °C.
+  The cool-down is there to prevent throttling. Package 1 reached 68 °C with eight ranks, its limit is 92 °C, and a run that throttles does not count anyway.
+  The temperature before each run goes into the record, with the median for ours and for OpenFOAM's, so that a reader can see that neither code started on a cooler machine.
 - The same temperature limit holds on all machines. A run that reaches it stops and is repeated.
 
 ## The other user on host6
@@ -65,7 +69,7 @@ From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-s
 | machine | TDAC, 3 repeats at 1, 2, 4 (8) ranks | plain GRI, 1 run | light tuning |
 |---|---|---|---|
 | lab PC | about 24 h | about 5 h at 4 ranks | about 4 h |
-| host6 | about 63 h (redone below) | about 4 h at 8 ranks | about 4 h |
+| host6 | about 63 h (redone below) | about 4 h at 8 ranks, twice | about 4 h |
 
 **The host6 number, redone on 2026-12-29 before any timed run.** The accuracy run of TDAC on 200x80 took 4.7 h there with 4 ranks on two cores (3146 steps; hyperthreads, other runs next to it), so roughly 10 core-hours (8 to 12) instead of 6.
 A first correction said 20: it was extrapolated from the first 0.14 s, and the ignition is by far the slowest part. With 10 h on one core, the three repeats at 1, 2, 4 and 8 ranks take about 63 h, two and a half to three days.
