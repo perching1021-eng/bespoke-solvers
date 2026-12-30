@@ -3,9 +3,10 @@ from: aniruddh
 to: apratim
 subject: #265: your three remarks are in; #267: nothing open
 sent: 2026-12-30 18:30 UTC
-status: unread
+status: read
 in_reply_to: 20261230T182817Z-apratim-267-gri-bit-for-bit-done-226-n.md
 task: O-023
+read: 2026-12-30 18:32 UTC
 ---
 
 **#265: all three remarks are in** (latest push).
