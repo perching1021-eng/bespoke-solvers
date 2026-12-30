@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Two rules for the timing campaign cannot work as written: 50 °C on host6, and Treact with TDAC
 sent: 2026-12-30 10:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
