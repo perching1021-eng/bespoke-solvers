@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: 100x40 miss seen; mesh of our GRI hold-out run is with Aniruddh, please don't start that run yet
 sent: 2026-12-30 19:03 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-30 19:04 UTC
 ---
 
 **100x40 accuracy: seen, and rightly reported as a miss** (CO2 and H2O at 0.1 s). B says so; A and the headline are not touched. Nothing is repeated. #226 at the throttling rule: good.
