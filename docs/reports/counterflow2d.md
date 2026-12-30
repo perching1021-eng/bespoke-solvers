@@ -21,7 +21,7 @@ On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mas
 | finer mesh | passes at 0.2 and 0.3 s; 0.1 s waits for the new reference (it passed against the old $u$); 0.5 s _open_ | **missed: peak $T$ at 0.1 s** |
 | mass error, scored and finer mesh | 0.170 %, 0.095 %: passes | 0.097 %, 0.132 %: **missed**, it must fall |
 | largest error of an element's total | 0.174 % (N): passes | 0.091 % (N): passes |
-| hold-out at 0.2 m/s | _open_ | _open_ |
+| hold-out at 0.2 m/s | _open_ (after the timing) | **all 40 entries pass** (first and only run) |
 | timing | _open_ | _open_ |
 | scorecard | _open_ | **NOT CLAIMABLE** |
 
@@ -50,6 +50,10 @@ The rules and the solver were left as they are, and nothing was run again.
 3. **Missed: mass on 800x320.** The first time step is 1e-6 s on every mesh. Its mass error grows as the mesh gets finer (2.2e-4 on 100x40 to 1.9e-3 on 1600x640) and is the largest of the run on 800x320. This is a weakness of our solver on fine meshes. Task A-081.
 
 From 0.2 s on, all entries pass with at most 34 % of the bar (CH$_4$ at 0.5 s).
+
+**The hold-out passes.** With both inlets at 0.2 m/s and nothing else changed, all 40 entries pass, with at most 60 % of the bar (heat release at 0.1 s). Our largest field error is 5.0e-4, the mass error 0.097 %, the largest error of an element 0.080 % (N).
+The reference and its $u$ were logged as final, with a checksum, before our run started. $u$ is mostly larger than our error, as in the main case. OpenFOAM's first time step hardly matters there: 2.0e-4 at 0.1 s, below a tenth of every limit.
+This does not make one reaction claimable. Record: `2026-12-30-aniruddh-holdout-one-reaction-08a2fbcc`.
 
 ## GRI: what is weak in the result so far
 - **At 0.1 s our error grows from 200x80 to 400x160 in 11 of the 12 quantities,** by up to 1.6 times ($U_x$); $T$ goes from 1.8e-3 to 2.6e-3. Only the heat release gets better. All of the growth is within $u$, also within $u$ without the part of the first time step, so the refinement rule holds, but it is no convergence.
