@@ -1,0 +1,129 @@
+@@DONE rc 0
+one3-main.json 0.1 s in u: OpenFOAM's first time step, T3-mp-co005 against m400-1e-7 at 0.1 s: T 3.1e-03 Ux 1.8e-03 Uy 5.4e-04 CH4 1.7e-03 O2 2.9e-03 CO2 3.6e-03 H2O 3.6e-03 heat 2.3e-04 peak_T 3.8e-04 flame_mm 1.6e-02 | large: T, Ux, Uy, CH4, O2, CO2, H2O, peak_T, flame_mm
+one3-main.json 0.2 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, O2, CO2, H2O
+one3-main.json 0.3 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, CH4, O2, CO2, H2O
+one3-main.json 0.5 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, CH4, O2, CO2, H2O
+== one3-main
+0.1 T3-mp-co00125 400x160 at 0.1 s steps ['T3-mp-co005', 'T3-mp-co0025', 'T3-mp-co00125'] asym 0.3590736700000434
+   T         ours 2.5e-03 + u 5.1e-03 = 7.7e-03  bar 1.0e-02 (OpenFOAM 3.0e-02) NOT OK
+   Ux        ours 1.4e-03 + u 2.9e-03 = 4.3e-03  bar 1.0e-02 (OpenFOAM 4.6e-02) ok
+   Uy        ours 5.3e-04 + u 1.1e-03 = 1.6e-03  bar 1.0e-02 (OpenFOAM 2.2e-02) ok
+   CH4       ours 1.2e-03 + u 3.0e-03 = 4.2e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   O2        ours 1.9e-03 + u 4.7e-03 = 6.6e-03  bar 1.0e-02 (OpenFOAM 2.9e-02) ok
+   CO2       ours 2.9e-03 + u 6.6e-03 = 9.5e-03  bar 1.0e-02 (OpenFOAM 5.6e-02) NOT OK
+   H2O       ours 2.9e-03 + u 6.6e-03 = 9.5e-03  bar 1.0e-02 (OpenFOAM 5.6e-02) NOT OK
+   heat      ours 1.9e-03 + u 9.6e-04 = 2.8e-03  bar 1.0e-02 (OpenFOAM 8.9e-02) ok
+   peak_T    ours 1.1e-03 + u 7.7e-04 = 1.8e-03  bar 5.0e-03 (OpenFOAM 6.7e-02) ok
+   flame_mm  ours 1.3e-02 + u 2.6e-02 = 4.0e-02  bar 1.4e-02 (OpenFOAM 1.4e-02) NOT OK
+0.2 T3-cont-co005 400x160 at 0.2 s steps ['T3-cont-co01', 'T3-cont-co005'] asym 0.44282503999988876
+   T         ours 2.2e-04 + u 1.2e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.1e-02) ok
+   Ux        ours 2.6e-04 + u 8.9e-04 = 1.2e-03  bar 7.9e-03 (OpenFOAM 7.9e-03) ok
+   Uy        ours 1.4e-04 + u 3.7e-04 = 5.1e-04  bar 2.2e-03 (OpenFOAM 2.2e-03) ok
+   CH4       ours 1.3e-04 + u 3.9e-04 = 5.2e-04  bar 4.7e-03 (OpenFOAM 4.7e-03) ok
+   O2        ours 1.7e-04 + u 1.4e-03 = 1.6e-03  bar 9.5e-03 (OpenFOAM 9.5e-03) ok
+   CO2       ours 2.6e-04 + u 1.6e-03 = 1.9e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   H2O       ours 2.6e-04 + u 1.6e-03 = 1.9e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   heat      ours 5.5e-04 + u 9.5e-04 = 1.5e-03  bar 6.9e-03 (OpenFOAM 6.9e-03) ok
+   peak_T    ours 1.1e-04 + u 4.9e-04 = 5.9e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 1.1e-03 + u 5.4e-03 = 6.5e-03  bar 8.7e-02 (OpenFOAM 8.7e-02) ok
+0.3 T3-cont-co005 400x160 at 0.3 s steps ['T3-cont-co01', 'T3-cont-co005'] asym 0.5164658799999415
+   T         ours 1.8e-04 + u 1.0e-03 = 1.2e-03  bar 1.0e-02 (OpenFOAM 1.0e-02) ok
+   Ux        ours 2.5e-04 + u 8.5e-04 = 1.1e-03  bar 5.5e-03 (OpenFOAM 5.5e-03) ok
+   Uy        ours 1.4e-04 + u 3.6e-04 = 4.9e-04  bar 1.5e-03 (OpenFOAM 1.5e-03) ok
+   CH4       ours 7.3e-05 + u 3.1e-04 = 3.9e-04  bar 1.6e-03 (OpenFOAM 1.6e-03) ok
+   O2        ours 2.2e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.1e-02) ok
+   CO2       ours 2.4e-04 + u 1.2e-03 = 1.5e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   H2O       ours 2.4e-04 + u 1.2e-03 = 1.5e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   heat      ours 5.2e-04 + u 1.0e-03 = 1.6e-03  bar 6.0e-03 (OpenFOAM 6.0e-03) ok
+   peak_T    ours 6.6e-05 + u 6.1e-04 = 6.8e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 7.0e-04 + u 4.8e-03 = 5.5e-03  bar 1.0e-01 (OpenFOAM 1.3e-01) ok
+0.5 T3-cont-co01 400x160 at 0.5 s steps ['T2-bal-co01', 'T2-bal-co005'] asym 0.505653779999875
+   T         ours 1.9e-04 + u 9.4e-04 = 1.1e-03  bar 1.0e-02 (OpenFOAM 1.0e-02) ok
+   Ux        ours 2.6e-04 + u 8.8e-04 = 1.1e-03  bar 5.5e-03 (OpenFOAM 5.5e-03) ok
+   Uy        ours 1.4e-04 + u 3.6e-04 = 4.9e-04  bar 1.5e-03 (OpenFOAM 1.5e-03) ok
+   CH4       ours 4.8e-05 + u 3.6e-04 = 4.1e-04  bar 1.2e-03 (OpenFOAM 1.2e-03) ok
+   O2        ours 2.4e-04 + u 1.0e-03 = 1.3e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   CO2       ours 2.4e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   H2O       ours 2.4e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   heat      ours 4.2e-04 + u 9.8e-04 = 1.4e-03  bar 6.1e-03 (OpenFOAM 6.1e-03) ok
+   peak_T    ours 7.9e-05 + u 5.9e-04 = 6.7e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 3.2e-04 + u 4.7e-03 = 5.0e-03  bar 1.0e-01 (OpenFOAM 1.4e-01) ok
+one3-finer.json 0.1 s in u: OpenFOAM's first time step, T3-mp-co005 against m400-1e-7 at 0.1 s: T 3.1e-03 Ux 1.8e-03 Uy 5.4e-04 CH4 1.7e-03 O2 2.9e-03 CO2 3.6e-03 H2O 3.6e-03 heat 2.3e-04 peak_T 3.8e-04 flame_mm 1.6e-02 | large: T, Ux, Uy, CH4, O2, CO2, H2O, peak_T, flame_mm
+one3-finer.json 0.2 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, O2, CO2, H2O
+one3-finer.json 0.3 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, CH4, O2, CO2, H2O
+one3-finer.json 0.5 s in u: OpenFOAM's first time step, T3-cont-co005 against m400c-1e-7 at 0.2 s: T 4.1e-04 Ux 2.6e-04 Uy 4.9e-05 CH4 2.3e-04 O2 3.8e-04 CO2 4.4e-04 H2O 4.4e-04 heat 7.3e-05 peak_T 2.9e-05 flame_mm 2.0e-03 | large: T, Ux, CH4, O2, CO2, H2O
+== one3-finer
+0.1 T3-mp-co00125 400x160 at 0.1 s steps ['T3-mp-co005', 'T3-mp-co0025', 'T3-mp-co00125'] asym 0.3590736700000434
+   T         ours 2.9e-03 + u 5.1e-03 = 8.0e-03  bar 1.0e-02 (OpenFOAM 3.0e-02) NOT OK
+   Ux        ours 1.5e-03 + u 2.9e-03 = 4.4e-03  bar 1.0e-02 (OpenFOAM 4.6e-02) ok
+   Uy        ours 6.2e-04 + u 1.1e-03 = 1.7e-03  bar 1.0e-02 (OpenFOAM 2.2e-02) ok
+   CH4       ours 1.4e-03 + u 3.0e-03 = 4.4e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   O2        ours 1.8e-03 + u 4.7e-03 = 6.5e-03  bar 1.0e-02 (OpenFOAM 2.9e-02) ok
+   CO2       ours 2.4e-03 + u 6.6e-03 = 9.0e-03  bar 1.0e-02 (OpenFOAM 5.6e-02) NOT OK
+   H2O       ours 2.4e-03 + u 6.6e-03 = 9.0e-03  bar 1.0e-02 (OpenFOAM 5.6e-02) NOT OK
+   heat      ours 1.6e-03 + u 9.6e-04 = 2.6e-03  bar 1.0e-02 (OpenFOAM 8.9e-02) ok
+   peak_T    ours 1.6e-03 + u 7.7e-04 = 2.3e-03  bar 5.0e-03 (OpenFOAM 6.7e-02) ok
+   flame_mm  ours 1.4e-02 + u 2.6e-02 = 4.0e-02  bar 1.4e-02 (OpenFOAM 1.4e-02) NOT OK
+0.2 T3-cont-co005 400x160 at 0.2 s steps ['T3-cont-co01', 'T3-cont-co005'] asym 0.44282503999988876
+   T         ours 2.4e-04 + u 1.2e-03 = 1.5e-03  bar 1.0e-02 (OpenFOAM 1.1e-02) ok
+   Ux        ours 2.6e-04 + u 8.9e-04 = 1.1e-03  bar 7.9e-03 (OpenFOAM 7.9e-03) ok
+   Uy        ours 1.4e-04 + u 3.7e-04 = 5.1e-04  bar 2.2e-03 (OpenFOAM 2.2e-03) ok
+   CH4       ours 1.4e-04 + u 3.9e-04 = 5.3e-04  bar 4.7e-03 (OpenFOAM 4.7e-03) ok
+   O2        ours 1.6e-04 + u 1.4e-03 = 1.6e-03  bar 9.5e-03 (OpenFOAM 9.5e-03) ok
+   CO2       ours 2.3e-04 + u 1.6e-03 = 1.8e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   H2O       ours 2.3e-04 + u 1.6e-03 = 1.8e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   heat      ours 5.1e-04 + u 9.5e-04 = 1.5e-03  bar 6.9e-03 (OpenFOAM 6.9e-03) ok
+   peak_T    ours 2.1e-04 + u 4.9e-04 = 7.0e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 6.6e-04 + u 5.4e-03 = 6.1e-03  bar 8.7e-02 (OpenFOAM 8.7e-02) ok
+0.3 T3-cont-co005 400x160 at 0.3 s steps ['T3-cont-co01', 'T3-cont-co005'] asym 0.5164658799999415
+   T         ours 1.8e-04 + u 1.0e-03 = 1.2e-03  bar 1.0e-02 (OpenFOAM 1.0e-02) ok
+   Ux        ours 2.3e-04 + u 8.5e-04 = 1.1e-03  bar 5.5e-03 (OpenFOAM 5.5e-03) ok
+   Uy        ours 1.3e-04 + u 3.6e-04 = 4.9e-04  bar 1.5e-03 (OpenFOAM 1.5e-03) ok
+   CH4       ours 7.4e-05 + u 3.1e-04 = 3.9e-04  bar 1.6e-03 (OpenFOAM 1.6e-03) ok
+   O2        ours 2.1e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.1e-02) ok
+   CO2       ours 2.2e-04 + u 1.2e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   H2O       ours 2.2e-04 + u 1.2e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   heat      ours 5.0e-04 + u 1.0e-03 = 1.5e-03  bar 6.0e-03 (OpenFOAM 6.0e-03) ok
+   peak_T    ours 1.6e-04 + u 6.1e-04 = 7.7e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 1.9e-04 + u 4.8e-03 = 5.0e-03  bar 1.0e-01 (OpenFOAM 1.3e-01) ok
+0.5 T3-cont-co01 400x160 at 0.5 s steps ['T2-bal-co01', 'T2-bal-co005'] asym 0.505653779999875
+   T         ours 1.8e-04 + u 9.4e-04 = 1.1e-03  bar 1.0e-02 (OpenFOAM 1.0e-02) ok
+   Ux        ours 2.5e-04 + u 8.8e-04 = 1.1e-03  bar 5.5e-03 (OpenFOAM 5.5e-03) ok
+   Uy        ours 1.3e-04 + u 3.6e-04 = 4.9e-04  bar 1.5e-03 (OpenFOAM 1.5e-03) ok
+   CH4       ours 4.8e-05 + u 3.6e-04 = 4.1e-04  bar 1.2e-03 (OpenFOAM 1.2e-03) ok
+   O2        ours 2.3e-04 + u 1.0e-03 = 1.3e-03  bar 1.0e-02 (OpenFOAM 1.2e-02) ok
+   CO2       ours 2.3e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   H2O       ours 2.3e-04 + u 1.1e-03 = 1.4e-03  bar 1.0e-02 (OpenFOAM 1.3e-02) ok
+   heat      ours 4.0e-04 + u 9.8e-04 = 1.4e-03  bar 6.1e-03 (OpenFOAM 6.1e-03) ok
+   peak_T    ours 1.6e-04 + u 5.9e-04 = 7.5e-04  bar 5.0e-03 (OpenFOAM 4.4e-02) ok
+   flame_mm  ours 2.1e-04 + u 4.7e-03 = 4.9e-03  bar 1.0e-01 (OpenFOAM 1.4e-01) ok
+t 0.02  reference T3-mp-co00125 400x160 at 0.02 s
+  largest difference of T between the two halves [K]: T3-mp-co00125 400x160 0.2, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+  largest velocities, change to the finer step: T3-mp-co005 against T3-mp-co0025 3.5 %, T3-mp-co0025 against T3-mp-co00125 6 %
+t 0.05  reference T3-mp-co00125 400x160 at 0.05 s
+  largest difference of T between the two halves [K]: T3-mp-co00125 400x160 0.05, P2-mp-co00125 200x80 0.2, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+  largest velocities, change to the finer step: T3-mp-co005 against T3-mp-co0025 0.64 %, T3-mp-co0025 against T3-mp-co00125 1.1 %
+t 0.1  reference T3-mp-co00125 400x160 at 0.1 s
+  largest difference of T between the two halves [K]: T3-mp-co00125 400x160 0.1, P2-mp-co00125 200x80 0.3, T3-mp-co005 400x160 0.4, T3-mp-co0025 400x160 0.2
+  largest velocities, change to the finer step: T3-mp-co005 against T3-mp-co0025 0.042 %, T3-mp-co0025 against T3-mp-co00125 0.067 %
+t 0.2  reference T3-cont-co005 400x160 at 0.2 s
+  largest difference of T between the two halves [K]: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.4, T3-cont-co01 400x160 0.2
+  largest velocities, change to the finer step: T3-cont-co01 against T3-cont-co005 0.022 %
+t 0.3  reference T3-cont-co005 400x160 at 0.3 s
+  largest difference of T between the two halves [K]: T3-cont-co005 400x160 0.2, T2-bal-co005 200x80 0.5, T3-cont-co01 400x160 0.2
+  largest velocities, change to the finer step: T3-cont-co01 against T3-cont-co005 0.0084 %
+t 0.5: no reference run has it
+t 0.02: no reference run has it
+t 0.05: no reference run has it
+t 0.1: no reference run has it
+t 0.2  reference T3-cont-co01 400x160 at 0.2 s
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.7, T2-bal-co005 200x80 0.4
+  largest velocities, change to the finer step: T2-bal-co01 against T2-bal-co005 0.098 %
+t 0.3  reference T3-cont-co01 400x160 at 0.3 s
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.4, T2-bal-co005 200x80 0.5
+  largest velocities, change to the finer step: T2-bal-co01 against T2-bal-co005 0.045 %
+t 0.5  reference T3-cont-co01 400x160 at 0.5 s
+  largest difference of T between the two halves [K]: T3-cont-co01 400x160 0.2, T2-bal-co01 200x80 0.5, T2-bal-co005 200x80 0.5
+  largest velocities, change to the finer step: T2-bal-co01 against T2-bal-co005 0.049 %
+main same numbers as before: False
+finer same numbers as before: False

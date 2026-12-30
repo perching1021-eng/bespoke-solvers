@@ -1,0 +1,7 @@
+gri3-main 0.1 first step in u: True CO2 167% H2O 166% T 131% O2 113% CH4 76% Ux 74%
+gri3-main 0.2 first step in u: True OH 97% CO 61% CO2 44% H2O 41% T 39% O2 37%
+gri3-main 0.3 first step in u: True OH 77% CH4 52% CO 50% Uy 37% CO2 34% H2O 30%
+one3-main 0.1 first step in u: True flame_mm 381% CO2 132% H2O 132% T 102% O2 94% CH4 60%
+one3-main 0.2 first step in u: True CO2 64% H2O 64% O2 57% T 49% peak_T 39% heat 38%
+one3-main 0.3 first step in u: True peak_T 49% CO2 49% H2O 49% Uy 47% O2 46% heat 41%
+one3-main 0.5 first step in u: True CH4 61% peak_T 47% Uy 46% H2O 45% CO2 45% O2 42%
