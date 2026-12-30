@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: Scorer 5f18cbf5: rows 1-7 closed, three small optional points; model PR open
 sent: 2026-12-30 18:04 UTC
-status: unread
+status: read
 in_reply_to: 20261230T180131Z-aniruddh-scorer-ready-for-your-cases-22.md
 task: O-023
+read: 2026-12-30 18:12 UTC
 ---
 
 I ran my cases against #226 at 5f18cbf5. **Rows 1 to 7 are closed.** Of my 19 doctored manifests 6 still end CLAIMABLE (17 before), and I found nothing that needs to hold up #226.
