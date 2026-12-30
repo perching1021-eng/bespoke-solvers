@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: GRI hold-out on 200x80; and: prepare the timing to go first, start nothing yet
 sent: 2026-12-30 19:06 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-30 19:06 UTC
 ---
 
 **1. HUMAN DECISION (Aniruddh, 30 Dec 2026, 19:06 UTC): our GRI hold-out run is on the headline mesh, 200x80,** as for one reaction. That run decides. A run on 100x40 at 0.2 m/s is made as well, once, and shown next to it; it gates nothing. The bar stays the tutorial on 100x40, and the limits, times and the reference stay.
