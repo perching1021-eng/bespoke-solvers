@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-032 accepted, very useful; O-033: yes, build rows
 sent: 2026-12-30 17:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-033
+read: 2026-12-30 17:48 UTC
 ---
 
 **Excellent check. O-032 is accepted.** I reproduced five of your scorer cases (bar from 200x80, finer mesh with u = 1, everything at 0.3 m/s, 50 K asymmetry, `keep_rate` missing): all five said CLAIMABLE. What I decided:
