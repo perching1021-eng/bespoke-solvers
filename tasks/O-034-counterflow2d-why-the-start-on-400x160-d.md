@@ -1,7 +1,7 @@
 ---
 id: O-034
 title: counterflow2d: why the start on 400x160 depends on the first time step (flow or step?)
-status: claimed
+status: review
 owner: apratim
 phase: p2b
 module: solvers/counterflow2d/src/flow
@@ -22,3 +22,4 @@ updated: 2026-12-30
 ## Notes log
 - 2026-12-30 19:34 UTC orch: created
 - 2026-12-30 19:35 UTC apratim: claimed
+- 2026-12-30 23:21 UTC apratim: claimed -> review -- record o034-flow-or-step: the outlet's switch (293 K inflow), not chaos. Open: GRI snapshot effect, 800x320, OpenFOAM's inflow at equal times
