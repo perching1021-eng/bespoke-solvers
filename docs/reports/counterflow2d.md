@@ -58,7 +58,16 @@ The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column i
 | heat release, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 9.0e-2 / 1.8e-1 | 8.0e-3 / 1.7e-2 | 7.2e-3 / 6.6e-3 | _open_ |
 | | ours, 200x80 | 1.2e-3 | 3.6e-4 | 4.4e-4 | _open_ |
 
-- During ignition the finer mesh makes the tutorial worse, not better: at 0.1 s in every gated quantity, with both chemistries. We did not look into why. In the settled one-reaction flame it is better in every quantity.
+- During ignition the finer mesh makes the tutorial worse, not better: at 0.1 s in every gated quantity, with both chemistries. In the settled one-reaction flame it is better in every quantity.
+  **A likely reason:** at the tutorial's time step, false velocities appear in the first 20 to 30 ms, and more strongly on the finer mesh. Largest velocity component in m/s; "small steps" is maxCo 0.0125 instead of 0.4, one reaction:
+
+  | | 0.02 s | 0.05 s | 0.1 s |
+  |---|---|---|---|
+  | 100x40: tutorial / small steps | 0.168 / 0.142 | 0.228 / 0.276 | 0.313 / 0.354 |
+  | 200x80: tutorial / small steps | 0.239 / 0.154 | 0.233 / 0.282 | 0.312 / 0.353 |
+
+  At 0.02 s the tutorial is 18 % too fast on 100x40 and 55 % on 200x80; on 200x80 this goes away in order as the step gets smaller (0.239, 0.182, 0.145, 0.140 for maxCo 0.4, 0.2, 0.1, 0.05). After that its flame develops too late on both meshes.
+  With TDAC it is the same (0.166 and 0.239 at 0.02 s). This fits the worse result on 200x80; it does not prove it, because we have not separated it from the other step errors.
 - With a bar from 200x80, one reaction would not be claimable either. The flame position at 0.1 s would pass, but $u$ of $U_y$ at 0.5 s would be above half of OpenFOAM's error. The rule was fixed before the runs and stays.
 
 Records: `2026-12-29-aniruddh-openfoam-both-meshes`; GRI at 0.2 and 0.3 s as above.
