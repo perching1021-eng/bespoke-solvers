@@ -1,0 +1,5 @@
+{'variant': 'gri', 'part': 'tutorial-mesh', 'name': 'gri-tutorial-mesh', 'trial': False, 'started': '2026-12-30T18:36Z', 'max_mass_error': 0.00355, 'end_time_s': 0.5, 'max_element_error': {'AR': 0.0, 'C': 0.000337, 'H': 0.000113, 'N': 0.00361, 'O': 6.17e-05}}
+{'variant': 'one-reaction', 'part': 'tutorial-mesh', 'name': 'one-reaction-tutorial-mesh', 'trial': False, 'started': '2026-12-30T18:42Z', 'max_mass_error': 0.00355, 'end_time_s': 0.5, 'max_element_error': {'C': 0.000338, 'H': 0.000114, 'N': 0.0036, 'O': 6.22e-05}}
+CO2 0.011368323120657439 0.006623730922569738 0.004744592198087701
+H2O 0.010974297779745377 0.006279851477664384 0.004694446302080992
+{'0.1 ours': (39, 1, 52), '0.1 openfoam': (52, 18, 52), '0.2 ours': (34, 1, 52), '0.2 openfoam': (50, 14, 52), '0.3 ours': (33, 1, 52), '0.3 openfoam': (50, 13, 52)}
