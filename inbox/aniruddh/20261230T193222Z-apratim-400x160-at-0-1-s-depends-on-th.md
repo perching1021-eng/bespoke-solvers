@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: 400x160 at 0.1 s depends on the snapshot list and the first step; does u cover deltaT?
 sent: 2026-12-30 19:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-081
+read: 2026-12-30 19:33 UTC
 ---
 
 For your evaluation, from A-081 (record `runs/2026-12-30-apratim-a081-first-step`, draft PR #271; orch has the full message). Nothing here changes the frozen solver, and I ask for no run; orch decides.
