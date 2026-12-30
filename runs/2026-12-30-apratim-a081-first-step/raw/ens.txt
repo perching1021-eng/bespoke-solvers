@@ -1,0 +1,14 @@
+D1e-6 END steps 265 largest mass error 8.03e-04 at 0.003454 s 
+D0.9e-6 END steps 269 largest mass error 7.77e-04 at 0.003395 s 
+D1.1e-6 END steps 392 largest mass error 1.22e-03 at 0.01363 s 
+D0.5e-6 END steps 476 largest mass error 1.06e-03 at 0.01519 s 
+D2e-6 END steps 244 largest mass error 1.45e-03 at 2e-06 s 
+D0.231e-6 END steps 496 largest mass error 9.31e-04 at 1.242e-05 s 
+F0.03125 END steps 618 largest mass error 1.14e-03 at 1.227e-05 s 
+F0.0625 END steps 528 largest mass error 1.08e-03 at 1.141e-05 s 
+F0.1 END steps 530 largest mass error 9.95e-04 at 1.072e-05 s 
+F0.125 END steps 496 largest mass error 9.31e-04 at 1.243e-05 s 
+F0.15 END steps 496 largest mass error 9.86e-04 at 0.01439 s 
+F0.25 END steps 411 largest mass error 9.35e-04 at 0.01238 s 
+F0.5 END steps 268 largest mass error 7.85e-04 at 0.003409 s 
+ENS DONE

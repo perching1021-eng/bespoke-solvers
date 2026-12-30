@@ -1,0 +1,12 @@
+100 D1e-6 END steps 306 wall 1.393 largest mass error 3.55e-03 at 0.0001757 s 
+100 F0.125 END steps 302 wall 1.158 largest mass error 3.00e-03 at 0.0001913 s 
+100 F0.03125 END steps 306 wall 1.224 largest mass error 3.56e-03 at 0.0001716 s 
+200 D1e-6 END steps 588 wall 5.758 largest mass error 1.70e-03 at 4.648e-05 s 
+200 F0.125 END steps 588 wall 5.296 largest mass error 1.75e-03 at 4.411e-05 s 
+200 F0.03125 END steps 603 wall 5.861 largest mass error 2.13e-03 at 4.534e-05 s 
+400 D1e-6 END steps 1162 wall 35.807 largest mass error 7.87e-04 at 0.003442 s 
+400 F0.125 END steps 1415 wall 50.936 largest mass error 9.31e-04 at 1.243e-05 s 
+400 F0.03125 END steps 1518 wall 54.042 largest mass error 1.14e-03 at 1.227e-05 s 
+800 D1e-6 END steps 2640 wall 378.859 largest mass error 1.32e-03 at 1e-06 s 
+800 F0.125 END steps 3145 wall 493.377 largest mass error 4.79e-04 at 2.985e-06 s 
+MESH DONE

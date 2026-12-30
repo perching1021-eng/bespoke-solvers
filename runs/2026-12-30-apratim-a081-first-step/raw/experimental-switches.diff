@@ -1,0 +1,70 @@
+diff -ru src/solvers/counterflow2d/src/flow/README.md exp/s/src/flow/README.md
+--- src/solvers/counterflow2d/src/flow/README.md	2026-12-31 00:59:07
++++ exp/s/src/flow/README.md	2026-12-31 00:18:20
+@@ -54,8 +54,6 @@
+ 
+ **Time step.** The smallest of: convective Courant number `courant`; 1.2 times the last step; `dt_max`; and a limit on how far $T$ may depart from a linear trend in one step (`change`, over
+ the starting temperature). The last one gives the abrupt start and ignition smaller steps without naming a time. Steps are never repeated.
+-The first step is `first` = 1/8 of the largest stable step of explicit diffusion, so it falls with $\Delta x^2$ (9.3e-7 s on 200x80). It has no earlier velocities and misses some inflow; this mass error now falls with $\Delta x$.
+-With 1e-6 s on every mesh it grew. The flame still remembers its first step for a while: against `first` = 1/32, $T$ at 0.1 s differs by 2e-3 to 4e-3 of its range on 100x40 to 400x160 (record `a081-first-step`).
+ 
+ [1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
+ 
+diff -ru src/solvers/counterflow2d/src/flow/solver.cpp exp/s/src/flow/solver.cpp
+--- src/solvers/counterflow2d/src/flow/solver.cpp	2026-12-31 00:23:04
++++ exp/s/src/flow/solver.cpp	2026-12-31 00:18:20
+@@ -1,4 +1,6 @@
+ #include "flow/solver.hpp"
++#include <cstdio>
++#include <cstdlib>
+ 
+ #include <algorithm>
+ #include <cmath>
+@@ -24,7 +26,7 @@
+   const double fields = 4;                   // that the stages of advance_scalars read or write per scalar
+   block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(float) * n_)), 1, nq_) : nq_;
+   MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
+-  h_.assign(cells, 1e-6);                    // first guess of the chemistry's own step
++  h_.assign(cells, num.dt_first);
+   steps_.assign(cells, 1);
+   for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
+   for (auto* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.f);
+@@ -92,8 +94,6 @@
+ }
+ 
+ // The convective limit, at most 20 % growth, and a limit on how much T departs from a linear trend, which sees the start and any ignition.
+-// The first step has no earlier velocities to take its mass fluxes from, so it misses the inflow that its cooling at the inlets causes. Measured in
+-// the time heat takes to cross a cell, it is the same on every mesh, and what it misses falls with the cell size.
+ double Solver::next_dt(double t_stop) {
+   double co = 0, diff = 0;
+   const double *u = w.data(), *v = u + n_, *rho = prop.data(), *mu = rho + n_, *al = mu + n_;
+@@ -106,10 +106,14 @@
+   double g[3] = {co, diff, change_};
+   MPI_Allreduce(MPI_IN_PLACE, g, 3, MPI_DOUBLE, MPI_MAX, b_.comm);
+   spectral_ = 4 * g[1] * (1 / (dx_ * dx_) + 1 / (dy_ * dy_));
+-  double dt = num_.first * 2 / spectral_;
++  double dt = num_.dt_first;
++  static const char *F = std::getenv("A081_F"), *G = std::getenv("A081_G"), *D = std::getenv("A081_DT");
++  if (F) dt = std::atof(F) * 2 / spectral_;
++  if (D) dt = std::atof(D);
++  if (steps == 0 && b_.rank == 0) std::printf("FIRST dt %.3e, explicit limit %.3e, fraction %.4f\n", dt, 2 / spectral_, dt * spectral_ / 2);
+   if (steps) {
+     const double f = std::sqrt(num_.change / std::max(g[2], 1e-30));
+-    dt = std::min({dt_old_ * std::min(1.2, std::max(0.3, f)), num_.courant / std::max(g[0], 1e-30), num_.dt_max});
++    dt = std::min({dt_old_ * std::min(G ? std::atof(G) : 1.2, std::max(0.3, f)), num_.courant / std::max(g[0], 1e-30), num_.dt_max});
+   }
+   const double left = t_stop - t;
+   const double n = std::max(1., std::ceil(left / dt - 1e-9));
+diff -ru src/solvers/counterflow2d/src/flow/solver.hpp exp/s/src/flow/solver.hpp
+--- src/solvers/counterflow2d/src/flow/solver.hpp	2026-12-31 00:23:04
++++ exp/s/src/flow/solver.hpp	2026-12-31 00:18:20
+@@ -26,8 +26,7 @@
+ };
+ 
+ struct Numerics {
+-  double courant = 0.4, dt_max = 1e-3;
+-  double first = 0.125;                      // first step, over the largest one an explicit diffusion step could take on this mesh
++  double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
+   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
+   double pressure_tol = 1e-3;
+   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never

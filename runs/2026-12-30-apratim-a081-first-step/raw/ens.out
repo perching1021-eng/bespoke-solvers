@@ -1,0 +1,39 @@
+t=0.005: rms of T against F0.03125 (smallest first step), share of the outlet faces' cells with inflow (south, north), and asymmetry of T
+   D2e-6     T 3.1e-02  against D1e-6 1.7e-02  inflow 0.17 0.17  |v|max 0.170  asym 1.6e-05 K
+   D1.1e-6   T 2.5e-02  against D1e-6 2.2e-03  inflow 0.20 0.20  |v|max 0.209  asym 1.2e-05 K
+   D1e-6     T 2.5e-02  against D1e-6 0.0e+00  inflow 0.21 0.21  |v|max 0.217  asym 1.3e-05 K
+   D0.9e-6   T 2.4e-02  against D1e-6 2.2e-03  inflow 0.22 0.22  |v|max 0.224  asym 9.8e-06 K
+   D0.5e-6   T 2.4e-02  against D1e-6 1.2e-02  inflow 0.51 0.51  |v|max 0.265  asym 6.8e-06 K
+   F0.5      T 2.5e-02  against D1e-6 1.7e-03  inflow 0.22 0.22  |v|max 0.222  asym 9.9e-06 K
+   F0.25     T 2.3e-02  against D1e-6 1.3e-02  inflow 0.63 0.63  |v|max 0.271  asym 5.6e-06 K
+   F0.15     T 7.2e-03  against D1e-6 2.0e-02  inflow 0.94 0.94  |v|max 0.298  asym 5e-06 K
+   F0.125    T 4.8e-03  against D1e-6 2.1e-02  inflow 0.95 0.95  |v|max 0.305  asym 3.9e-06 K
+   F0.1      T 4.1e-03  against D1e-6 2.2e-02  inflow 0.95 0.95  |v|max 0.312  asym 4.6e-06 K
+   F0.0625   T 1.7e-03  against D1e-6 2.4e-02  inflow 0.95 0.95  |v|max 0.322  asym 4.7e-06 K
+   F0.03125  T 0.0e+00  against D1e-6 2.5e-02  inflow 0.95 0.95  |v|max 0.331  asym 5.3e-06 K
+t=0.01: rms of T against F0.03125 (smallest first step), share of the outlet faces' cells with inflow (south, north), and asymmetry of T
+   D2e-6     T 5.0e-02  against D1e-6 1.7e-02  inflow 0.00 0.00  |v|max 0.131  asym 9.4e-06 K
+   D1.1e-6   T 2.0e-02  against D1e-6 4.9e-02  inflow 0.06 0.06  |v|max 0.140  asym 1.1e-05 K
+   D1e-6     T 5.9e-02  against D1e-6 0.0e+00  inflow 0.06 0.06  |v|max 0.146  asym 4.8e-06 K
+   D0.9e-6   T 6.0e-02  against D1e-6 2.7e-03  inflow 0.09 0.09  |v|max 0.148  asym 5.3e-06 K
+   D0.5e-6   T 1.6e-02  against D1e-6 6.7e-02  inflow 0.87 0.87  |v|max 0.141  asym 6.4e-06 K
+   F0.5      T 6.0e-02  against D1e-6 2.1e-03  inflow 0.06 0.06  |v|max 0.148  asym 1.1e-05 K
+   F0.25     T 3.6e-02  against D1e-6 2.5e-02  inflow 0.09 0.09  |v|max 0.152  asym 5.5e-06 K
+   F0.15     T 1.6e-02  against D1e-6 6.9e-02  inflow 0.62 0.62  |v|max 0.160  asym 4.4e-06 K
+   F0.125    T 9.2e-03  against D1e-6 6.6e-02  inflow 0.22 0.22  |v|max 0.162  asym 1.9e-05 K
+   F0.1      T 6.9e-03  against D1e-6 6.4e-02  inflow 0.20 0.20  |v|max 0.166  asym 1.6e-05 K
+   F0.0625   T 1.5e-02  against D1e-6 6.5e-02  inflow 0.88 0.88  |v|max 0.175  asym 5.6e-06 K
+   F0.03125  T 0.0e+00  against D1e-6 5.9e-02  inflow 0.17 0.17  |v|max 0.177  asym 1.8e-05 K
+t=0.02: rms of T against F0.03125 (smallest first step), share of the outlet faces' cells with inflow (south, north), and asymmetry of T
+   D2e-6     T 6.9e-02  against D1e-6 1.1e-02  inflow 0.00 0.00  |v|max 0.165  asym 4e-06 K
+   D1.1e-6   T 2.8e-02  against D1e-6 5.0e-02  inflow 0.00 0.00  |v|max 0.166  asym 3.8e-06 K
+   D1e-6     T 7.3e-02  against D1e-6 0.0e+00  inflow 0.00 0.00  |v|max 0.183  asym 3.1e-06 K
+   D0.9e-6   T 7.3e-02  against D1e-6 1.5e-03  inflow 0.00 0.00  |v|max 0.185  asym 3.7e-06 K
+   D0.5e-6   T 1.8e-02  against D1e-6 5.8e-02  inflow 0.00 0.00  |v|max 0.175  asym 5.5e-06 K
+   F0.5      T 7.3e-02  against D1e-6 1.1e-03  inflow 0.00 0.00  |v|max 0.184  asym 3.8e-06 K
+   F0.25     T 3.6e-02  against D1e-6 3.8e-02  inflow 0.00 0.00  |v|max 0.182  asym 3.6e-06 K
+   F0.15     T 2.3e-02  against D1e-6 5.2e-02  inflow 0.00 0.00  |v|max 0.181  asym 3.7e-06 K
+   F0.125    T 2.6e-02  against D1e-6 4.8e-02  inflow 0.00 0.00  |v|max 0.183  asym 4.1e-06 K
+   F0.1      T 2.8e-02  against D1e-6 4.7e-02  inflow 0.00 0.00  |v|max 0.185  asym 3.4e-06 K
+   F0.0625   T 2.3e-02  against D1e-6 5.1e-02  inflow 0.00 0.00  |v|max 0.185  asym 3.2e-06 K
+   F0.03125  T 0.0e+00  against D1e-6 7.3e-02  inflow 0.00 0.00  |v|max 0.182  asym 7.8e-06 K

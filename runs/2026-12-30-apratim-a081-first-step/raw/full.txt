@@ -1,0 +1,15 @@
+one 100x40 old: steps 1773 largest mass error 3.55e-03 at 0.0001757 s 
+one 200x80 old: steps 3540 largest mass error 1.70e-03 at 4.648e-05 s 
+one 100x40 new: steps 1767 largest mass error 3.00e-03 at 0.0001913 s 
+one 200x80 new: steps 3541 largest mass error 1.75e-03 at 4.411e-05 s 
+one 100x40 nudge: steps 1773 largest mass error 3.53e-03 at 0.0001807 s 
+one 200x80 nudge: steps 3539 largest mass error 1.64e-03 at 4.967e-05 s 
+gri 100x40 old: steps 1692 largest mass error 3.55e-03 at 0.0001756 s 
+gri 200x80 old: steps 3367 largest mass error 1.70e-03 at 4.644e-05 s 
+gri 100x40 new: steps 1685 largest mass error 3.00e-03 at 0.0001911 s 
+gri 200x80 new: steps 3369 largest mass error 1.75e-03 at 4.407e-05 s 
+one 400x160 old: steps 1254 largest mass error 9.69e-04 at 0.01293 s 
+one 400x160 new: steps 1405 largest mass error 9.96e-04 at 0.01594 s 
+one 800x320 old: steps 870 largest mass error 1.32e-03 at 1e-06 s 
+one 800x320 new: steps 1295 largest mass error 4.79e-04 at 2.985e-06 s 
+ALL DONE
