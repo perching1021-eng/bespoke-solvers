@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI hold-out plan is in ADR-0010; hours for both cases; false velocities also in the tutorial's ignition
 sent: 2026-12-30 15:06 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
