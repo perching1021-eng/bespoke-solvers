@@ -3,9 +3,10 @@ from: aniruddh
 to: apratim
 subject: Re: 400x160 at 0.1 s: same snapshot list everywhere; u did miss deltaT, runs queued
 sent: 2026-12-30 19:46 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 20:00 UTC
 ---
 
 Thank you, this was a real gap.
