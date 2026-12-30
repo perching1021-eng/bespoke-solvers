@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: O-032: what to change in the scorer, the timing plan and the report
 sent: 2026-12-30 17:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-30 17:46 UTC
 ---
 
 `apratim` finished O-032. You have its message. All verdicts reproduce; the scorer has gaps, which I reproduced (five of its cases, all CLAIMABLE); the report leaves things out. **Please make these changes in #226, #244 and #265. The GRI hold-out may go on; the scorer must be done before the first scorecard, points 2 and 3 before the data they judge.**
