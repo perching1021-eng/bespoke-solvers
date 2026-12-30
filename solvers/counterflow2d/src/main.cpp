@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -148,12 +149,44 @@ int main(int argc, char** argv) {
     const double t0 = MPI_Wtime();
     double output = 0;
     long stages = 0, iterations = 0;
+    // O-034: O34_DUMP file, times 1e-5 s * 1.15^n; O34_OUT file for the time steps taken
+    FILE *dump = std::getenv("O34_DUMP") ? std::fopen(block.rank == 0 ? std::getenv("O34_DUMP") : "/dev/null", "wb") : nullptr;
+    FILE *steps_out = std::getenv("O34_OUT") && block.rank == 0 ? std::fopen(std::getenv("O34_OUT"), "w") : nullptr;
+    std::vector<double> at_list;
+    if (std::getenv("O34_AT")) { std::istringstream in(std::getenv("O34_AT")); for (double x; in >> x;) at_list.push_back(x); }
+    FILE *in_out = std::getenv("O34_IN") && block.rank == 0 ? std::fopen(std::getenv("O34_IN"), "w") : nullptr;
+    const int split = std::getenv("O34_SPLIT") ? std::atoi(std::getenv("O34_SPLIT")) : 1;
+    const double grow = 1.15;
+    double next = 1e-5;
     double mass_worst = 0, mass_when = 0;
     std::vector<double> element_worst(mech.elements.size(), 0.), element_when(mech.elements.size(), 0.);
     for (const double stop : c.list("snapshots")) {
       while (s.t < stop - 1e-12) {
         const flow::Report& r = s.step(stop);
         stages += r.stages;
+        if (steps_out && block.rank == 0) std::fprintf(steps_out, "%.17g\n", r.dt);
+        if (std::getenv("O34_IN")) {                 // O-034: time, share of the south and north outlet with inflow, mean inflow velocity there
+          double in[2] = {0, 0};
+          for (int i = 0; i < block.nx; ++i) {
+            const int n = block.size();
+            if (block.south) { const double v = s.w[n + block.at(i, 0)]; if (v > 0) { in[0] += 1; in[1] += v; } }
+            if (block.north) { const double v = s.w[n + block.at(i, block.ny)]; if (v < 0) { in[0] += 1; in[1] -= v; } }
+          }
+          MPI_Allreduce(MPI_IN_PLACE, in, 2, MPI_DOUBLE, MPI_SUM, block.comm);
+          if (in_out) std::fprintf(in_out, "%.10g %.4f %.6g\n", s.t, in[0] / (2 * block.gnx), in[1] / (2 * block.gnx));
+        }
+        for (const double at : at_list)              // O-034: O34_AT, all fields at the steps just before and just after each time, without landing on it
+          if ((s.t < at && s.t + 1.25 * r.dt >= at) || (s.t >= at && s.t - r.dt < at)) { char x[32]; std::snprintf(x, sizeof x, "%.9f", s.t); write(s, block, mech, out, x); }
+        // O-034: T, u, v after the first step that reaches each time of O34_DUMP (after whole steps only, if they are split)
+        if (dump && s.steps % split == 0 && s.t >= next - 1e-12) {
+          const int n = block.size();
+          std::vector<double> x[3];
+          for (int j = 0; j < block.ny; ++j)
+            for (int i = 0; i < block.nx; ++i) { const int k = block.at(i, j); x[0].push_back(s.T[k]); x[1].push_back(0.5 * (s.w[k] + s.w[k + 1])); x[2].push_back(0.5 * (s.w[n + k] + s.w[n + k + block.row()])); }
+          if (block.rank == 0) std::fwrite(&s.t, sizeof(double), 1, dump);
+          for (auto& f : x) { f = gather(block, f); if (block.rank == 0) std::fwrite(f.data(), sizeof(double), f.size(), dump); }
+          while (next <= s.t + 1e-12) next *= grow;
+        }
         if (std::fabs(r.mass_error) > mass_worst) { mass_worst = std::fabs(r.mass_error); mass_when = s.t; }
         for (size_t e = 0; e < s.element_error.size(); ++e)
           if (std::fabs(s.element_error[e]) > std::fabs(element_worst[e])) { element_worst[e] = s.element_error[e]; element_when[e] = s.t; }
@@ -173,6 +206,9 @@ int main(int argc, char** argv) {
       if (out != "none" && c.number("save_chemistry") != 0) s.save_chemistry = out + "/" + name + "/chemistry.txt";
       output += MPI_Wtime() - a;
     }
+    if (dump) std::fclose(dump);
+    if (steps_out) std::fclose(steps_out);
+    if (in_out) std::fclose(in_out);
     if (block.rank == 0 && !s.element_error.empty()) {
       std::printf("LARGEST error of an element's total over all steps, over the mass of the gas:");
       for (size_t e = 0; e < element_worst.size(); ++e) std::printf(" %s %.2e at %.4g s;", mech.elements[e].c_str(), element_worst[e], element_when[e]);

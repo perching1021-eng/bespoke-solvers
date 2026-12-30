@@ -4,8 +4,40 @@
 #include <cmath>
 
 #include "chemistry/simd_math.hpp"
+#include <cstdio>
+#include <cstdlib>
+#include <random>
 
 namespace cf2d::flow {
+
+// O-034, test switches from the environment; never for main.
+//   O34_STEPS file of time steps to take, O34_SPLIT each of them in so many equal parts; O34_EPS relative disturbance of the start temperature:
+//   O34_FIRST first step over the largest explicit one;
+//   O34_CELL "i j" in one cell, otherwise random in all; O34_SEED; O34_NOCHEM no chemistry; O34_OWN gas coming in through an outlet has the state of its cell.
+namespace {
+struct Test {
+  std::vector<double> steps;
+  int split = 1, ci = -1, cj = -1, seed = 1;
+  double eps = 0;
+  bool nochem = false, own = false;
+  Test() {
+    auto e = [](const char* n) { return std::getenv(n); };
+    if (e("O34_SPLIT")) split = std::atoi(e("O34_SPLIT"));
+    if (e("O34_SEED")) seed = std::atoi(e("O34_SEED"));
+    if (e("O34_EPS")) eps = std::atof(e("O34_EPS"));
+    if (e("O34_CELL")) std::sscanf(e("O34_CELL"), "%d %d", &ci, &cj);
+    nochem = e("O34_NOCHEM");
+    own = e("O34_OWN");
+    if (e("O34_STEPS")) {
+      FILE* f = std::fopen(e("O34_STEPS"), "r");
+      if (!f) grid::fatal("O34_STEPS: cannot open");
+      for (double x; std::fscanf(f, "%lf", &x) == 1;) steps.push_back(x);
+      std::fclose(f);
+    }
+  }
+};
+const Test test_;
+}  // namespace
 
 Solver::Inflow Solver::inflow(const Stream& s) const {
   Inflow r;
@@ -37,6 +69,18 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   T.assign(n_, prob.t_start);
   const std::vector<double> q0 = gas.scalars(prob.outlet.mass_fraction, prob.t_start);
   for (int s = 0; s < nq_; ++s) std::fill_n(&q[size_t(s) * n_], n_, q0[s]);
+  if (test_.eps != 0) {
+    std::mt19937_64 random(test_.seed);
+    for (int j = 0; j < b.gny; ++j)
+      for (int i = 0; i < b.gnx; ++i) {
+        const double z = 2 * (random() >> 11) * 0x1p-53 - 1, d = test_.ci < 0 ? z : (i == test_.ci && j == test_.cj);
+        const int li = i - b.x0, lj = j - b.y0;
+        if (li < 0 || lj < 0 || li >= b.nx || lj >= b.ny) continue;
+        T[b.at(li, lj)] = prob.t_start * (1 + test_.eps * d);
+        const std::vector<double> x = gas.scalars(prob.outlet.mass_fraction, T[b.at(li, lj)]);
+        for (int s = 0; s < nq_; ++s) q[size_t(s) * n_ + b.at(li, lj)] = x[s];
+      }
+  }
   for (int j = -1; j <= b.ny; ++j) {
     if (b.west) w[b.at(0, j)] = prob.fuel.velocity;
     if (b.east) w[b.at(b.nx, j)] = -prob.air.velocity;
@@ -105,9 +149,14 @@ double Solver::next_dt(double t_stop) {
   MPI_Allreduce(MPI_IN_PLACE, g, 3, MPI_DOUBLE, MPI_MAX, b_.comm);
   spectral_ = 4 * g[1] * (1 / (dx_ * dx_) + 1 / (dy_ * dy_));
   double dt = num_.dt_first;
+  if (const char* f = std::getenv("O34_FIRST")) dt = std::atof(f) * 2 / spectral_;   // the first step over the largest explicit one
   if (steps) {
     const double f = std::sqrt(num_.change / std::max(g[2], 1e-30));
     dt = std::min({dt_old_ * std::min(1.2, std::max(0.3, f)), num_.courant / std::max(g[0], 1e-30), num_.dt_max});
+  }
+  if (!test_.steps.empty()) {
+    const size_t k = steps / test_.split;
+    if (k < test_.steps.size()) return test_.steps[k] / test_.split;
   }
   const double left = t_stop - t;
   const double n = std::max(1., std::ceil(left / dt - 1e-9));
@@ -128,8 +177,8 @@ void Solver::mass_fluxes(double dt) {
   for (int j = 0; j <= ny; ++j)
     for (int i = -1; i <= nx; ++i) { const int k = b_.at(i, j); my[k] = v[k] * 2 / (1 / r[k] + 1 / r[k - row]); }
   double in = 0;
-  if (b_.south) for (int i = -1; i <= nx; ++i) { const int k = b_.at(i, 0); if (v[k] > 0) my[k] = v[k] * back_.rho; }
-  if (b_.north) for (int i = -1; i <= nx; ++i) { const int k = b_.at(i, ny); if (v[k] < 0) my[k] = v[k] * back_.rho; }
+  if (b_.south && !test_.own) for (int i = -1; i <= nx; ++i) { const int k = b_.at(i, 0); if (v[k] > 0) my[k] = v[k] * back_.rho; }
+  if (b_.north && !test_.own) for (int i = -1; i <= nx; ++i) { const int k = b_.at(i, ny); if (v[k] < 0) my[k] = v[k] * back_.rho; }
   for (int j = -1; j <= ny; ++j) {
     if (b_.west) { const int k = b_.at(0, j); mx[k] = u[k] * fuel_.rho; my[k - 1] = my[k]; }
     if (b_.east) { const int k = b_.at(nx, j); mx[k] = u[k] * air_.rho; my[k] = my[k - 1]; }
@@ -149,6 +198,7 @@ void Solver::mass_fluxes(double dt) {
 
 // Chemistry over the step at constant pressure, balanced by the transport rate of the last step.
 void Solver::react(double dt) {
+  if (test_.nochem) return;
   const int nx = b_.nx, cells = nx * b_.ny, inert = gas.inert, m = nq_ + 1;
   const auto& tol = num_.chemistry;
   double now = MPI_Wtime();
@@ -305,8 +355,8 @@ void Solver::scalar_ghosts(Real* z, int first, int count, int on) {
   for (int s = 0; s < count; ++s) {
     Real* f = z + size_t(s) * n_;
     const Real b = static_cast<Real>(on * 2 * back_.q[first + s]);
-    if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); f[k - row] = my[k] > 0 ? b - f[k] : f[k]; }
-    if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); f[k] = my[k] < 0 ? b - f[k - row] : f[k - row]; }
+    if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); f[k - row] = my[k] > 0 && !test_.own ? b - f[k] : f[k]; }
+    if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); f[k] = my[k] < 0 && !test_.own ? b - f[k - row] : f[k - row]; }
   }
   b_.exchange_x(z, count);
   for (int s = 0; s < count; ++s) {
