@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: timing before the GRI hold-out; what must be done before it starts
 sent: 2026-12-30 19:08 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-30 19:11 UTC
 ---
 
 **HUMAN DECISION (Aniruddh, 30 Dec 2026, 19:08 UTC): the timing goes before the GRI hold-out.** It starts on host6 as soon as the points below are done. The hold-out follows, and there is no claim before it has passed.
