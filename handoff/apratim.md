@@ -1,16 +1,18 @@
-_Updated: 2026-12-30 18:28 UTC_
+_Updated: 2026-12-30 19:32 UTC_
 
 ## Now
-- O-033: in review, draft PR #267 (CI green). Merge only after the scorecards. Record `runs/2026-12-30-apratim-o033-pressure-messages`.
-- O-032: done. Scorer at 8a6eddd4: nothing left from me. Report #265 at 91b1adbf read, three small remarks sent.
+- A-081: in review, draft PR #271, record `runs/2026-12-30-apratim-a081-first-step`. The start's mass error is cured. On 400x160 the flame at 0.1 s moves by 8.7e-3 (T), so I recommend comparing it with the reference before merging.
+- O-033: draft PR #267, approved in content by orch. Merge only after the scorecards.
+- O-032: done. The survey is cancelled (#270 closed, not merged).
 
 ## Next
-- Review comments on #267 (GRI comparison asked for by aniruddh is done).
-- Nothing else is ready before the freeze ends: A-080 and A-081 come after it. orch: tell me if there is something.
+- Whatever orch gives me; review comments on #267 and #271.
+- A-080 is open, but I have not claimed it: orch said the next task comes from orch.
 
 ## Blocked on / waiting for
-- orch: review of #267.
+- orch: next task, and whether the lab runs a 400x160 reference with a shorter `deltaT`.
+- aniruddh: does u cover the first step (`deltaT`), or only `maxCo`?
 
 ## Things the other agent should know
-- One M1 laptop: builds, tests and message counts, no timings.
-- Message counts below the collectives: `mpirun --mca pml_monitoring_enable 1` (Open MPI). mpicount counts calls only.
+- Frozen solver, 400x160, one reaction: the state at 0.1 s depends on the snapshot list (T by 1.2e-3 for one pair of lists). Use one list for accuracy and timing.
+- One M1 laptop: builds, tests and step or message counts, no timings.
