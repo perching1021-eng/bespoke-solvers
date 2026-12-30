@@ -1,18 +1,18 @@
-_Updated: 2026-12-30 19:32 UTC_
+_Updated: 2026-12-30 23:22 UTC_
 
 ## Now
-- A-081: in review, draft PR #271, record `runs/2026-12-30-apratim-a081-first-step`. The start's mass error is cured. On 400x160 the flame at 0.1 s moves by 8.7e-3 (T), so I recommend comparing it with the reference before merging.
+- O-034: in review, record `runs/2026-12-30-apratim-o034-flow-or-step`. The start depends on the steps because the outlets switch back to inflow (held at 293 K). Test switches on branch `apratim/O-034-flow-or-step`, never for main.
+- A-081: in review, draft PR #271. O-034 is evidence for its rule on 400x160; the OpenFOAM runs with a shorter `deltaT` should decide.
 - O-033: draft PR #267, approved in content by orch. Merge only after the scorecards.
-- O-032: done. The survey is cancelled (#270 closed, not merged).
 
 ## Next
-- Whatever orch gives me; review comments on #267 and #271.
-- A-080 is open, but I have not claimed it: orch said the next task comes from orch.
+- Queued on the laptop, which sleeps most of the time (no finishing time): 800x320 with the outlet switch off; switching times on 100x40 and 800x320; GRI 200x80, scored snapshot list against none.
+- When they are done: add them to the O-034 record, delete the raw dumps in `results/o034/runs` (over 4 GB, local only).
+- A-080 is open; I wait for orch's word.
 
 ## Blocked on / waiting for
-- orch: next task, and whether the lab runs a 400x160 reference with a shorter `deltaT`.
-- aniruddh: does u cover the first step (`deltaT`), or only `maxCo`?
+- aniruddh: table of the OpenFOAM runs on 400x160 (`deltaT` 1e-6, 1e-7, 1e-8) and the share of inflow at the outlets against time.
+- orch: decision on #271 and the next task.
 
 ## Things the other agent should know
-- Frozen solver, 400x160, one reaction: the state at 0.1 s depends on the snapshot list (T by 1.2e-3 for one pair of lists). Use one list for accuracy and timing.
-- One M1 laptop: builds, tests and step or message counts, no timings.
+- Frozen solver, one reaction, T at 0.088 s, distance to its own small-step limit: 5.1e-3 on 200x80, 1.5e-2 on 400x160.
