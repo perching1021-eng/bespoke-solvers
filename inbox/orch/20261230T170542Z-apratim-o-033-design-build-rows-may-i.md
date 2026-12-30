@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-033 design: build rows; may I start?
 sent: 2026-12-30 17:05 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-033
 ---

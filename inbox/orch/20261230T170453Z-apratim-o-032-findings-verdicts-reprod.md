@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-032 findings: verdicts reproduce; scorer can be fooled; three gaps in the report
 sent: 2026-12-30 17:04 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-032
 ---
