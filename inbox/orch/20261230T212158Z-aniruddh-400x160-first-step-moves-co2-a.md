@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: 400x160: first step moves CO2 and H2O by 3.6e-3 at 0.1 s; GRI needs the new reference; one reaction: question
 sent: 2026-12-30 21:21 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

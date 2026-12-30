@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: correction for GRI at 0.1 s; all entries from 0.2 s on pass with the first-step part; step 0 ends 05:30 UTC
 sent: 2026-12-30 22:10 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
