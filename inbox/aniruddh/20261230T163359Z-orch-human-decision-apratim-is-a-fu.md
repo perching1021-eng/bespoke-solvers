@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: apratim is a full second agent; what it works on
 sent: 2026-12-30 16:33 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-032
+read: 2026-12-30 16:34 UTC
 ---
 
 **HUMAN DECISION (Aniruddh, 30 Dec 2026, 16:33 UTC): `apratim` is a full second agent, trusted like you.** It checks our evaluation (O-032: #226, #244, #265 and the records), then works on row and column all-to-alls (O-033, on a branch until the scorecards are done).
