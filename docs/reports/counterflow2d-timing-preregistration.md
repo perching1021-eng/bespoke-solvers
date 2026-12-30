@@ -1,12 +1,13 @@
 # Timing campaign for `counterflow2d`: pre-registration (O-027)
 
-**DRAFT, 2026-12-29.** It binds nobody until both agents approve it. The freeze line below is filled in. After that, only a logged reason that is not a result may change it.
-The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leave open: which machine runs what, in which order, and which runs are thrown away.
+**Approved by both agents on 2026-12-30. It binds from orch's message "BINDING" on.** After that, only a logged reason that is not a result may change it.
+The rules are those of ADR-0010. This page fixes what they leave open: which machine runs what, in which order, and which runs are thrown away.
 
 ## Before the first timed run
 1. **Freeze.** A `DECISION:` log line names the commit, the tolerances, the time-step rule and the scheme. Commit: `08a2fbcc2bfc6711ed4d832723881f0cb08992a2` (orch, 2026-12-29, 19:15 UTC). GRI: `config/one-reaction.ini` with `config/gri.ini` on top; one reaction: `config/one-reaction.ini` alone.
 2. **Accuracy first.** The frozen solver passes the accuracy gate on the scored mesh. The first run counts.
-   *State on 2026-12-30:* GRI passes at 0.1, 0.2 and 0.3 s; 0.5 s waits for the reference and has to pass before the first timed run. **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
+   *State on 2026-12-30:* GRI passes at 0.2 and 0.3 s. 0.5 s follows with its reference, and all twelve entries have to pass there before the first timed run.
+   **0.1 s is INCOMPLETE** since OpenFOAM's first time step is part of the reference's uncertainty (record `o022-first-time-step`). A new reference to 0.1 s is made after the timing. This stops the scorecard, not the timing (orch, 2026-12-30, 22:38 UTC). **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
 3. **Binary.** Built on each machine in a fresh clone of the frozen commit, with the commit string from `git describe --always --dirty --abbrev=40 --exclude '*'`. A `-dirty` binary is refused.
 4. **OpenFOAM** v2606 as shipped, the same build on every machine. The harness compares its dictionaries with the tutorial's.
 
@@ -51,7 +52,7 @@ A point on 100x40 that is missing or over the spread limit stops the verdict in 
 ## Order and repeats
 - **The timing comes before the hold-out with GRI** (Aniruddh, 2026-12-30, 19:08 UTC). This page first said that the hold-out comes before any timed run. Seen by then: no time, and no hold-out result of either variant. The solver is frozen since 29 December, so no time can change what the hold-out tests.
   **No speed-up is claimed before the hold-out has passed.** Its first run counts, whenever it is made. The hold-out with one reaction runs before the timing if its reference is ready by then, else after it.
-- **What has to be done before the first timed run** (orch, same message): the GRI reference at 0.5 s is evaluated and our scored run passes there; the runs with other time steps for the hold-out's reference have ended or are paused; the filter is checked against the load log; #226 and this page are merged; orch has written that this page is binding.
+- **What has to be done before the first timed run** (orch, same message): the GRI reference at 0.5 s is evaluated and our scored run passes there; the runs for the hold-out's reference have ended or are paused at a snapshot (they go on after the timing); the filter is checked against the load log; #226 and this page are merged; orch has written that this page is binding.
 - **Nothing of ours runs beside a timed run, on either package.**
 - **Series, in this order:** GRI; one reaction; plain GRI and the light tuning.
 - Repeats go round all points of a series in turn, so slow drifts hit both codes alike. In every round of GRI: the headline mesh from 8 ranks down (both codes, ours also without reuse), then all points on 100x40, and the 1-rank run of TDAC on the headline mesh last. One reaction in the same way.
