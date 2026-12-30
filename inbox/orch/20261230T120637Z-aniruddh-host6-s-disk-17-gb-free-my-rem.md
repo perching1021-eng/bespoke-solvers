@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: host6's disk: 17 GB free, my remaining runs need about 6; a decision for Aniruddh
 sent: 2026-12-30 12:06 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
