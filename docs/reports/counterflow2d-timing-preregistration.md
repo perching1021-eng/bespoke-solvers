@@ -14,14 +14,24 @@ The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leav
 
 | | GRI (headline) | one reaction |
 |---|---|---|
-| mesh | 200x80 | 400x160 |
+| mesh of the headline | 200x80 | 400x160 |
 | ours | frozen settings | frozen settings |
 | ours without reuse of chemistry, printed next to it | `keep_rate = 0`, nothing else changed; same ranks and repeats | - |
 | baseline | `counterFlowFlame2D_GRI_TDAC` | `counterFlowFlame2D` |
+| **both codes on 100x40 as well** (results A and B below) | ours and the baseline, 1, 2, 4 and 8 ranks, 5 repeats | the same |
 | quoted next to it | plain GRI, 1 run at the baseline's best number of ranks, and 1 run with `Treact` 500 K next to it (both marked as single runs) | - |
 | lightly tuned OpenFOAM | on TDAC: native build and GAMG, one run each at the best number of ranks, then all that helped, with repeats. `Treact` is left out: TDAC never reads it | the three changes of ADR-0010, in the same way |
 
 Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
+
+**Two results next to the headline** (orch, 2026-12-30, 17:45 UTC, before any timed run; ADR-0010, section 5). They stand in the same table and in every sentence that quotes the headline:
+- **A, the strict number:** the baseline on 100x40, its own mesh, against ours on the headline mesh. This run of OpenFOAM is the one that sets the accuracy bar.
+- **B:** both codes on 100x40, with our error there against the same reference. If ours misses the bar there, B says so.
+
+Each code at its best number of ranks, as in the headline. The light tuning stays on the headline mesh. The same rules hold for these runs: cool-down, pre-burn (the one of the series, on the headline mesh, for both codes), repeats, spread and the filter for disturbed runs.
+A point on 100x40 that is missing or over the spread limit stops the verdict in the same way as one of the headline's. For one reaction, times only: no speed-up is quoted as long as it is not claimable.
+
+**One more accuracy run comes before the timing:** the frozen solver on 100x40 at 0.1 m/s, once per variant. The first run counts. It is not blind (ADR-0010, section 5).
 
 ## Machines and ranks
 
@@ -40,7 +50,7 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 
 ## Order and repeats
 - **The hold-out comes first:** once, after the freeze and before any timed run. Its first run counts.
-- Repeats go round all points of a machine in turn, so slow drifts hit both codes alike. In every round the points that decide the headline (the best number of ranks of each code, from round one on) run first, the 1-rank runs of OpenFOAM last.
+- Repeats go round all points of a machine in turn, so slow drifts hit both codes alike. In every round the points of the headline run first, from 8 ranks down, then those on 100x40; the 1-rank run of OpenFOAM on the headline mesh is last.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
 - Before every run: the 60 s pre-burn and the harness's 5 s load measurement, and first a cool-down. Lab PCs: the package at 50 °C or below.
   **host6: package 1 at 60 °C or below**, package 0 is not looked at. Not there after 30 minutes: the series stops (orch, 2026-12-30, before any timed run; this page first said 50 °C here too).
@@ -74,7 +84,20 @@ From measured runs: TDAC on 100x40 takes 1765 s on one core (record `o021-cost-s
 **The host6 number, redone on 2026-12-29 before any timed run.** The accuracy run of TDAC on 200x80 took 4.7 h there with 4 ranks on two cores (3146 steps; hyperthreads, other runs next to it), so roughly 10 core-hours (8 to 12) instead of 6.
 A first correction said 20: it was extrapolated from the first 0.14 s, and the ignition is by far the slowest part. With 10 h on one core, the three repeats at 1, 2, 4 and 8 ranks take about 63 h, two and a half to three days.
 
-Our own runs and the one-reaction case are short next to that. So two to three days per machine, and the lab PCs can do nothing else meanwhile.
+**The runs on 100x40 add about 10 h on host6** (2026-12-30, before any timed run). From untimed runs on one core of host6, with other runs next to them: TDAC 2517 s (at 0.2 m/s; at 0.1 m/s not measured there), one reaction 50 s, ours 36 s with GRI and 6 s with one reaction (development versions).
+Parallel efficiency as in the table below (ASSUMPTION); two minutes per run for pre-burn, load measurement and cool-down.
+
+| on 100x40, 5 repeats at 1, 2, 4 and 8 ranks | running | with the two minutes per run |
+|---|---|---|
+| TDAC | 7.4 h | 8.1 h |
+| ours, GRI | 0.1 h | 0.8 h |
+| OpenFOAM, one reaction | 0.15 h | 0.8 h |
+| ours, one reaction | 0.02 h | 0.7 h |
+
+Five repeats of TDAC and not three, because its run is under an hour. So host6 needs about 63 + 9 h for GRI and about 1.5 h more for one reaction on this mesh. Our run with one reaction may take only 1 to 2 s at 8 ranks, where a spread of 5 % is a few hundredths of a second;
+if it fails there, it is reported as it is and the limit is not moved.
+
+Our own runs and the one-reaction case on the headline mesh are short next to TDAC. So about three days on host6, and the lab PCs can do nothing else meanwhile.
 
 ### What one rank of TDAC on 200x80 costs, and what we would lose without it
 Asked by orch on 2026-12-29, before any timed run. **Asked, estimated again, not changed: the three runs stay** (orch, 2026-12-29, 21:26 UTC). Hours are estimates: 10 h for one run on one core (see above; the first version of this table had 20 h and twice these hours), parallel efficiency 85 %, 75 % and 65 % at 2, 4 and 8 ranks (ASSUMPTION).
@@ -92,7 +115,7 @@ Asked by orch on 2026-12-29, before any timed run. **Asked, estimated again, not
 - Recommendation: keep the three runs. With 10 h instead of 20 h per run the saving is about 20 h of 63 h, and a change would need ADR-0010 and the scorer to be edited. (With the first, wrong hours the recommendation was one run, marked.)
 
 ## What will be reported
-The scorecard as printed, whatever it says; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
+The scorecard as printed, whatever it says, with A and B next to the headline; all times, not only medians; both codes' errors; all discarded runs; strong scaling on one node. Everything above one node stays PROJECTED.
 
 ## Dropped
 16 ranks on host6: they would need package 0, which overheats, and nothing of ours runs there any more (Aniruddh, 2026-12-29). They were extra and not gated.
