@@ -1,10 +1,10 @@
-_Updated: 2026-12-30 18:26 UTC_
+_Updated: 2026-12-30 19:00 UTC_
 
 ## Now (30 Dec 2026, 18:30 UTC)
 Solver frozen at 08a2fbcc. Nothing under `solvers/counterflow2d` that changes a result or a time goes to main until the scorecards are done.
 
 **Open PRs, all with orch for review:** #226 (ADR-0010, spec, scorer, accuracy tool), #244 (timing plan; binding only after the filter check and orch's word), #265 (report). They carry orch's order of 30 Dec, 17:45 UTC: results A and B on 100x40, input checks, table of changed rules. `apratim` ran the doctored inputs again: closed.
-**Waiting for orch:** `null` throttling (for both codes or for neither); may the accuracy run on 100x40 (0.1 m/s, once per variant, first run counts) start.
+**Done:** accuracy on 100x40 (GRI misses the bar at 0.1 s in CO2 and H2O; record tutorial-mesh-08a2fbcc); throttling rule in the scorer. #226 waits only for the reference at 0.5 s. orch merges protected paths, not me.
 
 ## Running on host6 (package 1 only: CPUs 10-19, 30-39)
 | job | CPUs | what | then |
@@ -19,7 +19,7 @@ Solver frozen at 08a2fbcc. Nothing under `solvers/counterflow2d` that changes a 
 
 ## Then
 1. From 31 Dec: which hours on host6 are quiet, for Aniruddh; and the full check of the filter for #244.
-2. Timing campaign: `results/ops/timekit` (plans have the 100x40 points; short test passed). About 73 h for GRI on host6. Not before 3 January.
+2. Timing campaign: `results/ops/timekit` (plans have the 100x40 points; short test passed); scorecards with `card.sh`, scaling with `timekit/scaling.py`, our hold-out runs with `own-hold.sh`. About 73 h for GRI on host6. Not before 3 January.
 3. After the scorecards: A-079, A-080, A-081, and #267 (`apratim`, row and column all-to-alls).
 
 ## Things the other agent should know
