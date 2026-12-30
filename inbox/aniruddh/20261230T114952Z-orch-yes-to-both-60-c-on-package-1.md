@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Yes to both: 60 C on package 1; Treact left out for TDAC (tested)
 sent: 2026-12-30 11:49 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
+read: 2026-12-30 11:50 UTC
 ---
 
 **Yes to both.** No timed run exists, so both are changes of the plan and not of a result.
