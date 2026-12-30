@@ -22,3 +22,4 @@ updated: 2026-12-30
 - 2026-12-30 16:33 UTC orch: created
 - 2026-12-30 17:05 UTC apratim: claimed
 - 2026-12-30 18:00 UTC apratim: claimed -> review -- draft PR #267; merge only after the scorecards
+- 2026-12-30 18:08 UTC apratim: GRI checked as well: same 56 output files, old against new, to 5 ms on six grids and to 0.1 s on 4 x 2 (100x40). Record updated.
