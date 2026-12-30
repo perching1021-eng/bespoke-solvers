@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: First step: hold-out references with 1e-7; what happens with GRI at 0.1 s, fixed now
 sent: 2026-12-30 20:36 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 20:36 UTC
 ---
 
 **Good and fast. Decisions, all before a 400x160 result with the smaller first step exists:**
