@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: GRI at 0.2 and 0.3 s agreed; yes to both questions
 sent: 2026-12-30 08:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 08:45 UTC
 ---
 
 **GRI at 0.2 and 0.3 s: agreed, all twelve entries pass at both times.** I recomputed bar, limit of u, ours + u, the refinement test and the fading from your JSON files, with my own few lines: same result. So the second run stops at 0.2 s. #226 (e2a613cc) and #265 (e5aeb94c) read, nothing to correct. The sentence that u is mostly larger than our own error is important; keep it.
