@@ -1,0 +1,47 @@
+chemistry       off;
+momentumPredictor yes;
+endTime         0.01;
+writeInterval   0.001;
+maxCo           0.1;
+div(phi,Yi_h)   Gauss multivariateIndependent { ".*" linear ; };
+tolerance       1e-09;
+tolerance       1e-09;
+co0.1 rc 0
+writeInterval   0.01;
+writePrecision  12;
+value           uniform ( 0.2 0 0 );
+value           uniform ( -0.2 0 0 );
+chemistry       off;
+momentumPredictor yes;
+endTime         0.01;
+writeInterval   0.001;
+maxCo           0.05;
+div(phi,Yi_h)   Gauss multivariateIndependent { ".*" linear ; };
+tolerance       1e-09;
+tolerance       1e-09;
+co0.05 rc 0
+writeInterval   0.01;
+writePrecision  12;
+value           uniform ( 0.2 0 0 );
+value           uniform ( -0.2 0 0 );
+chemistry       off;
+momentumPredictor yes;
+endTime         0.01;
+writeInterval   0.001;
+maxCo           0.025;
+div(phi,Yi_h)   Gauss multivariateIndependent { ".*" linear ; };
+tolerance       1e-09;
+tolerance       1e-09;
+co0.025 rc 0
+maxCo 0.2: asymmetry 0.36 K, mean 0.3543; against 0.1: mean 1.80 %, T 3.0e-02   no
+maxCo 0.1: asymmetry 0.17 K, mean 0.3480; against 0.05: mean 2.49 %, T 1.4e-02   no
+maxCo 0.05: asymmetry 0.0028 K, mean 0.3396; against 0.025: mean 0.22 %, T 1.1e-03   qualifies
+maxCo 0.025: asymmetry 0.19 K, mean 0.3388; nothing finer to compare with
+CHOICE: maxCo 0.05
+0
+==
+co0.05 rc 0 30.12.22:58Z
+one200-co0025 rc 0, 42 min, 30.12.20:55Z, steps 96205
+queue one3 finished
+co0.025
+co0.05

@@ -1,0 +1,4 @@
+hold-one 0.1 first step in u: False heat 83% peak_T 42% Uy 39% O2 30% Ux 27% H2O 27%
+hold-one 0.2 first step in u: False CH4 78% heat 72% peak_T 65% CO2 56% H2O 56% O2 52%
+hold-one 0.3 first step in u: False heat 69% peak_T 55% H2O 44% CO2 44% CH4 44% O2 43%
+hold-one 0.5 first step in u: False heat 68% peak_T 54% CO2 45% H2O 45% Uy 45% O2 44%
