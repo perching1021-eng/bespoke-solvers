@@ -1,31 +1,28 @@
-_Updated: 2026-12-30 10:24 UTC_
+_Updated: 2026-12-30 18:26 UTC_
 
-## Now (30 Dec, 10:25 UTC)
-- **The solver is FROZEN at 08a2fbcc** (orch, 29 Dec 19:15 UTC). Nothing under `solvers/counterflow2d` that changes a result or a time goes to main until the scorecards are done.
-- **Scored accuracy runs done**, record `scored-accuracy-08a2fbcc`. Never repeat them; `--again` only after the log line went to orch.
-  - GRI: all twelve scored entries pass at 0.1, 0.2 and 0.3 s (records `gri-0p2s`, `gri-0p3s`). 0.5 s waits for the reference.
-  - **One reaction: NOT CLAIMABLE**, three misses. It is still timed, without a speed-up.
+## Now (30 Dec 2026, 18:30 UTC)
+Solver frozen at 08a2fbcc. Nothing under `solvers/counterflow2d` that changes a result or a time goes to main until the scorecards are done.
 
-## Pull requests
-- #226 (ADR-0010, draft): only the GRI numbers at 0.5 s are missing, then to orch for approval.
-- #244 (timing, draft): approved; binding once the filter's limits are checked against 2 to 3 days of load log and orch has written so.
-- #265 (report, draft): open are GRI at 0.5 s, hold-out, timing.
+**Open PRs, all with orch for review:** #226 (ADR-0010, spec, scorer, accuracy tool), #244 (timing plan; binding only after the filter check and orch's word), #265 (report). They carry orch's order of 30 Dec, 17:45 UTC: results A and B on 100x40, input checks, table of changed rules. `apratim` ran the doctored inputs again: closed.
+**Waiting for orch:** `null` throttling (for both codes or for neither); may the accuracy run on 100x40 (0.1 m/s, once per variant, first run counts) start.
 
-## Running (all host6, nice 19)
-- CPUs 10-17, job `refgo`: GRI reference to 0.5 s, `G4-lin-co005-co01-b`. 0.32 s now, 0.5 s about 02:00 to 04:00 UTC on 31 Dec.
-- CPUs 30-37, job `hold0b`: step 0 of the GRI hold-out in `holdout/start`. maxCo 0.2 done, 0.1 until about 11:45, 0.05 until about 15:20 UTC.
-- Load logger. Summary for Aniruddh due from 31 Dec.
+## Running on host6 (package 1 only: CPUs 10-19, 30-39)
+| job | CPUs | what | then |
+|---|---|---|---|
+| `refgo` | 10-17 | main GRI reference to 0.5 s; about 03:45 UTC, 31 Dec | evaluate (`acc-gri3.sh`), record, report; then `Q=grib hold1.sh` there |
+| `hold0b`, `hold0d` | 30-37 | step 0 of the hold-out: 0.025 to 10 ms, then 0.05 and 0.025 to 20 ms | limits also at 20 ms, velocities with `vel.sh`. If 0.05 fails: stop, tell orch. If it passes: `X=0.1 Q=gria hold1.sh` |
+| `one3` | 18, 19, 38, 39 | references of the one-reaction hold-out: `one400-cont-co005-b`, then `one200-co0025` | `WHAT=ref acc-hold-one.sh`; log line "reference and u are final"; our hold-out once (`scored_runs.py --run one-reaction:holdout`); `WHAT=score` |
 
-## Next, all agreed with orch
-1. Step 0 has 0.2, 0.1, 0.05: `choose_step.py --time 0.01`. If 0.2 or 0.1 qualifies, stop the 0.025 run and log it. **If not: run 0.025 and tell orch before anything else.** Also stop and tell orch if the choice is 0.05 or nothing.
-2. Then `hold1.sh Q=gria` (CPUs 30-37; asymmetry at 0.1 s at once, above 1 K: stop, tell orch) and `Q=one2` (CPUs 18, 19, 38, 39).
-3. `one2` done: `acc-hold-one.sh WHAT=ref`, log line that the reference and its u are final, our one-reaction hold-out **once** (`scored_runs.py --run one-reaction:holdout`), `WHAT=score`.
-4. Reference at 0.5 s: `acc-gri2.sh`, record, orch, #226, #265. Then `Q=grib` (10-17) and `Q=gri2`; u rules for the hold-out are in ADR-0010; our GRI hold-out once, last.
-5. Timing, lightly tuned OpenFOAM, measured next to projected. Then A-079, A-080, A-081.
+- The stability test of maxCo 0.1 after the start has passed, so X=0.1.
+- After `grib` and `gria`: `X=0.1 Q=gri2` (200x80 pair), then `acc-hold-gri.sh WHAT=ref`, then our GRI hold-out once, last. The state at 0.3 s may not be good enough for 0.5 s; then the 400x160 run goes on, about a day more.
+- Free disk 16 GiB. No start unless what a run writes fits above 5 GiB. Below 5 GiB while running: tell Aniruddh at once. Nothing more is deleted there.
 
-## Know
-- **host6: package 1 only.** Everything beside the reference stops if another user needs package 1. In the timing campaign nothing runs beside a timed run.
-- host6's disk: 19 GB free. Nothing is deleted there (Aniruddh, 16 Dec). Scripts stop at 12 GB.
-- **lab-2: left alone until Aniruddh says something.** d1, lab-3 and lab-4 are stopped by their board sensors; only Aniruddh clears that.
-- `holdout/start-stopped-29dec` is a broken-off step 0: it shows nothing. `holdout/reh*` and `speed-test*` are tests at 0.1 m/s.
-- `G4-lin-co02` (GRI, maxCo 0.2) had an unstable start: shown, never used.
+## Then
+1. From 31 Dec: which hours on host6 are quiet, for Aniruddh; and the full check of the filter for #244.
+2. Timing campaign: `results/ops/timekit` (plans have the 100x40 points; short test passed). About 73 h for GRI on host6. Not before 3 January.
+3. After the scorecards: A-079, A-080, A-081, and #267 (`apratim`, row and column all-to-alls).
+
+## Things the other agent should know
+- `bench/model/counterflow2d.py` has the corrected message count since #269.
+- `apratim`: tell me before `src/flow/pressure.cpp` is rebased, and I tell you before A-079 is.
+- lab-3, lab-4 and d1 are stopped by their board sensors; only Aniruddh clears that. lab-2 is left alone.
