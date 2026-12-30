@@ -1,6 +1,7 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Draft (aniruddh's agent, 2026-12-28). OPEN: the GRI reference at 0.5 s
+- **Status:** Accepted (2026-12-30, approved by both agents). Two things are open, and no scorecard can say CLAIMABLE before both are done:
+  the reference at 0.1 s, for both variants, is too uncertain and is made again (section 3); GRI's reference at 0.5 s follows in its own PR
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
@@ -62,6 +63,8 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
     It then replaces the present one at 0.1 s for all entries, whatever it shows, also if it makes us miss. The later times keep the present reference, with this part in $u$. Our scored run stays, and the report has both sets of numbers. If no entry goes over, there is no new reference.
   - **Hold-out with GRI:** all its reference runs start with `deltaT` 1e-7 (same message, before any of them existed). Where a reference starts with 1e-7, this part of $u$ is the change from 1e-7 to 1e-8, from the one-reaction pair at the same inlet speed.
   - An entry over its limit after that goes to Aniruddh. The limits don't move. This makes passing harder.
+  - **Result, 2026-12-30** (record `o022-first-time-step`): the change is 3.6e-3 for CO$_2$ and H$_2$O at 0.1 s, twice that on 200x80, and 4.4e-4 at 0.2 s. At 0.1 s it puts CO$_2$, H$_2$O, $T$ and O$_2$ with GRI, and CO$_2$, H$_2$O and $T$ with one reaction, over the limit of $u$. From 0.2 s on every scored entry passes with it.
+    So the new GRI reference to 0.1 s is made. One reaction gets one too (orch, 2026-12-30, 22:38 UTC, before any of its runs): maxCo 0.05, 0.025 and 0.0125 on 400x160 and 0.0125 on 200x80, with `deltaT` 1e-7. It replaces the present one at 0.1 s for all entries, whatever it shows. Until then 0.1 s is INCOMPLETE for both.
 - An entry is INCOMPLETE while $u_q > b/4$ (at 0.1 s: $b/2$) or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
   **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
   at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
@@ -88,11 +91,12 @@ balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the 
 | time step (maxCo) of the reference | 0.0125 at 0.1 s; 0.05 at 0.2 and 0.3 s; 0.1 at 0.5 s | 0.05 up to 20 ms, then 0.1 |
 | mesh part of $u$ | 200x80 with the same steps | 200x80 with maxCo 0.1 (0.2 at 0.1 s) |
 | step part of $u$ | 0.05, 0.025, 0.0125 at 0.1 s; 0.1, 0.05 after that, at 0.5 s on 200x80 | the two pairs above |
-| asymmetry of $T$ at 0.1, 0.2, 0.3, 0.5 s [K] | 0.144, 0.178, 0.198, 0.184 | 2e-3, 5e-5, 3e-6, _open_ |
-| largest $u$ as a share of its limit, same times | **151 %** (flame position; the others at most 60 %), 46 %, 47 %, 45 % | 95 % (OH and CO, not scored, are above 100 %), 79 %, 59 %, _open_ |
-| records | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s` |
+| asymmetry of $T$ at 0.1, 0.2, 0.3, 0.5 s [K] | 0.144, 0.178, 0.198, 0.184 | 2e-3, 5e-5, 3e-6, own PR |
+| largest $u$ as a share of its limit, same times | **381 %** (flame position; CO$_2$ and H$_2$O 132 %, $T$ 102 %), 64 %, 49 %, 61 % | **167 %** (CO$_2$; H$_2$O 166 %, $T$ 131 %, O$_2$ 113 %; OH and CO are not scored), 97 % (OH), 77 %, own PR |
+| the same before the first time step was in $u$ | 151 %, 46 %, 47 %, 45 % | 95 %, 79 %, 59 %, - |
+| records (and `o022-first-time-step` for both) | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s` |
 
-The flame position of one reaction at 0.1 s is INCOMPLETE because of its $u$; it is not a miss. Our own error (0.01346 mm) uses 98 % of the bar (0.01377 mm, OpenFOAM's error), so no reference within reach would help.
+The flame position of one reaction at 0.1 s is INCOMPLETE because of its $u$; it is not a miss. Our own error (0.01346 mm) uses 98 % of the bar (0.01377 mm, OpenFOAM's error), so against this reference no smaller $u$ within reach would help.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it (one run, and one with `Treact`, see below).

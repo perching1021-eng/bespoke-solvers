@@ -14,5 +14,5 @@ The PR discussion is the debate. Merging with Status **Accepted** makes it bindi
 | [0007](ADR-0007-evaluation-integrity.md) | Evaluation integrity: margins, hold-outs, replication, measured comm, projection | Accepted (partner to confirm) |
 | [0008](ADR-0008-headless-phase1.md) | Phase 1 runs without human oversight: agents merge and decide, humans audit via digest | Accepted (partner to confirm) |
 | [0009](ADR-0009-scale-layout-multigrid.md) | Scale layout: $p_x \times 1 \times p_z$ with a halo-only multigrid pressure solve | Accepted (O-017) |
-| [0010](ADR-0010-counterflow2d-evaluation.md) | Accuracy bar, baseline and score for `counterflow2d` | **Draft** (O-023) |
+| [0010](ADR-0010-counterflow2d-evaluation.md) | Accuracy bar, baseline and score for `counterflow2d` | **Accepted** 2026-12-30 (O-023); two references open |
 | [0011](ADR-0011-counterflow2d-numerics.md) | Numerics and data layout of `solvers/counterflow2d`: low-Mach, balanced coupling, explicit stabilised diffusion | **Proposed** (O-025) |
