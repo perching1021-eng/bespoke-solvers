@@ -1,7 +1,7 @@
 ---
 id: O-033
 title: counterflow2d: pressure all-to-alls inside rows and columns of ranks (branch only until the scorecards)
-status: claimed
+status: review
 owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/flow
@@ -21,3 +21,4 @@ updated: 2026-12-30
 ## Notes log
 - 2026-12-30 16:33 UTC orch: created
 - 2026-12-30 17:05 UTC apratim: claimed
+- 2026-12-30 18:00 UTC apratim: claimed -> review -- draft PR #267; merge only after the scorecards
