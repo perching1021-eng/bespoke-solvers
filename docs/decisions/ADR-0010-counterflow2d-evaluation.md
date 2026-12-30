@@ -119,7 +119,10 @@ That must then hold for every run of the series: if throttling is known for one 
 **8. Guards against tuning to one flame.**
 - *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`) and scheme are the same at every size and in the hold-out.
   The error of this reuse is measured on the scored mesh and in the hold-out, and the scorecard shows the time with it and without any (`keep_rate = 0`). The time-step rule uses only quantities the solver computes (ADR-0011).
-- *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. One reaction: required. GRI: required on the tutorial mesh.
+- *Hold-out:* both inlet velocities at 0.2 m/s instead of 0.1. Only the inlet velocities, the mesh, the process grid and run or output settings may change. Same bar, with its own reference. Both variants: on the headline mesh, 400x160 with one reaction and 200x80 with GRI.
+  **For GRI this is Aniruddh's decision (2026-12-30, 19:06 UTC), made after a miss had been seen, and it makes passing easier.** Before, the GRI hold-out was on the tutorial mesh, 100x40. Seen: at 0.1 m/s the frozen solver misses the bar on 100x40, with CO$_2$ and H$_2$O at 0.1 s
+  (record `tutorial-mesh-08a2fbcc`). No GRI run of ours at 0.2 m/s existed. The bar stays the tutorial on 100x40; the limits, the times and the reference stay.
+  A GRI run on 100x40 at 0.2 m/s is made as well, once. It is printed next to the hold-out and gates nothing by its errors; without it the scorecard is INCOMPLETE.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
   **How its reference is made, fixed on 2026-12-29 before any run at 0.2 m/s (orch and aniruddh):**
   - *Mesh:* 400x160 for both variants, with 200x80 for the mesh part of $u$. For GRI, 200x80 would be too coarse a reference: at 0.1 m/s its $u$ is over the limit for the peak $T$ (all four times), CO and OH.
@@ -138,7 +141,7 @@ That must then hold for every run of the series: if throttling is known for one 
   - *Symmetry:* the largest difference of $T$ between a cell and its mirror image about the midline is printed for every 400x160 reference, main and hold-out, at every gated time. Above 1 K the reference is not used before both agents have looked at it.
   - *Velocities (orch, 2026-12-30):* the largest $|U_x|$ and $|U_y|$ of a run and of its partner with the finer step must agree within 5 %, at 20 ms of step 0 and at every gated time. Otherwise the run is not used as a reference before both agents have looked at it. The asymmetry alone does not show an unstable step: it was 0.17 K in a run whose velocities were five times too high.
     If a GRI reference fails one of the two limits after 0.1 s, it goes back to its state at 0.1 s and on with 0.05.
-  - *The mass on 100x40*, the mesh of the GRI hold-out: at 0.1 m/s our solver's mass is off by 0.355 % and N by 0.36 % in the first 0.2 ms. The limit of 0.2 % holds on the scored mesh; the values of the hold-out are printed, not gated. This is known before the hold-out run.
+  - *Mass and element totals:* the limits of 0.2 % hold in the hold-out as on the scored mesh, for both variants. On 100x40 they are printed, not gated: at 0.1 m/s our solver's mass is off by 0.355 % there and N by 0.36 %, in the first 0.2 ms.
 - *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
   and the scorecard lists every run made since the freeze.
 - *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$.

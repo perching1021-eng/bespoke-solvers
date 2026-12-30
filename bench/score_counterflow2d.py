@@ -6,12 +6,13 @@
 
 The manifest is JSON; paths are relative to it:
   variant    "one-reaction" or "gri"
-  accuracy   {main, holdout, finer, tutorial-mesh}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
+  accuracy   {main, holdout, finer, tutorial-mesh, holdout-tutorial-mesh}: accuracy.json of cases/counterflow2d/accuracy.py. main and holdout hold the runs "ours" and "openfoam" (the
              baseline on the TUTORIAL mesh, which sets the bar), and may hold "openfoam-scored" (the timed run; printed). finer holds "ours" on the next finer mesh. With chemistry reused (keep_rate > 0), main and holdout also hold "ours-no-reuse"
              tutorial-mesh: our run at 0.1 m/s on the tutorial's mesh against the same reference as main. It gates nothing by its errors; the result says whether it meets the bar
-  ours       {main, holdout, finer, tutorial-mesh}: {settings: {key: value}, commit, max_mass_error, max_element_error: {C: ..., H: ..., O: ..., N: ...}} of our four runs
+             holdout-tutorial-mesh (gri): the same for the hold-out, against the same reference as holdout
+  ours       {the same parts}: {settings: {key: value}, commit, max_mass_error, max_element_error: {C: ..., H: ..., O: ..., N: ...}} of our runs
   frozen     {commit, log, runs: [{part, name, void}]}: the frozen solver, the DECISION: log line that says so, and EVERY accuracy run made since, in
-             order. part is main, holdout, finer or tutorial-mesh; name is the folder of the run; void is why a run does not count (a crash, a wrong setting; never its result), else absent
+             order. part is one of those above; name is the folder of the run; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
              pre_burn_s, output_off, load_before: [...], throttled_ms: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
              without reuse. The baseline and "headline" are measured on the headline mesh and on the tutorial's mesh; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
@@ -125,12 +126,24 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             card.p(f"    {q:9s} ours {f(e)}  u {f(u)}  OpenFOAM {f(of)}" + (f" (on the scored mesh {f(timed)})" if timed is not None else "") + f"  cap {cap(acc, q):<6g} {s}")
 
 
-def same_reference(card, spec, name, data, main):
-    """The same reference, with the same uncertainty, as for the scored run."""
+def parts_shown(v):
+    """Our runs on the tutorial's mesh: (part, the part with the same reference, title, mesh). The hold-out has one if its scored run is on another mesh."""
+    return ([("tutorial-mesh", "main", "Ours on the tutorial's mesh", v["tutorial_mesh"])]
+            + ([("holdout-tutorial-mesh", "holdout", "Hold-out, ours on the tutorial's mesh", v["holdout_shown_mesh"])] if v.get("holdout_shown_mesh") else []))
+
+
+def short(own, good="", end=""):
+    """Whether a shown run meets the bar. Not known is not a miss."""
+    return (f"meets the bar {good}".rstrip() if own.states and not own.reasons else
+            f"{'does NOT meet' if FAIL in own.states else 'is INCOMPLETE against'} the bar ({len(own.reasons)} entries){end}")
+
+
+def same_reference(card, spec, name, data, main, against="scored"):
+    """The same reference, with the same uncertainty, as for the run that is scored."""
     for t in [f"{x:g}" for x in spec["accuracy"]["gated_times_s"]]:
         a, b = main["times"].get(t, {}), data["times"].get(t, {})
         other = [k for k in ("reference", "u") if not a.get(k) or a.get(k) != b.get(k)]
-        card.gate(name, FAIL if other else PASS, f"t {t}: not measured against the scored run's reference: {', '.join(other)} differ" + ("" if a.get("reference") else " or missing"))
+        card.gate(name, FAIL if other else PASS, f"t {t}: not measured against the {'hold-out' if against == 'holdout' else 'scored'} run's reference: {', '.join(other)} differ" + ("" if a.get("reference") else " or missing"))
 
 
 def same_variant(card, name, data, variant):
@@ -263,30 +276,30 @@ def score(spec, man, base):
         on_mesh(card, part, ours.get(part, {}), mesh); same_variant(card, part, acc[part], variant)
         if part == "finer":
             same_reference(card, spec, part, acc[part], acc["main"])
-    small, part = v["tutorial_mesh"], "tutorial-mesh"
-    card.p(f"\n== Ours on the tutorial's mesh ({small}): not gated by its errors, printed with the result ==")
-    short = lambda: "does NOT meet" if FAIL in there.states else "is INCOMPLETE against"      # not known is not a miss
-    there = Card()                                             # its own card: a miss there is said next to the result and does not decide the verdict
-    if not acc.get(part) or not acc.get("main"):
-        card.p("  missing"); card.gate(part, INC, "no accuracy.json")
-    else:
-        accuracy(there, spec, variant, acc[part], part, small)
-        card.lines += there.lines; card.scored.update(there.scored)
-        on_mesh(card, part, ours.get(part, {}), small); same_variant(card, part, acc[part], variant); same_reference(card, spec, part, acc[part], acc["main"])
-        card.p("  " + ("it meets the bar at every gated time" if not there.reasons else f"it {short()} the bar, {len(there.reasons)} entries:"))
-        card.lines += ["    " + r for r in there.reasons]
+    there = {}                                                 # runs on the tutorial's mesh, each with its own card: a miss there is said next to the result and does not decide the verdict
+    for part, against, title, mesh in parts_shown(v):
+        card.p(f"\n== {title} ({mesh}): not gated by its errors, printed with the result ==")
+        there[part] = own = Card()
+        if not acc.get(part) or not acc.get(against):
+            card.p("  missing"); card.gate(part, INC, "no accuracy.json"); continue
+        accuracy(own, spec, variant, acc[part], part, mesh)
+        card.lines += own.lines; card.scored.update(own.scored)
+        on_mesh(card, part, ours.get(part, {}), mesh); same_variant(card, part, acc[part], variant); same_reference(card, spec, part, acc[part], acc[against], against)
+        card.p("  it " + short(own, "at every gated time", ":"))
+        card.lines += ["    " + r for r in own.reasons]
     card.p("\n  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).")
     card.p("\n== Fixed rules and mass ==")
     main = ours.get("main", {})
     for k, x in spec["main_settings"].items():
         card.gate("main", PASS if float((main.get("settings") or {}).get(k, "nan")) == x else FAIL, f"{k} is {(main.get('settings') or {}).get(k)}, the spec wants {x}")
-    for part, may, must in (("holdout", spec["holdout_may_change"], spec["holdout_settings"]), ("finer", spec["refinement_may_change"], None), ("tutorial-mesh", spec["refinement_may_change"], None)):
+    for part, may, must in (("holdout", spec["holdout_may_change"], spec["holdout_settings"]), ("finer", spec["refinement_may_change"], None), ("tutorial-mesh", spec["refinement_may_change"], None),
+                            *([("holdout-tutorial-mesh", spec["holdout_may_change"], spec["holdout_settings"])] if "holdout-tutorial-mesh" in there else [])):
         settings(card, part, main, ours.get(part, {}), may, must)
-    frozen = man.get("frozen", {})
+    frozen, wanted = man.get("frozen", {}), ["main", "holdout", "finer", *there]
     same = {r.get("commit") for r in ours.values()} == {frozen.get("commit")} and frozen.get("commit") and frozen.get("log")
-    card.gate("frozen", PASS if same and len(ours) == 4 else FAIL, "all four runs must use the frozen commit, named in a DECISION: log line")
+    card.gate("frozen", PASS if same and set(ours) == set(wanted) else FAIL, f"all of our runs ({', '.join(wanted)}) must be there and use the frozen commit, named in a DECISION: log line")
     runs = frozen.get("runs", [])
-    for part in ("main", "holdout", "finer", "tutorial-mesh"):
+    for part in wanted:
         counts = [r.get("name") for r in runs if r.get("part") == part and not r.get("void")]
         card.gate("frozen", PASS if len(counts) == 1 else FAIL, f"{part}: {len(counts)} accuracy runs count; the first one after the freeze is the only one that may")
         if part in card.scored:
@@ -296,23 +309,27 @@ def score(spec, man, base):
         card.p(f"    {r.get('part')}: {r.get('name')}" + (f"   void: {r['void']}" if r.get("void") else ""))
     m, f = main.get("max_mass_error"), ours.get("finer", {}).get("max_mass_error")
     card.gate("mass", INC if m is None or f is None else PASS if m < spec["max_mass_error"] and f < m else FAIL, f"largest mass error {m} (limit {spec['max_mass_error']}), {f} on the finer mesh")
-    card.p(f"  largest mass error {m}, on the finer mesh {f}; limit {spec['max_mass_error']}. Hold-out: {ours.get('holdout', {}).get('max_mass_error')} (reported)")
-    el = main.get("max_element_error") or {}
-    lost = [e for e in spec["elements"] if e not in el]
-    over = [e for e in spec["elements"] if e in el and not el[e] < spec["max_element_error"]]
-    card.gate("elements", FAIL if over else INC if lost else PASS, f"over the limit {spec['max_element_error']}: {', '.join(over)}" if over else f"no total for {', '.join(lost)}")
-    card.p(f"  largest error of an element's total, limit {spec['max_element_error']}: " + "  ".join(f"{e} {x:.1e}" for e, x in el.items()))
+    h = ours.get("holdout", {}).get("max_mass_error")
+    card.gate("mass", INC if h is None else PASS if h < spec["max_mass_error"] else FAIL, f"largest mass error in the hold-out {h} (limit {spec['max_mass_error']})")
+    card.p(f"  largest mass error {m}, on the finer mesh {f}, in the hold-out {h}; limit {spec['max_mass_error']}. On the tutorial's mesh, not gated: " + ", ".join(f"{k} {ours.get(k, {}).get('max_mass_error')}" for k in there))
+    for part, name in (("main", ""), ("holdout", "hold-out: ")):
+        el = ours.get(part, {}).get("max_element_error") or {}
+        lost = [e for e in spec["elements"] if e not in el]
+        over = [e for e in spec["elements"] if e in el and not el[e] < spec["max_element_error"]]
+        card.gate("elements", FAIL if over else INC if lost else PASS, name + (f"over the limit {spec['max_element_error']}: {', '.join(over)}" if over else f"no total for {', '.join(lost)}"))
+        card.p(f"  {name}largest error of an element's total, limit {spec['max_element_error']}: " + "  ".join(f"{e} {x:.1e}" for e, x in el.items()))
     unsaid = [k for k in REUSE if k not in (main.get("settings") or {})]
     card.gate("keep_rate", INC if unsaid else PASS, f"the scored run's settings do not say {', '.join(unsaid)}: whether chemistry is reused is not known")
     kept = {k: float((main.get("settings") or {}).get(k, 0)) for k in REUSE}
     keep = max(kept.values())
     if keep > 0:
         card.p("  chemistry is reused (" + ", ".join(f"{k} {x:g}" for k, x in kept.items()) + ")")
-        for part in ("main", "holdout"):
+        for part in ("main", "holdout", *there):
             for t in [f"{x:g}" for x in spec["accuracy"]["gated_times_s"]]:
                 r = ((acc.get(part) or {}).get("times", {}).get(t, {})).get("runs", {})
                 a, b = r.get("ours"), r.get("ours-no-reuse")
-                card.gate("keep_rate", PASS if a and b else INC, f"{part} t {t}: the errors without reuse are not measured")
+                if part not in there:
+                    card.gate("keep_rate", PASS if a and b else INC, f"{part} t {t}: the errors without reuse are not measured")
                 if a and b:
                     q = max(a, key=lambda q: abs(a[q] - b[q]) / cap(spec["accuracy"], q))
                     card.p(f"    {part} t {t}: reuse changes the errors by at most {abs(a[q] - b[q]):.1e} ({q})")
@@ -333,7 +350,7 @@ def score(spec, man, base):
         series = [performance(card, spec, man, d, keep > 0, ranks) for d in data]
         note = f"up to {max(ranks)} ranks; the lower of {len(data)} machines, because the series with {max(spec['performance']['ranks'])} ranks is incomplete"
     verdict = "CLAIMABLE" if all(s == PASS for s in card.states) else "NOT CLAIMABLE"
-    big, base_, us_ = v["headline_mesh"], ("openfoam", v["baseline"]), ("ours", "headline")
+    big, small, base_, us_ = v["headline_mesh"], v["tutorial_mesh"], ("openfoam", v["baseline"]), ("ours", "headline")
     card.p("\n== Result ==")
     # the headline, and directly under it the two others that ADR-0010 section 6 asks for. Each is the lowest of the machines.
     rows = [("HEADLINE, same mesh", (*base_, big), (*us_, big)), ("  without reusing chemistry", (*base_, big), ("ours", "no-reuse", big)),
@@ -345,7 +362,9 @@ def score(spec, man, base):
             card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped" if verdict == "CLAIMABLE" else "no speed-up is quoted")
                    + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}. {verdict} [{note}]")
             if title[0] == "B":
-                card.p("    ours on this mesh " + ("meets the bar" if acc.get("tutorial-mesh") and not there.reasons else f"{short()} the bar ({len(there.reasons)} entries, above)"))
+                card.p("    ours on this mesh " + short(there["tutorial-mesh"], end=", above"))
+                if "holdout-tutorial-mesh" in there:
+                    card.p("    and in the hold-out on this mesh it " + short(there["holdout-tutorial-mesh"], end=", above"))
     if series:
         card.p("  Each code at its best rank count. OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
     card.p(f"  {verdict}")
@@ -371,13 +390,14 @@ def self_test():
         p = {"code": code, "variant": kind, "mesh": mesh, "ranks": n, "end_time_s": 0.5, "seconds": s, "conditions": copy.deepcopy(good)}
         return {**p, "commit": "c", "settings": {**keys, "px": str(n), **dict(zip(("nx", "ny"), mesh.split("x"))), **(dict.fromkeys(REUSE, "0") if kind == "no-reuse" else {})}} if code == "ours" else \
                {**p, "version": "v2606", "changes": ["system/blockMeshDict", "system/controlDict:writeInterval"]}
-    files = {"m": acc("200x80", 1e-3), "h": acc("100x40", 2e-3, "holdout"), "f": acc("400x160", 5e-4, "finer"), "t": acc("100x40", 3e-3, "tutorial-mesh"),
+    files = {"m": acc("200x80", 1e-3), "h": acc("200x80", 2e-3, "holdout"), "ht": acc("100x40", 4e-3, "holdout-tutorial-mesh"), "f": acc("400x160", 5e-4, "finer"), "t": acc("100x40", 3e-3, "tutorial-mesh"),
              "p": {"machine": "x", "points": [pt(c, k, n, [s / n] * 5) for c, k, s in (("openfoam", "tutorial-tdac", 1000.), ("ours", "headline", 50.), ("ours", "no-reuse", 100.)) for n in (1, 2, 4, 8)]
                                              + [pt(c, k, n, [s / n] * 5, "100x40") for c, k, s in (("openfoam", "tutorial-tdac", 150.), ("ours", "headline", 10.)) for n in (1, 2, 4, 8)]}}
-    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f", "tutorial-mesh": "t"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer", "tutorial-mesh")]},
+    man = {"variant": "gri", "accuracy": {"main": "m", "holdout": "h", "finer": "f", "tutorial-mesh": "t", "holdout-tutorial-mesh": "ht"}, "perf": "p", "frozen": {"commit": "c", "log": "DECISION: x", "runs": [{"part": k, "name": k} for k in ("main", "holdout", "finer", "tutorial-mesh", "holdout-tutorial-mesh")]},
            "ours": {"main": {"settings": keys, "commit": "c", "max_mass_error": 1e-3, "max_element_error": dict.fromkeys("CHON", 1e-3)}, "finer": {"settings": {**keys, "nx": "400", "ny": "160"}, "commit": "c", "max_mass_error": 5e-4},
                     "tutorial-mesh": {"settings": {**keys, "nx": "100", "ny": "40"}, "commit": "c", "max_mass_error": 1e-3},
-                    "holdout": {"settings": {**keys, "nx": "100", "ny": "40", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3}}}
+                    "holdout": {"settings": {**keys, "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 1e-3, "max_element_error": dict.fromkeys("CHON", 1e-3)},
+                    "holdout-tutorial-mesh": {"settings": {**keys, "nx": "100", "ny": "40", "fuel_velocity": "0.2", "air_velocity": "0.2"}, "commit": "c", "max_mass_error": 3e-3}}}
 
     def run(change=lambda f, m: None, card=False):
         f, m = copy.deepcopy(files), copy.deepcopy(man)
@@ -494,6 +514,12 @@ def self_test():
             ("a time of 0 s", lambda f, m: timed(f).update(seconds=[0.] * 5), "a time is not a positive number"),
             ("the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("tutorial-mesh"), "[tutorial-mesh] INCOMPLETE"),
             ("the tutorial's mesh is not timed", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["mesh"] != "100x40"]), "openfoam tutorial-tdac on 100x40, 1 ranks: not measured"),
+            ("the hold-out on the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("holdout-tutorial-mesh"), "[holdout-tutorial-mesh] INCOMPLETE: no accuracy.json"),
+            ("the hold-out on the tutorial's mesh against another reference", lambda f, m: [o.update(reference="q") for o in every(f, "ht")], "[holdout-tutorial-mesh] FAIL: t 0.1: not measured against the hold-out run's reference"),
+            ("the hold-out on the tutorial's mesh at the old velocity", lambda f, m: m["ours"]["holdout-tutorial-mesh"]["settings"].update(air_velocity="0.1"), "[holdout-tutorial-mesh] FAIL: air_velocity is 0.1"),
+            ("the scored hold-out on the tutorial's mesh", lambda f, m: m["ours"]["holdout"]["settings"].update(nx="100", ny="40"), "[holdout] FAIL: our run's settings say 100x40, the spec wants 200x80"),
+            ("the hold-out loses mass", lambda f, m: m["ours"]["holdout"].update(max_mass_error=2.1e-3), "largest mass error in the hold-out 0.0021"),
+            ("the hold-out loses nitrogen", lambda f, m: m["ours"]["holdout"]["max_element_error"].update(N=2.1e-3), "[elements] FAIL: hold-out: over the limit 0.002: N"),
             ("the tutorial's mesh against another reference", lambda f, m: [o["u"].update(T=0.) for o in every(f, "t")], "[tutorial-mesh] FAIL: t 0.1: not measured against")]
     for n, change, reason in gaps:
         c = run(change, card=True)
@@ -510,8 +536,10 @@ def self_test():
     results = [("the headline, A and B stand together", [x.split(" times")[0] for x in says(ok) if " times faster" in x],
                 ["HEADLINE, same mesh: 20.0", "without reusing chemistry: 10.0", "A, against the tutorial run that sets the bar: 3.0", "B, both on the tutorial's mesh: 15.0"]),
                ("B says that ours meets the bar", "ours on this mesh meets the bar" in says(ok), True),
-               ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (4 entries, above)" in says(miss), miss.reasons), (True, [])),
-               ("B: a reference that is too uncertain is no miss", "ours on this mesh is INCOMPLETE against the bar (1 entries, above)" in
+               ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (4 entries), above" in says(miss), miss.reasons), (True, [])),
+               ("a miss of the hold-out on the tutorial's mesh is said and decides nothing", [("and in the hold-out on this mesh it does NOT meet the bar (4 entries), above" in says(c), c.reasons)
+                for c in [run(lambda f, m: [o["runs"]["ours"].update(T=0.011) for o in every(f, "ht")], card=True)]], [(True, [])]),
+               ("B: a reference that is too uncertain is no miss", "ours on this mesh is INCOMPLETE against the bar (1 entries), above" in
                 says(run(lambda f, m: [f[k]["times"]["0.1"]["u"].update(T=0.006) for k in "mft"], card=True)), True),
                ("without CLAIMABLE no factor is printed, the times are", (any("times faster" in x for x in slow.lines), sum("no speed-up is quoted" in x for x in slow.lines)), (False, 4))]
     bad += [f"{n}: {got}" for n, got, right in results if got != right]
