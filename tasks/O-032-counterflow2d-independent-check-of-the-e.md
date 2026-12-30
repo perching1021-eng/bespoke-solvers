@@ -1,8 +1,8 @@
 ---
 id: O-032
 title: counterflow2d: independent check of the evaluation, the timing plan and the draft report
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2b
 module: bench
 depends: []
@@ -23,3 +23,4 @@ updated: 2026-12-30
 
 ## Notes log
 - 2026-12-30 16:33 UTC orch: created
+- 2026-12-30 16:43 UTC apratim: claimed
