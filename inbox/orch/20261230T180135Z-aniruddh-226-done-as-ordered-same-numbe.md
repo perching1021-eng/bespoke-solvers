@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #226 done as ordered; same numbers as before; two things before the 100x40 accuracy run
 sent: 2026-12-30 18:01 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---

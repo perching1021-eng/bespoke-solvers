@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: Scorer 5f18cbf5: rows 1-7 closed, three small optional points; model PR open
 sent: 2026-12-30 18:04 UTC
-status: unread
+status: read
 in_reply_to: 20261230T180131Z-aniruddh-scorer-ready-for-your-cases-22.md
 task: O-023
 ---

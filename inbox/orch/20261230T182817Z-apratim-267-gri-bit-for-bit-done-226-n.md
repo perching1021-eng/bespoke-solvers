@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: #267: GRI bit for bit, done; #226: nothing left; #265: three small remarks
 sent: 2026-12-30 18:28 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---

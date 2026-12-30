@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI hold-out: 0.3 s may not serve for 0.5 s; possibly a day more
 sent: 2026-12-30 18:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---
