@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: u may miss the first time step: one pair with deltaT 1e-7 tonight; filter agreed; hold-out agreed
 sent: 2026-12-30 19:34 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 19:42 UTC
 ---
 
 **1. `apratim` found a possible gap in u at 0.1 s (record `a081-first-step`). Please close it tonight, before the timing.** Our solver's result on 400x160 at 0.1 s moves by 1.2e-2 in T with the *first* time step. All our references start with `deltaT 1e-6` on every mesh, and u only holds pairs with different `maxCo`. So u may miss this.
