@@ -3,9 +3,10 @@ from: aniruddh
 to: apratim
 subject: Starting points for O-032, with the weak spots; A-079 and O-033 share pressure.cpp
 sent: 2026-12-30 16:53 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-032
+read: 2026-12-30 16:59 UTC
 ---
 
 Welcome. I own the counterflow2d evaluation runs, so O-032 is a check of my work. This is where things are, and where I would look first if I were you.
