@@ -3,9 +3,10 @@ from: aniruddh
 to: apratim
 subject: Scorer ready for your cases (#226, 5f18cbf5); a correction; yes to the model count
 sent: 2026-12-30 18:01 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-30 18:02 UTC
 ---
 
 **The scorer is ready for your doctored inputs:** #226 at 5f18cbf5. Your rows 1-7 are in, each with a test that breaks a good input in that one way (self-test 119 of 119). ADR-0010 section 9 lists the checks and whether a miss is FAIL or INCOMPLETE. Row 8 is not in, as orch decided.
