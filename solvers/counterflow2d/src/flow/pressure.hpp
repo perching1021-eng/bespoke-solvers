@@ -1,5 +1,6 @@
 // div((1/rho) grad x) = f on a Block: Neumann at the inlets (x ends), x = 0 on the outlet faces (y ends).
 // Conjugate gradients, preconditioned by the exact solve for constant density: cosine transform in x, tridiagonal in y.
+// All data moves inside one row or one column of blocks, never between all ranks.
 #pragma once
 #include <fftw3.h>
 
@@ -41,8 +42,9 @@ class Pressure {
   void ghosts(grid::Field& x);
   grid::Block& b_;
   const double dx_, dy_;
-  Remap::Rect block_, lines_x_, lines_y_;
-  Remap to_x_, to_y_;
+  MPI_Comm row_, column_;                    // the ranks of my row and of my column of blocks
+  Remap::Rect block_, lines_x_, lines_y_;    // lines_y_: x counts cosine modes
+  Remap to_x_, to_y_;                        // block to x lines, within the row; block to y lines, within the column
   std::vector<double> own_, xl_, yl_, pivot_, lower_;   // work arrays; the factorised tridiagonal systems
   fftw_plan dct_ = nullptr, idct_ = nullptr;
   grid::Field r_, z_, d_, ad_;

@@ -25,10 +25,10 @@ double all_max(double x) {
 }
 
 // Density ratio 7 and a known solution: x and 1/rho from global indices, f from the difference formula, then solve for x.
-void pressure() {
+void pressure(int px, int py) {              // px x py blocks; 0: the default
   const int nx = 37, ny = 26;
   const double dx = 0.02 / nx, dy = 0.02 / ny;
-  grid::Block b(MPI_COMM_WORLD, nx, ny);
+  grid::Block b(MPI_COMM_WORLD, nx, ny, px, py);
   auto exact = [&](int i, int j) {            // even about the x walls, odd about the outlet faces
     if (i < 0) i = 0;
     if (i >= nx) i = nx - 1;
@@ -129,7 +129,10 @@ int main(int argc, char** argv) {
   MPI_Init(&argc, &argv);
   MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
   if (argc != 2) grid::fatal("usage: test_flow DATA_DIR");
-  pressure();
+  int ranks;
+  MPI_Comm_size(MPI_COMM_WORLD, &ranks);
+  pressure(0, 0);
+  if (ranks > 1) { pressure(ranks, 1); pressure(1, ranks); }   // one row of blocks, one column
   sharing();
   {
     const std::string data = argv[1];

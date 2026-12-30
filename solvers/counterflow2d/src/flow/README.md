@@ -1,6 +1,6 @@
 # Module: flow
 
-**Owner of last major change:** aniruddh · **Task(s):** O-026, O-027 · **ADR:** 0011
+**Owner of last major change:** aniruddh · **Task(s):** O-026, O-027, O-033 · **ADR:** 0011
 
 ## Purpose
 One time step of the low-Mach flame: chemistry, scalars, momentum and pressure. Works for any mechanism the chemistry kernel reads.
@@ -50,7 +50,9 @@ fixed over the stages of a step. Only gas that comes in through an outlet carrie
 (`element_error`, over the mass of all gas). The boundary flux is accumulated through the same RKL2 stages as the scalars, so it is exactly what the scheme let in, and the errors of all elements add up to the
 mass error to round-off. Chemistry conserves the elements by itself, since nothing is clipped; what the measurement shows is the mass error, split by element.
 
-**Pressure.** Conjugate gradients, preconditioned by the exact solve for constant density: cosine transform in $x$ (FFTW), tridiagonal in $y$, with four all-to-alls per iteration.
+**Pressure.** Conjugate gradients, preconditioned by the exact solve for constant density: cosine transform in $x$ (FFTW), tridiagonal in $y$.
+Data moves only inside a row or a column of the $p_x \times p_y$ blocks: block to $x$ lines (row), cosine transform, back to the block (row), now holding modes, block to $y$ lines (column), tridiagonal solves,
+and the same way back. That is four all-to-alls among $p_x$ ranks and two among $p_y$ per iteration. The modes are independent of each other, so the result does not depend on who holds which.
 
 **Time step.** The smallest of: convective Courant number `courant`; 1.2 times the last step; `dt_max`; and a limit on how far $T$ may depart from a linear trend in one step (`change`, over
 the starting temperature). The last one gives the abrupt start and ignition smaller steps without naming a time. Steps are never repeated.
@@ -62,6 +64,13 @@ the starting temperature). The last one gives the abrupt start and ignition smal
 through all stages: as many as fit into `scalar_cache` kB, with 4 fields of 32 bits each. The results do not change with the number, bit for bit. The price is messages: each group exchanges its own halos in every stage. With few cells
 per rank all scalars fit, and there is one exchange per stage as before. Measurements: record `o031-transport`.
 
+**Messages of the pressure solve.** A rank sends $4(p_x-1) + 2(p_y-1)$ messages per iteration in the all-to-alls. Going from $x$ lines straight to $y$ lines, as before O-033, takes $2(p_x-1) + 2(p-1)$, and each rank then
+talks to every other one. The price is bytes: up to $6N/p$ numbers per iteration instead of $4N/p$, for $N$ cells. With one row or one column of blocks, messages and bytes are the same as before.
+
+**Process grid.** `px = py = 0` takes the grid with the shortest halos, which is not the one with the fewest messages here. On 200x80 with 64 ranks it is 16 x 4: $4 \cdot 15 + 2 \cdot 3 = 66$ messages per iteration. 8 x 8 needs
+$4 \cdot 7 + 2 \cdot 7 = 42$, for halos of 25 + 10 cells instead of 12.5 + 20, 8 % longer. As $x$ costs twice as much as $y$, a grid with $p_x \le p_y$ is worth a try once messages dominate. `px` and `py` are run settings; the default is
+unchanged, because only a timing on the target machine can decide.
+
 The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
 the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean; `properties` is the time for $T$, $\rho$, $\mu$, $\alpha$ and the expansion rate.
 With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
@@ -69,7 +78,7 @@ With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-8 kmol/kg) it i
 (OH, rms over range) at 0.1 to 0.5 s; from 0.2 s on, nearly all of that comes from the kept rates (record `o029-gri-tolerances`).
 
 ## Tests
-`tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7; four ranks agree with one through the start and ignition; halving the time step does not
+`tests/test_flow.cpp`, on 1 and 4 ranks: the pressure solve recovers a known solution at density ratio 7, also with one row and one column of blocks; four ranks agree with one through the start and ignition; halving the time step does not
 move the settled flame, nor does keeping rates, nor keeping them longer in cold cells; its heat release is right to 2 % on a 40x20 mesh; the mass error stays small; the errors of the element totals add up to it.
 
 `tools/slow_ignition.py` is not part of ctest (1 min 40 s on 4 cores, needs the GRI mechanism). Run it after any change to `keep_rate`, `keep_cold` or `cold`.

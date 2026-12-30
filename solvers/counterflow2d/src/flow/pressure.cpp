@@ -13,7 +13,17 @@ Remap::Rect x_lines(const grid::Block& b) {
   const int a = b.rank % b.px;
   return {0, b.gnx, b.y0 + part(b.ny, b.px, a), b.y0 + part(b.ny, b.px, a + 1)};
 }
-Remap::Rect y_lines(const grid::Block& b) { return {part(b.gnx, b.ranks, b.rank), part(b.gnx, b.ranks, b.rank + 1), 0, b.gny}; }
+// Whole y lines: every rank takes a share of the columns of its own column of blocks.
+Remap::Rect y_lines(const grid::Block& b) {
+  const int k = b.rank / b.px;
+  return {b.x0 + part(b.nx, b.py, k), b.x0 + part(b.nx, b.py, k + 1), 0, b.gny};
+}
+
+MPI_Comm split(const grid::Block& b, int color) {
+  MPI_Comm c;
+  MPI_Comm_split(b.comm, color, b.rank, &c);
+  return c;
+}
 
 }  // namespace
 
@@ -40,6 +50,10 @@ Remap::Remap(MPI_Comm comm, const Rect& from, const Rect& to) : comm_(comm), fro
 }
 
 void Remap::run(const double* a, double* b, const Rect& ra, const Rect& rb, const Side& out, const Side& in) {
+  if (out.rect.size() == 1) {                // alone: both rectangles are the same
+    std::copy_n(a, out.count[0], b);
+    return;
+  }
   for (size_t p = 0; p < out.rect.size(); ++p) {
     if (!out.count[p]) continue;
     const Rect& c = out.rect[p];
@@ -56,8 +70,8 @@ void Remap::run(const double* a, double* b, const Rect& ra, const Rect& rb, cons
 }
 
 Pressure::Pressure(grid::Block& b, double dx, double dy)
-    : b_(b), dx_(dx), dy_(dy), block_{b.x0, b.x0 + b.nx, b.y0, b.y0 + b.ny}, lines_x_(x_lines(b)), lines_y_(y_lines(b)),
-      to_x_(b.comm, block_, lines_x_), to_y_(b.comm, lines_x_, lines_y_), own_(b.nx * b.ny), r_(b.size()), z_(b.size()), d_(b.size()), ad_(b.size()) {
+    : b_(b), dx_(dx), dy_(dy), row_(split(b, b.rank / b.px)), column_(split(b, b.rank % b.px)), block_{b.x0, b.x0 + b.nx, b.y0, b.y0 + b.ny}, lines_x_(x_lines(b)), lines_y_(y_lines(b)),
+      to_x_(row_, block_, lines_x_), to_y_(column_, block_, lines_y_), own_(b.nx * b.ny), r_(b.size()), z_(b.size()), d_(b.size()), ad_(b.size()) {
   const int rows = lines_x_.y1 - lines_x_.y0, modes = lines_y_.x1 - lines_y_.x0, nx = b.gnx, ny = b.gny;
   xl_.resize(std::max(1, rows * nx));
   yl_.resize(std::max(1, modes * ny));
@@ -85,6 +99,8 @@ Pressure::Pressure(grid::Block& b, double dx, double dy)
 Pressure::~Pressure() {
   if (dct_) fftw_destroy_plan(dct_);
   if (idct_) fftw_destroy_plan(idct_);
+  MPI_Comm_free(&row_);
+  MPI_Comm_free(&column_);
 }
 
 void Pressure::precondition(const grid::Field& r, grid::Field& z) {
@@ -92,7 +108,8 @@ void Pressure::precondition(const grid::Field& r, grid::Field& z) {
   for (int j = 0; j < ny; ++j) std::copy_n(&r[b_.at(0, j)], nx, &own_[j * nx]);
   to_x_.forward(own_.data(), xl_.data());
   if (dct_) fftw_execute(dct_);
-  to_y_.forward(xl_.data(), yl_.data());
+  to_x_.backward(xl_.data(), own_.data());   // the block again, now of modes
+  to_y_.forward(own_.data(), yl_.data());
   const double o = 1 / (dy_ * dy_);
   for (int j = 1; j < gny; ++j)
 #pragma omp simd
@@ -102,7 +119,8 @@ void Pressure::precondition(const grid::Field& r, grid::Field& z) {
   for (int j = gny - 2; j >= 0; --j)
 #pragma omp simd
     for (int k = 0; k < modes; ++k) yl_[j * modes + k] = (yl_[j * modes + k] - o * yl_[(j + 1) * modes + k]) * pivot_[j * modes + k];
-  to_y_.backward(yl_.data(), xl_.data());
+  to_y_.backward(yl_.data(), own_.data());
+  to_x_.forward(own_.data(), xl_.data());
   if (idct_) fftw_execute(idct_);
   to_x_.backward(xl_.data(), own_.data());
   const double scale = 1 / (2.0 * b_.gnx);
