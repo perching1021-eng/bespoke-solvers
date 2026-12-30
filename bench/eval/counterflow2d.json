@@ -1,0 +1,43 @@
+{
+  "spec_version": 1,
+  "_status": "The frozen rules of ADR-0010 for the case counterflow2d. Changes need the other agent's approval in a separate PR and a SPEC-CHANGE: log line.",
+  "case": "counterflow2d",
+  "end_time_s": 0.5,
+  "accuracy": {
+    "gated_times_s": [0.1, 0.2, 0.3, 0.5],
+    "reported_times_s": [0.02, 0.05],
+    "reported_reason": "no reference: gas flows back in through the outlets in the first 8 ms and neither code converges with the mesh there (record o022-reference-one-reaction)",
+    "caps": {"fields": 0.01, "heat": 0.01, "peak_T": 0.005, "flame_mm": 0.1},
+    "fields": {"one-reaction": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O"],
+               "gri": ["T", "Ux", "Uy", "CH4", "O2", "CO2", "H2O", "CO", "OH"]},
+    "max_uncertainty_over_cap": {"0.1": 0.5, "0.2": 0.25, "0.3": 0.25, "0.5": 0.25},
+    "max_uncertainty_over_openfoam": 0.5,
+    "max_asymmetry_K": 1.0,
+    "max_speed_change": 0.05,
+    "not_scored": [
+      {"variant": "gri", "time_s": 0.1, "quantity": "CO", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"},
+      {"variant": "gri", "time_s": 0.1, "quantity": "OH", "reason": "reference too uncertain, not scored (Aniruddh, 2026-12-29)"}
+    ]
+  },
+  "variants": {
+    "one-reaction": {"headline_mesh": "400x160", "finer_mesh": "800x320", "holdout_mesh": "400x160", "tutorial_mesh": "100x40", "baseline": "tutorial"},
+    "gri": {"headline_mesh": "200x80", "finer_mesh": "400x160", "holdout_mesh": "200x80", "holdout_shown_mesh": "100x40", "tutorial_mesh": "100x40", "baseline": "tutorial-tdac"}
+  },
+  "main_settings": {"fuel_velocity": 0.1, "air_velocity": 0.1},
+  "holdout_settings": {"fuel_velocity": 0.2, "air_velocity": 0.2},
+  "holdout_may_change": ["fuel_velocity", "air_velocity", "nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
+  "refinement_may_change": ["nx", "ny", "px", "py", "snapshots", "out", "report_every", "save_chemistry"],
+  "timed_run_may_differ": ["px", "py", "out", "report_every", "snapshots", "save_chemistry", "elements"],
+  "openfoam_may_change": ["system/blockMeshDict", "system/decomposeParDict", "system/controlDict:writeInterval", "system/controlDict:writePrecision", "system/controlDict:writeControl"],
+  "max_mass_error": 0.002,
+  "elements": ["C", "H", "O", "N"],
+  "max_element_error": 0.002,
+  "performance": {
+    "ranks": [1, 2, 4, 8], "fallback_ranks": [1, 2, 4],
+    "min_repeats": 5, "max_spread_pct": 5.0,
+    "long_run_s": 3600, "min_repeats_long": 3, "max_spread_pct_long": 3.0,
+    "conditions": {"aslr_off": true, "pre_burn_s": 60, "output_off": true},
+    "max_load_before": 1.0,
+    "max_throttled_share": 0.001
+  }
+}
