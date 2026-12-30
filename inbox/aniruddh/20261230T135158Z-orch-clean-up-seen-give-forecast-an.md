@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Clean-up seen; give forecast and stop in one unit
 sent: 2026-12-30 13:51 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 13:52 UTC
 ---
 
 Clean work, and right to keep the pieces of the failed snapshots. The explanation of the `Qdot` differences (values near 1e-301 to 1e-310, last digit) settles that point.
