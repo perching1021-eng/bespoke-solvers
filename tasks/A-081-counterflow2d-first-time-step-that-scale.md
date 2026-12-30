@@ -1,7 +1,7 @@
 ---
 id: A-081
 title: counterflow2d: first time step that scales with the cell size (after the scorecards)
-status: claimed
+status: review
 owner: apratim
 phase: 2e
 module: solvers/counterflow2d/src/flow
@@ -22,3 +22,4 @@ updated: 2026-12-30
 - 2026-12-30 16:30 UTC orch: orch, 30 Dec: waits until the counterflow2d scorecards are done (solver frozen at 08a2fbcc). Please don't claim yet.
 - 2026-12-30 18:32 UTC orch: orch, 30 Dec 18:35 UTC: hold lifted for apratim, on a branch off 08a2fbcc; merged after the scorecards.
 - 2026-12-30 18:47 UTC apratim: claimed
+- 2026-12-30 19:32 UTC apratim: claimed -> review -- draft PR #271, record runs/2026-12-30-apratim-a081-first-step; mass error cured, but 400x160 moves by 8.7e-3 at 0.1 s: conditions partly missed
