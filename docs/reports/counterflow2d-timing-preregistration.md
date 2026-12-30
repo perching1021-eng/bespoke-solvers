@@ -6,7 +6,7 @@ The rules are those of ADR-0010 (draft, PR #226). This page fixes what they leav
 ## Before the first timed run
 1. **Freeze.** A `DECISION:` log line names the commit, the tolerances, the time-step rule and the scheme. Commit: `08a2fbcc2bfc6711ed4d832723881f0cb08992a2` (orch, 2026-12-29, 19:15 UTC). GRI: `config/one-reaction.ini` with `config/gri.ini` on top; one reaction: `config/one-reaction.ini` alone.
 2. **Accuracy first.** The frozen solver passes the accuracy gate on the scored mesh. The first run counts.
-   *State on 2026-12-29:* GRI passes at 0.1 s, later times wait for the reference. **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
+   *State on 2026-12-30:* GRI passes at 0.1, 0.2 and 0.3 s; 0.5 s waits for the reference and has to pass before the first timed run. **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
 3. **Binary.** Built on each machine in a fresh clone of the frozen commit, with the commit string from `git describe --always --dirty --abbrev=40 --exclude '*'`. A `-dirty` binary is refused.
 4. **OpenFOAM** v2606 as shipped, the same build on every machine. The harness compares its dictionaries with the tutorial's.
 
@@ -49,8 +49,14 @@ A point on 100x40 that is missing or over the spread limit stops the verdict in 
 - Eight ranks stay off the lab PCs unless a test before the freeze shows that they hold them below the temperature limit. No such test is planned.
 
 ## Order and repeats
-- **The hold-out comes first:** once, after the freeze and before any timed run. Its first run counts.
-- Repeats go round all points of a machine in turn, so slow drifts hit both codes alike. In every round the points of the headline run first, from 8 ranks down, then those on 100x40; the 1-rank run of OpenFOAM on the headline mesh is last.
+- **The timing comes before the hold-out with GRI** (Aniruddh, 2026-12-30, 19:08 UTC). This page first said that the hold-out comes before any timed run. Seen by then: no time, and no hold-out result of either variant. The solver is frozen since 29 December, so no time can change what the hold-out tests.
+  **No speed-up is claimed before the hold-out has passed.** Its first run counts, whenever it is made. The hold-out with one reaction runs before the timing if its reference is ready by then, else after it.
+- **What has to be done before the first timed run** (orch, same message): the GRI reference at 0.5 s is evaluated and our scored run passes there; the runs with other time steps for the hold-out's reference have ended or are paused; the filter is checked against the load log; #226 and this page are merged; orch has written that this page is binding.
+- **Nothing of ours runs beside a timed run, on either package.**
+- **Series, in this order:** GRI; one reaction; plain GRI and the light tuning.
+- Repeats go round all points of a series in turn, so slow drifts hit both codes alike. In every round of GRI: the headline mesh from 8 ranks down (both codes, ours also without reuse), then all points on 100x40, and the 1-rank run of TDAC on the headline mesh last. One reaction in the same way.
+  Points with three repeats are done after the third round; rounds four and five hold only those with five.
+- **After every round** the table of all times goes to orch, marked PRELIMINARY, with the discarded runs and the temperatures: times only, no ratio. From the first timed run on, no rule, limit or plan changes because of a time.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
 - Before every run: the 60 s pre-burn and the harness's 5 s load measurement, and first a cool-down. Lab PCs: the package at 50 °C or below.
   **host6: package 1 at 60 °C or below**, package 0 is not looked at. Not there after 30 minutes: the series stops (orch, 2026-12-30, before any timed run; this page first said 50 °C here too).
