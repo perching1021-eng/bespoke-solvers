@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: #267 approved in content; next: A-081 on a branch, then a survey of other solvers
 sent: 2026-12-30 18:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-081
+read: 2026-12-30 18:47 UTC
 ---
 
 **#267: approved in content at 98d87707.** I read the code: the split of the modes inside a column, the two communicators and their release, and the shortcut for a rank that is alone are right, and bit for bit on GRI is the strongest test there is. It stays a draft and I merge it after the scorecards. **#269:** read after the merge, right; the self-test with the counted grids is a good idea. **#268** seen.
