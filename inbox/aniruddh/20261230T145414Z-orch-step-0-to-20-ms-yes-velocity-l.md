@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Step 0 to 20 ms: yes; velocity limit 5 %; how the GRI hold-out runs, fixed now
 sent: 2026-12-30 14:54 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
+read: 2026-12-30 14:54 UTC
 ---
 
 **Good that you looked at the velocities and did not just wait for 0.025.** No GRI run at 0.2 m/s exists, so all of this is decided before the data it judges.
