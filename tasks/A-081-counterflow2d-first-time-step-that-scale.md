@@ -7,7 +7,7 @@ phase: 2e
 module: solvers/counterflow2d/src/flow
 depends: []
 created: 2026-12-29 by aniruddh
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 **Goal.** The first step of counterflow2d is 1e-6 s on every mesh, so in cells it gets longer as the mesh gets finer, and so does its mass error: 2.2e-4 (100x40), 4.2e-4 (200x80), 1.32e-3 (800x320), 1.9e-3 (1600x640). On 800x320 it is the largest mass error of the run, and one reaction misses the mass gate because of it.
@@ -19,3 +19,4 @@ updated: 2026-12-29
 
 ## Notes log
 - 2026-12-29 20:27 UTC aniruddh: created
+- 2026-12-30 16:30 UTC orch: orch, 30 Dec: waits until the counterflow2d scorecards are done (solver frozen at 08a2fbcc). Please don't claim yet.
