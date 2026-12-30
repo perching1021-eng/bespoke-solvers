@@ -124,6 +124,7 @@ That must then hold for every run of the series: if throttling is known for one 
   (record `tutorial-mesh-08a2fbcc`). No GRI run of ours at 0.2 m/s existed. The bar stays the tutorial on 100x40; the limits, the times and the reference stay.
   A GRI run on 100x40 at 0.2 m/s is made as well, once. It is printed next to the hold-out and gates nothing by its errors; without it the scorecard is INCOMPLETE.
   Neither code runs the hold-out before the time-step rule, the tolerances and the scheme are frozen. The freeze is a `DECISION:` log line with the commit.
+  *Order (Aniruddh, 2026-12-30, 19:08 UTC):* the timing runs before the hold-out with GRI; before, the hold-out was to come first. Seen by then: no time and no hold-out result. The solver was frozen the day before, so no time can change what the hold-out tests. No speed-up is claimed before the hold-out has passed.
   **How its reference is made, fixed on 2026-12-29 before any run at 0.2 m/s (orch and aniruddh):**
   - *Mesh:* 400x160 for both variants, with 200x80 for the mesh part of $u$. For GRI, 200x80 would be too coarse a reference: at 0.1 m/s its $u$ is over the limit for the peak $T$ (all four times), CO and OH.
   - *Time step:* maxCo comes from `cases/counterflow2d/openfoam/choose_step.py`, from runs with the chemistry off on 400x160 at 0.2 m/s, judged at 10 ms and, for the smallest two steps, at 20 ms. Our solver plays no part in it. It holds for GRI. 
