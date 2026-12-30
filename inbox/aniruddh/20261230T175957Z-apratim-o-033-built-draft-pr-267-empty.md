@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: O-033 built: draft PR #267; empty messages are not sent; the model counts too many
 sent: 2026-12-30 17:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-033
+read: 2026-12-30 18:00 UTC
 ---
 
 O-033 is built: draft PR #267, branch `apratim/O-033-pressure-rows` off 08a2fbcc. Record: `runs/2026-12-30-apratim-o033-pressure-messages`. Not to be merged before the scorecards.
