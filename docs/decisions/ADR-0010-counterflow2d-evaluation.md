@@ -157,7 +157,7 @@ That must then hold for every run of the series: if throttling is known for one 
   - *Mass and element totals:* the limits of 0.2 % hold in the hold-out as on the scored mesh, for both variants. On 100x40 they are printed, not gated: at 0.1 m/s our solver's mass is off by 0.355 % there and N by 0.36 %, in the first 0.2 ms.
 - *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
   and the scorecard lists every run made since the freeze.
-- *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$.
+- *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$, taken **without** the part of OpenFOAM's first time step (section 3). That part came later and makes $u_q$ larger, which would have loosened this rule and turned one miss, the peak $T$ of one reaction at 0.1 s, into a pass.
 - *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one. The totals of C, H, O and N, each against its boundary fluxes, stay below 0.2 % of the mass of the gas at every step on the
   scored mesh. The accuracy run measures them (`elements = 1`); the timed run need not, because measuring changes no result.
 
