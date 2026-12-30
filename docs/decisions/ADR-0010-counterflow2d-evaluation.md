@@ -114,6 +114,7 @@ The headline comes from the one machine that has all four rank counts. If that m
 
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
 Every run that counts has one value of the load before it and one of the time the processor throttled. A missing value, or more than 0.1 % of the run throttled, is a FAIL. If the machine does not report throttling, the scorecard prints "throttling not known" next to the run.
+That must then hold for every run of the series: if throttling is known for one code or for some runs only, the scorecard is INCOMPLETE (orch, 2026-12-30), because a throttled run of OpenFOAM that nobody sees would make our speed-up larger.
 
 **8. Guards against tuning to one flame.**
 - *Fixed rules:* time-step rule, tolerances (including the reuse of chemistry: `keep_rate`, `keep_cold`) and scheme are the same at every size and in the hold-out.
@@ -157,6 +158,7 @@ Every run that counts has one value of the load before it and one of the time th
 | asymmetry at most 1 K, largest velocities within 5 % of the partner run, at every gated time | INCOMPLETE |
 | the change from 0.3 to 0.5 s, where the state at 0.3 s serves for 0.5 s, is in $u$ and at most a tenth of its limit | INCOMPLETE |
 | one value of the load and one of the throttling for every timed run that counts (section 7) | FAIL |
+| throttling is reported for every run of the series or for none | INCOMPLETE |
 
 Each has a test in `bench/score_counterflow2d.py --self-test` that breaks a good input in this one way.
 

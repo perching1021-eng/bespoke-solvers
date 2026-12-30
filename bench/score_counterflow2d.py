@@ -236,6 +236,10 @@ def performance(card, spec, man, data, keeps, ranks=None):
             card.p("      " + ", ".join(f"{x:.2f} s ({'throttling not known' if h is None else f'throttled {h} ms'})" for x, h in zip(pts[0]["seconds"], hot)))
             if med < best.get((code, kind, mesh), (1e99, 0))[0]:
                 best[code, kind, mesh] = (med, n)
+    known = {code: {h is not None for p in data["points"] if p["code"] == code for h in p.get("conditions", {}).get("throttled_ms") or []} for code in ("openfoam", "ours")}
+    if len(set().union(*known.values())) > 1:                # a throttled run of OpenFOAM nobody sees would make our speed-up larger (orch, 2026-12-30)
+        card.gate("performance", INC, "throttling must be reported for every run of the series or for none: " + "; ".join(
+            f"{code}: {'known for every run' if k == {True} else 'not known' if k == {False} else 'known for some runs only'}" for code, k in known.items()))
     for p in data["points"]:
         if (p["code"], p["variant"], p["mesh"]) not in [w[:3] for w in wanted]:
             n = len(p["seconds"])
@@ -359,7 +363,7 @@ def self_test():
         start = {"pair": ["a", "b"], "at": "0.2", "change": {q: 1e-4 for q in names}, "not_faded": []}
         return {"variant": "gri", "times": {t: {"reference": "r", "u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: "100x40" if n == "openfoam" else mesh for n in runs}, "folder": {"ours": folder},
                               "asymmetry_K": {"r": 0.2}, "speed_change": {"r against s": 0.01}, "start": copy.deepcopy(start)} for t in times}}
-    good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2] * 5, "throttled_ms": [0, 0, None, 0, 0]}
+    good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2] * 5, "throttled_ms": [0] * 5}
     keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200", "ny": "80"}
 
     def pt(code, kind, n, s, mesh="200x80"):
@@ -478,6 +482,8 @@ def self_test():
             ("the velocities are not compared", lambda f, m: f["h"]["times"]["0.2"].pop("speed_change"), "to the finer step: not known"),
             ("OpenFOAM throttled for 10 minutes", lambda f, m: [p["conditions"].update(throttled_ms=[600000] * 5) for p in f["p"]["points"] if p["code"] == "openfoam"], "the processor throttled for"),
             ("the load is known for one run of five", lambda f, m: timed(f)["conditions"].update(load_before=[0.2]), "5 runs, but 1 values of the load"),
+            ("throttling known for our runs only", lambda f, m: [p["conditions"].update(throttled_ms=[None] * 5) for p in f["p"]["points"] if p["code"] == "openfoam"], "openfoam: not known; ours: known for every run"),
+            ("throttling not known for one run", lambda f, m: timed(f)["conditions"].update(throttled_ms=[0, 0, None, 0, 0]), "ours: known for some runs only"),
             ("the throttling is not recorded", lambda f, m: timed(f)["conditions"].pop("throttled_ms"), "0 of the throttling"),
             ("the errors come from another run than the one that counts", lambda f, m: [o["folder"].update(ours="main-2") for o in every(f, "m")], "main: the errors come from main-2, the run that counts is main"),
             ("the run behind the errors is not named", lambda f, m: [o.pop("folder") for o in every(f, "h")], "holdout: the errors come from None"),
@@ -493,6 +499,7 @@ def self_test():
         if not any(reason in x for x in c.reasons):
             bad.append(f"{n}: {c.reasons}")
     fine = [("the reference's state serves for 0.5 s, little change since", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-5}, "too_large": []})),
+            ("the machine never says whether it throttles", lambda f, m: [p["conditions"].update(throttled_ms=[None] * 5) for p in f["p"]["points"]]),
             ("throttled for less than 0.1 % of a run", lambda f, m: timed(f)["conditions"].update(throttled_ms=[49, 0, 0, 0, 0])),
             ("asymmetry and velocities at an ungated time", lambda f, m: f["m"]["times"]["0.05"].update(asymmetry_K={"r": 9.}, speed_change={"r against s": 1.}))]
     bad += [f"{n}: {run(change, card=True).reasons}" for n, change in fine if run(change) != "CLAIMABLE"]
