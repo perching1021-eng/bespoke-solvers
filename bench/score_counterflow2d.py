@@ -265,6 +265,7 @@ def score(spec, man, base):
             same_reference(card, spec, part, acc[part], acc["main"])
     small, part = v["tutorial_mesh"], "tutorial-mesh"
     card.p(f"\n== Ours on the tutorial's mesh ({small}): not gated by its errors, printed with the result ==")
+    short = lambda: "does NOT meet" if FAIL in there.states else "is INCOMPLETE against"      # not known is not a miss
     there = Card()                                             # its own card: a miss there is said next to the result and does not decide the verdict
     if not acc.get(part) or not acc.get("main"):
         card.p("  missing"); card.gate(part, INC, "no accuracy.json")
@@ -272,7 +273,7 @@ def score(spec, man, base):
         accuracy(there, spec, variant, acc[part], part, small)
         card.lines += there.lines; card.scored.update(there.scored)
         on_mesh(card, part, ours.get(part, {}), small); same_variant(card, part, acc[part], variant); same_reference(card, spec, part, acc[part], acc["main"])
-        card.p("  " + ("it meets the bar at every gated time" if not there.reasons else f"it does NOT meet the bar, {len(there.reasons)} entries:"))
+        card.p("  " + ("it meets the bar at every gated time" if not there.reasons else f"it {short()} the bar, {len(there.reasons)} entries:"))
         card.lines += ["    " + r for r in there.reasons]
     card.p("\n  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).")
     card.p("\n== Fixed rules and mass ==")
@@ -344,7 +345,7 @@ def score(spec, man, base):
             card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped" if verdict == "CLAIMABLE" else "no speed-up is quoted")
                    + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}. {verdict} [{note}]")
             if title[0] == "B":
-                card.p("    ours on this mesh " + ("meets the bar" if acc.get("tutorial-mesh") and not there.reasons else f"does NOT meet the bar ({len(there.reasons)} entries, above)"))
+                card.p("    ours on this mesh " + ("meets the bar" if acc.get("tutorial-mesh") and not there.reasons else f"{short()} the bar ({len(there.reasons)} entries, above)"))
     if series:
         card.p("  Each code at its best rank count. OpenFOAM as shipped does not meet this accuracy bar; its errors are listed above. Faster chemistry add-ons for OpenFOAM exist and were not compared.")
     card.p(f"  {verdict}")
@@ -510,6 +511,8 @@ def self_test():
                 ["HEADLINE, same mesh: 20.0", "without reusing chemistry: 10.0", "A, against the tutorial run that sets the bar: 3.0", "B, both on the tutorial's mesh: 15.0"]),
                ("B says that ours meets the bar", "ours on this mesh meets the bar" in says(ok), True),
                ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (4 entries, above)" in says(miss), miss.reasons), (True, [])),
+               ("B: a reference that is too uncertain is no miss", "ours on this mesh is INCOMPLETE against the bar (1 entries, above)" in
+                says(run(lambda f, m: [f[k]["times"]["0.1"]["u"].update(T=0.006) for k in "mft"], card=True)), True),
                ("without CLAIMABLE no factor is printed, the times are", (any("times faster" in x for x in slow.lines), sum("no speed-up is quoted" in x for x in slow.lines)), (False, 4))]
     bad += [f"{n}: {got}" for n, got, right in results if got != right]
     cases += results
