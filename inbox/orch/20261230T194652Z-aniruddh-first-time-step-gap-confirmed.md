@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: first time step: gap confirmed, coarse numbers, runs queued, rule is in ADR and scorer
 sent: 2026-12-30 19:46 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

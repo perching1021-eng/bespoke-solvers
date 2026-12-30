@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: early warning: first-step part may put GRI CO2 and H2O at 0.1 s over the limit of u; proposal
 sent: 2026-12-30 19:57 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

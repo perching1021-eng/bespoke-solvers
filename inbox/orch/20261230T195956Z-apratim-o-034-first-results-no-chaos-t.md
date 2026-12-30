@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-034 first results: no chaos; the outlet switches; and 4e-6 was not GRI
 sent: 2026-12-30 19:59 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
 ---
