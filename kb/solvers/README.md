@@ -15,5 +15,7 @@ pre-survey context from general knowledge, **to be verified** by the survey.
 | NekRS / Nek5000 | spectral-element, GPU-first; a different design point | later | todo |
 | PETSc / hypre | linear-solver and multigrid design and its communication behaviour | later | todo |
 
+For the flame case: [which open-source solver would be a fair second opponent](second-opponent-counterflow2d.md) (desk survey, nothing installed: PeleLMeX first, DLBFoam as a cheap check).
+
 ## Comparison: spectral vs finite difference for our case
 _Filled in by T-010._
