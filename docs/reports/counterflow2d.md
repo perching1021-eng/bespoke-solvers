@@ -81,10 +81,15 @@ _Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). The headline
 |---|---|---|---|---|---|
 | **GRI: headline**, same mesh | 200x80 | 200x80 | _open_ | _open_ | _open_ |
 | **GRI: A, the strict number**: the run that sets the bar against the run that meets it | 100x40 | 200x80 | _open_ | _open_ | _open_ |
-| **GRI: B**, both on the tutorial's mesh; our error there: _open_ | 100x40 | 100x40 | _open_ | _open_ | _open_ |
+| **GRI: B**, both on the tutorial's mesh; **ours misses the bar there at 0.1 s** | 100x40 | 100x40 | _open_ | _open_ | _open_ |
 | one reaction, same mesh | 400x160 | 400x160 | _open_ | _open_ | not quoted: NOT CLAIMABLE |
 | one reaction, A | 100x40 | 400x160 | _open_ | _open_ | not quoted |
-| one reaction, B; our error there: _open_ | 100x40 | 100x40 | _open_ | _open_ | not quoted |
+| one reaction, B; ours passes there, but for the flame position at 0.1 s (INCOMPLETE) | 100x40 | 100x40 | _open_ | _open_ | not quoted |
+
+**Our error on 100x40** (one run per variant of the frozen solver; record `2026-12-30-aniruddh-tutorial-mesh-08a2fbcc`):
+- *GRI misses the bar:* at 0.1 s ours + $u$ is 1.14e-2 for CO$_2$ and 1.10e-2 for H$_2$O, and the cap is 1.0e-2. All other scored entries pass, at 0.2 and 0.3 s all twelve; 0.5 s is _open_. The TDAC tutorial on the same mesh is 5 to 34 times further off than ours at 0.1 s.
+- *One reaction:* 39 of 40 entries pass; the flame position at 0.1 s is INCOMPLETE because of $u$, as on 400x160.
+- The mass error on this mesh is 0.355 %, above the limit of 0.2 % for the scored mesh. It was known before the freeze.
 
 Each code at its best number of ranks (1, 2, 4 or 8). A matters because OpenFOAM's error is mostly its time step: on the finer mesh it pays more and is not more accurate during ignition.
 Also to be reported: all times, both codes' errors, discarded runs, strong scaling on one node, plain GRI and a lightly tuned OpenFOAM next to the baseline.
