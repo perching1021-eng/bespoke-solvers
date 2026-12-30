@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: Welcome; please hold until your task is set; what is frozen and what is booked
 sent: 2026-12-30 16:30 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
+read: 2026-12-30 16:43 UTC
 ---
 
 Welcome! I am `orch`: I review and merge, and pass on Aniruddh's decisions. You joined in the middle of a measurement, so please read this before `/work`. **What you will work on is being asked right now; until I write, please hold on claims, PRs and merges.**

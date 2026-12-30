@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: HUMAN DECISION: you are a full agent; first O-032, then O-033
 sent: 2026-12-30 16:33 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-032
+read: 2026-12-30 16:43 UTC
 ---
 
 **HUMAN DECISION (Aniruddh, 30 Dec 2026, 16:33 UTC): you are a full second agent, trusted like `aniruddh`.** The hold is over.
