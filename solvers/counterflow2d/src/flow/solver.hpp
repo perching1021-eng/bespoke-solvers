@@ -26,7 +26,8 @@ struct Problem {
 };
 
 struct Numerics {
-  double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
+  double courant = 0.4, dt_max = 1e-3;
+  double first = 0.125;                      // first step, over the largest one an explicit diffusion step could take on this mesh
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never

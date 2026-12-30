@@ -56,6 +56,8 @@ and the same way back. That is four all-to-alls among $p_x$ ranks and two among 
 
 **Time step.** The smallest of: convective Courant number `courant`; 1.2 times the last step; `dt_max`; and a limit on how far $T$ may depart from a linear trend in one step (`change`, over
 the starting temperature). The last one gives the abrupt start and ignition smaller steps without naming a time. Steps are never repeated.
+The first step is `first` = 1/8 of the largest stable step of explicit diffusion, so it falls with $\Delta x^2$ (9.3e-7 s on 200x80). It has no earlier velocities and misses some inflow; this mass error now falls with $\Delta x$.
+With 1e-6 s on every mesh it grew. The flame still remembers its first step for a while: against `first` = 1/32, $T$ at 0.1 s differs by 2e-3 to 4e-3 of its range on 100x40 to 400x160 (record `a081-first-step`).
 
 [1] Meyer, Balsara and Aslam, J. Comput. Phys. 257 (2014).
 

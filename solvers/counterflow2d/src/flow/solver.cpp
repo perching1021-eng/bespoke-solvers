@@ -24,7 +24,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
   const double fields = 4;                   // that the stages of advance_scalars read or write per scalar
   block_ = num.scalar_cache > 0 ? std::clamp(static_cast<int>(1e3 * num.scalar_cache / (fields * sizeof(float) * n_)), 1, nq_) : nq_;
   MPI_Allreduce(MPI_IN_PLACE, &block_, 1, MPI_INT, MPI_MIN, b.comm);
-  h_.assign(cells, num.dt_first);
+  h_.assign(cells, 1e-6);                    // first guess of the chemistry's own step
   steps_.assign(cells, 1);
   for (Field* f : {&q, &rate, &transport_, &rate_old_, &q_ref_, &transport_ref_}) f->assign(size_t(nq_) * n_, 0.);
   for (auto* f : {&a_, &bb_, &c_, &m0_}) f->assign(size_t(block_) * n_, 0.f);
@@ -92,6 +92,8 @@ const Report& Solver::step(double t_stop) {
 }
 
 // The convective limit, at most 20 % growth, and a limit on how much T departs from a linear trend, which sees the start and any ignition.
+// The first step has no earlier velocities to take its mass fluxes from, so it misses the inflow that its cooling at the inlets causes. Measured in
+// the time heat takes to cross a cell, it is the same on every mesh, and what it misses falls with the cell size.
 double Solver::next_dt(double t_stop) {
   double co = 0, diff = 0;
   const double *u = w.data(), *v = u + n_, *rho = prop.data(), *mu = rho + n_, *al = mu + n_;
@@ -104,7 +106,7 @@ double Solver::next_dt(double t_stop) {
   double g[3] = {co, diff, change_};
   MPI_Allreduce(MPI_IN_PLACE, g, 3, MPI_DOUBLE, MPI_MAX, b_.comm);
   spectral_ = 4 * g[1] * (1 / (dx_ * dx_) + 1 / (dy_ * dy_));
-  double dt = num_.dt_first;
+  double dt = num_.first * 2 / spectral_;
   if (steps) {
     const double f = std::sqrt(num_.change / std::max(g[2], 1e-30));
     dt = std::min({dt_old_ * std::min(1.2, std::max(0.3, f)), num_.courant / std::max(g[0], 1e-30), num_.dt_max});
