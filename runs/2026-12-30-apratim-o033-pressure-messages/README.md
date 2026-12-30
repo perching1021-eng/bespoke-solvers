@@ -22,3 +22,4 @@ Mean per rank and iteration, 100x40 (all 28 cases, two meshes: `raw/counts.txt`)
 3. So `bench/model/counterflow2d.py`, which takes 4(p-1) for the code as built, counts too many: 28 instead of 20 on 4 x 2, 252 instead of 156 on 16 x 4. "rows" is right.
 4. **Same bits** in all 28 cases (1, 2, 4, 6, 8 ranks, every grid, 100x40 and 37x26). The test can see a difference: 1 rank against 4 x 2 differs in about 90 % of the values, by at most 1e-20.
 5. Full solver, one reaction, the same 28 cases, to 5 ms (100x40) and 20 ms (37x26): all output files are the same (12 digits), and so are all step lines.
+6. Full solver, GRI (53 species, `config/gri.ini`), 100x40: all 56 output files (12 digits) and all step lines are the same, to 5 ms on 1x1, 2x2, 3x2, 4x2, 8x1 and 1x8 ranks, and to 0.1 s on 4x2.
