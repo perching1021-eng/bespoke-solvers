@@ -151,6 +151,7 @@ Every run that counts has one value of the load before it and one of the time th
 | the bar comes from OpenFOAM on the tutorial mesh | FAIL |
 | the finer run and the run on 100x40 are measured against the same reference, with the same $u$, as the scored run | FAIL |
 | inlet speeds, and the mesh in every run's settings, are those of the spec and of the run's label | FAIL |
+| every accuracy file is of the variant that is scored, and every time is a positive number | FAIL |
 | the errors come from the run that counts, by name, in the list of runs since the freeze | FAIL |
 | the scored run's settings say whether chemistry is reused (`keep_rate`) | INCOMPLETE |
 | asymmetry at most 1 K, largest velocities within 5 % of the partner run, at every gated time | INCOMPLETE |

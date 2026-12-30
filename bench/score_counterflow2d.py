@@ -20,7 +20,7 @@ The manifest is JSON; paths are relative to it:
   perf_fallback   only if the series in perf, from the machine with all rank counts, stays incomplete: the perf.json files of the two machines with
              up to 4 ranks. Both must be complete; the lower speed-up is the result (ADR-0010, 6)
 """
-import argparse, contextlib, copy, io, json, statistics, sys, tempfile
+import argparse, contextlib, copy, io, json, math, statistics, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,6 +133,10 @@ def same_reference(card, spec, name, data, main):
         card.gate(name, FAIL if other else PASS, f"t {t}: not measured against the scored run's reference: {', '.join(other)} differ" + ("" if a.get("reference") else " or missing"))
 
 
+def same_variant(card, name, data, variant):
+    card.gate(name, PASS if data.get("variant") == variant else FAIL, f"accuracy.json is of {data.get('variant')}, not of {variant}")
+
+
 def on_mesh(card, name, run, mesh):
     s = run.get("settings") or {}
     card.gate(name, PASS if f"{s.get('nx')}x{s.get('ny')}" == mesh else FAIL, f"our run's settings say {s.get('nx')}x{s.get('ny')}, the spec wants {mesh}")
@@ -180,6 +184,8 @@ def solver_of(p, spec, man, part="main"):
 def point(perf, p):
     """One measured point's median, after checking repeats, spread and conditions."""
     s, c = p["seconds"], p.get("conditions", {})
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in s):
+        return 1e99, 0.0, [f"a time is not a positive number: {s}"]
     med = statistics.median(s)
     long = med > perf["long_run_s"]
     need, limit = (perf["min_repeats_long"], perf["max_spread_pct_long"]) if long else (perf["min_repeats"], perf["max_spread_pct"])
@@ -250,7 +256,7 @@ def score(spec, man, base):
         if not acc.get(part) or (part == "finer" and not acc.get("main")):
             card.p("  missing"); card.gate(part, INC, "no accuracy.json"); continue
         accuracy(card, spec, variant, acc[part], part, mesh, acc["main"] if part == "finer" else None)
-        on_mesh(card, part, ours.get(part, {}), mesh)
+        on_mesh(card, part, ours.get(part, {}), mesh); same_variant(card, part, acc[part], variant)
         if part == "finer":
             same_reference(card, spec, part, acc[part], acc["main"])
     small, part = v["tutorial_mesh"], "tutorial-mesh"
@@ -261,7 +267,7 @@ def score(spec, man, base):
     else:
         accuracy(there, spec, variant, acc[part], part, small)
         card.lines += there.lines; card.scored.update(there.scored)
-        on_mesh(card, part, ours.get(part, {}), small); same_reference(card, spec, part, acc[part], acc["main"])
+        on_mesh(card, part, ours.get(part, {}), small); same_variant(card, part, acc[part], variant); same_reference(card, spec, part, acc[part], acc["main"])
         card.p("  " + ("it meets the bar at every gated time" if not there.reasons else f"it does NOT meet the bar, {len(there.reasons)} entries:"))
         card.lines += ["    " + r for r in there.reasons]
     card.p("\n  Note: at 0.1 s runs that differ slightly at the start still differ by 1e-3 to 1e-2 in T (record o025-mass-feedback, one reaction on 400x160).")
@@ -351,7 +357,7 @@ def self_test():
     def acc(mesh, ours, folder="main", of=0.02, u=1e-3):
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
         start = {"pair": ["a", "b"], "at": "0.2", "change": {q: 1e-4 for q in names}, "not_faded": []}
-        return {"times": {t: {"reference": "r", "u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: "100x40" if n == "openfoam" else mesh for n in runs}, "folder": {"ours": folder},
+        return {"variant": "gri", "times": {t: {"reference": "r", "u": {q: u for q in names}, "runs": copy.deepcopy(runs), "mesh": {n: "100x40" if n == "openfoam" else mesh for n in runs}, "folder": {"ours": folder},
                               "asymmetry_K": {"r": 0.2}, "speed_change": {"r against s": 0.01}, "start": copy.deepcopy(start)} for t in times}}
     good = {"aslr_off": True, "pre_burn_s": 60, "output_off": True, "load_before": [0.2] * 5, "throttled_ms": [0, 0, None, 0, 0]}
     keys = {"keep_rate": "1", "fuel_velocity": "0.1", "air_velocity": "0.1", "nx": "200", "ny": "80"}
@@ -476,6 +482,9 @@ def self_test():
             ("the errors come from another run than the one that counts", lambda f, m: [o["folder"].update(ours="main-2") for o in every(f, "m")], "main: the errors come from main-2, the run that counts is main"),
             ("the run behind the errors is not named", lambda f, m: [o.pop("folder") for o in every(f, "h")], "holdout: the errors come from None"),
             ("the reference moves too much after its end", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-3}, "too_large": ["T"]}), "TOO LARGE for T"),
+            ("an accuracy file of the other variant", lambda f, m: f["h"].update(variant="one-reaction"), "[holdout] FAIL: accuracy.json is of one-reaction"),
+            ("a time that is not a number", lambda f, m: timed(f, "tutorial-tdac").update(seconds=[float("nan")] * 5), "a time is not a positive number"),
+            ("a time of 0 s", lambda f, m: timed(f).update(seconds=[0.] * 5), "a time is not a positive number"),
             ("the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("tutorial-mesh"), "[tutorial-mesh] INCOMPLETE"),
             ("the tutorial's mesh is not timed", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["mesh"] != "100x40"]), "openfoam tutorial-tdac on 100x40, 1 ranks: not measured"),
             ("the tutorial's mesh against another reference", lambda f, m: [o["u"].update(T=0.) for o in every(f, "t")], "[tutorial-mesh] FAIL: t 0.1: not measured against")]
