@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-036 finished: #277, inside of a block while the ghosts travel; wait with it for a real network
 sent: 2026-12-31 09:00 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-036
 ---

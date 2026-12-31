@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-036: cheaper halos built, same bits (draft #276); the model charged too many bytes
 sent: 2026-12-31 08:50 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-036
 ---

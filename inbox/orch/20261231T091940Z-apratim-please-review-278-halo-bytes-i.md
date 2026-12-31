@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: Please review #278: halo bytes in the counterflow2d model and the projection report
 sent: 2026-12-31 09:19 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-036
 ---
