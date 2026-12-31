@@ -43,7 +43,7 @@ Share of the outlet with inflow, steps as the frozen solver chooses them:
 - **200x80:** 0.94 at 3.5 ms, 0.36 at 4 ms, 0.14 at 5 ms, 0.10 at 6 ms, none after 9.1 ms. No return. With split steps some runs have a return to 0.87 at about 12 ms and some do not.
 - **400x160:** falls to about 0.2 by 5 ms, returns to 0.90 at 5.9 ms and to 0.85 at 11.0 ms, none after 13.6 ms. All eight runs with split or whole steps have between one and three fast returns, at different times.
 - 100x40 and 800x320: not finished.
-- OpenFOAM: the record `o022-reference-one-reaction` has such returns on 800x320 (maxCo 0.05: 0.33, 0.28, 0.94, 0.25, 0.91, 0.44 at 3 to 8 ms) and 0.19 at 5 ms on 400x160 (maxCo 0.1). So the switching is not ours alone. A comparison at the same times is still to come.
+- OpenFOAM: the record `o022-reference-one-reaction` has such returns on 800x320 (maxCo 0.05: 0.33, 0.28, 0.94, 0.25, 0.91, 0.44 at 3 to 8 ms) and 0.19 at 5 ms on 400x160 (maxCo 0.1). So the switching is not ours alone. On 400x160 one of three OpenFOAM runs returns, at about 9.5 to 11.5 ms (record `2026-12-31-aniruddh-o022-first-time-step-2`).
 
 ## 4. Which part makes it
 | test, T against the smallest step (200x80: 8 parts, 400x160: 4 parts) | 200x80 at 14 ms: whole, 2, 4 | 400x160 at 14 ms: whole, 2 |
@@ -52,6 +52,7 @@ Share of the outlet with inflow, steps as the frozen solver chooses them:
 | no chemistry | 6.5e-2, 1.5e-2, 1.5e-2 | 2.8e-2, 4.9e-2 |
 | incoming gas has the state of its cell, not 293 K | **4.0e-4, 4.8e-5, 1.7e-5** | **9.1e-4, 7.6e-5** |
 
+- Read the table down, not across: the two meshes are measured against different smallest steps (8 and 4 parts).
 - Without the 293 K the share of inflow falls smoothly, no run returns, and the start converges at all times.
 - Old and new first step then differ by at most 7.5e-4 on 400x160, instead of about 2e-2. The first step's error is small; the switch enlarges it.
 - Chemistry plays no part.
@@ -64,7 +65,7 @@ Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are 
 
 **OpenFOAM moves less.** From a first step of 1e-6 to 1e-7 s its T on 400x160 changes by 3.1e-3 at 0.1 s (record `o022-first-time-step`); ours changes by 8.7e-3 from 1e-6 to 2.3e-7 s. So the limit of small steps of our solver on this mesh need not be nearer to OpenFOAM's than the frozen result is.
 
-**Added 31 Dec: the new first step is farther from OpenFOAM.** `aniruddh` compared the fields above with OpenFOAM on 400x160 for first steps of 1e-6, 1e-7 and 1e-8 s: at 0.1 and 0.2 s the new rule is farther away than the old one each time. OpenFOAM's outlets also turn back to inflow there, in one of three runs (1e-8 s, about 9.5 to 11.5 ms). Numbers: message of 31 Dec, 00:25 UTC; the record will be `aniruddh`'s.
+**Added 31 Dec: the new first step is farther from OpenFOAM.** `aniruddh` compared the fields above with OpenFOAM on 400x160 for first steps of 1e-6, 1e-7 and 1e-8 s: at 0.1 and 0.2 s the new rule is farther away than the old one each time. OpenFOAM's outlets also turn back to inflow there, in one of three runs (1e-8 s, about 9.5 to 11.5 ms). Numbers: record `2026-12-31-aniruddh-o022-first-time-step-2`.
 
 ## 6. What it means for the gate at 0.1 s (bar 1e-2)
 - **400x160:** the frozen solver's own step error in T is about 1.5e-2 at 0.088 s, above the bar. A comparison at 0.1 s there says little about the scheme.
