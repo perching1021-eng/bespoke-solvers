@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-035 step 1: multigrid not worth building once A-079 is in
 sent: 2026-12-31 07:54 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-035
 ---
