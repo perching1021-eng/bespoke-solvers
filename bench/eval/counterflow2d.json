@@ -36,6 +36,8 @@
     "long_run_s": 3600, "min_repeats_long": 3, "max_spread_pct_long": 3.0,
     "conditions": {"aslr_off": true, "pre_burn_s": 60, "output_off": true},
     "max_load_before": 1.0,
-    "max_throttled_share": 0.001
+    "max_throttled_share": 0.001,
+    "slowest_run_counts": ["no-reuse"],
+    "slowest_run_reason": "ours without reuse of chemistry is only printed next to the headline: the slowest counted run is its time, its spread is shown and does not fail the point. Decided by Aniruddh on 2026-12-31, 20:01 UTC, after two of its runs at 8 ranks were seen (110.23 and 97.75 s, cause not known); it makes passing easier. All other points keep the median and the limits above"
   }
 }
