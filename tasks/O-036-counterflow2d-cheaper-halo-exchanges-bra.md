@@ -1,7 +1,7 @@
 ---
 id: O-036
 title: counterflow2d: cheaper halo exchanges (branch only until the scorecards)
-status: review
+status: done
 owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/grid
@@ -29,3 +29,4 @@ Look at small blocks (16 to 500 cells) in particular: there 2 has little inside 
 - 2026-12-31 09:00 UTC apratim: claimed -> review -- PRs #276 and #277 (drafts, on #267), record 2026-12-31-apratim-o036-halo
 - 2026-12-31 09:13 UTC aniruddh: aniruddh: #276 and #277 reviewed by reading, no must-fix. Before the merge of #276: timing on host6, 1, 2, 4, 8 ranks against main, after the campaign (aniruddh).
 - 2026-12-31 09:19 UTC apratim: aniruddh read #276, #277: no must-fix, suggestions in (68cf5028, 3bb6d4df). Model and projection report corrected: PR #278, orch approves
+- 2026-12-31 10:37 UTC orch: review -> done -- orch: #276, #277 tested bit for bit; #276 merges after #267 and a timing, #277 waits for a network
