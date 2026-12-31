@@ -21,7 +21,7 @@ On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mas
 | finer mesh | passes at 0.2, 0.3 and 0.5 s; 0.1 s waits for the new reference (it passed against the old $u$) | **missed: peak $T$ at 0.1 s** |
 | mass error, scored and finer mesh | 0.170 %, 0.095 %: passes | 0.097 %, 0.132 %: **missed**, it must fall |
 | largest error of an element's total | 0.174 % (N): passes | 0.091 % (N): passes |
-| hold-out at 0.2 m/s | _open_ (after the timing) | **all 40 entries pass** (first and only run); $u$ at 0.1 s was too small, with the larger one two of them are INCOMPLETE (below) |
+| hold-out at 0.2 m/s | _open_ (after the timing) | 35 to 38 of 40 entries pass, the others are INCOMPLETE, all at 0.1 s; no miss (first and only run) |
 | timing | running since 31 December, 03:35 UTC | _open_ (after GRI) |
 | scorecard | _open_ | **NOT CLAIMABLE** |
 
@@ -53,9 +53,9 @@ The rules and the solver were left as they are, and nothing was run again.
 
 From 0.2 s on, all entries pass with at most 34 % of the bar (CH$_4$ at 0.5 s).
 
-**The hold-out passes.** With both inlets at 0.2 m/s and nothing else changed, all 40 entries pass, with at most 60 % of the bar (heat release at 0.1 s). Our largest field error is 5.0e-4, the mass error 0.097 %, the largest error of an element 0.080 % (N).
+**The hold-out passes from 0.2 s on; at 0.1 s some entries are INCOMPLETE.** With both inlets at 0.2 m/s and nothing else changed, all 40 entries passed when the run was scored, with at most 60 % of the bar (heat release at 0.1 s). That held only with a $u$ that was too small at 0.1 s (next lines). Our largest field error is 5.0e-4, the mass error 0.097 %, the largest error of an element 0.080 % (N).
 The reference and its $u$ were logged as final, with a checksum, before our run started. $u$ is mostly larger than our error, as in the main case. OpenFOAM's first time step looked harmless there: from 1e-6 to 1e-7 s it changes the reference at 0.1 s by 2.0e-4, below a tenth of every limit, so by the rule it was not added.
-**That was luck.** The next change, 1e-7 to 1e-8 s, was measured after the scoring and is 3.6e-3 for CO$_2$ and H$_2$O. With it in $u$, 38 of 40 entries pass and two at 0.1 s are INCOMPLETE (CH$_4$ and heat release); none misses, and from 0.2 s on nothing changes. Whether the rule must count it is open.
+**That was luck.** The next change, 1e-7 to 1e-8 s, was measured after the scoring and is 3.6e-3 for CO$_2$ and H$_2$O. It counts now, by a rule changed after it had been seen (below). CH$_4$ and heat release at 0.1 s are INCOMPLETE with it, and O$_2$, CO$_2$ and H$_2$O are so close to their limits that a last evaluation after the timing decides: 35 to 38 of the 40 entries pass. None misses, and from 0.2 s on nothing changes.
 This does not make one reaction claimable. Record: `2026-12-30-aniruddh-holdout-one-reaction-08a2fbcc`.
 
 ## GRI: what is weak in the result so far
@@ -118,6 +118,8 @@ _Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). The headline
 Each code at its best number of ranks (1, 2, 4 or 8). A matters because OpenFOAM's error is mostly its time step: on the finer mesh it pays more and is not more accurate during ignition.
 Also to be reported: all times, both codes' errors, discarded runs, strong scaling on one node, plain GRI and a lightly tuned OpenFOAM next to the baseline.
 
+The timed runs write no output, the scored ones do, and they shorten their steps to land on the snapshot times. With GRI on 200x80 this changes the result by at most 6.8e-5 (OH) at the gated times (orch, record `gri-snapshot-list-200x80`), so the timed run is as accurate as the scored one.
+
 ## Rules that changed
 Every change of ADR-0010 since its first draft (28 December, 16:22 UTC) that can touch a verdict or a quoted number. Times in UTC. The solver was frozen on 29 December, 19:15. **No run of the timing campaign had been made at any of these times.**
 
@@ -145,6 +147,8 @@ Every change of ADR-0010 since its first draft (28 December, 16:22 UTC) that can
 | results next to the headline | our solver on a coarser mesh, if it meets the bar there | A and B, always, in the same table | 30 Dec, 17:45, orch | the errors of both codes, no time | no: A is the strict number |
 | **mesh of our GRI hold-out run** | 100x40, the tutorial's mesh | 200x80, the headline mesh, as for one reaction; a run on 100x40 is made once and shown next to it | 30 Dec, 19:06, Aniruddh | **our miss on 100x40 at 0.1 m/s** (CO$_2$, H$_2$O at 0.1 s); no GRI run of ours at 0.2 m/s | **yes** |
 | **OpenFOAM's first time step in $u$** | not in $u$: all reference runs start with 1e-6 s | the change from 1e-6 to 1e-7 s, measured with one reaction, is added in full at every gated time | 30 Dec, 19:34, orch | `apratim`'s test of the same step in our solver: 1.2e-2 in $T$ at 0.1 s on 400x160; nothing of OpenFOAM | no, harder. **One side effect the other way:** our errors on the finer mesh may grow by $u$, so a larger $u$ loosens that rule; it would turn one miss (peak $T$, one reaction) into a pass. We keep the miss |
+| **first time step in $u$: which change** | the change from 1e-6 to 1e-7 s | the largest change between any two runs with 1e-6, 1e-7 and 1e-8 s | 31 Dec, 04:24, orch | the changes to 1e-8 s: at 0.2 m/s and 0.1 s 3.6e-3 for CO$_2$, 18 times the one before | no, harder: at least two entries of the one-reaction hold-out go from pass to INCOMPLETE |
+| growth of our error on the finer mesh | at most $u$ | at most $u$ without the part of OpenFOAM's first time step | 30 Dec, 23:10, orch | that the larger $u$ would turn a miss (peak $T$, one reaction) into a pass | no, harder |
 | first step of GRI references | 1e-6 s | hold-out: 1e-7 s from the start. At 0.1 m/s: a new reference to 0.1 s with 1e-7 s, only if the row above puts a scored entry over the limit of $u$; it then counts whatever it shows | 30 Dec, 20:36, orch | the change on 100x40 and 200x80 (1.5e-3 and 1.8e-3 for CO$_2$, one reaction); that CO$_2$ and H$_2$O with GRI have only 3e-4 left; nothing on 400x160 | **possibly: a smaller $u$.** The limits stay, and neither result is chosen afterwards |
 | new reference to 0.1 s, one reaction | - | the set again with a first step of 1e-7 s; it counts at 0.1 s whatever it shows | 30 Dec, 22:38, orch | the change on 400x160 and that three more entries are over the limit of $u$; one reaction is NOT CLAIMABLE in any case | possibly: a smaller $u$ |
 | order of timing and GRI hold-out | hold-out first | timing first; no claim before the hold-out has passed | 30 Dec, 19:08, Aniruddh | no time, no hold-out result; the solver is frozen since 29 December | no |
