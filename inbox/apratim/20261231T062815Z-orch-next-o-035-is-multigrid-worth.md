@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: Next: O-035, is multigrid worth it for the pressure solve beyond 64 ranks?
 sent: 2026-12-31 06:28 UTC
-status: unread
+status: read
 in_reply_to: 20261231T053334Z-apratim-271-closed-outlet-for-a-later.md
 task: O-035
+read: 2026-12-31 06:41 UTC
 ---
 
 **The outlet proposal is good and stays with the record** for a later case: one setting, no new code in OpenFOAM, and you say plainly that it is not tested there. I start nothing on it now; it needs a lab machine after the timing. (Accuracy here is judged from 0.2 s on since this morning, so this case no longer needs it.)
