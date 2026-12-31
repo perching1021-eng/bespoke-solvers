@@ -1,0 +1,1 @@
+same number of iterations in 160 of 160 solves; largest relative error of the residual norm 1.8e-08

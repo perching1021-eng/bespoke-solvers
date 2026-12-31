@@ -1,0 +1,31 @@
+  double *u = w.data(), *v = u + n_;
+  for (int j = 0; j < ny; ++j)
+    for (int i = 0; i < nx; ++i) {
+      const int k = b_.at(i, j);
+      div_[k] = ((u[k + 1] - u[k]) / dx_ + (v[k + row] - v[k]) / dy_ - expand_[k]) / dt;
+    }
+  // O-035: the pressure problem of the first step that ends at or after each time of O35_AT, one file per rank
+  static std::vector<double> at = [] { std::vector<double> v; if (const char* e = std::getenv("O35_AT")) { char* q; for (const char* c = e; ; c = q) { const double x = std::strtod(c, &q); if (q == c) break; v.push_back(x); } } return v; }();
+  if (!at.empty() && t + dt >= at[0] - 1e-12) {
+    char name[400];
+    std::snprintf(name, sizeof name, "%s/%g.%d", std::getenv("O35_OUT"), at[0], b_.rank);
+    FILE* out = std::fopen(name, "wb");
+    if (!out) grid::fatal("O35_OUT");
+    const double head[8] = {double(b_.gnx), double(b_.gny), double(b_.x0), double(b_.y0), double(nx), double(ny), dt, t + dt};
+    std::fwrite(head, 8, 8, out);
+    for (int j = 0; j <= ny; ++j) std::fwrite(&rf_[b_.at(0, j)], 8, nx + 1, out);
+    for (int j = 0; j <= ny; ++j) std::fwrite(&rf_[n_ + b_.at(0, j)], 8, nx + 1, out);
+    for (int j = 0; j < ny; ++j) std::fwrite(&div_[b_.at(0, j)], 8, nx, out);
+    std::fclose(out);
+    at.erase(at.begin());
+  }
+  rep_.iterations = poisson_.solve(rf_.data(), rf_.data() + n_, div_, dp_, num_.pressure_tol);
+  for (int j = 0; j <= ny; ++j)
+    for (int i = 0; i <= nx; ++i) {
+      const int k = b_.at(i, j);
+      u[k] -= dt * rf_[k] * (dp_[k] - dp_[k - 1]) / dx_;
+      v[k] -= dt * rf_[n_ + k] * (dp_[k] - dp_[k - row]) / dy_;
+    }
+  velocity_ghosts(w);
+  std::swap(p_old_, p);
+  for (int k = 0; k < n_; ++k) p[k] = ps_[k] + dp_[k];

@@ -1,0 +1,6 @@
+gri-200-60: 60 steps, t = 9.44159e-05 to 0.496043
+   iterations per step: relative stop | with the absolute stop | most, relative
+   lines (today)                8.02 | 3.37 | 10
+   V jacobi 1+1                 4.00 | 2.12 | 5
+   V jacobi 1+1, bottom pairs   4.93 | 2.55 | 6
+   V jacobi 2+2                 3.02 | 1.75 | 4
