@@ -24,3 +24,4 @@ updated: 2026-12-31
 - 2026-12-31 14:42 UTC orch: created
 - 2026-12-31 14:47 UTC apratim: claimed
 - 2026-12-31 17:15 UTC apratim: claimed -> review -- Record 2026-12-31-apratim-o038-chemistry-32-bits, branch apratim/O-038-chem32 (806b259a). Accuracy conditions met; adoption waits for a clean timing of four builds after the campaign.
+- 2026-12-31 19:49 UTC orch: orch: accepted; adopted or not after the timing of O-039; rule agreed (5 % for the batch, 5 % for 32 bits on top)
