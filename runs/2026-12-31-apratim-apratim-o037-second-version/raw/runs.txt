@@ -1,0 +1,77 @@
+runs/frozen-400 16:22 END steps 7176 per step: stages 14.9 iterations 5.3; largest mass error 9.69e-04 at 0.01293 s
+runs/first-400 16:25 END steps 7329 per step: stages 14.7 iterations 5.4; largest mass error 9.96e-04 at 0.01594 s
+runs/first-800 17:00 END steps 15007 per step: stages 20.3 iterations 5.9; largest mass error 4.79e-04 at 2.985e-06 s
+runs/frozen-800 17:43 END steps 14508 per step: stages 20.7 iterations 6.0; largest mass error 1.32e-03 at 1e-06 s
+LONG DONE
+runs/v2-400 17:47 END steps 7329 per step: stages 14.7 iterations 2.3; largest mass error 9.96e-04 at 0.01594 s
+runs/frozen-one-100x40 17:47 END steps 1773 per step: stages 7.1 iterations 4.7; largest mass error 3.55e-03 at 0.0001757 s
+runs/first-one-100x40 17:47 END steps 1767 per step: stages 7.1 iterations 5.0; largest mass error 3.00e-03 at 0.0001913 s
+runs/v2-one-100x40 17:47 END steps 1767 per step: stages 7.1 iterations 2.4; largest mass error 3.00e-03 at 0.0001913 s
+runs/frozen-gri-100x40 17:48 END steps 1692 per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+runs/first-gri-100x40 17:48 END steps 1685 per step: stages 7.1 iterations 8.2; largest mass error 3.00e-03 at 0.0001911 s
+runs/v2-gri-100x40 17:48 END steps 1685 per step: stages 7.1 iterations 3.7; largest mass error 3.00e-03 at 0.0001911 s
+runs/frozen-one-200x80 17:49 END steps 3540 per step: stages 11.0 iterations 5.4; largest mass error 1.70e-03 at 4.648e-05 s
+runs/first-one-200x80 17:49 END steps 3541 per step: stages 11.0 iterations 5.4; largest mass error 1.75e-03 at 4.411e-05 s
+runs/v2-one-200x80 17:50 END steps 3541 per step: stages 11.0 iterations 2.3; largest mass error 1.75e-03 at 4.411e-05 s
+runs/frozen-gri-200x80 17:52 END steps 3367 per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+runs/first-gri-200x80 17:54 END steps 3369 per step: stages 11.0 iterations 8.0; largest mass error 1.75e-03 at 4.407e-05 s
+runs/v2-gri-200x80 17:55 END steps 3369 per step: stages 11.0 iterations 3.4; largest mass error 1.75e-03 at 4.407e-05 s
+runs/v2-800 18:46 END steps 15005 per step: stages 20.3 iterations 2.3; largest mass error 4.79e-04 at 2.985e-06 s
+runs/bits-first-one-1 18:46 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+runs/bits-v2-one-1 18:46 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+bits one-1: files same, step lines same (1763)
+runs/bits-first-one-4 18:46 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+runs/bits-v2-one-4 18:47 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+bits one-4: files same, step lines same (1763)
+runs/bits-first-one-6 18:47 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+runs/bits-v2-one-6 18:47 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+bits one-6: files same, step lines same (1763)
+runs/bits-first-one-8 18:47 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+runs/bits-v2-one-8 18:47 END steps 1763 per step: stages 7.1 iterations 5.2; largest mass error 3.00e-03 at 0.0001913 s
+bits one-8: files same, step lines same (1763)
+runs/bits-first-gri-4 18:47 END steps 287 per step: stages 7.4 iterations 6.1; largest mass error 3.00e-03 at 0.0001911 s
+runs/bits-v2-gri-4 18:48 END steps 287 per step: stages 7.4 iterations 6.1; largest mass error 3.00e-03 at 0.0001911 s
+bits gri-4: files same, step lines same (287)
+runs/bits-first-gri-8 18:48 END steps 287 per step: stages 7.4 iterations 6.1; largest mass error 3.00e-03 at 0.0001911 s
+runs/bits-v2-gri-8 18:48 END steps 287 per step: stages 7.4 iterations 6.1; largest mass error 3.00e-03 at 0.0001911 s
+bits gri-8: files same, step lines same (287)
+STEP2 DONE
+runs/v2b-one-100x40 18:48 END steps 1773 per step: stages 7.1 iterations 2.4; largest mass error 3.55e-03 at 0.0001757 s
+runs/frozen-one-100x40-r1 18:48 END steps 1773 per step: stages 7.1 iterations 4.7; largest mass error 3.55e-03 at 0.0001757 s
+runs/v2b-one-100x40-r1 18:49 END steps 1773 per step: stages 7.1 iterations 2.4; largest mass error 3.55e-03 at 0.0001757 s
+runs/v2b-gri-100x40 18:49 END steps 1692 per step: stages 7.1 iterations 3.7; largest mass error 3.55e-03 at 0.0001756 s
+runs/frozen-gri-100x40-r1 18:50 END steps 1692 per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+runs/v2b-gri-100x40-r1 18:52 END steps 1692 per step: stages 7.1 iterations 3.7; largest mass error 3.55e-03 at 0.0001756 s
+runs/v2b-one-200x80 18:52 END steps 3540 per step: stages 11.0 iterations 2.2; largest mass error 1.70e-03 at 4.648e-05 s
+runs/frozen-one-200x80-r1 18:53 END steps 3540 per step: stages 11.0 iterations 5.4; largest mass error 1.70e-03 at 4.648e-05 s
+runs/v2b-one-200x80-r1 18:55 END steps 3540 per step: stages 11.0 iterations 2.3; largest mass error 1.70e-03 at 4.648e-05 s
+runs/v2b-gri-200x80 18:57 END steps 3367 per step: stages 11.0 iterations 3.4; largest mass error 1.70e-03 at 4.644e-05 s
+runs/frozen-gri-200x80-r1 19:04 END steps 3367 per step: stages 11.0 iterations 8.0; largest mass error 1.70e-03 at 4.644e-05 s
+runs/v2b-gri-200x80-r1 19:10 END steps 3367 per step: stages 11.0 iterations 3.4; largest mass error 1.70e-03 at 4.644e-05 s
+runs/bits-frozen-one-1 19:10 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+runs/bits-v2b-one-1 19:10 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+bits one-1: files same, step lines same (1769)
+runs/bits-frozen-one-4 19:11 END steps 1769 per step: stages 7.1 iterations 5.2; largest mass error 3.55e-03 at 0.0001757 s
+runs/bits-v2b-one-4 19:11 END steps 1769 per step: stages 7.1 iterations 5.2; largest mass error 3.55e-03 at 0.0001757 s
+bits one-4: files same, step lines same (1769)
+runs/bits-frozen-one-6 19:11 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+runs/bits-v2b-one-6 19:11 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+bits one-6: files same, step lines same (1769)
+runs/bits-frozen-one-8 19:11 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+runs/bits-v2b-one-8 19:11 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+bits one-8: files same, step lines same (1769)
+runs/bits-frozen-gri-1 19:12 END steps 292 per step: stages 7.4 iterations 6.1; largest mass error 3.55e-03 at 0.0001756 s
+runs/bits-v2b-gri-1 19:12 END steps 292 per step: stages 7.4 iterations 6.1; largest mass error 3.55e-03 at 0.0001756 s
+bits gri-1: files same, step lines same (292)
+runs/bits-frozen-gri-8 19:13 END steps 292 per step: stages 7.4 iterations 6.0; largest mass error 3.55e-03 at 0.0001756 s
+runs/bits-v2b-gri-8 19:13 END steps 292 per step: stages 7.4 iterations 6.0; largest mass error 3.55e-03 at 0.0001756 s
+bits gri-8: files same, step lines same (292)
+runs/count-frozen-one-0.002 19:13 END steps 44 per step: stages 3.9 iterations 6.0; largest mass error 3.55e-03 at 0.0001757 s
+runs/count-frozen-one-0.5 19:13 END steps 1769 per step: stages 7.1 iterations 5.1; largest mass error 3.55e-03 at 0.0001757 s
+runs/count-v2b-one-0.002 19:13 END steps 44 per step: stages 3.9 iterations 6.0; largest mass error 3.55e-03 at 0.0001757 s
+runs/count-v2b-one-0.5 19:13 END steps 1769 per step: stages 7.1 iterations 2.3; largest mass error 3.55e-03 at 0.0001757 s
+runs/count-frozen-gri-0.002 19:13 END steps 44 per step: stages 3.9 iterations 6.1; largest mass error 3.55e-03 at 0.0001756 s
+runs/count-frozen-gri-0.5 19:14 END steps 1686 per step: stages 7.1 iterations 8.2; largest mass error 3.55e-03 at 0.0001756 s
+runs/count-v2b-gri-0.002 19:14 END steps 44 per step: stages 3.9 iterations 6.1; largest mass error 3.55e-03 at 0.0001756 s
+runs/count-v2b-gri-0.5 19:15 END steps 1686 per step: stages 7.1 iterations 3.8; largest mass error 3.55e-03 at 0.0001756 s
+STEP3 DONE
