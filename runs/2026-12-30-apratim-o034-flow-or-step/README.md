@@ -64,6 +64,8 @@ Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are 
 
 **OpenFOAM moves less.** From a first step of 1e-6 to 1e-7 s its T on 400x160 changes by 3.1e-3 at 0.1 s (record `o022-first-time-step`); ours changes by 8.7e-3 from 1e-6 to 2.3e-7 s. So the limit of small steps of our solver on this mesh need not be nearer to OpenFOAM's than the frozen result is.
 
+**Added 31 Dec: the new first step is farther from OpenFOAM.** `aniruddh` compared the fields above with OpenFOAM on 400x160 for first steps of 1e-6, 1e-7 and 1e-8 s: at 0.1 and 0.2 s the new rule is farther away than the old one each time. OpenFOAM's outlets also turn back to inflow there, in one of three runs (1e-8 s, about 9.5 to 11.5 ms). Numbers: message of 31 Dec, 00:25 UTC; the record will be `aniruddh`'s.
+
 ## 6. What it means for the gate at 0.1 s (bar 1e-2)
 - **400x160:** the frozen solver's own step error in T is about 1.5e-2 at 0.088 s, above the bar. A comparison at 0.1 s there says little about the scheme.
 - **200x80:** about 5e-3, half the bar.

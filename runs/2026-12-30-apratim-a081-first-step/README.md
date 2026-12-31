@@ -56,7 +56,7 @@ The old start's error grows with the mesh, the new one's hardly does. 100x40 is 
 ## 5. What speaks against the new rule
 - **Mesh convergence at 0.1 s looks worse.** Change of T from mesh to mesh (100 to 200, 200 to 400, 400 to 800; averaged onto 100x40): old 2.9e-3, 4.4e-4, 1.8e-3; new 5.1e-3, 7.5e-3, 7.6e-3; f = 1/32: 6.1e-3, 8.1e-3, not run. (`raw/conv.out`)
   A small first step gives the same picture as the new rule, so the start itself is not converged in the mesh at 0.1 s. Why the old rule's results lie closer together was not found out; errors that cancel are possible.
-- **Not compared with OpenFOAM.** Whether the new start is nearer to the reference on 400x160 is unknown.
+- **Compared with OpenFOAM on 31 Dec: the new start is farther away on 400x160** (one reaction; see section 5 of `2026-12-30-apratim-o034-flow-or-step`). Not recommended for merging.
 
 ## 6. Against the task's conditions
 | condition | result |
