@@ -77,6 +77,8 @@ unchanged, because only a timing on the target machine can decide.
 - corners are read only by the shear stress (velocity, viscosity) and by the mass fluxes. Everything else goes to all four sides at once.
 
 So **`q`, `w` and `p` must have valid halos between steps**. The solver leaves them so. Code that changes these fields from outside has to exchange them.
+The halo of `p` is never sent: it equals the neighbour's cells because both ranks do the same arithmetic. So **all ranks must run the same binary**. With two builds in one job the difference would grow
+slowly from rounding (estimate: still about 1e-10 after 30000 steps); then exchange `p` now and then.
 
 The all-to-alls of the pressure solve and the halo exchanges will limit strong scaling. The run's last lines give
 the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean; `properties` is the time for $T$, $\rho$, $\mu$, $\alpha$ and the expansion rate.

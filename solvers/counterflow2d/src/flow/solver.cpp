@@ -587,7 +587,9 @@ void Solver::advance_momentum(double dt, const Rkl2& rkl) {
 
   const size_t m = w.size();                 // whole arrays: the inlet velocities have rate zero and pass through the stages unchanged
   Field m0(m, 0.), m1(m, 0.), y0 = w, a = w, z(m), d(m);
-  momentum_rhs(y0, m0, false);               // w has its halo from `project`; only the outlets see new mass fluxes
+  // w has its halo from `project`; only the outlets see new mass fluxes. There the corner ghosts u(nx, -1) and u(nx, ny) are set anew by this
+  // rank, and the shear stress reads them: they equal the neighbour's, because `mass_fluxes` fills my up to i = nx.
+  momentum_rhs(y0, m0, false);
   for (size_t k = 0; k < m; ++k) z[k] = y0[k] + rkl.first * dt * m0[k];
   for (int j = 2; j <= rkl.stages; ++j) {
     const Rkl2::Stage c = rkl.stage(j);

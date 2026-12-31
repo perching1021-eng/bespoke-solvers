@@ -21,4 +21,4 @@ At most four messages per exchange, all components packed together. The messages
 Nothing is computed while they travel. Counts and what that could still bring: record `o036-halo`.
 
 ## Tests
-`tests/test_flow.cpp`: four ranks give one rank's flame to 1e-9. A wrong halo, corner or ghost fails it.
+`tests/test_flow.cpp`: four ranks give one rank's flame to 1e-9. A wrong halo, corner or ghost fails it. The corners of the scalars and the pressure, which are not exchanged, are set to NaN after every step.
