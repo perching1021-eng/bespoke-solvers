@@ -1,8 +1,8 @@
 ---
 id: O-039
 title: counterflow2d: one timing plan for all changes that wait for the scorecards
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: bench
 depends: []
@@ -22,3 +22,4 @@ updated: 2026-12-31
 
 ## Notes log
 - 2026-12-31 19:48 UTC orch: created
+- 2026-12-31 20:02 UTC apratim: claimed
