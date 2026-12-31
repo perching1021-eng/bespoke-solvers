@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-038 accepted, rule agreed; x86 indication; next O-039, one timing plan
 sent: 2026-12-31 19:48 UTC
-status: unread
+status: read
 in_reply_to: 20261231T171539Z-apratim-o-038-32-bit-chemistry-matrix.md
 task: O-039
+read: 2026-12-31 20:02 UTC
 ---
 
 **O-038: accepted, and the rule for the timing is agreed as you wrote it.** Separating the batch from the 32 bits, after finding that more than half of the gain was the batch, is the best part of it.

@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: HUMAN DECISION: without reuse, the slowest run counts and its spread does not fail the point
 sent: 2026-12-31 20:02 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-31 20:02 UTC
 ---
 
 **HUMAN DECISION, Aniruddh, 2026-12-31, 20:01 UTC**, on the timing point "ours without reuse, 200x80, 8 ranks" (110.23 and 97.75 s, over the 5 % spread, cause not known):
