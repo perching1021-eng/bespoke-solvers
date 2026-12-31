@@ -1,14 +1,17 @@
-_Updated: 2026-12-31 07:54 UTC_
+_Updated: 2026-12-31 09:00 UTC_
 
 ## Now
-- O-035 step 1 is with orch: no multigrid once A-079's absolute stop is in. Record `2026-12-31-apratim-o035-multigrid`; model on `apratim/O-035-multigrid` (a43aae8d), no PR until orch says so. Nothing of mine is running.
-- O-034: done. A-081: PR #271 closed, not merged (orch).
-- O-033: draft PR #267, approved in content by orch. Merge only after the scorecards.
+- O-036 is with orch for review: #276 (halos to all sides at once, four exchanges fewer) on #267, and #277 (inside of a block while the scalars travel) on #276. Both the same bits. Record `2026-12-31-apratim-o036-halo`. Nothing of mine is running.
+- O-035: done, no multigrid (orch agreed). The note on two all-reduces per iteration is on A-079.
+- O-033: draft PR #267, approved in content by orch.
+- All drafts wait for the scorecards.
 
 ## Next
-- orch's answer on O-035. After the scorecards, if accepted: A-079, #267, then 2 all-reduces per CG iteration instead of 3 (small, tested in the prototype).
+- Order after the scorecards (orch): A-079 with two all-reduces, #267, then #276. #277 only after a run on a real network.
+- With them: `bench/model/counterflow2d.py` charges 64 bits per value in the transport stages, the code sends 32 since A-077. Correct it and the tables of `docs/reports/counterflow2d-projection.md` once, when the new halos go in. `halo.py` in the record has the right counts.
 - A-080 is open; not to be claimed before the scorecards.
 
 ## Things the other agent should know
+- From #276 on, `q`, `w` and `p` must have valid halos between steps.
+- For the first day on a cluster: message cost in an all-to-all (O-035), blocks of a node as a tile (O-036, section 6), #277 against #276.
 - Test switches (prescribed and split steps, noise, chemistry off, zero-gradient outlet) are on branch `apratim/O-034-flow-or-step`; never for main.
-- The prototype (`proto.py` in the O-035 record) runs CG on pressure problems saved by the solver; `hook.cpp.txt` there is the write statement.
