@@ -651,12 +651,16 @@ def self_test():
                                 part.update(dict.fromkeys(("CO", "OH", "NO"), 1e-2))
                 tool.add_first([[Path(d_) / "one"], [Path(d_) / k]], spec["accuracy"], v, late_)
                 with_[k, v] = late_
+        with_["series"] = json.loads(before)["times"]           # the first change is small, the second one is not
+        tool.add_first([[Path(d_) / k] for k in ("one", "same", "tenth")], spec["accuracy"], "one-reaction", with_["series"])
     ends = [("the reference's state at 0.3 s serves for 0.5 s", (b_["reference"], b_["late"]["from"], a_.get("late")), ("ref 200x80 at 0.3 s", "0.3", None)),
             ("its uncertainty is the one at 0.3 s plus the whole change since", [q for q in b_["u"] if abs(b_["u"][q] - a_["u"][q] - b_["late"]["change"][q]) > 1e-15 or q == "T" and not b_["late"]["change"][q] > 0], []),
             ("a change above a tenth of the limit is named", (b_["late"]["too_large"], "TOO LARGE" in said_.getvalue()), (["CH4", "CO2", "H2O", "O2", "T", "peak_T"], True)),
             ("a velocity 6 % off is seen", (round(b_["speed_change"]["mid against mid-half"], 3), got["0.1"]["speed_change"]["start against ref"]), (0.057, 0.0)),
             ("a large effect of the first step is in u at every gated time, in full", [(t, q) for t in ("0.1", "0.2", "0.3", "0.5") for x, was in [(with_["tenth", "one-reaction"][t], json.loads(before)["times"][t])]
                                                                                       for q in was["u"] if abs(x["u"][q] - was["u"][q] - x["first"]["change"][q]) > 1e-15 or not x["first"]["in_u"]], []),
+            ("of a series of first steps the largest change counts, not the first one", (with_["series"]["0.1"]["first"]["in_u"], [q for q, x in with_["tenth", "one-reaction"]["0.1"]["first"]["change"].items()
+                                                                                         if with_["series"]["0.1"]["first"]["change"][q] < x or with_["series"]["0.1"]["first"]["change"][q] > 1.01 * x + 1e-4]), (True, [])),
             ("after the end of the pair its last change counts", [with_["tenth", "one-reaction"][t]["first"]["at"] for t in ("0.1", "0.2", "0.3", "0.5")], ["0.1", "0.2", "0.2", "0.2"]),
             ("what is large is named", sorted(q for q in lim if with_["tenth", "one-reaction"]["0.1"]["first"]["change"][q] > 0.1 * lim[q]), sorted(with_["tenth", "one-reaction"]["0.1"]["first"]["large"])),
             ("a small effect is only noted", [(x["first"]["in_u"], x["first"]["large"], x["u"] == json.loads(before)["times"][t]["u"]) for t, x in with_["same", "one-reaction"].items() if "first" in x], [(False, [], True)] * 4),
