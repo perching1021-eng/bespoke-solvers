@@ -41,7 +41,7 @@ Solver::Solver(grid::Block& b, const chemistry::Mechanism& m, int inert, const P
     if (b.west) w[b.at(0, j)] = prob.fuel.velocity;
     if (b.east) w[b.at(b.nx, j)] = -prob.air.velocity;
   }
-  velocity_ghosts(w);
+  velocity_ghosts(w, true);
   w_old_ = w;
   std::vector<const double*> z(nq_);
   for (int s = 0; s < nq_; ++s) z[s] = &q[size_t(s) * n_];
@@ -298,17 +298,16 @@ void Solver::transport_weights(const Field& f, bool advect) {
 // Halo and boundary ghosts of the scalars first .. first + count - 1, which start at z. on = 0: of their change in a step, for which every
 // boundary value is zero.
 template <class Real>
-void Solver::scalar_ghosts(Real* z, int first, int count, int on) {
+void Solver::scalar_ghosts(Real* z, int first, int count, int on, bool exchange) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double* my = &m_[n_];
-  b_.exchange_y(z, count);
+  if (exchange) b_.exchange(z, count);
   for (int s = 0; s < count; ++s) {
     Real* f = z + size_t(s) * n_;
     const Real b = static_cast<Real>(on * 2 * back_.q[first + s]);
     if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); f[k - row] = my[k] > 0 ? b - f[k] : f[k]; }
     if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); f[k] = my[k] < 0 ? b - f[k - row] : f[k - row]; }
   }
-  b_.exchange_x(z, count);
   for (int s = 0; s < count; ++s) {
     Real* f = z + size_t(s) * n_;
     const Real fuel = static_cast<Real>(on * 2 * fuel_.q[first + s]), air = static_cast<Real>(on * 2 * air_.q[first + s]);
@@ -331,7 +330,7 @@ void Solver::advance_scalars(double dt, const Rkl2& rkl) {
     double* q0 = &q[size_t(first) * n_];
     float *y = a_.data(), *z = bb_.data(), *out = c_.data();   // D_{j-2}, D_{j-1}, D_j
     std::fill_n(y, size_t(count) * n_, 0.f);
-    scalar_ghosts(q0, first, count, 1);
+    scalar_ghosts(q0, first, count, 1, false);     // the neighbours' cells are here since `expansion_rate`; only the outlets see new mass fluxes
     const float c1 = static_cast<float>(rkl.first), step = static_cast<float>(dt);
     for (int s = 0; s < count; ++s) {
       const size_t o = size_t(s) * n_;
@@ -353,7 +352,7 @@ void Solver::advance_scalars(double dt, const Rkl2& rkl) {
     for (int j = 2; j <= rkl.stages; ++j) {
       const Rkl2::Stage c = rkl.stage(j);
       const float mu = static_cast<float>(c.mu), nu = static_cast<float>(c.nu), cm = static_cast<float>(c.mu_t), c0 = static_cast<float>(c.mu_t + c.ga_t);
-      scalar_ghosts(z, first, count, 0);
+      scalar_ghosts(z, first, count, 0, true);
       for (int s = 0; s < count; ++s) {
         const size_t o = size_t(s) * n_;
         const float *f = z + o, *g = y + o, *m0 = &m0_[o], *ww = &weight32_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
@@ -478,7 +477,7 @@ void Solver::property_ghosts() {
 void Solver::expansion_rate(double dt) {
   const int nx = b_.nx, row = b_.row();
   transport_weights(prop, false);
-  scalar_ghosts(q.data(), 0, nq_, 1);
+  scalar_ghosts(q.data(), 0, nq_, 1, true);
   const double e = steps ? dt / (dt + dt_old_) : 0;
   std::vector<const double*> d(nq_);
   for (int j = 0; j < b_.ny; ++j) {
@@ -506,11 +505,11 @@ void Solver::expansion_rate(double dt) {
 }
 
 // Outlets: zero normal gradient; where gas comes in, its tangential velocity is zero on the face. Inlets: no tangential velocity.
-void Solver::velocity_ghosts(Field& f) {
+void Solver::velocity_ghosts(Field& f, bool exchange) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   double *u = f.data(), *v = u + n_;
   const double* my = &m_[n_];
-  b_.exchange_y(u, 2);
+  if (exchange) b_.exchange_y(u, 2);
   if (b_.south)
     for (int i = 0; i <= nx; ++i) {
       const int k = b_.at(i, 0);
@@ -523,15 +522,15 @@ void Solver::velocity_ghosts(Field& f) {
       u[k] = my[k - 1] + my[k] < 0 ? -u[k - row] : u[k - row];
       v[k + row] = 2 * v[k] - v[k - row];
     }
-  b_.exchange_x(u, 2);
+  if (exchange) b_.exchange_x(u, 2);
   for (int j = -1; j <= ny + 1; ++j) {
     if (b_.west) v[b_.at(-1, j)] = -v[b_.at(0, j)];
     if (b_.east) v[b_.at(nx, j)] = -v[b_.at(nx - 1, j)];
   }
 }
 
-void Solver::momentum_rhs(Field& f, Field& out) {
-  velocity_ghosts(f);
+void Solver::momentum_rhs(Field& f, Field& out, bool exchange) {
+  velocity_ghosts(f, exchange);
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double *u = f.data(), *v = u + n_, *mu = &prop_mid_[n_], *mx = m_.data(), *my = mx + n_, *rx = rf_.data(), *ry = rx + n_;
   const double ix = 1 / dx_, iy = 1 / dy_;
@@ -581,20 +580,20 @@ void Solver::advance_momentum(double dt, const Rkl2& rkl) {
       rf_[k] = 2 / (r[k] + r[k - 1]);
       rf_[n_ + k] = 2 / (r[k] + r[k - row]);
     }
-  for (int k = 0; k < n_; ++k) ps_[k] = p[k] + e * (p[k] - p_old_[k]);
-  b_.exchange_y(ps_.data(), 1);
+  for (int k = 0; k < n_; ++k) ps_[k] = p[k] + e * (p[k] - p_old_[k]);   // also in the halo, which p has from `project`
   const double* v = &w_mid_[n_];             // total pressure p0 of the gas that comes in, static p0 where gas leaves
   if (b_.south) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, 0); ps_[k - row] = (v[k] > 0 ? -back_.rho * v[k] * v[k] : 0) - ps_[k]; }
   if (b_.north) for (int i = 0; i < nx; ++i) { const int k = b_.at(i, ny); ps_[k] = (v[k] < 0 ? -back_.rho * v[k] * v[k] : 0) - ps_[k - row]; }
-  b_.exchange_x(ps_.data(), 1);
 
   const size_t m = w.size();                 // whole arrays: the inlet velocities have rate zero and pass through the stages unchanged
   Field m0(m, 0.), m1(m, 0.), y0 = w, a = w, z(m), d(m);
-  momentum_rhs(y0, m0);
+  // w has its halo from `project`; only the outlets see new mass fluxes. There the corner ghosts u(nx, -1) and u(nx, ny) are set anew by this
+  // rank, and the shear stress reads them: they equal the neighbour's, because `mass_fluxes` fills my up to i = nx.
+  momentum_rhs(y0, m0, false);
   for (size_t k = 0; k < m; ++k) z[k] = y0[k] + rkl.first * dt * m0[k];
   for (int j = 2; j <= rkl.stages; ++j) {
     const Rkl2::Stage c = rkl.stage(j);
-    momentum_rhs(z, m1);
+    momentum_rhs(z, m1, true);
     const double c2 = 1 - c.mu - c.nu;
     for (size_t k = 0; k < m; ++k) d[k] = c.mu * z[k] + c.nu * a[k] + c2 * y0[k] + dt * (c.mu_t * m1[k] + c.ga_t * m0[k]);
     std::swap(a, z);
@@ -606,8 +605,8 @@ void Solver::advance_momentum(double dt, const Rkl2& rkl) {
 
 void Solver::project(double dt) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
-  velocity_ghosts(w);
   double *u = w.data(), *v = u + n_;
+  b_.exchange(u, 2);                         // for the divergence: no corners, no boundary ghosts
   for (int j = 0; j < ny; ++j)
     for (int i = 0; i < nx; ++i) {
       const int k = b_.at(i, j);
@@ -620,7 +619,7 @@ void Solver::project(double dt) {
       u[k] -= dt * rf_[k] * (dp_[k] - dp_[k - 1]) / dx_;
       v[k] -= dt * rf_[n_ + k] * (dp_[k] - dp_[k - row]) / dy_;
     }
-  velocity_ghosts(w);
+  velocity_ghosts(w, true);
   std::swap(p_old_, p);
   for (int k = 0; k < n_; ++k) p[k] = ps_[k] + dp_[k];
 }

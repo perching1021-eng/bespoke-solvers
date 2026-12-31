@@ -1,6 +1,6 @@
 # Module: flow
 
-**Owner of last major change:** aniruddh · **Task(s):** O-026, O-027, O-033 · **ADR:** 0011
+**Owner of last major change:** aniruddh · **Task(s):** O-026, O-027, O-033, O-036 · **ADR:** 0011
 
 ## Purpose
 One time step of the low-Mach flame: chemistry, scalars, momentum and pressure. Works for any mechanism the chemistry kernel reads.
@@ -9,7 +9,7 @@ One time step of the low-Mach flame: chemistry, scalars, momentum and pressure. 
 ```cpp
 flow::Solver s(block, mechanism, inert, problem, numerics);
 const flow::Report& r = s.step(t_stop);  // one step, landing on t_stop. Collective
-s.q, s.rate, s.w, s.p, s.T, s.prop;      // state; owned cells are valid, halos may not be
+s.q, s.rate, s.w, s.p, s.T, s.prop;      // state. To read: owned cells; to write: also the halos of q, w, p
 ```
 `flow::Pressure` solves $\nabla\cdot(\rho^{-1}\nabla x) = f$ on its own and is tested on its own.
 
@@ -71,7 +71,16 @@ talks to every other one. The price is bytes: up to $6N/p$ numbers per iteration
 $4 \cdot 7 + 2 \cdot 7 = 42$, for halos of 25 + 10 cells instead of 12.5 + 20, 8 % longer. As $x$ costs twice as much as $y$, a grid with $p_x \le p_y$ is worth a try once messages dominate. `px` and `py` are run settings; the default is
 unchanged, because only a timing on the target machine can decide.
 
-The all-to-alls of the pressure solve and the blocking halo exchange will limit strong scaling. The run's last lines give
+**Halo exchanges**, per step with $s$ stages, $k$ pressure iterations and one group of scalars: $2s + k + 2$. Only what a rank cannot know is sent (O-036):
+- the scalars' first stage uses the halo that `expansion_rate` filled at the end of the step before, the first momentum stage the one from `project`; only the ghosts at the outlets are set again, because the mass fluxes there have changed;
+- the pressure correction gets its halo inside the solve, from the same sum over the search directions as its cells, and the pressure keeps it, so the extrapolated pressure needs no exchange either;
+- corners are read only by the shear stress (velocity, viscosity) and by the mass fluxes. Everything else goes to all four sides at once.
+
+So **`q`, `w` and `p` must have valid halos between steps**. The solver leaves them so. Code that changes these fields from outside has to exchange them.
+The halo of `p` is never sent: it equals the neighbour's cells because both ranks do the same arithmetic. So **all ranks must run the same binary**. With two builds in one job the difference would grow
+slowly from rounding (estimate: still about 1e-10 after 30000 steps); then exchange `p` now and then.
+
+The all-to-alls of the pressure solve and the halo exchanges will limit strong scaling. The run's last lines give
 the share of cells integrated, the steps per cell and the slowest rank's chemistry time against the mean; `properties` is the time for $T$, $\rho$, $\mu$, $\alpha$ and the expansion rate.
 With `keep_rate = 1`, 51 % of the cell steps are integrated in the one-reaction case; all compared fields change by at most 5e-6 (record `o027-gri-100x40`).
 With GRI (`config/gri.ini`: relative tolerance 1e-2, absolute 1e-8 kmol/kg) it is 19 % on 100x40 and 14 % on 200x80. Against tight tolerances without kept rates, the gated fields then change by at most 2.8e-4
