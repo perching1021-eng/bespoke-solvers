@@ -13,8 +13,8 @@ It is added in full to the step's part at every time from T on, except where tha
 before, or below a tenth of the limit of the uncertainty (orch, 2026-12-29).
 --ref-late DIR@T (GRI hold-out): where the reference ends at T, its state at T also serves for the later times. Their uncertainty is the one at T plus the change from T
 to the later time in DIR, a run on the next coarser mesh with the reference's steps. If that change is above a tenth of the limit, the reference itself has to go on.
---ref-first A:B: two one-reaction runs on the reference's mesh that differ only in OpenFOAM's first time step (deltaT 1e-6 and 1e-7 s), which is the same in all the pairs above.
-Their difference is one more part of the uncertainty, in full, at every gated time, unless it is below a tenth of the limit for every quantity at every gated time (orch, 2026-12-30).
+--ref-first A:B[:C]: one-reaction runs on the reference's mesh that differ only in OpenFOAM's first time step (deltaT), which is the same in all the pairs above. A starts like the reference.
+Per quantity, the largest difference between any two of them is one more part of the uncertainty, in full, at every gated time, unless it is below a tenth of the limit for every quantity at every gated time (orch, 2026-12-30).
 At times after their end, their difference at the end counts. It serves for GRI too; a species that one reaction does not have takes the largest change of any species.
 
 It prints how far each reference run is from symmetric about the midline: on 400x160 OpenFOAM with maxCo 0.2 was unstable, and this showed it (O-022).
@@ -180,19 +180,21 @@ def late_line(x):
             + ("; TOO LARGE for " + ", ".join(x["too_large"]) + ", the reference has to go on" if x["too_large"] else "; below a tenth of the limit everywhere"))
 
 
-def add_first(two, acc, variant, times):
+def add_first(series, acc, variant, times):
     """Adds what --ref-first gives to u at every gated time, in full, or only notes it where it is below a tenth of the limit everywhere. times: the result so far, changed in place."""
     names, last, large = acc["fields"]["one-reaction"], None, []
     want = [q for q in acc["fields"][variant] + (["NO"] if variant == "gri" else []) + ["heat", "peak_T", "flame_mm"]]
     gated = [f"{t:g}" for t in acc["gated_times_s"]]
     for t in gated:
-        pair = [state(x, t, names) for x in two]
-        if None not in pair:
-            e = errors(*pair)[0]
+        runs = [state(x, t, names) for x in series]
+        if None not in runs:
+            pairs = [(x, y) for i, x in enumerate(runs) for y in runs[i + 1:]]
+            parts = [errors(x, y)[0] for x, y in pairs]
+            e = {q: max(p[q] for p in parts) for q in parts[0]}      # the change need not fall with the step: the outlets switch at times that depend on it
             most = max(e[q] for q in names if q not in ("T", "Ux", "Uy"))
-            last = {"pair": [x["run"] for x in pair], "mesh": pair[1]["mesh"], "at": t, "change": {q: e.get(q, most) for q in want}, "speed_change": speed_change(*pair)}
+            last = {"pair": [x["run"] for x in runs], "mesh": runs[1]["mesh"], "at": t, "change": {q: e.get(q, most) for q in want}, "speed_change": max(speed_change(x, y) for x, y in pairs)}
         if not last:
-            sys.exit(f"--ref-first: the two runs have no state at {t} s")
+            sys.exit(f"--ref-first: not all of its runs have a state at {t} s")
         o = times[t]
         if not o.get("u"):
             continue
@@ -227,7 +229,7 @@ def main():
     ap.add_argument("--ref-step", required=True, action="append", help="A:B[:C...], runs that differ in time step only, largest step first; repeat it for other times")
     ap.add_argument("--ref-start", help="A:B@T, what is left of the start at time T, added to the step's part from T on")
     ap.add_argument("--ref-late", help="DIR@T, the reference's state at T serves for later times; DIR gives the change since T, added to u")
-    ap.add_argument("--ref-first", help="A:B, one-reaction runs that differ only in the first time step; each may be a list DIR,DIR")
+    ap.add_argument("--ref-first", help="A:B[:C], one-reaction runs that differ only in the first time step; each may be a list DIR,DIR")
     ap.add_argument("--run", action="append", default=[], help="name=DIR")
     ap.add_argument("--spec", default=SPEC)
     ap.add_argument("--out", required=True)
