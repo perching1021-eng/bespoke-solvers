@@ -1,7 +1,8 @@
 # Cheaper halo exchanges (O-036)
 
 **Result: built what is bit for bit the same, branch `apratim/O-036-halo` (996a7fbe) on top of #267.** All sides at once, and four exchanges per step fewer. PROJECTED: 1 to 8 % of a step from 256 ranks on, or 1 to 5 % if
-messages sent together do not overlap at all. **Next worth building: computing the inside of a block while the scalars' ghosts travel.** Not worth it: ghost layers two cells deep.
+messages sent together do not overlap at all. 
+**Also built, same bits, on a branch of its own (`apratim/O-036-overlap`, 2f412ca4): computing the inside of a block while the scalars' ghosts travel** (section 7). Not worth it: ghost layers two cells deep.
 
 All times are PROJECTED (network of `bench/model`, GRI, rows and columns, absolute stop, 3.4 iterations). Counts are measured. Nothing was timed.
 
@@ -60,5 +61,21 @@ That such a comparison can see a last digit was shown in record `2026-12-30-apra
 Ranks are numbered along the rows of blocks, so nearly all north-south neighbours sit on another node. A node's ranks as a tile of blocks (6 x 8, say) cut the halo time by about half from 1024 ranks on finer meshes, but make the row
 exchanges of the pressure solve dearer. Together, PROJECTED: 1 to 11 % of a step from 256 ranks on (`raw/tiles.txt`), with a best tile that depends on the network. The launcher can place ranks this way; worth trying there.
 
+## 7. The inside of a block meanwhile: built for the scalars
+The ghosts at the domain's boundaries are set first, from the block's own cells. Then the messages start, the cells that touch no other rank's cells are advanced, and the rest follows. After each scalar the messages are tested once,
+because many MPI libraries move them only inside a call.
+
+| further saving, PROJECTED, upper bound [% of a step] | 64 ranks | 128 | 256 | 512 | 1024 | 2048 |
+|---|---|---|---|---|---|---|
+| 200x80 | 7.0 | 3.8 | 1.8 | 0.7 | | |
+| 400x160 | 6.4 | 7.6 | 6.2 | 3.6 | 1.5 | 0.6 |
+| 800x320 | 4.5 | 5.7 | 8.5 | 9.6 | 6.1 | 3.3 |
+| 1600x640 | 2.9 | 3.9 | 6.1 | 9.6 | 12.2 | 9.9 |
+
+- **It is an upper bound:** it takes for granted that messages travel while the rank computes. Only a run on a real network can show how much of it is there.
+- **Same bits:** 43 of 43 runs (those of section 5, and blocks of 2 cells, which have no inside; `raw/cmp-overlap.txt`).
+- **One rank is not slower:** nothing is split there. A first version was about 10 % slower in the scalars on one rank, because the loop read its coefficients through references; with copies the difference is gone. Seen on a laptop, not a timing claim.
+- The momentum stages could do the same. That is worth at most about 2 % more and needs corners, so it is not built.
+
 ## Files
-`raw/`: `halo.txt`, `tiles.txt` (all meshes and ranks), `count.txt`, `cmp.txt`; scripts `halo.py` and `tiles.py` (need `bench/model/counterflow2d.py` beside them as `cfmodel.py`), `check_count.py`, `count.sh`, `cmp.sh`.
+`raw/`: `halo.txt`, `tiles.txt` (all meshes and ranks), `count.txt`, `cmp.txt`; scripts `halo.py` and `tiles.py` (need `bench/model/counterflow2d.py` beside them as `cfmodel.py`), `check_count.py`, `count.sh`, `cmp.sh`. `cmp-overlap.txt`: the runs of section 7.
