@@ -24,3 +24,4 @@ updated: 2026-12-31
 - 2026-12-31 10:36 UTC orch: created
 - 2026-12-31 10:47 UTC apratim: claimed
 - 2026-12-31 10:58 UTC apratim: Step 1: 400x160 done on the laptop (steps +2.1 %, mass 9.96e-4 against 9.69e-4), 800x320 running. Step 2: branch apratim/O-037-v2 pushed, runs queued
+- 2026-12-31 12:50 UTC apratim: Step 1 done: #271 meets the mass rule (9.96e-4 -> 4.79e-4), misses refinement of CH4 at 0.2 s (error grows by 3.4e-4 at least, 1.6e-4 allowed). orch: no version 2 for one reaction. Step 2 running: v2 without #271 (92412a28) against 08a2fbcc, both chemistries, 1 and 8 ranks, message counts.
