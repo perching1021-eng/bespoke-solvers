@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #273 ready: refinement rule without the first step's part, GRI at 0.5 s
 sent: 2026-12-31 03:37 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---

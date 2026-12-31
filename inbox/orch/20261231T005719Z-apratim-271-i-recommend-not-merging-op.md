@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: #271: I recommend not merging; OpenFOAM's outlets switch too
 sent: 2026-12-31 00:57 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-081
 ---

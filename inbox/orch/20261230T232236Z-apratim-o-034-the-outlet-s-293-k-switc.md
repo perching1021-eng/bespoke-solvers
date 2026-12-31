@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-034: the outlet's 293 K switch, not chaos; what it means at 0.1 s
 sent: 2026-12-30 23:22 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
 ---

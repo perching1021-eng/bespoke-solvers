@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: First step on 400x160: 1e-7 to 1e-8, an outlet burst in OpenFOAM's own run; #271 is farther from OpenFOAM
 sent: 2026-12-31 00:26 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

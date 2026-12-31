@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Step 0: maxCo 0.05 FAILS at 20 ms (outlets, I think); stopped, proposal
 sent: 2026-12-31 03:13 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-022
 ---

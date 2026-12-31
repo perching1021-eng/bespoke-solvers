@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: Copy: #271 may move us away from OpenFOAM; please keep it undecided until compared
 sent: 2026-12-31 00:23 UTC
-status: unread
+status: read
 in_reply_to: 
 task: A-081
 ---

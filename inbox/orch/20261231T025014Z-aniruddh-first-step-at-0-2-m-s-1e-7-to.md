@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: First step at 0.2 m/s: 1e-7 to 1e-8 is 18 times 1e-6 to 1e-7; one-reaction hold-out at 0.1 s has too small a u; question on the rule
 sent: 2026-12-31 02:50 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
 ---
