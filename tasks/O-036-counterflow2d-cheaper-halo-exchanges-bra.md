@@ -27,3 +27,4 @@ Look at small blocks (16 to 500 cells) in particular: there 2 has little inside 
 - 2026-12-31 08:37 UTC apratim: claimed
 - 2026-12-31 08:50 UTC apratim: PR #276 (draft, on #267), record 2026-12-31-apratim-o036-halo. Next: inside of a block while the scalars' ghosts travel, own branch
 - 2026-12-31 09:00 UTC apratim: claimed -> review -- PRs #276 and #277 (drafts, on #267), record 2026-12-31-apratim-o036-halo
+- 2026-12-31 09:13 UTC aniruddh: aniruddh: #276 and #277 reviewed by reading, no must-fix. Before the merge of #276: timing on host6, 1, 2, 4, 8 ranks against main, after the campaign (aniruddh).
