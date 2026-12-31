@@ -9,8 +9,8 @@ Every field is averaged onto the 100x40 mesh first. Uncertainty of the reference
 next coarser mesh, taken in full although the error left is smaller) plus its change with the time step, from the series A:B:C of runs that differ
 in the time step only, largest step first. If the change falls at every halving, the two finest runs count; if not, the whole change from A to C.
 --ref-start A:B@T (GRI): two runs on the reference's mesh that differ only in the step of the first 20 ms. Their difference at time T is what is left of the start.
-It is added in full to the step's part at every time from T on, except where that part is the same pair already. It has to fade: smaller than at the gated time
-before, or below a tenth of the limit of the uncertainty (orch, 2026-12-29).
+It is added in full to the step's part at every time from T on, except where that part is the same pair already. It has to fade: smaller than at the time
+before (0.1 s for 0.2 s, although 0.1 s is only shown), or below a tenth of the limit of the uncertainty (orch, 2026-12-29).
 --ref-late DIR@T (GRI hold-out): where the reference ends at T, its state at T also serves for the later times. Their uncertainty is the one at T plus the change from T
 to the later time in DIR, a run on the next coarser mesh with the reference's steps. If that change is above a tenth of the limit, the reference itself has to go on.
 --ref-first A:B[:C]: one-reaction runs on the reference's mesh that differ only in OpenFOAM's first time step (deltaT), which is the same in all the pairs above. A starts like the reference.
@@ -156,7 +156,7 @@ def start_part(a, acc, names, dirs):
     if len(two) != 2 or None in two:
         sys.exit(f"--ref-start: not both runs have a state at {at} s")
     out = {"pair": [x["run"] for x in two], "at": at, "change": errors(*two)[0], "speed_change": speed_change(*two), "before": None, "not_faded": None}
-    earlier = [f"{t:g}" for t in acc["gated_times_s"] if t < float(at)]
+    earlier = [f"{t:g}" for t in acc["shown_times_s"] + acc["gated_times_s"] if t < float(at)]
     if earlier:
         old = both(earlier[-1])
         of = next((state(dirs(r.split("=", 1)[1]), at, names) for r in a.run if r.startswith("openfoam=")), None)
@@ -181,11 +181,12 @@ def late_line(x):
 
 
 def add_first(series, acc, variant, times):
-    """Adds what --ref-first gives to u at every gated time, in full, or only notes it where it is below a tenth of the limit everywhere. times: the result so far, changed in place."""
+    """Adds what --ref-first gives to u at every gated time, in full, or only notes it where it is below a tenth of the limit everywhere. At a time that is only shown it is always in u,
+    and its size there says nothing about the gated ones. times: the result so far, changed in place."""
     names, last, large = acc["fields"]["one-reaction"], None, []
     want = [q for q in acc["fields"][variant] + (["NO"] if variant == "gri" else []) + ["heat", "peak_T", "flame_mm"]]
-    gated = [f"{t:g}" for t in acc["gated_times_s"]]
-    for t in gated:
+    shown, gated = ([f"{t:g}" for t in acc[k]] for k in ("shown_times_s", "gated_times_s"))
+    for t in shown + gated:
         runs = [state(x, t, names) for x in series]
         if None not in runs:
             pairs = [(x, y) for i, x in enumerate(runs) for y in runs[i + 1:]]
@@ -193,6 +194,8 @@ def add_first(series, acc, variant, times):
             e = {q: max(p[q] for p in parts) for q in parts[0]}      # the change need not fall with the step: the outlets switch at times that depend on it
             most = max(e[q] for q in names if q not in ("T", "Ux", "Uy"))
             last = {"pair": [x["run"] for x in runs], "mesh": runs[1]["mesh"], "at": t, "change": {q: e.get(q, most) for q in want}, "speed_change": max(speed_change(x, y) for x, y in pairs)}
+        if not last and t in shown:
+            continue
         if not last:
             sys.exit(f"--ref-first: not all of its runs have a state at {t} s")
         o = times[t]
@@ -202,11 +205,12 @@ def add_first(series, acc, variant, times):
             sys.exit("--ref-first needs --run openfoam=DIR: the limit of u depends on its error")
         o["first"] = copy.deepcopy(last)
         o["first"]["large"] = [q for q in want if q in o["u"] and last["change"][q] > 0.1 * limit_of_u(acc, t, q, o["runs"]["openfoam"][q])]
-        large += o["first"]["large"]
-    for o in (times[t] for t in gated):
+        large += o["first"]["large"] if t in gated else []
+    for t in shown + gated:
+        o = times[t]
         if "first" in o:
-            o["first"]["in_u"] = bool(large)
-            if large:
+            o["first"]["in_u"] = bool(large) or t in shown
+            if o["first"]["in_u"]:
                 o["u"] = {q: v + o["first"]["change"][q] for q, v in o["u"].items()}
 
 
@@ -239,7 +243,7 @@ def main():
     dirs = lambda s: [Path(x) for x in s.split(",")]
     start = start_part(a, acc, names, dirs) if a.ref_start else None
     res = {"variant": a.variant, "uncertainty": "change from the next coarser mesh + change with the time step", "times": {}}
-    for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
+    for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["shown_times_s"] + acc["gated_times_s"]]:
         at, late = t, None                                    # at: the time of the reference's state
         ref = state(dirs(a.ref), t, names)
         if not ref and a.ref_late and float(t) > float(a.ref_late.rsplit("@", 1)[1]):

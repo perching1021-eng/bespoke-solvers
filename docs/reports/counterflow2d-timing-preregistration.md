@@ -8,6 +8,8 @@ The rules are those of ADR-0010. This page fixes what they leave open: which mac
 2. **Accuracy first.** The frozen solver passes the accuracy gate on the scored mesh. The first run counts.
    *State on 2026-12-30:* GRI passes at 0.2 and 0.3 s. 0.5 s follows with its reference, and all twelve entries have to pass there before the first timed run.
    **0.1 s is INCOMPLETE** since OpenFOAM's first time step is part of the reference's uncertainty (record `o022-first-time-step`). A new reference to 0.1 s is made after the timing. This stops the scorecard, not the timing (orch, 2026-12-30, 22:38 UTC). **One reaction has missed the gate** (record `scored-accuracy-08a2fbcc`). It is timed all the same and reported as NOT CLAIMABLE; no speed-up is quoted from it (orch).
+   *State on 2026-12-31:* all twelve GRI entries pass at 0.5 s (record `gri-0p5s`), and the timing started at 03:35 UTC. **Since 04:51 UTC accuracy is judged from 0.2 s on, and 0.1 s is only shown** (Aniruddh, ADR-0010 section 2), so no new reference at 0.1 s is made.
+   One timed run had finished by then; no time had been sent to orch or Aniruddh. Nothing in the plan below changes.
 3. **Binary.** Built on each machine in a fresh clone of the frozen commit, with the commit string from `git describe --always --dirty --abbrev=40 --exclude '*'`. A `-dirty` binary is refused.
 4. **OpenFOAM** v2606 as shipped, the same build on every machine. The harness compares its dictionaries with the tutorial's.
 

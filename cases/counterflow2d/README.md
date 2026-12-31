@@ -100,10 +100,10 @@ A limiter of its own for each field gives nearly the central result: on 100x40 a
 Not checked: 400x160, and the ignition phase (record `o022-gri-shared-limiter`).
 With one reaction there are only four species and the effect was not separated. The plain `multivariateIndependent limitedLinear 1` without a list fails while reading the dictionary; the form above works.
 
-**State, one reaction** (400x160, record `o022-reference-one-reaction-400x160`). From 0.2 s on the uncertainty is at most 1.2e-3 in every gated field. At 0.1 s it is 3.0e-3 in CO$_2$ and H$_2$O, because halving OpenFOAM's
-step there does not reduce the change. At 0.02 and 0.05 s there is no reference: gas flows back in through the outlets early on, and neither code converges (record `o022-reference-one-reaction`).
+**State, one reaction** (400x160, record `o022-reference-one-reaction-400x160`). From 0.2 s on the uncertainty is at most 1.2e-3 in every gated field. Earlier there is no settled reference: at 0.1 s
+the result still depends on OpenFOAM's first time step (3.6e-3 in CO$_2$, record `o022-first-time-step`), and at 0.02 and 0.05 s neither code converges, because gas flows back in through the outlets (record `o022-reference-one-reaction`). So accuracy is judged from 0.2 s on.
 
-The GRI record follows once its 400x160 run finishes. ADR-0010 says how the reference is used.
+**State, GRI** (400x160, records `gri-0p2s`, `gri-0p3s`, `gri-0p5s`): from 0.2 s on the uncertainty is within its limits for every gated quantity; the largest share is OH at 0.2 s. ADR-0010 says how the reference is used.
 
 ## Our scored runs
 `scored_runs.py` runs our solver for the scorecard of ADR-0010. The first run after the freeze is the one that counts, so the script refuses to start from an edited checkout, stops a binary built from another commit, and will not repeat
