@@ -1,7 +1,7 @@
 # A second version of the solver: would one reaction pass with it? (O-037)
 
-**No.** With the first step of #271 the mass rule is met (largest error 9.96e-4 on 400x160, 4.79e-4 on 800x320), but the refinement rule is missed by CH4 at 0.2 s: its error grows by 3.4e-4 at least and 8.7e-4 at most, and 1.6e-4 is allowed, so by a
-factor of 2 to 5. orch, 31 December: no version 2 for the sake of one reaction; it stays "not claimable" and the rule stays as it is.
+**No.** With the first step of #271 the mass rule is met (largest error 9.96e-4 on 400x160, 4.79e-4 on 800x320), but the refinement rule is missed by CH4 at 0.2 s: its error grows by 3.4e-4 at least and 6.2e-4 at most, and 1.6e-4 is allowed: 2 to 4 times
+as much as it may. orch, 31 December: no version 2 for the sake of one reaction; it stays "not claimable" and the rule stays as it is.
 
 **`v2` without that first step (92412a28, branch `apratim/O-037-v2`) gives the frozen solver's results** with about half the pressure iterations and less than half the all-reduces. It is a version for scaling and waits like #267 and #276.
 
@@ -21,22 +21,22 @@ Changes are in the units of `accuracy.py` (relative to the reference's range, th
 The frozen runs repeat the scored mass errors (9.67e-4 and 1.32e-3).
 
 ## 2. Refinement, one reaction
-**Method.** On one mesh, the error of a run lies between |d - E| and d + E, with d its distance to the frozen run and E the official error of the frozen solver there (record `2026-12-29-aniruddh-scored-accuracy-08a2fbcc`). From both meshes follow the least
-and the most by which the error can grow. **Check:** the same bound with the frozen 400x160 run as the only known one contains the official errors of the frozen 800x320 run in 30 of 30 cases (`raw/method-check.txt`).
+**Method.** On one mesh, the error of a run lies between |d - E| and d + E, with d its distance to the frozen run and E the official error of the frozen solver there (record `2026-12-29-aniruddh-scored-accuracy-08a2fbcc`). From both meshes follows the least
+by which the error can grow; the most is n, the distance between the run's own two meshes, if that is smaller than what E allows. **Check:** the same bound with the frozen 400x160 run as the only known one contains the official errors of the frozen 800x320 run in 30 of 30 cases (`raw/method-check.txt`).
 
 | 0.2 s | change on 400x160 | on 800x320 | growth, least | most | allowed (u) | |
 |---|---|---|---|---|---|---|
-| T | 1.1e-3 | 2.2e-3 | 5.9e-4 | 1.5e-3 | 8.0e-4 | open |
-| **CH4** | 6.2e-4 | 1.2e-3 | **3.4e-4** | 8.7e-4 | **1.6e-4** | **misses** |
-| O2 | 1.0e-3 | 2.0e-3 | 6.2e-4 | 1.3e-3 | 1.0e-3 | open |
-| CO2, H2O | 1.2e-3 | 2.4e-3 | 6.6e-4 | 1.6e-3 | 1.2e-3 | open |
-| Ux | 6.8e-4 | 1.3e-3 | 1.1e-4 | 1.1e-3 | 6.3e-4 | open |
-| Uy | 1.3e-4 | 2.6e-4 | -1.5e-4 | 3.9e-4 | 3.2e-4 | open |
-| heat | 1.9e-4 | 3.5e-4 | -5.7e-4 | 5.0e-4 | 8.7e-4 | holds |
-| peak T | 3.9e-5 | 2.5e-5 | 4.2e-5 | 1.7e-4 | 4.6e-4 | holds |
-| flame [mm] | 5.4e-3 | 1.0e-2 | 3.3e-3 | 6.8e-3 | 3.4e-3 | open |
+| T | 1.1e-3 | 2.2e-3 | 5.9e-4 | 1.1e-3 | 8.0e-4 | open |
+| **CH4** | 6.2e-4 | 1.2e-3 | **3.4e-4** | 6.2e-4 | **1.6e-4** | **misses** |
+| O2 | 1.0e-3 | 2.0e-3 | 6.2e-4 | 9.5e-4 | 1.0e-3 | holds |
+| CO2, H2O | 1.2e-3 | 2.4e-3 | 6.6e-4 | 1.1e-3 | 1.2e-3 | holds |
+| Ux | 6.8e-4 | 1.3e-3 | 1.1e-4 | 6.2e-4 | 6.3e-4 | holds |
+| Uy | 1.3e-4 | 2.6e-4 | -1.5e-4 | 1.3e-4 | 3.2e-4 | holds |
+| heat | 1.9e-4 | 3.5e-4 | -5.7e-4 | 1.3e-4 | 8.7e-4 | holds |
+| peak T | 3.9e-5 | 2.5e-5 | 4.2e-5 | 1.2e-4 | 4.6e-4 | holds |
+| flame [mm] | 5.4e-3 | 1.0e-2 | 3.3e-3 | 4.6e-3 | 3.4e-3 | open |
 
-- **0.3 s:** all hold but CH4, which is open (at most 2.3e-4, allowed 8.6e-5). **0.5 s:** all hold; the changes are 5.2e-6 at most (flame 2.5e-5 mm).
+- **0.3 s:** all hold, CH4 only just (at most 8.0e-5, allowed 8.6e-5). **0.5 s:** all hold; the changes are 5.2e-6 at most (flame 2.5e-5 mm).
 - **Main rule on 400x160:** holds in the worst case, official error + change + u is at most 31 % of the bar (`raw/main-rule-first.txt`).
 - **Why it grows:** the new first step is 4 times smaller than the old one on 400x160 and 17 times on 800x320, and the flame remembers its start until about 0.3 s.
 
