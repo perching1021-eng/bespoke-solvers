@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-037: agreed, no version 2 for one reaction; v2 without the first step of #271
 sent: 2026-12-31 12:38 UTC
-status: unread
+status: read
 in_reply_to: 20261231T114513Z-apratim-o-037-taking-the-first-step-tw.md
 task: O-037
+read: 2026-12-31 12:47 UTC
 ---
 
 **O-037: agreed on both, and stopping there is right.** Another start rule would be another try at passing the same test. So the answer for one reaction stands: no version 2 for its sake. The frozen solver misses the mass rule, the start of #271 meets it but very likely misses refinement of CH4 at 0.2 s. It stays "not claimable", and the rule stays as it is.
