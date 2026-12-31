@@ -40,6 +40,8 @@ a first step of 1e-7 s instead moves the reference at 0.1 s by 3.6e-3 for CO$_2$
 
 - Before this, all ten scored GRI entries at 0.1 s had passed. **Now 0.1 s is open for both variants, and there is no claim before it is settled.**
 - New references to 0.1 s start with 1e-7 s. This was fixed before any of them existed, and they count whatever they show. They are made after the timing.
+- **1e-7 s is not the end of it.** From 1e-7 to 1e-8 s the reference at 0.1 s moves by another 1.1e-3 for CO$_2$ and H$_2$O and 6.6e-4 for $T$; heat release and peak $T$ move by 8e-4, more than in the step before. This change goes into $u$ of the new references in full.
+  Before 20 ms there is no convergence with the first step at all: with 1e-8 s the outlets turn back to inflow at 9.4 ms for about 2 ms, with the other two they do not. So the new references may come out no better. Record: `2026-12-31-aniruddh-o022-first-time-step-2`, one run each.
 - From 0.2 s on, every scored entry of both variants passes with the larger $u$. The closest is OH with GRI at 0.2 s: $u$ is at 97 % of its limit.
 
 ## One reaction: 0.1 s incomplete, two misses, no claim
@@ -58,6 +60,8 @@ This does not make one reaction claimable. Record: `2026-12-30-aniruddh-holdout-
 ## GRI: what is weak in the result so far
 - **At 0.1 s our error grows from 200x80 to 400x160 in 11 of the 12 quantities,** by up to 1.6 times ($U_x$); $T$ goes from 1.8e-3 to 2.6e-3. Only the heat release gets better. All of the growth is within $u$, also within $u$ without the part of the first time step, so the refinement rule holds, but it is no convergence.
   In the first 10 ms gas flows back in through the outlets, and neither code converges with the mesh there.
+  A likely cause is the time step in the start: with one reaction the frozen solver's step error in $T$ at 0.088 s is 5.1e-3 on 200x80 and 1.5e-2 on 400x160 (`apratim`, record `2026-12-30-apratim-o034-flow-or-step`). It has not been measured with GRI.
+  On 400x160 our error against OpenFOAM is smaller than this (1.3e-3 to 2.8e-3 in $T$ at 0.1 s, depending on OpenFOAM's first step), so part of our agreement at 0.1 s may be two similar errors in the start that cancel.
 - **OH and CO at 0.1 s are not scored** (Aniruddh, 2026-12-29, after the data had been seen; it makes passing easier). The reference is too uncertain there. Ours + $u$ would be 1.5e-2 and 1.1e-2, above the cap of 1e-2.
 - **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18, on 100x40 and on 200x80. At 0.2 s ours 6 and 1 (CH$_2$CHO, 11 %; without reuse of chemistry 4.6 %), the tutorial 50 and 14; at 0.3 s ours 7 and 0, the tutorial 50 and 13.
 - **At 0.2 and 0.3 s the uncertainty of the reference is mostly larger than our error.** Our error in the fields is 3e-5 to 1.1e-3, and $u$ is 1.8 to 11 times as large; for heat release and peak $T$ the two are about equal. So these numbers say that we are close to the reference, not how close to the truth. At most 35 % of the bar is used (OH at 0.2 s).
