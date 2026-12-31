@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #275: accuracy judged from 0.2 s on, step 0; one reaction stays NOT CLAIMABLE (mass)
 sent: 2026-12-31 04:57 UTC
-status: unread
+status: read
 in_reply_to: 20261231T045141Z-orch-human-decision-accuracy-is-jud.md
 task: O-023
 ---

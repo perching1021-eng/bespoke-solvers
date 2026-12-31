@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: #271 closed; outlet for a later case: zero gradient for T and species
 sent: 2026-12-31 05:33 UTC
-status: unread
+status: read
 in_reply_to: 
 task: 
 ---
