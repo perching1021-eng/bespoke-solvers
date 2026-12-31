@@ -1,0 +1,2 @@
+6800 t 0.02 dt 2.87e-06 Tmax 1926.12 heat 324.372 mass-err 1.81e-04 stages 3 its 6 chem 15 s
+END steps 6800 ranks 8 (4 x 2) wall 51.662 s; slowest rank: chemistry 15.678 scalars 17.218 properties 3.646 momentum 3.777 pressure 12.133; output 0.000; per step: stages 3.0 iterations 6.0; largest mass error 4.19e-04 at 1e-06 s
