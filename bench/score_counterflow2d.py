@@ -107,7 +107,9 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 s, note = INC, "no error or no uncertainty"
             elif against is not None:
                 base = against["times"].get(t, {}).get("runs", {}).get("ours", {}).get(q)
-                s, note = (INC, "no error on the scored mesh") if base is None else (PASS if e <= base + u else FAIL, f"scored mesh {base:.2e} + u {u:.1e}" if base is not None else "")
+                x = o.get("first") or {}                       # a larger u would allow more growth, so OpenFOAM's first step does not count here (ADR-0010, section 8)
+                grow = u - (x["change"][q] if x.get("in_u") else 0)
+                s, note = (INC, "no error on the scored mesh") if base is None else (PASS if e <= base + grow else FAIL, f"scored mesh {base:.2e} + u without OpenFOAM's first time step {grow:.1e}")
             elif of is None:
                 s, note = INC, "no OpenFOAM error"
             elif u > acc["max_uncertainty_over_cap"].get(t, 0.25) * b or u > acc["max_uncertainty_over_openfoam"] * of:
@@ -532,7 +534,15 @@ def self_test():
         c = run(change, card=True)
         if not any(reason in x for x in c.reasons):
             bad.append(f"{n}: {c.reasons}")
-    fine = [("the reference's state serves for 0.5 s, little change since", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-5}, "too_large": []})),
+    first_ = lambda f, t, x, parts="mft": [(f[k]["times"][t]["first"].update(in_u=True, large=["T"], change=dict.fromkeys(names, x)), f[k]["times"][t]["u"].update({q: v + x for q, v in f[k]["times"][t]["u"].items()})) for k in parts]
+    late_growth = [("growth that only the first step's part of u would allow", lambda f, m: (first_(f, "0.2", 2e-4), field(f, "0.2", "T", "f", ours=2.1e-3)), "[finer] FAIL: t 0.2 T: ours 2.10e-03; scored mesh 1.00e-03 + u without OpenFOAM's first time step 1.0e-03")]
+    for n, change, reason in late_growth:
+        c = run(change, card=True)
+        if not any(reason in x for x in c.reasons):
+            bad.append(f"{n}: {c.reasons}")
+    cases += late_growth
+    fine = [("growth within the rest of u, with the first step's part in it", lambda f, m: (first_(f, "0.2", 2e-4), field(f, "0.2", "T", "f", ours=1.9e-3))),
+            ("the reference's state serves for 0.5 s, little change since", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-5}, "too_large": []})),
             ("the machine never says whether it throttles", lambda f, m: [p["conditions"].update(throttled_ms=[None] * 5) for p in f["p"]["points"]]),
             ("throttled for less than 0.1 % of a run", lambda f, m: timed(f)["conditions"].update(throttled_ms=[49, 0, 0, 0, 0])),
             ("asymmetry and velocities at an ungated time", lambda f, m: f["m"]["times"]["0.05"].update(asymmetry_K={"r": 9.}, speed_change={"r against s": 1.}))]
