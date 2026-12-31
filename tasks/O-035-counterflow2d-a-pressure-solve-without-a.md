@@ -1,8 +1,8 @@
 ---
 id: O-035
 title: counterflow2d: a pressure solve without all-to-alls: is multigrid worth it beyond 64 ranks? (branch only)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/flow
 depends: []
@@ -23,3 +23,4 @@ Then a recommendation: build it, or stop at rows and columns. "Not worth it" is 
 
 ## Notes log
 - 2026-12-31 06:27 UTC orch: created
+- 2026-12-31 06:41 UTC apratim: claimed
