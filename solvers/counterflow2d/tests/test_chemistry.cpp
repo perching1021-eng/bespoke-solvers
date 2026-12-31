@@ -28,6 +28,11 @@ int main(int, char** argv) {
     return y;
   };
   const auto ref = run(1e-9), a = run(1e-3), b = run(1e-5);
+#ifdef CF2D_CHEM_MATRIX64
+  const double atoms_limit = 1e-10;
+#else
+  const double atoms_limit = 1e-7;                        // the solves conserve the elements to their own rounding, which is that of 32 bits
+#endif
   double ea = 0, eb = 0, mass = 0, change = 0;
   for (int k = 0; k < cells; ++k) {
     const double T0 = 1500 + 150 * k, c = 1e5 / (kR * T0);
@@ -44,7 +49,7 @@ int main(int, char** argv) {
   in.advance(1, 1e-4, one.data(), h1.data(), tol, s);
   const double lane = std::fabs(one[3] - b[3]);
   std::printf("T change %.3g K; error %.2e K at 1e-3, %.2e K at 1e-5; H atoms %.1e; lane dependence %.1e K\n", change, ea, eb, mass, lane);
-  bool ok = change > 10 && ea < 1e-2 * change && eb < ea / 10 && mass < 1e-10 && lane < 1e-8;
+  bool ok = change > 10 && ea < 1e-2 * change && eb < ea / 10 && mass < atoms_limit && lane < 1e-8;
 
   // Constant pressure, n in kmol/kg. The enthalpy per mass [J/kg] must stay put without a source and grow by dt * source with one.
   auto enthalpy = [&](const double* q) {
@@ -81,13 +86,13 @@ int main(int, char** argv) {
   const double moved = std::fabs(cp_run(1e-6, false, 1e-5, y0)[3] - y0[3]), rest = std::fabs(q[3] - y0[3]);
   std::printf("constant pressure: T %.1f -> %.1f K; enthalpy error %.1e, with source %.1e J/kg; H atoms %.1e; T error %.1e K at 1e-3, %.1e at 1e-5; "
               "balanced cell moves %.1e K (unbalanced %.1f)\n", y0[3], p9[3], eh, es, atoms, c3, c5, rest, moved);
-  ok = ok && std::fabs(p9[3] - y0[3]) > 10 && eh < 1 && es < 1 && atoms < 1e-10 && c5 < c3 / 10 && c3 < 1 && rest < 1e-3 * moved;
+  ok = ok && std::fabs(p9[3] - y0[3]) > 10 && eh < 1 && es < 1 && atoms < atoms_limit && c5 < c3 / 10 && c3 < 1 && rest < 1e-3 * moved;
   // The two-stage scheme goes to the same answer, and conserves atoms and enthalpy as well
   const auto w3 = cp_run(1e-3, true, dt, y0, 2), w5 = cp_run(1e-5, true, dt, y0, 2), w7 = cp_run(1e-7, true, dt, y0, 2);
   const double d3 = std::fabs(w3[3] - s9[3]), d5 = std::fabs(w5[3] - s9[3]), d7 = std::fabs(w7[3] - s9[3]);
   const double atoms2 = std::fabs((2 * w5[0] + w5[1]) / (2 * y0[0] + y0[1] + dt * (2 * src[0] + src[1])) - 1), h2 = std::fabs(enthalpy(w7.data()) - H0 - 2e5);
   std::printf("two stages: T error %.1e K at 1e-3, %.1e at 1e-5, %.1e at 1e-7; H atoms %.1e; enthalpy error %.1e J/kg\n", d3, d5, d7, atoms2, h2);
-  ok = ok && d3 < 1 && d5 < d3 / 10 && d7 < d5 / 10 && atoms2 < 1e-10 && h2 < 10;
+  ok = ok && d3 < 1 && d5 < d3 / 10 && d7 < d5 / 10 && atoms2 < atoms_limit && h2 < 10;
   std::puts(ok ? "PASS" : "FAIL");
   return ok ? 0 : 1;
 }
