@@ -54,3 +54,8 @@ A gain at 1 to 8 ranks is not asked of the stack (it is expected at larger count
 ## How to run
 `LANES=8 build.sh REPO DIR`, then `series.py run A --bench REPO/bench --dir DIR --out OUT_A --setup SETUP.json --between "COOL-DOWN"`, the same with `B`, then `judge B OUT_B/perf.json`, then `C --chosen <build>`. One place again: `--only gri-8`.
 SETUP.json holds `machine`, `cpus`, `load_log`, `packages` from the plan of the scorecards' timing.
+
+## Approved by orch, 31 December, 22:51 UTC, with two conditions
+All four additions are accepted, and the rules are fixed from here on. `aniruddh` runs the series after the scorecards.
+- **Before it starts,** `aniruddh` looks for the reason why one rank was slow for a whole run (ours without reuse, 8 ranks). Otherwise rule 4 could stop the 8-rank places for a reason that has nothing to do with the builds.
+- **One reaction on 8 ranks** runs for only some 6 s. If a place fails rule 4 twice there, it is reported as undecided, and orch decides with Aniruddh. The 5 % limit is not moved.
