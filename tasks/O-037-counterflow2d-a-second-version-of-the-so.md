@@ -1,8 +1,8 @@
 ---
 id: O-037
 title: counterflow2d: a second version of the solver, would one reaction pass with it? (trial, branch only)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: solvers/counterflow2d
 depends: []
@@ -22,3 +22,4 @@ updated: 2026-12-31
 
 ## Notes log
 - 2026-12-31 10:36 UTC orch: created
+- 2026-12-31 10:47 UTC apratim: claimed
