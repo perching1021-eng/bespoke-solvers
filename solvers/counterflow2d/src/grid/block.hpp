@@ -2,6 +2,7 @@
 #pragma once
 #include <mpi.h>
 
+#include <functional>
 #include <initializer_list>
 #include <vector>
 
@@ -28,9 +29,11 @@ class Block {
   int row() const { return nx + 2; }
 
   // Fill the halos of `components` consecutive fields from the neighbours. Collective over the neighbours. Real: double or float.
-  // All four sides at once; the corner cells keep what they hold.
+  // All four sides at once; the corner cells keep what they hold. If given, `meanwhile(c)` runs for each component c while the messages travel.
+  // It may read f, but not the halo cells that the neighbours fill, and must not change what is sent: f in the cells next to another rank,
+  // nor call an exchange itself: the buffer is shared.
   template <class Real>
-  void exchange(Real* f, int components);
+  void exchange(Real* f, int components, const std::function<void(int)>& meanwhile = nullptr);
   // With corners: first y, then the caller's boundary ghosts in y, then x (whole columns, so that corners come along), then the caller's
   // boundary ghosts in x.
   template <class Real>
@@ -41,7 +44,7 @@ class Block {
  private:
   struct Side { int peer, tag, cell, ghost, stride, count; };   // tag: west 0, east 1, south 2, north 3; first cell to send, first ghost to fill
   template <class Real>
-  void swap(Real* f, int m, std::initializer_list<Side> sides);
+  void swap(Real* f, int m, std::initializer_list<Side> sides, const std::function<void(int)>& meanwhile = nullptr);
   int nb_west_, nb_east_, nb_south_, nb_north_;
   template <class Real>
   Real* buffer(size_t n) {                   // room for n values to send and receive
