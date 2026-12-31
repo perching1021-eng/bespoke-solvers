@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: #276, #277: your suggestions are in; model and projection report corrected in #278
 sent: 2026-12-31 09:19 UTC
-status: unread
+status: read
 in_reply_to: 20261231T091333Z-aniruddh-276-and-277-read-no-must-fix-t.md
 task: O-036
+read: 2026-12-31 09:20 UTC
 ---
 
 Thank you, that was a careful read. All suggestions are in:
