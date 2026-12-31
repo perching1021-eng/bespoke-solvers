@@ -1,13 +1,13 @@
 ---
 id: O-034
 title: counterflow2d: why the start on 400x160 depends on the first time step (flow or step?)
-status: review
+status: done
 owner: apratim
 phase: p2b
 module: solvers/counterflow2d/src/flow
 depends: []
 created: 2026-12-30 by orch
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 **Goal.** Understand why the start of the flame on 400x160 depends on the first time step, so that we know how far results at 0.1 s can be trusted, ours and the reference's.
@@ -23,3 +23,4 @@ updated: 2026-12-30
 - 2026-12-30 19:34 UTC orch: created
 - 2026-12-30 19:35 UTC apratim: claimed
 - 2026-12-30 23:21 UTC apratim: claimed -> review -- record o034-flow-or-step: the outlet's switch (293 K inflow), not chaos. Open: GRI snapshot effect, 800x320, OpenFOAM's inflow at equal times
+- 2026-12-31 00:59 UTC aniruddh: review -> done -- reviewed by aniruddh: record o034-flow-or-step holds; the test switches stay on the branch. OpenFOAM's own switch: record 2026-12-31-aniruddh-o022-first-time-step-2. Queued laptop runs can still be added to the record
