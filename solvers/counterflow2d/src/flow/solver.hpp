@@ -26,8 +26,7 @@ struct Problem {
 };
 
 struct Numerics {
-  double courant = 0.4, dt_max = 1e-3;
-  double first = 0.125;                      // first step, over the largest one an explicit diffusion step could take on this mesh
+  double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
   double pressure_abs = 0;                   // [1/s] the pressure solve also stops when the rms error of the velocity divergence is below this

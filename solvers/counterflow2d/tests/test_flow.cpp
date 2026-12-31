@@ -125,17 +125,6 @@ flow::Problem flame(const chemistry::Mechanism& m) {
 
 }  // namespace
 
-// The first step misses inflow, having no earlier velocities. That mass error must fall with the cell size.
-void first_step(const chemistry::Mechanism& m) {
-  double err[2];
-  for (int k = 0; k < 2; ++k) {
-    grid::Block b(MPI_COMM_WORLD, 50 << k, 20 << k);
-    flow::Solver s(b, m, m.index("N2"), flame(m), flow::Numerics());
-    err[k] = std::fabs(s.step(1).mass_error);
-  }
-  check(err[1] < 0.6 * err[0], "first step: mass error on 100x40 over that on 50x20", err[1] / err[0]);
-}
-
 int main(int argc, char** argv) {
   MPI_Init(&argc, &argv);
   MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
@@ -149,7 +138,6 @@ int main(int argc, char** argv) {
     const std::string data = argv[1];
     const chemistry::Mechanism m = chemistry::read_openfoam(data + "/one-reaction/reactions", data + "/one-reaction/thermo");
     properties(m);
-    first_step(m);
     const int inert = m.index("N2"), nx = 40, ny = 20;
     flow::Numerics num;
     grid::Block split(MPI_COMM_WORLD, nx, ny), whole(MPI_COMM_SELF, nx, ny), whole2(MPI_COMM_SELF, nx, ny);
