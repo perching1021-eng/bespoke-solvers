@@ -60,6 +60,10 @@ Share of the outlet with inflow, steps as the frozen solver chooses them:
 ## 5. How a difference fades
 400x160, old against new first step, T: 1.8e-2 (0.02 s), 1.5e-2 (0.05 s), 8.7e-3 (0.1 s), **1.1e-3 (0.2 s)**. CO2: 2.7e-2, 2.3e-2, 9.9e-3, 1.2e-3. From 0.1 to 0.2 s by a factor of 8, as on 100x40 and 200x80 (record `a081-first-step`).
 
+Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are the same (`raw/give.out`); the fields are in `raw/ours-400x160-on-100x40-*.txt`.
+
+**OpenFOAM moves less.** From a first step of 1e-6 to 1e-7 s its T on 400x160 changes by 3.1e-3 at 0.1 s (record `o022-first-time-step`); ours changes by 8.7e-3 from 1e-6 to 2.3e-7 s. So the limit of small steps of our solver on this mesh need not be nearer to OpenFOAM's than the frozen result is.
+
 ## 6. What it means for the gate at 0.1 s (bar 1e-2)
 - **400x160:** the frozen solver's own step error in T is about 1.5e-2 at 0.088 s, above the bar. A comparison at 0.1 s there says little about the scheme.
 - **200x80:** about 5e-3, half the bar.
