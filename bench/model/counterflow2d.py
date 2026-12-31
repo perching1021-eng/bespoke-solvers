@@ -9,7 +9,7 @@ Counted from the code (solvers/counterflow2d/src): which exchange happens how of
 nq = 53 scalars, g = groups of scalars (scalar_cache).
   halo exchanges   s*g + s + it + 6     (scalars; momentum; pressure; properties, scalars for the expansion, pressure gradient, last
                                          pressure, velocity twice). Each: 2 messages per split direction, one after the other.
-  fields in them   s*nq + 2*s + it + nq + 9
+  fields in them   s*nq + 2*s + it + nq + 9; of these (s-1)*nq in 32 bits (the changes in the transport stages, A-077), the others in 64
   all-reduces      3*it + 4             all-gathers  1 (the ranks' chemistry work)
   all-to-alls      4*it: blocks -> x lines and back, with the px - 1 others of the row of blocks; x lines -> y lines and back, with all p - 1.
                    Each is called on all ranks, but the empty messages are not sent (record 2026-12-30-apratim-o033-pressure-messages)
@@ -62,9 +62,9 @@ def comm(nx, ny, px, py, g, s, it):
     """Per step, busiest rank: halo exchanges, messages and bytes; the all-to-alls' bytes that leave a rank."""
     bx, by = math.ceil(nx / px), math.ceil(ny / py)
     ex = s * g + s + it + 6
-    fields = s * NQ + 2 * s + it + NQ + 9
+    sent = 4 * (s - 1) * NQ + 8 * (2 * NQ + 2 * s + it + 9)     # bytes per cell of an edge
     dirs = min(px - 1, 2) + min(py - 1, 2)
-    return {"exchanges": ex, "messages": ex * dirs, "bytes_x": 8 * fields * min(px - 1, 2) * (by + 3), "bytes_y": 8 * fields * min(py - 1, 2) * (bx + 2),
+    return {"exchanges": ex, "messages": ex * dirs, "bytes_x": sent * min(px - 1, 2) * (by + 3), "bytes_y": sent * min(py - 1, 2) * (bx + 2),
             "allreduce": 3 * it + 4, "alltoall": 4 * it, "alltoall_bytes": 8 * bx * by * 4 * it}
 
 
@@ -236,9 +236,13 @@ def self_test():
             x = step(200, 80, p, kind)
             assert abs(x["parts"]["all-to-all"] / RUN["its"] - pressure_messages(*x["grid"], kind)) < 1e-6, (p, kind)
     NET.update(keep)
-    # counted with bench/mpicount, 100x40, 4x1 ranks (A-078, PR 245): 56.8 messages, 321366 bytes, 27.8 all-reduces, 31.8 all-to-alls per step
+    # counted with bench/mpicount, 100x40, 4x1 ranks (A-078, PR 245): 56.8 messages, 27.8 all-reduces, 31.8 all-to-alls per step
     c = comm(100, 40, 4, 1, 1, 7.1, 7.98)
-    assert abs(c["messages"] / 56.8 - 1) < 0.02 and abs((c["bytes_x"] + c["bytes_y"]) / 321366 - 1) < 0.02 and abs(c["alltoall"] / 31.8 - 1) < 0.02
+    assert abs(c["messages"] / 56.8 - 1) < 0.02 and abs(c["allreduce"] / 27.8 - 1) < 0.02 and abs(c["alltoall"] / 31.8 - 1) < 0.02
+    # and the halos since the stages send 32 bits: 9.4 stages, 7.8 iterations (record 2026-12-31-apratim-o036-halo): messages, bytes per step
+    for px, py, messages, size in ((4, 1, 65.2, 250570), (4, 2, 97.8, 212693)):
+        c = comm(100, 40, px, py, 1, 9.4, 7.8)
+        assert abs(c["messages"] - messages) < 0.01 and abs(c["bytes_x"] + c["bytes_y"] - size) < 1, (px, py)
     assert off_node(48) == 0 and off_node(96) == 0.5 and link(48, 0)[0] == NET["alpha_intra"] and link(96, 1)[0] == NET["alpha"]
     print("counterflow2d.py self-test: passed")
 
