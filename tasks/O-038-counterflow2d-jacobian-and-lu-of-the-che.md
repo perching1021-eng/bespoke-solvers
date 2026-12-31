@@ -1,7 +1,7 @@
 ---
 id: O-038
 title: counterflow2d: Jacobian and LU of the chemistry in 32 bits (study first, branch only)
-status: claimed
+status: review
 owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/chemistry
@@ -23,3 +23,4 @@ updated: 2026-12-31
 ## Notes log
 - 2026-12-31 14:42 UTC orch: created
 - 2026-12-31 14:47 UTC apratim: claimed
+- 2026-12-31 17:15 UTC apratim: claimed -> review -- Record 2026-12-31-apratim-o038-chemistry-32-bits, branch apratim/O-038-chem32 (806b259a). Accuracy conditions met; adoption waits for a clean timing of four builds after the campaign.
