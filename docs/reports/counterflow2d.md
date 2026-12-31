@@ -17,15 +17,15 @@ On top come a finer mesh, a hold-out at twice the inlet speed, and limits on mas
 |---|---|---|
 | accuracy at 0.1 s | **INCOMPLETE: the reference is too uncertain** for $T$, O$_2$, CO$_2$ and H$_2$O; the other six scored entries pass; OH and CO are shown and not scored | **INCOMPLETE**, for the same reason: $T$, CO$_2$, H$_2$O and the flame position; the other six pass |
 | accuracy at 0.2 and 0.3 s | all twelve entries pass, OH and CO included | all entries pass |
-| accuracy at 0.5 s | _open: reference still running_ | all entries pass |
-| finer mesh | passes at 0.2 and 0.3 s; 0.1 s waits for the new reference (it passed against the old $u$); 0.5 s _open_ | **missed: peak $T$ at 0.1 s** |
+| accuracy at 0.5 s | all twelve entries pass, with at most 29 % of the bar (OH) | all entries pass |
+| finer mesh | passes at 0.2, 0.3 and 0.5 s; 0.1 s waits for the new reference (it passed against the old $u$) | **missed: peak $T$ at 0.1 s** |
 | mass error, scored and finer mesh | 0.170 %, 0.095 %: passes | 0.097 %, 0.132 %: **missed**, it must fall |
 | largest error of an element's total | 0.174 % (N): passes | 0.091 % (N): passes |
-| hold-out at 0.2 m/s | _open_ (after the timing) | **all 40 entries pass** (first and only run) |
-| timing | _open_ | _open_ |
+| hold-out at 0.2 m/s | _open_ (after the timing) | **all 40 entries pass** (first and only run); $u$ at 0.1 s was too small, with the larger one two of them are INCOMPLETE (below) |
+| timing | running since 31 December, 03:35 UTC | _open_ (after GRI) |
 | scorecard | _open_ | **NOT CLAIMABLE** |
 
-Records, with every entry: `2026-12-29-aniruddh-scored-accuracy-08a2fbcc`, and for GRI from 0.2 s on `2026-12-30-aniruddh-gri-0p2s` and `-gri-0p3s`.
+Records, with every entry: `2026-12-29-aniruddh-scored-accuracy-08a2fbcc`, and for GRI from 0.2 s on `2026-12-30-aniruddh-gri-0p2s`, `-gri-0p3s` and `2026-12-31-aniruddh-gri-0p5s`.
 
 ## 0.1 s has to be judged again
 On 30 December `apratim` found that our solver's flame at 0.1 s on 400x160 depends on the size of the very first time step. All reference runs of OpenFOAM start with the same first step, 1e-6 s, so their uncertainty $u$ did not contain this. Measured with one reaction (record `2026-12-30-aniruddh-o022-first-time-step`):
@@ -42,7 +42,7 @@ a first step of 1e-7 s instead moves the reference at 0.1 s by 3.6e-3 for CO$_2$
 - New references to 0.1 s start with 1e-7 s. This was fixed before any of them existed, and they count whatever they show. They are made after the timing.
 - **1e-7 s is not the end of it.** From 1e-7 to 1e-8 s the reference at 0.1 s moves by another 1.1e-3 for CO$_2$ and H$_2$O and 6.6e-4 for $T$; heat release and peak $T$ move by 8e-4, more than in the step before. This change goes into $u$ of the new references in full.
   Before 20 ms there is no convergence with the first step at all: with 1e-8 s the outlets turn back to inflow at 9.4 ms for about 2 ms, with the other two they do not. So the new references may come out no better. Record: `2026-12-31-aniruddh-o022-first-time-step-2`, one run each.
-- From 0.2 s on, every scored entry of both variants passes with the larger $u$. The closest is OH with GRI at 0.2 s: $u$ is at 97 % of its limit.
+- From 0.2 s on, every scored entry of both variants passes with the larger $u$, also at 0.5 s. The closest is OH with GRI at 0.2 s: $u$ is at 97 % of its limit, and at 99 % if the next change of the first step (below) were counted too.
 
 ## One reaction: 0.1 s incomplete, two misses, no claim
 The rules and the solver were left as they are, and nothing was run again.
@@ -64,7 +64,7 @@ This does not make one reaction claimable. Record: `2026-12-30-aniruddh-holdout-
   A likely cause is the time step in the start: with one reaction the frozen solver's step error in $T$ at 0.088 s is 5.1e-3 on 200x80 and 1.5e-2 on 400x160 (`apratim`, record `2026-12-30-apratim-o034-flow-or-step`). It has not been measured with GRI.
   On 400x160 our error against OpenFOAM is smaller than this (1.3e-3 to 2.8e-3 in $T$ at 0.1 s, depending on OpenFOAM's first step), so part of our agreement at 0.1 s may be two similar errors in the start that cancel.
 - **OH and CO at 0.1 s are not scored** (Aniruddh, 2026-12-29, after the data had been seen; it makes passing easier). The reference is too uncertain there. Ours + $u$ would be 1.5e-2 and 1.1e-2, above the cap of 1e-2.
-- **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18, on 100x40 and on 200x80. At 0.2 s ours 6 and 1 (CH$_2$CHO, 11 %; without reuse of chemistry 4.6 %), the tutorial 50 and 14; at 0.3 s ours 7 and 0, the tutorial 50 and 13.
+- **Trace species:** at 0.1 s, 12 of 52 are off by more than 1 % of their range and none by more than 10 %. The TDAC tutorial: 52 and 18, on 100x40 and on 200x80. At 0.2 s ours 6 and 1 (CH$_2$CHO, 11 %; without reuse of chemistry 4.6 %), the tutorial 50 and 14; at 0.3 and at 0.5 s ours 7 and 0, the tutorial 50 and 13.
 - **At 0.2 and 0.3 s the uncertainty of the reference is mostly larger than our error.** Our error in the fields is 3e-5 to 1.1e-3, and $u$ is 1.8 to 11 times as large; for heat release and peak $T$ the two are about equal. So these numbers say that we are close to the reference, not how close to the truth. At most 35 % of the bar is used (OH at 0.2 s).
 - **The start leaves traces for a long time.** An older reference run with a larger time step (maxCo 0.2) was unstable in the first 30 ms. At 0.2 s it is still off by up to 7e-3 (OH). It is not used. With it, $u$ would have been over its limit for seven of the twelve entries at 0.2 s.
   The two runs that are used differ only in the step of the first 20 ms, and their difference shrinks 6 to 27 times between 0.1 and 0.2 s.
@@ -79,10 +79,10 @@ The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column i
 | | ours, 400x160 | 2.5e-3 | 2.2e-4 | 1.8e-4 | 1.9e-4 |
 | heat release, one reaction | OpenFOAM 100x40 / 200x80 | 8.9e-2 / 1.8e-1 | 6.9e-3 / 1.4e-2 | 6.0e-3 / 2.7e-3 | 6.1e-3 / 3.8e-3 |
 | | ours, 400x160 | 1.9e-3 | 5.5e-4 | 5.2e-4 | 4.2e-4 |
-| $T$, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 2.9e-2 / 4.7e-2 | 1.4e-2 / 2.6e-2 | 1.1e-2 / 7.7e-3 | _open_ |
-| | ours, 200x80 | 1.8e-3 | 2.0e-4 | 1.3e-4 | _open_ |
-| heat release, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 9.0e-2 / 1.8e-1 | 8.0e-3 / 1.7e-2 | 7.2e-3 / 6.6e-3 | _open_ |
-| | ours, 200x80 | 1.2e-3 | 3.6e-4 | 4.4e-4 | _open_ |
+| $T$, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 2.9e-2 / 4.7e-2 | 1.4e-2 / 2.6e-2 | 1.1e-2 / 7.7e-3 | 1.1e-2 / 6.3e-3 |
+| | ours, 200x80 | 1.8e-3 | 2.0e-4 | 1.3e-4 | 1.5e-4 |
+| heat release, GRI | OpenFOAM (TDAC) 100x40 / 200x80 | 9.0e-2 / 1.8e-1 | 8.0e-3 / 1.7e-2 | 7.2e-3 / 6.6e-3 | 6.7e-3 / 7.5e-3 |
+| | ours, 200x80 | 1.2e-3 | 3.6e-4 | 4.4e-4 | 4.7e-4 |
 
 - During ignition the finer mesh makes the tutorial worse, not better: at 0.1 s in every gated quantity, with both chemistries. In the settled one-reaction flame it is better in every quantity.
   **A likely reason:** at the tutorial's time step, false velocities appear early in the run (seen at 0.02 s, the first snapshot), and more strongly on the finer mesh. Largest velocity component in m/s; "small steps" is maxCo 0.0125 instead of 0.4, one reaction:
@@ -96,7 +96,7 @@ The bar is OpenFOAM as shipped on the tutorial mesh, 100x40. The 200x80 column i
   With TDAC it is the same (0.166 and 0.239 at 0.02 s). This fits the worse result on 200x80; it does not prove it, because we have not separated it from the other step errors.
 - With a bar from 200x80, one reaction would not be claimable either. The flame position at 0.1 s would pass, but $u$ of $U_y$ at 0.5 s would be above half of OpenFOAM's error. The rule was fixed before the runs and stays.
 
-Records: `2026-12-29-aniruddh-openfoam-both-meshes`; GRI at 0.2 and 0.3 s as above.
+Records: `2026-12-29-aniruddh-openfoam-both-meshes`; GRI from 0.2 s on as above.
 
 ## Speed
 _Open._ Rules: `counterflow2d-timing-preregistration.md` (PR #244). The headline and two more results stand together, here and in every sentence that quotes the headline:
