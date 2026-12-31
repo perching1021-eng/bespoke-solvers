@@ -7,7 +7,7 @@ phase: 1e
 module: bench/eval
 depends: []
 created: 2026-12-11 by orch
-updated: 2026-12-15
+updated: 2026-12-31
 ---
 
 ## Goal
@@ -25,3 +25,4 @@ Replace the ASSUMED network numbers in `bench/eval/spec.json` (`alpha_p2p_s`, `a
 - 2026-12-11 13:16 UTC orch: created
 - 2026-12-11 13:21 UTC orch: open -> blocked -- Aniruddh (2026-12-11): which IISc cluster is not known yet; on hold. Keep the ASSUMED numbers.
 - 2026-12-15 08:12 UTC orch: Aniruddh (~08:20 UTC 15 Dec, via orch): only one node of the UG cluster (host6) is available; more nodes are not expected (crowded cluster). Inter-node scaling stays a projection with assumed network parameters until other access appears.
+- 2026-12-31 08:30 UTC orch: orch, 31 Dec: first test on a real cluster: does a message in an all-to-all cost a full latency when all are sent together? It decides whether multigrid is worth it for counterflow2d beyond 1000 ranks (record 2026-12-31-apratim-o035-multigrid)
