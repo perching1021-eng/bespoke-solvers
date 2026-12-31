@@ -77,4 +77,4 @@ Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are 
 - One reaction only. GRI was not run here.
 
 ## Not done
-The effect of the snapshot list with GRI (queued); density ratio 1; why the outlet turns at a given moment.
+The effect of the snapshot list with GRI (measured elsewhere: record `gri-snapshot-list-200x80`); density ratio 1; why the outlet turns at a given moment.
