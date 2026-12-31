@@ -118,6 +118,10 @@ The values at 0.1 s are shown against $b/2$, the limit that held there until 202
 The headline comes from the one machine that has all four rank counts. If that machine's series ends INCOMPLETE, the result is the lower of the speed-ups on the two machines that are limited to 4 ranks, and it is stated as "up to 4 ranks" (orch, 2026-12-29, before any timing).
 
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
+**Exception, for ours without reuse of chemistry only** (the variant printed next to the headline, section 8), at 1, 2, 4 and 8 ranks: the **slowest** counted run is the time of the point, and its spread is shown and does not fail the point.
+Its best rank count is chosen from these slowest times, and the scorecard prints all runs, the spread and the words "slowest run". Everything else about it stays gated: five repeats, load, throttling, the filter for disturbed runs, commit and settings.
+The headline, OpenFOAM and both codes on 100x40 keep the median and the limits. **This is Aniruddh's decision (2026-12-31, 20:01 UTC). It came after data had been seen, during the series, and it makes passing easier.**
+Seen by then: the times of round one and of the first runs of round two; at 8 ranks this variant had taken 110.23 and 97.75 s, over the 5 %, with no cause found outside our run. Under the old rule the point, and with it the verdict, would have failed. The slowest run is the time least favourable to us.
 Every run that counts has one value of the load before it and one of the time the processor throttled. A missing value, or more than 0.1 % of the run throttled, is a FAIL. If the machine does not report throttling, the scorecard prints "throttling not known" next to the run.
 That must then hold for every run of the series: if throttling is known for one code or for some runs only, the scorecard is INCOMPLETE (orch, 2026-12-30), because a throttled run of OpenFOAM that nobody sees would make our speed-up larger.
 

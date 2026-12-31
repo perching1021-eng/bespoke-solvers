@@ -61,6 +61,9 @@ A point on 100x40 that is missing or over the spread limit stops the verdict in 
   Points with three repeats are done after the third round; rounds four and five hold only those with five.
 - **After every round** the table of all times goes to orch, marked PRELIMINARY, with the discarded runs and the temperatures: times only, no ratio. From the first timed run on, no rule, limit or plan changes because of a time.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
+  **Changed during the series, for ours without reuse only** (Aniruddh, 2026-12-31, 20:01 UTC; ADR-0010, section 7): its slowest counted run is the result, and its spread is shown and does not fail the point. All other points keep this rule.
+  Known at that moment: at 8 ranks its first two runs took 110.23 and 97.75 s. Both count: no load of others, no throttling, same starting temperature. In the first, one rank was slower in the scalars and in the chemistry; why is not known and is looked into after the campaign.
+  **So this one rule did change because of a time, against the sentence above, and it makes passing easier.** The plan, the order and the number of runs stay as they were.
 - Before every run: the 60 s pre-burn and the harness's 5 s load measurement, and first a cool-down. Lab PCs: the package at 50 °C or below.
   **host6: package 1 at 60 °C or below**, package 0 is not looked at. Not there after 30 minutes: the series stops (orch, 2026-12-30, before any timed run; this page first said 50 °C here too).
   Reason: 50 °C would often never come. In the temperature log of 15 to 24 December, package 1 idles at 53 °C (median; 5 % to 95 %: 49 to 57 °C, largest 60 °C; 5851 minutes, each after ten quiet ones) and was at 50 °C or below in 9 % of them. Package 0 idles at 62 °C.

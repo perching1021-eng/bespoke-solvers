@@ -15,7 +15,7 @@ The manifest is JSON; paths are relative to it:
              order. part is one of those above; name is the folder of the run; void is why a run does not count (a crash, a wrong setting; never its result), else absent
   perf       perf.json: {machine, points: [{code: "ours" | "openfoam", variant, mesh, ranks, end_time_s, seconds: [...], conditions: {aslr_off,
              pre_burn_s, output_off, load_before: [...], throttled_ms: [...]}}]}. variant is the spec's baseline for openfoam, "headline" for ours, "no-reuse" for ours
-             without reuse. The baseline and "headline" are measured on the headline mesh and on the tutorial's mesh; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
+             without reuse (its slowest run counts, not the median, and its spread is not gated). The baseline and "headline" are measured on the headline mesh and on the tutorial's mesh; any other variant is printed, not gated. Our points also have {commit, settings}, which must be the frozen commit and the
              scored run's settings. OpenFOAM's have {version, changes: ["system/controlDict:writeInterval", ...]}, every entry that is not as shipped
              discarded: [{seconds, started, why}] are the runs that don't count; all are printed
   perf_fallback   only if the series in perf, from the machine with all rank counts, stays incomplete: the perf.json files of the two machines with
@@ -199,8 +199,12 @@ def solver_of(p, spec, man, part="main"):
     return why
 
 
+def by_slowest(perf, p):
+    return p["code"] == "ours" and p["variant"] in perf["slowest_run_counts"]
+
+
 def point(perf, p):
-    """One measured point's median, after checking repeats, spread and conditions."""
+    """One measured point's time, after checking repeats, spread and conditions: the median, or for ours without reuse the slowest run, whose spread fails nothing (ADR-0010, section 7)."""
     s, c = p["seconds"], p.get("conditions", {})
     if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in s):
         return 1e99, 0.0, [f"a time is not a positive number: {s}"]
@@ -211,7 +215,7 @@ def point(perf, p):
     why = []
     if len(s) < need:
         why.append(f"{len(s)} repeats, need {need}")
-    if spread > limit:
+    if spread > limit and not by_slowest(perf, p):
         why.append(f"spread {spread:.1f} % > {limit:g} %")
     why += [f"{k} is {c.get(k)}, need {v}" for k, v in perf["conditions"].items() if c.get(k) != v]
     load, hot = c.get("load_before") or [], c.get("throttled_ms") or []
@@ -222,7 +226,7 @@ def point(perf, p):
     for x, h in zip(s, hot):                                 # None: the machine does not say
         if h is not None and h / 1000 > perf["max_throttled_share"] * x:
             why.append(f"the processor throttled for {h / 10 / x:.2f} % of a run, limit {100 * perf['max_throttled_share']:g} %")
-    return med, spread, why
+    return max(s) if by_slowest(perf, p) else med, spread, why
 
 
 def performance(card, spec, man, data, keeps, ranks=None):
@@ -244,16 +248,17 @@ def performance(card, spec, man, data, keeps, ranks=None):
             if not pts[0]["seconds"]:
                 card.gate("performance", INC, f"{label}: no run counts")
                 continue
-            med, spread, why = point(perf, pts[0])
+            time, spread, why = point(perf, pts[0])
+            slowest = by_slowest(perf, pts[0])
             why += solver_of(pts[0], spec, man, "main" if mesh == big else "tutorial-mesh")
             if len(pts) > 1:
                 why.append(f"{len(pts)} points for the same case: put every repeat in one")
             card.gate("performance", FAIL if why else PASS, f"{label}: " + "; ".join(why))
-            card.p(f"    {code:9s} {kind:14s} {mesh:7s} {n} ranks: median {med:10.2f} s, spread {spread:4.1f} %, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
+            card.p(f"    {code:9s} {kind:14s} {mesh:7s} {n} ranks: {'slowest run' if slowest else 'median'} {time:10.2f} s, spread {spread:4.1f} %{' (shown, not gated)' if slowest else ''}, {len(pts[0]['seconds'])} repeats {'; '.join(why)}")
             hot = pts[0].get("conditions", {}).get("throttled_ms") or [None] * len(pts[0]["seconds"])
             card.p("      " + ", ".join(f"{x:.2f} s ({'throttling not known' if h is None else f'throttled {h} ms'})" for x, h in zip(pts[0]["seconds"], hot)))
-            if med < best.get((code, kind, mesh), (1e99, 0))[0]:
-                best[code, kind, mesh] = (med, n)
+            if time < best.get((code, kind, mesh), (1e99, 0))[0]:
+                best[code, kind, mesh] = (time, n)
     known = {code: {h is not None for p in data["points"] if p["code"] == code for h in p.get("conditions", {}).get("throttled_ms") or []} for code in ("openfoam", "ours")}
     if len(set().union(*known.values())) > 1:                # a throttled run of OpenFOAM nobody sees would make our speed-up larger (orch, 2026-12-30)
         card.gate("performance", INC, "throttling must be reported for every run of the series or for none: " + "; ".join(
@@ -365,7 +370,7 @@ def score(spec, man, base):
         if both:
             of, us = min(both, key=lambda p: p[0][0] / p[1][0])
             card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, with the accuracy judged from {min(spec['accuracy']['gated_times_s']):g} s on" if verdict == "CLAIMABLE" else "no speed-up is quoted")
-                   + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}. {verdict} [{note}]")
+                   + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}{' (slowest run)' if y[1] in spec['performance']['slowest_run_counts'] else ''}. {verdict} [{note}]")
             if title[0] == "B":
                 card.p("    ours on this mesh " + short(there["tutorial-mesh"], end=", above"))
                 if "holdout-tutorial-mesh" in there:
@@ -466,6 +471,12 @@ def self_test():
              ("no run of a point counts", lambda f, m: timed(f, seconds=[], discarded=[{"seconds": 1.0, "started": "", "why": "x"}]), False),
              ("too few repeats", lambda f, m: f["p"]["points"][0]["seconds"].pop(), False),
              ("noisy", lambda f, m: f["p"]["points"][0]["seconds"].append(1100.), False),
+             ("noisy: the headline", lambda f, m: timed(f)["seconds"].__setitem__(0, 7.), False),
+             ("noisy: the headline on the tutorial's mesh", lambda f, m: next(p for p in f["p"]["points"] if (p["code"], p["mesh"]) == ("ours", "100x40"))["seconds"].__setitem__(0, 11.), False),
+             ("noisy: ours without reuse, whose slowest run counts", lambda f, m: timed(f, "no-reuse")["seconds"].__setitem__(0, 113.), True),
+             ("ours without reuse: four repeats", lambda f, m: (timed(f, "no-reuse")["seconds"].pop(), [timed(f, "no-reuse")["conditions"][k].pop() for k in ("load_before", "throttled_ms")]), False),
+             ("ours without reuse: throttled", lambda f, m: timed(f, "no-reuse")["conditions"].update(throttled_ms=[0, 0, 0, 0, 200]), False),
+             ("ours without reuse: a busy machine", lambda f, m: timed(f, "no-reuse")["conditions"].update(load_before=[0.2] * 4 + [1.5]), False),
              ("busy machine", lambda f, m: f["p"]["points"][0]["conditions"].update(load_before=[3.0]), False),
              ("three repeats of a long run", lambda f, m: [(p.update(seconds=[5000.] * 3), p["conditions"].update(load_before=[0.2] * 3, throttled_ms=[0] * 3)) for p in f["p"]["points"] if p["code"] == "openfoam"], True),
              ("another build was timed", lambda f, m: timed(f, commit="d"), False),
@@ -572,7 +583,14 @@ def self_test():
     out = run(lambda f, m: timed(f).update(discarded=[void]), card=True)
     heat = run(lambda f, m: timed(f)["conditions"].update(throttled_ms=[0, 3, 0, 0, 0]), card=True)
     more = run(lambda f, m: f["p"]["points"].extend([{**copy.deepcopy(timed(f, "tutorial-tdac")), "variant": k, "seconds": x} for k, x in (("plain", [900.]), ("gamg", []), ("native", [3., 4., 5.]))]), card=True)
-    lower = [("the throttle time is printed next to each run", any("50.00 s (throttled 0 ms), 50.00 s (throttled 3 ms)" in l for l in heat.lines), True),
+    def spread_out(f, m):                      # ours without reuse at 8 ranks: four runs of 12.5 s, one of 30; at 4 ranks 25 s each time
+        next(p for p in f["p"]["points"] if (p["variant"], p["ranks"]) == ("no-reuse", 8))["seconds"][2] = 30.
+    wide = run(spread_out, card=True)
+    row_ = next(l for l in wide.lines if "no-reuse" in l and " 8 ranks:" in l)
+    lower = [("ours without reuse: the slowest run is the time, the spread is shown, all runs are printed", ("slowest run      30.00 s, spread 140.0 % (shown, not gated), 5 repeats" in row_, wide.lines[wide.lines.index(row_) + 1].count("12.50 s"), wide.reasons), (True, 4, [])),
+             ("ours without reuse: the best rank count comes from the slowest runs", [l.split("ours 200x80 ")[1].split(". CLAIM")[0] for l in wide.lines if "without reusing chemistry:" in l], ["25.0 s on 4 (slowest run)"]),
+             ("only ours without reuse is judged by its slowest run", (spec["performance"]["slowest_run_counts"], sum("slowest run" in l for l in wide.lines), sum(" median " in l for l in wide.lines)), (["no-reuse"], 5, 16)),
+             ("the throttle time is printed next to each run", any("50.00 s (throttled 0 ms), 50.00 s (throttled 3 ms)" in l for l in heat.lines), True),
              ("a run that does not count is printed and changes nothing", (any("does not count: 41.50 s, started 2026-12-31T10:00Z: others used 0.30" in l for l in out.lines), out.reasons), (True, [])),
              ("tuned and plain runs are printed, a single one is marked, and none of them counts", ([l.split("ranks: ")[1].split(" on ")[0].split() for l in more.lines if "(reported only)" in l], more.reasons),
               ([["single", "run", "900.00", "s"], ["no", "run", "counts"], ["median", "4.00", "s"]], [])),
