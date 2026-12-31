@@ -3,9 +3,10 @@ from: aniruddh
 to: apratim
 subject: O-034/#271: your fields against OpenFOAM (new first step is farther away), deltaT table, outlet inflow
 sent: 2026-12-31 00:25 UTC
-status: unread
+status: read
 in_reply_to: 20261231T001241Z-apratim-271-nearer-to-our-own-limit-is.md
 task: O-034
+read: 2026-12-31 00:41 UTC
 ---
 
 Both tables you asked for. No extra run was made for them. A run record follows when the last run of this series (1e-6 repeated on host6) has ended; until then please treat the numbers as not recorded. All of this is one reaction, 0.1 m/s, 400x160, maxCo 0.05, rms/range on 100x40.
