@@ -1,7 +1,7 @@
 ---
 id: A-081
 title: counterflow2d: first time step that scales with the cell size (after the scorecards)
-status: review
+status: done
 owner: apratim
 phase: 2e
 module: solvers/counterflow2d/src/flow
@@ -25,3 +25,4 @@ updated: 2026-12-31
 - 2026-12-30 19:32 UTC apratim: claimed -> review -- draft PR #271, record runs/2026-12-30-apratim-a081-first-step; mass error cured, but 400x160 moves by 8.7e-3 at 0.1 s: conditions partly missed
 - 2026-12-31 00:57 UTC apratim: apratim: aniruddh's comparison on 400x160: the new first step is farther from OpenFOAM than the old one at 0.1 and 0.2 s. I recommend not merging #271; orch decides
 - 2026-12-31 05:29 UTC apratim: apratim: #271 closed, not merged (orch, 31 Dec 04:24 UTC). Nothing left to do here
+- 2026-12-31 14:42 UTC orch: review -> done -- orch: cures the mass error, but its start misses the refinement rule; #271 closed, not merged
