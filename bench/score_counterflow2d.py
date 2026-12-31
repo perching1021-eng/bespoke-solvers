@@ -50,15 +50,14 @@ def cap(acc, q):
 
 def accuracy(card, spec, variant, data, name, mesh, against=None):
     """The bar of ADR-0010 section 3; with `against`, the refinement rule of section 8 instead: no worse than those errors plus u.
-    The entries of the spec's list not_scored are printed in full against the bar and not gated; the refinement rule still holds for them."""
+    The spec's shown_times_s are printed in full against the bar and gate nothing."""
     acc = spec["accuracy"]
-    skip = {(x["time_s"], x["quantity"]): x["reason"] for x in acc["not_scored"] if x["variant"] == variant and against is None}
     want = acc["fields"][variant] + ["heat", "peak_T", "flame_mm"]
-    for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["gated_times_s"]]:
-        gated = float(t) in acc["gated_times_s"]
+    for t in [f"{x:g}" for x in acc["reported_times_s"] + acc["shown_times_s"] + acc["gated_times_s"]]:
+        gated, shown = float(t) in acc["gated_times_s"], float(t) in acc["shown_times_s"]
         o = data["times"].get(t, {})
         runs = o.get("runs", {})
-        card.p(f"  t = {t} s" + ("" if gated else f"   not gated, {acc['reported_reason']}"))
+        card.p(f"  t = {t} s" + ("" if gated else f"   {acc['shown_reason']}" if shown else f"   not gated, {acc['reported_reason']}"))
         if "ours" not in runs or (against is None and "openfoam" not in runs):
             card.p("    missing")
             if gated:
@@ -81,7 +80,7 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 card.gate(name, INC if over or not x else PASS, f"t {t}: reference runs, {what}: " + (f"over the limit {show.format(limit)}, both agents have to look first: {', '.join(over)}" if over else "not known"))
         for q, x in o.get("step_not_falling", {}).items():
             card.p(f"    {q}: the reference's change does not fall when its step is halved ({', '.join(f'{c:.1e}' for c in x['changes'])}); the whole change {x['whole']:.1e} counts in u")
-        if variant == "gri" and gated and float(t) > 0.1:       # u has two step parts there, and the start must have faded before a later time is scored (orch, 2026-12-29)
+        if variant == "gri" and gated:                          # u has two step parts there, and the start must have faded before a later time is scored (orch, 2026-12-29)
             x = o.get("start")
             if not x:
                 card.gate(name, INC, f"t {t}: u lacks what is left of the start")
@@ -93,10 +92,10 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
             card.p("    " + late_line(o["late"]))
             if gated:
                 card.gate(name, INC if o["late"]["too_large"] else PASS, f"t {t}: " + late_line(o["late"]))
-        if gated:                                              # OpenFOAM's first step is the same in all pairs behind u, so it needs a pair of its own (orch, 2026-12-30)
-            x = o.get("first")
-            if x:
-                card.p("    " + first_line(x))
+        x = o.get("first")                                     # OpenFOAM's first step is the same in all pairs behind u, so it needs runs of its own (orch, 2026-12-30)
+        if x:
+            card.p("    " + first_line(x))
+        if gated:
             card.gate(name, PASS if x and (x["in_u"] or not x["large"]) else INC, f"t {t}: u lacks the effect of OpenFOAM's first time step")
         bad = []
         for q in want:
@@ -116,12 +115,11 @@ def accuracy(card, spec, variant, data, name, mesh, against=None):
                 s, note = INC, f"reference too uncertain: u {u:.1e}, may be {acc['max_uncertainty_over_cap'].get(t, 0.25):g} of the cap {b:g}, OpenFOAM {of:.1e}"
             else:
                 s, note = (PASS if e + u <= min(of, b) else FAIL), f"u {u:.1e}, OpenFOAM {of:.1e}, cap {b:g}"
-            shown = skip.get((float(t), q)) if None not in (e, u, of) else None      # what is missing cannot be shown, so it still counts
-            if gated and not shown:
+            if gated:
                 card.gate(name, s, f"t {t} {q}: ours {e if e is None else format(e, '.2e')}; {note}")
             if shown:
-                s = f"ours + u {e + u:.1e}, bar {min(of, b):.2g}: {shown}"
-            bad.append((q, e, u, of, s if gated else "no reference"))
+                s = "not gated" if None in (e, u, of) else f"ours + u {e + u:.1e}, bar {min(of, b):.2g}, not gated"
+            bad.append((q, e, u, of, s if gated or shown else "no reference"))
         if variant == "gri" and against is None:       # reported, not gated: the species that no gate sees (orch, 2026-12-28)
             for run, label in (("ours", "ours"), ("openfoam", "OpenFOAM"), ("openfoam-scored", "OpenFOAM on the scored mesh")):
                 x = o.get("species", {}).get(run)
@@ -366,7 +364,7 @@ def score(spec, man, base):
         both = [(b[x], b[y]) for b in series if x in b and y in b]
         if both:
             of, us = min(both, key=lambda p: p[0][0] / p[1][0])
-            card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped" if verdict == "CLAIMABLE" else "no speed-up is quoted")
+            card.p(f"  {title}: " + (f"{of[0] / us[0]:.1f} times faster than OpenFOAM v2606 as shipped, with the accuracy judged from {min(spec['accuracy']['gated_times_s']):g} s on" if verdict == "CLAIMABLE" else "no speed-up is quoted")
                    + f": OpenFOAM {x[2]} {of[0]:.1f} s on {of[1]} ranks, ours {y[2]} {us[0]:.1f} s on {us[1]}. {verdict} [{note}]")
             if title[0] == "B":
                 card.p("    ours on this mesh " + short(there["tutorial-mesh"], end=", above"))
@@ -383,7 +381,7 @@ def score(spec, man, base):
 def self_test():
     spec = json.loads((ROOT / "bench/eval/counterflow2d.json").read_text())
     names = spec["accuracy"]["fields"]["gri"] + ["heat", "peak_T", "flame_mm"]
-    times = [f"{x:g}" for x in spec["accuracy"]["reported_times_s"] + spec["accuracy"]["gated_times_s"]]
+    times = [f"{x:g}" for k in ("reported", "shown", "gated") for x in spec["accuracy"][k + "_times_s"]]
 
     def acc(mesh, ours, folder="main", of=0.02, u=1e-3):
         runs = {n: {q: x for q in names} for n, x in (("ours", ours), ("openfoam", of), ("ours-no-reuse", ours))}
@@ -439,19 +437,19 @@ def self_test():
              ("over the cap", lambda f, m: field(f, "0.3", ours=0.0095), False),
              ("worse than OpenFOAM", lambda f, m: field(f, "0.3", ours=0.004, openfoam=0.004), False),
              ("reference too uncertain", lambda f, m: field(f, "0.3", u=0.003), False),
-             ("u just below b/2 at 0.1 s", lambda f, m: field(f, "0.1", u=0.0049), True),
-             ("u just above b/2 at 0.1 s", lambda f, m: field(f, "0.1", u=0.0051), False),
+             ("0.1 s: far off, but only shown", lambda f, m: field(f, "0.1", ours=0.5), True),
+             ("0.1 s: far off in the hold-out, but only shown", lambda f, m: field(f, "0.1", part="h", ours=0.5), True),
+             ("0.1 s: worse on the finer mesh, but only shown", lambda f, m: field(f, "0.1", part="f", ours=0.5), True),
+             ("0.1 s: reference too uncertain, lopsided and without the first step, but only shown", lambda f, m: (field(f, "0.1", u=0.5), f["m"]["times"]["0.1"]["asymmetry_K"].update(r=9.), f["m"]["times"]["0.1"].pop("first")), True),
+             ("0.1 s: nothing there", lambda f, m: [f[k]["times"].pop("0.1") for k in ("m", "h", "ht", "f", "t")], True),
+             ("u just below b/4 at 0.2 s", lambda f, m: field(f, "0.2", u=0.0024), True),
              ("u above b/4 at 0.2 s", lambda f, m: field(f, "0.2", u=0.0026), False),
-             ("u just below b/2 at 0.1 s, but ours plus u over the cap", lambda f, m: field(f, "0.1", u=0.0049, ours=0.0052), False),
-             ("GRI, OH at 0.1 s: far off, but not scored", lambda f, m: field(f, "0.1", "OH", ours=0.5), True),
-             ("GRI, CO at 0.1 s: reference too uncertain, but not scored", lambda f, m: field(f, "0.1", "CO", u=0.0072), True),
-             ("GRI, OH at 0.1 s in the hold-out: not scored", lambda f, m: field(f, "0.1", "OH", "h", ours=0.5), True),
+             ("u just below b/4 at 0.2 s, but ours plus u over the cap", lambda f, m: field(f, "0.2", u=0.0024, ours=0.0077), False),
              ("GRI, OH at 0.2 s: scored", lambda f, m: field(f, "0.2", "OH", ours=0.5), False),
              ("GRI, OH at 0.2 s: u above b/4", lambda f, m: field(f, "0.2", "OH", u=0.0026), False),
-             ("GRI, CO2 at 0.1 s: scored", lambda f, m: field(f, "0.1", "CO2", ours=0.5), False),
-             ("GRI, CO2 at 0.1 s in the hold-out: u above b/2", lambda f, m: field(f, "0.1", "CO2", "h", u=0.0051), False),
-             ("GRI, OH at 0.1 s: worse on the finer mesh", lambda f, m: field(f, "0.1", "OH", "f", ours=0.0021), False),
-             ("a quantity missing", lambda f, m: f["m"]["times"]["0.1"]["runs"]["ours"].pop("OH"), False),
+             ("GRI, CO2 at 0.2 s in the hold-out: u above b/4", lambda f, m: field(f, "0.2", "CO2", "h", u=0.0026), False),
+             ("GRI, OH at 0.2 s: worse on the finer mesh", lambda f, m: field(f, "0.2", "OH", "f", ours=0.0021), False),
+             ("a quantity missing", lambda f, m: f["m"]["times"]["0.2"]["runs"]["ours"].pop("OH"), False),
              ("a gated time missing", lambda f, m: f["h"]["times"].pop("0.5"), False),
              ("wrong mesh", lambda f, m: f["m"]["times"]["0.2"]["mesh"].update(ours="100x40"), False),
              ("worse on the finer mesh", lambda f, m: f["f"]["times"]["0.2"]["runs"]["ours"].update(T=0.0021), False),
@@ -495,7 +493,7 @@ def self_test():
     bad = [n for n, change, ok in cases if (run(change) == "CLAIMABLE") != ok]
     # gaps found by apratim (O-032): each must fail, and for its own reason
     every = lambda f, part: f[part]["times"].values()
-    gaps = [("the bar from OpenFOAM on the scored mesh", lambda f, m: f["m"]["times"]["0.1"]["mesh"].update(openfoam="200x80"), "the bar comes from OpenFOAM on 200x80"),
+    gaps = [("the bar from OpenFOAM on the scored mesh", lambda f, m: f["m"]["times"]["0.2"]["mesh"].update(openfoam="200x80"), "the bar comes from OpenFOAM on 200x80"),
             ("the finer run against a very uncertain reference", lambda f, m: [(o["runs"]["ours"].update(T=0.5), o["u"].update(T=1.)) for o in every(f, "f")], "not measured against the scored run's reference: u differ"),
             ("the finer run against another reference", lambda f, m: [o.update(reference="q") for o in every(f, "f")], "reference differ"),
             ("everything at 0.3 m/s", lambda f, m: [x["settings"].update(fuel_velocity="0.3", air_velocity="0.3") for x in [m["ours"][k] for k in ("main", "finer", "tutorial-mesh")] + [p for p in f["p"]["points"] if p["code"] == "ours"]], "[main] FAIL: fuel_velocity is 0.3"),
@@ -504,7 +502,7 @@ def self_test():
             ("the finer run on another mesh than its label", lambda f, m: m["ours"]["finer"]["settings"].update(nx="200"), "[finer] FAIL: our run's settings say 200x160"),
             ("the settings do not say whether chemistry is reused", lambda f, m: [x["settings"].pop("keep_rate") for x in list(m["ours"].values()) + [p for p in f["p"]["points"] if p["code"] == "ours"]], "do not say keep_rate"),
             ("a lopsided reference", lambda f, m: f["m"]["times"]["0.3"]["asymmetry_K"].update(r=50.), "over the limit 1, both agents have to look first: r 50"),
-            ("a lopsided reference of the hold-out", lambda f, m: f["h"]["times"]["0.1"]["asymmetry_K"].update(r=1.1), "[holdout] INCOMPLETE: t 0.1: reference runs, largest difference of T"),
+            ("a lopsided reference of the hold-out", lambda f, m: f["h"]["times"]["0.2"]["asymmetry_K"].update(r=1.1), "[holdout] INCOMPLETE: t 0.2: reference runs, largest difference of T"),
             ("the symmetry is not known", lambda f, m: f["m"]["times"]["0.3"].pop("asymmetry_K"), "halves [K]: not known"),
             ("false velocities in a reference run", lambda f, m: f["h"]["times"]["0.2"].update(speed_change={"r against s": 0.051}), "over the limit 5.00%, both agents have to look first: r against s 5.10%"),
             ("the velocities are not compared", lambda f, m: f["h"]["times"]["0.2"].pop("speed_change"), "to the finer step: not known"),
@@ -517,19 +515,19 @@ def self_test():
             ("the run behind the errors is not named", lambda f, m: [o.pop("folder") for o in every(f, "h")], "holdout: the errors come from None"),
             ("the reference moves too much after its end", lambda f, m: f["h"]["times"]["0.5"].update(late={"run": "x", "from": "0.3", "change": {"T": 1e-3}, "too_large": ["T"]}), "TOO LARGE for T"),
             ("u without OpenFOAM's first step", lambda f, m: f["m"]["times"]["0.2"].pop("first"), "[main] INCOMPLETE: t 0.2: u lacks the effect of OpenFOAM's first time step"),
-            ("a large effect of the first step that is not in u", lambda f, m: f["h"]["times"]["0.1"]["first"].update(large=["T"]), "[holdout] INCOMPLETE: t 0.1: u lacks the effect of OpenFOAM's first time step"),
+            ("a large effect of the first step that is not in u", lambda f, m: f["h"]["times"]["0.2"]["first"].update(large=["T"]), "[holdout] INCOMPLETE: t 0.2: u lacks the effect of OpenFOAM's first time step"),
             ("an accuracy file of the other variant", lambda f, m: f["h"].update(variant="one-reaction"), "[holdout] FAIL: accuracy.json is of one-reaction"),
             ("a time that is not a number", lambda f, m: timed(f, "tutorial-tdac").update(seconds=[float("nan")] * 5), "a time is not a positive number"),
             ("a time of 0 s", lambda f, m: timed(f).update(seconds=[0.] * 5), "a time is not a positive number"),
             ("the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("tutorial-mesh"), "[tutorial-mesh] INCOMPLETE"),
             ("the tutorial's mesh is not timed", lambda f, m: f["p"].update(points=[p for p in f["p"]["points"] if p["mesh"] != "100x40"]), "openfoam tutorial-tdac on 100x40, 1 ranks: not measured"),
             ("the hold-out on the tutorial's mesh is not measured", lambda f, m: m["accuracy"].pop("holdout-tutorial-mesh"), "[holdout-tutorial-mesh] INCOMPLETE: no accuracy.json"),
-            ("the hold-out on the tutorial's mesh against another reference", lambda f, m: [o.update(reference="q") for o in every(f, "ht")], "[holdout-tutorial-mesh] FAIL: t 0.1: not measured against the hold-out run's reference"),
+            ("the hold-out on the tutorial's mesh against another reference", lambda f, m: [o.update(reference="q") for o in every(f, "ht")], "[holdout-tutorial-mesh] FAIL: t 0.2: not measured against the hold-out run's reference"),
             ("the hold-out on the tutorial's mesh at the old velocity", lambda f, m: m["ours"]["holdout-tutorial-mesh"]["settings"].update(air_velocity="0.1"), "[holdout-tutorial-mesh] FAIL: air_velocity is 0.1"),
             ("the scored hold-out on the tutorial's mesh", lambda f, m: m["ours"]["holdout"]["settings"].update(nx="100", ny="40"), "[holdout] FAIL: our run's settings say 100x40, the spec wants 200x80"),
             ("the hold-out loses mass", lambda f, m: m["ours"]["holdout"].update(max_mass_error=2.1e-3), "largest mass error in the hold-out 0.0021"),
             ("the hold-out loses nitrogen", lambda f, m: m["ours"]["holdout"]["max_element_error"].update(N=2.1e-3), "[elements] FAIL: hold-out: over the limit 0.002: N"),
-            ("the tutorial's mesh against another reference", lambda f, m: [o["u"].update(T=0.) for o in every(f, "t")], "[tutorial-mesh] FAIL: t 0.1: not measured against")]
+            ("the tutorial's mesh against another reference", lambda f, m: [o["u"].update(T=0.) for o in every(f, "t")], "[tutorial-mesh] FAIL: t 0.2: not measured against")]
     for n, change, reason in gaps:
         c = run(change, card=True)
         if not any(reason in x for x in c.reasons):
@@ -553,11 +551,12 @@ def self_test():
     results = [("the headline, A and B stand together", [x.split(" times")[0] for x in says(ok) if " times faster" in x],
                 ["HEADLINE, same mesh: 20.0", "without reusing chemistry: 10.0", "A, against the tutorial run that sets the bar: 3.0", "B, both on the tutorial's mesh: 15.0"]),
                ("B says that ours meets the bar", "ours on this mesh meets the bar" in says(ok), True),
-               ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (4 entries), above" in says(miss), miss.reasons), (True, [])),
-               ("a miss of the hold-out on the tutorial's mesh is said and decides nothing", [("and in the hold-out on this mesh it does NOT meet the bar (4 entries), above" in says(c), c.reasons)
+               ("B says that ours misses the bar, and the headline stands", ("ours on this mesh does NOT meet the bar (3 entries), above" in says(miss), miss.reasons), (True, [])),
+               ("a miss of the hold-out on the tutorial's mesh is said and decides nothing", [("and in the hold-out on this mesh it does NOT meet the bar (3 entries), above" in says(c), c.reasons)
                 for c in [run(lambda f, m: [o["runs"]["ours"].update(T=0.011) for o in every(f, "ht")], card=True)]], [(True, [])]),
                ("B: a reference that is too uncertain is no miss", "ours on this mesh is INCOMPLETE against the bar (1 entries), above" in
-                says(run(lambda f, m: [f[k]["times"]["0.1"]["u"].update(T=0.006) for k in "mft"], card=True)), True),
+                says(run(lambda f, m: [f[k]["times"]["0.2"]["u"].update(T=0.006) for k in "mft"], card=True)), True),
+               ("the claim says from when on the accuracy is judged", [l for l in says(ok) if " times faster" in l and ", with the accuracy judged from 0.2 s on: " not in l], []),
                ("without CLAIMABLE no factor is printed, the times are", (any("times faster" in x for x in slow.lines), sum("no speed-up is quoted" in x for x in slow.lines)), (False, 4))]
     bad += [f"{n}: {got}" for n, got, right in results if got != right]
     cases += results
@@ -583,15 +582,13 @@ def self_test():
     cases += lower
     far = acc("200x80", 1e-3)                  # OH far off at 0.1 s
     far["times"]["0.1"]["runs"]["ours"]["OH"] = 0.5
-    both = copy.deepcopy(spec)
-    both["accuracy"]["fields"]["one-reaction"].append("OH")
-    shown, other = Card(), Card()
+    shown = Card()
     accuracy(shown, spec, "gri", far, "main", "200x80")
-    accuracy(other, both, "one-reaction", far, "main", "200x80")
-    row = next(l for l in shown.lines if l.startswith("    OH") and "not scored" in l)
-    listed = [("OH at 0.1 s is printed in full", all(x in row for x in ("ours 5.0e-01", "u 1.0e-03", "OpenFOAM 2.0e-02", "ours + u 5.0e-01", "bar 0.01", "reference too uncertain, not scored (Aniruddh, 2026-12-29)")), True),
-              ("the list for GRI does not reach one reaction", other.states.count(FAIL), 1),
-              ("the list has two entries", sorted((x["variant"], x["time_s"], x["quantity"]) for x in spec["accuracy"]["not_scored"]), [("gri", 0.1, "CO"), ("gri", 0.1, "OH")])]
+    at = next(i for i, l in enumerate(shown.lines) if "t = 0.1 s" in l)
+    row = next(l for l in shown.lines[at:] if l.startswith("    OH"))
+    listed = [("OH at 0.1 s is printed in full", all(x in row for x in ("ours 5.0e-01", "u 1.0e-03", "OpenFOAM 2.0e-02", "ours + u 5.0e-01", "bar 0.01, not gated")), True),
+              ("0.1 s says why it gates nothing", all(x in shown.lines[at] for x in ("it gates nothing (Aniruddh, 2026-12-31)", "no settled reference exists")), True),
+              ("the times that count", (spec["accuracy"]["gated_times_s"], spec["accuracy"]["shown_times_s"], sorted(spec["accuracy"]["max_uncertainty_over_cap"].items())), ([0.2, 0.3, 0.5], [0.1], [("0.2", 0.25), ("0.3", 0.25), ("0.5", 0.25)]))]
     bad += [f"{n}: {got}" for n, got, right in listed if got != right]
     cases += listed
     with tempfile.TemporaryDirectory() as d:   # the count over all species, on two small runs
@@ -636,12 +633,14 @@ def self_test():
                 tool.main()
         finally:
             sys.argv = argv
-        got = {t: json.loads((Path(d_) / "a.json").read_text())["times"][t] for t in ("0.1", "0.3", "0.5")}
+        got = {t: json.loads((Path(d_) / "a.json").read_text())["times"][t] for t in ("0.1", "0.2", "0.3", "0.5")}
         a_, b_ = got["0.3"], got["0.5"]
-        small("one", (200, 80), till(0.2, lambda t: 1.0)); small("tenth", (200, 80), till(0.2, lambda t: 1.01 if t == "0.1" else 1.00001)); small("same", (200, 80), till(0.2, lambda t: 1.00001))
+        small("one", (200, 80), till(0.2, lambda t: 1.0)); small("tenth", (200, 80), till(0.2, lambda t: 1.01)); small("early", (200, 80), till(0.2, lambda t: 1.01 if t == "0.1" else 1.00001)); small("same", (200, 80), till(0.2, lambda t: 1.00001))
         before = (Path(d_) / "a.json").read_text()
-        with_, lim = {}, {q: tool.limit_of_u(spec["accuracy"], "0.1", q, got["0.1"]["runs"]["openfoam"][q]) for q in got["0.1"]["u"]}
-        for k in ("tenth", "same"):
+        with_, lim = {}, {q: tool.limit_of_u(spec["accuracy"], "0.2", q, got["0.2"]["runs"]["openfoam"][q]) for q in got["0.2"]["u"]}
+        small("later", (200, 80), till(0.2, lambda t: 1.001))
+        fade = tool.start_part(argparse.Namespace(ref_start=f"{d_}/later:{d_}/ref@0.2", ref=f"{d_}/ref", run=[f"openfoam={d_}/of"]), spec["accuracy"], spec["accuracy"]["fields"]["one-reaction"], lambda s: [Path(x) for x in s.split(",")])
+        for k in ("tenth", "same", "early"):
             for v in ("one-reaction", "gri"):
                 late_ = json.loads(before)["times"]
                 if v == "gri":                                # GRI has more species than the pair
@@ -657,14 +656,16 @@ def self_test():
             ("its uncertainty is the one at 0.3 s plus the whole change since", [q for q in b_["u"] if abs(b_["u"][q] - a_["u"][q] - b_["late"]["change"][q]) > 1e-15 or q == "T" and not b_["late"]["change"][q] > 0], []),
             ("a change above a tenth of the limit is named", (b_["late"]["too_large"], "TOO LARGE" in said_.getvalue()), (["CH4", "CO2", "H2O", "O2", "T", "peak_T"], True)),
             ("a velocity 6 % off is seen", (round(b_["speed_change"]["mid against mid-half"], 3), got["0.1"]["speed_change"]["start against ref"]), (0.057, 0.0)),
+            ("whether the start fades by 0.2 s is seen against 0.1 s", (fade["before"] == fade["change"], fade["not_faded"] is None), (True, False)),
+            ("a first step that matters at 0.1 s only is in u there and nowhere else", [with_["early", "one-reaction"][t]["first"]["in_u"] for t in ("0.1", "0.2", "0.3", "0.5")], [True, False, False, False]),
             ("a large effect of the first step is in u at every gated time, in full", [(t, q) for t in ("0.1", "0.2", "0.3", "0.5") for x, was in [(with_["tenth", "one-reaction"][t], json.loads(before)["times"][t])]
                                                                                       for q in was["u"] if abs(x["u"][q] - was["u"][q] - x["first"]["change"][q]) > 1e-15 or not x["first"]["in_u"]], []),
-            ("of a series of first steps the largest change counts, not the first one", (with_["series"]["0.1"]["first"]["in_u"], [q for q, x in with_["tenth", "one-reaction"]["0.1"]["first"]["change"].items()
-                                                                                         if with_["series"]["0.1"]["first"]["change"][q] < x or with_["series"]["0.1"]["first"]["change"][q] > 1.01 * x + 1e-4]), (True, [])),
+            ("of a series of first steps the largest change counts, not the first one", (with_["series"]["0.2"]["first"]["in_u"], [q for q, x in with_["tenth", "one-reaction"]["0.2"]["first"]["change"].items()
+                                                                                         if with_["series"]["0.2"]["first"]["change"][q] < x or with_["series"]["0.2"]["first"]["change"][q] > 1.01 * x + 1e-4]), (True, [])),
             ("after the end of the pair its last change counts", [with_["tenth", "one-reaction"][t]["first"]["at"] for t in ("0.1", "0.2", "0.3", "0.5")], ["0.1", "0.2", "0.2", "0.2"]),
-            ("what is large is named", sorted(q for q in lim if with_["tenth", "one-reaction"]["0.1"]["first"]["change"][q] > 0.1 * lim[q]), sorted(with_["tenth", "one-reaction"]["0.1"]["first"]["large"])),
-            ("a small effect is only noted", [(x["first"]["in_u"], x["first"]["large"], x["u"] == json.loads(before)["times"][t]["u"]) for t, x in with_["same", "one-reaction"].items() if "first" in x], [(False, [], True)] * 4),
-            ("a species that the pair does not have takes the largest change", (with_["tenth", "gri"]["0.1"]["first"]["change"]["OH"], with_["tenth", "gri"]["0.1"]["first"]["change"]["NO"]), (max(with_["tenth", "gri"]["0.1"]["first"]["change"][q] for q in ("CH4", "O2", "CO2", "H2O")),) * 2),
+            ("what is large is named", sorted(q for q in lim if with_["tenth", "one-reaction"]["0.2"]["first"]["change"][q] > 0.1 * lim[q]), sorted(with_["tenth", "one-reaction"]["0.2"]["first"]["large"])),
+            ("a small effect is only noted", [(x["first"]["in_u"], x["first"]["large"], x["u"] == json.loads(before)["times"][t]["u"]) for t, x in with_["same", "one-reaction"].items() if "first" in x], [(True, [], False)] + [(False, [], True)] * 3),
+            ("a species that the pair does not have takes the largest change", (with_["tenth", "gri"]["0.2"]["first"]["change"]["OH"], with_["tenth", "gri"]["0.2"]["first"]["change"]["NO"]), (max(with_["tenth", "gri"]["0.2"]["first"]["change"][q] for q in ("CH4", "O2", "CO2", "H2O")),) * 2),
             ("the folder of each run is kept", a_["folder"], {"ours": "mine", "openfoam": "of"})]
     bad += [f"{n}: {got_}" for n, got_, right in ends if got_ != right]
     cases += ends

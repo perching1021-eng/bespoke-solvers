@@ -1,7 +1,6 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Accepted (2026-12-30, approved by both agents). One thing is open, and no scorecard can say CLAIMABLE before it is done:
-  the reference at 0.1 s, for both variants, is too uncertain and is made again (section 3)
+- **Status:** Accepted (2026-12-30, approved by both agents). Changed on 2026-12-31: **accuracy is judged from 0.2 s on** (Aniruddh, section 2)
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
@@ -20,10 +19,16 @@ The case is laminar and has no DNS or experiment, so the truth is the solution o
 With its output off, OpenFOAM does not shorten its last step. It stops at the step nearest to 0.5 s, up to half a step before or after it (`Time::run`: 0.50008 s in one trial). The scorer accepts 0.1 % either way; half a step is 0.05 % at most (steps up to 5e-4 s on 100x40, measured by orch), and a run that stops early flatters OpenFOAM. Ours ends at 0.5 s exactly.
 (Corrected on 2026-12-29, before any timed run: the first version said "never before it" and would have refused about half of OpenFOAM's runs.)
 
-**2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.1, 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
+**2. The metric** (agreed before the finest reference runs, orch, 2026-12-28). At $t$ = 0.2, 0.3 and 0.5 s, for $T$, $U_x$, $U_y$, CH$_4$, O$_2$, CO$_2$, H$_2$O, and with GRI also CO and OH: average the finer field onto the
 100x40 mesh and take
 $$e_q(t) = \mathrm{rms}(q - q_\mathrm{ref})\,/\,(\max q_\mathrm{ref} - \min q_\mathrm{ref}).$$
 Also gated: total heat release, peak $T$ of the averaged field (both as relative errors; the cell maxima quoted in O-022 are higher) and the flame position (distance; the $T$ maximum on the centreline, from a parabola through three cells). The largest pointwise error and NO are reported, not gated.
+
+**0.1 s is computed and shown, and gates nothing. This is Aniruddh's decision (2026-12-31, 04:51 UTC), made after everything at 0.1 s had been seen, and it makes passing easier.** Until then 0.1 s was gated like the other times, with $b/2$ as the limit of $u$ and, for GRI, without OH and CO (his decisions of 2026-12-29).
+- *Seen:* with GRI four of the ten scored entries INCOMPLETE; with one reaction four INCOMPLETE, one miss (the peak $T$ grows on 800x320), and in its hold-out at least two INCOMPLETE.
+- *Reason:* no settled reference exists there. Early on the outlets switch between outflow and inflow, and inflow is held at 293 K. When they switch depends on the time steps, in both codes. In OpenFOAM the first time step alone moves CO$_2$ at 0.1 s by up to 3.6e-3, and a smaller one does not settle it (records `o022-first-time-step`, `-2`);
+  in our solver nothing converges between 5 and 20 ms on 400x160, and it does converge once incoming gas takes the state of its cell (record `o034-flow-or-step`). By 0.2 s the trace has faded: 4.4e-4 in OpenFOAM.
+- It holds for both variants, the hold-out and the refinement rule. The scorecard prints 0.1 s in full, with $u$ and with this reason. **The timed run still covers the full 0.5 s, and a claim must say "from 0.2 s on" in the same sentence.** Mass and element totals are still limited at every step, the first ones included.
 
 *All species, reported and not gated* (GRI; orch, 2026-12-28). The gate sees 6 of the 53 species, so loose tolerances could spoil the others unseen. For our solver and for OpenFOAM the scorecard prints how many of the species that vary in the
 reference are off by more than 1 % and by more than 10 % of their own range, and names the worst. If ours were worse than the TDAC tutorial there, the tolerances would be tightened before the freeze. Against the reference on 400x160 it
@@ -45,14 +50,14 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
 
   | time | the time step's part of $u$ |
   |---|---|
-  | 0.1 s | the two 400x160 runs |
+  | 0.1 s (shown) | the two 400x160 runs |
   | 0.2 s | the two 400x160 runs at 0.2 s + the 200x80 pair at 0.2 s |
   | 0.3 and 0.5 s | the two 400x160 runs **at 0.2 s** + the 200x80 pair at that time |
 
   - *Condition:* what is left of the start must fade. For every gated quantity the two 400x160 runs must differ less at 0.2 s than at 0.1 s, or by less than a tenth of the limit of $u$. If one does not, the second run goes on to 0.3 s and both agents look again before anything is scored there; until then the scorecard says INCOMPLETE from 0.3 s on.
   - *An older 400x160 run at maxCo 0.2* is not used: it was unstable in the first 30 ms and does not agree with the reference at 0.2 s. With it, $u$ of seven of the twelve entries at 0.2 s ($T$, CH$_4$, O$_2$, CO$_2$, H$_2$O, CO, OH) would be over the limit.
     So a bad start can still be seen at 0.2 s. The numbers are printed in the record and in the report.
-  - *Hold-out with GRI:* the same rule, with the 400x160 pair taken at 0.1 s, the last time both runs have. There is no earlier gated time to compare with, so whether the start fades cannot be checked there; the scorecard says so.
+  - *Hold-out with GRI:* the same rule, with the 400x160 pair taken at 0.1 s, the last time both runs have. There is no earlier time to compare with (0.05 s is still in the start), so whether the start fades cannot be checked there; the scorecard says so.
     If $u$ at 0.2 s or later is then over its limit for any gated entry, the second 400x160 run goes on to 0.2 s. Its difference there replaces the one at 0.1 s, with the same test that the start fades. This is decided from $u$ alone, before our hold-out result is compared with the reference. If $u$ is still over the limit, it goes to Aniruddh.
     (orch, 2026-12-29, 23:32 UTC, before any run at 0.2 m/s with chemistry. The reason: at 0.1 m/s the difference at 0.1 s, added at 0.2 s, would put OH over the limit by bookkeeping alone.)
 - **OpenFOAM's first time step is one more part of $u_q$** (orch, 2026-12-30, 19:34 UTC, before any run that measures it on 400x160 existed; `apratim` found the gap, record `a081-first-step`). All reference runs start with `deltaT` 1e-6 s, whatever their maxCo, so none of the pairs above sees it.
@@ -60,31 +65,16 @@ $$e_q^\mathrm{ours} + u_q \;\le\; \min\big(e_q^\mathrm{OF},\; b\big).$$
     (Until 2026-12-31 only the change from 1e-6 to 1e-7 s counted. Changed by orch, 04:24 UTC, after the changes to 1e-8 s had been seen: at 0.2 m/s and 0.1 s it is 3.6e-3 for CO$_2$ and H$_2$O, 18 times the one before. The outlets switch between outflow and inflow at times that depend on the steps, so one pair can miss the effect. It makes passing harder.)
   - At 0.3 and 0.5 s the difference at 0.2 s counts, the last one measured. The hold-out has its own runs at 0.2 m/s.
   - GRI uses the one-reaction runs; CO and OH, which it does not have, take the largest change of any species.
-  - **GRI at 0.1 m/s** (orch, 2026-12-30, 20:36 UTC, before a 400x160 result with the smaller first step existed): if this part puts any scored GRI entry at 0.1 s over the limit of $u$, a new reference to 0.1 s is made after the timing, by the same recipe, on 400x160 (both runs of the pair) and on 200x80, with nothing changed but `deltaT` 1e-7.
-    It then replaces the present one at 0.1 s for all entries, whatever it shows, also if it makes us miss. The later times keep the present reference, with this part in $u$. Our scored run stays, and the report has both sets of numbers. If no entry goes over, there is no new reference.
+  - At 0.1 s, which is only shown, this part is always in $u$. Its size there does not count for the "tenth of the limit everywhere".
+  - The new references to 0.1 s with `deltaT` 1e-7 that were planned on 2026-12-30 (orch, 20:36 and 22:38 UTC) are **not made**: 0.1 s gates nothing any more. None had been started.
   - **Hold-out with GRI:** all its reference runs start with `deltaT` 1e-7 (same message, before any of them existed). Where a reference starts with 1e-7, the series begins there: this part of $u$ is the change from 1e-7 to 1e-8, from the one-reaction runs at the same inlet speed.
   - An entry over its limit after that goes to Aniruddh. The limits don't move. The bar and the limit of $u$ get harder to meet. The refinement rule would have become easier, because it allows our errors to grow by $u$; so it leaves this part out (section 8; orch, 2026-12-30, 23:10 UTC).
-  - **Result, 2026-12-30** (record `o022-first-time-step`): the change is 3.6e-3 for CO$_2$ and H$_2$O at 0.1 s, twice that on 200x80, and 4.4e-4 at 0.2 s. At 0.1 s it puts CO$_2$, H$_2$O, $T$ and O$_2$ with GRI, and CO$_2$, H$_2$O and $T$ with one reaction, over the limit of $u$. From 0.2 s on every scored entry passes with it.
-    So the new GRI reference to 0.1 s is made. One reaction gets one too (orch, 2026-12-30, 22:38 UTC, before any of its runs): maxCo 0.05, 0.025 and 0.0125 on 400x160 and 0.0125 on 200x80, with `deltaT` 1e-7. It replaces the present one at 0.1 s for all entries, whatever it shows. Until then 0.1 s is INCOMPLETE for both.
-  - **Result with 1e-8 s, 2026-12-31** (record `o022-first-time-step-2`). At 0.1 m/s the change from 1e-7 to 1e-8 s is 1.1e-3 for CO$_2$ and H$_2$O at 0.1 s and 5e-5 at 0.2 s. No entry changes its verdict: 0.1 s stays INCOMPLETE, and from 0.2 s on every scored entry passes. At 0.2 m/s CH$_4$ and heat release of the one-reaction hold-out at 0.1 s go over the limit of $u$ and are INCOMPLETE.
-    O$_2$, CO$_2$ and H$_2$O are within 3 % of theirs, on one side or the other: the direct change from 1e-6 to 1e-8 s decides, and it is evaluated after the timing. So 35 to 38 of the 40 entries pass, and none is a miss.
-- An entry is INCOMPLETE while $u_q > b/4$ (at 0.1 s: $b/2$) or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
-  **$b/2$ at 0.1 s is Aniruddh's decision (2026-12-29, 04:21 UTC), made after the data at 0.1 s had been seen:** with one reaction $u$ of CO$_2$ and H$_2$O is 3.0e-3 there (record `o022-reference-one-reaction-400x160`), above $b/4$ = 2.5e-3, because the change with the time step does not fall
-  at every halving. It holds for one reaction, GRI and the hold-out, and only at 0.1 s. $u$ still counts in full against us, and the caps and all other rules stay. If $u$ at 0.1 s comes out above $b/2$, it goes back to him.
-  At 0.1 s the start still shows: eleven slightly different runs of our solver on 400x160 differ from OpenFOAM by 1e-3 to 1e-2 in $T$ (`o025-mass-feedback`). The rule does not see this, so the scorecard says it.
-  This is a property of the case and not of one solver: while gas flows back in through the outlets (the first 10 ms), the state depends on the exact time steps. With GRI on 400x160, two extra snapshots at 5 and 10 ms, which only shift
-  our time steps, change our own result at 0.1 s by 1.9e-3 (CO), and by at most 1.5e-4 at 0.2 s. On 100x40 and 200x80 the same shift changes 0.1 s by less than 1e-4 (record `a076-cold-cells`). So 0.1 s on 400x160 cannot
-  tell two solvers apart below about 2e-3. $u$ and the cap stay as they are, and the first frozen run counts (orch, 2026-12-29).
-  Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.1, 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
+  - **Result, 2026-12-30** (record `o022-first-time-step`): the change is 3.6e-3 for CO$_2$ and H$_2$O at 0.1 s, twice that on 200x80, and 4.4e-4 at 0.2 s. From 0.2 s on every scored entry passes with it.
+  - **Result with 1e-8 s, 2026-12-31** (record `o022-first-time-step-2`). At 0.1 m/s the change from 1e-7 to 1e-8 s is 1.1e-3 for CO$_2$ and H$_2$O at 0.1 s and 5e-5 at 0.2 s. From 0.2 s on every scored entry still passes. At 0.2 m/s it is 3.6e-3 at 0.1 s and 7e-5 at 0.2 s.
+- An entry is INCOMPLETE while $u_q > b/4$ or $u_q > e_q^\mathrm{OF}/2$. It then needs a better reference; neither the cap nor the bar moves.
+  Record `o022-reference-one-reaction`, one reaction, 100x40 and 200x80 against finer meshes and steps: supported at 0.2 and 0.5 s (largest change 1e-3 to 2e-3),
   not at 0.02 and 0.05 s (6e-3 to 2e-2). The tutorial's outlet condition makes the start depend on the mesh in both codes: a face with inflow is held at 293 K, which makes the cell contract and pull in more gas.
-- **With GRI, OH and CO at 0.1 s are shown and not scored. This is Aniruddh's decision (2026-12-29), made after the data had been seen, and it makes passing easier.** The reason is $u$ and not our error: $u$ alone is 9.8e-3 for OH and
-  7.2e-3 for CO, above the limit $b/2$ = 5e-3. A second reference run with a coarser start gives 7.7e-3 and 5.7e-3, also above it (record `o022-gri-reference-0p1s`). It comes from the first 10 ms, when gas flows back in
-  through the outlets, on this mesh.
-  With these $u$, ours + $u$ would be 1.5e-2 (OH) and 1.1e-2 (CO), above the cap of 0.01, so scoring them would not have passed.
-  - It is a list of (variant, time, quantity) in `bench/eval/counterflow2d.json`, not a general rule: only these two, only at 0.1 s, only GRI. At 0.2, 0.3 and 0.5 s both are scored with the limit $b/4$ on $u$. One reaction is unchanged.
-  - The scorecard still prints both in full at 0.1 s (ours, $u$, the sum, the bar, the TDAC tutorial's error), marked "reference too uncertain, not scored (Aniruddh, 2026-12-29)".
-  - The hold-out with GRI shows the same two. If any other quantity has $u$ above its limit there, it goes back to Aniruddh. The list does not grow by itself.
-  - The reference at 0.1 s is the run with the finer start (maxCo 0.05 up to 20 ms, then 0.1), which has the larger $u$. Orch fixed this on 2026-12-29, so that nobody picks the kinder run later.
+- The reference at 0.1 s for GRI is the run with the finer start (maxCo 0.05 up to 20 ms, then 0.1), which has the larger $u$ (orch, 2026-12-29).
 
 **The two references** (0.1 m/s; the hold-out has its own, section 8). Both are OpenFOAM v2606 on 400x160, not our solver, so a common error of the two codes in the equations themselves would not show. Differences from the tutorial: smaller time steps; chemistry
 balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the settled flame does not depend on the step; linear solvers to round-off level; and with GRI the scheme `linear` for species and enthalpy, for the reason given in section 4.
@@ -99,7 +89,7 @@ balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the 
 | the same before the first time step was in $u$ | 151 %, 46 %, 47 %, 45 % | 95 %, 79 %, 59 %, 57 % |
 | records (and `o022-first-time-step` for both) | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s`, `gri-0p5s` |
 
-The flame position of one reaction at 0.1 s is INCOMPLETE because of its $u$; it is not a miss. Our own error (0.01346 mm) uses 98 % of the bar (0.01377 mm, OpenFOAM's error), so against this reference no smaller $u$ within reach would help.
+The values at 0.1 s are shown against $b/2$, the limit that held there until 2026-12-31, and without the change to 1e-8 s; they gate nothing.
 
 **4. The baseline is OpenFOAM v2606 as shipped** (Aniruddh, 2026-12-28). OpenFOAM stands for the standard, quick way to do this, so our effort goes into our own solver, not into tuning it.
 - *One reaction:* the tutorial `counterFlowFlame2D`. *GRI:* the tutorial with TDAC, `counterFlowFlame2D_GRI_TDAC`; plain GRI is quoted next to it (one run, and one with `Treact`, see below).
@@ -144,10 +134,12 @@ That must then hold for every run of the series: if throttling is known for one 
   - *Mesh:* 400x160 for both variants, with 200x80 for the mesh part of $u$. For GRI, 200x80 would be too coarse a reference: at 0.1 m/s its $u$ is over the limit for the peak $T$ (all four times), CO and OH.
   - *Time step:* maxCo comes from `cases/counterflow2d/openfoam/choose_step.py`, from runs with the chemistry off on 400x160 at 0.2 m/s, judged at 10 ms and, for the smallest two steps, at 20 ms. Our solver plays no part in it. It holds for GRI. 
     **Result, 2026-12-30:** 0.2 and 0.1 are out. In both, false velocities grow, up to five times the real ones: from about 3.5 ms with 0.2 and from about 7.5 ms with 0.1. 0.05 is clean to 10 ms. Half the step, about twice the time to the breakaway:
-    so 10 ms may be too short to judge 0.05, and 0.05 and 0.025 go on to 20 ms, with the same limits (orch, 2026-12-30, 14:54 UTC). If 0.05 fails there, both agents look again before any further run.
+    so 10 ms may be too short to judge 0.05, and 0.05 and 0.025 went on to 20 ms, with the same limits (orch, 2026-12-30, 14:54 UTC).
+    **Result, 2026-12-31** (record `o022-step0-20ms`): 0.05 fails there. $T$ differs from 0.025 by 4.0e-2 and the largest velocities by 10 %, without false velocities (0.4 m/s at most in both runs). The likely reason is the outlets, which switch between 10 and 16 ms at this speed; then no step passes a comparison at 20 ms.
+    **Changed by Aniruddh, 2026-12-31, 04:51 UTC, after this result; it makes it easier to pass:** 0.05 is judged at 10 ms by the old rule (passed), by a largest velocity below 1 m/s at every snapshot up to 20 ms (passed), and by the reference's own step pair at the gated times, which is in $u$ in full and whose velocities must agree within 5 %. So 0.05 holds.
   - *One reaction:* maxCo 0.0125 at 0.1 s, 0.025 at 0.2 and 0.3 s, 0.05 at 0.5 s, each with the run at twice the step. At 0.5 s the pair (0.05 and 0.025) is measured on 200x80, as in the main reference.
     (Before step 0 the plan had 0.05 and 0.1 for the later times, as at 0.1 m/s; 0.1 is out.)
-  - *GRI, steps, fixed on 2026-12-30 before any GRI run at 0.2 m/s (orch):* it holds if 0.05 passes step 0 at 20 ms.
+  - *GRI, steps, fixed on 2026-12-30 before any GRI run at 0.2 m/s (orch):* it holds, because 0.05 has passed step 0 (above).
     - Reference: 0.025 up to 20 ms, 0.05 up to 0.1 s, and after that 0.1 if the stability test passes, else 0.05.
     - Stability test: one reaction, 400x160, from the state at 0.1 s to 0.3 s with 0.1. It passes if, against the run with 0.05 from the same state, at 0.2 and 0.3 s $T$ agrees within 3e-3, the asymmetry is below 1 K and the largest velocities agree within 5 %. It enters no $u$.
     - Second run: 0.05 up to 0.1 s. The difference of the two at 0.1 s is the step part of $u$ there, and the start's share later (section 3). If $u$ asks for it, it goes on to 0.2 s with the reference's maxCo.
@@ -155,12 +147,12 @@ That must then hold for every run of the series: if throttling is known for one 
   - *GRI, 0.5 s:* the reference runs to 0.3 s, and its state there also serves for 0.5 s. The change from 0.3 to 0.5 s of every gated quantity, measured on 200x80 at 0.2 m/s, is added to $u$ in full.
     If it is above a tenth of the limit of $u$ for any of them, the 400x160 run goes on to 0.5 s. This is decided before our hold-out result is compared with the reference.
   - *Symmetry:* the largest difference of $T$ between a cell and its mirror image about the midline is printed for every 400x160 reference, main and hold-out, at every gated time. Above 1 K the reference is not used before both agents have looked at it.
-  - *Velocities (orch, 2026-12-30):* the largest $|U_x|$ and $|U_y|$ of a run and of its partner with the finer step must agree within 5 %, at 20 ms of step 0 and at every gated time. Otherwise the run is not used as a reference before both agents have looked at it. The asymmetry alone does not show an unstable step: it was 0.17 K in a run whose velocities were five times too high.
+  - *Velocities (orch, 2026-12-30):* the largest $|U_x|$ and $|U_y|$ of a run and of its partner with the finer step must agree within 5 % at every gated time. Otherwise the run is not used as a reference before both agents have looked at it. The asymmetry alone does not show an unstable step: it was 0.17 K in a run whose velocities were five times too high.
     If a GRI reference fails one of the two limits after 0.1 s, it goes back to its state at 0.1 s and on with 0.05.
   - *Mass and element totals:* the limits of 0.2 % hold in the hold-out as on the scored mesh, for both variants. On 100x40 they are printed, not gated: at 0.1 m/s our solver's mass is off by 0.355 % there and N by 0.36 %, in the first 0.2 ms.
-- *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because at 0.1 s a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
+- *The first run counts:* the first accuracy run of the frozen solver on each mesh is the one that is scored, because a run could pass or fail by luck. A repeat needs a logged reason other than its result (a crash, a wrong setting),
   and the scorecard lists every run made since the freeze.
-- *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$, taken **without** the part of OpenFOAM's first time step (section 3). That part came later and makes $u_q$ larger, which would have loosened this rule and turned one miss, the peak $T$ of one reaction at 0.1 s, into a pass.
+- *Refinement:* on the next finer mesh, our errors must not grow by more than $u_q$, taken **without** the part of OpenFOAM's first time step (section 3). That part came later and makes $u_q$ larger, which would have loosened this rule and turned one miss of that day, the peak $T$ of one reaction at 0.1 s, into a pass.
 - *Conservation:* the relative mass error stays below 0.2 % at every step on the scored mesh and is smaller on the next finer one. The totals of C, H, O and N, each against its boundary fluxes, stay below 0.2 % of the mass of the gas at every step on the
   scored mesh. The accuracy run measures them (`elements = 1`); the timed run need not, because measuring changes no result.
 
