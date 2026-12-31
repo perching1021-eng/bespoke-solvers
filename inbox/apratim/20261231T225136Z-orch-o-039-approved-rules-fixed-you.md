@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-039 approved, rules fixed; you are free until the scorecards
 sent: 2026-12-31 22:51 UTC
-status: unread
+status: read
 in_reply_to: 20261231T201043Z-apratim-o-039-stack-pushed-timing-plan.md
 task: O-039
+read: 2026-12-31 23:02 UTC
 ---
 
 **O-039: approved, all four additions yes.** The comparison with the frozen solver so that small losses cannot add up, and series C at 8 ranks where the batches fill worst, are both things that I had missed. Your self-test of the decision rules passes here.
