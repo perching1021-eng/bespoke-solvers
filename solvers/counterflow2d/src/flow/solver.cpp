@@ -71,8 +71,9 @@ const Report& Solver::step(double t_stop) {
   auto lap = [&](double& sum) { const double t1 = MPI_Wtime(); sum += t1 - t0; t0 = t1; };
   const double dt = next_dt(t_stop);
   if (steps == 0) dt_old_ = dt;
-  mass_fluxes(dt);
   const Rkl2 rkl(1.25 * dt * spectral_ / 2);  // forward Euler is stable up to 2 / spectral; 1.25: the state moves within the step
+  if (steps == 0 && num_.twice) first_fluxes(dt, rkl);
+  mass_fluxes(dt);
   rep_.stages = rkl.stages;
   lap(seconds.scalars);
   react(dt);
@@ -86,6 +87,11 @@ const Report& Solver::step(double t_stop) {
   advance_momentum(dt, rkl);
   lap(seconds.momentum);
   project(dt);
+  if (!miss_.empty()) {                      // the next step extrapolates from the velocity this step moved the gas with, not from the state at rest
+    for (int k = 0; k < 2 * n_; ++k) w_old_[k] = 2 * w_mid_[k] - w[k];
+    velocity_ghosts(w_old_);
+    miss_.clear();
+  }
   lap(seconds.pressure);
   finish(dt);
   return rep_;
@@ -114,12 +120,54 @@ double Solver::next_dt(double t_stop) {
   return n < 20 ? left / n : dt;             // land on t_stop with even steps
 }
 
+// A trial of the first step, which has no earlier velocities to take its mass fluxes from: which velocity divergence would have supplied what each cell's
+// density gained? All else is put back.
+void Solver::first_fluxes(double dt, const Rkl2& rkl) {
+  const double in = mass_in_;
+  Field* f[] = {&q, &T, &prop, &prop_old_, &transport_, &rate, &rate_old_, &dT_};
+  std::vector<Field> f0;
+  for (const Field* a : f) f0.push_back(*a);
+  const std::vector<double> h0 = h_, steps0 = steps_, in0 = element_in_;
+  mass_fluxes(dt);
+  react(dt);
+  transport_weights(prop_mid_, true);
+  advance_scalars(dt, rkl);
+  update_state(dt);
+  Field miss(n_, 0.);
+  const double *mx = m_.data(), *my = mx + n_;
+  for (int j = 0; j < b_.ny; ++j)
+    for (int i = 0; i < b_.nx; ++i) {
+      const int k = b_.at(i, j);
+      miss[k] = ((prop_old_[k] - prop[k]) / dt - (mx[k + 1] - mx[k]) / dx_ - (my[k + b_.row()] - my[k]) / dy_) / prop_old_[k];
+    }
+  for (size_t a = 0; a < f0.size(); ++a) *f[a] = f0[a];
+  h_ = h0;
+  steps_ = steps0;
+  element_in_ = in0;
+  mass_in_ = in;
+  miss_ = miss;
+}
+
+// Add a potential flow with that divergence to the velocity of the mass fluxes. Of the velocity, not of the mass fluxes: gas that comes in through
+// an outlet is cold and dense, and pushes its volume, not its mass, into the gas ahead of it.
+void Solver::supply(double dt) {
+  for (int k = 0; k < n_; ++k) div_[k] = -miss_[k] / dt;
+  const Field one(n_, 1.);
+  poisson_.solve(one.data(), one.data(), div_, dp_, num_.pressure_tol);
+  double *u = w_mid_.data(), *v = u + n_;
+  for (int j = -1; j <= b_.ny; ++j)
+    for (int i = 0; i <= b_.nx; ++i) { const int k = b_.at(i, j); u[k] -= dt * (dp_[k] - dp_[k - 1]) / dx_; }
+  for (int j = 0; j <= b_.ny; ++j)
+    for (int i = -1; i <= b_.nx; ++i) { const int k = b_.at(i, j); v[k] -= dt * (dp_[k] - dp_[k - b_.row()]) / dy_; }
+}
+
 // Mass fluxes at the half step, extrapolated in time. Density on a face: that of the mean specific volume, so that the flux divergence
 // matches the velocity divergence the pressure solve sets.
 void Solver::mass_fluxes(double dt) {
   const double e = 0.5 * dt / dt_old_;
   for (int k = 0; k < 2 * n_; ++k) w_mid_[k] = w[k] + e * (w[k] - w_old_[k]);
   for (int k = 0; k < 3 * n_; ++k) prop_mid_[k] = std::max(0.5 * prop[k], prop[k] + e * (prop[k] - prop_old_[k]));
+  if (!miss_.empty()) supply(dt);
   const double *u = w_mid_.data(), *v = u + n_, *r = prop_mid_.data();
   double *mx = m_.data(), *my = mx + n_;
   const int nx = b_.nx, ny = b_.ny, row = b_.row();

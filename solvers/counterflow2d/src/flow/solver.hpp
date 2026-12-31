@@ -27,6 +27,7 @@ struct Problem {
 
 struct Numerics {
   double courant = 0.4, dt_max = 1e-3, dt_first = 1e-6;
+  bool twice = false;                        // take the first step twice, the second time with a velocity that supplies what the first one missed
   double change = 0.02;                      // step control: largest change of T in a step beyond a linear trend, over t_start
   double pressure_tol = 1e-3;
   double mass_time = 1e-3;                   // a cell's mass defect decays over this time [s], or over ten steps if that is longer; 0: never
@@ -73,6 +74,8 @@ class Solver {
   Inflow inflow(const Stream& s) const;
   double next_dt(double t_stop);
   void mass_fluxes(double dt);
+  void first_fluxes(double dt, const Rkl2& rkl);
+  void supply(double dt);
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
   template <class Real>
@@ -118,6 +121,7 @@ class Solver {
   Field cp_, prop_mid_, w_mid_, rf_, ps_, expand_, div_, dp_, sxx_, syy_, sxy_;
   std::vector<float> a_, bb_, c_, m0_;       // RKL2 stages (changes since the start of the step) and the first rate times dt, of `block_` scalars
   std::vector<float> weight32_;              // dt * weight_
+  Field miss_;                               // divergence the trial of the first step missed [1/s]; empty in all other steps
   std::vector<double> row_rate_;             // rates of all scalars in one row of cells
 };
 

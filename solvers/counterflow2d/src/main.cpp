@@ -125,6 +125,7 @@ int main(int argc, char** argv) {
     num.courant = c.number("courant");
     num.dt_max = c.number("dt_max");
     num.change = c.number("change");
+    num.twice = c.number("twice") != 0;
     num.pressure_tol = c.number("pressure_tol");
     num.chemistry = {c.number("chem_rel"), c.number("chem_abs"), c.number("chem_abs_t"), int(c.number("chem_stages"))};
     num.mass_time = c.number("mass_time");
