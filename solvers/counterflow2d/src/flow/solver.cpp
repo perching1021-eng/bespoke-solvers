@@ -322,6 +322,7 @@ void Solver::scalar_ghosts(Real* z, int first, int count, int on, bool exchange)
 // Rounding then is relative to the change of a scalar in one step, not to the scalar.
 void Solver::advance_scalars(double dt, const Rkl2& rkl) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
+  const int i0 = b_.west ? 0 : 1, i1 = b_.east ? nx : nx - 1, j0 = b_.south ? 0 : 1, j1 = b_.north ? ny : ny - 1;   // cells that no other rank's cells touch
   const size_t ne = element_in_.size();
   for (size_t k = 0; k < weight_.size(); ++k) weight32_[k] = static_cast<float>(dt * weight_[k]);
   Field full(ne ? size_t(block_) * n_ : 0);
@@ -352,16 +353,26 @@ void Solver::advance_scalars(double dt, const Rkl2& rkl) {
     for (int j = 2; j <= rkl.stages; ++j) {
       const Rkl2::Stage c = rkl.stage(j);
       const float mu = static_cast<float>(c.mu), nu = static_cast<float>(c.nu), cm = static_cast<float>(c.mu_t), c0 = static_cast<float>(c.mu_t + c.ga_t);
-      scalar_ghosts(z, first, count, 0, true);
-      for (int s = 0; s < count; ++s) {
+      auto stage = [&](int s, int i0, int i1, int j0, int j1) {      // scalar s in the cells i0 <= i < i1, j0 <= j < j1
         const size_t o = size_t(s) * n_;
         const float *f = z + o, *g = y + o, *m0 = &m0_[o], *ww = &weight32_[first + s == gas.inert ? 4 * n_ : 0], *we = ww + n_, *ws = we + n_, *wn = ws + n_;
         float* d = out + o;
-        for (int i = 0; i < ny; ++i)
+        const float a1 = mu, a2 = nu, a0 = c0, al = cm;              // copies: through the captured references the loop would read them again and again
+        const int up = row;
+        for (int i = j0; i < j1; ++i)
 #pragma omp simd
-          for (int k = b_.at(0, i); k < b_.at(nx, i); ++k)
-            d[k] = mu * f[k] + nu * g[k] + c0 * m0[k]
-                 + cm * (ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - row] - f[k]) + wn[k] * (f[k + row] - f[k]));
+          for (int k = b_.at(i0, i); k < b_.at(i1, i); ++k)
+            d[k] = a1 * f[k] + a2 * g[k] + a0 * m0[k]
+                 + al * (ww[k] * (f[k - 1] - f[k]) + we[k] * (f[k + 1] - f[k]) + ws[k] * (f[k - up] - f[k]) + wn[k] * (f[k + up] - f[k]));
+      };
+      // The ghosts at the domain's boundaries come from this block's own cells. So only the cells next to another rank wait for the messages.
+      scalar_ghosts(z, first, count, 0, false);
+      b_.exchange(z, count, [&](int s) { stage(s, i0, i1, j0, j1); });
+      for (int s = 0; s < count; ++s) {
+        stage(s, 0, nx, 0, j0);
+        stage(s, 0, i0, j0, j1);
+        stage(s, i1, nx, j0, j1);
+        stage(s, 0, nx, j1, ny);
       }
       if (ne) {
         for (size_t k = 0; k < size_t(count) * n_; ++k) full[k] = q0[k] + z[k];

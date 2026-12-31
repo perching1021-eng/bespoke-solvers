@@ -76,6 +76,8 @@ unchanged, because only a timing on the target machine can decide.
 - the pressure correction gets its halo inside the solve, from the same sum over the search directions as its cells, and the pressure keeps it, so the extrapolated pressure needs no exchange either;
 - corners are read only by the shear stress (velocity, viscosity) and by the mass fluxes. Everything else goes to all four sides at once.
 
+While the scalars of a stage travel, the cells that touch no other rank's cells are advanced; the rest follows. Ghosts at the domain's boundaries come from the block's own cells and are set first.
+
 So **`q`, `w` and `p` must have valid halos between steps**. The solver leaves them so. Code that changes these fields from outside has to exchange them.
 
 The all-to-alls of the pressure solve and the halo exchanges will limit strong scaling. The run's last lines give

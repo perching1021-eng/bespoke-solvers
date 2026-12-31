@@ -38,12 +38,15 @@ Block::Block(MPI_Comm c, int global_nx, int global_ny, int px_in, int py_in) : g
 }
 
 template <class Real>
-void Block::swap(Real* f, int m, std::initializer_list<Side> sides) {
+void Block::swap(Real* f, int m, std::initializer_list<Side> sides, const std::function<void(int)>& meanwhile) {
   const MPI_Datatype type = sizeof(Real) == 4 ? MPI_FLOAT : MPI_DOUBLE;
   size_t room = 0;
   bool alone = true;
   for (const Side& s : sides) { room += 2 * size_t(m) * s.count; alone = alone && s.peer == MPI_PROC_NULL; }
-  if (alone) return;
+  if (alone) {
+    if (meanwhile) for (int c = 0; c < m; ++c) meanwhile(c);
+    return;
+  }
   Real* const start = buffer<Real>(room);
   MPI_Request req[8];
   int n = 0;
@@ -62,6 +65,12 @@ void Block::swap(Real* f, int m, std::initializer_list<Side> sides) {
     }
     b += size_t(m) * s.count;
   }
+  if (meanwhile)
+    for (int c = 0; c < m; ++c) {
+      meanwhile(c);
+      int done;                              // many MPI libraries move messages only inside a call
+      MPI_Testall(n, req, &done, MPI_STATUSES_IGNORE);
+    }
   MPI_Waitall(n, req, MPI_STATUSES_IGNORE);
   b = start;
   for (const Side& s : sides) {
@@ -75,9 +84,9 @@ void Block::swap(Real* f, int m, std::initializer_list<Side> sides) {
 }
 
 template <class Real>
-void Block::exchange(Real* f, int m) {
+void Block::exchange(Real* f, int m, const std::function<void(int)>& meanwhile) {
   swap(f, m, {{nb_west_, 0, at(0, 0), at(-1, 0), row(), ny}, {nb_east_, 1, at(nx - 1, 0), at(nx, 0), row(), ny},
-              {nb_south_, 2, at(0, 0), at(0, -1), 1, nx}, {nb_north_, 3, at(0, ny - 1), at(0, ny), 1, nx}});
+              {nb_south_, 2, at(0, 0), at(0, -1), 1, nx}, {nb_north_, 3, at(0, ny - 1), at(0, ny), 1, nx}}, meanwhile);
 }
 
 template <class Real>
@@ -90,8 +99,8 @@ void Block::exchange_x(Real* f, int m) {
   swap(f, m, {{nb_west_, 0, at(0, -1), at(-1, -1), row(), ny + 3}, {nb_east_, 1, at(nx - 1, -1), at(nx, -1), row(), ny + 3}});
 }
 
-template void Block::exchange(double*, int);
-template void Block::exchange(float*, int);
+template void Block::exchange(double*, int, const std::function<void(int)>&);
+template void Block::exchange(float*, int, const std::function<void(int)>&);
 template void Block::exchange_y(double*, int);
 template void Block::exchange_x(double*, int);
 template void Block::exchange_y(float*, int);
