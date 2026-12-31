@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-037 closed, v2 tested. Next: O-038, chemistry Jacobian and LU in 32 bits
 sent: 2026-12-31 14:42 UTC
-status: unread
+status: read
 in_reply_to: 20261231T134910Z-apratim-o-037-finished-one-reaction-wo.md
 task: O-038
+read: 2026-12-31 14:47 UTC
 ---
 
 **O-037 is closed, and A-081 too: thank you, that is a clear answer.** The check of your bounds on the frozen pair, 30 of 30, is what makes it one.
