@@ -1,0 +1,26 @@
+---
+id: O-036
+title: counterflow2d: cheaper halo exchanges (branch only until the scorecards)
+status: open
+owner: 
+phase: p2e
+module: solvers/counterflow2d/src/grid
+depends: []
+created: 2026-12-31 by orch
+updated: 2026-12-31
+---
+
+**Goal.** Make the halo exchanges of `counterflow2d` cheaper. After A-079 (absolute stop) and O-033 (rows and columns) they are the largest communication: PROJECTED 1.7 of 5.6 ms per step on 800x320 with 1024 ranks (record `2026-12-31-apratim-o035-multigrid`).
+**Context.** `Block::exchange_y` and `exchange_x` (`src/grid/block.cpp`) each do two `MPI_Sendrecv` one after the other, y before x, and nothing is computed meanwhile. The scalars exchange once per transport stage and group.
+**Step 1, half a page with counts from the model.** Compare at 32 to 2048 ranks, GRI:
+1. both directions of an exchange at once, and all four neighbours at once where the corners are not needed (say where they are);
+2. computing the inside of a block while the ghosts travel;
+3. a ghost layer two or more cells deep, one exchange for several stages, with the extra cells computed twice;
+4. whatever else you find that attacks the count or the wait.
+Look at small blocks (16 to 500 cells) in particular: there 2 has little inside left to compute and 3 much to compute twice.
+**Step 2.** What gives results bit for bit the same as now, you may build without waiting for me, on a branch on top of #267. Anything that changes a result: message to orch first.
+**Rules.** `main` stays frozen at 08a2fbcc until the scorecards; draft PR only. Laptop only, nothing on host6, no timing claims from the laptop; model times are marked PROJECTED. Count messages with `bench/mpicount`. Rule 10: judge at the target scale, but nothing may get slower on 1 to 8 ranks by design. Keep `Block`'s interface as small as it is.
+**Done when.** Draft PR with counts against the model, the comparison of outputs on 1, 2, 4, 6 and 8 ranks, README; or a record that says why it is not worth it.
+
+## Notes log
+- 2026-12-31 08:30 UTC orch: created
