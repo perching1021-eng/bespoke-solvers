@@ -16,7 +16,10 @@
 
 - Mass error of our run 0.097 %, largest error of an element 0.080 % (N). Limit 0.2 %.
 - Reference runs: asymmetry of T at most 0.65 K (limit 1 K), largest velocities within 1 % of the partner run (limit 5 %).
-- **OpenFOAM's first time step** (1e-6 against 1e-7 s, a pair of its own at 0.2 m/s) changes the reference by at most 2.0e-4 in a field at 0.1 s and 7.8e-5 later. That is below a tenth of the limit of u everywhere, so by the rule it is printed and not added. At 0.1 m/s the same change is 3.6e-3 at 0.1 s (record `o022-first-time-step`): at twice the speed the flame has forgotten its start by then.
+- **OpenFOAM's first time step** (1e-6 against 1e-7 s, a pair of its own at 0.2 m/s) changes the reference by at most 2.0e-4 in a field at 0.1 s and 7.8e-5 later. That is below a tenth of the limit of u everywhere, so by the rule it is printed and not added. At 0.1 m/s the same change is 3.6e-3 at 0.1 s (record `o022-first-time-step`).
+- **Correction, 31 December, 02:55 UTC. That small change was luck; at 0.1 s u is too small here.** The next pair, 1e-7 against 1e-8 s, came after the scoring and changes the reference at 0.1 s by 3.6e-3 in CO2 and H2O and 3.2e-3 in T, 18 times as much. An earlier version of this page said that at twice the speed the flame has forgotten its start by 0.1 s. That is wrong. At 0.2 s it has: 7e-5 (largest: Ux, 1e-4).
+  The outlets switch between outflow and inflow several times from 10 to 16 ms, at different times in the two runs.
+  With this change in u as well, 38 of 40 entries would pass and two at 0.1 s would be INCOMPLETE: CH4 (u 2.1e-3, limit 1.9e-3) and heat release (u and limit both 2.5e-3, just over). None would be a miss; the closest is ours + u at 68 % of the bar (heat). From 0.2 s on nothing changes. The result above is by the rule as it stood when our run was scored; what the rule should be is with orch. `raw/with-1e-8.txt`.
 
 ## What this does not show
 - u is mostly larger than our own error. The numbers say that we are close to the reference, not how close to the truth.
