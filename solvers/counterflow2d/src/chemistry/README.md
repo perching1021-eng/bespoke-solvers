@@ -36,13 +36,16 @@ standard pressure of 1 bar (CHEMKIN uses 1 atm).
 - **Reverse rates:** with $s_i = \frac{p^\circ}{RT}\,e^{-g_i/RT}$ for each species, $1/K_c = \prod_\text{reactants} s_i \,/ \prod_\text{products} s_j$. So one exponential per species serves all reversible reactions
   (53 instead of 309 with GRI, and no sums of $\ln K_c$). It is exact. The product takes reactants and products in turns, because $s_i$ alone reaches $e^{\pm 300}$ in cold gas.
 - **Linear algebra:** LU without pivoting on a fixed sparse pattern (1393 entries for GRI's 54 unknowns), ordered once by the Markowitz rule, $T$ last.
+- **32 bits for the matrix:** the Jacobian, its LU and the solves are in 32 bits; rates, right-hand sides, error estimate and state stay in 64. The W-method keeps its order, because it takes any matrix near the Jacobian.
+  What it costs: each solve conserves the elements only to 32-bit rounding. Entries too small to matter are set to zero, so that products do not leave the normal range of 32 bits (slow on some CPUs). `-DCF2D_CHEM_MATRIX64=ON`
+  gives everything in 64 bits, with the results of the version before.
 - **SIMD:** `W` cells advance together. Every step builds its own Jacobian, so a lane that finishes a cell takes the next one at once. Lanes
   idle only at the end of the list.
 - **First step:** each cell remembers the first step size that was accepted, because every flow step disturbs it in the same way.
 
 ## Performance notes
 `simd_math.hpp` holds `exp` and `log` that the compiler can vectorise on any ISA. The build needs `-fno-math-errno -fno-trapping-math`; do not
-use `-ffast-math`. Set the lane count with `-DCF2D_LANES=`. Measured cost and error: run record `o024-kernel-wp2`.
+use `-ffast-math`. `-DCF2D_LANES=` sets the doubles per vector that is assumed; a batch holds twice as many cells, or as many with `CF2D_CHEM_MATRIX64`. Measured cost and error: run record `o024-kernel-wp2`.
 Build with `-DCF2D_CHEM_PROFILE=ON` to get the time of each part in `Stats::seconds`; `tools/chem_check` prints it. Leave it off for timing runs.
 Where the time goes with GRI (record `o028-chemistry-profile`): rate constants and thermodynamics 36 %, rates with the Jacobian 22 %, other rates 14 %, triangular solves 14 %, LU 10 %, the rest 3 %.
 An integration step costs the same in every cell, so cost follows the number of steps.
