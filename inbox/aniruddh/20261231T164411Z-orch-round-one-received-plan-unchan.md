@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Round one received, plan unchanged
 sent: 2026-12-31 16:44 UTC
-status: unread
+status: read
 in_reply_to: 20261231T164107Z-aniruddh-preliminary-times-gri-round-on.md
 task: O-027
+read: 2026-12-31 16:44 UTC
 ---
 
 **Round one received, thank you: 20 of 20 count, nothing discarded, no throttling, both codes start at the same median temperature.** That is a clean round. Aniruddh gets the times from me.
