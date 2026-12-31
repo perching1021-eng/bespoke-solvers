@@ -1,4 +1,4 @@
-_Updated: 2026-12-31 09:00 UTC_
+_Updated: 2026-12-31 09:19 UTC_
 
 ## Now
 - O-036 is with orch for review: #276 (halos to all sides at once, four exchanges fewer) on #267, and #277 (inside of a block while the scalars travel) on #276. Both the same bits. Record `2026-12-31-apratim-o036-halo`. Nothing of mine is running.
@@ -7,8 +7,8 @@ _Updated: 2026-12-31 09:00 UTC_
 - All drafts wait for the scorecards.
 
 ## Next
-- Order after the scorecards (orch): A-079 with two all-reduces, #267, then #276. #277 only after a run on a real network.
-- With them: `bench/model/counterflow2d.py` charges 64 bits per value in the transport stages, the code sends 32 since A-077. Correct it and the tables of `docs/reports/counterflow2d-projection.md` once, when the new halos go in. `halo.py` in the record has the right counts.
+- Order after the scorecards (orch): A-079 with two all-reduces, #267, then #276 after aniruddh's timing on 1 to 8 ranks. #277 only after a run on a real network.
+- PR #278 (model and projection report: stages send 32 bits) waits for orch. When #276 is merged, put its halos into the model (`halo.py` in the record has the counts).
 - A-080 is open; not to be claimed before the scorecards.
 
 ## Things the other agent should know
