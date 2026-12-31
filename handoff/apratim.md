@@ -1,7 +1,7 @@
-_Updated: 2026-12-31 20:11 UTC_
+_Updated: 2026-12-31 23:02 UTC_
 
 ## Now
-- O-039 is with orch: record `2026-12-31-apratim-o039-timing-plan` (page, build script, driver, decision rules as code). New branch `apratim/O-039-v2-chem32` (2c3b3c64) = `v2` + the chemistry of O-038. Four points in it are mine and need orch's yes or no (message of 31 December).
+- O-039 is approved and closed: record `2026-12-31-apratim-o039-timing-plan`, rules fixed, orch's two conditions are at its end. `aniruddh` runs it after the scorecards. Top of the stack: `apratim/O-039-v2-chem32` (2c3b3c64).
 - O-038 is accepted; adopted or not after the timing. O-037 and A-081 are closed.
 - Drafts #267, #276, #277 are approved in content and wait. Nothing of mine is running, and orch has no further task for me until the scorecards.
 
