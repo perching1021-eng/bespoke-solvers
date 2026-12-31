@@ -11,7 +11,8 @@ nq = 53 scalars, g = groups of scalars (scalar_cache).
                                          pressure, velocity twice). Each: 2 messages per split direction, one after the other.
   fields in them   s*nq + 2*s + it + nq + 9
   all-reduces      3*it + 4             all-gathers  1 (the ranks' chemistry work)
-  all-to-alls      4*it, over ALL ranks (blocks -> x lines -> y lines and back)
+  all-to-alls      4*it: blocks -> x lines and back, with the px - 1 others of the row of blocks; x lines -> y lines and back, with all p - 1.
+                   Each is called on all ranks, but the empty messages are not sent (record 2026-12-30-apratim-o033-pressure-messages)
   chemistry        7 messages per pair of ranks that share work: a count, 3 out, 3 back; 165 numbers per cell
 Limits of the pressure solve on nx x ny cells: x lines occupy at most ny ranks, y lines at most nx ranks.
 """
@@ -67,6 +68,11 @@ def comm(nx, ny, px, py, g, s, it):
             "allreduce": 3 * it + 4, "alltoall": 4 * it, "alltoall_bytes": 8 * bx * by * 4 * it}
 
 
+def pressure_messages(px, py, pressure="built"):
+    """All-to-all messages one rank sends per iteration. Equal to the count in 28 cases (record 2026-12-30-apratim-o033-pressure-messages)."""
+    return 2 * (px - 1) + 2 * (px * py - 1) if pressure == "built" else 4 * (px - 1) + 2 * (py - 1)
+
+
 def off_node(p, px=None):
     """Share of a rank's messages that leave its node: to all ranks alike, or (east-west, north-south) with px ranks per row of blocks."""
     m = NET["ranks_per_node"]
@@ -88,7 +94,7 @@ def off_node_line(count, stride):
 
 
 def step(nx, ny, p, pressure="built", q=None, groups=None):
-    """Seconds per step, by part. pressure: "built" (all-to-alls over all ranks), "phases" (each in two phases of about sqrt(p) messages,
+    """Seconds per step, by part. pressure: "built" (2 all-to-alls per iteration in the row, 2 over all ranks), "phases" (each in two phases of about sqrt(p) messages,
     twice the bytes), "rows" (blocks to x lines and back inside a row of blocks, blocks to y lines and back inside a column: 4 + 2 per iteration) or "few" (blocks gathered on q ranks, which hold the lines)."""
     px, py = grid(nx, ny, p)
     s, it, n = stages(nx), RUN["its"], nx * ny / p
@@ -127,14 +133,17 @@ def step(nx, ny, p, pressure="built", q=None, groups=None):
                                                      * max(1, q * NET["ranks_per_node"] / p) + (q - 1) * aq + share * bq)
     else:
         t["pressure"] = full * ((1 - one) / p + one * (max(1 / p, 1 / ny) + max(1 / p, 1 / nx)) / 2) + loops
-        if pressure == "rows":
-            many = p > NET["ranks_per_node"]
+        many = p > NET["ranks_per_node"]
+        if pressure in ("rows", "built"):
             (ar, br), (av, bv) = (link(p, off_node_line(c, d) if many else 0.0) for c, d in ((px, 1), (py, px)))
-            t["pressure"] -= loops
-            t["all-to-all"] = it * (4 * (px > 1) * ((px - 1) * ar + 8 * n * br) + 2 * (py > 1) * ((py - 1) * av + 8 * n * bv))
+            row = (px > 1) * ((px - 1) * ar + 8 * n * br)
+            if pressure == "built":
+                t["all-to-all"] = 2 * it * (row + (p > 1) * ((p - 1) * a + 8 * n * beta))
+            else:
+                t["pressure"] -= loops
+                t["all-to-all"] = it * (4 * row + 2 * (py > 1) * ((py - 1) * av + 8 * n * bv))
         else:
-            messages, copies = (p - 1, 1) if pressure == "built" else (2 * math.ceil(math.sqrt(p)) - 2, 2)
-            t["all-to-all"] = 4 * it * (messages * a + copies * 8 * n * beta) if p > 1 else 0
+            t["all-to-all"] = 4 * it * ((2 * math.ceil(math.sqrt(p)) - 2) * a + 2 * 8 * n * beta) if p > 1 else 0
     t["reductions"] = (3 * it + 4) * logp * ac
     return {"grid": (px, py), "size": best[2], "parts": t, "total": sum(t.values())}
 
@@ -216,6 +225,17 @@ def self_test():
     x = step(200, 80, 64, "rows")                                                          # 16 x 4: 4 * 15 + 2 * 3 messages per iteration
     assert x["grid"] == (16, 4) or x["grid"] == (8, 8), x["grid"]
     assert step(200, 80, 4, "rows")["parts"]["all-to-all"] < 2 * step(200, 80, 4)["parts"]["all-to-all"]
+    # counted below the collectives, per iteration: grid, as built, rows
+    for px, py, built, rows in ((2, 1, 4, 4), (1, 2, 2, 2), (2, 2, 8, 6), (3, 2, 14, 10), (8, 1, 28, 28), (4, 2, 20, 14), (2, 4, 16, 10), (1, 8, 14, 14)):
+        assert (pressure_messages(px, py), pressure_messages(px, py, "rows")) == (built, rows), (px, py)
+    # and step() charges that many: bytes for nothing, every message 1 s
+    keep = dict(NET)
+    NET.update(alpha=1.0, alpha_intra=1.0, node_Bps=1e30, node_mem_Bps=1e30)
+    for p in (4, 8, 64):
+        for kind in ("built", "rows"):
+            x = step(200, 80, p, kind)
+            assert abs(x["parts"]["all-to-all"] / RUN["its"] - pressure_messages(*x["grid"], kind)) < 1e-6, (p, kind)
+    NET.update(keep)
     # counted with bench/mpicount, 100x40, 4x1 ranks (A-078, PR 245): 56.8 messages, 321366 bytes, 27.8 all-reduces, 31.8 all-to-alls per step
     c = comm(100, 40, 4, 1, 1, 7.1, 7.98)
     assert abs(c["messages"] / 56.8 - 1) < 0.02 and abs((c["bytes_x"] + c["bytes_y"]) / 321366 - 1) < 0.02 and abs(c["alltoall"] / 31.8 - 1) < 0.02

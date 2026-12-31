@@ -6,7 +6,8 @@
 
 plan.json: {machine, cpus: [one per rank, first n used], end_time_s, pre_burn_s (default 60), solver: path of our binary, args: [config files and key=value for every run of ours],
             points: [{code: "ours", variant, ranks, repeats, args: [...]},
-                     {code: "openfoam", variant, tutorial: "counterFlowFlame2D_GRI_TDAC", mesh: "200x80", ranks, repeats, set: ["system/controlDict:maxCo=0.2"]}],
+                     {code: "openfoam", variant, tutorial: "counterFlowFlame2D_GRI_TDAC", mesh: "200x80", ranks, repeats, set: ["system/controlDict:maxCo=0.2"],
+                      app: absolute path of another program than the shipped reactingFoam, e.g. cases/counterflow2d/openfoam/native_reactingFoam.sh}],
             load_log: file of bench/hostload.py, on a machine that others use too; packages: [0], the ones we run on}
 Every condition in perf.json is measured or read back, not declared:
   seconds      first to last step. Ours: the solver's own wall time without output. OpenFOAM: from its first "Time =" line to its last "ExecutionTime" line, by this script's clock
@@ -14,7 +15,7 @@ Every condition in perf.json is measured or read back, not declared:
   aslr_off     read from /proc/self/personality under the same launcher
   throttled_ms how long the processor throttled during each run that counts (null: the machine does not say)
   output_off   no snapshot directory exists after the run
-  changes      OpenFOAM's entries that differ from the shipped tutorial, found by comparing the dictionaries
+  changes      OpenFOAM's entries that differ from the shipped tutorial, found by comparing the dictionaries; another program is listed too, so it never counts as shipped
   commit, settings   printed by our solver
   discarded    runs that don't count, each with its time and the reason: disturbed by others (bench/hostload.py), or the processor throttled for more than 0.1 % of the run
 Repeats go round the points in turn, so a slow drift of the machine hits both codes alike. --between runs before every run, e.g. a cool-down.
@@ -158,11 +159,21 @@ def times_of(d):
     return [x for x in d.iterdir() if x.is_dir() and re.fullmatch(r"[0-9.e-]+", x.name) and float(x.name) > 0]
 
 
+def program(p):
+    """What to run for an OpenFOAM point, and how it is listed under "changes"."""
+    if "app" not in p:
+        return "reactingFoam", []
+    if not os.path.isabs(p["app"]) or not (os.path.isfile(p["app"]) and os.access(p["app"], os.X_OK)):
+        sys.exit(f"app: not the absolute path of a program: {p['app']}")
+    return p["app"], ["program:" + Path(p["app"]).name]
+
+
 def openfoam(plan, p, out, tag):
     case = out / f"case-{tag}"
-    ch = prepare(plan, p, case)
+    app, other = program(p)
+    ch = prepare(plan, p, case) + other
     n = p["ranks"]
-    lines = run(command(plan, n, ["reactingFoam"] + (["-parallel"] if n > 1 else []), serial=n == 1), out / f"{tag}.log", cwd=case)
+    lines = run(command(plan, n, [app] + (["-parallel"] if n > 1 else []), serial=n == 1), out / f"{tag}.log", cwd=case)
     t = [(when, float(m[1])) for when, l in lines if (m := re.match(r"Time = (\S+)", l))]
     last = [when for when, l in lines if l.startswith("ExecutionTime =")][-1]
     written = times_of(case) + [x for r in case.glob("processor*") for x in times_of(r)]
@@ -244,6 +255,8 @@ def pick_up(plan, out, reason):
 
 
 def measure(plan, out, between, resume=None):
+    for p in plan["points"]:
+        program(p)                                        # a wrong path stops here and not hours later
     off, pin = launcher(plan["cpus"], 1)
     aslr_off = bool(int(subprocess.run(off + pin + ["cat", "/proc/self/personality"], capture_output=True, text=True, check=True).stdout, 16) & 0x0040000)
     first, left, tries, points, lost = pick_up(plan, out, resume) if resume else (0, None, {}, {}, {})
@@ -367,6 +380,13 @@ def self_test():
     burner(["bash", "-c", "setsid sleep 987 & sleep 988"], 0.5)    # a child in its own session survives the end of its parent
     if subprocess.run(["pgrep", "-fx", "sleep 98[78]"], capture_output=True).returncode == 0:
         bad.append("the burner leaves processes behind")
+    if [program({}), program({"app": "/bin/sh"})] != [("reactingFoam", []), ("/bin/sh", ["program:sh"])]:
+        bad.append("another program than the shipped one is not listed")
+    for wrong in ("sh", "/bin", "/does/not/exist"):
+        try:
+            program({"app": wrong}); bad.append(f"app {wrong} is accepted")
+        except SystemExit:
+            pass
     bad += test_measure()
     print("self-test: " + ("ok" if not bad else f"wrong: {bad}\n{got}"))
     return 1 if bad else 0
