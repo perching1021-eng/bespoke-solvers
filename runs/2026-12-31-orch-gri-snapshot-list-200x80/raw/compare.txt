@@ -1,0 +1,4 @@
+0.1 T 1.5e-06 CH4 2.5e-07 O2 1.8e-06 CO2 3.1e-06 H2O 1.4e-06 CO 9.2e-06 OH 5.4e-05 Ux 2.3e-05 Uy 1.3e-05 heat 1.8e-05 peak_T 3.9e-07 flame_mm 1.6e-05
+0.2 T 3.1e-06 CH4 7.0e-07 O2 2.7e-06 CO2 7.2e-06 H2O 1.7e-06 CO 1.6e-05 OH 5.8e-05 Ux 1.4e-05 Uy 1.0e-05 heat 3.4e-05 peak_T 2.1e-11 flame_mm 1.9e-05
+0.3 T 4.0e-06 CH4 9.5e-07 O2 3.6e-06 CO2 8.8e-06 H2O 2.5e-06 CO 2.0e-05 OH 6.8e-05 Ux 5.6e-06 Uy 3.6e-06 heat 2.7e-07 peak_T 4.9e-07 flame_mm 6.5e-06
+0.5 T 3.9e-06 CH4 1.2e-06 O2 3.2e-06 CO2 7.8e-06 H2O 3.0e-06 CO 2.2e-05 OH 5.5e-05 Ux 1.7e-06 Uy 1.0e-06 heat 4.8e-06 peak_T 4.0e-06 flame_mm 9.7e-06
