@@ -136,49 +136,49 @@ void Pressure::ghosts(grid::Field& x) {
   if (b_.east) for (int j = 0; j < b_.ny; ++j) x[b_.at(b_.nx, j)] = x[b_.at(b_.nx - 1, j)];
 }
 
-int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol) {
+int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor) {
   const int nx = b_.nx, ny = b_.ny, row = b_.row();
   const double cx = 1 / (dx_ * dx_), cy = 1 / (dy_ * dy_);
   std::fill(x.begin(), x.end(), 0.);
   r_ = f;
-  double ff = 0, rz_old = 1, rr;
+  double ff = 0, rz_old = 1;
   for (int j = 0; j < ny; ++j)
     for (int i = 0; i < nx; ++i) ff += f[b_.at(i, j)] * f[b_.at(i, j)];
   MPI_Allreduce(MPI_IN_PLACE, &ff, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
+  const double low = floor * floor * b_.gnx * b_.gny, stop = std::max(tol * tol * ff, low);
   int it = 0;
-  if (ff > 0) for (;;) {
+  if (ff > low) for (;;) {
     precondition(r_, z_);
-    double rz = 0;
+    double s[2] = {0, 0};                    // r.z, r.r
     for (int j = 0; j < ny; ++j)
-      for (int i = 0; i < nx; ++i) rz += r_[b_.at(i, j)] * z_[b_.at(i, j)];
-    MPI_Allreduce(MPI_IN_PLACE, &rz, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
-    const double beta = it ? rz / rz_old : 0;
+      for (int i = 0; i < nx; ++i) { const int k = b_.at(i, j); s[0] += r_[k] * z_[k]; s[1] += r_[k] * r_[k]; }
+    MPI_Allreduce(MPI_IN_PLACE, s, 2, MPI_DOUBLE, MPI_SUM, b_.comm);
+    const double rz = s[0], beta = it ? rz / rz_old : 0;
     rz_old = rz;
     for (int j = 0; j < ny; ++j)
       for (int i = 0; i < nx; ++i) { const int k = b_.at(i, j); d_[k] = z_[k] + beta * d_[k]; }
     ghosts(d_);
-    double dad = 0;
+    double q[3] = {0, 0, 0};                 // d.Ad, r.Ad, Ad.Ad
     for (int j = 0; j < ny; ++j)
       for (int i = 0; i < nx; ++i) {         // the ghosts make the wall fluxes zero and the outlet ones 2 x / dy
         const int k = b_.at(i, j);
         ad_[k] = cx * (rx[k + 1] * (d_[k + 1] - d_[k]) - rx[k] * (d_[k] - d_[k - 1])) + cy * (ry[k + row] * (d_[k + row] - d_[k]) - ry[k] * (d_[k] - d_[k - row]));
-        dad += d_[k] * ad_[k];
+        q[0] += d_[k] * ad_[k];
+        q[1] += r_[k] * ad_[k];
+        q[2] += ad_[k] * ad_[k];
       }
-    MPI_Allreduce(MPI_IN_PLACE, &dad, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
-    const double a = rz / dad;
-    rr = 0;
+    MPI_Allreduce(MPI_IN_PLACE, q, 3, MPI_DOUBLE, MPI_SUM, b_.comm);
+    const double a = rz / q[0];
     for (int j = 0; j < ny; ++j)
       for (int i = 0; i < nx; ++i) {
         const int k = b_.at(i, j);
         x[k] += a * d_[k];
         r_[k] -= a * ad_[k];
-        rr += r_[k] * r_[k];
       }
     for (int i = 0; i < nx; ++i) for (const int k : {b_.at(i, -1), b_.at(i, ny)}) x[k] += a * d_[k];   // d_ has its ghosts, so x needs no exchange
     for (int j = 0; j < ny; ++j) for (const int k : {b_.at(-1, j), b_.at(nx, j)}) x[k] += a * d_[k];
-    MPI_Allreduce(MPI_IN_PLACE, &rr, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
     ++it;
-    if (rr <= tol * tol * ff) break;
+    if (s[1] - 2 * a * q[1] + a * a * q[2] <= stop) break;   // |r - a Ad|^2, from sums that are here already
     if (it == 200) grid::fatal("the pressure solve did not converge in 200 iterations");
   }
   return it;

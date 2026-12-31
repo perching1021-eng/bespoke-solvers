@@ -73,13 +73,18 @@ talks to every other one. The price is bytes: up to $6N/p$ numbers per iteration
 $4 \cdot 7 + 2 \cdot 7 = 42$, for halos of 25 + 10 cells instead of 12.5 + 20, 8 % longer. As $x$ costs twice as much as $y$, a grid with $p_x \le p_y$ is worth a try once messages dominate. `px` and `py` are run settings; the default is
 unchanged, because only a timing on the target machine can decide.
 
+**All-reduces of the pressure solve:** $2k + 1$ for $k$ iterations. The new residual norm comes from sums that are reduced anyway, $|r - aAd|^2 = r{\cdot}r - 2a\,r{\cdot}Ad + a^2 Ad{\cdot}Ad$. $r{\cdot}r$ is summed anew in every iteration, together
+with $r{\cdot}z$: carried on from the formula alone, it would keep the rounding error of the first iterations and miss tight tolerances. $f{\cdot}f$ has its own all-reduce, because a solve that needs no iteration then needs no preconditioner either.
+
+**When the solve stops:** at `pressure_tol` times $|f|$, or when the rms error of the velocity divergence is below `pressure_abs` (1e-3 1/s; inlet speed over gap is 5). In a settling flame the second comes first (record `a079-pressure-stop`).
+
 **Halo exchanges**, per step with $s$ stages, $k$ pressure iterations and one group of scalars: $2s + k + 2$. Only what a rank cannot know is sent (O-036):
 - the scalars' first stage uses the halo that `expansion_rate` filled at the end of the step before, the first momentum stage the one from `project`; only the ghosts at the outlets are set again, because the mass fluxes there have changed;
 - the pressure correction gets its halo inside the solve, from the same sum over the search directions as its cells, and the pressure keeps it, so the extrapolated pressure needs no exchange either;
 - corners are read only by the shear stress (velocity, viscosity) and by the mass fluxes. Everything else goes to all four sides at once.
 
 So **`q`, `w` and `p` must have valid halos between steps**. The solver leaves them so. Code that changes these fields from outside has to exchange them.
-The halo of `p` is never sent: it equals the neighbour's cells because both ranks do the same arithmetic. So **all ranks must run the same binary**. With two builds in one job the difference would grow
+The halo of `p` is never sent: it equals the neighbour's cells because both ranks do the same arithmetic. So **all ranks must run the same binary**, and `MPI_Allreduce` must give all of them the same bits, which the MPI standard only recommends. With two builds in one job the difference would grow
 slowly from rounding (estimate: still about 1e-10 after 30000 steps); then exchange `p` now and then.
 
 The all-to-alls of the pressure solve and the halo exchanges will limit strong scaling. The run's last lines give

@@ -34,8 +34,8 @@ class Pressure {
   Pressure(const Pressure&) = delete;
   Pressure& operator=(const Pressure&) = delete;
   // rx, ry: 1/rho on the west and south faces. x needs no first guess; its halo and ghosts are filled on exit. Stops when the residual
-  // is below tol times that of x = 0. Returns the iterations. Collective.
-  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol);
+  // is below tol times that of x = 0, or its rms below `floor` (in the units of f). Returns the iterations, 0 if f is below `floor`. Collective.
+  int solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol, double floor = 0);
 
  private:
   void precondition(const grid::Field& r, grid::Field& z);
