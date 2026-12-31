@@ -43,7 +43,7 @@ Share of the outlet with inflow, steps as the frozen solver chooses them:
 - **200x80:** 0.94 at 3.5 ms, 0.36 at 4 ms, 0.14 at 5 ms, 0.10 at 6 ms, none after 9.1 ms. No return. With split steps some runs have a return to 0.87 at about 12 ms and some do not.
 - **400x160:** falls to about 0.2 by 5 ms, returns to 0.90 at 5.9 ms and to 0.85 at 11.0 ms, none after 13.6 ms. All eight runs with split or whole steps have between one and three fast returns, at different times.
 - **100x40:** 0.46 at 4 ms, 0.13 at 5 ms, none after 6.8 ms. No return.
-- 800x320: not finished.
+- **800x320:** four returns, at 3.7, 5.9, 8.3 and 11.8 ms, each to about 0.9 or more; none after 14.4 ms.
 - OpenFOAM: the record `o022-reference-one-reaction` has such returns on 800x320 (maxCo 0.05: 0.33, 0.28, 0.94, 0.25, 0.91, 0.44 at 3 to 8 ms) and 0.19 at 5 ms on 400x160 (maxCo 0.1). So the switching is not ours alone. On 400x160 one of three OpenFOAM runs returns, at about 9.5 to 11.5 ms (record `2026-12-31-aniruddh-o022-first-time-step-2`).
 
 ## 4. Which part makes it
@@ -77,4 +77,4 @@ Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are 
 - One reaction only. GRI was not run here.
 
 ## Not done
-Switching times on 800x320; the effect of the snapshot list with GRI (both queued); density ratio 1; why the outlet turns at a given moment.
+The effect of the snapshot list with GRI (queued); density ratio 1; why the outlet turns at a given moment.
