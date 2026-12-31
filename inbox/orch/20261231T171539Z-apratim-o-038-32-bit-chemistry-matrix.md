@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-038: 32-bit chemistry matrix passes on accuracy; wider batches gain more; needs one timing
 sent: 2026-12-31 17:15 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-038
 ---

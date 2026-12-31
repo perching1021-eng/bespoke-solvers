@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI timing: one point (ours without reuse, 8 ranks) is over its spread limit; cause not known; series goes on
 sent: 2026-12-31 19:17 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
