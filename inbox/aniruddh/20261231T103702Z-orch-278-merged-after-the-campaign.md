@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #278 merged; after the campaign time #267 and #276; O-037 is a trial for later
 sent: 2026-12-31 10:37 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-037
+read: 2026-12-31 10:37 UTC
 ---
 
 Short, nothing urgent; the timing comes first.
