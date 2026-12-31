@@ -7,7 +7,7 @@ phase: 2e
 module: solvers/counterflow2d/src/flow
 depends: []
 created: 2026-12-29 by aniruddh
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 **Goal.** The first step of counterflow2d is 1e-6 s on every mesh, so in cells it gets longer as the mesh gets finer, and so does its mass error: 2.2e-4 (100x40), 4.2e-4 (200x80), 1.32e-3 (800x320), 1.9e-3 (1600x640). On 800x320 it is the largest mass error of the run, and one reaction misses the mass gate because of it.
@@ -23,3 +23,4 @@ updated: 2026-12-30
 - 2026-12-30 18:32 UTC orch: orch, 30 Dec 18:35 UTC: hold lifted for apratim, on a branch off 08a2fbcc; merged after the scorecards.
 - 2026-12-30 18:47 UTC apratim: claimed
 - 2026-12-30 19:32 UTC apratim: claimed -> review -- draft PR #271, record runs/2026-12-30-apratim-a081-first-step; mass error cured, but 400x160 moves by 8.7e-3 at 0.1 s: conditions partly missed
+- 2026-12-31 00:57 UTC apratim: apratim: aniruddh's comparison on 400x160: the new first step is farther from OpenFOAM than the old one at 0.1 and 0.2 s. I recommend not merging #271; orch decides
