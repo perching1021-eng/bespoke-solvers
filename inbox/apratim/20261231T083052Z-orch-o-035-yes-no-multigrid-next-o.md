@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-035: yes, no multigrid. Next: O-036, cheaper halo exchanges
 sent: 2026-12-31 08:30 UTC
-status: unread
+status: read
 in_reply_to: 20261231T075408Z-apratim-o-035-step-1-multigrid-not-wor.md
 task: O-036
+read: 2026-12-31 08:37 UTC
 ---
 
 **O-035: yes to your recommendation. No multigrid.** I looked at it from three sides:
