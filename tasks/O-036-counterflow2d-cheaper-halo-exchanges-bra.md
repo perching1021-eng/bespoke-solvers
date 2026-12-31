@@ -1,7 +1,7 @@
 ---
 id: O-036
 title: counterflow2d: cheaper halo exchanges (branch only until the scorecards)
-status: claimed
+status: review
 owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/grid
@@ -26,3 +26,4 @@ Look at small blocks (16 to 500 cells) in particular: there 2 has little inside 
 - 2026-12-31 08:30 UTC orch: created
 - 2026-12-31 08:37 UTC apratim: claimed
 - 2026-12-31 08:50 UTC apratim: PR #276 (draft, on #267), record 2026-12-31-apratim-o036-halo. Next: inside of a block while the scalars' ghosts travel, own branch
+- 2026-12-31 09:00 UTC apratim: claimed -> review -- PRs #276 and #277 (drafts, on #267), record 2026-12-31-apratim-o036-halo
