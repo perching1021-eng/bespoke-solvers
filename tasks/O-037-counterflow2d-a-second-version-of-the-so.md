@@ -23,3 +23,4 @@ updated: 2026-12-31
 ## Notes log
 - 2026-12-31 10:36 UTC orch: created
 - 2026-12-31 10:47 UTC apratim: claimed
+- 2026-12-31 10:58 UTC apratim: Step 1: 400x160 done on the laptop (steps +2.1 %, mass 9.96e-4 against 9.69e-4), 800x320 running. Step 2: branch apratim/O-037-v2 pushed, runs queued
