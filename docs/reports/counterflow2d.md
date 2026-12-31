@@ -54,7 +54,8 @@ The rules and the solver were left as they are, and nothing was run again.
 From 0.2 s on, all entries pass with at most 34 % of the bar (CH$_4$ at 0.5 s).
 
 **The hold-out passes.** With both inlets at 0.2 m/s and nothing else changed, all 40 entries pass, with at most 60 % of the bar (heat release at 0.1 s). Our largest field error is 5.0e-4, the mass error 0.097 %, the largest error of an element 0.080 % (N).
-The reference and its $u$ were logged as final, with a checksum, before our run started. $u$ is mostly larger than our error, as in the main case. OpenFOAM's first time step hardly matters there: 2.0e-4 at 0.1 s, below a tenth of every limit.
+The reference and its $u$ were logged as final, with a checksum, before our run started. $u$ is mostly larger than our error, as in the main case. OpenFOAM's first time step looked harmless there: from 1e-6 to 1e-7 s it changes the reference at 0.1 s by 2.0e-4, below a tenth of every limit, so by the rule it was not added.
+**That was luck.** The next change, 1e-7 to 1e-8 s, was measured after the scoring and is 3.6e-3 for CO$_2$ and H$_2$O. With it in $u$, 38 of 40 entries pass and two at 0.1 s are INCOMPLETE (CH$_4$ and heat release); none misses, and from 0.2 s on nothing changes. Whether the rule must count it is open.
 This does not make one reaction claimable. Record: `2026-12-30-aniruddh-holdout-one-reaction-08a2fbcc`.
 
 ## GRI: what is weak in the result so far
