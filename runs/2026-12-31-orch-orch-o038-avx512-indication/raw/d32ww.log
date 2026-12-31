@@ -1,0 +1,6 @@
+COMMIT unknown
+SETTINGS {"air": "O2 0.23 N2 0.77", "air_temperature": "293", "air_velocity": "0.1", "balance": "1", "change": "0.02", "chem_abs": "1e-8", "chem_abs_t": "1e-3", "chem_rel": "1e-2", "chem_stages": "2", "cold": "800", "courant": "0.4", "dt_max": "1e-3", "elements": "0", "fuel": "CH4 1", "fuel_temperature": "293", "fuel_velocity": "0.1", "inert": "N2", "keep_cold": "16", "keep_rate": "1", "mass_time": "1e-3", "nx": "100", "ny": "40", "out": ".../o-d32ww", "outlet": "N2 1", "outlet_temperature": "293", "pressure_tol": "1e-3", "px": "0", "py": "0", "reactions": "reactionsGRI", "report_every": "100", "save_chemistry": "0", "scalar_cache": "1000", "snapshots": "0.02", "t_start": "2000", "thermo": "thermo.compressibleGasGRI"}
+83 t 0.02 dt 0.000458 Tmax 1844.75 heat 102.358 mass-err -6.85e-05 stages 9 its 7 chem 3 s
+CHEMISTRY cells integrated 54.0 %; steps per integrated cell 1.84, rejected 0.12, idle lanes 0.5 %; 6.66 us per cell step; kernel 2.3 s on the slowest rank, 1.00 times the mean
+CHEMISTRY around the kernel, mean over ranks: choosing the cells 0.08 s, packing 0.13 s, moving work and waiting 0.00 s
+END steps 83 ranks 1 (1 x 1) wall 3.071 s; slowest rank: chemistry 2.541 scalars 0.305 properties 0.109 momentum 0.017 pressure 0.045; output 0.052; per step: stages 6.3 iterations 6.7; largest mass error 3.55e-03 at 0.0001756 s
