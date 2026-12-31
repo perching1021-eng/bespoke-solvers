@@ -30,7 +30,8 @@ class Block {
 
   // Fill the halos of `components` consecutive fields from the neighbours. Collective over the neighbours. Real: double or float.
   // All four sides at once; the corner cells keep what they hold. If given, `meanwhile(c)` runs for each component c while the messages travel.
-  // It may read f, but not the halo cells that the neighbours fill, and must not change what is sent: f in the cells next to another rank.
+  // It may read f, but not the halo cells that the neighbours fill, and must not change what is sent: f in the cells next to another rank,
+  // nor call an exchange itself: the buffer is shared.
   template <class Real>
   void exchange(Real* f, int components, const std::function<void(int)>& meanwhile = nullptr);
   // With corners: first y, then the caller's boundary ghosts in y, then x (whole columns, so that corners come along), then the caller's
