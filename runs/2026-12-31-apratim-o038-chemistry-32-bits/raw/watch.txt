@@ -1,0 +1,2 @@
+0.05 s: WATCH batches 86385; with an underflow in rates and Jacobian 0, LU 161; solves with one 0; subnormal entries after LU 0; smallest pivot * h gamma 1.00e+00; largest growth 3.34e-03; largest entry 2.42e+10; largest rate constant 4.04e+12
+0.2 s: WATCH batches 83206; with an underflow in rates and Jacobian 0, LU 7306; solves with one 0; subnormal entries after LU 0; smallest pivot * h gamma 1.00e+00; largest growth 5.97e-03; largest entry 5.45e+10; largest rate constant 4.02e+12

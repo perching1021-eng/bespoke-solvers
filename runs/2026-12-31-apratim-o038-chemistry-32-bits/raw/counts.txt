@@ -1,0 +1,3 @@
+53 species 325 reactions {'irreversibleArrheniusReaction': 16, 'reversibleArrheniusLindemannFallOffReaction': 3, 'reversibleArrheniusReaction': 268, 'reversiblethirdBodyArrheniusReaction': 12, 'reversibleArrheniusTroeFallOffReaction': 26}
+terms: net 1227 jacobian 5926 pattern 1238
+LU: nnz 1393 multiply-subtracts 9932 multipliers 674 ; one solve: 1393 multiply-adds

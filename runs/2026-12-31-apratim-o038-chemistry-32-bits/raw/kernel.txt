@@ -1,0 +1,21 @@
+round 1, 0.05 s, f64-2: | 1e-2,1e-8,2 | 1.60e-03 | 45.88 | 1.64 | 0.0 | 0.0 | 9 |   parts % (us/cell 45.96): constants 13.3, rates with Jacobian 44.6, rates 10.2, LU 22.5, solves 6.6, rest 2.9 
+round 1, 0.05 s, f64-4: | 1e-2,1e-8,2 | 1.60e-03 | 35.28 | 1.64 | 0.0 | 0.9 | 9 |   parts % (us/cell 35.37): constants 15.3, rates with Jacobian 43.8, rates 11.4, LU 19.9, solves 7.2, rest 2.5 
+round 1, 0.05 s, f64-8: | 1e-2,1e-8,2 | 1.60e-03 | 29.96 | 1.64 | 0.0 | 2.9 | 9 |   parts % (us/cell 30.30): constants 17.1, rates with Jacobian 40.9, rates 11.7, LU 21.1, solves 5.7, rest 3.5 
+round 1, 0.05 s, f32-2: | 1e-2,1e-8,2 | 1.60e-03 | 31.46 | 1.64 | 0.0 | 0.9 | 9 |   parts % (us/cell 31.63): constants 19.3, rates with Jacobian 40.8, rates 12.9, LU 18.8, solves 5.2, rest 3.1 
+round 1, 0.05 s, f32-4: | 1e-2,1e-8,2 | 1.60e-03 | 25.31 | 1.64 | 0.0 | 2.9 | 9 |   parts % (us/cell 25.47): constants 20.2, rates with Jacobian 40.4, rates 13.8, LU 17.2, solves 4.9, rest 3.5 
+round 1, 0.2 s, f64-2: | 1e-2,1e-8,2 | 4.31e-03 | 63.09 | 2.24 | 0.0 | 0.1 | 5 |   parts % (us/cell 65.35): constants 13.0, rates with Jacobian 44.3, rates 10.0, LU 22.8, solves 6.6, rest 3.2 
+round 1, 0.2 s, f64-4: | 1e-2,1e-8,2 | 4.31e-03 | 49.01 | 2.24 | 0.0 | 0.3 | 5 |   parts % (us/cell 49.41): constants 15.8, rates with Jacobian 42.8, rates 11.3, LU 19.5, solves 7.1, rest 3.5 
+round 1, 0.2 s, f64-8: | 1e-2,1e-8,2 | 4.31e-03 | 40.26 | 2.24 | 0.0 | 0.6 | 5 |   parts % (us/cell 41.50): constants 17.2, rates with Jacobian 40.9, rates 11.6, LU 21.3, solves 5.6, rest 3.4 
+round 1, 0.2 s, f32-2: | 1e-2,1e-8,2 | 4.31e-03 | 41.00 | 2.24 | 0.0 | 0.3 | 5 |   parts % (us/cell 41.50): constants 18.0, rates with Jacobian 41.6, rates 13.2, LU 19.2, solves 5.4, rest 2.6 
+round 1, 0.2 s, f32-4: | 1e-2,1e-8,2 | 4.31e-03 | 34.31 | 2.24 | 0.0 | 0.6 | 5 |   parts % (us/cell 34.31): constants 21.2, rates with Jacobian 39.7, rates 14.0, LU 17.1, solves 5.0, rest 3.0 
+round 2, 0.05 s, f64-2: | 1e-2,1e-8,2 | 1.60e-03 | 45.96 | 1.64 | 0.0 | 0.0 | 9 |   parts % (us/cell 46.56): constants 12.8, rates with Jacobian 44.7, rates 10.1, LU 22.5, solves 6.6, rest 3.3 
+round 2, 0.05 s, f64-4: | 1e-2,1e-8,2 | 1.60e-03 | 36.71 | 1.64 | 0.0 | 0.9 | 9 |   parts % (us/cell 36.71): constants 18.2, rates with Jacobian 42.3, rates 11.0, LU 19.2, solves 7.1, rest 2.3 
+round 2, 0.05 s, f64-8: | 1e-2,1e-8,2 | 1.60e-03 | 29.91 | 1.64 | 0.0 | 2.9 | 9 |   parts % (us/cell 31.71): constants 16.6, rates with Jacobian 40.3, rates 11.8, LU 21.7, solves 5.7, rest 3.8 
+round 2, 0.05 s, f32-2: | 1e-2,1e-8,2 | 1.60e-03 | 30.04 | 1.64 | 0.0 | 0.9 | 9 |   parts % (us/cell 30.25): constants 18.3, rates with Jacobian 41.1, rates 13.3, LU 19.3, solves 5.3, rest 2.8 
+round 2, 0.05 s, f32-4: | 1e-2,1e-8,2 | 1.60e-03 | 25.22 | 1.64 | 0.0 | 2.9 | 9 |   parts % (us/cell 25.22): constants 20.4, rates with Jacobian 40.5, rates 13.9, LU 17.2, solves 5.0, rest 3.0 
+round 2, 0.2 s, f64-2: | 1e-2,1e-8,2 | 4.31e-03 | 63.21 | 2.24 | 0.0 | 0.1 | 5 |   parts % (us/cell 63.22): constants 12.7, rates with Jacobian 44.7, rates 10.3, LU 22.6, solves 6.7, rest 3.0 
+round 2, 0.2 s, f64-4: | 1e-2,1e-8,2 | 4.31e-03 | 48.72 | 2.24 | 0.0 | 0.3 | 5 |   parts % (us/cell 48.87): constants 15.0, rates with Jacobian 44.0, rates 11.4, LU 19.7, solves 7.2, rest 2.7 
+round 2, 0.2 s, f64-8: | 1e-2,1e-8,2 | 4.31e-03 | 40.49 | 2.24 | 0.0 | 0.6 | 5 |   parts % (us/cell 40.48): constants 17.2, rates with Jacobian 40.6, rates 11.7, LU 21.3, solves 5.6, rest 3.6 
+round 2, 0.2 s, f32-2: | 1e-2,1e-8,2 | 4.31e-03 | 41.77 | 2.24 | 0.0 | 0.3 | 5 |   parts % (us/cell 41.82): constants 19.7, rates with Jacobian 40.5, rates 13.0, LU 18.9, solves 5.2, rest 2.6 
+round 2, 0.2 s, f32-4: | 1e-2,1e-8,2 | 4.31e-03 | 33.67 | 2.24 | 0.0 | 0.6 | 5 |   parts % (us/cell 33.69): constants 20.5, rates with Jacobian 40.2, rates 14.1, LU 17.2, solves 5.1, rest 3.0 
+KERNEL DONE

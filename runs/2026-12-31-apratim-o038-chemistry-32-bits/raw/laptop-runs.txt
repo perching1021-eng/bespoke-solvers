@@ -1,0 +1,12 @@
+# rounds 1 and 2 are complete; the last run of round 2 and all of round 3 were disturbed (the laptop slept during round 3, which was stopped)
+1 f64-2 7.12 10.41 12.69 wall 147.419 s; slowest rank: chemistry 108.982 idle lanes 0.2 %; 48.03 us per cell step; kernel 102.1 s
+1 f64-4 5.11 8.55 11.66 wall 112.169 s; slowest rank: chemistry 76.894 idle lanes 0.7 %; 33.55 us per cell step; kernel 70.9 s
+1 f64-8 5.42 7.57 10.92 wall 101.224 s; slowest rank: chemistry 66.795 idle lanes 2.0 %; 28.69 us per cell step; kernel 60.6 s
+1 f32-2 5.68 7.02 10.31 wall 105.552 s; slowest rank: chemistry 68.307 idle lanes 0.7 %; 29.37 us per cell step; kernel 62.0 s
+1 f32-4 5.05 6.42 9.73 wall 92.628 s; slowest rank: chemistry 57.477 idle lanes 2.0 %; 23.97 us per cell step; kernel 51.8 s
+2 f64-2 5.67 6.06 9.07 wall 142.927 s; slowest rank: chemistry 102.719 idle lanes 0.2 %; 45.42 us per cell step; kernel 95.6 s
+2 f64-4 4.78 5.60 8.50 wall 110.968 s; slowest rank: chemistry 76.315 idle lanes 0.7 %; 33.38 us per cell step; kernel 70.2 s
+2 f64-8 4.87 5.40 8.10 wall 101.436 s; slowest rank: chemistry 65.972 idle lanes 2.0 %; 28.34 us per cell step; kernel 60.1 s
+2 f32-2 4.80 5.23 7.73 wall 103.582 s; slowest rank: chemistry 67.737 idle lanes 0.7 %; 29.22 us per cell step; kernel 61.7 s
+2 f32-4 5.34 5.33 7.46 wall 107.906 s; slowest rank: chemistry 65.864 idle lanes 2.0 %; 27.71 us per cell step; kernel 58.9 s
+3 f64-2 7.04 5.95 7.32 wall 170.386 s; slowest rank: chemistry 119.311 idle lanes 0.2 %; 52.41 us per cell step; kernel 110.1 s
