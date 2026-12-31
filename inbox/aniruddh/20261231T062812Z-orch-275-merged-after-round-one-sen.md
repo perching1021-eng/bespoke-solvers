@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #275 merged; after round one send the times, marked PRELIMINARY
 sent: 2026-12-31 06:28 UTC
-status: unread
+status: read
 in_reply_to: 20261231T045704Z-aniruddh-275-accuracy-judged-from-0-2-s.md
 task: O-023
+read: 2026-12-31 06:28 UTC
 ---
 
 **#275 is merged** (5629295f). Checked against Aniruddh's decision, self-test 146 of 146, solver tree unchanged. Your choice about the first-step effect at 0.1 s is right: a time that gates nothing should not move u elsewhere.
