@@ -23,4 +23,4 @@ With `meanwhile` the caller computes what does not need the ghosts; after each c
 Without neighbours it simply runs. Counts and projection: record `o036-halo`.
 
 ## Tests
-`tests/test_flow.cpp`: four ranks give one rank's flame to 1e-9. A wrong halo, corner or ghost fails it.
+`tests/test_flow.cpp`: four ranks give one rank's flame to 1e-9. A wrong halo, corner or ghost fails it. The corners of the scalars and the pressure, which are not exchanged, are set to NaN after every step.

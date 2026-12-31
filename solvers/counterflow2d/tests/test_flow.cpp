@@ -148,12 +148,18 @@ int main(int argc, char** argv) {
       for (int j = 0; j < split.ny; ++j)
         for (int i = 0; i < split.nx; ++i) {
           const int k = split.at(i, j), g = whole.at(split.x0 + i, split.y0 + j);
-          d = std::max({d, std::fabs(a.T[k] - one.T[g]) / 2000, std::fabs(a.w[split.size() + k] - one.w[whole.size() + g])});
+          for (const double e : {std::fabs(a.T[k] - one.T[g]) / 2000, std::fabs(a.w[split.size() + k] - one.w[whole.size() + g])})
+            if (!(e <= d)) d = std::isnan(e) ? 1e300 : e;           // std::max would pass over a NaN
         }
       return all_max(d);
     };
     flow::Report last;
-    while (a.t < 0.05 - 1e-12) { a.step(0.05); last = one.step(0.05); }   // through the start, with gas coming back in, to ignition
+    auto spoil_corners = [&] {                // of q and p: they are not exchanged, so nobody may read them
+      for (grid::Field* f : {&a.q, &a.p})
+        for (size_t o = 0; o < f->size(); o += split.size())
+          for (const int k : {split.at(-1, -1), split.at(split.nx, -1), split.at(-1, split.ny), split.at(split.nx, split.ny)}) (*f)[o + k] = std::nan("");
+    };
+    while (a.t < 0.05 - 1e-12) { a.step(0.05); last = one.step(0.05); spoil_corners(); }   // through the start, with gas coming back in, to ignition
     check(difference() < 1e-9, "flame at 0.05 s: this many ranks against one, T and v", difference());
     // Element shares add up to 1 in every gas and on every face, so the errors of the elements must add up to that of the mass.
     double sum = 0, apart = 0, largest = 0;
