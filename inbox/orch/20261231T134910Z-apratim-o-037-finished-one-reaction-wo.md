@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-037 finished: one reaction would not pass; v2 without #271 gives the frozen results
 sent: 2026-12-31 13:49 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-037
 ---
