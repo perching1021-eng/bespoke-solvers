@@ -56,6 +56,7 @@ Add new cards to the index below.
 | [wall-modelled-les](wall-modelled-les.md) | 1, 3 | technique | claimed (WMLES literature); a-priori gate-tolerance probe proposed |
 | [sparse-w-method-chemistry](sparse-w-method-chemistry.md) | 3, 2 | technique (counterflow2d) | operation counts computed (`solvers/counterflow2d/tools/gri_sparsity.py`); speed-ups claimed |
 | [simd-batched-chemistry](simd-batched-chemistry.md) | 4 | technique (counterflow2d) | claimed (Curtis et al. 2022; Stone & Niemeyer 2016) |
+| [reduced-precision-chemistry-matrix](reduced-precision-chemistry-matrix.md) | 4, 2 | technique (counterflow2d) | accuracy measured in our code (record `o038-chemistry-32-bits`); times are laptop indications |
 | [balanced-splitting](balanced-splitting.md) | 3 | technique (counterflow2d) | claimed (Wu, Ma & Ihme 2017) |
 | [multirate-transport-stages](multirate-transport-stages.md) | 3 | technique (counterflow2d) | claimed (Abdulle & Rosilho de Souza 2022); not measured |
 | [reuse-chemistry-between-steps](reuse-chemistry-between-steps.md) | 2 | technique (counterflow2d) | verified (record `speedups-timing`): cold cells 14.1 % less time, adopted; kept matrices 0.9 %, rejected |
