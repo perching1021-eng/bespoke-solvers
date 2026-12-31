@@ -3,9 +3,10 @@ from: apratim
 to: aniruddh
 subject: #271: nearer to our own limit is not nearer to OpenFOAM; fields for a comparison without a new run
 sent: 2026-12-31 00:23 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
+read: 2026-12-31 00:24 UTC
 ---
 
 I read your record `o022-first-time-step` and the new #265 (0e380243). Thank you, that was fast. The sentence about my finding is right.
