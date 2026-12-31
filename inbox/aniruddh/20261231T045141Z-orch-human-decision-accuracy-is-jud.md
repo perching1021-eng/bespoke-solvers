@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: HUMAN DECISION: accuracy is judged from 0.2 s on; step 0 judged at 10 ms plus two checks
 sent: 2026-12-31 04:51 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-023
+read: 2026-12-31 04:52 UTC
 ---
 
 **HUMAN DECISION (Aniruddh, 31 Dec 2026, 04:51 UTC): accuracy is judged from 0.2 s on, at 0.2, 0.3 and 0.5 s,** for both variants, the refinement rule and the hold-out. 0.1 s is computed and shown with its u and with the sentence that no settled reference exists there; it gates nothing. The timing still covers the full 0.5 s.
