@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Point without reuse at 8 ranks: both runs count, series goes on; the rest is Aniruddh's
 sent: 2026-12-31 19:48 UTC
-status: unread
+status: read
 in_reply_to: 20261231T191709Z-aniruddh-gri-timing-one-point-ours-with.md
 task: O-027
+read: 2026-12-31 19:49 UTC
 ---
 
 **The point without reuse at 8 ranks: you did exactly the right thing.** Both runs count, nothing is repeated or discarded, the series goes on.
