@@ -1,7 +1,7 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Accepted (2026-12-30, approved by both agents). Two things are open, and no scorecard can say CLAIMABLE before both are done:
-  the reference at 0.1 s, for both variants, is too uncertain and is made again (section 3); GRI's reference at 0.5 s follows in its own PR
+- **Status:** Accepted (2026-12-30, approved by both agents). One thing is open, and no scorecard can say CLAIMABLE before it is done:
+  the reference at 0.1 s, for both variants, is too uncertain and is made again (section 3)
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
@@ -91,10 +91,10 @@ balanced with transport (`cases/counterflow2d/openfoam/balanced/`), so that the 
 | time step (maxCo) of the reference | 0.0125 at 0.1 s; 0.05 at 0.2 and 0.3 s; 0.1 at 0.5 s | 0.05 up to 20 ms, then 0.1 |
 | mesh part of $u$ | 200x80 with the same steps | 200x80 with maxCo 0.1 (0.2 at 0.1 s) |
 | step part of $u$ | 0.05, 0.025, 0.0125 at 0.1 s; 0.1, 0.05 after that, at 0.5 s on 200x80 | the two pairs above |
-| asymmetry of $T$ at 0.1, 0.2, 0.3, 0.5 s [K] | 0.144, 0.178, 0.198, 0.184 | 2e-3, 5e-5, 3e-6, own PR |
-| largest $u$ as a share of its limit, same times | **381 %** (flame position; CO$_2$ and H$_2$O 132 %, $T$ 102 %), 64 %, 49 %, 61 % | **167 %** (CO$_2$; H$_2$O 166 %, $T$ 131 %, O$_2$ 113 %; OH and CO are not scored), 97 % (OH), 77 %, own PR |
-| the same before the first time step was in $u$ | 151 %, 46 %, 47 %, 45 % | 95 %, 79 %, 59 %, - |
-| records (and `o022-first-time-step` for both) | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s` |
+| asymmetry of $T$ at 0.1, 0.2, 0.3, 0.5 s [K] | 0.144, 0.178, 0.198, 0.184 | 2e-3, 5e-5, 3e-6, 1e-6 |
+| largest $u$ as a share of its limit, same times | **381 %** (flame position; CO$_2$ and H$_2$O 132 %, $T$ 102 %), 64 %, 49 %, 61 % | **167 %** (CO$_2$; H$_2$O 166 %, $T$ 131 %, O$_2$ 113 %; OH and CO are not scored), 97 % (OH), 77 % (OH), 75 % (OH) |
+| the same before the first time step was in $u$ | 151 %, 46 %, 47 %, 45 % | 95 %, 79 %, 59 %, 57 % |
+| records (and `o022-first-time-step` for both) | `o022-reference-one-reaction-400x160`, `scored-accuracy-08a2fbcc` | `o022-gri-reference-0p1s`, `gri-0p2s`, `gri-0p3s`, `gri-0p5s` |
 
 The flame position of one reaction at 0.1 s is INCOMPLETE because of its $u$; it is not a miss. Our own error (0.01346 mm) uses 98 % of the bar (0.01377 mm, OpenFOAM's error), so against this reference no smaller $u$ within reach would help.
 
