@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-037: taking the first step twice fails on 800x320, dropped
 sent: 2026-12-31 11:45 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-037
 ---

@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: O-037 interim: #271 cures the mass error, but the refinement rule very likely fails at 0.2 s
 sent: 2026-12-31 11:32 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-037
 ---
