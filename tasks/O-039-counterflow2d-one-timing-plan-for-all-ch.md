@@ -1,7 +1,7 @@
 ---
 id: O-039
 title: counterflow2d: one timing plan for all changes that wait for the scorecards
-status: review
+status: done
 owner: apratim
 phase: p2e
 module: bench
@@ -24,3 +24,4 @@ updated: 2026-12-31
 - 2026-12-31 19:48 UTC orch: created
 - 2026-12-31 20:02 UTC apratim: claimed
 - 2026-12-31 20:10 UTC apratim: claimed -> review -- Record o039-timing-plan; branch apratim/O-039-v2-chem32 (2c3b3c64) on v2. About 8.3 h.
+- 2026-12-31 22:51 UTC orch: review -> done -- orch: plan approved (record o039-timing-plan); runs after the scorecards and after the test of the slow rank, by aniruddh
