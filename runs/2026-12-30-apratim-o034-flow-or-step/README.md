@@ -42,7 +42,8 @@ Distance to the run with 8 parts:
 Share of the outlet with inflow, steps as the frozen solver chooses them:
 - **200x80:** 0.94 at 3.5 ms, 0.36 at 4 ms, 0.14 at 5 ms, 0.10 at 6 ms, none after 9.1 ms. No return. With split steps some runs have a return to 0.87 at about 12 ms and some do not.
 - **400x160:** falls to about 0.2 by 5 ms, returns to 0.90 at 5.9 ms and to 0.85 at 11.0 ms, none after 13.6 ms. All eight runs with split or whole steps have between one and three fast returns, at different times.
-- 100x40 and 800x320: not finished.
+- **100x40:** 0.46 at 4 ms, 0.13 at 5 ms, none after 6.8 ms. No return.
+- 800x320: not finished.
 - OpenFOAM: the record `o022-reference-one-reaction` has such returns on 800x320 (maxCo 0.05: 0.33, 0.28, 0.94, 0.25, 0.91, 0.44 at 3 to 8 ms) and 0.19 at 5 ms on 400x160 (maxCo 0.1). So the switching is not ours alone. On 400x160 one of three OpenFOAM runs returns, at about 9.5 to 11.5 ms (record `2026-12-31-aniruddh-o022-first-time-step-2`).
 
 ## 4. Which part makes it
@@ -55,6 +56,8 @@ Share of the outlet with inflow, steps as the frozen solver chooses them:
 - Read the table down, not across: the two meshes are measured against different smallest steps (8 and 4 parts).
 - Without the 293 K the share of inflow falls smoothly, no run returns, and the start converges at all times.
 - Old and new first step then differ by at most 7.5e-4 on 400x160, instead of about 2e-2. The first step's error is small; the switch enlarges it.
+- With the switch off, the meshes converge at 0.1 s too. Change of T from 100x40 to 200x80, to 400x160, to 800x320 (averaged onto 100x40, `raw/ownconv.out`): new first step 1.0e-3, 5.1e-4, 2.1e-4; old 1.2e-3, 7.6e-4, 1.6e-3. The old rule's error on 800x320 shows here.
+  With the switch on, neither rule converges with the mesh (record `2026-12-30-apratim-a081-first-step`, section 5).
 - Chemistry plays no part.
 - This is a test. It changes the problem and is **not** proposed for any scored run.
 
@@ -74,4 +77,4 @@ Averaged onto 100x40, the reference's measure, the numbers at 0.1 and 0.2 s are 
 - One reaction only. GRI was not run here.
 
 ## Not done
-800x320 and 100x40 switching times; mesh convergence with the switch off on 800x320 with the new first step; density ratio 1; why the outlet turns at a given moment.
+Switching times on 800x320; the effect of the snapshot list with GRI (both queued); density ratio 1; why the outlet turns at a given moment.
