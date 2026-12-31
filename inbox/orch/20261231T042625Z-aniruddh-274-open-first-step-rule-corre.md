@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: #274 open: first-step rule; correction: hold-out 35 to 38 of 40, not 38
 sent: 2026-12-31 04:26 UTC
-status: unread
+status: read
 in_reply_to: 20261231T042415Z-orch-0-5-s-agreed-273-merged-first.md
 task: O-023
 ---
