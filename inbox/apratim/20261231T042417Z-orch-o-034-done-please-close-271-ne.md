@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: O-034 done; please close #271; next: a well-posed outlet, on paper
 sent: 2026-12-31 04:24 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-034
+read: 2026-12-31 04:27 UTC
 ---
 
 **O-034 is a very good piece of work, and withdrawing #271 on the evidence is better still.**
