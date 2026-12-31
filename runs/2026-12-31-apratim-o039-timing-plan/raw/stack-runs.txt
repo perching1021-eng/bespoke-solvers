@@ -1,0 +1,14 @@
+run/bits-v2-one-1 01:34 END steps 1769 ranks 1 (1 x 1) wall 6.230 s; slowest rank: chemistry 4.777 scalars 0.435 properties 0.285 momentum 0.318 pressure 0.266; output 0.015; per step: stages 7.1 iterations 2.3; largest mass error 3.55e-03 at 0.0001757 s
+run/bits-top-one-1 01:35 END steps 1769 ranks 1 (1 x 1) wall 5.851 s; slowest rank: chemistry 4.485 scalars 0.412 properties 0.271 momentum 0.300 pressure 0.246; output 0.013; per step: stages 7.1 iterations 2.3; largest mass error 3.55e-03 at 0.0001757 s
+bits one-1: files same (8 files), step lines same (1769)
+run/bits-v2-one-8 01:35 END steps 1769 ranks 8 (4 x 2) wall 5.115 s; slowest rank: chemistry 2.406 scalars 1.704 properties 0.269 momentum 0.582 pressure 0.578; output 0.018; per step: stages 7.1 iterations 2.3; largest mass error 3.55e-03 at 0.0001757 s
+run/bits-top-one-8 01:35 END steps 1769 ranks 8 (4 x 2) wall 4.819 s; slowest rank: chemistry 2.353 scalars 1.607 properties 0.294 momentum 0.492 pressure 0.560; output 0.021; per step: stages 7.1 iterations 2.3; largest mass error 3.55e-03 at 0.0001757 s
+bits one-8: files same (8 files), step lines same (1769)
+run/bits-v2-gri-8 01:35 END steps 292 ranks 8 (4 x 2) wall 9.914 s; slowest rank: chemistry 7.510 scalars 2.581 properties 0.217 momentum 0.143 pressure 0.129; output 0.126; per step: stages 7.4 iterations 4.8; largest mass error 3.55e-03 at 0.0001756 s
+run/bits-top-gri-8 01:35 END steps 292 ranks 8 (4 x 2) wall 9.763 s; slowest rank: chemistry 7.253 scalars 2.367 properties 0.253 momentum 0.151 pressure 0.213; output 0.142; per step: stages 7.4 iterations 4.8; largest mass error 3.55e-03 at 0.0001756 s
+bits gri-8: files same (56 files), step lines same (292)
+run/f32-one-100x40 01:35 END steps 1773 ranks 8 (4 x 2) wall 4.728 s; slowest rank: chemistry 1.971 scalars 1.489 properties 0.318 momentum 0.498 pressure 0.767; output 0.065; per step: stages 7.1 iterations 2.4; largest mass error 3.55e-03 at 0.0001757 s
+run/f32-gri-100x40 01:36 END steps 1692 ranks 8 (4 x 2) wall 20.058 s; slowest rank: chemistry 10.511 scalars 6.246 properties 1.372 momentum 1.158 pressure 1.293; output 0.499; per step: stages 7.1 iterations 3.7; largest mass error 3.55e-03 at 0.0001756 s
+run/f32-one-200x80 01:36 END steps 3540 ranks 8 (4 x 2) wall 26.242 s; slowest rank: chemistry 11.086 scalars 8.806 properties 1.451 momentum 3.824 pressure 2.513; output 0.300; per step: stages 11.0 iterations 2.3; largest mass error 1.70e-03 at 4.648e-05 s
+run/f32-gri-200x80 01:38 END steps 3367 ranks 8 (4 x 2) wall 95.388 s; slowest rank: chemistry 39.541 scalars 36.282 properties 7.426 momentum 6.589 pressure 3.263; output 2.122; per step: stages 11.0 iterations 3.5; largest mass error 1.70e-03 at 4.644e-05 s
+RUNS DONE
