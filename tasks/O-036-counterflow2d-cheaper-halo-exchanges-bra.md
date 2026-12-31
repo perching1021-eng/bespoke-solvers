@@ -1,8 +1,8 @@
 ---
 id: O-036
 title: counterflow2d: cheaper halo exchanges (branch only until the scorecards)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/grid
 depends: []
@@ -24,3 +24,4 @@ Look at small blocks (16 to 500 cells) in particular: there 2 has little inside 
 
 ## Notes log
 - 2026-12-31 08:30 UTC orch: created
+- 2026-12-31 08:37 UTC apratim: claimed
