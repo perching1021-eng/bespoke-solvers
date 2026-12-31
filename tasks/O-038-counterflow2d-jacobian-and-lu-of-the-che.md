@@ -1,8 +1,8 @@
 ---
 id: O-038
 title: counterflow2d: Jacobian and LU of the chemistry in 32 bits (study first, branch only)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: solvers/counterflow2d/src/chemistry
 depends: []
@@ -22,3 +22,4 @@ updated: 2026-12-31
 
 ## Notes log
 - 2026-12-31 14:42 UTC orch: created
+- 2026-12-31 14:47 UTC apratim: claimed
