@@ -1,0 +1,6 @@
+1
+co0.05 rc 0 30.12.22:58Z
+co0.025 rc 0 31.12.03:11Z
+maxCo 0.05: asymmetry 0.011 K, mean 0.4869; against 0.025: mean 0.28 %, T 4.0e-02   no
+maxCo 0.025: asymmetry 0.019 K, mean 0.4883; nothing finer to compare with
+CHOICE: none, a smaller step is needed

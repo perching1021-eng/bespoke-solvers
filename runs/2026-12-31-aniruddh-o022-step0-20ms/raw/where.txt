@@ -1,0 +1,21 @@
+mesh (400, 160)
+10 ms, maxCo 0.05: outlet cells with inflow 0 %, largest inflow speed 0.000 m/s, asymmetry 0.0028 K, max |Ux| 0.2666 |Uy| 0.2825
+10 ms, maxCo 0.025: outlet cells with inflow 0 %, largest inflow speed 0.000 m/s, asymmetry 0.19 K, max |Ux| 0.2630 |Uy| 0.2812
+   T, parts of the rms (rows from the outlets, 40 rows): whole 2.1e-03; rows 1-2 1.2e-03, 3-5 1.2e-03, 6-10 1.1e-03, 11-20 (middle) 5.9e-04
+15 ms, maxCo 0.05: outlet cells with inflow 0 %, largest inflow speed 0.009 m/s, asymmetry 0.59 K, max |Ux| 0.2702 |Uy| 0.2739
+15 ms, maxCo 0.025: outlet cells with inflow 0 %, largest inflow speed 0.000 m/s, asymmetry 0.046 K, max |Ux| 0.2407 |Uy| 0.3220
+   T, parts of the rms (rows from the outlets, 40 rows): whole 4.6e-02; rows 1-2 4.2e-02, 3-5 1.4e-02, 6-10 6.1e-03, 11-20 (middle) 1.1e-02
+20 ms, maxCo 0.05: outlet cells with inflow 0 %, largest inflow speed 0.000 m/s, asymmetry 0.011 K, max |Ux| 0.2198 |Uy| 0.3568
+20 ms, maxCo 0.025: outlet cells with inflow 0 %, largest inflow speed 0.000 m/s, asymmetry 0.019 K, max |Ux| 0.2220 |Uy| 0.3952
+   T, parts of the rms (rows from the outlets, 40 rows): whole 4.2e-02; rows 1-2 2.0e-02, 3-5 1.6e-02, 6-10 1.7e-02, 11-20 (middle) 2.9e-02
+4:  choose_step.py --time 0.01 0.2=DIR 0.1=DIR 0.05=DIR 0.025=DIR      runs that differ in maxCo only, each half the one before
+12:ASYMMETRY_K, MEAN, FIELD = 1., 0.01, 3e-3
+15:def read(run, time):
+24:def state(T, nx, ny):
+31:def choose(states):
+39:        ok = asym < ASYMMETRY_K and d < MEAN and f < FIELD
+45:def self_test():
+52:             ("the outlets do not count", len(set(flat(lambda i, j: 300. if 16 <= j < 64 else 900.)[2])), 1)]
+58:def main():
+62:    ap.add_argument("--time", default="0.01")
+66:    if len(runs) < 2 or any(abs(x[0] / y[0] - 2) > 1e-9 for x, y in zip(runs, runs[1:])):
