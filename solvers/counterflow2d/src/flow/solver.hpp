@@ -64,7 +64,7 @@ class Solver {
   // crossed the boundaries, over the mass of all gas in the domain.
   std::vector<double> element_error;
   // Scalars (gas.hpp), their mean chemical rates over the last step, velocity (u, then v), pressure without p0, temperature, and the
-  // properties rho, mu, alpha.
+  // properties rho, mu, alpha. Between steps the halos of q, w and p are valid and are used: change these fields only with their halos.
   grid::Field q, rate, w, p, T, prop;
 
  private:
@@ -76,7 +76,7 @@ class Solver {
   void react(double dt);
   void transport_weights(const Field& prop, bool advect);
   template <class Real>
-  void scalar_ghosts(Real* z, int first, int count, int on);
+  void scalar_ghosts(Real* z, int first, int count, int on, bool exchange);
   void advance_scalars(double dt, const Rkl2& rkl);
   void element_shares(const double* z, int first, int count, int k, double* share) const;
   std::vector<double> element_mass() const;
@@ -84,8 +84,8 @@ class Solver {
   void update_state(double dt);
   void property_ghosts();
   void expansion_rate(double dt);
-  void velocity_ghosts(Field& w);
-  void momentum_rhs(Field& w, Field& out);
+  void velocity_ghosts(Field& w, bool exchange);
+  void momentum_rhs(Field& w, Field& out, bool exchange);
   void advance_momentum(double dt, const Rkl2& rkl);
   void project(double dt);
   void finish(double dt);

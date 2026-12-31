@@ -129,12 +129,11 @@ void Pressure::precondition(const grid::Field& r, grid::Field& z) {
 }
 
 void Pressure::ghosts(grid::Field& x) {
-  b_.exchange_y(x.data(), 1);
-  if (b_.south) for (int i = -1; i <= b_.nx; ++i) x[b_.at(i, -1)] = -x[b_.at(i, 0)];
-  if (b_.north) for (int i = -1; i <= b_.nx; ++i) x[b_.at(i, b_.ny)] = -x[b_.at(i, b_.ny - 1)];
-  b_.exchange_x(x.data(), 1);
-  if (b_.west) for (int j = -1; j <= b_.ny; ++j) x[b_.at(-1, j)] = x[b_.at(0, j)];
-  if (b_.east) for (int j = -1; j <= b_.ny; ++j) x[b_.at(b_.nx, j)] = x[b_.at(b_.nx - 1, j)];
+  b_.exchange(x.data(), 1);
+  if (b_.south) for (int i = 0; i < b_.nx; ++i) x[b_.at(i, -1)] = -x[b_.at(i, 0)];
+  if (b_.north) for (int i = 0; i < b_.nx; ++i) x[b_.at(i, b_.ny)] = -x[b_.at(i, b_.ny - 1)];
+  if (b_.west) for (int j = 0; j < b_.ny; ++j) x[b_.at(-1, j)] = x[b_.at(0, j)];
+  if (b_.east) for (int j = 0; j < b_.ny; ++j) x[b_.at(b_.nx, j)] = x[b_.at(b_.nx - 1, j)];
 }
 
 int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, grid::Field& x, double tol) {
@@ -175,12 +174,13 @@ int Pressure::solve(const double* rx, const double* ry, const grid::Field& f, gr
         r_[k] -= a * ad_[k];
         rr += r_[k] * r_[k];
       }
+    for (int i = 0; i < nx; ++i) for (const int k : {b_.at(i, -1), b_.at(i, ny)}) x[k] += a * d_[k];   // d_ has its ghosts, so x needs no exchange
+    for (int j = 0; j < ny; ++j) for (const int k : {b_.at(-1, j), b_.at(nx, j)}) x[k] += a * d_[k];
     MPI_Allreduce(MPI_IN_PLACE, &rr, 1, MPI_DOUBLE, MPI_SUM, b_.comm);
     ++it;
     if (rr <= tol * tol * ff) break;
     if (it == 200) grid::fatal("the pressure solve did not converge in 200 iterations");
   }
-  ghosts(x);
   return it;
 }
 

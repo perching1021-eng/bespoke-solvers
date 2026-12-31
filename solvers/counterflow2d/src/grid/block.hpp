@@ -2,6 +2,7 @@
 #pragma once
 #include <mpi.h>
 
+#include <initializer_list>
 #include <vector>
 
 namespace cf2d::grid {
@@ -26,19 +27,26 @@ class Block {
   int at(int i, int j) const { return (j + 1) * (nx + 2) + i + 1; }
   int row() const { return nx + 2; }
 
-  // Fill the halos of `components` consecutive fields from the neighbours. First y, then the caller's boundary ghosts in y, then x (whole
-  // rows, so that corners come along), then the caller's boundary ghosts in x. Collective over the neighbours.
-  // Real: double or float.
+  // Fill the halos of `components` consecutive fields from the neighbours. Collective over the neighbours. Real: double or float.
+  // All four sides at once; the corner cells keep what they hold.
+  template <class Real>
+  void exchange(Real* f, int components);
+  // With corners: first y, then the caller's boundary ghosts in y, then x (whole columns, so that corners come along), then the caller's
+  // boundary ghosts in x.
   template <class Real>
   void exchange_y(Real* f, int components);
   template <class Real>
   void exchange_x(Real* f, int components);
 
  private:
+  struct Side { int peer, tag, cell, ghost, stride, count; };   // tag: west 0, east 1, south 2, north 3; first cell to send, first ghost to fill
+  template <class Real>
+  void swap(Real* f, int m, std::initializer_list<Side> sides);
   int nb_west_, nb_east_, nb_south_, nb_north_;
   template <class Real>
   Real* buffer(size_t n) {                   // room for n values to send and receive
-    buffer_.resize((n * sizeof(Real) + sizeof(double) - 1) / sizeof(double));
+    const size_t doubles = (n * sizeof(Real) + sizeof(double) - 1) / sizeof(double);
+    if (buffer_.size() < doubles) buffer_.resize(doubles);
     return reinterpret_cast<Real*>(buffer_.data());
   }
   std::vector<double> buffer_;

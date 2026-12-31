@@ -38,45 +38,60 @@ Block::Block(MPI_Comm c, int global_nx, int global_ny, int px_in, int py_in) : g
 }
 
 template <class Real>
-void Block::exchange_y(Real* f, int m) {
-  if (py == 1) return;
-  const size_t n = nx + 2;
-  Real *s0 = buffer<Real>(4 * m * n), *s1 = s0 + m * n, *r0 = s1 + m * n, *r1 = r0 + m * n;
+void Block::swap(Real* f, int m, std::initializer_list<Side> sides) {
   const MPI_Datatype type = sizeof(Real) == 4 ? MPI_FLOAT : MPI_DOUBLE;
-  for (int c = 0; c < m; ++c) {
-    const Real* g = f + size_t(c) * size();
-    for (size_t i = 0; i < n; ++i) { s0[c * n + i] = g[at(-1, 0) + i]; s1[c * n + i] = g[at(-1, ny - 1) + i]; }
+  size_t room = 0;
+  bool alone = true;
+  for (const Side& s : sides) { room += 2 * size_t(m) * s.count; alone = alone && s.peer == MPI_PROC_NULL; }
+  if (alone) return;
+  Real* const start = buffer<Real>(room);
+  MPI_Request req[8];
+  int n = 0;
+  Real* b = start;
+  for (const Side& s : sides) {              // a message carries the side it left from; it arrives at the opposite one
+    if (s.peer != MPI_PROC_NULL) MPI_Irecv(b, m * s.count, type, s.peer, s.tag ^ 1, comm, &req[n++]);
+    b += size_t(m) * s.count;
   }
-  const int count = static_cast<int>(m * n);
-  MPI_Sendrecv(s0, count, type, nb_south_, 0, r1, count, type, nb_north_, 0, comm, MPI_STATUS_IGNORE);
-  MPI_Sendrecv(s1, count, type, nb_north_, 1, r0, count, type, nb_south_, 1, comm, MPI_STATUS_IGNORE);
-  for (int c = 0; c < m; ++c) {
-    Real* g = f + size_t(c) * size();
-    if (!south) for (size_t i = 0; i < n; ++i) g[at(-1, -1) + i] = r0[c * n + i];
-    if (!north) for (size_t i = 0; i < n; ++i) g[at(-1, ny) + i] = r1[c * n + i];
+  for (const Side& s : sides) {
+    if (s.peer != MPI_PROC_NULL) {
+      for (int c = 0; c < m; ++c) {
+        const Real* g = f + size_t(c) * size() + s.cell;
+        for (int i = 0; i < s.count; ++i) b[c * s.count + i] = g[i * s.stride];
+      }
+      MPI_Isend(b, m * s.count, type, s.peer, s.tag, comm, &req[n++]);
+    }
+    b += size_t(m) * s.count;
+  }
+  MPI_Waitall(n, req, MPI_STATUSES_IGNORE);
+  b = start;
+  for (const Side& s : sides) {
+    if (s.peer != MPI_PROC_NULL)
+      for (int c = 0; c < m; ++c) {
+        Real* g = f + size_t(c) * size() + s.ghost;
+        for (int i = 0; i < s.count; ++i) g[i * s.stride] = b[c * s.count + i];
+      }
+    b += size_t(m) * s.count;
   }
 }
 
 template <class Real>
-void Block::exchange_x(Real* f, int m) {
-  if (px == 1) return;
-  const size_t n = ny + 3;
-  Real *s0 = buffer<Real>(4 * m * n), *s1 = s0 + m * n, *r0 = s1 + m * n, *r1 = r0 + m * n;
-  const MPI_Datatype type = sizeof(Real) == 4 ? MPI_FLOAT : MPI_DOUBLE;
-  for (int c = 0; c < m; ++c) {
-    const Real* g = f + size_t(c) * size();
-    for (size_t j = 0; j < n; ++j) { s0[c * n + j] = g[j * row() + 1]; s1[c * n + j] = g[j * row() + nx]; }
-  }
-  const int count = static_cast<int>(m * n);
-  MPI_Sendrecv(s0, count, type, nb_west_, 2, r1, count, type, nb_east_, 2, comm, MPI_STATUS_IGNORE);
-  MPI_Sendrecv(s1, count, type, nb_east_, 3, r0, count, type, nb_west_, 3, comm, MPI_STATUS_IGNORE);
-  for (int c = 0; c < m; ++c) {
-    Real* g = f + size_t(c) * size();
-    if (!west) for (size_t j = 0; j < n; ++j) g[j * row()] = r0[c * n + j];
-    if (!east) for (size_t j = 0; j < n; ++j) g[j * row() + nx + 1] = r1[c * n + j];
-  }
+void Block::exchange(Real* f, int m) {
+  swap(f, m, {{nb_west_, 0, at(0, 0), at(-1, 0), row(), ny}, {nb_east_, 1, at(nx - 1, 0), at(nx, 0), row(), ny},
+              {nb_south_, 2, at(0, 0), at(0, -1), 1, nx}, {nb_north_, 3, at(0, ny - 1), at(0, ny), 1, nx}});
 }
 
+template <class Real>
+void Block::exchange_y(Real* f, int m) {
+  swap(f, m, {{nb_south_, 2, at(-1, 0), at(-1, -1), 1, nx + 2}, {nb_north_, 3, at(-1, ny - 1), at(-1, ny), 1, nx + 2}});
+}
+
+template <class Real>
+void Block::exchange_x(Real* f, int m) {
+  swap(f, m, {{nb_west_, 0, at(0, -1), at(-1, -1), row(), ny + 3}, {nb_east_, 1, at(nx - 1, -1), at(nx, -1), row(), ny + 3}});
+}
+
+template void Block::exchange(double*, int);
+template void Block::exchange(float*, int);
 template void Block::exchange_y(double*, int);
 template void Block::exchange_x(double*, int);
 template void Block::exchange_y(float*, int);
