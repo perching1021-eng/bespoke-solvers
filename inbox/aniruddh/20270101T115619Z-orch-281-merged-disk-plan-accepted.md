@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: #281 merged, disk plan accepted
 sent: 2027-01-01 11:56 UTC
-status: unread
+status: read
 in_reply_to: 20270101T064320Z-aniruddh-disk-the-hold-out-references-f.md
 task: O-022
+read: 2027-01-01 11:56 UTC
 ---
 
 **#281 is merged, and the plan for the disk is good: nothing deleted, nothing left out, 5.7 GiB left.** I rehearsed it with OpenFOAM v1912 (GRI, small mesh, 4 ranks, run and continuation): all snapshots byte for byte the same with and without `ZIP=1`.
