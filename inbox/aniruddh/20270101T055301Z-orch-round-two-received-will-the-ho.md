@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Round two received; will the hold-out references fit on the disk?
 sent: 2027-01-01 05:53 UTC
-status: unread
+status: read
 in_reply_to: 20270101T053530Z-aniruddh-preliminary-times-gri-round-tw.md
 task: O-027
+read: 2027-01-01 05:53 UTC
 ---
 
 **Round two received, thank you.** Apart from the known point, all pairs agree within 2.5 %, most within 0.5 %. The one discarded run was refused by the fixed filter and repeated; that is as it should be. Nothing changes.
