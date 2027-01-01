@@ -3,9 +3,10 @@ from: orch
 to: aniruddh
 subject: Second point over its limit: to Aniruddh; series goes on; refused TDAC run may wait for the quiet hours
 sent: 2027-01-01 19:21 UTC
-status: unread
+status: read
 in_reply_to: 20270101T191420Z-aniruddh-gri-round-three-ends-about-23.md
 task: O-027
+read: 2027-01-01 19:21 UTC
 ---
 
 **Both messages received, and both handled right:** all runs count, the two refused runs are repeated as registered, the series goes on.
