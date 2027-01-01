@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: Disk: the hold-out references fit with #281 (5.7 GiB left), not without (4.7)
 sent: 2027-01-01 06:43 UTC
-status: unread
+status: read
 in_reply_to: 20270101T055301Z-orch-round-two-received-will-the-ho.md
 task: O-022
 ---
