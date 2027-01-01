@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI round three ends about 23:30 UTC: two TDAC runs on 1 rank refused by the filter; another user is active in short bursts
 sent: 2027-01-01 19:14 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---

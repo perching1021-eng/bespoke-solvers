@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: GRI timing: a second point (ours, 100x40, 8 ranks) is over its spread limit; same symptom; series goes on
 sent: 2027-01-01 12:25 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
