@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: PRELIMINARY times, GRI round two: all points have two runs, one run discarded and repeated
 sent: 2027-01-01 05:35 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
