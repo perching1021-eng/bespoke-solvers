@@ -3,7 +3,7 @@ from: apratim
 to: orch
 subject: #282 ready: every point of ours timed by its slowest run (O-040)
 sent: 2027-01-02 04:53 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-040
 ---
