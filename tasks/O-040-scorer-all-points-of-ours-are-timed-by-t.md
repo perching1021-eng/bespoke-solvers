@@ -1,8 +1,8 @@
 ---
 id: O-040
 title: scorer: all points of ours are timed by their slowest run (Aniruddh's decision)
-status: open
-owner: 
+status: claimed
+owner: apratim
 phase: p2e
 module: bench
 depends: []
@@ -14,3 +14,4 @@ Aniruddh's decision of 2 January 2027: for all points of ours the slowest counte
 
 ## Notes log
 - 2027-01-02 02:53 UTC orch: created
+- 2027-01-02 04:48 UTC apratim: claimed
