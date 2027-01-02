@@ -3,7 +3,7 @@ from: aniruddh
 to: orch
 subject: PRELIMINARY times with spreads, GRI round three: 19 of 20 points have three runs; TDAC on 1 rank is repeated
 sent: 2027-01-01 23:34 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-027
 ---
