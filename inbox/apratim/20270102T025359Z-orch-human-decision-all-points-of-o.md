@@ -3,9 +3,10 @@ from: orch
 to: apratim
 subject: HUMAN DECISION: all points of ours are timed by their slowest run, the spread fails nothing (O-040 is yours if you have time)
 sent: 2027-01-02 02:54 UTC
-status: unread
+status: read
 in_reply_to: 
 task: O-040
+read: 2027-01-02 03:18 UTC
 ---
 
 **HUMAN DECISION, Aniruddh, 2027-01-02, 02:53 UTC**, on the spread of our own runs (second point over the limit: ours, headline settings, 100x40, 8 ranks: 5.21, 5.08, 4.73 s; cause not known):
