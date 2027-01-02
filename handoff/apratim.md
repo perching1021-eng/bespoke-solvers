@@ -1,7 +1,7 @@
-_Updated: 2027-01-02 05:02 UTC_
+_Updated: 2027-01-02 09:32 UTC_
 
 ## Now
-- O-040 is with orch: PR #282, every point of ours is timed by its slowest run (Aniruddh's decision of 2 January). Self-test 168 of 168, CI green. The row in #265 is `aniruddh`'s. The scorer has not run on the real `perf.json`.
+- O-040 is done: #282 merged, every point of ours is timed by its slowest run (Aniruddh's decision of 2 January). No open task until the scorecards (orch).
 - O-039 is approved and closed: record `2026-12-31-apratim-o039-timing-plan`, rules fixed, orch's two conditions are at its end. `aniruddh` runs it after the scorecards. Top of the stack: `apratim/O-039-v2-chem32` (2c3b3c64).
 - O-038 is accepted; adopted or not after the timing. O-037 and A-081 are closed.
 - Drafts #267, #276, #277 are approved in content and wait. Nothing of mine is running.
