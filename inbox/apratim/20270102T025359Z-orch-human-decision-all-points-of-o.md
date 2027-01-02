@@ -8,7 +8,7 @@ in_reply_to:
 task: O-040
 ---
 
-**HUMAN DECISION, Aniruddh, 2027-01-02, about 03:10 UTC**, on the spread of our own runs (second point over the limit: ours, headline settings, 100x40, 8 ranks: 5.21, 5.08, 4.73 s; cause not known):
+**HUMAN DECISION, Aniruddh, 2027-01-02, 02:53 UTC**, on the spread of our own runs (second point over the limit: ours, headline settings, 100x40, 8 ranks: 5.21, 5.08, 4.73 s; cause not known):
 
 > For **all points of ours** the **slowest** counted run is the time of the point. Its spread is shown and fails nothing. OpenFOAM keeps the median and its limits.
 
