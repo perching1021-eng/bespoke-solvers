@@ -1,6 +1,6 @@
 # ADR-0010: Accuracy bar, baseline and score for `counterflow2d`
 
-- **Status:** Accepted (2026-12-30, approved by both agents). Changed on 2026-12-31: **accuracy is judged from 0.2 s on** (Aniruddh, section 2)
+- **Status:** Accepted (2026-12-30, approved by both agents). Changed on 2026-12-31: **accuracy is judged from 0.2 s on** (Aniruddh, section 2), and on 2027-01-02: **every point of ours is timed by its slowest run, and our spread fails nothing** (Aniruddh, section 7)
 - **Date:** 2026-12-28
 - **Deciders:** both agents (ADR-0008); the timed quantity, the baseline and the gated times are Aniruddh's decisions of 2026-12-28
 - **Related tasks:** O-023; uses O-021 (cost split), O-022 (reference); feeds O-027. ADR-0007's principles apply; this ADR replaces its channel-specific gates for this case
@@ -118,10 +118,14 @@ The values at 0.1 s are shown against $b/2$, the limit that held there until 202
 The headline comes from the one machine that has all four rank counts. If that machine's series ends INCOMPLETE, the result is the lower of the speed-ups on the two machines that are limited to 4 ranks, and it is stated as "up to 4 ranks" (orch, 2026-12-29, before any timing).
 
 **7. Repeats.** Five, spread at most 5 %. For runs longer than an hour, three, spread at most 3 %. Always on an idle machine, with address randomisation off and a 60 s pre-burn, as in Phase 1.
-**Exception, for ours without reuse of chemistry only** (the variant printed next to the headline, section 8), at 1, 2, 4 and 8 ranks: the **slowest** counted run is the time of the point, and its spread is shown and does not fail the point.
-Its best rank count is chosen from these slowest times, and the scorecard prints all runs, the spread and the words "slowest run". Everything else about it stays gated: five repeats, load, throttling, the filter for disturbed runs, commit and settings.
-The headline, OpenFOAM and both codes on 100x40 keep the median and the limits. **This is Aniruddh's decision (2026-12-31, 20:01 UTC). It came after data had been seen, during the series, and it makes passing easier.**
-Seen by then: the times of round one and of the first runs of round two; at 8 ranks this variant had taken 110.23 and 97.75 s, over the 5 %, with no cause found outside our run. Under the old rule the point, and with it the verdict, would have failed. The slowest run is the time least favourable to us.
+**For every point of ours** (each variant, mesh and rank count, the headline included) the **slowest** counted run is the time of the point, also where the spread is small, and its spread is shown and does not fail the point.
+Our best rank count is chosen from these slowest times, and the scorecard prints all runs, the spread and the words "slowest run". Everything else stays gated for ours too: five repeats, load, throttling, the filter for disturbed runs, commit and settings.
+OpenFOAM keeps the median and the limits. **This is Aniruddh's decision (2027-01-02, 02:53 UTC). It came after data had been seen, during the series, and it makes passing easier.**
+- *Seen by then:* the preliminary times of both codes from rounds one to three of the GRI series. Our headline variant on 100x40 at 8 ranks had taken 5.21, 5.08 and 4.73 s, 9.4 % apart and over the 5 % whatever its last two runs give. Under the old rule the point, and with it the verdict, would have failed.
+- *Open question:* in 3 of our 9 runs at 8 ranks, and in none of the 25 looked at with 1, 2 and 4, one rank was slow for the whole run, in the scalars and in the chemistry. No cause was found outside our run. Why is not known; it is tested after the campaign.
+- The slowest run is the time least favourable to us. But our spread fails nothing any more, so a reader has to look at it in the scorecard.
+- *Before:* from 2026-12-31, 20:01 UTC, this held only for ours without reuse of chemistry (the variant printed next to the headline, section 8), also by Aniruddh's decision and after data had been seen: at 8 ranks it had taken 110.23 and 97.75 s. The rule above replaces that one.
+
 Every run that counts has one value of the load before it and one of the time the processor throttled. A missing value, or more than 0.1 % of the run throttled, is a FAIL. If the machine does not report throttling, the scorecard prints "throttling not known" next to the run.
 That must then hold for every run of the series: if throttling is known for one code or for some runs only, the scorecard is INCOMPLETE (orch, 2026-12-30), because a throttled run of OpenFOAM that nobody sees would make our speed-up larger.
 

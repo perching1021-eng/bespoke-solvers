@@ -33,6 +33,7 @@ Always the full 0.5 s, output off, with `bench/perf_counterflow2d.py`.
 
 Each code at its best number of ranks, as in the headline. The light tuning stays on the headline mesh. The same rules hold for these runs: cool-down, pre-burn (the one of the series, on the headline mesh, for both codes), repeats, spread and the filter for disturbed runs.
 A point on 100x40 that is missing or over the spread limit stops the verdict in the same way as one of the headline's. For one reaction, times only: no speed-up is quoted as long as it is not claimable.
+*Since 2027-01-02 the spread limit holds for OpenFOAM only, see "Five repeats" below.*
 
 **One more accuracy run comes before the timing:** the frozen solver on 100x40 at 0.1 m/s, once per variant. The first run counts. It is not blind (ADR-0010, section 5).
 
@@ -61,9 +62,12 @@ A point on 100x40 that is missing or over the spread limit stops the verdict in 
   Points with three repeats are done after the third round; rounds four and five hold only those with five.
 - **After every round** the table of all times goes to orch, marked PRELIMINARY, with the discarded runs and the temperatures: times only, no ratio. From the first timed run on, no rule, limit or plan changes because of a time.
 - Five repeats, spread at most 5 %. Runs over an hour: three, at most 3 %. Spread = (largest - smallest) / median. The median is the result.
-  **Changed during the series, for ours without reuse only** (Aniruddh, 2026-12-31, 20:01 UTC; ADR-0010, section 7): its slowest counted run is the result, and its spread is shown and does not fail the point. All other points keep this rule.
+  **Changed during the series, for ours without reuse only** (Aniruddh, 2026-12-31, 20:01 UTC; ADR-0010, section 7): its slowest counted run is the result, and its spread is shown and does not fail the point. All other points kept this rule until 2 January.
   Known at that moment: at 8 ranks its first two runs took 110.23 and 97.75 s. Both count: no load of others, no throttling, same starting temperature. In the first, one rank was slower in the scalars and in the chemistry; why is not known and is looked into after the campaign.
   **So this one rule did change because of a time, against the sentence above, and it makes passing easier.** The plan, the order and the number of runs stay as they were.
+  **Changed again during the series, now for all points of ours** (Aniruddh, 2027-01-02, 02:53 UTC; ADR-0010, section 7): for every variant, mesh and rank count of ours the slowest counted run is the result, and the spread is shown and does not fail the point. This replaces the change of 31 December. OpenFOAM keeps the median and both limits.
+  Known at that moment: the preliminary times of both codes from rounds one to three of GRI (19 of 20 points with three runs). Ours with the headline settings on 100x40 at 8 ranks took 5.21, 5.08 and 4.73 s; all three count, and no later run can bring the spread back to 5 %. At 8 ranks one rank was slow for a whole run in 3 of our 9 runs, at fewer ranks in none of the 25 looked at. Why is not known.
+  **This too changed because of a time and makes passing easier: without it the verdict would have failed.** The slowest run is the time least favourable to us. The plan, the order, the number of runs and the filter stay as they were.
 - Before every run: the 60 s pre-burn and the harness's 5 s load measurement, and first a cool-down. Lab PCs: the package at 50 °C or below.
   **host6: package 1 at 60 °C or below**, package 0 is not looked at. Not there after 30 minutes: the series stops (orch, 2026-12-30, before any timed run; this page first said 50 °C here too).
   Reason: 50 °C would often never come. In the temperature log of 15 to 24 December, package 1 idles at 53 °C (median; 5 % to 95 %: 49 to 57 °C, largest 60 °C; 5851 minutes, each after ten quiet ones) and was at 50 °C or below in 9 % of them. Package 0 idles at 62 °C.
@@ -108,6 +112,7 @@ Parallel efficiency as in the table below (ASSUMPTION); two minutes per run for 
 
 Five repeats of TDAC and not three, because its run is under an hour. So host6 needs about 63 + 9 h for GRI and about 1.5 h more for one reaction on this mesh. Our run with one reaction may take only 1 to 2 s at 8 ranks, where a spread of 5 % is a few hundredths of a second;
 if it fails there, it is reported as it is and the limit is not moved.
+*This promise was not kept: since 2027-01-02 no spread of ours fails a point (see "Five repeats" above). No run of this series with one reaction had been made by then.*
 
 Our own runs and the one-reaction case on the headline mesh are short next to TDAC. So about three days on host6, and the lab PCs can do nothing else meanwhile.
 

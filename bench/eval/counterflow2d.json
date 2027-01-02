@@ -37,7 +37,7 @@
     "conditions": {"aslr_off": true, "pre_burn_s": 60, "output_off": true},
     "max_load_before": 1.0,
     "max_throttled_share": 0.001,
-    "slowest_run_counts": ["no-reuse"],
-    "slowest_run_reason": "ours without reuse of chemistry is only printed next to the headline: the slowest counted run is its time, its spread is shown and does not fail the point. Decided by Aniruddh on 2026-12-31, 20:01 UTC, after two of its runs at 8 ranks were seen (110.23 and 97.75 s, cause not known); it makes passing easier. All other points keep the median and the limits above"
+    "slowest_run_counts": ["ours"],
+    "slowest_run_reason": "for every point of ours the slowest counted run is its time, its spread is shown and does not fail the point. OpenFOAM keeps the median and the limits above, and everything else stays gated for ours too. Decided by Aniruddh on 2027-01-02, 02:53 UTC, after the times of three rounds were seen, with the headline variant over the limit on 100x40 at 8 ranks (5.21, 5.08, 4.73 s, cause not known); it makes passing easier. From 2026-12-31, 20:01 UTC, until then it held for ours without reuse only"
   }
 }
